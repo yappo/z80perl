@@ -1,0 +1,1266 @@
+Grammar
+
+    0 $accept: program $end
+
+    1 program: sequence
+
+    2 sequence: completed tail
+
+    3 completed: /* empty */
+    4          | completed ';'
+    5          | completed simple ';'
+    6          | completed compound
+
+    7 tail: /* empty */
+    8     | simple
+
+    9 simple: MY VAR initializer
+   10       | VAR '=' expression
+   11       | INC VAR
+   12       | VAR INC
+   13       | DEC VAR
+   14       | VAR DEC
+   15       | PRINT arguments
+   16       | WARN arguments
+   17       | DIE arguments
+
+   18 initializer: /* empty */
+   19            | '=' expression
+
+   20 compound: IF '(' condition ')' block elsif_parts else_part
+   21         | WHILE '(' condition ')' block
+
+   22 elsif_parts: /* empty */
+   23            | elsif_parts ELSIF '(' condition ')' block
+
+   24 else_part: /* empty */
+   25          | ELSE block
+
+   26 block: '{' scope_enter sequence '}'
+
+   27 scope_enter: /* empty */
+
+   28 condition: VAR
+   29          | signed_integer
+   30          | STRING
+   31          | VAR comparison signed_integer
+
+   32 comparison: EQ
+   33           | NE
+   34           | LT
+   35           | LE
+   36           | GT
+   37           | GE
+
+   38 signed_integer: INT
+   39               | '+' INT
+   40               | '-' INT
+
+   41 arguments: output_expression
+   42          | arguments ',' expression
+
+   43 output_expression: output_product
+   44                  | output_expression '+' product
+   45                  | output_expression '-' product
+
+   46 output_product: output_unary
+   47               | output_product '*' unary
+   48               | output_product '/' unary
+
+   49 output_unary: INT
+   50             | STRING
+   51             | VAR
+   52             | '+' unary
+   53             | '-' unary
+
+   54 expression: product
+   55           | expression '+' product
+   56           | expression '-' product
+
+   57 product: unary
+   58        | product '*' unary
+   59        | product '/' unary
+
+   60 unary: atom
+   61      | '+' unary
+   62      | '-' unary
+
+   63 atom: INT
+   64     | STRING
+   65     | VAR
+   66     | '(' expression ')'
+
+
+Terminals, with rules where they appear
+
+$end (0) 0
+'(' (40) 20 21 23 66
+')' (41) 20 21 23 66
+'*' (42) 47 58
+'+' (43) 39 44 52 55 61
+',' (44) 42
+'-' (45) 40 45 53 56 62
+'/' (47) 48 59
+';' (59) 4 5
+'=' (61) 10 19
+'{' (123) 26
+'}' (125) 26
+error (256)
+MY (258) 9
+VAR (259) 9 10 11 12 13 14 28 31 51 65
+INT (260) 38 39 40 49 63
+STRING (261) 30 50 64
+PRINT (262) 15
+WARN (263) 16
+DIE (264) 17
+IF (265) 20
+ELSIF (266) 23
+ELSE (267) 25
+WHILE (268) 21
+INC (269) 11 12
+DEC (270) 13 14
+EQ (271) 32
+NE (272) 33
+LT (273) 34
+LE (274) 35
+GT (275) 36
+GE (276) 37
+
+
+Nonterminals, with rules where they appear
+
+$accept (33)
+    on left: 0
+program (34)
+    on left: 1, on right: 0
+sequence (35)
+    on left: 2, on right: 1 26
+completed (36)
+    on left: 3 4 5 6, on right: 2 4 5 6
+tail (37)
+    on left: 7 8, on right: 2
+simple (38)
+    on left: 9 10 11 12 13 14 15 16 17, on right: 5 8
+initializer (39)
+    on left: 18 19, on right: 9
+compound (40)
+    on left: 20 21, on right: 6
+elsif_parts (41)
+    on left: 22 23, on right: 20 23
+else_part (42)
+    on left: 24 25, on right: 20
+block (43)
+    on left: 26, on right: 20 21 23 25
+scope_enter (44)
+    on left: 27, on right: 26
+condition (45)
+    on left: 28 29 30 31, on right: 20 21 23
+comparison (46)
+    on left: 32 33 34 35 36 37, on right: 31
+signed_integer (47)
+    on left: 38 39 40, on right: 29 31
+arguments (48)
+    on left: 41 42, on right: 15 16 17 42
+output_expression (49)
+    on left: 43 44 45, on right: 41 44 45
+output_product (50)
+    on left: 46 47 48, on right: 43 47 48
+output_unary (51)
+    on left: 49 50 51 52 53, on right: 46
+expression (52)
+    on left: 54 55 56, on right: 10 19 42 55 56 66
+product (53)
+    on left: 57 58 59, on right: 44 45 54 55 56 58 59
+unary (54)
+    on left: 60 61 62, on right: 47 48 52 53 57 58 59 61 62
+atom (55)
+    on left: 63 64 65 66, on right: 60
+
+
+state 0
+
+    0 $accept: . program $end
+
+    $default  reduce using rule 3 (completed)
+
+    program    go to state 1
+    sequence   go to state 2
+    completed  go to state 3
+
+
+state 1
+
+    0 $accept: program . $end
+
+    $end  shift, and go to state 4
+
+
+state 2
+
+    1 program: sequence .
+
+    $default  reduce using rule 1 (program)
+
+
+state 3
+
+    2 sequence: completed . tail
+    4 completed: completed . ';'
+    5          | completed . simple ';'
+    6          | completed . compound
+
+    MY     shift, and go to state 5
+    VAR    shift, and go to state 6
+    PRINT  shift, and go to state 7
+    WARN   shift, and go to state 8
+    DIE    shift, and go to state 9
+    IF     shift, and go to state 10
+    WHILE  shift, and go to state 11
+    INC    shift, and go to state 12
+    DEC    shift, and go to state 13
+    ';'    shift, and go to state 14
+
+    $default  reduce using rule 7 (tail)
+
+    tail      go to state 15
+    simple    go to state 16
+    compound  go to state 17
+
+
+state 4
+
+    0 $accept: program $end .
+
+    $default  accept
+
+
+state 5
+
+    9 simple: MY . VAR initializer
+
+    VAR  shift, and go to state 18
+
+
+state 6
+
+   10 simple: VAR . '=' expression
+   12       | VAR . INC
+   14       | VAR . DEC
+
+    INC  shift, and go to state 19
+    DEC  shift, and go to state 20
+    '='  shift, and go to state 21
+
+
+state 7
+
+   15 simple: PRINT . arguments
+
+    VAR     shift, and go to state 22
+    INT     shift, and go to state 23
+    STRING  shift, and go to state 24
+    '+'     shift, and go to state 25
+    '-'     shift, and go to state 26
+
+    arguments          go to state 27
+    output_expression  go to state 28
+    output_product     go to state 29
+    output_unary       go to state 30
+
+
+state 8
+
+   16 simple: WARN . arguments
+
+    VAR     shift, and go to state 22
+    INT     shift, and go to state 23
+    STRING  shift, and go to state 24
+    '+'     shift, and go to state 25
+    '-'     shift, and go to state 26
+
+    arguments          go to state 31
+    output_expression  go to state 28
+    output_product     go to state 29
+    output_unary       go to state 30
+
+
+state 9
+
+   17 simple: DIE . arguments
+
+    VAR     shift, and go to state 22
+    INT     shift, and go to state 23
+    STRING  shift, and go to state 24
+    '+'     shift, and go to state 25
+    '-'     shift, and go to state 26
+
+    arguments          go to state 32
+    output_expression  go to state 28
+    output_product     go to state 29
+    output_unary       go to state 30
+
+
+state 10
+
+   20 compound: IF . '(' condition ')' block elsif_parts else_part
+
+    '('  shift, and go to state 33
+
+
+state 11
+
+   21 compound: WHILE . '(' condition ')' block
+
+    '('  shift, and go to state 34
+
+
+state 12
+
+   11 simple: INC . VAR
+
+    VAR  shift, and go to state 35
+
+
+state 13
+
+   13 simple: DEC . VAR
+
+    VAR  shift, and go to state 36
+
+
+state 14
+
+    4 completed: completed ';' .
+
+    $default  reduce using rule 4 (completed)
+
+
+state 15
+
+    2 sequence: completed tail .
+
+    $default  reduce using rule 2 (sequence)
+
+
+state 16
+
+    5 completed: completed simple . ';'
+    8 tail: simple .
+
+    ';'  shift, and go to state 37
+
+    $default  reduce using rule 8 (tail)
+
+
+state 17
+
+    6 completed: completed compound .
+
+    $default  reduce using rule 6 (completed)
+
+
+state 18
+
+    9 simple: MY VAR . initializer
+
+    '='  shift, and go to state 38
+
+    $default  reduce using rule 18 (initializer)
+
+    initializer  go to state 39
+
+
+state 19
+
+   12 simple: VAR INC .
+
+    $default  reduce using rule 12 (simple)
+
+
+state 20
+
+   14 simple: VAR DEC .
+
+    $default  reduce using rule 14 (simple)
+
+
+state 21
+
+   10 simple: VAR '=' . expression
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    expression  go to state 46
+    product     go to state 47
+    unary       go to state 48
+    atom        go to state 49
+
+
+state 22
+
+   51 output_unary: VAR .
+
+    $default  reduce using rule 51 (output_unary)
+
+
+state 23
+
+   49 output_unary: INT .
+
+    $default  reduce using rule 49 (output_unary)
+
+
+state 24
+
+   50 output_unary: STRING .
+
+    $default  reduce using rule 50 (output_unary)
+
+
+state 25
+
+   52 output_unary: '+' . unary
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    unary  go to state 50
+    atom   go to state 49
+
+
+state 26
+
+   53 output_unary: '-' . unary
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    unary  go to state 51
+    atom   go to state 49
+
+
+state 27
+
+   15 simple: PRINT arguments .
+   42 arguments: arguments . ',' expression
+
+    ','  shift, and go to state 52
+
+    $default  reduce using rule 15 (simple)
+
+
+state 28
+
+   41 arguments: output_expression .
+   44 output_expression: output_expression . '+' product
+   45                  | output_expression . '-' product
+
+    '+'  shift, and go to state 53
+    '-'  shift, and go to state 54
+
+    $default  reduce using rule 41 (arguments)
+
+
+state 29
+
+   43 output_expression: output_product .
+   47 output_product: output_product . '*' unary
+   48               | output_product . '/' unary
+
+    '*'  shift, and go to state 55
+    '/'  shift, and go to state 56
+
+    $default  reduce using rule 43 (output_expression)
+
+
+state 30
+
+   46 output_product: output_unary .
+
+    $default  reduce using rule 46 (output_product)
+
+
+state 31
+
+   16 simple: WARN arguments .
+   42 arguments: arguments . ',' expression
+
+    ','  shift, and go to state 52
+
+    $default  reduce using rule 16 (simple)
+
+
+state 32
+
+   17 simple: DIE arguments .
+   42 arguments: arguments . ',' expression
+
+    ','  shift, and go to state 52
+
+    $default  reduce using rule 17 (simple)
+
+
+state 33
+
+   20 compound: IF '(' . condition ')' block elsif_parts else_part
+
+    VAR     shift, and go to state 57
+    INT     shift, and go to state 58
+    STRING  shift, and go to state 59
+    '+'     shift, and go to state 60
+    '-'     shift, and go to state 61
+
+    condition       go to state 62
+    signed_integer  go to state 63
+
+
+state 34
+
+   21 compound: WHILE '(' . condition ')' block
+
+    VAR     shift, and go to state 57
+    INT     shift, and go to state 58
+    STRING  shift, and go to state 59
+    '+'     shift, and go to state 60
+    '-'     shift, and go to state 61
+
+    condition       go to state 64
+    signed_integer  go to state 63
+
+
+state 35
+
+   11 simple: INC VAR .
+
+    $default  reduce using rule 11 (simple)
+
+
+state 36
+
+   13 simple: DEC VAR .
+
+    $default  reduce using rule 13 (simple)
+
+
+state 37
+
+    5 completed: completed simple ';' .
+
+    $default  reduce using rule 5 (completed)
+
+
+state 38
+
+   19 initializer: '=' . expression
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    expression  go to state 65
+    product     go to state 47
+    unary       go to state 48
+    atom        go to state 49
+
+
+state 39
+
+    9 simple: MY VAR initializer .
+
+    $default  reduce using rule 9 (simple)
+
+
+state 40
+
+   65 atom: VAR .
+
+    $default  reduce using rule 65 (atom)
+
+
+state 41
+
+   63 atom: INT .
+
+    $default  reduce using rule 63 (atom)
+
+
+state 42
+
+   64 atom: STRING .
+
+    $default  reduce using rule 64 (atom)
+
+
+state 43
+
+   66 atom: '(' . expression ')'
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    expression  go to state 66
+    product     go to state 47
+    unary       go to state 48
+    atom        go to state 49
+
+
+state 44
+
+   61 unary: '+' . unary
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    unary  go to state 67
+    atom   go to state 49
+
+
+state 45
+
+   62 unary: '-' . unary
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    unary  go to state 68
+    atom   go to state 49
+
+
+state 46
+
+   10 simple: VAR '=' expression .
+   55 expression: expression . '+' product
+   56           | expression . '-' product
+
+    '+'  shift, and go to state 69
+    '-'  shift, and go to state 70
+
+    $default  reduce using rule 10 (simple)
+
+
+state 47
+
+   54 expression: product .
+   58 product: product . '*' unary
+   59        | product . '/' unary
+
+    '*'  shift, and go to state 71
+    '/'  shift, and go to state 72
+
+    $default  reduce using rule 54 (expression)
+
+
+state 48
+
+   57 product: unary .
+
+    $default  reduce using rule 57 (product)
+
+
+state 49
+
+   60 unary: atom .
+
+    $default  reduce using rule 60 (unary)
+
+
+state 50
+
+   52 output_unary: '+' unary .
+
+    $default  reduce using rule 52 (output_unary)
+
+
+state 51
+
+   53 output_unary: '-' unary .
+
+    $default  reduce using rule 53 (output_unary)
+
+
+state 52
+
+   42 arguments: arguments ',' . expression
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    expression  go to state 73
+    product     go to state 47
+    unary       go to state 48
+    atom        go to state 49
+
+
+state 53
+
+   44 output_expression: output_expression '+' . product
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    product  go to state 74
+    unary    go to state 48
+    atom     go to state 49
+
+
+state 54
+
+   45 output_expression: output_expression '-' . product
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    product  go to state 75
+    unary    go to state 48
+    atom     go to state 49
+
+
+state 55
+
+   47 output_product: output_product '*' . unary
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    unary  go to state 76
+    atom   go to state 49
+
+
+state 56
+
+   48 output_product: output_product '/' . unary
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    unary  go to state 77
+    atom   go to state 49
+
+
+state 57
+
+   28 condition: VAR .
+   31          | VAR . comparison signed_integer
+
+    EQ  shift, and go to state 78
+    NE  shift, and go to state 79
+    LT  shift, and go to state 80
+    LE  shift, and go to state 81
+    GT  shift, and go to state 82
+    GE  shift, and go to state 83
+
+    $default  reduce using rule 28 (condition)
+
+    comparison  go to state 84
+
+
+state 58
+
+   38 signed_integer: INT .
+
+    $default  reduce using rule 38 (signed_integer)
+
+
+state 59
+
+   30 condition: STRING .
+
+    $default  reduce using rule 30 (condition)
+
+
+state 60
+
+   39 signed_integer: '+' . INT
+
+    INT  shift, and go to state 85
+
+
+state 61
+
+   40 signed_integer: '-' . INT
+
+    INT  shift, and go to state 86
+
+
+state 62
+
+   20 compound: IF '(' condition . ')' block elsif_parts else_part
+
+    ')'  shift, and go to state 87
+
+
+state 63
+
+   29 condition: signed_integer .
+
+    $default  reduce using rule 29 (condition)
+
+
+state 64
+
+   21 compound: WHILE '(' condition . ')' block
+
+    ')'  shift, and go to state 88
+
+
+state 65
+
+   19 initializer: '=' expression .
+   55 expression: expression . '+' product
+   56           | expression . '-' product
+
+    '+'  shift, and go to state 69
+    '-'  shift, and go to state 70
+
+    $default  reduce using rule 19 (initializer)
+
+
+state 66
+
+   55 expression: expression . '+' product
+   56           | expression . '-' product
+   66 atom: '(' expression . ')'
+
+    ')'  shift, and go to state 89
+    '+'  shift, and go to state 69
+    '-'  shift, and go to state 70
+
+
+state 67
+
+   61 unary: '+' unary .
+
+    $default  reduce using rule 61 (unary)
+
+
+state 68
+
+   62 unary: '-' unary .
+
+    $default  reduce using rule 62 (unary)
+
+
+state 69
+
+   55 expression: expression '+' . product
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    product  go to state 90
+    unary    go to state 48
+    atom     go to state 49
+
+
+state 70
+
+   56 expression: expression '-' . product
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    product  go to state 91
+    unary    go to state 48
+    atom     go to state 49
+
+
+state 71
+
+   58 product: product '*' . unary
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    unary  go to state 92
+    atom   go to state 49
+
+
+state 72
+
+   59 product: product '/' . unary
+
+    VAR     shift, and go to state 40
+    INT     shift, and go to state 41
+    STRING  shift, and go to state 42
+    '('     shift, and go to state 43
+    '+'     shift, and go to state 44
+    '-'     shift, and go to state 45
+
+    unary  go to state 93
+    atom   go to state 49
+
+
+state 73
+
+   42 arguments: arguments ',' expression .
+   55 expression: expression . '+' product
+   56           | expression . '-' product
+
+    '+'  shift, and go to state 69
+    '-'  shift, and go to state 70
+
+    $default  reduce using rule 42 (arguments)
+
+
+state 74
+
+   44 output_expression: output_expression '+' product .
+   58 product: product . '*' unary
+   59        | product . '/' unary
+
+    '*'  shift, and go to state 71
+    '/'  shift, and go to state 72
+
+    $default  reduce using rule 44 (output_expression)
+
+
+state 75
+
+   45 output_expression: output_expression '-' product .
+   58 product: product . '*' unary
+   59        | product . '/' unary
+
+    '*'  shift, and go to state 71
+    '/'  shift, and go to state 72
+
+    $default  reduce using rule 45 (output_expression)
+
+
+state 76
+
+   47 output_product: output_product '*' unary .
+
+    $default  reduce using rule 47 (output_product)
+
+
+state 77
+
+   48 output_product: output_product '/' unary .
+
+    $default  reduce using rule 48 (output_product)
+
+
+state 78
+
+   32 comparison: EQ .
+
+    $default  reduce using rule 32 (comparison)
+
+
+state 79
+
+   33 comparison: NE .
+
+    $default  reduce using rule 33 (comparison)
+
+
+state 80
+
+   34 comparison: LT .
+
+    $default  reduce using rule 34 (comparison)
+
+
+state 81
+
+   35 comparison: LE .
+
+    $default  reduce using rule 35 (comparison)
+
+
+state 82
+
+   36 comparison: GT .
+
+    $default  reduce using rule 36 (comparison)
+
+
+state 83
+
+   37 comparison: GE .
+
+    $default  reduce using rule 37 (comparison)
+
+
+state 84
+
+   31 condition: VAR comparison . signed_integer
+
+    INT  shift, and go to state 58
+    '+'  shift, and go to state 60
+    '-'  shift, and go to state 61
+
+    signed_integer  go to state 94
+
+
+state 85
+
+   39 signed_integer: '+' INT .
+
+    $default  reduce using rule 39 (signed_integer)
+
+
+state 86
+
+   40 signed_integer: '-' INT .
+
+    $default  reduce using rule 40 (signed_integer)
+
+
+state 87
+
+   20 compound: IF '(' condition ')' . block elsif_parts else_part
+
+    '{'  shift, and go to state 95
+
+    block  go to state 96
+
+
+state 88
+
+   21 compound: WHILE '(' condition ')' . block
+
+    '{'  shift, and go to state 95
+
+    block  go to state 97
+
+
+state 89
+
+   66 atom: '(' expression ')' .
+
+    $default  reduce using rule 66 (atom)
+
+
+state 90
+
+   55 expression: expression '+' product .
+   58 product: product . '*' unary
+   59        | product . '/' unary
+
+    '*'  shift, and go to state 71
+    '/'  shift, and go to state 72
+
+    $default  reduce using rule 55 (expression)
+
+
+state 91
+
+   56 expression: expression '-' product .
+   58 product: product . '*' unary
+   59        | product . '/' unary
+
+    '*'  shift, and go to state 71
+    '/'  shift, and go to state 72
+
+    $default  reduce using rule 56 (expression)
+
+
+state 92
+
+   58 product: product '*' unary .
+
+    $default  reduce using rule 58 (product)
+
+
+state 93
+
+   59 product: product '/' unary .
+
+    $default  reduce using rule 59 (product)
+
+
+state 94
+
+   31 condition: VAR comparison signed_integer .
+
+    $default  reduce using rule 31 (condition)
+
+
+state 95
+
+   26 block: '{' . scope_enter sequence '}'
+
+    $default  reduce using rule 27 (scope_enter)
+
+    scope_enter  go to state 98
+
+
+state 96
+
+   20 compound: IF '(' condition ')' block . elsif_parts else_part
+
+    $default  reduce using rule 22 (elsif_parts)
+
+    elsif_parts  go to state 99
+
+
+state 97
+
+   21 compound: WHILE '(' condition ')' block .
+
+    $default  reduce using rule 21 (compound)
+
+
+state 98
+
+   26 block: '{' scope_enter . sequence '}'
+
+    $default  reduce using rule 3 (completed)
+
+    sequence   go to state 100
+    completed  go to state 3
+
+
+state 99
+
+   20 compound: IF '(' condition ')' block elsif_parts . else_part
+   23 elsif_parts: elsif_parts . ELSIF '(' condition ')' block
+
+    ELSIF  shift, and go to state 101
+    ELSE   shift, and go to state 102
+
+    $default  reduce using rule 24 (else_part)
+
+    else_part  go to state 103
+
+
+state 100
+
+   26 block: '{' scope_enter sequence . '}'
+
+    '}'  shift, and go to state 104
+
+
+state 101
+
+   23 elsif_parts: elsif_parts ELSIF . '(' condition ')' block
+
+    '('  shift, and go to state 105
+
+
+state 102
+
+   25 else_part: ELSE . block
+
+    '{'  shift, and go to state 95
+
+    block  go to state 106
+
+
+state 103
+
+   20 compound: IF '(' condition ')' block elsif_parts else_part .
+
+    $default  reduce using rule 20 (compound)
+
+
+state 104
+
+   26 block: '{' scope_enter sequence '}' .
+
+    $default  reduce using rule 26 (block)
+
+
+state 105
+
+   23 elsif_parts: elsif_parts ELSIF '(' . condition ')' block
+
+    VAR     shift, and go to state 57
+    INT     shift, and go to state 58
+    STRING  shift, and go to state 59
+    '+'     shift, and go to state 60
+    '-'     shift, and go to state 61
+
+    condition       go to state 107
+    signed_integer  go to state 63
+
+
+state 106
+
+   25 else_part: ELSE block .
+
+    $default  reduce using rule 25 (else_part)
+
+
+state 107
+
+   23 elsif_parts: elsif_parts ELSIF '(' condition . ')' block
+
+    ')'  shift, and go to state 108
+
+
+state 108
+
+   23 elsif_parts: elsif_parts ELSIF '(' condition ')' . block
+
+    '{'  shift, and go to state 95
+
+    block  go to state 109
+
+
+state 109
+
+   23 elsif_parts: elsif_parts ELSIF '(' condition ')' block .
+
+    $default  reduce using rule 23 (elsif_parts)

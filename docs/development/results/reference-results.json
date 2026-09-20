@@ -1,0 +1,650 @@
+{
+  "scope": "reference Perl only; Z80 acceptance remains pending",
+  "version": "v5.44.0",
+  "config": [
+    "version=5.44.0",
+    "archname=darwin-2level",
+    "ivsize=8",
+    "nvsize=8",
+    "cc=cc",
+    "ccflags=-fno-common -DPERL_DARWIN -DNO_THREAD_SAFE_QUERYLOCALE -DNO_POSIX_2008_LOCALE -DHAS_BROKEN_LANGINFO_CODESET -DNO_LOCALE_COLLATE -fno-strict-aliasing -pipe -fstack-protector-strong"
+  ],
+  "cases_sha256": "3ee86d42f34b918c9b9e64aace646cd4d726e4da2d7ba862283b749abbcb6f50",
+  "conditions": {
+    "strict": false,
+    "warnings": false,
+    "locale": "C",
+    "source_filename": "case.pl",
+    "integer_pragma": "Only for separately labelled integer-division cases"
+  },
+  "cases": [
+    {
+      "id": "print_string",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "hello",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "print_list",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "ab\n",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "semicolon_eof",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "hello",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "empty_source",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "uninitialized_lexical",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "[]\n",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "uninitialized_global",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "[]\n",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "global_assignment",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "7\n",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "global_update",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "1,-1\n",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "prefix_postfix",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "2",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "reassign_types",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "abc-4",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "copy_independent",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "7,8",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "display_then_add",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "12:15",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "undef_arithmetic",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "2[]",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "same_variable_twice",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "6",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "same_variable_nested",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "12",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "precedence",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "14",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "parentheses",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "20",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "left_associative",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "5",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "negative_display",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "-32768",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "integer_division",
+      "mode": "integer",
+      "returncode": 0,
+      "actual": {
+        "stdout": "1,-1,-1,1",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "global_survives_block",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "3",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "my_initializer_global",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "11,10",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "my_initializer_lexical",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "11,10",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "global_after_scope",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "[]9",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "outer_mutation",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "2",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "same_scope_redeclare",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "2",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "declaration_before_use",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "4,5",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "if_elsif_first",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "b",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "if_else",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "b",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "if_no_else",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "b",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "false_values",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "ok",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "true_strings",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "ab",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "all_comparisons",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "abcdef",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "branch_no_side_effect",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "1",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "block_semicolon_omission",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "ab",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "while_zero",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "ok",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "while_one",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "10",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "while_many",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "012",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "loop_undef_reset",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "[][][]",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "loop_initializer",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "333",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "nested_loop_branch",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "abab",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "comment",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "a#b",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "double_escapes",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "a\nb\tc\r\"\\$@",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "single_escapes",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "a\\nb'c\\d",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "warn_continues",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "after",
+        "stderr": "hi\n",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "warn_location",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "after",
+        "stderr": "hi at case.pl line 1.\n",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "warn_empty",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "",
+        "stderr": "Warning: something's wrong at case.pl line 1.\n",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "die_newline",
+      "mode": "normal",
+      "returncode": 255,
+      "actual": {
+        "stdout": "",
+        "stderr": "hi\n",
+        "termination": "abnormal"
+      },
+      "passed": true
+    },
+    {
+      "id": "die_final",
+      "mode": "normal",
+      "returncode": 255,
+      "actual": {
+        "stdout": "",
+        "stderr": "hello at case.pl line 1.\n",
+        "termination": "abnormal"
+      },
+      "passed": true
+    },
+    {
+      "id": "die_empty",
+      "mode": "normal",
+      "returncode": 255,
+      "actual": {
+        "stdout": "",
+        "stderr": "Died at case.pl line 1.\n",
+        "termination": "abnormal"
+      },
+      "passed": true
+    },
+    {
+      "id": "diagnostic_line",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "",
+        "stderr": "hi at case.pl line 2.\n",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "die_in_false_branch",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "ok",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "divide_zero",
+      "mode": "normal",
+      "returncode": 255,
+      "actual": {
+        "stdout": "",
+        "stderr": "Illegal division by zero at case.pl line 1.\n",
+        "termination": "abnormal"
+      },
+      "passed": true
+    },
+    {
+      "id": "print_group_unary_plus",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "9",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "warn_multiline_start",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "",
+        "stderr": "hi at case.pl line 1.\n",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "string_copy_independent",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "ba",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    },
+    {
+      "id": "undef_copy_independent",
+      "mode": "normal",
+      "returncode": 0,
+      "actual": {
+        "stdout": "[]",
+        "stderr": "",
+        "termination": "normal"
+      },
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

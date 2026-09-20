@@ -1,0 +1,71 @@
+{
+  "input": "examples/m1/hello.asm (hand-built OP tree)",
+  "stdout": "Hello from Z80 Perl!\n",
+  "stderr": "",
+  "termination": "normal",
+  "exitCode": 0,
+  "fault": null,
+  "tstates": 8383,
+  "phases": [
+    {
+      "phase": 1,
+      "tstates": 131
+    },
+    {
+      "phase": 2,
+      "tstates": 383
+    },
+    {
+      "phase": 3,
+      "tstates": 8348
+    }
+  ],
+  "runPhaseTstates": 7965,
+  "traceEnabled": true,
+  "trace": [
+    {
+      "id": 1,
+      "tstates": 787,
+      "pc": 377,
+      "cpuSp": 65534
+    },
+    {
+      "id": 2,
+      "tstates": 1913,
+      "pc": 377,
+      "cpuSp": 65534
+    },
+    {
+      "id": 3,
+      "tstates": 3039,
+      "pc": 377,
+      "cpuSp": 65534
+    },
+    {
+      "id": 4,
+      "tstates": 4185,
+      "pc": 377,
+      "cpuSp": 65534
+    }
+  ],
+  "traceCount": 4,
+  "valueStackFinalBytes": 0,
+  "valueStackHighWaterBytes": 6,
+  "cpuStackHighWaterBytes": 8,
+  "registers": {
+    "a": 0,
+    "f": 68,
+    "b": 0,
+    "c": 0,
+    "d": 184,
+    "e": 0,
+    "h": 0,
+    "l": 0,
+    "ix": 30768,
+    "iy": 0,
+    "sp": 65534,
+    "pc": 794,
+    "i": 0,
+    "r": 120
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "z80-perl",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "record:m1": "node tools/m1/record.mjs",
+    "build:m1": "node tools/m1/build.mjs",
+    "test:m1": "npm run build:m1 && node --test tests/m1/*.test.mjs",
+    "demo:m1": "npm run build:m1 && node tools/m1/demo.mjs",
+    "test:dependencies": "vitest run --config tools/m1/vitest.config.mjs",
+    "test": "npm run test:dependencies && npm run test:m1"
+  },
+  "devDependencies": { "esbuild": "0.25.12", "vitest": "3.2.4" }
+}

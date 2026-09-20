@@ -1,0 +1,18 @@
+{
+  "version": "5.44.0",
+  "channel": "stable",
+  "selected_on": "2026-09-20",
+  "policy": "Pinned by user request; do not change without user agreement.",
+  "release_url": "https://www.nntp.perl.org/group/perl.perl5.porters/2026/07/msg271063.html",
+  "archive_url": "https://www.cpan.org/src/5.0/perl-5.44.0.tar.gz",
+  "archive_sha256": "3b855066b92491cb40e86affb1ca57d1a388aa43e51b91c7806a32c2f65f96c3",
+  "source_tag": "v5.44.0",
+  "documentation_base": "https://perldoc.perl.org/5.44.0/",
+  "comparison": {
+    "strict": false,
+    "warnings": false,
+    "locale": "C",
+    "source_filename": "case.pl",
+    "integer_pragma": "Only for separately labelled integer-division cases"
+  }
+}

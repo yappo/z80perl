@@ -1,0 +1,238 @@
+{
+  "scope": "host token-level grammar experiment; not a Z80 interpreter",
+  "bison": "bison (GNU Bison) 2.3",
+  "grammar_sha256": "a152b5932c47dff4a9e537b908321e5b6a8434a770f0ef6244fb5868a318fe6f",
+  "constants": {
+    "YYFINAL": 4,
+    "YYLAST": 91,
+    "YYNTOKENS": 33,
+    "YYNNTS": 23,
+    "YYNRULES": 67,
+    "YYNSTATES": 110,
+    "YYPACT_NINF": -65,
+    "YYTABLE_NINF": -1
+  },
+  "arrays": [
+    {
+      "name": "yypact",
+      "entries": 110,
+      "offset": 0,
+      "bytes": 220,
+      "min": -65,
+      "max": 78
+    },
+    {
+      "name": "yydefact",
+      "entries": 110,
+      "offset": 220,
+      "bytes": 220,
+      "min": 0,
+      "max": 67
+    },
+    {
+      "name": "yypgoto",
+      "entries": 23,
+      "offset": 440,
+      "bytes": 46,
+      "min": -65,
+      "max": 70
+    },
+    {
+      "name": "yydefgoto",
+      "entries": 23,
+      "offset": 486,
+      "bytes": 46,
+      "min": -1,
+      "max": 103
+    },
+    {
+      "name": "yytable",
+      "entries": 92,
+      "offset": 532,
+      "bytes": 184,
+      "min": 4,
+      "max": 109
+    },
+    {
+      "name": "yycheck",
+      "entries": 92,
+      "offset": 716,
+      "bytes": 184,
+      "min": 0,
+      "max": 108
+    },
+    {
+      "name": "yyr1",
+      "entries": 68,
+      "offset": 900,
+      "bytes": 136,
+      "min": 0,
+      "max": 55
+    },
+    {
+      "name": "yyr2",
+      "entries": 68,
+      "offset": 1036,
+      "bytes": 136,
+      "min": 0,
+      "max": 7
+    }
+  ],
+  "table_bytes": 1172,
+  "table_sha256": "3156ba3776c20e325bebaf2bb59bf92e638234720225ddc372ecfa06f897c8e5",
+  "encoding": "eight arrays in listed order, signed16 little-endian; constants/header and Z80 parser code excluded; lexer must emit internal terminal numbers, not Bison external codes",
+  "conflicts": 0,
+  "token_cases": [
+    {
+      "id": "print",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "eof_no_semicolon",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "block_no_semicolon",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "empty",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "my_unset",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "copy",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "repeated_variable",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "if_chain",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "while",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "unclosed_block",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "missing_semicolon",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "orphan_else",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "condition_assignment",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "condition_declaration",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "variable_comparison",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "chained_comparison",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "expression_increment",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "bare_block",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "empty_print",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "prefix_increment",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "negative_condition",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "print_list",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "elsif_after_else",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "while_then_print",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "parenthesized_print_rejected",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "parenthesized_warn_rejected",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "parenthesized_die_rejected",
+      "accepted": false,
+      "passed": true
+    },
+    {
+      "id": "group_with_unary_plus",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "group_in_second_argument",
+      "accepted": true,
+      "passed": true
+    },
+    {
+      "id": "different_variables_syntax_only",
+      "accepted": true,
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

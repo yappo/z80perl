@@ -1,0 +1,171 @@
+[
+  {
+    "id": "add_overflow",
+    "operation": "add",
+    "operands": [
+      32767,
+      1
+    ],
+    "expected": -32768,
+    "source": "my $x=32767+1; print $x;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "subtract_underflow",
+    "operation": "sub",
+    "operands": [
+      -32768,
+      1
+    ],
+    "expected": 32767,
+    "source": "my $x=-32768-1; print $x;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "multiply_wrap",
+    "operation": "mul",
+    "operands": [
+      300,
+      300
+    ],
+    "expected": 24464,
+    "source": "my $x=300*300; print $x;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "divide_overflow",
+    "operation": "div",
+    "operands": [
+      -32768,
+      -1
+    ],
+    "expected": -32768,
+    "source": "my $x=-32768/-1; print $x;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "divide_pp",
+    "operation": "div",
+    "operands": [
+      5,
+      3
+    ],
+    "expected": 1,
+    "source": "my $x=5/3; print $x;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "divide_np",
+    "operation": "div",
+    "operands": [
+      -5,
+      3
+    ],
+    "expected": -1,
+    "source": "my $x=-5/3; print $x;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "divide_pn",
+    "operation": "div",
+    "operands": [
+      5,
+      -3
+    ],
+    "expected": -1,
+    "source": "my $x=5/-3; print $x;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "divide_nn",
+    "operation": "div",
+    "operands": [
+      -5,
+      -3
+    ],
+    "expected": 1,
+    "source": "my $x=-5/-3; print $x;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "increment_wrap",
+    "operation": "add",
+    "operands": [
+      32767,
+      1
+    ],
+    "expected": -32768,
+    "source": "my $x=32767; $x++; print $x;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "decrement_wrap",
+    "operation": "sub",
+    "operands": [
+      -32768,
+      1
+    ],
+    "expected": 32767,
+    "source": "my $x=-32768; --$x; print $x;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "negate_min",
+    "operation": "neg",
+    "operands": [
+      -32768
+    ],
+    "expected": -32768,
+    "source": "my $x=-32768; print -$x;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "literal_65535",
+    "operation": "literal",
+    "operands": [
+      65535
+    ],
+    "expected": -1,
+    "source": "print 65535;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "literal_65536",
+    "operation": "literal",
+    "operands": [
+      65536
+    ],
+    "expected": 0,
+    "source": "print 65536;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "literal_large",
+    "operation": "literal",
+    "operands": [
+      4294967297
+    ],
+    "expected": 1,
+    "source": "print 4294967297;",
+    "z80_status": "pending"
+  },
+  {
+    "id": "intermediate_wrap",
+    "operation": "sequence",
+    "operands": [
+      [
+        "add",
+        32767,
+        1
+      ],
+      [
+        "div",
+        "previous",
+        2
+      ]
+    ],
+    "expected": -16384,
+    "source": "my $x=(32767+1)/2; print $x;",
+    "z80_status": "pending"
+  }
+]

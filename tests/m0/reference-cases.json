@@ -1,0 +1,539 @@
+[
+  {
+    "id": "print_string",
+    "kind": "perl",
+    "source": "print 'hello';",
+    "expected": {
+      "stdout": "hello",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "print_list",
+    "kind": "perl",
+    "source": "print \"a\", \"b\", \"\\n\";",
+    "expected": {
+      "stdout": "ab\n",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "semicolon_eof",
+    "kind": "perl",
+    "source": "print 'hello'",
+    "expected": {
+      "stdout": "hello",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "empty_source",
+    "kind": "perl",
+    "source": "",
+    "expected": {
+      "stdout": "",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "uninitialized_lexical",
+    "kind": "perl",
+    "source": "my $x; print \"[\", $x, \"]\\n\";",
+    "expected": {
+      "stdout": "[]\n",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "uninitialized_global",
+    "kind": "perl",
+    "source": "print \"[\", $x, \"]\\n\";",
+    "expected": {
+      "stdout": "[]\n",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "global_assignment",
+    "kind": "perl",
+    "source": "print $x; $x = 7; print $x, \"\\n\";",
+    "expected": {
+      "stdout": "7\n",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "global_update",
+    "kind": "perl",
+    "source": "$x++; $y--; print $x, \",\", $y, \"\\n\";",
+    "expected": {
+      "stdout": "1,-1\n",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "prefix_postfix",
+    "kind": "perl",
+    "source": "my $x=2; ++$x; $x++; --$x; $x--; print $x;",
+    "expected": {
+      "stdout": "2",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "reassign_types",
+    "kind": "perl",
+    "source": "my $x=3; $x=\"abc\"; print $x; $x=-4; print $x;",
+    "expected": {
+      "stdout": "abc-4",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "copy_independent",
+    "kind": "perl",
+    "source": "my $x=7; my $y=$x; $y++; print $x, \",\", $y;",
+    "expected": {
+      "stdout": "7,8",
+      "stderr": "",
+      "termination": "normal"
+    },
+    "decision": "confirmed-2026-09-20"
+  },
+  {
+    "id": "display_then_add",
+    "kind": "perl",
+    "source": "my $x=12; print $x, \":\"; $x=$x+3; print $x;",
+    "expected": {
+      "stdout": "12:15",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "undef_arithmetic",
+    "kind": "perl",
+    "source": "my $x; print $x+2; print \"[\", $x, \"]\";",
+    "expected": {
+      "stdout": "2[]",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "same_variable_twice",
+    "kind": "perl",
+    "source": "my $n=3; print $n+$n;",
+    "expected": {
+      "stdout": "6",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "same_variable_nested",
+    "kind": "perl",
+    "source": "my $n=3; print $n*($n+1);",
+    "expected": {
+      "stdout": "12",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "precedence",
+    "kind": "perl",
+    "source": "my $n=2+3*4; print $n;",
+    "expected": {
+      "stdout": "14",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "parentheses",
+    "kind": "perl",
+    "source": "my $n=(2+3)*4; print $n;",
+    "expected": {
+      "stdout": "20",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "left_associative",
+    "kind": "perl",
+    "source": "my $n=10-3-2; print $n;",
+    "expected": {
+      "stdout": "5",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "negative_display",
+    "kind": "perl",
+    "source": "my $n=-32768; print $n;",
+    "expected": {
+      "stdout": "-32768",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "integer_division",
+    "kind": "perl",
+    "source": "my $n=5/3; print $n, \",\"; $n=-5/3; print $n, \",\"; $n=5/-3; print $n, \",\"; $n=-5/-3; print $n;",
+    "expected": {
+      "stdout": "1,-1,-1,1",
+      "stderr": "",
+      "termination": "normal"
+    },
+    "mode": "integer"
+  },
+  {
+    "id": "global_survives_block",
+    "kind": "perl",
+    "source": "if (1) { $x=3; } print $x;",
+    "expected": {
+      "stdout": "3",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "my_initializer_global",
+    "kind": "perl",
+    "source": "$x=10; if (1) { my $x=$x+1; print $x, \",\"; } print $x;",
+    "expected": {
+      "stdout": "11,10",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "my_initializer_lexical",
+    "kind": "perl",
+    "source": "my $x=10; if (1) { my $x=$x+1; print $x, \",\"; } print $x;",
+    "expected": {
+      "stdout": "11,10",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "global_after_scope",
+    "kind": "perl",
+    "source": "if (1) { my $x=7; } print \"[\", $x, \"]\"; $x=9; print $x;",
+    "expected": {
+      "stdout": "[]9",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "outer_mutation",
+    "kind": "perl",
+    "source": "my $x=1; if (1) { $x=2; } print $x;",
+    "expected": {
+      "stdout": "2",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "same_scope_redeclare",
+    "kind": "perl",
+    "source": "my $x=1; my $x=$x+1; print $x;",
+    "expected": {
+      "stdout": "2",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "declaration_before_use",
+    "kind": "perl",
+    "source": "$x=4; print $x, \",\"; my $x=$x+1; print $x;",
+    "expected": {
+      "stdout": "4,5",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "if_elsif_first",
+    "kind": "perl",
+    "source": "my $x=2; if ($x<0) { print \"a\"; } elsif ($x==2) { print \"b\"; } elsif ($x>0) { print \"c\"; } else { print \"d\"; }",
+    "expected": {
+      "stdout": "b",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "if_else",
+    "kind": "perl",
+    "source": "my $x=0; if ($x) { print \"a\"; } else { print \"b\"; }",
+    "expected": {
+      "stdout": "b",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "if_no_else",
+    "kind": "perl",
+    "source": "if (0) { print \"a\"; } print \"b\";",
+    "expected": {
+      "stdout": "b",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "false_values",
+    "kind": "perl",
+    "source": "my $u; if ($u) {print \"bad\";} if (0) {print \"bad\";} if (\"\") {print \"bad\";} if (\"0\") {print \"bad\";} print \"ok\";",
+    "expected": {
+      "stdout": "ok",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "true_strings",
+    "kind": "perl",
+    "source": "if (\"00\") {print \"a\";} if (\"0.0\") {print \"b\";}",
+    "expected": {
+      "stdout": "ab",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "all_comparisons",
+    "kind": "perl",
+    "source": "my $x=-2; if ($x==-2) {print \"a\";} if ($x!=0) {print \"b\";} if ($x<0) {print \"c\";} if ($x<=-2) {print \"d\";} if ($x>-3) {print \"e\";} if ($x>=-2) {print \"f\";}",
+    "expected": {
+      "stdout": "abcdef",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "branch_no_side_effect",
+    "kind": "perl",
+    "source": "my $x=1; if (0) {$x=9; print \"bad\";} print $x;",
+    "expected": {
+      "stdout": "1",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "block_semicolon_omission",
+    "kind": "perl",
+    "source": "if (1) {print \"a\"} print \"b\"",
+    "expected": {
+      "stdout": "ab",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "while_zero",
+    "kind": "perl",
+    "source": "my $n=0; while ($n) {print \"bad\";} print \"ok\";",
+    "expected": {
+      "stdout": "ok",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "while_one",
+    "kind": "perl",
+    "source": "my $n=1; while ($n) {print $n; $n--;} print $n;",
+    "expected": {
+      "stdout": "10",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "while_many",
+    "kind": "perl",
+    "source": "my $n=0; while ($n<3) {print $n; $n++;}",
+    "expected": {
+      "stdout": "012",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "loop_undef_reset",
+    "kind": "perl",
+    "source": "my $n=0; while ($n<3) {my $x; print \"[\", $x, \"]\"; $x=7; $n++;}",
+    "expected": {
+      "stdout": "[][][]",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "loop_initializer",
+    "kind": "perl",
+    "source": "my $n=0; while ($n<3) {my $x=2; $x++; print $x; $n++;}",
+    "expected": {
+      "stdout": "333",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "nested_loop_branch",
+    "kind": "perl",
+    "source": "my $i=0; while ($i<2) {my $j=0; while ($j<2) {if ($j==0) {print \"a\";} else {print \"b\";} $j++;} $i++;}",
+    "expected": {
+      "stdout": "abab",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "comment",
+    "kind": "perl",
+    "source": "# comment\nprint \"a#b\"; # end\n",
+    "expected": {
+      "stdout": "a#b",
+      "stderr": "",
+      "termination": "normal"
+    },
+    "decision": "M0 lexical detail for review"
+  },
+  {
+    "id": "double_escapes",
+    "kind": "perl",
+    "source": "print \"a\\nb\\tc\\r\\\"\\\\\\$\\@\";",
+    "expected": {
+      "stdout": "a\nb\tc\r\"\\$@",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "single_escapes",
+    "kind": "perl",
+    "source": "print 'a\\nb\\'c\\\\d';",
+    "expected": {
+      "stdout": "a\\nb'c\\d",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "warn_continues",
+    "kind": "perl",
+    "source": "warn \"hi\\n\"; print \"after\";",
+    "expected": {
+      "stdout": "after",
+      "stderr": "hi\n",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "warn_location",
+    "kind": "perl",
+    "source": "warn \"hi\"; print \"after\";",
+    "expected": {
+      "stdout": "after",
+      "stderr": "hi at case.pl line 1.\n",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "warn_empty",
+    "kind": "perl",
+    "source": "warn \"\";",
+    "expected": {
+      "stdout": "",
+      "stderr": "Warning: something's wrong at case.pl line 1.\n",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "die_newline",
+    "kind": "perl",
+    "source": "die \"hi\\n\"; print \"bad\";",
+    "expected": {
+      "stdout": "",
+      "stderr": "hi\n",
+      "termination": "abnormal"
+    }
+  },
+  {
+    "id": "die_final",
+    "kind": "perl",
+    "source": "die 'hello'",
+    "expected": {
+      "stdout": "",
+      "stderr": "hello at case.pl line 1.\n",
+      "termination": "abnormal"
+    }
+  },
+  {
+    "id": "die_empty",
+    "kind": "perl",
+    "source": "die \"\";",
+    "expected": {
+      "stdout": "",
+      "stderr": "Died at case.pl line 1.\n",
+      "termination": "abnormal"
+    }
+  },
+  {
+    "id": "diagnostic_line",
+    "kind": "perl",
+    "source": "my $x=1;\nwarn \"hi\";\n",
+    "expected": {
+      "stdout": "",
+      "stderr": "hi at case.pl line 2.\n",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "die_in_false_branch",
+    "kind": "perl",
+    "source": "if (0) {die \"bad\";} print \"ok\";",
+    "expected": {
+      "stdout": "ok",
+      "stderr": "",
+      "termination": "normal"
+    }
+  },
+  {
+    "id": "divide_zero",
+    "kind": "perl",
+    "source": "my $x=0; print 1/$x; print \"bad\";",
+    "expected": {
+      "stdout": "",
+      "stderr": "Illegal division by zero at case.pl line 1.\n",
+      "termination": "abnormal"
+    }
+  },
+  {"id":"print_group_unary_plus","kind":"perl","source":"print +(1+2)*3;","expected":{"stdout":"9","stderr":"","termination":"normal"}},
+  {"id":"warn_multiline_start","kind":"perl","source":"warn\n \"hi\";\n","expected":{"stdout":"","stderr":"hi at case.pl line 1.\n","termination":"normal"}},
+  {"id":"string_copy_independent","kind":"perl","source":"my $x='a'; my $y=$x; $x='b'; print $x, $y;","expected":{"stdout":"ba","stderr":"","termination":"normal"}},
+  {"id":"undef_copy_independent","kind":"perl","source":"my $x; my $y=$x; $x=1; print '[', $y, ']';","expected":{"stdout":"[]","stderr":"","termination":"normal"}}
+]

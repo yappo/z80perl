@@ -1,0 +1,515 @@
+{
+  "note": "Observed Z80 runs; node:test assertions determine pass/fail.",
+  "observations": [
+    {
+      "name": "hello",
+      "termination": "normal",
+      "exitCode": 0,
+      "stdout": "Hello from Z80 Perl!\n",
+      "stderr": "",
+      "fault": null,
+      "tstates": 8383,
+      "traceCount": 4,
+      "trace": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 6
+    },
+    {
+      "name": "nonlinear-next",
+      "termination": "normal",
+      "exitCode": 0,
+      "stdout": "AB",
+      "stderr": "",
+      "fault": null,
+      "tstates": 5319,
+      "traceCount": 3,
+      "trace": [
+        1,
+        3,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 4
+    },
+    {
+      "name": "two-statements",
+      "termination": "normal",
+      "exitCode": 0,
+      "stdout": "AB",
+      "stderr": "",
+      "fault": null,
+      "tstates": 6322,
+      "traceCount": 4,
+      "trace": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "empty",
+      "termination": "normal",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "fault": null,
+      "tstates": 570,
+      "traceCount": 0,
+      "trace": [],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "empty-string",
+      "termination": "normal",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "fault": null,
+      "tstates": 3394,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "undef",
+      "termination": "normal",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "fault": null,
+      "tstates": 3073,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "constant-preserved",
+      "termination": "normal",
+      "exitCode": 0,
+      "stdout": "abc",
+      "stderr": "",
+      "fault": null,
+      "tstates": 3595,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "underflow",
+      "termination": "abnormal",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 2064,
+      "traceCount": 1,
+      "trace": [
+        1
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "overflow",
+      "termination": "abnormal",
+      "exitCode": 2,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1175627,
+      "traceCount": 1025,
+      "trace": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "valueStackBytes": 2048,
+      "valueStackHighWaterBytes": 2048
+    },
+    {
+      "name": "unbalanced",
+      "termination": "abnormal",
+      "exitCode": 9,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 2453,
+      "traceCount": 1,
+      "trace": [
+        1
+      ],
+      "valueStackBytes": 2,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "bad-entry",
+      "termination": "abnormal",
+      "exitCode": 3,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1461,
+      "traceCount": 0,
+      "trace": [],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "bad-next",
+      "termination": "abnormal",
+      "exitCode": 3,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 2607,
+      "traceCount": 1,
+      "trace": [
+        1
+      ],
+      "valueStackBytes": 2,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "bad-kind",
+      "termination": "abnormal",
+      "exitCode": 3,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1675,
+      "traceCount": 1,
+      "trace": [
+        1
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "bad-handler",
+      "termination": "abnormal",
+      "exitCode": 3,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1743,
+      "traceCount": 1,
+      "trace": [
+        1
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "bad-sv-0",
+      "termination": "abnormal",
+      "exitCode": 4,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1873,
+      "traceCount": 1,
+      "trace": [
+        1
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "bad-sv-2",
+      "termination": "abnormal",
+      "exitCode": 4,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1949,
+      "traceCount": 1,
+      "trace": [
+        1
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "bad-sv-65535",
+      "termination": "abnormal",
+      "exitCode": 4,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1949,
+      "traceCount": 1,
+      "trace": [
+        1
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "bad-argc-0",
+      "termination": "abnormal",
+      "exitCode": 10,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1868,
+      "traceCount": 1,
+      "trace": [
+        1
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "bad-argc-1025",
+      "termination": "abnormal",
+      "exitCode": 10,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1922,
+      "traceCount": 1,
+      "trace": [
+        1
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "bad-argc-65535",
+      "termination": "abnormal",
+      "exitCode": 10,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1922,
+      "traceCount": 1,
+      "trace": [
+        1
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "integer-not-yet-supported",
+      "termination": "abnormal",
+      "exitCode": 5,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 3619,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "unknown-type",
+      "termination": "abnormal",
+      "exitCode": 5,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 3619,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "nonresident-bank",
+      "termination": "abnormal",
+      "exitCode": 6,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 3650,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "bad-string-26623-1",
+      "termination": "abnormal",
+      "exitCode": 7,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 3787,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "bad-string-30720-1",
+      "termination": "abnormal",
+      "exitCode": 7,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 3882,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "bad-string-30719-2",
+      "termination": "abnormal",
+      "exitCode": 7,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 3882,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "bad-string-28672-65535",
+      "termination": "abnormal",
+      "exitCode": 7,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 3831,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "last-byte",
+      "termination": "normal",
+      "exitCode": 0,
+      "stdout": "Z",
+      "stderr": "",
+      "fault": null,
+      "tstates": 3471,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "empty-at-end",
+      "termination": "normal",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "fault": null,
+      "tstates": 3404,
+      "traceCount": 2,
+      "trace": [
+        1,
+        2
+      ],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 2
+    },
+    {
+      "name": "bad-image-{\"version\":2}",
+      "termination": "abnormal",
+      "exitCode": 11,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1059,
+      "traceCount": 0,
+      "trace": [],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "bad-image-{\"opCount\":513}",
+      "termination": "abnormal",
+      "exitCode": 11,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1117,
+      "traceCount": 0,
+      "trace": [],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "bad-image-{\"svCount\":257}",
+      "termination": "abnormal",
+      "exitCode": 11,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 1175,
+      "traceCount": 0,
+      "trace": [],
+      "valueStackBytes": 0,
+      "valueStackHighWaterBytes": 0
+    },
+    {
+      "name": "cpu-stack-boundary",
+      "termination": "abnormal",
+      "exitCode": 8,
+      "stdout": "",
+      "stderr": "M1 runtime error\n",
+      "fault": null,
+      "tstates": 962,
+      "traceCount": 0,
+      "trace": [],
+      "valueStackBytes": -4699,
+      "valueStackHighWaterBytes": -4699
+    }
+  ]
+}

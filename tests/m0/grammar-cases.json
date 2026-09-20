@@ -1,0 +1,308 @@
+[
+  {
+    "id": "print",
+    "tokens": [
+      "PRINT",
+      "STRING",
+      ";"
+    ],
+    "accept": true
+  },
+  {
+    "id": "eof_no_semicolon",
+    "tokens": [
+      "DIE",
+      "STRING"
+    ],
+    "accept": true
+  },
+  {
+    "id": "block_no_semicolon",
+    "tokens": [
+      "IF",
+      "(",
+      "INT",
+      ")",
+      "{",
+      "PRINT",
+      "STRING",
+      "}"
+    ],
+    "accept": true
+  },
+  {
+    "id": "empty",
+    "tokens": [],
+    "accept": true
+  },
+  {
+    "id": "my_unset",
+    "tokens": [
+      "MY",
+      "VAR",
+      ";"
+    ],
+    "accept": true
+  },
+  {
+    "id": "copy",
+    "tokens": [
+      "VAR",
+      "=",
+      "VAR",
+      ";"
+    ],
+    "accept": true
+  },
+  {
+    "id": "repeated_variable",
+    "tokens": [
+      "VAR",
+      "=",
+      "VAR",
+      "*",
+      "(",
+      "VAR",
+      "+",
+      "INT",
+      ")",
+      ";"
+    ],
+    "accept": true
+  },
+  {
+    "id": "if_chain",
+    "tokens": [
+      "IF",
+      "(",
+      "VAR",
+      "LT",
+      "INT",
+      ")",
+      "{",
+      "}",
+      "ELSIF",
+      "(",
+      "VAR",
+      "EQ",
+      "INT",
+      ")",
+      "{",
+      "}",
+      "ELSE",
+      "{",
+      "}"
+    ],
+    "accept": true
+  },
+  {
+    "id": "while",
+    "tokens": [
+      "WHILE",
+      "(",
+      "VAR",
+      "LT",
+      "INT",
+      ")",
+      "{",
+      "VAR",
+      "INC",
+      ";",
+      "}"
+    ],
+    "accept": true
+  },
+  {
+    "id": "unclosed_block",
+    "tokens": [
+      "IF",
+      "(",
+      "INT",
+      ")",
+      "{",
+      "PRINT",
+      "STRING",
+      ";"
+    ],
+    "accept": false
+  },
+  {
+    "id": "missing_semicolon",
+    "tokens": [
+      "PRINT",
+      "STRING",
+      "PRINT",
+      "STRING"
+    ],
+    "accept": false
+  },
+  {
+    "id": "orphan_else",
+    "tokens": [
+      "ELSE",
+      "{",
+      "}"
+    ],
+    "accept": false
+  },
+  {
+    "id": "condition_assignment",
+    "tokens": [
+      "IF",
+      "(",
+      "VAR",
+      "=",
+      "INT",
+      ")",
+      "{",
+      "}"
+    ],
+    "accept": false
+  },
+  {
+    "id": "condition_declaration",
+    "tokens": [
+      "WHILE",
+      "(",
+      "MY",
+      "VAR",
+      ")",
+      "{",
+      "}"
+    ],
+    "accept": false
+  },
+  {
+    "id": "variable_comparison",
+    "tokens": [
+      "IF",
+      "(",
+      "VAR",
+      "LT",
+      "VAR",
+      ")",
+      "{",
+      "}"
+    ],
+    "accept": false
+  },
+  {
+    "id": "chained_comparison",
+    "tokens": [
+      "IF",
+      "(",
+      "VAR",
+      "LT",
+      "INT",
+      "LT",
+      "INT",
+      ")",
+      "{",
+      "}"
+    ],
+    "accept": false
+  },
+  {
+    "id": "expression_increment",
+    "tokens": [
+      "VAR",
+      "=",
+      "VAR",
+      "INC",
+      ";"
+    ],
+    "accept": false
+  },
+  {
+    "id": "bare_block",
+    "tokens": [
+      "{",
+      "}"
+    ],
+    "accept": false
+  },
+  {
+    "id": "empty_print",
+    "tokens": [
+      "PRINT",
+      ";"
+    ],
+    "accept": false
+  },
+  {
+    "id": "prefix_increment",
+    "tokens": [
+      "INC",
+      "VAR",
+      ";"
+    ],
+    "accept": true
+  },
+  {
+    "id": "negative_condition",
+    "tokens": [
+      "IF",
+      "(",
+      "VAR",
+      "GE",
+      "-",
+      "INT",
+      ")",
+      "{",
+      "}"
+    ],
+    "accept": true
+  },
+  {
+    "id": "print_list",
+    "tokens": [
+      "PRINT",
+      "VAR",
+      ",",
+      "STRING",
+      ";"
+    ],
+    "accept": true
+  },
+  {
+    "id": "elsif_after_else",
+    "tokens": [
+      "IF",
+      "(",
+      "INT",
+      ")",
+      "{",
+      "}",
+      "ELSE",
+      "{",
+      "}",
+      "ELSIF",
+      "(",
+      "INT",
+      ")",
+      "{",
+      "}"
+    ],
+    "accept": false
+  },
+  {
+    "id": "while_then_print",
+    "tokens": [
+      "WHILE",
+      "(",
+      "INT",
+      ")",
+      "{",
+      "}",
+      "PRINT",
+      "STRING"
+    ],
+    "accept": true
+  },
+  {"id":"parenthesized_print_rejected","tokens":["PRINT","(","VAR",")",";"],"accept":false},
+  {"id":"parenthesized_warn_rejected","tokens":["WARN","(","STRING",")"],"accept":false},
+  {"id":"parenthesized_die_rejected","tokens":["DIE","(","STRING",")"],"accept":false},
+  {"id":"group_with_unary_plus","tokens":["PRINT","+","(","INT","+","INT",")"],"accept":true},
+  {"id":"group_in_second_argument","tokens":["PRINT","STRING",",","(","INT","+","INT",")"],"accept":true},
+  {"id":"different_variables_syntax_only","tokens":["VAR","=","VAR","+","VAR",";"],"accept":true}
+]

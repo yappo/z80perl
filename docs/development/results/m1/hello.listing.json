@@ -1,0 +1,2946 @@
+[
+  {
+    "file": "runtime/m1.asm",
+    "line": 4,
+    "address": 0,
+    "bytes": [
+      195,
+      0,
+      1
+    ],
+    "source": "JP boot"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 8,
+    "address": 256,
+    "bytes": [
+      243
+    ],
+    "source": "DI"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 9,
+    "address": 257,
+    "bytes": [
+      49,
+      254,
+      255
+    ],
+    "source": "LD SP,CPU_STACK_TOP"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 10,
+    "address": 260,
+    "bytes": [
+      33,
+      0,
+      184
+    ],
+    "source": "LD HL,VALUE_BASE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 11,
+    "address": 263,
+    "bytes": [
+      34,
+      0,
+      200
+    ],
+    "source": "LD (VALUE_SP),HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 12,
+    "address": 266,
+    "bytes": [
+      34,
+      2,
+      200
+    ],
+    "source": "LD (VALUE_HIGH_WATER),HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 13,
+    "address": 269,
+    "bytes": [
+      33,
+      0,
+      0
+    ],
+    "source": "LD HL,0"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 14,
+    "address": 272,
+    "bytes": [
+      34,
+      4,
+      200
+    ],
+    "source": "LD (CURRENT_OP),HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 15,
+    "address": 275,
+    "bytes": [
+      175
+    ],
+    "source": "XOR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 16,
+    "address": 276,
+    "bytes": [
+      50,
+      6,
+      200
+    ],
+    "source": "LD (ERROR_CODE),A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 17,
+    "address": 279,
+    "bytes": [
+      62,
+      1
+    ],
+    "source": "LD A,1"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 18,
+    "address": 281,
+    "bytes": [
+      211,
+      245
+    ],
+    "source": "OUT (PORT_PHASE),A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 19,
+    "address": 283,
+    "bytes": [
+      42,
+      192,
+      0
+    ],
+    "source": "LD HL,(IMAGE_MAGIC)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 20,
+    "address": 286,
+    "bytes": [
+      17,
+      90,
+      80
+    ],
+    "source": "LD DE,0x505A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 21,
+    "address": 289,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 22,
+    "address": 290,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 23,
+    "address": 292,
+    "bytes": [
+      194,
+      247,
+      2
+    ],
+    "source": "JP NZ,error_image"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 24,
+    "address": 295,
+    "bytes": [
+      42,
+      194,
+      0
+    ],
+    "source": "LD HL,(IMAGE_VERSION)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 25,
+    "address": 298,
+    "bytes": [
+      17,
+      1,
+      0
+    ],
+    "source": "LD DE,ABI_VERSION"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 26,
+    "address": 301,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 27,
+    "address": 302,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 28,
+    "address": 304,
+    "bytes": [
+      194,
+      247,
+      2
+    ],
+    "source": "JP NZ,error_image"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 29,
+    "address": 307,
+    "bytes": [
+      42,
+      198,
+      0
+    ],
+    "source": "LD HL,(IMAGE_OP_COUNT)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 30,
+    "address": 310,
+    "bytes": [
+      17,
+      1,
+      2
+    ],
+    "source": "LD DE,OP_CAPACITY+1"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 31,
+    "address": 313,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 32,
+    "address": 314,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 33,
+    "address": 316,
+    "bytes": [
+      210,
+      247,
+      2
+    ],
+    "source": "JP NC,error_image"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 34,
+    "address": 319,
+    "bytes": [
+      42,
+      200,
+      0
+    ],
+    "source": "LD HL,(IMAGE_SV_COUNT)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 35,
+    "address": 322,
+    "bytes": [
+      17,
+      1,
+      1
+    ],
+    "source": "LD DE,SV_CAPACITY+1"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 36,
+    "address": 325,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 37,
+    "address": 326,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 38,
+    "address": 328,
+    "bytes": [
+      210,
+      247,
+      2
+    ],
+    "source": "JP NC,error_image"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 39,
+    "address": 331,
+    "bytes": [
+      62,
+      2
+    ],
+    "source": "LD A,2"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 40,
+    "address": 333,
+    "bytes": [
+      211,
+      245
+    ],
+    "source": "OUT (PORT_PHASE),A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 41,
+    "address": 335,
+    "bytes": [
+      42,
+      196,
+      0
+    ],
+    "source": "LD HL,(IMAGE_ENTRY)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 45,
+    "address": 338,
+    "bytes": [
+      124
+    ],
+    "source": "LD A,H"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 46,
+    "address": 339,
+    "bytes": [
+      181
+    ],
+    "source": "OR L"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 47,
+    "address": 340,
+    "bytes": [
+      202,
+      164,
+      1
+    ],
+    "source": "JP Z,runops_done"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 48,
+    "address": 343,
+    "bytes": [
+      34,
+      4,
+      200
+    ],
+    "source": "LD (CURRENT_OP),HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 50,
+    "address": 346,
+    "bytes": [
+      33,
+      0,
+      0
+    ],
+    "source": "LD HL,0"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 51,
+    "address": 349,
+    "bytes": [
+      57
+    ],
+    "source": "ADD HL,SP"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 52,
+    "address": 350,
+    "bytes": [
+      17,
+      32,
+      240
+    ],
+    "source": "LD DE,CPU_STACK_MIN+32"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 53,
+    "address": 353,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 54,
+    "address": 354,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 55,
+    "address": 356,
+    "bytes": [
+      218,
+      232,
+      2
+    ],
+    "source": "JP C,error_cpu_stack"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 56,
+    "address": 359,
+    "bytes": [
+      42,
+      4,
+      200
+    ],
+    "source": "LD HL,(CURRENT_OP)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 57,
+    "address": 362,
+    "bytes": [
+      205,
+      180,
+      1
+    ],
+    "source": "CALL resolve_op"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 58,
+    "address": 365,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 59,
+    "address": 366,
+    "bytes": [
+      221,
+      225
+    ],
+    "source": "POP IX"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 60,
+    "address": 368,
+    "bytes": [
+      42,
+      4,
+      200
+    ],
+    "source": "LD HL,(CURRENT_OP)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 61,
+    "address": 371,
+    "bytes": [
+      125
+    ],
+    "source": "LD A,L"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 62,
+    "address": 372,
+    "bytes": [
+      211,
+      243
+    ],
+    "source": "OUT (PORT_TRACE_LOW),A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 63,
+    "address": 374,
+    "bytes": [
+      124
+    ],
+    "source": "LD A,H"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 64,
+    "address": 375,
+    "bytes": [
+      211,
+      244
+    ],
+    "source": "OUT (PORT_TRACE_HIGH),A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 66,
+    "address": 377,
+    "bytes": [
+      221,
+      126,
+      0
+    ],
+    "source": "LD A,(IX+0)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 67,
+    "address": 380,
+    "bytes": [
+      254,
+      1
+    ],
+    "source": "CP OP_CONST"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 68,
+    "address": 382,
+    "bytes": [
+      202,
+      140,
+      1
+    ],
+    "source": "JP Z,dispatch_const"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 69,
+    "address": 385,
+    "bytes": [
+      254,
+      2
+    ],
+    "source": "CP OP_PRINT"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 70,
+    "address": 387,
+    "bytes": [
+      194,
+      207,
+      2
+    ],
+    "source": "JP NZ,error_op"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 71,
+    "address": 390,
+    "bytes": [
+      17,
+      38,
+      2
+    ],
+    "source": "LD DE,pp_print"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 72,
+    "address": 393,
+    "bytes": [
+      195,
+      143,
+      1
+    ],
+    "source": "JP dispatch_checked"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 74,
+    "address": 396,
+    "bytes": [
+      17,
+      21,
+      2
+    ],
+    "source": "LD DE,pp_const"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 76,
+    "address": 399,
+    "bytes": [
+      221,
+      110,
+      2
+    ],
+    "source": "LD L,(IX+2)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 77,
+    "address": 402,
+    "bytes": [
+      221,
+      102,
+      3
+    ],
+    "source": "LD H,(IX+3)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 78,
+    "address": 405,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 79,
+    "address": 406,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 80,
+    "address": 407,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 81,
+    "address": 409,
+    "bytes": [
+      194,
+      207,
+      2
+    ],
+    "source": "JP NZ,error_op"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 82,
+    "address": 412,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 83,
+    "address": 413,
+    "bytes": [
+      205,
+      163,
+      1
+    ],
+    "source": "CALL call_handler"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 84,
+    "address": 416,
+    "bytes": [
+      195,
+      82,
+      1
+    ],
+    "source": "JP runops"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 86,
+    "address": 419,
+    "bytes": [
+      233
+    ],
+    "source": "JP (HL)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 89,
+    "address": 420,
+    "bytes": [
+      42,
+      0,
+      200
+    ],
+    "source": "LD HL,(VALUE_SP)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 90,
+    "address": 423,
+    "bytes": [
+      17,
+      0,
+      184
+    ],
+    "source": "LD DE,VALUE_BASE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 91,
+    "address": 426,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 92,
+    "address": 427,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 93,
+    "address": 429,
+    "bytes": [
+      194,
+      237,
+      2
+    ],
+    "source": "JP NZ,error_stack_remains"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 94,
+    "address": 432,
+    "bytes": [
+      175
+    ],
+    "source": "XOR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 95,
+    "address": 433,
+    "bytes": [
+      195,
+      13,
+      3
+    ],
+    "source": "JP machine_exit"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 100,
+    "address": 436,
+    "bytes": [
+      124
+    ],
+    "source": "LD A,H"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 101,
+    "address": 437,
+    "bytes": [
+      181
+    ],
+    "source": "OR L"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 102,
+    "address": 438,
+    "bytes": [
+      202,
+      207,
+      2
+    ],
+    "source": "JP Z,error_op"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 103,
+    "address": 441,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 104,
+    "address": 442,
+    "bytes": [
+      237,
+      91,
+      198,
+      0
+    ],
+    "source": "LD DE,(IMAGE_OP_COUNT)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 105,
+    "address": 446,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 106,
+    "address": 447,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 107,
+    "address": 449,
+    "bytes": [
+      218,
+      199,
+      1
+    ],
+    "source": "JP C,resolve_op_valid"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 108,
+    "address": 452,
+    "bytes": [
+      194,
+      207,
+      2
+    ],
+    "source": "JP NZ,error_op"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 110,
+    "address": 455,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 111,
+    "address": 456,
+    "bytes": [
+      43
+    ],
+    "source": "DEC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 112,
+    "address": 457,
+    "bytes": [
+      41
+    ],
+    "source": "ADD HL,HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 113,
+    "address": 458,
+    "bytes": [
+      41
+    ],
+    "source": "ADD HL,HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 114,
+    "address": 459,
+    "bytes": [
+      41
+    ],
+    "source": "ADD HL,HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 115,
+    "address": 460,
+    "bytes": [
+      41
+    ],
+    "source": "ADD HL,HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 116,
+    "address": 461,
+    "bytes": [
+      17,
+      0,
+      120
+    ],
+    "source": "LD DE,OP_BASE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 117,
+    "address": 464,
+    "bytes": [
+      25
+    ],
+    "source": "ADD HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 118,
+    "address": 465,
+    "bytes": [
+      201
+    ],
+    "source": "RET"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 120,
+    "address": 466,
+    "bytes": [
+      124
+    ],
+    "source": "LD A,H"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 121,
+    "address": 467,
+    "bytes": [
+      181
+    ],
+    "source": "OR L"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 122,
+    "address": 468,
+    "bytes": [
+      202,
+      212,
+      2
+    ],
+    "source": "JP Z,error_sv"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 123,
+    "address": 471,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 124,
+    "address": 472,
+    "bytes": [
+      237,
+      91,
+      200,
+      0
+    ],
+    "source": "LD DE,(IMAGE_SV_COUNT)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 125,
+    "address": 476,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 126,
+    "address": 477,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 127,
+    "address": 479,
+    "bytes": [
+      218,
+      229,
+      1
+    ],
+    "source": "JP C,resolve_sv_valid"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 128,
+    "address": 482,
+    "bytes": [
+      194,
+      212,
+      2
+    ],
+    "source": "JP NZ,error_sv"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 130,
+    "address": 485,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 131,
+    "address": 486,
+    "bytes": [
+      43
+    ],
+    "source": "DEC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 132,
+    "address": 487,
+    "bytes": [
+      41
+    ],
+    "source": "ADD HL,HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 133,
+    "address": 488,
+    "bytes": [
+      41
+    ],
+    "source": "ADD HL,HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 134,
+    "address": 489,
+    "bytes": [
+      41
+    ],
+    "source": "ADD HL,HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 135,
+    "address": 490,
+    "bytes": [
+      17,
+      0,
+      168
+    ],
+    "source": "LD DE,SV_BASE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 136,
+    "address": 493,
+    "bytes": [
+      25
+    ],
+    "source": "ADD HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 137,
+    "address": 494,
+    "bytes": [
+      201
+    ],
+    "source": "RET"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 141,
+    "address": 495,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 142,
+    "address": 496,
+    "bytes": [
+      42,
+      0,
+      200
+    ],
+    "source": "LD HL,(VALUE_SP)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 143,
+    "address": 499,
+    "bytes": [
+      17,
+      0,
+      192
+    ],
+    "source": "LD DE,VALUE_END"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 144,
+    "address": 502,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 145,
+    "address": 503,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 146,
+    "address": 505,
+    "bytes": [
+      210,
+      202,
+      2
+    ],
+    "source": "JP NC,error_overflow"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 147,
+    "address": 508,
+    "bytes": [
+      42,
+      0,
+      200
+    ],
+    "source": "LD HL,(VALUE_SP)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 148,
+    "address": 511,
+    "bytes": [
+      209
+    ],
+    "source": "POP DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 149,
+    "address": 512,
+    "bytes": [
+      115
+    ],
+    "source": "LD (HL),E"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 150,
+    "address": 513,
+    "bytes": [
+      35
+    ],
+    "source": "INC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 151,
+    "address": 514,
+    "bytes": [
+      114
+    ],
+    "source": "LD (HL),D"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 152,
+    "address": 515,
+    "bytes": [
+      35
+    ],
+    "source": "INC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 153,
+    "address": 516,
+    "bytes": [
+      34,
+      0,
+      200
+    ],
+    "source": "LD (VALUE_SP),HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 154,
+    "address": 519,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 155,
+    "address": 520,
+    "bytes": [
+      237,
+      91,
+      2,
+      200
+    ],
+    "source": "LD DE,(VALUE_HIGH_WATER)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 156,
+    "address": 524,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 157,
+    "address": 525,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 158,
+    "address": 527,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 159,
+    "address": 528,
+    "bytes": [
+      216
+    ],
+    "source": "RET C"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 160,
+    "address": 529,
+    "bytes": [
+      34,
+      2,
+      200
+    ],
+    "source": "LD (VALUE_HIGH_WATER),HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 161,
+    "address": 532,
+    "bytes": [
+      201
+    ],
+    "source": "RET"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 164,
+    "address": 533,
+    "bytes": [
+      221,
+      110,
+      10
+    ],
+    "source": "LD L,(IX+10)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 165,
+    "address": 536,
+    "bytes": [
+      221,
+      102,
+      11
+    ],
+    "source": "LD H,(IX+11)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 166,
+    "address": 539,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 167,
+    "address": 540,
+    "bytes": [
+      205,
+      210,
+      1
+    ],
+    "source": "CALL resolve_sv"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 168,
+    "address": 543,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 169,
+    "address": 544,
+    "bytes": [
+      205,
+      239,
+      1
+    ],
+    "source": "CALL push_sv"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 170,
+    "address": 547,
+    "bytes": [
+      195,
+      190,
+      2
+    ],
+    "source": "JP op_next"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 175,
+    "address": 550,
+    "bytes": [
+      221,
+      110,
+      10
+    ],
+    "source": "LD L,(IX+10)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 176,
+    "address": 553,
+    "bytes": [
+      221,
+      102,
+      11
+    ],
+    "source": "LD H,(IX+11)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 177,
+    "address": 556,
+    "bytes": [
+      124
+    ],
+    "source": "LD A,H"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 178,
+    "address": 557,
+    "bytes": [
+      181
+    ],
+    "source": "OR L"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 179,
+    "address": 558,
+    "bytes": [
+      202,
+      242,
+      2
+    ],
+    "source": "JP Z,error_arguments"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 180,
+    "address": 561,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 181,
+    "address": 562,
+    "bytes": [
+      17,
+      1,
+      4
+    ],
+    "source": "LD DE,VALUE_CAPACITY+1"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 182,
+    "address": 565,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 183,
+    "address": 566,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 184,
+    "address": 568,
+    "bytes": [
+      210,
+      242,
+      2
+    ],
+    "source": "JP NC,error_arguments"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 185,
+    "address": 571,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 186,
+    "address": 572,
+    "bytes": [
+      41
+    ],
+    "source": "ADD HL,HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 187,
+    "address": 573,
+    "bytes": [
+      235
+    ],
+    "source": "EX DE,HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 188,
+    "address": 574,
+    "bytes": [
+      42,
+      0,
+      200
+    ],
+    "source": "LD HL,(VALUE_SP)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 189,
+    "address": 577,
+    "bytes": [
+      34,
+      10,
+      200
+    ],
+    "source": "LD (PRINT_END),HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 190,
+    "address": 580,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 191,
+    "address": 581,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 192,
+    "address": 583,
+    "bytes": [
+      218,
+      197,
+      2
+    ],
+    "source": "JP C,error_underflow"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 193,
+    "address": 586,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 194,
+    "address": 587,
+    "bytes": [
+      17,
+      0,
+      184
+    ],
+    "source": "LD DE,VALUE_BASE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 195,
+    "address": 590,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 196,
+    "address": 591,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 197,
+    "address": 593,
+    "bytes": [
+      218,
+      197,
+      2
+    ],
+    "source": "JP C,error_underflow"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 198,
+    "address": 596,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 199,
+    "address": 597,
+    "bytes": [
+      34,
+      8,
+      200
+    ],
+    "source": "LD (PRINT_CURSOR),HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 200,
+    "address": 600,
+    "bytes": [
+      34,
+      0,
+      200
+    ],
+    "source": "LD (VALUE_SP),HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 202,
+    "address": 603,
+    "bytes": [
+      42,
+      8,
+      200
+    ],
+    "source": "LD HL,(PRINT_CURSOR)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 203,
+    "address": 606,
+    "bytes": [
+      237,
+      91,
+      10,
+      200
+    ],
+    "source": "LD DE,(PRINT_END)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 204,
+    "address": 610,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 205,
+    "address": 611,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 206,
+    "address": 613,
+    "bytes": [
+      202,
+      190,
+      2
+    ],
+    "source": "JP Z,op_next"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 207,
+    "address": 616,
+    "bytes": [
+      42,
+      8,
+      200
+    ],
+    "source": "LD HL,(PRINT_CURSOR)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 208,
+    "address": 619,
+    "bytes": [
+      94
+    ],
+    "source": "LD E,(HL)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 209,
+    "address": 620,
+    "bytes": [
+      35
+    ],
+    "source": "INC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 210,
+    "address": 621,
+    "bytes": [
+      86
+    ],
+    "source": "LD D,(HL)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 211,
+    "address": 622,
+    "bytes": [
+      35
+    ],
+    "source": "INC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 212,
+    "address": 623,
+    "bytes": [
+      34,
+      8,
+      200
+    ],
+    "source": "LD (PRINT_CURSOR),HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 213,
+    "address": 626,
+    "bytes": [
+      235
+    ],
+    "source": "EX DE,HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 214,
+    "address": 627,
+    "bytes": [
+      205,
+      210,
+      1
+    ],
+    "source": "CALL resolve_sv"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 215,
+    "address": 630,
+    "bytes": [
+      126
+    ],
+    "source": "LD A,(HL)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 216,
+    "address": 631,
+    "bytes": [
+      254,
+      0
+    ],
+    "source": "CP SV_UNDEF"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 217,
+    "address": 633,
+    "bytes": [
+      202,
+      91,
+      2
+    ],
+    "source": "JP Z,print_argument"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 218,
+    "address": 636,
+    "bytes": [
+      254,
+      2
+    ],
+    "source": "CP SV_PV"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 219,
+    "address": 638,
+    "bytes": [
+      194,
+      217,
+      2
+    ],
+    "source": "JP NZ,error_type"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 220,
+    "address": 641,
+    "bytes": [
+      35
+    ],
+    "source": "INC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 221,
+    "address": 642,
+    "bytes": [
+      126
+    ],
+    "source": "LD A,(HL)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 222,
+    "address": 643,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 223,
+    "address": 644,
+    "bytes": [
+      194,
+      222,
+      2
+    ],
+    "source": "JP NZ,error_bank"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 224,
+    "address": 647,
+    "bytes": [
+      35
+    ],
+    "source": "INC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 225,
+    "address": 648,
+    "bytes": [
+      94
+    ],
+    "source": "LD E,(HL)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 226,
+    "address": 649,
+    "bytes": [
+      35
+    ],
+    "source": "INC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 227,
+    "address": 650,
+    "bytes": [
+      86
+    ],
+    "source": "LD D,(HL)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 228,
+    "address": 651,
+    "bytes": [
+      35
+    ],
+    "source": "INC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 229,
+    "address": 652,
+    "bytes": [
+      78
+    ],
+    "source": "LD C,(HL)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 230,
+    "address": 653,
+    "bytes": [
+      35
+    ],
+    "source": "INC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 231,
+    "address": 654,
+    "bytes": [
+      70
+    ],
+    "source": "LD B,(HL)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 232,
+    "address": 655,
+    "bytes": [
+      235
+    ],
+    "source": "EX DE,HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 233,
+    "address": 656,
+    "bytes": [
+      205,
+      160,
+      2
+    ],
+    "source": "CALL check_string"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 235,
+    "address": 659,
+    "bytes": [
+      120
+    ],
+    "source": "LD A,B"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 236,
+    "address": 660,
+    "bytes": [
+      177
+    ],
+    "source": "OR C"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 237,
+    "address": 661,
+    "bytes": [
+      202,
+      91,
+      2
+    ],
+    "source": "JP Z,print_argument"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 238,
+    "address": 664,
+    "bytes": [
+      126
+    ],
+    "source": "LD A,(HL)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 239,
+    "address": 665,
+    "bytes": [
+      211,
+      240
+    ],
+    "source": "OUT (PORT_STDOUT),A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 240,
+    "address": 667,
+    "bytes": [
+      35
+    ],
+    "source": "INC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 241,
+    "address": 668,
+    "bytes": [
+      11
+    ],
+    "source": "DEC BC"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 242,
+    "address": 669,
+    "bytes": [
+      195,
+      147,
+      2
+    ],
+    "source": "JP print_bytes"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 246,
+    "address": 672,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 247,
+    "address": 673,
+    "bytes": [
+      17,
+      0,
+      104
+    ],
+    "source": "LD DE,CONST_BASE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 248,
+    "address": 676,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 249,
+    "address": 677,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 250,
+    "address": 679,
+    "bytes": [
+      218,
+      227,
+      2
+    ],
+    "source": "JP C,error_string"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 251,
+    "address": 682,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 252,
+    "address": 683,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 253,
+    "address": 684,
+    "bytes": [
+      9
+    ],
+    "source": "ADD HL,BC"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 254,
+    "address": 685,
+    "bytes": [
+      218,
+      227,
+      2
+    ],
+    "source": "JP C,error_string"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 255,
+    "address": 688,
+    "bytes": [
+      17,
+      0,
+      120
+    ],
+    "source": "LD DE,CONST_END"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 256,
+    "address": 691,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 257,
+    "address": 692,
+    "bytes": [
+      237,
+      82
+    ],
+    "source": "SBC HL,DE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 258,
+    "address": 694,
+    "bytes": [
+      218,
+      188,
+      2
+    ],
+    "source": "JP C,string_valid"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 259,
+    "address": 697,
+    "bytes": [
+      194,
+      227,
+      2
+    ],
+    "source": "JP NZ,error_string"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 261,
+    "address": 700,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 262,
+    "address": 701,
+    "bytes": [
+      201
+    ],
+    "source": "RET"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 264,
+    "address": 702,
+    "bytes": [
+      221,
+      110,
+      4
+    ],
+    "source": "LD L,(IX+4)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 265,
+    "address": 705,
+    "bytes": [
+      221,
+      102,
+      5
+    ],
+    "source": "LD H,(IX+5)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 266,
+    "address": 708,
+    "bytes": [
+      201
+    ],
+    "source": "RET"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 269,
+    "address": 709,
+    "bytes": [
+      62,
+      1
+    ],
+    "source": "LD A,E_UNDERFLOW"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 270,
+    "address": 711,
+    "bytes": [
+      195,
+      249,
+      2
+    ],
+    "source": "JP runtime_error"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 272,
+    "address": 714,
+    "bytes": [
+      62,
+      2
+    ],
+    "source": "LD A,E_OVERFLOW"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 273,
+    "address": 716,
+    "bytes": [
+      195,
+      249,
+      2
+    ],
+    "source": "JP runtime_error"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 275,
+    "address": 719,
+    "bytes": [
+      62,
+      3
+    ],
+    "source": "LD A,E_OP"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 276,
+    "address": 721,
+    "bytes": [
+      195,
+      249,
+      2
+    ],
+    "source": "JP runtime_error"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 278,
+    "address": 724,
+    "bytes": [
+      62,
+      4
+    ],
+    "source": "LD A,E_SV"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 279,
+    "address": 726,
+    "bytes": [
+      195,
+      249,
+      2
+    ],
+    "source": "JP runtime_error"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 281,
+    "address": 729,
+    "bytes": [
+      62,
+      5
+    ],
+    "source": "LD A,E_TYPE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 282,
+    "address": 731,
+    "bytes": [
+      195,
+      249,
+      2
+    ],
+    "source": "JP runtime_error"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 284,
+    "address": 734,
+    "bytes": [
+      62,
+      6
+    ],
+    "source": "LD A,E_BANK"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 285,
+    "address": 736,
+    "bytes": [
+      195,
+      249,
+      2
+    ],
+    "source": "JP runtime_error"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 287,
+    "address": 739,
+    "bytes": [
+      62,
+      7
+    ],
+    "source": "LD A,E_STRING"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 288,
+    "address": 741,
+    "bytes": [
+      195,
+      249,
+      2
+    ],
+    "source": "JP runtime_error"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 290,
+    "address": 744,
+    "bytes": [
+      62,
+      8
+    ],
+    "source": "LD A,E_CPU_STACK"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 291,
+    "address": 746,
+    "bytes": [
+      195,
+      249,
+      2
+    ],
+    "source": "JP runtime_error"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 293,
+    "address": 749,
+    "bytes": [
+      62,
+      9
+    ],
+    "source": "LD A,E_STACK_REMAINS"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 294,
+    "address": 751,
+    "bytes": [
+      195,
+      249,
+      2
+    ],
+    "source": "JP runtime_error"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 296,
+    "address": 754,
+    "bytes": [
+      62,
+      10
+    ],
+    "source": "LD A,E_ARGUMENTS"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 297,
+    "address": 756,
+    "bytes": [
+      195,
+      249,
+      2
+    ],
+    "source": "JP runtime_error"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 299,
+    "address": 759,
+    "bytes": [
+      62,
+      11
+    ],
+    "source": "LD A,E_IMAGE"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 302,
+    "address": 761,
+    "bytes": [
+      50,
+      6,
+      200
+    ],
+    "source": "LD (ERROR_CODE),A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 303,
+    "address": 764,
+    "bytes": [
+      49,
+      254,
+      255
+    ],
+    "source": "LD SP,CPU_STACK_TOP"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 304,
+    "address": 767,
+    "bytes": [
+      33,
+      29,
+      3
+    ],
+    "source": "LD HL,error_message"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 305,
+    "address": 770,
+    "bytes": [
+      6,
+      17
+    ],
+    "source": "LD B,error_message_end-error_message"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 307,
+    "address": 772,
+    "bytes": [
+      126
+    ],
+    "source": "LD A,(HL)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 308,
+    "address": 773,
+    "bytes": [
+      211,
+      241
+    ],
+    "source": "OUT (PORT_STDERR),A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 309,
+    "address": 775,
+    "bytes": [
+      35
+    ],
+    "source": "INC HL"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 310,
+    "address": 776,
+    "bytes": [
+      16,
+      250
+    ],
+    "source": "DJNZ error_bytes"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 311,
+    "address": 778,
+    "bytes": [
+      58,
+      6,
+      200
+    ],
+    "source": "LD A,(ERROR_CODE)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 313,
+    "address": 781,
+    "bytes": [
+      50,
+      6,
+      200
+    ],
+    "source": "LD (ERROR_CODE),A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 314,
+    "address": 784,
+    "bytes": [
+      62,
+      3
+    ],
+    "source": "LD A,3"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 315,
+    "address": 786,
+    "bytes": [
+      211,
+      245
+    ],
+    "source": "OUT (PORT_PHASE),A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 316,
+    "address": 788,
+    "bytes": [
+      58,
+      6,
+      200
+    ],
+    "source": "LD A,(ERROR_CODE)"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 317,
+    "address": 791,
+    "bytes": [
+      211,
+      242
+    ],
+    "source": "OUT (PORT_EXIT),A"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 319,
+    "address": 793,
+    "bytes": [
+      118
+    ],
+    "source": "HALT"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 320,
+    "address": 794,
+    "bytes": [
+      195,
+      25,
+      3
+    ],
+    "source": "JP stopped"
+  },
+  {
+    "file": "runtime/m1.asm",
+    "line": 322,
+    "address": 797,
+    "bytes": [
+      77,
+      49,
+      32,
+      114,
+      117,
+      110,
+      116,
+      105,
+      109,
+      101,
+      32,
+      101,
+      114,
+      114,
+      111,
+      114,
+      10
+    ],
+    "source": "DB \"M1 runtime error\",10"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 8,
+    "address": 192,
+    "bytes": [
+      90,
+      80,
+      1,
+      0,
+      1,
+      0,
+      4,
+      0,
+      3,
+      0
+    ],
+    "source": "DW 0x505A,ABI_VERSION,1,4,3"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 11,
+    "address": 26624,
+    "bytes": [
+      72,
+      101,
+      108,
+      108,
+      111
+    ],
+    "source": "hello: DB \"Hello\""
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 13,
+    "address": 26629,
+    "bytes": [
+      32,
+      102,
+      114,
+      111,
+      109,
+      32,
+      90,
+      56,
+      48,
+      32,
+      80,
+      101,
+      114,
+      108,
+      33
+    ],
+    "source": "rest: DB \" from Z80 Perl!\""
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 15,
+    "address": 26644,
+    "bytes": [
+      10
+    ],
+    "source": "newline: DB 10"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 20,
+    "address": 43008,
+    "bytes": [
+      2,
+      0
+    ],
+    "source": "DB SV_PV,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 21,
+    "address": 43010,
+    "bytes": [
+      0,
+      104,
+      5,
+      0,
+      0,
+      0
+    ],
+    "source": "DW hello,hello_end-hello,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 22,
+    "address": 43016,
+    "bytes": [
+      2,
+      0
+    ],
+    "source": "DB SV_PV,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 23,
+    "address": 43018,
+    "bytes": [
+      5,
+      104,
+      15,
+      0,
+      0,
+      0
+    ],
+    "source": "DW rest,rest_end-rest,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 24,
+    "address": 43024,
+    "bytes": [
+      2,
+      0
+    ],
+    "source": "DB SV_PV,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 25,
+    "address": 43026,
+    "bytes": [
+      20,
+      104,
+      1,
+      0,
+      0,
+      0
+    ],
+    "source": "DW newline,1,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 29,
+    "address": 30720,
+    "bytes": [
+      1,
+      0
+    ],
+    "source": "DB OP_CONST,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 30,
+    "address": 30722,
+    "bytes": [
+      21,
+      2,
+      2,
+      0,
+      0,
+      0,
+      2,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "source": "DW pp_const,2,0,2,1,1,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 31,
+    "address": 30736,
+    "bytes": [
+      1,
+      0
+    ],
+    "source": "DB OP_CONST,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 32,
+    "address": 30738,
+    "bytes": [
+      21,
+      2,
+      3,
+      0,
+      0,
+      0,
+      3,
+      0,
+      2,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "source": "DW pp_const,3,0,3,2,1,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 33,
+    "address": 30752,
+    "bytes": [
+      1,
+      0
+    ],
+    "source": "DB OP_CONST,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 34,
+    "address": 30754,
+    "bytes": [
+      21,
+      2,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "source": "DW pp_const,4,0,0,3,1,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 35,
+    "address": 30768,
+    "bytes": [
+      2,
+      0
+    ],
+    "source": "DB OP_PRINT,0"
+  },
+  {
+    "file": "examples/m1/hello.asm",
+    "line": 36,
+    "address": 30770,
+    "bytes": [
+      38,
+      2,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      3,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "source": "DW pp_print,0,1,0,3,1,0"
+  }
+]

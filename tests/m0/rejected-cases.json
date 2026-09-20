@@ -1,0 +1,178 @@
+[
+  {
+    "id": "different_variables",
+    "source": "my $x=1; my $y=2; print $x+$y;",
+    "phase": "subset",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "compound_assignment",
+    "source": "my $x=1; $x+=2;",
+    "phase": "syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "increment_expression",
+    "source": "my $x=1; print $x++;",
+    "phase": "syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "string_arithmetic",
+    "source": "my $x='12'; print $x+1;",
+    "phase": "runtime_type",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "string_increment",
+    "source": "my $x='abc'; $x++;",
+    "phase": "runtime_type",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "logical_condition",
+    "source": "if ($x && $y) {print 'x';}",
+    "phase": "lexical_or_syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "condition_assignment",
+    "source": "if ($x=1) {print 'x';}",
+    "phase": "syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "variable_comparison",
+    "source": "if ($x<$y) {print 'x';}",
+    "phase": "syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "paren_call",
+    "source": "print($x);",
+    "phase": "syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "empty_args",
+    "source": "print;",
+    "phase": "syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "interpolation",
+    "source": "print \"$x\";",
+    "phase": "lexical",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "utf8_source",
+    "source": "print \"こんにちは\";",
+    "phase": "lexical",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "unicode_name",
+    "source": "my $名前=1;",
+    "phase": "lexical",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "local",
+    "source": "local $x=1;",
+    "phase": "syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "our",
+    "source": "our $x=1;",
+    "phase": "syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "strict",
+    "source": "use strict;",
+    "phase": "syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "special_my",
+    "source": "my $_;",
+    "phase": "binding",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "leading_zero",
+    "source": "print 012;",
+    "phase": "lexical",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "floating_point",
+    "source": "print 1.5;",
+    "phase": "lexical_or_syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "hex_literal",
+    "source": "print 0xff;",
+    "phase": "lexical",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "unterminated_string",
+    "source": "print 'abc;",
+    "phase": "lexical",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  },
+  {
+    "id": "dead_branch_syntax",
+    "source": "print 'must not print'; if (0) {my $x=;}",
+    "phase": "syntax",
+    "z80_status": "pending",
+    "expected_termination": "abnormal",
+    "expected_stdout": ""
+  }
+]

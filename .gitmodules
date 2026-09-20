@@ -1,0 +1,3 @@
+[submodule "z80emuweb"]
+	path = z80emuweb
+	url = git@github.com:yappo/z80emuweb.git

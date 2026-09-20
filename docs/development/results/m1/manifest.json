@@ -1,0 +1,17 @@
+{
+  "command": "npm run record:m1",
+  "recordedAt": "2026-09-20T12:16:48.725Z",
+  "files": {
+    "hello.bin": "798a5b1b956e1c1c9acbb2202a41e35027bdc6b7138157d79598062aeafdcfe0",
+    "hello.lst": "f24e12da3d8a85e74b9f22dc6355e5f3aa2d986e609ffa4347ad7a37ff94e1a6",
+    "hello.sym": "2c681040c53edc5bb67537462b5c8d8a1a983ba5f34de95509ebe2d540b4af64",
+    "hello.hex.txt": "73e8e7d490e1427c725455984cd915db7121ec5525939eff614195f62dd04b4e",
+    "hello.listing.json": "53314da6e532265928d899e30f3e2d46f72420610171dc2423c927f72695cedf",
+    "build-report.json": "6deb4af9e1f2ac8fd4be3bf979577e1c99af1436207121fa0c5068c0b47e2be9",
+    "demo-result.json": "9974997293f8f2c7d6ac64a2d362016bc44f796332c92d1c0f727a399d47f962",
+    "runtime-observations.json": "0dab3d161f244b7e2f1989c586090dae57e133d9870de2a5363ecf3c81e9a30c",
+    "runtime-tests.tap": "39fa56776d66d3c5127144672c28a694fa0926ac7bdb6ec27449f595cbf7ba57",
+    "dependency-tests.json": "d1c4272a1f7cb4e9517c5773ffea6ccf32294ff4a25671c7c279a9dd8b993329",
+    "core-z80.patch": "8c462dffbb9066e582c44be35f71103ce5381c4b6fd98f5c8001df079f0dc8f3"
+  }
+}

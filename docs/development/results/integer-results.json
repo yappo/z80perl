@@ -1,0 +1,126 @@
+{
+  "scope": "mathematical expectation checks only; Z80 pending",
+  "cases": [
+    {
+      "id": "add_overflow",
+      "actual": -32768,
+      "trace": [
+        -32768
+      ],
+      "passed": true
+    },
+    {
+      "id": "subtract_underflow",
+      "actual": 32767,
+      "trace": [
+        32767
+      ],
+      "passed": true
+    },
+    {
+      "id": "multiply_wrap",
+      "actual": 24464,
+      "trace": [
+        24464
+      ],
+      "passed": true
+    },
+    {
+      "id": "divide_overflow",
+      "actual": -32768,
+      "trace": [
+        -32768
+      ],
+      "passed": true
+    },
+    {
+      "id": "divide_pp",
+      "actual": 1,
+      "trace": [
+        1
+      ],
+      "passed": true
+    },
+    {
+      "id": "divide_np",
+      "actual": -1,
+      "trace": [
+        -1
+      ],
+      "passed": true
+    },
+    {
+      "id": "divide_pn",
+      "actual": -1,
+      "trace": [
+        -1
+      ],
+      "passed": true
+    },
+    {
+      "id": "divide_nn",
+      "actual": 1,
+      "trace": [
+        1
+      ],
+      "passed": true
+    },
+    {
+      "id": "increment_wrap",
+      "actual": -32768,
+      "trace": [
+        -32768
+      ],
+      "passed": true
+    },
+    {
+      "id": "decrement_wrap",
+      "actual": 32767,
+      "trace": [
+        32767
+      ],
+      "passed": true
+    },
+    {
+      "id": "negate_min",
+      "actual": -32768,
+      "trace": [
+        -32768
+      ],
+      "passed": true
+    },
+    {
+      "id": "literal_65535",
+      "actual": -1,
+      "trace": [
+        -1
+      ],
+      "passed": true
+    },
+    {
+      "id": "literal_65536",
+      "actual": 0,
+      "trace": [
+        0
+      ],
+      "passed": true
+    },
+    {
+      "id": "literal_large",
+      "actual": 1,
+      "trace": [
+        1
+      ],
+      "passed": true
+    },
+    {
+      "id": "intermediate_wrap",
+      "actual": -16384,
+      "trace": [
+        -32768,
+        -16384
+      ],
+      "passed": true
+    }
+  ]
+}
