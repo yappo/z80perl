@@ -1,0 +1,32 @@
+{
+  "stage": "M2 source lexer/parser/OP generation on Z80",
+  "node": "v25.5.0",
+  "submodule": "3c3fd8e68cc45d12998f946d3515dced50296856",
+  "files": {
+    "grammar/perly-m2.y": "0eea97ae70b372d4436491be805561423bdd7be81b75b2cad6c3d5515226a39b",
+    "runtime/m1.asm": "96a8843badf5549e52a0b2f07e3b1c6bb58b4e7b22c1ed8387d372a868f8010f",
+    "runtime/abi.inc": "424c9f9e7c67e8a3519d27ce92d85dbba3be84cb98f7225158f6203c6dc1a588",
+    "runtime/m2.asm": "c31b5c7a0e1389d81e6cb0bd3d3cadb6f4e5803890a378956bd45d2f91a34f4c",
+    "runtime/m2-abi.inc": "bc18887d89cdf01174607bf56257f5cce0c918fbf094e74587595c55e7bea2bb",
+    "tools/m2/generate_tables.py": "46b5d5011288a84fea0fde084b879fcef9ec58e71d9edaa4d9c078743577afd5",
+    "tools/m2/build.mjs": "9c46715634ec2cab1ab354f73b61cbab5eacbcf44f6fd96bc2abee62cbf09315",
+    "tools/m2/index.mjs": "71b859fdfc767131fc5d42459c9971b5a9d1c7762839c523713d3a23471a02f1",
+    "tools/m2/source-machine.mjs": "44d55c870d9b6a793fea2f67262e7cfe6cfca9eed1a6b53c2809084c1658c7ce",
+    "tools/m1/assemble.mjs": "77e18ab2928f851d3ab83fa73977779144a7f8aee1758a5b47621e48e3ec0579",
+    "tools/m1/machine.mjs": "5ef87537c2083ad6869a8de0b9a80e1e69a62588bf119d3a160bc86532cdd9cb",
+    "package.json": "930325adfcf197e2ac201d9f3d1fc0948fb3134f8bf2b5fa3052af37eb550a53",
+    "package-lock.json": "6c6d81f46f0a77898c74497a8e80475676765e7ae3e427fddbb2e61a7afaba6c",
+    "tools/m2/demo.mjs": "72a2f685abdf4139e6d1f6371cc3418a1479daf94ce752b5250461d4097640ba",
+    "tools/m2/record.mjs": "5f6c4fa15a6d40d808a0922ead2785077584f2ac44ec47b383e7cac5f5472005",
+    "tests/m2/frontend.test.mjs": "85502a9765843a86faa8b70ce5a5efbcdb7c45be5b21507f94013177afe32191",
+    "examples/m2/hello.pl": "f2d8b30e565924c7c0d63b571ba315a96e69c1335781dd49828931767b3f2c3d",
+    "reference-perl.json": "2cf6e476222be50cb1c63aef83c11a0ef25d97ea03524c3ae5cf9b681f54d176"
+  },
+  "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9",
+  "entry": 1024,
+  "runtimeBytes": 558,
+  "frontendBytes": 1832,
+  "tableAndActionBytes": 240,
+  "imageBytes": 20720,
+  "diagnostics": []
+}

@@ -5,7 +5,7 @@ export const PORT = Object.freeze({ stdout: 0xf0, stderr: 0xf1, exit: 0xf2,
   traceLow: 0xf3, traceHigh: 0xf4, phase: 0xf5 });
 
 export function runMachine(image, { maxTstates = 1_000_000, traceLimit = 4096,
-  memoryFill = 0, prepareMemory, writableRanges } = {}) {
+  memoryFill = 0, prepareMemory, writableRanges, probePorts = {}, stackPhases = [2] } = {}) {
   if (!Number.isSafeInteger(maxTstates) || maxTstates < 1) throw new Error('Invalid T-state budget');
   const memory = new Uint8Array(65536).fill(memoryFill);
   if (image.origin < 0 || image.origin + image.binary.length > memory.length) throw new Error('Image too large');
@@ -17,12 +17,13 @@ export function runMachine(image, { maxTstates = 1_000_000, traceLimit = 4096,
   cpu.loadState(initial);
   let pins = cpu.getPinsOut(), previousWrite = false, exitCode = null, phase = 0;
   let traceLow = 0, traceCount = 0, minSp = null, termination = 'timeout', fault = null;
-  const stdout = [], stderr = [], io = [], trace = [], phases = [];
+  const stdout = [], stderr = [], io = [], trace = [], phases = [], probes = [];
+  let probeCount = 0;
   const writes = new Map();
   try {
     for (let ticks = 0; ; ticks++) {
       const state = cpu.getState();
-      if (phase === 2) minSp = Math.min(minSp ?? 65536, state.registers.sp);
+      if (stackPhases.includes(phase)) minSp = Math.min(minSp ?? 65536, state.registers.sp);
       const active = !!(pins.wr && (pins.mreq || pins.iorq) && pins.dataOut !== null);
       if (active && !previousWrite) {
         const value = pins.dataOut & 255, address = pins.addr & 65535;
@@ -49,6 +50,13 @@ export function runMachine(image, { maxTstates = 1_000_000, traceLimit = 4096,
           } else if (port === PORT.phase) {
             phase = value;
             phases.push({ phase, tstates: state.tstates });
+          } else if (probePorts[port]) {
+            // Read-only samples of addresses supplied by the assembly symbol map.
+            // A probe never lexes source, creates OPs, or writes machine memory.
+            probeCount++;
+            if (probes.length < traceLimit) probes.push({ port, value, tstates: state.tstates,
+              fields: Object.fromEntries(Object.entries(probePorts[port]).map(([name, addr]) =>
+                [name, memory[addr] | (memory[addr + 1] << 8)])) });
           } else throw new Error(`Unknown output port: ${port.toString(16)}`);
         }
       }
@@ -67,5 +75,5 @@ export function runMachine(image, { maxTstates = 1_000_000, traceLimit = 4096,
   }
   return { memory, writes, stdout: Buffer.from(stdout), stderr: Buffer.from(stderr),
     termination, exitCode, fault, trace, traceCount, traceTruncated: traceCount > trace.length,
-    io, phases, minSp, state: cpu.getState() };
+    io, phases, minSp, probes, probeCount, state: cpu.getState() };
 }

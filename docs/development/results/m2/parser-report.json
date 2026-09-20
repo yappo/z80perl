@@ -1,0 +1,45 @@
+{
+  "generator": "bison (GNU Bison) 2.3",
+  "grammar": "grammar/perly-m2.y",
+  "grammarSha256": "0eea97ae70b372d4436491be805561423bdd7be81b75b2cad6c3d5515226a39b",
+  "constants": {
+    "YYFINAL": 4,
+    "YYLAST": 12,
+    "YYNTOKENS": 9,
+    "YYNNTS": 8,
+    "YYNRULES": 13,
+    "YYNSTATES": 18,
+    "YYPACT_NINF": -8,
+    "YYTABLE_NINF": -1
+  },
+  "tokens": {
+    "TOK_EOF": 0,
+    "TOK_PRINT": 3,
+    "TOK_STRING": 4,
+    "TOK_SEMI": 5,
+    "TOK_COMMA": 6,
+    "TOK_LPAREN": 7,
+    "TOK_RPAREN": 8
+  },
+  "actions": {
+    "9": "m2_action_print",
+    "10": "m2_action_string",
+    "11": "m2_action_arguments",
+    "12": "m2_action_string",
+    "13": "m2_action_group"
+  },
+  "arrays": {
+    "yypact": 18,
+    "yydefact": 18,
+    "yypgoto": 8,
+    "yydefgoto": 8,
+    "yytable": 13,
+    "yycheck": 13,
+    "yyr1": 14,
+    "yyr2": 14
+  },
+  "tableBytes": 212,
+  "actionPointerBytes": 28,
+  "tableSha256": "8c7a71993dae18fc9de49195a270bcd59863ad68492fbfc205434358ef15c95a",
+  "conflicts": 0
+}

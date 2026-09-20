@@ -1,0 +1,206 @@
+Grammar
+
+    0 $accept: program $end
+
+    1 program: sequence
+
+    2 sequence: completed tail
+
+    3 completed: /* empty */
+    4          | completed ';'
+    5          | completed simple ';'
+
+    6 tail: /* empty */
+    7     | simple
+
+    8 simple: PRINT arguments
+
+    9 arguments: STRING
+   10          | arguments ',' expression
+
+   11 expression: STRING
+   12           | '(' expression ')'
+
+
+Terminals, with rules where they appear
+
+$end (0) 0
+'(' (40) 12
+')' (41) 12
+',' (44) 10
+';' (59) 4 5
+error (256)
+PRINT (258) 8
+STRING (259) 9 11
+
+
+Nonterminals, with rules where they appear
+
+$accept (9)
+    on left: 0
+program (10)
+    on left: 1, on right: 0
+sequence (11)
+    on left: 2, on right: 1
+completed (12)
+    on left: 3 4 5, on right: 2 4 5
+tail (13)
+    on left: 6 7, on right: 2
+simple (14)
+    on left: 8, on right: 5 7
+arguments (15)
+    on left: 9 10, on right: 8 10
+expression (16)
+    on left: 11 12, on right: 10 12
+
+
+state 0
+
+    0 $accept: . program $end
+
+    $default  reduce using rule 3 (completed)
+
+    program    go to state 1
+    sequence   go to state 2
+    completed  go to state 3
+
+
+state 1
+
+    0 $accept: program . $end
+
+    $end  shift, and go to state 4
+
+
+state 2
+
+    1 program: sequence .
+
+    $default  reduce using rule 1 (program)
+
+
+state 3
+
+    2 sequence: completed . tail
+    4 completed: completed . ';'
+    5          | completed . simple ';'
+
+    PRINT  shift, and go to state 5
+    ';'    shift, and go to state 6
+
+    $default  reduce using rule 6 (tail)
+
+    tail    go to state 7
+    simple  go to state 8
+
+
+state 4
+
+    0 $accept: program $end .
+
+    $default  accept
+
+
+state 5
+
+    8 simple: PRINT . arguments
+
+    STRING  shift, and go to state 9
+
+    arguments  go to state 10
+
+
+state 6
+
+    4 completed: completed ';' .
+
+    $default  reduce using rule 4 (completed)
+
+
+state 7
+
+    2 sequence: completed tail .
+
+    $default  reduce using rule 2 (sequence)
+
+
+state 8
+
+    5 completed: completed simple . ';'
+    7 tail: simple .
+
+    ';'  shift, and go to state 11
+
+    $default  reduce using rule 7 (tail)
+
+
+state 9
+
+    9 arguments: STRING .
+
+    $default  reduce using rule 9 (arguments)
+
+
+state 10
+
+    8 simple: PRINT arguments .
+   10 arguments: arguments . ',' expression
+
+    ','  shift, and go to state 12
+
+    $default  reduce using rule 8 (simple)
+
+
+state 11
+
+    5 completed: completed simple ';' .
+
+    $default  reduce using rule 5 (completed)
+
+
+state 12
+
+   10 arguments: arguments ',' . expression
+
+    STRING  shift, and go to state 13
+    '('     shift, and go to state 14
+
+    expression  go to state 15
+
+
+state 13
+
+   11 expression: STRING .
+
+    $default  reduce using rule 11 (expression)
+
+
+state 14
+
+   12 expression: '(' . expression ')'
+
+    STRING  shift, and go to state 13
+    '('     shift, and go to state 14
+
+    expression  go to state 16
+
+
+state 15
+
+   10 arguments: arguments ',' expression .
+
+    $default  reduce using rule 10 (arguments)
+
+
+state 16
+
+   12 expression: '(' expression . ')'
+
+    ')'  shift, and go to state 17
+
+
+state 17
+
+   12 expression: '(' expression ')' .
+
+    $default  reduce using rule 12 (expression)

@@ -1,0 +1,463 @@
+{
+  "stdout": "Hello from Z80 Perl!\nlexer -> parser -> OP tree -> runops\n",
+  "stderr": "",
+  "termination": "normal",
+  "exitCode": 0,
+  "fault": null,
+  "tstates": 202512,
+  "phases": [
+    {
+      "phase": 4,
+      "tstates": 1906
+    },
+    {
+      "phase": 1,
+      "tstates": 189010
+    },
+    {
+      "phase": 2,
+      "tstates": 189262
+    },
+    {
+      "phase": 3,
+      "tstates": 202477
+    }
+  ],
+  "trace": [
+    {
+      "id": 1,
+      "tstates": 189666,
+      "pc": 377,
+      "cpuSp": 65534
+    },
+    {
+      "id": 2,
+      "tstates": 190792,
+      "pc": 377,
+      "cpuSp": 65534
+    },
+    {
+      "id": 3,
+      "tstates": 191918,
+      "pc": 377,
+      "cpuSp": 65534
+    },
+    {
+      "id": 4,
+      "tstates": 195658,
+      "pc": 377,
+      "cpuSp": 65534
+    },
+    {
+      "id": 5,
+      "tstates": 196761,
+      "pc": 377,
+      "cpuSp": 65534
+    },
+    {
+      "id": 6,
+      "tstates": 197907,
+      "pc": 377,
+      "cpuSp": 65534
+    }
+  ],
+  "traceCount": 6,
+  "traceTruncated": false,
+  "probeCount": 23,
+  "probesTruncated": false,
+  "tokens": [
+    {
+      "tstates": 81700,
+      "kind": 3,
+      "sv": 0,
+      "line": 2,
+      "offset": 56,
+      "endAddress": 22589,
+      "lexeme": "print"
+    },
+    {
+      "tstates": 90402,
+      "kind": 4,
+      "sv": 1,
+      "line": 2,
+      "offset": 62,
+      "endAddress": 22597,
+      "lexeme": "'Hello'"
+    },
+    {
+      "tstates": 93069,
+      "kind": 6,
+      "sv": 0,
+      "line": 2,
+      "offset": 69,
+      "endAddress": 22598,
+      "lexeme": ","
+    },
+    {
+      "tstates": 109777,
+      "kind": 4,
+      "sv": 2,
+      "line": 2,
+      "offset": 71,
+      "endAddress": 22618,
+      "lexeme": "\" from Z80 Perl!\\n\""
+    },
+    {
+      "tstates": 112425,
+      "kind": 5,
+      "sv": 0,
+      "line": 2,
+      "offset": 90,
+      "endAddress": 22619,
+      "lexeme": ";"
+    },
+    {
+      "tstates": 129858,
+      "kind": 3,
+      "sv": 0,
+      "line": 3,
+      "offset": 92,
+      "endAddress": 22625,
+      "lexeme": "print"
+    },
+    {
+      "tstates": 155206,
+      "kind": 4,
+      "sv": 3,
+      "line": 3,
+      "offset": 98,
+      "endAddress": 22664,
+      "lexeme": "'lexer -> parser -> OP tree -> runops'"
+    },
+    {
+      "tstates": 157857,
+      "kind": 6,
+      "sv": 0,
+      "line": 3,
+      "offset": 136,
+      "endAddress": 22665,
+      "lexeme": ","
+    },
+    {
+      "tstates": 165908,
+      "kind": 4,
+      "sv": 4,
+      "line": 3,
+      "offset": 138,
+      "endAddress": 22670,
+      "lexeme": "\"\\n\""
+    },
+    {
+      "tstates": 168610,
+      "kind": 0,
+      "sv": 0,
+      "line": 4,
+      "offset": 143,
+      "endAddress": 22671,
+      "lexeme": ""
+    }
+  ],
+  "reductions": [
+    {
+      "port": 247,
+      "value": 4,
+      "tstates": 82054,
+      "fields": {
+        "rule": 4,
+        "state": 0,
+        "line": 2
+      }
+    },
+    {
+      "port": 247,
+      "value": 10,
+      "tstates": 93423,
+      "fields": {
+        "rule": 10,
+        "state": 9,
+        "line": 2
+      }
+    },
+    {
+      "port": 247,
+      "value": 12,
+      "tstates": 112779,
+      "fields": {
+        "rule": 12,
+        "state": 13,
+        "line": 2
+      }
+    },
+    {
+      "port": 247,
+      "value": 11,
+      "tstates": 116327,
+      "fields": {
+        "rule": 11,
+        "state": 15,
+        "line": 2
+      }
+    },
+    {
+      "port": 247,
+      "value": 9,
+      "tstates": 119943,
+      "fields": {
+        "rule": 9,
+        "state": 10,
+        "line": 2
+      }
+    },
+    {
+      "port": 247,
+      "value": 6,
+      "tstates": 130212,
+      "fields": {
+        "rule": 6,
+        "state": 11,
+        "line": 3
+      }
+    },
+    {
+      "port": 247,
+      "value": 10,
+      "tstates": 158211,
+      "fields": {
+        "rule": 10,
+        "state": 9,
+        "line": 3
+      }
+    },
+    {
+      "port": 247,
+      "value": 12,
+      "tstates": 168964,
+      "fields": {
+        "rule": 12,
+        "state": 13,
+        "line": 4
+      }
+    },
+    {
+      "port": 247,
+      "value": 11,
+      "tstates": 172512,
+      "fields": {
+        "rule": 11,
+        "state": 15,
+        "line": 4
+      }
+    },
+    {
+      "port": 247,
+      "value": 9,
+      "tstates": 176128,
+      "fields": {
+        "rule": 9,
+        "state": 10,
+        "line": 4
+      }
+    },
+    {
+      "port": 247,
+      "value": 8,
+      "tstates": 181198,
+      "fields": {
+        "rule": 8,
+        "state": 8,
+        "line": 4
+      }
+    },
+    {
+      "port": 247,
+      "value": 3,
+      "tstates": 183305,
+      "fields": {
+        "rule": 3,
+        "state": 7,
+        "line": 4
+      }
+    },
+    {
+      "port": 247,
+      "value": 2,
+      "tstates": 185412,
+      "fields": {
+        "rule": 2,
+        "state": 2,
+        "line": 4
+      }
+    }
+  ],
+  "entry": 1,
+  "root": 3,
+  "opCount": 6,
+  "svCount": 4,
+  "ops": [
+    {
+      "id": 1,
+      "kind": 1,
+      "handler": 533,
+      "next": 2,
+      "child": 0,
+      "sibling": 2,
+      "operand": 1,
+      "line": 2
+    },
+    {
+      "id": 2,
+      "kind": 1,
+      "handler": 533,
+      "next": 3,
+      "child": 0,
+      "sibling": 0,
+      "operand": 2,
+      "line": 2
+    },
+    {
+      "id": 3,
+      "kind": 2,
+      "handler": 550,
+      "next": 4,
+      "child": 1,
+      "sibling": 6,
+      "operand": 2,
+      "line": 2
+    },
+    {
+      "id": 4,
+      "kind": 1,
+      "handler": 533,
+      "next": 5,
+      "child": 0,
+      "sibling": 5,
+      "operand": 3,
+      "line": 3
+    },
+    {
+      "id": 5,
+      "kind": 1,
+      "handler": 533,
+      "next": 6,
+      "child": 0,
+      "sibling": 0,
+      "operand": 4,
+      "line": 3
+    },
+    {
+      "id": 6,
+      "kind": 2,
+      "handler": 550,
+      "next": 0,
+      "child": 4,
+      "sibling": 0,
+      "operand": 2,
+      "line": 3
+    }
+  ],
+  "svs": [
+    {
+      "id": 1,
+      "tag": 2,
+      "bank": 0,
+      "address": 26624,
+      "length": 5,
+      "bytes": [
+        72,
+        101,
+        108,
+        108,
+        111
+      ]
+    },
+    {
+      "id": 2,
+      "tag": 2,
+      "bank": 0,
+      "address": 26629,
+      "length": 16,
+      "bytes": [
+        32,
+        102,
+        114,
+        111,
+        109,
+        32,
+        90,
+        56,
+        48,
+        32,
+        80,
+        101,
+        114,
+        108,
+        33,
+        10
+      ]
+    },
+    {
+      "id": 3,
+      "tag": 2,
+      "bank": 0,
+      "address": 26645,
+      "length": 36,
+      "bytes": [
+        108,
+        101,
+        120,
+        101,
+        114,
+        32,
+        45,
+        62,
+        32,
+        112,
+        97,
+        114,
+        115,
+        101,
+        114,
+        32,
+        45,
+        62,
+        32,
+        79,
+        80,
+        32,
+        116,
+        114,
+        101,
+        101,
+        32,
+        45,
+        62,
+        32,
+        114,
+        117,
+        110,
+        111,
+        112,
+        115
+      ]
+    },
+    {
+      "id": 4,
+      "tag": 2,
+      "bank": 0,
+      "address": 26681,
+      "length": 1,
+      "bytes": [
+        10
+      ]
+    }
+  ],
+  "constantBytes": 58,
+  "parserHighWaterBytes": 60,
+  "valueHighWaterBytes": 4,
+  "cpuHighWaterBytes": 14,
+  "input": "examples/m2/hello.pl",
+  "source": "# This source is parsed and compiled by the Z80 itself.\nprint 'Hello', \" from Z80 Perl!\\n\";\nprint 'lexer -> parser -> OP tree -> runops', \"\\n\"\n",
+  "compilePhaseTstates": 187104,
+  "runPhaseTstates": 13215,
+  "traceEnabled": true
+}

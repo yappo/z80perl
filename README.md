@@ -2,28 +2,50 @@
 
 最小の Perl 構文を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-現在は **M0・M1 ともに承認済み**。M1 は手組み OP の `CONST`・`PRINT`・runops。Perl ソースの解析は次の M2 で実装する。
+**M0・M1 は承認済み。M2 は実装・検証済み、ユーザー確認待ち。** 文字列の `print` を、Perl ソース → Z80 lexer → parser → OP tree → runops の順に実行できる。変数・整数は次の M3。
 
-## M1 を動かす
+## M2 を動かす
 
-Node.js 22以降を想定。検証した版は25.5.0。リポジトリのルートで実行する。
+Node.js 22以降を想定（検証版25.5.0）、Python 3.9以降、GNU Bison **2.3** が必要。Bison の版を固定した理由は [D015](docs/design-decisions.md#d015m2-でも-bison-の圧縮解析表を-z80-から読む)。リポジトリのルートで実行する。
 
 ```sh
+git submodule update --init --recursive
 npm ci
-npm run demo:m1
+npm run demo:m2
+```
+
+[examples/m2/hello.pl](examples/m2/hello.pl) を Z80 が解析して、次を出力する。
+
+```text
+Hello from Z80 Perl!
+lexer -> parser -> OP tree -> runops
+```
+
+生成物は `build/m2/`。`demo-result.json` には同じ入力の token・OP tree・実行順・出力・使用量がある。ホストはソースの原バイト列を配置し、CPU のメモリ／I/O を接続して観測する。
+
+## 試験と記録
+
+比較用 Perl は **5.44.0** 固定。未構築の場合は先に [M0 の再現手順](docs/development/m0.md#7-再現手順)に従う。Cコンパイラ・make も必要。
+
+```sh
+python3 tools/m0/build_reference.py
 npm test
 ```
 
-デモは `Hello from Z80 Perl!` と改行を出力し、終了状態・T-state 数・OP の実行順を表示する。生成物は `build/m1/`。`npm run record:m1` で試験とデモを再実行し、レビュー用成果物を `docs/development/results/m1/` に保存する。
+構築済みなら最初のコマンドは不要。`npm test` は依存67件・M1 19件・M2 52件。`npm run test:m2` は M2 のみ。`npm run record:m2` でビルド・試験・デモを再実行し、選別した証拠を `docs/development/results/m2/` に保存する。
 
-既存の CPU とアセンブラは `z80emuweb` サブモジュールを使う。M1 で見つかった CPU 修正は `8b714b5` として上流へ統合済み。pull 後の HEAD は文書更新も含む `3c3fd8e`。現在の checkout にパッチを適用する必要はない。[発見から修正・文書更新までの記録](docs/development/z80-cpu-bugs.md)と [M1 の再現手順](docs/development/m1.md#再現手順)を参照。
+M1 の手組み OP のデモは `npm run demo:m1`。M1 の保存済み成果物は当時の記録として維持する。
+
+既存の CPU とアセンブラは `z80emuweb` サブモジュールを使う。M1 で見つかった CPU 修正は `8b714b5` として上流へ統合済み。文書更新を含む参照 HEAD は `3c3fd8e`。現在の checkout にパッチを適用する必要はない。[発見から修正・文書更新までの記録](docs/development/z80-cpu-bugs.md)を参照。
 
 - [実装計画](docs/implementation-plan.md)
 - [言語仕様](docs/language-spec.md)
+- [M2 の成果・検証・制限](docs/development/m2.md)
+- [入力・lexer・parser・OP 生成の契約](docs/m2-frontend.md)
 - [M1 の成果・検証・制限](docs/development/m1.md)
-- [実行形式とメモリ・I/O](docs/runtime-abi.md)
+- [OP・SV・runops の実行形式](docs/runtime-abi.md)
 - [技術と設計を選んだ理由](docs/design-decisions.md)
 - [プレゼン計画](docs/presentation-plan.md)
-- [Git の管理対象と公開前の確認結果](docs/git-tracking-plan.md)
+- [M0/M1 の Git 管理対象と公開前の確認記録](docs/git-tracking-plan.md)
 
-各 M の完了後にユーザーが確認し、OK を受けてから次の M に進む。Perl の参照版は **5.44.0** に固定する。
+各 M の完了後にユーザーが確認し、OK を受けてから次の M に進む。参照 Perl を自動的に更新しない。

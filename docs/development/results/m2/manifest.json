@@ -1,0 +1,22 @@
+{
+  "command": "npm run record:m2",
+  "recordedAt": "2026-09-20T22:44:51.417Z",
+  "note": "Input file hashes identify uncommitted M2 sources; historical M1 evidence is preserved.",
+  "files": {
+    "interpreter.bin": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9",
+    "interpreter.lst": "6c31cc28e016847111ab30c915154196a1c65dbd0826af74022a03704375f1c0",
+    "interpreter.sym": "7239d40506a85ed5faab359947e1aee76b21cdef99bc81ab4c4e9f502862aed4",
+    "interpreter.hex.txt": "920d8719b6e84f17da092814f6d75ca37e197dd51b458abb4e0b204c85e3ac26",
+    "interpreter.listing.json": "bde24c768ce7e54f520a94cdfaef010614040b8cd0ba4a80b7a24efc8d9d05fb",
+    "build-report.json": "7f355da7f9d4b6df4c1a1c0baf71a6514f0baace18732c0e0445edcc1f15d46c",
+    "parser-report.json": "c9d4bb0fd4ac3bff907dfc1454d73cbcf599f21e8d1344fbdc3c392070a832fe",
+    "parser-tables.inc": "89debb779e8f4b6b1e07fa5672ce62a0b6354db53f86e3f76c4ee8e8e66f4e92",
+    "parser-tables.bin": "8c7a71993dae18fc9de49195a270bcd59863ad68492fbfc205434358ef15c95a",
+    "parser.output": "1ca8c70ca3d2f025ed3d5fa85b19c95685ee47806278008872dae7145c47961c",
+    "demo-result.json": "09bba75f329bb7719d50bf942237b9eef640a41dbeea3dc16a517375e13fc822",
+    "frontend-observations.json": "a6f076640ca85bd6a8bd528dd1389930e528e042357bc013ca19278e80ba1e2b",
+    "frontend-tests.tap": "aabecaca7529ba786c20275715391597bfbb6a069d75db0773b83df73d700f43",
+    "m1-regression-tests.tap": "f8e704809d338a3bfeaca6db1dc4b2bbb517d25d09529e253287ca4bde867e47",
+    "dependency-tests.json": "d09f4769f206ced6bc8e87a6c053f71a60e58e235aa306c2241becbeb510f334"
+  }
+}

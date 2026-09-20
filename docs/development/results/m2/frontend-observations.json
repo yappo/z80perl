@@ -1,0 +1,2979 @@
+{
+  "reference": {
+    "version": "5.44.0",
+    "file": "case.pl",
+    "locale": "C",
+    "strict": false,
+    "warnings": false
+  },
+  "note": "Actual Z80 observations. node:test assertions determine pass/fail; helper probes are labelled separately.",
+  "observations": [
+    {
+      "name": "empty",
+      "sourceHex": "",
+      "stdoutHex": "",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 14126,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 13687
+        },
+        {
+          "phase": 2,
+          "tstates": 13939
+        },
+        {
+          "phase": 3,
+          "tstates": 14091
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": 0,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 5,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "comment-only",
+      "sourceHex": "23207072696e74202269676e6f726564220a2320454f46",
+      "stdoutHex": "",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 30695,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 30256
+        },
+        {
+          "phase": 2,
+          "tstates": 30508
+        },
+        {
+          "phase": 3,
+          "tstates": 30660
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": 0,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 5,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "empty-statements",
+      "sourceHex": "3b203b0a3b3b",
+      "stdoutHex": "",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 36502,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 36063
+        },
+        {
+          "phase": 2,
+          "tstates": 36315
+        },
+        {
+          "phase": 3,
+          "tstates": 36467
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": 0,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 13,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "hello",
+      "sourceHex": "7072696e74202768656c6c6f273b",
+      "stdoutHex": "68656c6c6f",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 47790,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 44192
+        },
+        {
+          "phase": 2,
+          "tstates": 44444
+        },
+        {
+          "phase": 3,
+          "tstates": 47755
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 2,
+      "probeCount": 11,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "68656c6c6f",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "optional-final-semicolon",
+      "sourceHex": "7072696e74202268656c6c6f22",
+      "stdoutHex": "68656c6c6f",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 43055,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 39457
+        },
+        {
+          "phase": 2,
+          "tstates": 39709
+        },
+        {
+          "phase": 3,
+          "tstates": 43020
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 2,
+      "probeCount": 9,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "68656c6c6f",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "statements-and-arguments",
+      "sourceHex": "7072696e74202241222c202742273b207072696e74202243222c202244223b",
+      "stdoutHex": "41424344",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 110477,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 100593
+        },
+        {
+          "phase": 2,
+          "tstates": 100845
+        },
+        {
+          "phase": 3,
+          "tstates": 110442
+        }
+      ],
+      "opCount": 6,
+      "svCount": 4,
+      "parserHighWaterBytes": 60,
+      "valueHighWaterBytes": 4,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 6,
+      "probeCount": 25,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "41424344",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "empty-strings",
+      "sourceHex": "7072696e742027272c2022222c202761272c2027273b",
+      "stdoutHex": "61",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 94083,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 85380
+        },
+        {
+          "phase": 2,
+          "tstates": 85632
+        },
+        {
+          "phase": 3,
+          "tstates": 94048
+        }
+      ],
+      "opCount": 5,
+      "svCount": 4,
+      "parserHighWaterBytes": 60,
+      "valueHighWaterBytes": 8,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 5,
+      "probeCount": 23,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "61",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "second-argument-group",
+      "sourceHex": "7072696e74202761272c20282822622229292c2028276327293b",
+      "stdoutHex": "616263",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 105620,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 98574
+        },
+        {
+          "phase": 2,
+          "tstates": 98826
+        },
+        {
+          "phase": 3,
+          "tstates": 105585
+        }
+      ],
+      "opCount": 4,
+      "svCount": 3,
+      "parserHighWaterBytes": 90,
+      "valueHighWaterBytes": 6,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 4,
+      "probeCount": 28,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "616263",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "comments-and-crlf",
+      "sourceHex": "232073746172740d0a7072696e7409276f6e65272c202320636f6d6d656e740d0a2274776f223b202320656e64",
+      "stdoutHex": "6f6e6574776f",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 84597,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 79141
+        },
+        {
+          "phase": 2,
+          "tstates": 79393
+        },
+        {
+          "phase": 3,
+          "tstates": 84562
+        }
+      ],
+      "opCount": 3,
+      "svCount": 2,
+      "parserHighWaterBytes": 60,
+      "valueHighWaterBytes": 4,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 3,
+      "probeCount": 15,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "6f6e6574776f",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "keyword-no-space",
+      "sourceHex": "7072696e74277072696e74273b7072696e74227072696e7422",
+      "stdoutHex": "7072696e747072696e74",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 75680,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 68953
+        },
+        {
+          "phase": 2,
+          "tstates": 69205
+        },
+        {
+          "phase": 3,
+          "tstates": 75645
+        }
+      ],
+      "opCount": 4,
+      "svCount": 2,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 4,
+      "probeCount": 15,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "7072696e747072696e74",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "literal-hash",
+      "sourceHex": "7072696e7420272374657874272c2022236d6f7265223b",
+      "stdoutHex": "2374657874236d6f7265",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 69847,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 64123
+        },
+        {
+          "phase": 2,
+          "tstates": 64375
+        },
+        {
+          "phase": 3,
+          "tstates": 69812
+        }
+      ],
+      "opCount": 3,
+      "svCount": 2,
+      "parserHighWaterBytes": 60,
+      "valueHighWaterBytes": 4,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 3,
+      "probeCount": 15,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "2374657874236d6f7265",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "single-escapes",
+      "sourceHex": "7072696e742027615c27625c5c635c6e645c24785c4061273b",
+      "stdoutHex": "6127625c635c6e645c24785c4061",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 58283,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 54082
+        },
+        {
+          "phase": 2,
+          "tstates": 54334
+        },
+        {
+          "phase": 3,
+          "tstates": 58248
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 2,
+      "probeCount": 11,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "6127625c635c6e645c24785c4061",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "double-escapes",
+      "sourceHex": "7072696e742022615c6e625c72635c74645c5c655c22665c24675c4068223b",
+      "stdoutHex": "610a620d6309645c65226624674068",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 63649,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 59381
+        },
+        {
+          "phase": 2,
+          "tstates": 59633
+        },
+        {
+          "phase": 3,
+          "tstates": 63614
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 2,
+      "probeCount": 11,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "610a620d6309645c65226624674068",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "single-dollar-at",
+      "sourceHex": "7072696e742027247820406c697374273b",
+      "stdoutHex": "247820406c697374",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 50835,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 47036
+        },
+        {
+          "phase": 2,
+          "tstates": 47288
+        },
+        {
+          "phase": 3,
+          "tstates": 50800
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 2,
+      "probeCount": 11,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "247820406c697374",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "literal-controls",
+      "sourceHex": "7072696e7420276f6e650a74776f0974687265650d666f7572273b",
+      "stdoutHex": "6f6e650a74776f0974687265650d666f7572",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 60861,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 56392
+        },
+        {
+          "phase": 2,
+          "tstates": 56644
+        },
+        {
+          "phase": 3,
+          "tstates": 60826
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 2,
+      "probeCount": 11,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "6f6e650a74776f0974687265650d666f7572",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "comment-after-final-string",
+      "sourceHex": "7072696e742027646f6e652720232066696e616c20636f6d6d656e74",
+      "stdoutHex": "646f6e65",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 53402,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 49871
+        },
+        {
+          "phase": 2,
+          "tstates": 50123
+        },
+        {
+          "phase": 3,
+          "tstates": 53367
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 2,
+      "probeCount": 9,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "646f6e65",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "trailing-empty-statements",
+      "sourceHex": "3b207072696e7420276f6b273b3b3b3b",
+      "stdoutHex": "6f6b",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 66190,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 62793
+        },
+        {
+          "phase": 2,
+          "tstates": 63045
+        },
+        {
+          "phase": 3,
+          "tstates": 66155
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 2,
+      "probeCount": 19,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "6f6b",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "tree-and-positions",
+      "sourceHex": "232068656164696e670a7072696e74202241222c0a202742273b0a7072696e74202743270a",
+      "stdoutHex": "414243",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 96697,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 88671
+        },
+        {
+          "phase": 2,
+          "tstates": 88923
+        },
+        {
+          "phase": 3,
+          "tstates": 96662
+        }
+      ],
+      "opCount": 5,
+      "svCount": 3,
+      "parserHighWaterBytes": 60,
+      "valueHighWaterBytes": 4,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 5,
+      "probeCount": 19,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "414243",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "no-arguments",
+      "sourceHex": "7072696e743b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 17543,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 17508
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 3
+    },
+    {
+      "name": "no-arguments-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e743b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 55629,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 55594
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 9
+    },
+    {
+      "name": "call-parentheses",
+      "sourceHex": "7072696e7428277827293b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 19598,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 19563
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 3
+    },
+    {
+      "name": "call-parentheses-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e7428277827293b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 57684,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 57649
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 9
+    },
+    {
+      "name": "spaced-call-parentheses",
+      "sourceHex": "7072696e742028277827293b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 20431,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 20396
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 3
+    },
+    {
+      "name": "spaced-call-parentheses-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e742028277827293b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 58517,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 58482
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 9
+    },
+    {
+      "name": "missing-semicolon",
+      "sourceHex": "7072696e7420277827207072696e7420277927",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 45183,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 45148
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 9
+    },
+    {
+      "name": "missing-semicolon-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e7420277827207072696e7420277927",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 83910,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 83875
+        }
+      ],
+      "opCount": 4,
+      "svCount": 2,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 15
+    },
+    {
+      "name": "trailing-comma",
+      "sourceHex": "7072696e74202778272c3b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 29976,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 29941
+        }
+      ],
+      "opCount": 1,
+      "svCount": 1,
+      "parserHighWaterBytes": 50,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 12,
+      "traceCount": 0,
+      "probeCount": 6
+    },
+    {
+      "name": "trailing-comma-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e74202778272c3b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 68062,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 68027
+        }
+      ],
+      "opCount": 3,
+      "svCount": 2,
+      "parserHighWaterBytes": 50,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 12
+    },
+    {
+      "name": "missing-right-paren",
+      "sourceHex": "7072696e74202778272c20282779273b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 42669,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 42634
+        }
+      ],
+      "opCount": 2,
+      "svCount": 2,
+      "parserHighWaterBytes": 70,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 12,
+      "traceCount": 0,
+      "probeCount": 9
+    },
+    {
+      "name": "missing-right-paren-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e74202778272c20282779273b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 80755,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 80720
+        }
+      ],
+      "opCount": 4,
+      "svCount": 3,
+      "parserHighWaterBytes": 70,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 15
+    },
+    {
+      "name": "unmatched-right-paren",
+      "sourceHex": "7072696e7420277827293b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 38473,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 38438
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 9
+    },
+    {
+      "name": "unmatched-right-paren-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e7420277827293b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 77200,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 77165
+        }
+      ],
+      "opCount": 4,
+      "svCount": 2,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 15
+    },
+    {
+      "name": "empty-group",
+      "sourceHex": "7072696e74202778272c2028293b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 34372,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 34337
+        }
+      ],
+      "opCount": 1,
+      "svCount": 1,
+      "parserHighWaterBytes": 60,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 12,
+      "traceCount": 0,
+      "probeCount": 7
+    },
+    {
+      "name": "empty-group-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e74202778272c2028293b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 72458,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 72423
+        }
+      ],
+      "opCount": 3,
+      "svCount": 2,
+      "parserHighWaterBytes": 60,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 13
+    },
+    {
+      "name": "unterminated-single",
+      "sourceHex": "7072696e742027616263",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 20676,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 20641
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 2
+    },
+    {
+      "name": "unterminated-single-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e742027616263",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 58762,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 58727
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 8
+    },
+    {
+      "name": "unterminated-double",
+      "sourceHex": "7072696e742022616263",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 20806,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 20771
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 2
+    },
+    {
+      "name": "unterminated-double-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e742022616263",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 58892,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 58857
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 8
+    },
+    {
+      "name": "trailing-backslash",
+      "sourceHex": "7072696e7420276162635c",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 21417,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 21382
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 2
+    },
+    {
+      "name": "trailing-backslash-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e7420276162635c",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 59503,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 59468
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 8
+    },
+    {
+      "name": "unknown-double-escape",
+      "sourceHex": "7072696e7420225c71223b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 20125,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 20090
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 2
+    },
+    {
+      "name": "unknown-double-escape-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e7420225c71223b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 58211,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 58176
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 8
+    },
+    {
+      "name": "scalar-interpolation",
+      "sourceHex": "7072696e7420222478223b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 19974,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 19939
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 2
+    },
+    {
+      "name": "scalar-interpolation-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e7420222478223b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 58060,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 58025
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 8
+    },
+    {
+      "name": "array-interpolation",
+      "sourceHex": "7072696e7420224078223b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 19993,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 19958
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 2
+    },
+    {
+      "name": "array-interpolation-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e7420224078223b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 58079,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 58044
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 8
+    },
+    {
+      "name": "print-prefix-word",
+      "sourceHex": "7072696e7466202778273b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 14614,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 14579
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 10,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "print-prefix-word-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e7466202778273b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 52732,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 52697
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 6
+    },
+    {
+      "name": "print-case",
+      "sourceHex": "5052494e54202778273b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 13555,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 13520
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 10,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "print-case-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a5052494e54202778273b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 51673,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 51638
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 6
+    },
+    {
+      "name": "integer-later-phase",
+      "sourceHex": "7072696e7420313b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 18864,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 18829
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 2
+    },
+    {
+      "name": "integer-later-phase-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e7420313b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 56950,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 56915
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 8
+    },
+    {
+      "name": "variable-later-phase",
+      "sourceHex": "7072696e742024783b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 18644,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 18609
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 2
+    },
+    {
+      "name": "variable-later-phase-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e742024783b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 56730,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 56695
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 8
+    },
+    {
+      "name": "my-later-phase",
+      "sourceHex": "6d792024783b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 10368,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 10333
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 10,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "my-later-phase-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a6d792024783b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 48486,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 48451
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 6
+    },
+    {
+      "name": "if-later-phase",
+      "sourceHex": "696620283129207b207072696e74202778273b207d",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 16518,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 16483
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 10,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "if-later-phase-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a696620283129207b207072696e74202778273b207d",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 54636,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 54601
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 6
+    },
+    {
+      "name": "while-later-phase",
+      "sourceHex": "7768696c6520283129207b207072696e74202778273b207d",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 19460,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 19425
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 10,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "while-later-phase-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7768696c6520283129207b207072696e74202778273b207d",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 57578,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 57543
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 6
+    },
+    {
+      "name": "warn-later-phase",
+      "sourceHex": "7761726e202778273b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 12696,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 12661
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 10,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "warn-later-phase-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7761726e202778273b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 50814,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 50779
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 6
+    },
+    {
+      "name": "die-later-phase",
+      "sourceHex": "646965202778273b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 11737,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 11702
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 10,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "die-later-phase-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a646965202778273b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 49855,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 49820
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 6
+    },
+    {
+      "name": "operator-later-phase",
+      "sourceHex": "7072696e7420277827202b20313b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 25140,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 25105
+        }
+      ],
+      "opCount": 0,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 3
+    },
+    {
+      "name": "operator-later-phase-after-print",
+      "sourceHex": "7072696e7420276d757374206e6f742072756e273b0a7072696e7420277827202b20313b",
+      "stdoutHex": "",
+      "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 23,
+      "fault": null,
+      "tstates": 63226,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 63191
+        }
+      ],
+      "opCount": 2,
+      "svCount": 2,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 9
+    },
+    {
+      "name": "invalid-byte-comment-0",
+      "sourceHex": "7072696e74202778273b0a232000",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 10651,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 10616
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-string-0",
+      "sourceHex": "7072696e74202778273b0a7072696e74202700273b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 12701,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 12666
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-comment-1",
+      "sourceHex": "7072696e74202778273b0a232001",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 10651,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 10616
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-string-1",
+      "sourceHex": "7072696e74202778273b0a7072696e74202701273b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 12701,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 12666
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-comment-8",
+      "sourceHex": "7072696e74202778273b0a232008",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 10651,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 10616
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-string-8",
+      "sourceHex": "7072696e74202778273b0a7072696e74202708273b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 12701,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 12666
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-comment-11",
+      "sourceHex": "7072696e74202778273b0a23200b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 10651,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 10616
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-string-11",
+      "sourceHex": "7072696e74202778273b0a7072696e7420270b273b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 12701,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 12666
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-comment-12",
+      "sourceHex": "7072696e74202778273b0a23200c",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 10651,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 10616
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-string-12",
+      "sourceHex": "7072696e74202778273b0a7072696e7420270c273b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 12701,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 12666
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-comment-31",
+      "sourceHex": "7072696e74202778273b0a23201f",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 10651,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 10616
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-string-31",
+      "sourceHex": "7072696e74202778273b0a7072696e7420271f273b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 12701,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 12666
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-comment-127",
+      "sourceHex": "7072696e74202778273b0a23207f",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 10670,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 10635
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-string-127",
+      "sourceHex": "7072696e74202778273b0a7072696e7420277f273b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 12720,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 12685
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-comment-128",
+      "sourceHex": "7072696e74202778273b0a232080",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 10670,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 10635
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-string-128",
+      "sourceHex": "7072696e74202778273b0a7072696e74202780273b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 12720,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 12685
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-comment-255",
+      "sourceHex": "7072696e74202778273b0a2320ff",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 10670,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 10635
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "invalid-byte-string-255",
+      "sourceHex": "7072696e74202778273b0a7072696e742027ff273b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 12720,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 12685
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "utf8-rejected",
+      "sourceHex": "7072696e742027e697a5e69cace8aa9e273b",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 8192,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 8157
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 4,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "line-1234",
+      "sourceHex": "0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a7072696e743b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 1234.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 1106759,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 1106724
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 3
+    },
+    {
+      "name": "crlf-error",
+      "sourceHex": "2320610d0a7072696e74202761273b0d0a7072696e743b",
+      "stdoutHex": "",
+      "stderr": "Z80 syntax error at case.pl line 3.\n",
+      "termination": "abnormal",
+      "exitCode": 22,
+      "fault": null,
+      "tstates": 49781,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 49746
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 9
+    },
+    {
+      "name": "multiline-error",
+      "sourceHex": "0a7072696e742027610a62",
+      "stdoutHex": "",
+      "stderr": "Z80 lexical error at case.pl line 2.\n",
+      "termination": "abnormal",
+      "exitCode": 21,
+      "fault": null,
+      "tstates": 21617,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 21582
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": 30,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 8,
+      "traceCount": 0,
+      "probeCount": 2
+    },
+    {
+      "name": "source-4096",
+      "sourceHex": "7072696e74202778273b232020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020",
+      "stdoutHex": "78",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 2896021,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 2892691
+        },
+        {
+          "phase": 2,
+          "tstates": 2892943
+        },
+        {
+          "phase": 3,
+          "tstates": 2895986
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 2,
+      "probeCount": 11,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "78",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "source-4097",
+      "sourceHex": "7072696e74202778273b23202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020",
+      "stdoutHex": "",
+      "stderr": "Z80 source capacity error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 20,
+      "fault": null,
+      "tstates": 5283,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 5248
+        }
+      ],
+      "opCount": 0,
+      "svCount": 0,
+      "parserHighWaterBytes": null,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 2,
+      "traceCount": 0,
+      "probeCount": 0
+    },
+    {
+      "name": "literal-4088",
+      "sourceHex": "7072696e7420275a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a27",
+      "stdoutHex": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 4187096,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 3909937
+        },
+        {
+          "phase": 2,
+          "tstates": 3910189
+        },
+        {
+          "phase": 3,
+          "tstates": 4187061
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 2,
+      "probeCount": 9,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "sv-256",
+      "sourceHex": "7072696e74202761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761272c2761273b",
+      "stdoutHex": "61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 4368530,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 3891410
+        },
+        {
+          "phase": 2,
+          "tstates": 3891662
+        },
+        {
+          "phase": 3,
+          "tstates": 4368495
+        }
+      ],
+      "opCount": 257,
+      "svCount": 256,
+      "parserHighWaterBytes": 60,
+      "valueHighWaterBytes": 512,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 257,
+      "probeCount": 1031,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "61616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "sv-257",
+      "sourceHex": "7072696e742027272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27272c27273b",
+      "stdoutHex": "",
+      "stderr": "Z80 SV capacity error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 25,
+      "fault": null,
+      "tstates": 3639022,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 3638987
+        }
+      ],
+      "opCount": 256,
+      "svCount": 256,
+      "parserHighWaterBytes": 60,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 0,
+      "probeCount": 1025
+    },
+    {
+      "name": "op-512",
+      "sourceHex": "7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b7072696e742027273b",
+      "stdoutHex": "",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 7492795,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 6777062
+        },
+        {
+          "phase": 2,
+          "tstates": 6777314
+        },
+        {
+          "phase": 3,
+          "tstates": 7492760
+        }
+      ],
+      "opCount": 512,
+      "svCount": 256,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 512,
+      "probeCount": 1541,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "group-197",
+      "sourceHex": "7072696e74202761272c20282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282827622729292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929293b",
+      "stdoutHex": "6162",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 1787259,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 1,
+          "tstates": 1782071
+        },
+        {
+          "phase": 2,
+          "tstates": 1782323
+        },
+        {
+          "phase": 3,
+          "tstates": 1787224
+        }
+      ],
+      "opCount": 3,
+      "svCount": 2,
+      "parserHighWaterBytes": 2040,
+      "valueHighWaterBytes": 4,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 3,
+      "probeCount": 606,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "6162",
+        "stderrHex": ""
+      }
+    },
+    {
+      "name": "group-198",
+      "sourceHex": "7072696e74202761272c202828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282828282762272929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929292929293b",
+      "stdoutHex": "",
+      "stderr": "Z80 parser stack capacity error at case.pl line 1.\n",
+      "termination": "abnormal",
+      "exitCode": 27,
+      "fault": null,
+      "tstates": 735073,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1906
+        },
+        {
+          "phase": 3,
+          "tstates": 735038
+        }
+      ],
+      "opCount": 2,
+      "svCount": 2,
+      "parserHighWaterBytes": 2040,
+      "valueHighWaterBytes": null,
+      "cpuHighWaterBytes": 12,
+      "traceCount": 0,
+      "probeCount": 206
+    },
+    {
+      "name": "constant-guard",
+      "kind": "direct allocator boundary probe, not a source program",
+      "code": 24,
+      "stderr": "Z80 constant capacity error at case.pl line 1.\n"
+    },
+    {
+      "name": "op-guard",
+      "kind": "direct allocator boundary probe, not a source program",
+      "code": 26,
+      "stderr": "Z80 OP capacity error at case.pl line 1.\n"
+    },
+    {
+      "name": "reset-vector",
+      "sourceHex": "7072696e7420277265736574273b",
+      "stdoutHex": "7265736574",
+      "stderr": "",
+      "termination": "normal",
+      "exitCode": 0,
+      "fault": null,
+      "tstates": 47802,
+      "phases": [
+        {
+          "phase": 4,
+          "tstates": 1918
+        },
+        {
+          "phase": 1,
+          "tstates": 44204
+        },
+        {
+          "phase": 2,
+          "tstates": 44456
+        },
+        {
+          "phase": 3,
+          "tstates": 47767
+        }
+      ],
+      "opCount": 2,
+      "svCount": 1,
+      "parserHighWaterBytes": 40,
+      "valueHighWaterBytes": 2,
+      "cpuHighWaterBytes": 14,
+      "traceCount": 2,
+      "probeCount": 11,
+      "perl": {
+        "version": "5.44.0",
+        "status": 0,
+        "stdoutHex": "7265736574",
+        "stderrHex": ""
+      }
+    }
+  ]
+}
