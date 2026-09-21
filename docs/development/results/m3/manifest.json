@@ -1,0 +1,24 @@
+{
+  "command": "npm run record:m3",
+  "recordedAt": "2026-09-21T04:36:12.064Z",
+  "files": {
+    "interpreter.bin": "23be8cacb385dfac77caf8d3206629b680749537d22097f46cd7fae70ae1cf3b",
+    "interpreter.lst": "75366a463f9571d45ebcc44f75a5c076132319edc6698545a5dc2af0a1240110",
+    "interpreter.sym": "b6774e01fe2636bbbb593247e4636ac1cfe3b73c8e031bfc0c39d5e923d77504",
+    "build-report.json": "3bb9ca949e2b3ddadf4898478d69d97d20c561e789e2d4fb6f11d658dbddb3ed",
+    "parser-report.json": "15bbcfbdb0c4fa18f40cf143f478fe48827f55714d37cf2537d7d104f859ff96",
+    "parser-tables.inc": "536acf2dbebb780d5fb91b686827e2fdec0cdd5af0e20aadd8ece6f2eabf3a0b",
+    "parser-tables.bin": "0a7fb462e3006c378f997c3bf3ce468a92bd302804b9fd89a3a7c96bcbf3cd6d",
+    "parser.output": "d7e2cfa21326830f57abfd01c4531e3cd8d927ebf90695fe192e539af510d6e5",
+    "dependency-tests.json": "1f2b2566c868e3ac3bcbaad248cfc94de7bf0efd61e272248211922cee2ba146",
+    "m1-tests.tap": "a9d6c730d6d924dad39d75548c4df65153e0f2891434b36564b0d4dc77ddccc8",
+    "m2-tests.tap": "6072a46fc9a1fbee59d40f058f4b0df1cbc29d4bd76b0fd8515a0f3bae43474c",
+    "web-m2-tests.tap": "69d6b2fdc8aa1f5fe53ac752735f45ae4cc38ea77afdf20c5eb384e9b9561e2a",
+    "m3-tests.tap": "b79b3720ad8a4c0871fb4b2a6010a6b84a8cad7b00d69664fd56aca9686285c7",
+    "frontend-observations.json": "6c334d450ac04c3739e07d45ea19d09260d2efd0c9f0b09b9fa11ab331cc4174",
+    "runtime-observations.json": "6e8f088aac1befaa76183cdababc89b777cce3689ffa6e27d6b137b79cc4a7ce",
+    "arithmetic-observations.json": "9e7b9dc41e1417a07f5b96477555f3e3e7b470311630665a230bb8d7572cfbd4",
+    "session-observations.json": "64ed30e8ef12176b8bce1db63d07967f80991ca01dc0f5dd305d0f97bb799fad",
+    "demo-result.json": "b5eee7ff92baaa605c1b18115df29801bd551cee1a4645cf1ec67e4403ffba51"
+  }
+}

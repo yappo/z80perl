@@ -1,0 +1,42 @@
+[
+  {
+    "kind": "portable session under Node, not browser UI",
+    "source": "my $n=2; $n=$n+$n; print $n;",
+    "status": "normal",
+    "stdout": "4",
+    "stderr": "",
+    "tstates": 332478
+  },
+  {
+    "kind": "portable session under Node, not browser UI",
+    "source": "print $x; $x++; print $x;",
+    "status": "normal",
+    "stdout": "1",
+    "stderr": "",
+    "tstates": 270987
+  },
+  {
+    "kind": "portable session under Node, not browser UI",
+    "source": "print 1/0;",
+    "status": "abnormal",
+    "stdout": "",
+    "stderr": "Illegal division by zero at case.pl line 1.\n",
+    "tstates": 228057
+  },
+  {
+    "kind": "portable session under Node, not browser UI",
+    "source": "my $n='x'; $n++;",
+    "status": "abnormal",
+    "stdout": "",
+    "stderr": "Z80 numeric type error at case.pl line 1.\n",
+    "tstates": 239599
+  },
+  {
+    "kind": "portable session under Node, not browser UI",
+    "source": "my $n=$n+1; print $n;",
+    "status": "normal",
+    "stdout": "1",
+    "stderr": "",
+    "tstates": 288582
+  }
+]

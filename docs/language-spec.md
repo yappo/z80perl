@@ -1,6 +1,6 @@
 # Z80 Perl 最小言語仕様 — M0
 
-更新日: 2026-09-21。M0・M1 はユーザー承認済み。M2 は文字列 print・文の列のソース実行を実装・検証し、ユーザー確認待ち。[対応範囲と証拠](development/m2.md)。以下の言語仕様全体が実装済みという意味ではない。
+更新日: 2026-09-21。M0〜M2 はユーザー承認済み。M3 は変数・整数演算・スコープ基礎を実装・検証し、ユーザー確認待ち。[対応範囲と証拠](development/m3.md)。以下の言語仕様全体が実装済みという意味ではない。
 
 参照版は **Perl 5.44.0**。取得元と SHA-256 は [reference-perl.json](../reference-perl.json) に固定する。変更にはユーザーの合意が必要。以下は今回作る部分集合の仕様であり、Perl 全体との互換宣言ではない。
 
@@ -37,7 +37,7 @@
 
 ## 3. 文と式
 
-文法の試作は [perly-mini.y](../grammar/perly-mini.y)。全文法側に意味処理はまだない。M2 の文字列 print の文法と OP 生成は [perly-m2.y](../grammar/perly-m2.y) と [Z80 実装](../runtime/m2.asm) にある。名前解決・変数・数値は M3。
+文法の試作は [perly-mini.y](../grammar/perly-mini.y)。全文法側に意味処理はまだない。M2 の文字列 print の文法と OP 生成は [perly-m2.y](../grammar/perly-m2.y) と [Z80 実装](../runtime/m2.asm) にある。名前解決・変数・数値は [perly-m3.y](../grammar/perly-m3.y) と [M3 実装](../runtime/m3.asm)で対応した。
 
 ```perl
 my $x;
@@ -120,5 +120,5 @@ while ($n < 3) {
 
 - [reference-cases.json](../tests/m0/reference-cases.json): 同じソースの出力を Perl 5.44.0 で検証。整数除算ケースだけ参照側に `use integer` を加える。この pragma を Z80 の対応構文にしない。
 - [grammar-cases.json](../tests/m0/grammar-cases.json): トークン列の文法確認。異なる変数の演算など、名前と値を必要とする検査はこの試験の対象外。
-- [rejected-cases.json](../tests/m0/rejected-cases.json): 初期処理系が拒否すべきソースと検出段階。現時点では Z80 で未実行。
+- [rejected-cases.json](../tests/m0/rejected-cases.json): 初期処理系が拒否すべきソースと検出段階。M0 時点では Z80 で未実行。M3 での拒否試験は [M3 記録](development/m3.md)へ別に保存した。
 - [M0 の実施記録](development/m0.md): 実測値、方式の選択、メモリ配分、再現手順、未確認事項。

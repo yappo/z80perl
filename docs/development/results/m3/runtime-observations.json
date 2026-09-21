@@ -1,0 +1,189 @@
+[
+  {
+    "name": "scope-lifetime",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [
+      50,
+      48,
+      52,
+      50,
+      49,
+      49
+    ],
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 197325,
+    "traceCount": 29
+  },
+  {
+    "name": "scope-reference",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $n=10; { my $inner=20; { my $nested=30; $n=42; $g++; } print $inner; } print $n,$g; { my $inner; print $inner; $inner++; print $inner; my $inner; print $inner; }",
+    "integer": false,
+    "status": 0,
+    "stdout": "204211",
+    "stderr": ""
+  },
+  {
+    "name": "compile-binding-scopes",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [
+      129,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      3,
+      1,
+      2,
+      1,
+      1,
+      1,
+      4,
+      1
+    ],
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 152424,
+    "traceCount": 0
+  },
+  {
+    "name": "lexical-to-global",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [
+      129,
+      1
+    ],
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 147330,
+    "traceCount": 0
+  },
+  {
+    "name": "truth-values",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 148090,
+    "traceCount": 0
+  },
+  {
+    "name": "scope-overflow",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [],
+    "stderr": "Z80 scope stack error at case.pl line 7.\n",
+    "code": 32,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 1279522,
+    "traceCount": 1025
+  },
+  {
+    "name": "scope-underflow",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [],
+    "stderr": "Z80 scope stack error at case.pl line 7.\n",
+    "code": 32,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 149026,
+    "traceCount": 1
+  },
+  {
+    "name": "scope-unbalanced",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [],
+    "stderr": "Z80 scope stack error at case.pl line 7.\n",
+    "code": 32,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 149477,
+    "traceCount": 1
+  },
+  {
+    "name": "temp-guard",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [],
+    "stderr": "Z80 temporary capacity error at case.pl line 1.\n",
+    "code": 31,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 147980,
+    "traceCount": 0
+  },
+  {
+    "name": "name-guard",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [],
+    "stderr": "Z80 name capacity error at case.pl line 1.\n",
+    "code": 28,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 147716,
+    "traceCount": 0
+  },
+  {
+    "name": "compile-scope-guard",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [],
+    "stderr": "Z80 scope stack error at case.pl line 1.\n",
+    "code": 32,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 147616,
+    "traceCount": 0
+  },
+  {
+    "name": "bad-handler",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [],
+    "stderr": "Z80 runtime error at case.pl line 7.\n",
+    "code": 3,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 148748,
+    "traceCount": 1
+  },
+  {
+    "name": "constant-target",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [],
+    "stderr": "Z80 runtime error at case.pl line 7.\n",
+    "code": 4,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 148912,
+    "traceCount": 1
+  },
+  {
+    "name": "unallocated-pad",
+    "kind": "hand-built OP/helper probe; not parsed block syntax",
+    "stdout": [],
+    "stderr": "Z80 runtime error at case.pl line 7.\n",
+    "code": 4,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 149127,
+    "traceCount": 1
+  }
+]

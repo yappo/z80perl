@@ -1,0 +1,810 @@
+Grammar
+
+    0 $accept: program $end
+
+    1 program: sequence
+
+    2 sequence: completed tail
+
+    3 completed: /* empty */
+    4          | completed ';'
+    5          | completed simple ';'
+
+    6 tail: /* empty */
+    7     | simple
+
+    8 simple: MY VAR initializer
+    9       | VAR '=' expression
+   10       | INC VAR
+   11       | VAR INC
+   12       | DEC VAR
+   13       | VAR DEC
+   14       | PRINT arguments
+
+   15 initializer: /* empty */
+   16            | '=' expression
+
+   17 arguments: output_expression
+   18          | arguments ',' expression
+
+   19 output_expression: output_product
+   20                  | output_expression '+' product
+   21                  | output_expression '-' product
+
+   22 output_product: output_unary
+   23               | output_product '*' unary
+   24               | output_product '/' unary
+
+   25 output_unary: INT
+   26             | STRING
+   27             | VAR
+   28             | '+' unary
+   29             | '-' unary
+
+   30 expression: product
+   31           | expression '+' product
+   32           | expression '-' product
+
+   33 product: unary
+   34        | product '*' unary
+   35        | product '/' unary
+
+   36 unary: atom
+   37      | '+' unary
+   38      | '-' unary
+
+   39 atom: INT
+   40     | STRING
+   41     | VAR
+   42     | '(' expression ')'
+
+
+Terminals, with rules where they appear
+
+$end (0) 0
+'(' (40) 42
+')' (41) 42
+'*' (42) 23 34
+'+' (43) 20 28 31 37
+',' (44) 18
+'-' (45) 21 29 32 38
+'/' (47) 24 35
+';' (59) 4 5
+'=' (61) 9 16
+error (256)
+MY (258) 8
+VAR (259) 8 9 10 11 12 13 27 41
+INT (260) 25 39
+STRING (261) 26 40
+PRINT (262) 14
+INC (263) 10 11
+DEC (264) 12 13
+
+
+Nonterminals, with rules where they appear
+
+$accept (19)
+    on left: 0
+program (20)
+    on left: 1, on right: 0
+sequence (21)
+    on left: 2, on right: 1
+completed (22)
+    on left: 3 4 5, on right: 2 4 5
+tail (23)
+    on left: 6 7, on right: 2
+simple (24)
+    on left: 8 9 10 11 12 13 14, on right: 5 7
+initializer (25)
+    on left: 15 16, on right: 8
+arguments (26)
+    on left: 17 18, on right: 14 18
+output_expression (27)
+    on left: 19 20 21, on right: 17 20 21
+output_product (28)
+    on left: 22 23 24, on right: 19 23 24
+output_unary (29)
+    on left: 25 26 27 28 29, on right: 22
+expression (30)
+    on left: 30 31 32, on right: 9 16 18 31 32 42
+product (31)
+    on left: 33 34 35, on right: 20 21 30 31 32 34 35
+unary (32)
+    on left: 36 37 38, on right: 23 24 28 29 33 34 35 37 38
+atom (33)
+    on left: 39 40 41 42, on right: 36
+
+
+state 0
+
+    0 $accept: . program $end
+
+    $default  reduce using rule 3 (completed)
+
+    program    go to state 1
+    sequence   go to state 2
+    completed  go to state 3
+
+
+state 1
+
+    0 $accept: program . $end
+
+    $end  shift, and go to state 4
+
+
+state 2
+
+    1 program: sequence .
+
+    $default  reduce using rule 1 (program)
+
+
+state 3
+
+    2 sequence: completed . tail
+    4 completed: completed . ';'
+    5          | completed . simple ';'
+
+    MY     shift, and go to state 5
+    VAR    shift, and go to state 6
+    PRINT  shift, and go to state 7
+    INC    shift, and go to state 8
+    DEC    shift, and go to state 9
+    ';'    shift, and go to state 10
+
+    $default  reduce using rule 6 (tail)
+
+    tail    go to state 11
+    simple  go to state 12
+
+
+state 4
+
+    0 $accept: program $end .
+
+    $default  accept
+
+
+state 5
+
+    8 simple: MY . VAR initializer
+
+    VAR  shift, and go to state 13
+
+
+state 6
+
+    9 simple: VAR . '=' expression
+   11       | VAR . INC
+   13       | VAR . DEC
+
+    INC  shift, and go to state 14
+    DEC  shift, and go to state 15
+    '='  shift, and go to state 16
+
+
+state 7
+
+   14 simple: PRINT . arguments
+
+    VAR     shift, and go to state 17
+    INT     shift, and go to state 18
+    STRING  shift, and go to state 19
+    '+'     shift, and go to state 20
+    '-'     shift, and go to state 21
+
+    arguments          go to state 22
+    output_expression  go to state 23
+    output_product     go to state 24
+    output_unary       go to state 25
+
+
+state 8
+
+   10 simple: INC . VAR
+
+    VAR  shift, and go to state 26
+
+
+state 9
+
+   12 simple: DEC . VAR
+
+    VAR  shift, and go to state 27
+
+
+state 10
+
+    4 completed: completed ';' .
+
+    $default  reduce using rule 4 (completed)
+
+
+state 11
+
+    2 sequence: completed tail .
+
+    $default  reduce using rule 2 (sequence)
+
+
+state 12
+
+    5 completed: completed simple . ';'
+    7 tail: simple .
+
+    ';'  shift, and go to state 28
+
+    $default  reduce using rule 7 (tail)
+
+
+state 13
+
+    8 simple: MY VAR . initializer
+
+    '='  shift, and go to state 29
+
+    $default  reduce using rule 15 (initializer)
+
+    initializer  go to state 30
+
+
+state 14
+
+   11 simple: VAR INC .
+
+    $default  reduce using rule 11 (simple)
+
+
+state 15
+
+   13 simple: VAR DEC .
+
+    $default  reduce using rule 13 (simple)
+
+
+state 16
+
+    9 simple: VAR '=' . expression
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    expression  go to state 37
+    product     go to state 38
+    unary       go to state 39
+    atom        go to state 40
+
+
+state 17
+
+   27 output_unary: VAR .
+
+    $default  reduce using rule 27 (output_unary)
+
+
+state 18
+
+   25 output_unary: INT .
+
+    $default  reduce using rule 25 (output_unary)
+
+
+state 19
+
+   26 output_unary: STRING .
+
+    $default  reduce using rule 26 (output_unary)
+
+
+state 20
+
+   28 output_unary: '+' . unary
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    unary  go to state 41
+    atom   go to state 40
+
+
+state 21
+
+   29 output_unary: '-' . unary
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    unary  go to state 42
+    atom   go to state 40
+
+
+state 22
+
+   14 simple: PRINT arguments .
+   18 arguments: arguments . ',' expression
+
+    ','  shift, and go to state 43
+
+    $default  reduce using rule 14 (simple)
+
+
+state 23
+
+   17 arguments: output_expression .
+   20 output_expression: output_expression . '+' product
+   21                  | output_expression . '-' product
+
+    '+'  shift, and go to state 44
+    '-'  shift, and go to state 45
+
+    $default  reduce using rule 17 (arguments)
+
+
+state 24
+
+   19 output_expression: output_product .
+   23 output_product: output_product . '*' unary
+   24               | output_product . '/' unary
+
+    '*'  shift, and go to state 46
+    '/'  shift, and go to state 47
+
+    $default  reduce using rule 19 (output_expression)
+
+
+state 25
+
+   22 output_product: output_unary .
+
+    $default  reduce using rule 22 (output_product)
+
+
+state 26
+
+   10 simple: INC VAR .
+
+    $default  reduce using rule 10 (simple)
+
+
+state 27
+
+   12 simple: DEC VAR .
+
+    $default  reduce using rule 12 (simple)
+
+
+state 28
+
+    5 completed: completed simple ';' .
+
+    $default  reduce using rule 5 (completed)
+
+
+state 29
+
+   16 initializer: '=' . expression
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    expression  go to state 48
+    product     go to state 38
+    unary       go to state 39
+    atom        go to state 40
+
+
+state 30
+
+    8 simple: MY VAR initializer .
+
+    $default  reduce using rule 8 (simple)
+
+
+state 31
+
+   41 atom: VAR .
+
+    $default  reduce using rule 41 (atom)
+
+
+state 32
+
+   39 atom: INT .
+
+    $default  reduce using rule 39 (atom)
+
+
+state 33
+
+   40 atom: STRING .
+
+    $default  reduce using rule 40 (atom)
+
+
+state 34
+
+   37 unary: '+' . unary
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    unary  go to state 49
+    atom   go to state 40
+
+
+state 35
+
+   38 unary: '-' . unary
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    unary  go to state 50
+    atom   go to state 40
+
+
+state 36
+
+   42 atom: '(' . expression ')'
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    expression  go to state 51
+    product     go to state 38
+    unary       go to state 39
+    atom        go to state 40
+
+
+state 37
+
+    9 simple: VAR '=' expression .
+   31 expression: expression . '+' product
+   32           | expression . '-' product
+
+    '+'  shift, and go to state 52
+    '-'  shift, and go to state 53
+
+    $default  reduce using rule 9 (simple)
+
+
+state 38
+
+   30 expression: product .
+   34 product: product . '*' unary
+   35        | product . '/' unary
+
+    '*'  shift, and go to state 54
+    '/'  shift, and go to state 55
+
+    $default  reduce using rule 30 (expression)
+
+
+state 39
+
+   33 product: unary .
+
+    $default  reduce using rule 33 (product)
+
+
+state 40
+
+   36 unary: atom .
+
+    $default  reduce using rule 36 (unary)
+
+
+state 41
+
+   28 output_unary: '+' unary .
+
+    $default  reduce using rule 28 (output_unary)
+
+
+state 42
+
+   29 output_unary: '-' unary .
+
+    $default  reduce using rule 29 (output_unary)
+
+
+state 43
+
+   18 arguments: arguments ',' . expression
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    expression  go to state 56
+    product     go to state 38
+    unary       go to state 39
+    atom        go to state 40
+
+
+state 44
+
+   20 output_expression: output_expression '+' . product
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    product  go to state 57
+    unary    go to state 39
+    atom     go to state 40
+
+
+state 45
+
+   21 output_expression: output_expression '-' . product
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    product  go to state 58
+    unary    go to state 39
+    atom     go to state 40
+
+
+state 46
+
+   23 output_product: output_product '*' . unary
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    unary  go to state 59
+    atom   go to state 40
+
+
+state 47
+
+   24 output_product: output_product '/' . unary
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    unary  go to state 60
+    atom   go to state 40
+
+
+state 48
+
+   16 initializer: '=' expression .
+   31 expression: expression . '+' product
+   32           | expression . '-' product
+
+    '+'  shift, and go to state 52
+    '-'  shift, and go to state 53
+
+    $default  reduce using rule 16 (initializer)
+
+
+state 49
+
+   37 unary: '+' unary .
+
+    $default  reduce using rule 37 (unary)
+
+
+state 50
+
+   38 unary: '-' unary .
+
+    $default  reduce using rule 38 (unary)
+
+
+state 51
+
+   31 expression: expression . '+' product
+   32           | expression . '-' product
+   42 atom: '(' expression . ')'
+
+    '+'  shift, and go to state 52
+    '-'  shift, and go to state 53
+    ')'  shift, and go to state 61
+
+
+state 52
+
+   31 expression: expression '+' . product
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    product  go to state 62
+    unary    go to state 39
+    atom     go to state 40
+
+
+state 53
+
+   32 expression: expression '-' . product
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    product  go to state 63
+    unary    go to state 39
+    atom     go to state 40
+
+
+state 54
+
+   34 product: product '*' . unary
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    unary  go to state 64
+    atom   go to state 40
+
+
+state 55
+
+   35 product: product '/' . unary
+
+    VAR     shift, and go to state 31
+    INT     shift, and go to state 32
+    STRING  shift, and go to state 33
+    '+'     shift, and go to state 34
+    '-'     shift, and go to state 35
+    '('     shift, and go to state 36
+
+    unary  go to state 65
+    atom   go to state 40
+
+
+state 56
+
+   18 arguments: arguments ',' expression .
+   31 expression: expression . '+' product
+   32           | expression . '-' product
+
+    '+'  shift, and go to state 52
+    '-'  shift, and go to state 53
+
+    $default  reduce using rule 18 (arguments)
+
+
+state 57
+
+   20 output_expression: output_expression '+' product .
+   34 product: product . '*' unary
+   35        | product . '/' unary
+
+    '*'  shift, and go to state 54
+    '/'  shift, and go to state 55
+
+    $default  reduce using rule 20 (output_expression)
+
+
+state 58
+
+   21 output_expression: output_expression '-' product .
+   34 product: product . '*' unary
+   35        | product . '/' unary
+
+    '*'  shift, and go to state 54
+    '/'  shift, and go to state 55
+
+    $default  reduce using rule 21 (output_expression)
+
+
+state 59
+
+   23 output_product: output_product '*' unary .
+
+    $default  reduce using rule 23 (output_product)
+
+
+state 60
+
+   24 output_product: output_product '/' unary .
+
+    $default  reduce using rule 24 (output_product)
+
+
+state 61
+
+   42 atom: '(' expression ')' .
+
+    $default  reduce using rule 42 (atom)
+
+
+state 62
+
+   31 expression: expression '+' product .
+   34 product: product . '*' unary
+   35        | product . '/' unary
+
+    '*'  shift, and go to state 54
+    '/'  shift, and go to state 55
+
+    $default  reduce using rule 31 (expression)
+
+
+state 63
+
+   32 expression: expression '-' product .
+   34 product: product . '*' unary
+   35        | product . '/' unary
+
+    '*'  shift, and go to state 54
+    '/'  shift, and go to state 55
+
+    $default  reduce using rule 32 (expression)
+
+
+state 64
+
+   34 product: product '*' unary .
+
+    $default  reduce using rule 34 (product)
+
+
+state 65
+
+   35 product: product '/' unary .
+
+    $default  reduce using rule 35 (product)

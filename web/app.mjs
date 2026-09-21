@@ -33,7 +33,7 @@ function controls() {
   $('source').readOnly = locked || !ready;
   text('status', status === 'abnormal' && !result?.compiled ? '解析エラー' : labels[status] ?? '読み込み中');
   $('status-dot').className = 'status-dot ' + status;
-  text('status-detail', status === 'loading' ? 'M2 ランタイムを準備しています' :
+  text('status-detail', status === 'loading' ? 'ランタイムを準備しています' :
     status === 'error' ? 'エラーの内容を確認してください' :
     result?.pauseReason === 'compiled' ? '解析完了。まだ OP は実行していません' :
     result?.pauseReason === 'op' ? `OP #${result.currentOp} の実行直前` :
@@ -41,7 +41,7 @@ function controls() {
     status === 'running' ? `${phases[result?.phase ?? 0]} · Web Worker` :
     status === 'timeout' ? '20,000,000 T-state の上限に達しました' :
     status === 'stopped' ? 'ホスト側から停止しました' :
-    result ? `終了通知 ${result.exitCode ?? 'なし'} · ${number(result.tstates)} T-state` : '文字列・print・複数文に対応');
+    result ? `終了通知 ${result.exitCode ?? 'なし'} · ${number(result.tstates)} T-state` : metadata?.stage === 'M3' ? '変数・undef・16ビット四則演算・増減に対応' : '文字列・print・複数文に対応');
   text('control-note', paused ? '「次の OP」は次の開始通知まで進みます。ソースの編集はリセット後にできます。' :
     '「解析まで」で木を作り、「次の OP」で実行を追えます。');
 }
@@ -114,7 +114,14 @@ function pickOp(id) { selectedOp = id; treeKey = ''; renderTree(); renderDetail(
 $('op-tree').addEventListener('click', event => { const button = event.target.closest('[data-op]'); if (button) pickOp(Number(button.dataset.op)); });
 $('execution-order').addEventListener('click', event => { const button = event.target.closest('[data-op]'); if (button) pickOp(Number(button.dataset.op)); });
 const decode = new TextDecoder();
-function svText(id) { const sv = result?.svs.find(v => v.id === id); return sv ? JSON.stringify(decode.decode(Uint8Array.from(sv.bytes))) : '—'; }
+const opNames = ['?', 'CONST', 'PRINT', 'PADSV', 'GVSV', 'DECLARE', 'SASSIGN', 'ADD', 'SUBTRACT', 'MULTIPLY', 'DIVIDE', 'POSITIVE', 'NEGATE', 'INC', 'DEC', 'ENTER', 'LEAVE'];
+const opName = op => opNames[op?.kind] ?? '?';
+function valueText(sv) { return !sv ? '—' : sv.tag === 0 ? 'undef' : sv.tag === 1 ? String(sv.integer) : JSON.stringify(decode.decode(Uint8Array.from(sv.bytes))); }
+function svText(id) {
+  return valueText([...(result?.svs ?? []), ...(result?.pads ?? []).map(p=>p.value),
+    ...(result?.globals ?? []).map(p=>p.value), ...(result?.temporaries ?? [])].find(v=>v.id===id));
+}
+function opPreview(op) { return [1,3,4,5,6,13,14].includes(op.kind) ? `SV #${op.operand} = ${svText(op.operand)}` : op.kind === 2 ? `${op.operand} arguments` : [15,16].includes(op.kind) ? `scope ${op.operand}` : ''; }
 function emptyTree(message = '解析すると、Z80 が生成した木がここに現れます。') {
   const box = el('div', undefined, 'empty-state');
   box.append(el('span', '⌘', 'empty-glyph'), el('strong', 'ソースから木をつくる'), el('p', message));
@@ -135,10 +142,10 @@ function renderTree() {
       visited.add(id); const op = ops.get(id);
       const item = el('li'), button = el('button', undefined, `op-node ${op.kind === 2 ? 'print' : ''}${current === id ? ' current' : ''}${selectedOp === id ? ' selected' : ''}`);
       button.dataset.op = id;
-      button.setAttribute('aria-label', `OP ${id} ${op.kind === 1 ? 'CONST' : 'PRINT'} 行 ${op.line}`);
-      const preview = op.kind === 1 ? svText(op.operand) : `${op.operand} arguments`;
+      button.setAttribute('aria-label', `OP ${id} ${opName(op)} 行 ${op.line}`);
+      const preview = opPreview(op);
       button.title = preview;
-      button.append(el('span', `#${id}`, 'op-id'), el('span', op.kind === 1 ? 'CONST' : 'PRINT', 'op-name'),
+      button.append(el('span', `#${id}`, 'op-id'), el('span', opName(op), 'op-name'),
         el('span', preview, 'op-preview'), el('span', `L${op.line}`, 'line-label'));
       item.append(button); if (op.child) item.append(siblings(op.child)); list.append(item); id = op.sibling;
     }
@@ -164,7 +171,7 @@ function renderTree() {
 }
 function renderDetail() {
   const op = result?.compiled && result.ops.find(op => op.id === (selectedOp || result.currentOp || result.root));
-  text('op-detail', op ? `#${op.id} ${op.kind === 1 ? 'CONST' : 'PRINT'} · line ${op.line} · handler ${hex(op.handler)}\nchild #${op.child} / sibling #${op.sibling} / next #${op.next}\n${op.kind === 1 ? `SV #${op.operand} = ${svText(op.operand)}` : `引数 ${op.operand} 個`}` : 'ノードを選ぶと、接続先と値を表示します。');
+  text('op-detail', op ? `#${op.id} ${opName(op)} · line ${op.line} · handler ${hex(op.handler)}\nchild #${op.child} / sibling #${op.sibling} / next #${op.next}\n${opPreview(op)}` : 'ノードを選ぶと、接続先と値を表示します。');
 }
 function rows(id, records, activeIndex = -1) {
   const fragment = document.createDocumentFragment();
@@ -196,8 +203,15 @@ function render() {
   text('token-note', r?.tokens.length ? `記録 ${r.tokens.length} 件。表示は末尾200件まで。位置は先頭からのバイト数。${r.probesTruncated ? ' 観測保存上限に達したため、以降の token/reduce は未保存です。' : ''}` : 'まだ字句は通知されていません。');
   const trace = r?.trace ?? [];
   rows('trace-rows', trace.slice(-200).map((t, i) => [Math.max(0, trace.length - 200) + i + 1,
-    `#${t.id} ${r.ops.find(op => op.id === t.id)?.kind === 1 ? 'CONST' : 'PRINT'}`, r.ops.find(op => op.id === t.id)?.line ?? '—', number(t.tstates)]));
+    `#${t.id} ${opName(r.ops.find(op => op.id === t.id))}`, r.ops.find(op => op.id === t.id)?.line ?? '—', number(t.tstates)]));
   text('trace-note', trace.length ? `開始通知 ${r.traceCount} 回。表示は末尾200件まで。${r.traceTruncated ? '保存上限以後の通知は未保存です。' : ''}` : 'まだ OP は実行されていません。');
+  $('variables-panel').hidden = metadata?.stage !== 'M3';
+  text('variables-state', r?.pads ? [
+    'LEXICAL PAD', ...r.pads.map(p=>`${p.name} #${p.value.id} scope ${p.scope}: ${valueText(p.value)}`),
+    '\nMAIN GLOBALS', ...r.globals.map(p=>`${p.name} #${p.value.id}: ${valueText(p.value)}${p.materialized?'':' (未設定)'}`),
+    `\n一時値: ${r.temporaries.length} / 256 · 最大 ${r.temporaryHighWater}`,
+    ...r.temporaries.map(v=>`#${v.id}: ${valueText(v)}`)
+  ].join('\n') : '解析・実行すると変数の値を表示します。');
   renderTree(); renderDetail();
   if (r?.fault) { text('error', r.fault); $('error').hidden = false; }
 }
@@ -216,6 +230,13 @@ function showError(message) { status = 'error'; text('error', message); $('error
 worker.onmessage = ({ data }) => {
   if (data.type === 'ready') {
     metadata = data.metadata; ready = true; status = 'ready';
+    text('stage-label', metadata.stage ?? 'M2');
+    text('stage-description', metadata.stage === 'M3' ? '変数と16ビット演算' : '文字列と print');
+    if (metadata.stage === 'M3') {
+      samples.variables = metadata.example;
+      const option = el('option', '変数と16ビット演算'); option.value = 'variables'; $('sample').prepend(option);
+      $('sample').value = 'variables'; $('source').value = samples.variables;
+    }
     text('build-label', `Perl ${metadata.perl} reference · ${metadata.binarySha256.slice(0, 8)}`); render(); return;
   }
   if (data.job !== job) return;

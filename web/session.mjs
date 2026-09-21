@@ -1,16 +1,20 @@
 import { PinMachine } from '../tools/shared/pin-machine.mjs';
 import { m2Options } from '../tools/shared/m2-input.mjs';
-import { inspectResult } from '../tools/shared/m2-inspect.mjs';
+import { inspectResult as inspectM2 } from '../tools/shared/m2-inspect.mjs';
+
+import { m3Options } from '../tools/shared/m3-input.mjs';
+import { inspectResult as inspectM3 } from '../tools/shared/m3-inspect.mjs';
 
 // Browser and test entry point. Only the Z80 consumes/compiles source.
 export class ExecutionSession {
   constructor(metadata, binary, source, { maxTstates = 20_000_000, sliceTstates = 25_000 } = {}) {
     this.metadata = metadata;
+    this.isM3 = metadata.stage === 'M3';
     this.source = source;
     this.bytes = new TextEncoder().encode(source);
     this.sliceTstates = sliceTstates;
     this.machine = new PinMachine({ binary, origin: metadata.origin, entry: metadata.entry },
-      { ...m2Options(this.bytes, metadata.symbols), maxTstates });
+      { ...(this.isM3 ? m3Options : m2Options)(this.bytes, metadata.symbols), maxTstates });
     this.status = 'ready'; this.mode = 'run'; this.pauseReason = null;
   }
   start(mode = 'run') {
@@ -34,7 +38,7 @@ export class ExecutionSession {
     const s = this.metadata.symbols, r = this.machine.result(), word = a => r.memory[a] | r.memory[a + 1] << 8;
     const initialized = r.phases.some(p => p.phase === 4), compiled = r.phases.some(p => p.phase === 1);
     const executed = r.phases.some(p => p.phase === 2);
-    const observed = initialized ? inspectResult({ ...r, symbols: s, source: this.bytes }) : {
+    const observed = initialized ? (this.isM3 ? inspectM3 : inspectM2)({ ...r, symbols: s, source: this.bytes }) : {
       stdout: '', stderr: '', tokens: [], reductions: [], ops: [], svs: [], trace: [], phases: [],
       opCount: 0, svCount: 0, root: 0, entry: 0, constantBytes: 0, traceCount: 0, probeCount: 0,
       parserHighWaterBytes: null, valueHighWaterBytes: null, cpuHighWaterBytes: null,
@@ -51,6 +55,6 @@ export class ExecutionSession {
       registers: r.state.registers, valueStack,
       parserBytes: initialized && word(s.PARSER_SP) >= s.PARSER_BASE ? word(s.PARSER_SP) - s.PARSER_BASE : 0,
       stdoutByteCount: r.stdout.length, stderrByteCount: r.stderr.length,
-      build: { binarySha256: this.metadata.binarySha256, perl: this.metadata.perl, stage: 'M2' } };
+      build: { binarySha256: this.metadata.binarySha256, perl: this.metadata.perl, stage: this.metadata.stage ?? 'M2' } };
   }
 }

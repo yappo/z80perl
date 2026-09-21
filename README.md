@@ -2,7 +2,7 @@
 
 最小の Perl 構文を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M0・M1 は承認済み。M2 は実装・検証済み、ユーザー確認待ち。** 文字列の `print` を、Perl ソース → Z80 lexer → parser → OP tree → runops の順に実行できる。変数・整数は次の M3。
+**M0〜M2 と Web console は承認済み。M3 は実装・検証済み、ユーザー確認待ち。** `my`・undef・global・代入・16ビット四則演算・増減・print を、Perl ソース → Z80 lexer → parser → OP tree → runops の順に実行する。if/while は次の段階。
 
 ## Web console で試す
 
@@ -10,10 +10,27 @@
 
 ```sh
 npm ci
-npm start
+npm run start:m3
 ```
 
-[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。前提ツールは下の M2 と同じ。まず「解析まで」、続いて「次の OP」を押すと、CONST が値を積み、PRINT が消費して出力する様子を確認できる。[操作と検証結果](docs/development/web-console.md)。
+[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。前提ツールは下の M2 と同じ。まず「解析まで」、続いて「次の OP」で木と実行を追う。「変数と一時値」を開くと pad/global の現在値を確認できる。[M3 の操作・検証結果](docs/development/m3.md)。既存 `npm start` は文字列 print の M2 を起動する。両版のビルド先は build/web で、最後にビルドした版を配信する。
+
+## M3 の実演
+
+```sh
+npm run demo:m3
+```
+
+[examples/m3/variables.pl](examples/m3/variables.pl) を Z80 で解析・実行する。
+
+```text
+unset=[]
+n=11, square=121
+Z80, copy=11, global=1
+wrap=-16384, division=-1
+```
+
+変数のコピーと型の再代入、同名 my の右辺、途中演算の折り返しも含む。[配置・値の寿命・スコープの設計](docs/m3-runtime.md)。スコープ基礎は手組み OP で検証しており、if/while のソース実装はこれから。
 
 ## M2 を動かす
 
@@ -43,9 +60,9 @@ python3 tools/m0/build_reference.py
 npm test
 ```
 
-構築済みなら最初のコマンドは不要。`npm test` は依存67件・M1 19件・M2 52件・Web 用実行セッション10件。`npm run test:m2` は M2 のみ、`npm run test:web` は Web 用セッションのみ。
+構築済みなら最初のコマンドは不要。`npm test` は依存67件・M1 19件・M2 52件・Web 用実行セッション10件・M3 110件、計258件。`npm run test:m3` は M3 のみ、`npm run test:m2` は M2 のみ、`npm run test:web` は Web 用セッションのみ。
 
-現在のホスト接続の変更を含む証拠は `npm run record:web` で `docs/development/results/web-console/` に保存する。M1/M2 の既存の記録は当時のスナップショットとして保持する。
+現在の成果と回帰確認は `npm run record:m3` で `docs/development/results/m3/` に保存する。M1/M2/Web console の既存の記録は当時のスナップショットとして保持する。
 
 M1 の手組み OP のデモは `npm run demo:m1`。M1 の保存済み成果物は当時の記録として維持する。
 
@@ -53,6 +70,7 @@ M1 の手組み OP のデモは `npm run demo:m1`。M1 の保存済み成果物�
 
 - [実装計画](docs/implementation-plan.md)
 - [言語仕様](docs/language-spec.md)
+- [M3 の成果・検証・制限](docs/development/m3.md)
 - [M2 の成果・検証・制限](docs/development/m2.md)
 - [入力・lexer・parser・OP 生成の契約](docs/m2-frontend.md)
 - [M1 の成果・検証・制限](docs/development/m1.md)

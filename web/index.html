@@ -12,7 +12,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./"><span class="chip">Z80</span><span>Yet Another Perl Computer<span class="brand-sub">SOURCE → OP TREE → MACHINE</span></span></a>
-    <div class="edition"><span class="dot"></span>M2 <span class="edition-label">文字列と print</span></div>
+    <div class="edition"><span class="dot"></span><span id="stage-label">M2</span> <span id="stage-description" class="edition-label">文字列と print</span></div>
   </header>
   <main>
     <section class="intro">
@@ -51,6 +51,7 @@
           <div class="metrics"><div><span>T-STATES</span><strong id="tstates">0</strong></div><div><span>PC</span><strong id="pc">—</strong></div><div><span>CPU SP</span><strong id="sp">—</strong></div><div><span>現在の OP</span><strong id="current-op">—</strong></div></div>
           <div class="stack-grid"><div><div class="stack-heading"><span>parser の使用量</span><span id="parser-bytes">0 / 2,048 B</span></div><meter id="parser-meter" min="0" max="2048" value="0" aria-label="parser スタック使用量"></meter></div><div><div class="stack-heading"><span>値スタック</span><span id="value-bytes">0 / 2,048 B</span></div><meter id="value-meter" min="0" max="2048" value="0" aria-label="値スタック使用量"></meter></div></div>
           <div class="stack-values"><span class="micro">STACK · SV IDs</span><div id="stack-values">空</div></div>
+          <details id="variables-panel" class="register-details" hidden><summary>変数と一時値</summary><pre id="variables-state"></pre></details>
           <details class="register-details"><summary>レジスタ・確保量・段階の履歴</summary><div id="registers" class="register-grid"></div><div id="memory-summary"></div><ol id="phase-history"></ol></details>
         </section>
       </div>
