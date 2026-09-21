@@ -1,0 +1,26 @@
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+const root = path.resolve('build/web');
+const port = Number(process.env.PORT || 8080);
+const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.bin': 'application/octet-stream', '.map': 'application/json; charset=utf-8' };
+// Serve only browser assets, never repository files or source submitted in the UI.
+const allowed = new Set(['index.html', 'styles.css', 'app.js', 'app.js.map', 'worker.js', 'worker.js.map', 'runtime.json', 'interpreter.bin']);
+const server = http.createServer(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+  try {
+    if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
+    const url = new URL(req.url, 'http://localhost');
+    const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+    if (!allowed.has(name)) { res.writeHead(404); res.end('Not found'); return; }
+    const bytes = await fs.readFile(path.join(root, name));
+    res.setHeader('Content-Type', mime[path.extname(name)]);
+    res.writeHead(200); res.end(req.method === 'HEAD' ? undefined : bytes);
+  } catch { res.writeHead(500); res.end('Build the console with npm run build:web'); }
+});
+server.on('error', error => { console.error(error.message); process.exitCode = 1; });
+server.listen(port, '127.0.0.1', () => console.log(`Z80 Perl console: http://127.0.0.1:${server.address().port}`));

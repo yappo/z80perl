@@ -11,11 +11,15 @@
     "test:m1": "npm run build:m1 && node --test tests/m1/*.test.mjs",
     "demo:m1": "npm run build:m1 && node tools/m1/demo.mjs",
     "test:dependencies": "vitest run --config tools/m1/vitest.config.mjs",
-    "test": "npm run test:dependencies && npm run test:m1 && npm run test:m2",
+    "test": "npm run test:dependencies && npm run test:m1 && npm run test:m2 && npm run test:web",
     "build:m2": "node tools/m2/build.mjs",
     "test:m2": "npm run build:m2 && node --test tests/m2/*.test.mjs",
     "demo:m2": "npm run build:m2 && node tools/m2/demo.mjs",
-    "record:m2": "node tools/m2/record.mjs"
+    "record:m2": "node tools/m2/record.mjs",
+    "build:web": "node tools/web/build.mjs",
+    "start": "npm run build:web && node tools/web/serve.mjs",
+    "test:web": "npm run build:web && node --test tests/web/*.test.mjs",
+    "record:web": "node tools/web/record.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

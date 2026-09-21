@@ -1,0 +1,322 @@
+TAP version 13
+# Subtest: Perl comparison: empty
+ok 1 - Perl comparison: empty
+  ---
+  duration_ms: 13.924375
+  type: 'test'
+  ...
+# Subtest: Perl comparison: comment-only
+ok 2 - Perl comparison: comment-only
+  ---
+  duration_ms: 11.124584
+  type: 'test'
+  ...
+# Subtest: Perl comparison: empty-statements
+ok 3 - Perl comparison: empty-statements
+  ---
+  duration_ms: 10.2385
+  type: 'test'
+  ...
+# Subtest: Perl comparison: hello
+ok 4 - Perl comparison: hello
+  ---
+  duration_ms: 12.234541
+  type: 'test'
+  ...
+# Subtest: Perl comparison: optional-final-semicolon
+ok 5 - Perl comparison: optional-final-semicolon
+  ---
+  duration_ms: 11.239541
+  type: 'test'
+  ...
+# Subtest: Perl comparison: statements-and-arguments
+ok 6 - Perl comparison: statements-and-arguments
+  ---
+  duration_ms: 22.502667
+  type: 'test'
+  ...
+# Subtest: Perl comparison: empty-strings
+ok 7 - Perl comparison: empty-strings
+  ---
+  duration_ms: 18.684916
+  type: 'test'
+  ...
+# Subtest: Perl comparison: second-argument-group
+ok 8 - Perl comparison: second-argument-group
+  ---
+  duration_ms: 20.885708
+  type: 'test'
+  ...
+# Subtest: Perl comparison: comments-and-crlf
+ok 9 - Perl comparison: comments-and-crlf
+  ---
+  duration_ms: 17.340833
+  type: 'test'
+  ...
+# Subtest: Perl comparison: keyword-no-space
+ok 10 - Perl comparison: keyword-no-space
+  ---
+  duration_ms: 15.844167
+  type: 'test'
+  ...
+# Subtest: Perl comparison: literal-hash
+ok 11 - Perl comparison: literal-hash
+  ---
+  duration_ms: 14.424584
+  type: 'test'
+  ...
+# Subtest: Perl comparison: single-escapes
+ok 12 - Perl comparison: single-escapes
+  ---
+  duration_ms: 12.400708
+  type: 'test'
+  ...
+# Subtest: Perl comparison: double-escapes
+ok 13 - Perl comparison: double-escapes
+  ---
+  duration_ms: 13.212375
+  type: 'test'
+  ...
+# Subtest: Perl comparison: single-dollar-at
+ok 14 - Perl comparison: single-dollar-at
+  ---
+  duration_ms: 10.832083
+  type: 'test'
+  ...
+# Subtest: Perl comparison: literal-controls
+ok 15 - Perl comparison: literal-controls
+  ---
+  duration_ms: 12.767458
+  type: 'test'
+  ...
+# Subtest: Perl comparison: comment-after-final-string
+ok 16 - Perl comparison: comment-after-final-string
+  ---
+  duration_ms: 11.426375
+  type: 'test'
+  ...
+# Subtest: Perl comparison: trailing-empty-statements
+ok 17 - Perl comparison: trailing-empty-statements
+  ---
+  duration_ms: 14.021375
+  type: 'test'
+  ...
+# Subtest: source tokens, tree links, source lines and execution order are independently observable
+ok 18 - source tokens, tree links, source lines and execution order are independently observable
+  ---
+  duration_ms: 19.142167
+  type: 'test'
+  ...
+# Subtest: compile rejection: no-arguments
+ok 19 - compile rejection: no-arguments
+  ---
+  duration_ms: 12.860792
+  type: 'test'
+  ...
+# Subtest: compile rejection: call-parentheses
+ok 20 - compile rejection: call-parentheses
+  ---
+  duration_ms: 13.2405
+  type: 'test'
+  ...
+# Subtest: compile rejection: spaced-call-parentheses
+ok 21 - compile rejection: spaced-call-parentheses
+  ---
+  duration_ms: 13.671084
+  type: 'test'
+  ...
+# Subtest: compile rejection: missing-semicolon
+ok 22 - compile rejection: missing-semicolon
+  ---
+  duration_ms: 22.57675
+  type: 'test'
+  ...
+# Subtest: compile rejection: trailing-comma
+ok 23 - compile rejection: trailing-comma
+  ---
+  duration_ms: 16.328875
+  type: 'test'
+  ...
+# Subtest: compile rejection: missing-right-paren
+ok 24 - compile rejection: missing-right-paren
+  ---
+  duration_ms: 20.547542
+  type: 'test'
+  ...
+# Subtest: compile rejection: unmatched-right-paren
+ok 25 - compile rejection: unmatched-right-paren
+  ---
+  duration_ms: 19.19525
+  type: 'test'
+  ...
+# Subtest: compile rejection: empty-group
+ok 26 - compile rejection: empty-group
+  ---
+  duration_ms: 17.617458
+  type: 'test'
+  ...
+# Subtest: compile rejection: unterminated-single
+ok 27 - compile rejection: unterminated-single
+  ---
+  duration_ms: 13.141958
+  type: 'test'
+  ...
+# Subtest: compile rejection: unterminated-double
+ok 28 - compile rejection: unterminated-double
+  ---
+  duration_ms: 12.926458
+  type: 'test'
+  ...
+# Subtest: compile rejection: trailing-backslash
+ok 29 - compile rejection: trailing-backslash
+  ---
+  duration_ms: 13.192667
+  type: 'test'
+  ...
+# Subtest: compile rejection: unknown-double-escape
+ok 30 - compile rejection: unknown-double-escape
+  ---
+  duration_ms: 13.084791
+  type: 'test'
+  ...
+# Subtest: compile rejection: scalar-interpolation
+ok 31 - compile rejection: scalar-interpolation
+  ---
+  duration_ms: 12.777875
+  type: 'test'
+  ...
+# Subtest: compile rejection: array-interpolation
+ok 32 - compile rejection: array-interpolation
+  ---
+  duration_ms: 12.846542
+  type: 'test'
+  ...
+# Subtest: compile rejection: print-prefix-word
+ok 33 - compile rejection: print-prefix-word
+  ---
+  duration_ms: 12.796417
+  type: 'test'
+  ...
+# Subtest: compile rejection: print-case
+ok 34 - compile rejection: print-case
+  ---
+  duration_ms: 10.9345
+  type: 'test'
+  ...
+# Subtest: compile rejection: integer-later-phase
+ok 35 - compile rejection: integer-later-phase
+  ---
+  duration_ms: 12.750041
+  type: 'test'
+  ...
+# Subtest: compile rejection: variable-later-phase
+ok 36 - compile rejection: variable-later-phase
+  ---
+  duration_ms: 12.555375
+  type: 'test'
+  ...
+# Subtest: compile rejection: my-later-phase
+ok 37 - compile rejection: my-later-phase
+  ---
+  duration_ms: 9.677667
+  type: 'test'
+  ...
+# Subtest: compile rejection: if-later-phase
+ok 38 - compile rejection: if-later-phase
+  ---
+  duration_ms: 11.857042
+  type: 'test'
+  ...
+# Subtest: compile rejection: while-later-phase
+ok 39 - compile rejection: while-later-phase
+  ---
+  duration_ms: 12.75175
+  type: 'test'
+  ...
+# Subtest: compile rejection: warn-later-phase
+ok 40 - compile rejection: warn-later-phase
+  ---
+  duration_ms: 10.352709
+  type: 'test'
+  ...
+# Subtest: compile rejection: die-later-phase
+ok 41 - compile rejection: die-later-phase
+  ---
+  duration_ms: 10.133083
+  type: 'test'
+  ...
+# Subtest: compile rejection: operator-later-phase
+ok 42 - compile rejection: operator-later-phase
+  ---
+  duration_ms: 14.421
+  type: 'test'
+  ...
+# Subtest: ASCII validation includes comments and string contents
+ok 43 - ASCII validation includes comments and string contents
+  ---
+  duration_ms: 35.80275
+  type: 'test'
+  ...
+# Subtest: error lines use LF counting and preserve the opening line of a multiline string
+ok 44 - error lines use LF counting and preserve the opening line of a multiline string
+  ---
+  duration_ms: 198.334958
+  type: 'test'
+  ...
+# Subtest: 4096-byte input fits; 4097 is rejected by Z80 before execution
+ok 45 - 4096-byte input fits; 4097 is rejected by Z80 before execution
+  ---
+  duration_ms: 474.329
+  type: 'test'
+  ...
+# Subtest: the largest single literal fitting the source buffer prints every byte
+ok 46 - the largest single literal fitting the source buffer prints every byte
+  ---
+  duration_ms: 688.662458
+  type: 'test'
+  ...
+# Subtest: 256 SV slots fit; the 257th does not enter runops
+ok 47 - 256 SV slots fit; the 257th does not enter runops
+  ---
+  duration_ms: 1743.183333
+  type: 'test'
+  ...
+# Subtest: 512 OP slots support 256 statements without retaining value stack entries
+ok 48 - 512 OP slots support 256 statements without retaining value stack entries
+  ---
+  duration_ms: 1244.398
+  type: 'test'
+  ...
+# Subtest: deep groups use the parser stack and reject overflow before writing its neighbor
+ok 49 - deep groups use the parser stack and reject overflow before writing its neighbor
+  ---
+  duration_ms: 410.30725
+  type: 'test'
+  ...
+# Subtest: constant and OP allocators guard capacities unreachable from ordinary M2 input
+ok 50 - constant and OP allocators guard capacities unreachable from ordinary M2 input
+  ---
+  duration_ms: 18.50275
+  type: 'test'
+  ...
+# Subtest: M2 uses unchanged M1 machine code for runtime dispatch and print
+ok 51 - M2 uses unchanged M1 machine code for runtime dispatch and print
+  ---
+  duration_ms: 1.682833
+  type: 'test'
+  ...
+# Subtest: the reset vector enters the source compiler too
+ok 52 - the reset vector enters the source compiler too
+  ---
+  duration_ms: 11.00925
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5527.944542

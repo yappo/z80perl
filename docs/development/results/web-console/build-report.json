@@ -1,0 +1,41 @@
+{
+  "command": "npm run record:web",
+  "recordedAt": "2026-09-20T23:17:17.541Z",
+  "node": "v25.5.0",
+  "submodule": "3c3fd8e68cc45d12998f946d3515dced50296856",
+  "files": {
+    "package.json": "a855a417b0793076f9b7cf5571027c025a936e83e68a0383d1087e7b32290860",
+    "package-lock.json": "6c6d81f46f0a77898c74497a8e80475676765e7ae3e427fddbb2e61a7afaba6c",
+    "tools/m1/machine.mjs": "2b1dc7609d2937830fcc469e45f424e25eea0b6d6fbc471c29c917d67a26572c",
+    "tools/m1/build.mjs": "abcdf1249de7cb93036bd542d30c3958e7aa824aafce72df10d9e4f95e0a83a3",
+    "tools/m2/build.mjs": "8eaf2fe80fa3786b07956b26fad5a41acc543af99d3065cbe2f83929d1cab521",
+    "tools/m2/source-machine.mjs": "ce612256279e26458a7af7d9f4d2df40e32f9d2f35028a8ddababd92ca807aa5",
+    "tools/shared/pin-machine.mjs": "7b6c5244d34ed6c75104a8dcdd71c65010a1d9a2d2ddb3d1653c11daefd916e3",
+    "tools/shared/m2-input.mjs": "e4b3af31f5a3aa4a75f3cbfa472e403cdcedb43e2fcc52c95738a8fb143e181e",
+    "tools/shared/m2-inspect.mjs": "853224af7c6acb46f5ebdc1557e260319371f1306562ecef5b5121c68dc9ff5b",
+    "web/index.html": "aaf65ca05bc344eaddbf732a52db43aca7492f5aa009000a1ce94f238533c863",
+    "web/styles.css": "0147a570fc13b58d1b54e6ade5aee712e65b87f4839cf1a91052f82ee1b9a644",
+    "web/app.mjs": "42ab262e44631c1a27de716a5581a488685d8e8ed66767b9e400c9c3653935de",
+    "web/worker.mjs": "c1435798e83e62da14fe733d41299edd9dac372e8ed56b95965becb8516538ad",
+    "web/session.mjs": "1b98e6bd9b017780f9602b6d685794e77519943346b1c0b4b8412adf51e35aff",
+    "tools/web/build.mjs": "9996dc632d7db24741e1f51c6b4c225f70476fad040e58dceff26f4826db4b4b",
+    "tools/web/serve.mjs": "0aadc01e4b542f5c5962b252c0a6441039949467671e87cdd9142d7115486015",
+    "tools/web/record.mjs": "ae0a3fba0cb838792f91a54c46e779e919cf3b5a41eb6df8ed96ebfc015f4488",
+    "tests/web/session.test.mjs": "5d25f563dafbfbf2b49c65ae0879f99e8f2f2c8793b2c692292ff510bdf02798"
+  },
+  "bundles": {
+    "app.js": {
+      "bytes": 17572,
+      "sha256": "e1f3358055fcce2fb73fdf096c0c1a1befdb50b42f396592bb62ebde91bfe219"
+    },
+    "worker.js": {
+      "bytes": 78556,
+      "sha256": "a1f9c579ded53bbf99149c7d59aecde11e13dc482ab4ea407b04efc964403767"
+    },
+    "interpreter.bin": {
+      "bytes": 20720,
+      "sha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    }
+  },
+  "note": "Automated session tests run under Node; browser UI observations are documented separately. M1/M2 historical evidence is preserved."
+}

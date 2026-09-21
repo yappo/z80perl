@@ -4,6 +4,17 @@
 
 **M0・M1 は承認済み。M2 は実装・検証済み、ユーザー確認待ち。** 文字列の `print` を、Perl ソース → Z80 lexer → parser → OP tree → runops の順に実行できる。変数・整数は次の M3。
 
+## Web console で試す
+
+ユーザーの依頼により、M3 の前に M2 を試すブラウザ用の環境を追加した。ソース入力、実行・一時停止・停止、解析までの停止、OP ごとのステップ、stdout/stderr、OP tree、トークン、レジスタとスタックを表示する。
+
+```sh
+npm ci
+npm start
+```
+
+[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。前提ツールは下の M2 と同じ。まず「解析まで」、続いて「次の OP」を押すと、CONST が値を積み、PRINT が消費して出力する様子を確認できる。[操作と検証結果](docs/development/web-console.md)。
+
 ## M2 を動かす
 
 Node.js 22以降を想定（検証版25.5.0）、Python 3.9以降、GNU Bison **2.3** が必要。Bison の版を固定した理由は [D015](docs/design-decisions.md#d015m2-でも-bison-の圧縮解析表を-z80-から読む)。リポジトリのルートで実行する。
@@ -32,7 +43,9 @@ python3 tools/m0/build_reference.py
 npm test
 ```
 
-構築済みなら最初のコマンドは不要。`npm test` は依存67件・M1 19件・M2 52件。`npm run test:m2` は M2 のみ。`npm run record:m2` でビルド・試験・デモを再実行し、選別した証拠を `docs/development/results/m2/` に保存する。
+構築済みなら最初のコマンドは不要。`npm test` は依存67件・M1 19件・M2 52件・Web 用実行セッション10件。`npm run test:m2` は M2 のみ、`npm run test:web` は Web 用セッションのみ。
+
+現在のホスト接続の変更を含む証拠は `npm run record:web` で `docs/development/results/web-console/` に保存する。M1/M2 の既存の記録は当時のスナップショットとして保持する。
 
 M1 の手組み OP のデモは `npm run demo:m1`。M1 の保存済み成果物は当時の記録として維持する。
 

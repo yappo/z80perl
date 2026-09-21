@@ -1,0 +1,226 @@
+const $ = id => document.getElementById(id);
+const text = (id, value) => { $(id).textContent = value; };
+const number = value => Number(value ?? 0).toLocaleString('en-US');
+const hex = value => Number.isInteger(value) ? value.toString(16).toUpperCase().padStart(4, '0') : '—';
+const el = (tag, content, className) => { const node = document.createElement(tag); if (content !== undefined) node.textContent = content; if (className) node.className = className; return node; };
+const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+const labels = { ready: '実行できます', running: '実行中', paused: '一時停止', normal: '正常終了',
+  abnormal: 'ランタイムエラー', stopped: 'ユーザー停止', timeout: '実行上限で停止',
+  'machine-fault': '機械の接続エラー', 'halt-without-exit': '終了通知なしで停止', error: '準備エラー' };
+const phases = { 0: '待機', 4: 'ソースの解析', 1: '実行の準備', 2: 'OP の実行', 3: '終了' };
+let ready = false, job = 0, result = null, status = 'loading', metadata, selectedOp = 0, treeKey = '', renderedLine = null;
+const samples = {
+  hello: "print 'Hello', \" from Z80 Perl!\\n\";\nprint 'lexer -> parser -> OP tree -> runops', \"\\n\"\n",
+  steps: "print 'first', \"\\n\";\nprint 'second', \"\\n\";\nprint 'third', \"\\n\";\n",
+  error: "print 'This must not be printed';\nprint ;\n",
+  escape: String.raw`print 'single: \n stays as two bytes', "\n";
+print "double: a\tb\nc\n";
+print "escaped: \$value and \@array\n";
+` };
+$('source').value = samples.hello;
+
+function controls() {
+  const active = status === 'running', paused = status === 'paused', locked = active || paused;
+  $('run').disabled = !ready || active;
+  $('run').textContent = paused ? '▶ 続ける' : result ? '▶ 再実行' : '▶ 実行';
+  $('compile').disabled = !ready || locked;
+  $('step').disabled = !ready || active;
+  $('pause').disabled = !active;
+  $('stop').disabled = !locked;
+  $('reset').disabled = !ready;
+  $('export').disabled = !result;
+  $('sample').disabled = locked || !ready;
+  $('source').readOnly = locked || !ready;
+  text('status', status === 'abnormal' && !result?.compiled ? '解析エラー' : labels[status] ?? '読み込み中');
+  $('status-dot').className = 'status-dot ' + status;
+  text('status-detail', status === 'loading' ? 'M2 ランタイムを準備しています' :
+    status === 'error' ? 'エラーの内容を確認してください' :
+    result?.pauseReason === 'compiled' ? '解析完了。まだ OP は実行していません' :
+    result?.pauseReason === 'op' ? `OP #${result.currentOp} の実行直前` :
+    status === 'paused' ? '現在の CPU 状態から再開できます' :
+    status === 'running' ? `${phases[result?.phase ?? 0]} · Web Worker` :
+    status === 'timeout' ? '20,000,000 T-state の上限に達しました' :
+    status === 'stopped' ? 'ホスト側から停止しました' :
+    result ? `終了通知 ${result.exitCode ?? 'なし'} · ${number(result.tstates)} T-state` : '文字列・print・複数文に対応');
+  text('control-note', paused ? '「次の OP」は次の開始通知まで進みます。ソースの編集はリセット後にできます。' :
+    '「解析まで」で木を作り、「次の OP」で実行を追えます。');
+}
+function sourceInfo() {
+  const size = new TextEncoder().encode($('source').value).length;
+  text('source-size', `${number(size)} / 4,096 bytes${size > 4096 ? ' · 容量超過' : ''}`);
+  $('source-size').classList.toggle('over-limit', size > 4096);
+  const line = result?.currentLine ?? 0;
+  const length = $('source').value.split('\n').length;
+  if (renderedLine !== `${line}:${length}`) {
+    const fragment = document.createDocumentFragment();
+    for (let n = 1; n <= length; n++) fragment.append(el('span', n, n === line ? 'active-line' : ''));
+    $('line-numbers').replaceChildren(fragment); renderedLine = `${line}:${length}`;
+    if (line && ['running', 'paused'].includes(status)) {
+      const top = 18 + (line - 1) * 24, editor = $('source');
+      if (top < editor.scrollTop || top + 24 > editor.scrollTop + editor.clientHeight) {
+        editor.scrollTop = Math.max(0, top - editor.clientHeight / 3);
+      }
+    }
+  }
+  $('line-numbers').scrollTop = $('source').scrollTop;
+  text('source-position', line ? `行 ${line} / ${length}` : 'ASCII / Perl subset');
+}
+function clear() {
+  job++; worker.postMessage({ type: 'reset', job });
+  result = null; status = ready ? 'ready' : 'loading'; selectedOp = 0; treeKey = ''; renderedLine = null;
+  $('error').hidden = true;
+  render();
+}
+function execute(mode) {
+  if (!ready || status === 'running') return;
+  $('error').hidden = true;
+  if (status === 'paused' && mode !== 'compile') worker.postMessage({ type: 'resume', job, mode });
+  else {
+    job++; result = null; selectedOp = 0; treeKey = '';
+    worker.postMessage({ type: 'new', job, source: $('source').value, mode });
+  }
+  status = 'running'; controls();
+}
+$('run').addEventListener('click', () => execute('run'));
+$('compile').addEventListener('click', () => execute('compile'));
+$('step').addEventListener('click', () => execute('op'));
+$('pause').addEventListener('click', () => worker.postMessage({ type: 'pause', job }));
+$('stop').addEventListener('click', () => worker.postMessage({ type: 'stop', job }));
+$('reset').addEventListener('click', clear);
+$('sample').addEventListener('change', () => { $('source').value = samples[$('sample').value]; clear(); });
+$('source').addEventListener('input', () => { if (result) clear(); sourceInfo(); });
+$('source').addEventListener('scroll', () => { $('line-numbers').scrollTop = $('source').scrollTop; });
+document.addEventListener('keydown', event => {
+  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') { event.preventDefault(); execute('run'); }
+});
+function selectTab(button) {
+  for (const tab of document.querySelectorAll('[data-view]')) {
+    const active = tab === button;
+    tab.setAttribute('aria-selected', active); tab.tabIndex = active ? 0 : -1;
+    $(tab.dataset.view).hidden = !active;
+  }
+}
+const tabs = [...document.querySelectorAll('[data-view]')];
+for (const [i, button] of tabs.entries()) {
+  button.addEventListener('click', () => selectTab(button));
+  button.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const n = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (i + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
+    selectTab(tabs[n]); tabs[n].focus();
+  });
+}
+function pickOp(id) { selectedOp = id; treeKey = ''; renderTree(); renderDetail(); }
+$('op-tree').addEventListener('click', event => { const button = event.target.closest('[data-op]'); if (button) pickOp(Number(button.dataset.op)); });
+$('execution-order').addEventListener('click', event => { const button = event.target.closest('[data-op]'); if (button) pickOp(Number(button.dataset.op)); });
+const decode = new TextDecoder();
+function svText(id) { const sv = result?.svs.find(v => v.id === id); return sv ? JSON.stringify(decode.decode(Uint8Array.from(sv.bytes))) : '—'; }
+function emptyTree(message = '解析すると、Z80 が生成した木がここに現れます。') {
+  const box = el('div', undefined, 'empty-state');
+  box.append(el('span', '⌘', 'empty-glyph'), el('strong', 'ソースから木をつくる'), el('p', message));
+  $('op-tree').replaceChildren(box); text('execution-order', '—');
+}
+function renderTree() {
+  if (!result?.compiled) { emptyTree(result?.status === 'abnormal' ? '解析で停止しました。OP は実行していません。' : undefined); return; }
+  const key = JSON.stringify([result.ops, result.currentOp, status, selectedOp]);
+  if (key === treeKey) return;
+  treeKey = key;
+  const scroll = $('op-tree').scrollTop, ops = new Map(result.ops.map(op => [op.id, op]));
+  const current = ['running', 'paused'].includes(status) ? result.currentOp : 0;
+  const visited = new Set();
+  function siblings(first) {
+    const list = el('ul', undefined, 'tree-list');
+    let id = first;
+    while (id && ops.has(id) && !visited.has(id)) {
+      visited.add(id); const op = ops.get(id);
+      const item = el('li'), button = el('button', undefined, `op-node ${op.kind === 2 ? 'print' : ''}${current === id ? ' current' : ''}${selectedOp === id ? ' selected' : ''}`);
+      button.dataset.op = id;
+      button.setAttribute('aria-label', `OP ${id} ${op.kind === 1 ? 'CONST' : 'PRINT'} 行 ${op.line}`);
+      const preview = op.kind === 1 ? svText(op.operand) : `${op.operand} arguments`;
+      button.title = preview;
+      button.append(el('span', `#${id}`, 'op-id'), el('span', op.kind === 1 ? 'CONST' : 'PRINT', 'op-name'),
+        el('span', preview, 'op-preview'), el('span', `L${op.line}`, 'line-label'));
+      item.append(button); if (op.child) item.append(siblings(op.child)); list.append(item); id = op.sibling;
+    }
+    return list;
+  }
+  if (result.root) $('op-tree').replaceChildren(siblings(result.root));
+  else emptyTree('解析が完了しました。実行する文はありません。');
+  $('op-tree').scrollTop = scroll;
+  const activeNode = $('op-tree').querySelector('.current');
+  if (activeNode && !selectedOp) {
+    const box = $('op-tree').getBoundingClientRect(), node = activeNode.getBoundingClientRect();
+    if (node.top < box.top || node.bottom > box.bottom) $('op-tree').scrollTop += node.top - box.top - 20;
+  }
+  const order = document.createDocumentFragment(), seen = new Set();
+  let id = result.entry;
+  while (id && ops.has(id) && !seen.has(id)) {
+    seen.add(id);
+    if (seen.size > 1) order.append(el('span', '→'));
+    const button = el('button', `#${id}`, id === current ? 'current' : ''); button.dataset.op = id;
+    order.append(button); id = ops.get(id).next;
+  }
+  $('execution-order').replaceChildren(order); if (!seen.size) text('execution-order', '—');
+}
+function renderDetail() {
+  const op = result?.compiled && result.ops.find(op => op.id === (selectedOp || result.currentOp || result.root));
+  text('op-detail', op ? `#${op.id} ${op.kind === 1 ? 'CONST' : 'PRINT'} · line ${op.line} · handler ${hex(op.handler)}\nchild #${op.child} / sibling #${op.sibling} / next #${op.next}\n${op.kind === 1 ? `SV #${op.operand} = ${svText(op.operand)}` : `引数 ${op.operand} 個`}` : 'ノードを選ぶと、接続先と値を表示します。');
+}
+function rows(id, records, activeIndex = -1) {
+  const fragment = document.createDocumentFragment();
+  records.forEach((fields, i) => { const tr = el('tr', undefined, i === activeIndex ? 'active' : ''); for (const field of fields) tr.append(el('td', field)); fragment.append(tr); });
+  $(id).replaceChildren(fragment);
+}
+function render() {
+  controls(); sourceInfo();
+  const r = result;
+  for (const channel of ['stdout', 'stderr']) {
+    if ($(channel).textContent !== (r?.[channel] ?? '')) { text(channel, r?.[channel] ?? ''); $(channel).scrollTop = $(channel).scrollHeight; }
+    text(channel + '-count', `${number(r?.[channel + 'ByteCount'])} bytes`);
+  }
+  text('exit-status', `終了通知 ${r?.exitCode ?? '—'}${r?.status === 'stopped' || r?.status === 'timeout' ? '（ホストによる停止）' : ''}`);
+  text('phase-label', phases[r?.phase ?? 0]); text('tstates', number(r?.tstates));
+  text('pc', hex(r?.registers.pc)); text('sp', hex(r?.registers.sp)); text('current-op', r?.currentOp ? `#${r.currentOp}` : '—');
+  text('op-count', r?.opCount ?? 0); text('token-count', r?.tokens.length ?? 0); text('trace-count', r?.traceCount ?? 0);
+  const parserBytes = r?.parserBytes ?? 0, valueBytes = (r?.valueStack.length ?? 0) * 2;
+  text('parser-bytes', `${number(parserBytes)} / 2,048 B`); $('parser-meter').value = parserBytes;
+  text('value-bytes', `${number(valueBytes)} / 2,048 B`); $('value-meter').value = valueBytes;
+  text('stack-values', r?.valueStack.length ? r.valueStack.map(id => `#${id}`).join(' → ') + ' ← top' : '空');
+  const registerList = document.createDocumentFragment();
+  for (const [name, value] of Object.entries(r?.registers ?? {})) if (Number.isInteger(value)) registerList.append(el('span', `${name.toUpperCase()} ${hex(value)}`));
+  $('registers').replaceChildren(registerList);
+  text('memory-summary', r ? `OP ${r.opCount} / 512 · SV ${r.svCount} / 256 · 定数 ${r.constantBytes} / 4,096 B\n最大使用量: parser ${r.parserHighWaterBytes ?? '—'} B / 値 ${r.valueHighWaterBytes ?? '—'} B / CPU ${r.cpuHighWaterBytes ?? '—'} B` : '実行すると確保量を表示します。');
+  $('phase-history').replaceChildren(...(r?.phases ?? []).map(p => el('li', `${phases[p.phase]} · ${number(p.tstates)} T-state`)));
+  const tokenNames = Object.fromEntries(Object.entries(metadata?.symbols ?? {}).filter(([k]) => k.startsWith('TOK_')).map(([k,v]) => [v, k.slice(4)]));
+  rows('token-rows', (r?.tokens ?? []).slice(-200).map(t => [tokenNames[t.kind] ?? t.kind, t.lexeme || '(EOF)', t.line, t.offset]));
+  text('token-note', r?.tokens.length ? `記録 ${r.tokens.length} 件。表示は末尾200件まで。位置は先頭からのバイト数。${r.probesTruncated ? ' 観測保存上限に達したため、以降の token/reduce は未保存です。' : ''}` : 'まだ字句は通知されていません。');
+  const trace = r?.trace ?? [];
+  rows('trace-rows', trace.slice(-200).map((t, i) => [Math.max(0, trace.length - 200) + i + 1,
+    `#${t.id} ${r.ops.find(op => op.id === t.id)?.kind === 1 ? 'CONST' : 'PRINT'}`, r.ops.find(op => op.id === t.id)?.line ?? '—', number(t.tstates)]));
+  text('trace-note', trace.length ? `開始通知 ${r.traceCount} 回。表示は末尾200件まで。${r.traceTruncated ? '保存上限以後の通知は未保存です。' : ''}` : 'まだ OP は実行されていません。');
+  renderTree(); renderDetail();
+  if (r?.fault) { text('error', r.fault); $('error').hidden = false; }
+}
+$('export').addEventListener('click', () => {
+  if (!result) return;
+  $('record-json').value = JSON.stringify(result, null, 2) + '\n';
+  text('copy-status', 'テキストを選択して保存することもできます。');
+  $('record-dialog').showModal();
+});
+$('close-record').addEventListener('click', () => $('record-dialog').close());
+$('copy-record').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('record-json').value); text('copy-status', '実行記録をコピーしました。'); }
+  catch { $('record-json').focus(); $('record-json').select(); text('copy-status', '選択したテキストを ⌘ / Ctrl + C でコピーしてください。'); }
+});
+function showError(message) { status = 'error'; text('error', message); $('error').hidden = false; controls(); }
+worker.onmessage = ({ data }) => {
+  if (data.type === 'ready') {
+    metadata = data.metadata; ready = true; status = 'ready';
+    text('build-label', `Perl ${metadata.perl} reference · ${metadata.binarySha256.slice(0, 8)}`); render(); return;
+  }
+  if (data.job !== job) return;
+  if (data.type === 'snapshot') { result = data.result; status = result.status; render(); }
+  else if (data.type === 'error') showError(data.message);
+};
+worker.onerror = event => { ready = false; showError(`Web Worker を起動できませんでした: ${event.message}`); };
+worker.postMessage({ type: 'init' }); render();

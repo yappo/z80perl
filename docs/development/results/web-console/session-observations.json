@@ -1,0 +1,306 @@
+{
+  "note": "Browser session module tested under Node; actual browser UI checks are recorded separately.",
+  "records": [
+    {
+      "name": "single-tick-slices",
+      "status": "normal",
+      "exitCode": 0,
+      "tstates": 92516,
+      "stdout": "AAA",
+      "stderr": "",
+      "currentOp": 5,
+      "stack": [],
+      "trace": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "hello",
+      "status": "normal",
+      "exitCode": 0,
+      "tstates": 202512,
+      "stdout": "Hello from Z80 Perl!\nlexer -> parser -> OP tree -> runops\n",
+      "stderr": "",
+      "currentOp": 6,
+      "stack": [],
+      "trace": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "empty",
+      "status": "normal",
+      "exitCode": 0,
+      "tstates": 14126,
+      "stdout": "",
+      "stderr": "",
+      "currentOp": 0,
+      "stack": [],
+      "trace": [],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "error",
+      "status": "abnormal",
+      "exitCode": 22,
+      "tstates": 49941,
+      "stdout": "",
+      "stderr": "Z80 syntax error at case.pl line 2.\n",
+      "currentOp": 0,
+      "stack": [],
+      "trace": [],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "utf8",
+      "status": "abnormal",
+      "exitCode": 21,
+      "tstates": 8192,
+      "stdout": "",
+      "stderr": "Z80 lexical error at case.pl line 1.\n",
+      "currentOp": 0,
+      "stack": [],
+      "trace": [],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "capacity",
+      "status": "abnormal",
+      "exitCode": 20,
+      "tstates": 5283,
+      "stdout": "",
+      "stderr": "Z80 source capacity error at case.pl line 1.\n",
+      "currentOp": 0,
+      "stack": [],
+      "trace": [],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "parentheses",
+      "status": "normal",
+      "exitCode": 0,
+      "tstates": 87819,
+      "stdout": "ab",
+      "stderr": "",
+      "currentOp": 3,
+      "stack": [],
+      "trace": [
+        1,
+        2,
+        3
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "html-as-text",
+      "status": "normal",
+      "exitCode": 0,
+      "tstates": 71135,
+      "stdout": "<img src=x onerror=alert(1)>",
+      "stderr": "",
+      "currentOp": 2,
+      "stack": [],
+      "trace": [
+        1,
+        2
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "compile-only",
+      "status": "paused",
+      "exitCode": null,
+      "tstates": 84742,
+      "stdout": "",
+      "stderr": "",
+      "currentOp": 0,
+      "stack": [],
+      "trace": [],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "before-op-1",
+      "status": "paused",
+      "exitCode": null,
+      "tstates": 85146,
+      "stdout": "",
+      "stderr": "",
+      "currentOp": 1,
+      "stack": [],
+      "trace": [
+        1
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "before-op-2",
+      "status": "paused",
+      "exitCode": null,
+      "tstates": 86272,
+      "stdout": "",
+      "stderr": "",
+      "currentOp": 2,
+      "stack": [
+        1
+      ],
+      "trace": [
+        1,
+        2
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "before-op-3",
+      "status": "paused",
+      "exitCode": null,
+      "tstates": 87398,
+      "stdout": "",
+      "stderr": "",
+      "currentOp": 3,
+      "stack": [
+        1,
+        2
+      ],
+      "trace": [
+        1,
+        2,
+        3
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "before-op-4",
+      "status": "paused",
+      "exitCode": null,
+      "tstates": 89865,
+      "stdout": "AB",
+      "stderr": "",
+      "currentOp": 4,
+      "stack": [],
+      "trace": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "before-op-5",
+      "status": "paused",
+      "exitCode": null,
+      "tstates": 90988,
+      "stdout": "AB",
+      "stderr": "",
+      "currentOp": 5,
+      "stack": [
+        3
+      ],
+      "trace": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "stepped-finish",
+      "status": "normal",
+      "exitCode": 0,
+      "tstates": 92516,
+      "stdout": "ABC",
+      "stderr": "",
+      "currentOp": 5,
+      "stack": [],
+      "trace": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "pause-resume",
+      "status": "normal",
+      "exitCode": 0,
+      "tstates": 78854,
+      "stdout": "onetwo",
+      "stderr": "",
+      "currentOp": 4,
+      "stack": [],
+      "trace": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "stopped",
+      "status": "stopped",
+      "exitCode": null,
+      "tstates": 100,
+      "stdout": "",
+      "stderr": "",
+      "currentOp": 0,
+      "stack": [],
+      "trace": [],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "timeout",
+      "status": "timeout",
+      "exitCode": null,
+      "tstates": 12345,
+      "stdout": "",
+      "stderr": "",
+      "currentOp": 0,
+      "stack": [],
+      "trace": [],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "fresh-session",
+      "status": "normal",
+      "exitCode": 0,
+      "tstates": 45760,
+      "stdout": "new",
+      "stderr": "",
+      "currentOp": 2,
+      "stack": [],
+      "trace": [
+        1,
+        2
+      ],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    },
+    {
+      "name": "step-error",
+      "status": "abnormal",
+      "exitCode": 22,
+      "tstates": 49941,
+      "stdout": "",
+      "stderr": "Z80 syntax error at case.pl line 2.\n",
+      "currentOp": 0,
+      "stack": [],
+      "trace": [],
+      "binarySha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9"
+    }
+  ]
+}
