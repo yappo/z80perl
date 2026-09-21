@@ -238,3 +238,48 @@ Perl 5.44.0 の [perly.y](https://github.com/Perl/perl5/blob/v5.44.0/perly.y) �
 - **根拠・測定:** [Node 上の session 試験](../tests/m3/session.test.mjs)で同じ M3 image の CLI と木・変数・stdout/stderr・T-state が一致し、ADD 後の #513=4、SASSIGN 後の pad=4・一時領域回収を確認。実ブラウザ確認は [M3 記録](development/m3.md)に分けて記載する。
 - **代償・制限:** ABI ごとの観測関数と OP 名表示の維持が必要。M2 の画面・機械語も回帰試験するが、全ブラウザの互換性は未確認。if/while の実行順を表示する機能は今後の実装に合わせて見直す。
 - **見直し条件・成果物:** M4/M5 の分岐・循環した next、バンク切り替えでメモリの見え方が変わるとき。[Web session](../web/session.mjs)、[ビルド](../tools/web/build.mjs)。
+
+## D025：M3 と M4 の不変部分を INCLUDE で共用する
+
+- **日付・状態:** 2026-09-21。M4 開始はユーザー承認済み、実装・検証済み、成果確認待ち。
+- **問題・選定:** 既存段階を再現しながら分岐を追加する。M3 の基底定義・runops・式の意味処理を `runtime/shared/` へ切り出し、M3 の値・名前 helper も M4 から参照する。M4 の lexer/parser 入口・構文・接続処理は段階別ファイル。ABI 4、Bison 2.3、Python と esbuild は既存の版を継続。
+- **代案・理由:** 全 M3 ファイルの複製では値・演算の修正箇所も二重になる。M3 自体を M4 へ置き換えると、M3 で未対応構文を拒否する再現試験を失う。既存 assembler の INCLUDE だけで共有できる部分を抜き出す方法を選んだ。assembler への条件付き assembly 機能追加は行わない。方式の比較実装はしていない。
+- **根拠・測定:** [M4 試験](../tests/m4/branches.test.mjs)で M3・M2 の全 image と M1 runtime が保存機械語と一致。M4 の表は1,100＋130バイト、102状態、衝突0。[生成記録](development/results/m4/parser-report.json)。D020 の段階別再現方針を維持しつつ、複製の増加を抑えた。
+- **代償・制限:** 共用ファイルの変更は M3/M4 の両方へ影響する。M4 lexer/parser 入口には M3 由来のコードと helper 名が残り、その部分の共通化はしていない。
+- **見直し条件・成果物:** M5 の追加や共通のバグ修正で、さらに共有する利点が明確になった場合。過去段階の機械語・動作の回帰を維持する。[実行形式](m4-control-flow.md)。
+
+## D026：条件 OP と明示的な合流点で分岐を接続する
+
+- **日付・状態:** 2026-09-21、M4 の選定・実装。if/elsif/else の範囲は承認済み要件。
+- **問題・選定:** 最初の真の枝だけを実行し、未実行の枝と後続 elsif の条件を飛ばす。COND_EXPR が真=next、偽=operand を返す。各条件に NULL 合流点を置き、elsif は alternative 側の条件として右再帰で組み立てる。各文・block が実行入口/終端・木の root/末尾 root を意味値として返し、sequence が接続する。
+- **代案・理由:** if ごとの巨大な handler は構文と実行が密結合になる。合流点を置かず未接続の終端リストを後で patch する方法は OP を減らせるが、Z80 parser の管理情報が増える。今回の512 OP枠で分かりやすい制御接続を優先した。NULL 一個ぶんの容量・dispatch コストを受け入れる。代案の速度比較は未実施。
+- **一次資料・測定:** Perl **5.44.0** のローカル [perly.y](https://github.com/Perl/perl5/blob/v5.44.0/perly.y) の bare_statement_if / else（elsif の右再帰と newCONDOP）、[pp_hot.c](https://github.com/Perl/perl5/blob/v5.44.0/pp_hot.c) の pp_cond_expr、[run.c](https://github.com/Perl/perl5/blob/v5.44.0/run.c) を確認。真偽で次の OP を返す考え方を使い、Perl の真=op_other / 偽=op_next と内部フィールドが同じとはしない。木の全ノード・真偽の接続先・実 trace を独立して試験する。[graph 試験](../tests/m4/graph.test.mjs)。
+- **代償・制限:** parser の状態数と OP 数が増える。NULL・ENTER・LEAVE を含む独自の木であり、Perl の最適化後の木と一致しない。while はまだ接続していない。
+- **見直し条件・成果物:** M5 の back edge、OP 容量や dispatch コストが問題になったとき。[意味処理](../runtime/m4-actions.inc)、[分岐 handler](../runtime/m4-values.inc)、[M4 実施記録](development/m4.md)。
+
+## D027：符号の判定を先に行い、比較結果を通常の SV として扱う
+
+- **日付・状態:** 2026-09-21、M4。符号付き16ビットと条件の範囲は既定要件。
+- **問題・選定:** 単純な減算の結果の符号だけでは、反対符号の境界比較を誤る。符号が違えば負数を小さいとし、同符号なら減算で順序と等値を決める。6比較の結果は IV0/1。COND_EXPR は M3 の sv_truth で消費し、条件用一時領域を回収する。符号付き整数条件は専用 INT トークンの値を解析時に16ビットで確定する。
+- **代案・理由:** SUB の overflow flag と sign flag を組み合わせる方法も可能。符号別に分ける方法は境界値の意味をコードと試験で追いやすい。条件専用のホスト boolean や別の値形式を作る必要はない。一般式の定数畳み込みは追加せず、条件の限定文法内の符号だけを扱う。
+- **一次資料・測定:** [Zilog Z80 User Manual](https://www.zilog.com/docs/z80/um0080.pdf) の16ビット減算とビット検査、固定 Perl 5.44.0 の数値比較と照合。12境界値×12境界値×6演算=864組を Z80 と固定 Perl の同じソースで比較。[比較試験](../tests/m4/comparison.test.mjs)。undef は0として読み、文字列は既定どおり型エラー。
+- **代償・制限:** 比較でも一時 SV を一個使う。条件の算術・変数同士の比較・文字列の数値化は対象外。速度最適化の比較測定はしていない。
+- **見直し条件・成果物:** 整数幅や条件の言語仕様を変更するとき。[実行形式](m4-control-flow.md)、[観測](development/results/m4/comparison-observations.json)。
+
+## D028：ブロックの開始・終了を解析と実行の両方へ接続する
+
+- **日付・状態:** 2026-09-21、M4。M3 の手組み scope 試験をソース構文へ接続した。
+- **問題・選定:** 別の枝の my が漏れず、外側の更新が残る必要がある。`{` 後の空規則で compile scope を開始し、block 還元で終了する。block の実行入口に ENTER、終端に LEAVE を生成する。選択されなかった block の実行時 scope は開始しない。
+- **代案・理由:** 全分岐の変数を実行前にまとめて初期化・復元すると、選択経路と寿命がずれる。実行時に名前を検索する方式では解析済みの束縛を無駄に繰り返す。M3 の compile scope と実行 scope の分離をそのまま活用する。仕様外の裸 block を追加して試験を簡略化する方法は採らない。
+- **一次資料・測定:** Perl **5.44.0** [pad.c](https://github.com/Perl/perl5/blob/v5.44.0/pad.c) の intro_my / pad_leavemy と perly.y の block 処理を基準とする。実装計画§3.4の5例を固定5.44.0とZ80で比較し直した。17重ネスト成功、18重は parser 容量で解析中に拒否。外側更新・shadowing・global fallback・未実行の枝を検証した。
+- **代償・制限:** scope 内の宣言スロットは解析時に予約されるので、未実行の枝も容量を消費する。異常停止時は当該 scope stack を観測用に残し、例外からの復帰はしない。反復ごとの寿命確認は M5 でソースから行う。
+- **見直し条件・成果物:** while、例外復帰、参照・クロージャを追加するとき。[ブロックの契約](m4-control-flow.md#名前解決と寿命)、[分岐ソース試験](../tests/m4/branches.test.mjs)。
+
+## D029：Web console は分岐先と実際の履歴を分けて表示する
+
+- **日付・状態:** 2026-09-21、M4 確認用の既存 UI 拡張。依存追加なし。
+- **問題・選定:** next だけを一直線に表示すると、偽の枝を選んだ実行と食い違う。M4 では入口と各 COND_EXPR の真・偽の接続先を表示し、実際の順序は trace に示す。木は RAM の child/sibling のまま。metadata に M4 を追加し、CLI と同じ機械語・PinMachine で実行する。
+- **代案・理由:** ブラウザ側で条件を評価して「予想経路」を表示すると Z80 の実行結果と混ざる。新しい図描画ライブラリを入れる必要もない。既存のノード選択・開始通知でのステップ・履歴表示を拡張する。
+- **根拠・測定:** [session 試験](../tests/m4/session.test.mjs)で CLI と出力・木・分岐先・trace・scope・T-state を照合。OP ステップが falseNext へ移り、ENTER 後にscope使用量が増え、終了後に戻ることを確認。実ブラウザ操作は実施記録に別記する。
+- **代償・制限:** 実行履歴に過去の全変数値を保存する機能ではない。変数のプレビューは観測時点の値。M2/M3 の直線表示は維持する。M5 では循環する接続も考慮する必要がある。
+- **見直し条件・成果物:** while の履歴、表示量、バンク導入時。[Web app](../web/app.mjs)、[session](../web/session.mjs)。

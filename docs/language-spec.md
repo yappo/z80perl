@@ -1,6 +1,6 @@
 # Z80 Perl 最小言語仕様 — M0
 
-更新日: 2026-09-21。M0〜M2 はユーザー承認済み。M3 は変数・整数演算・スコープ基礎を実装・検証し、ユーザー確認待ち。[対応範囲と証拠](development/m3.md)。以下の言語仕様全体が実装済みという意味ではない。
+更新日: 2026-09-21。M0〜M3 はユーザー承認済み。M4 は if・elsif・else とソース block・符号付き比較を実装・検証し、ユーザー確認待ち。[対応範囲と証拠](development/m4.md)。while・warn・die は未実装。以下の言語仕様全体が実装済みという意味ではない。
 
 参照版は **Perl 5.44.0**。取得元と SHA-256 は [reference-perl.json](../reference-perl.json) に固定する。変更にはユーザーの合意が必要。以下は今回作る部分集合の仕様であり、Perl 全体との互換宣言ではない。
 
@@ -37,7 +37,7 @@
 
 ## 3. 文と式
 
-文法の試作は [perly-mini.y](../grammar/perly-mini.y)。全文法側に意味処理はまだない。M2 の文字列 print の文法と OP 生成は [perly-m2.y](../grammar/perly-m2.y) と [Z80 実装](../runtime/m2.asm) にある。名前解決・変数・数値は [perly-m3.y](../grammar/perly-m3.y) と [M3 実装](../runtime/m3.asm)で対応した。
+文法の試作は [perly-mini.y](../grammar/perly-mini.y)。全文法側に意味処理はまだない。M2 の文字列 print の文法と OP 生成は [perly-m2.y](../grammar/perly-m2.y) と [Z80 実装](../runtime/m2.asm) にある。名前解決・変数・数値は [perly-m3.y](../grammar/perly-m3.y) と [M3 実装](../runtime/m3.asm)で対応した。条件分岐・block は [perly-m4.y](../grammar/perly-m4.y) と [M4 の実行契約](m4-control-flow.md)にある。
 
 ```perl
 my $x;

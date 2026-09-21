@@ -1,0 +1,79 @@
+[
+  {
+    "kind": "portable session under Node",
+    "source": "if(0){print 'T'}else{print 'F'}",
+    "stdout": "F",
+    "stderr": "",
+    "status": "normal",
+    "trace": [
+      1,
+      10,
+      8,
+      6,
+      7,
+      9,
+      11
+    ],
+    "tstates": 342719
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "my $n=-1;if($n<0){my $n=$n-1;print $n;}print $n;",
+    "stdout": "-2-1",
+    "stderr": "",
+    "status": "normal",
+    "trace": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      15,
+      13,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      14,
+      16,
+      17,
+      18
+    ],
+    "tstates": 501467
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "if(0){print 1/0;}else{print 2}",
+    "stdout": "2",
+    "stderr": "",
+    "status": "normal",
+    "trace": [
+      1,
+      12,
+      10,
+      8,
+      9,
+      11,
+      13
+    ],
+    "tstates": 369897
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "my $n='x';if($n<1){}",
+    "stdout": "",
+    "stderr": "Z80 numeric type error at case.pl line 1.\n",
+    "status": "abnormal",
+    "trace": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "tstates": 311281
+  }
+]

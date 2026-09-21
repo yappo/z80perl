@@ -11,7 +11,8 @@ const image=assembleFile('runtime/m3.asm'),s=symbolsOf(image);
 if(s.RUNTIME_END>0x1800 || s.M2_CODE_END>0x5000 || s.M3_TABLES_END>s.SOURCE_BASE) throw Error('M3 region overflow');
 writeArtifacts(image,'build/m3/interpreter');
 const files=['runtime/m3.asm','runtime/m3-runtime.asm','runtime/m3-base.inc','runtime/m3-abi.inc',
-  'runtime/m3-values.inc','runtime/m3-actions.inc','runtime/m3-compiler.inc','grammar/perly-m3.y',
+  'runtime/m3-values.inc','runtime/m3-handlers.inc',
+  ...fs.readdirSync('runtime/shared').map(f=>'runtime/shared/'+f),'runtime/m3-actions.inc','runtime/m3-compiler.inc','grammar/perly-m3.y',
   'tools/m3/build.mjs','tools/m3/generate_tables.py','tools/m3/index.mjs','tools/m3/source-machine.mjs',
   'tools/shared/m3-input.mjs','tools/shared/m3-inspect.mjs','tools/shared/pin-machine.mjs',
   'tools/shared/m2-input.mjs','tools/shared/m2-inspect.mjs','tools/m1/assemble.mjs','tools/m1/machine.mjs',

@@ -1,0 +1,2659 @@
+0000: C30001            | JP boot
+0100: F3                | DI
+0101: 31FEFF            | LD SP,CPU_STACK_TOP
+0104: 2100B8            | LD HL,VALUE_BASE
+0107: 2200C8            | LD (VALUE_SP),HL
+010A: 2202C8            | LD (VALUE_HIGH_WATER),HL
+010D: 210000            | LD HL,0
+0110: 2204C8            | LD (CURRENT_OP),HL
+0113: AF                | XOR A
+0114: 3206C8            | LD (ERROR_CODE),A
+0117: 210000            | LD HL,0
+011A: 2218C9            | LD (TEMP_COUNT),HL
+011D: 221AC9            | LD (TEMP_HIGH_WATER),HL
+0120: 2100D8            | LD HL,SCOPE_BASE
+0123: 221CC9            | LD (SCOPE_SP),HL
+0126: 221EC9            | LD (SCOPE_HIGH_WATER),HL
+0129: 3E01              | LD A,1
+012B: D3F5              | OUT (PORT_PHASE),A
+012D: 2AC000            | LD HL,(IMAGE_MAGIC)
+0130: 115A50            | LD DE,0x505A
+0133: B7                | OR A
+0134: ED52              | SBC HL,DE
+0136: C27003            | JP NZ,error_image
+0139: 2AC200            | LD HL,(IMAGE_VERSION)
+013C: 110400            | LD DE,ABI_VERSION
+013F: B7                | OR A
+0140: ED52              | SBC HL,DE
+0142: C27003            | JP NZ,error_image
+0145: 2AC600            | LD HL,(IMAGE_OP_COUNT)
+0148: 110102            | LD DE,OP_CAPACITY+1
+014B: B7                | OR A
+014C: ED52              | SBC HL,DE
+014E: D27003            | JP NC,error_image
+0151: 2AC800            | LD HL,(IMAGE_SV_COUNT)
+0154: 110101            | LD DE,SV_CAPACITY+1
+0157: B7                | OR A
+0158: ED52              | SBC HL,DE
+015A: D27003            | JP NC,error_image
+015D: 3E02              | LD A,2
+015F: D3F5              | OUT (PORT_PHASE),A
+0161: 2AC400            | LD HL,(IMAGE_ENTRY)
+0164: 7C                | LD A,H
+0165: B5                | OR L
+0166: CAC101            | JP Z,runops_done
+0169: 2204C8            | LD (CURRENT_OP),HL
+016C: 210000            | LD HL,0
+016F: 39                | ADD HL,SP
+0170: 1180F0            | LD DE,CPU_STACK_MIN+128
+0173: B7                | OR A
+0174: ED52              | SBC HL,DE
+0176: DA6103            | JP C,error_cpu_stack
+0179: 2A04C8            | LD HL,(CURRENT_OP)
+017C: CDDD01            | CALL resolve_op
+017F: E5                | PUSH HL
+0180: DDE1              | POP IX
+0182: 2A04C8            | LD HL,(CURRENT_OP)
+0185: 7D                | LD A,L
+0186: D3F3              | OUT (PORT_TRACE_LOW),A
+0188: 7C                | LD A,H
+0189: D3F4              | OUT (PORT_TRACE_HIGH),A
+018B: DD6E0C            | LD L,(IX+12)
+018E: DD660D            | LD H,(IX+13)
+0191: 2256C8            | LD (ERROR_LINE),HL
+0194: DD7E00            | LD A,(IX+0)
+0197: B7                | OR A
+0198: CA4803            | JP Z,error_op
+019B: FE19              | CP OP_KIND_COUNT+1
+019D: D24803            | JP NC,error_op
+01A0: 3D                | DEC A
+01A1: 6F                | LD L,A
+01A2: 2600              | LD H,0
+01A4: 29                | ADD HL,HL
+01A5: 11A103            | LD DE,m3_handlers
+01A8: 19                | ADD HL,DE
+01A9: 5E                | LD E,(HL)
+01AA: 23                | INC HL
+01AB: 56                | LD D,(HL)
+01AC: DD6E02            | LD L,(IX+2)
+01AF: DD6603            | LD H,(IX+3)
+01B2: E5                | PUSH HL
+01B3: B7                | OR A
+01B4: ED52              | SBC HL,DE
+01B6: C24803            | JP NZ,error_op
+01B9: E1                | POP HL
+01BA: CDC001            | CALL call_handler
+01BD: C36401            | JP runops
+01C0: E9                | JP (HL)
+01C1: 2A1CC9            | LD HL,(SCOPE_SP)
+01C4: 1100D8            | LD DE,SCOPE_BASE
+01C7: B7                | OR A
+01C8: ED52              | SBC HL,DE
+01CA: C2CE06            | JP NZ,m3_error_scope
+01CD: 2A00C8            | LD HL,(VALUE_SP)
+01D0: 1100B8            | LD DE,VALUE_BASE
+01D3: B7                | OR A
+01D4: ED52              | SBC HL,DE
+01D6: C26603            | JP NZ,error_stack_remains
+01D9: AF                | XOR A
+01DA: C38003            | JP machine_exit
+01DD: 7C                | LD A,H
+01DE: B5                | OR L
+01DF: CA4803            | JP Z,error_op
+01E2: E5                | PUSH HL
+01E3: ED5BC600          | LD DE,(IMAGE_OP_COUNT)
+01E7: B7                | OR A
+01E8: ED52              | SBC HL,DE
+01EA: DAF001            | JP C,resolve_op_valid
+01ED: C24803            | JP NZ,error_op
+01F0: E1                | POP HL
+01F1: 2B                | DEC HL
+01F2: 29                | ADD HL,HL
+01F3: 29                | ADD HL,HL
+01F4: 29                | ADD HL,HL
+01F5: 29                | ADD HL,HL
+01F6: 110078            | LD DE,OP_BASE
+01F9: 19                | ADD HL,DE
+01FA: C9                | RET
+01FB: 7C                | LD A,H
+01FC: B5                | OR L
+01FD: CA4D03            | JP Z,error_sv
+0200: 7C                | LD A,H
+0201: FE01              | CP 1
+0203: DA4B02            | JP C,m3_resolve_constant
+0206: C21A02            | JP NZ,m3_resolve_higher
+0209: 7D                | LD A,L
+020A: B7                | OR A
+020B: CA4B02            | JP Z,m3_resolve_constant
+020E: 110101            | LD DE,257
+0211: B7                | OR A
+0212: ED52              | SBC HL,DE
+0214: 1100C0            | LD DE,VARIABLE_BASE
+0217: C35E02            | JP m3_sv_address
+021A: FE02              | CP 2
+021C: DA4D03            | JP C,error_sv
+021F: C23002            | JP NZ,m3_resolve_temp
+0222: 7D                | LD A,L
+0223: B7                | OR A
+0224: C23002            | JP NZ,m3_resolve_temp
+0227: 21FF00            | LD HL,255
+022A: 1100C0            | LD DE,VARIABLE_BASE
+022D: C35E02            | JP m3_sv_address
+0230: 110102            | LD DE,513
+0233: B7                | OR A
+0234: ED52              | SBC HL,DE
+0236: DA4D03            | JP C,error_sv
+0239: E5                | PUSH HL
+023A: ED5B18C9          | LD DE,(TEMP_COUNT)
+023E: B7                | OR A
+023F: ED52              | SBC HL,DE
+0241: D24D03            | JP NC,error_sv
+0244: E1                | POP HL
+0245: 1100D0            | LD DE,TEMP_BASE
+0248: C35E02            | JP m3_sv_address
+024B: E5                | PUSH HL
+024C: ED5BC800          | LD DE,(IMAGE_SV_COUNT)
+0250: B7                | OR A
+0251: ED52              | SBC HL,DE
+0253: DA5902            | JP C,m3_constant_valid
+0256: C24D03            | JP NZ,error_sv
+0259: E1                | POP HL
+025A: 2B                | DEC HL
+025B: 1100A8            | LD DE,SV_BASE
+025E: 29                | ADD HL,HL
+025F: 29                | ADD HL,HL
+0260: 29                | ADD HL,HL
+0261: 19                | ADD HL,DE
+0262: C9                | RET
+0263: E5                | PUSH HL
+0264: 2A00C8            | LD HL,(VALUE_SP)
+0267: 1100C0            | LD DE,VALUE_END
+026A: B7                | OR A
+026B: ED52              | SBC HL,DE
+026D: D24303            | JP NC,error_overflow
+0270: 2A00C8            | LD HL,(VALUE_SP)
+0273: D1                | POP DE
+0274: 73                | LD (HL),E
+0275: 23                | INC HL
+0276: 72                | LD (HL),D
+0277: 23                | INC HL
+0278: 2200C8            | LD (VALUE_SP),HL
+027B: E5                | PUSH HL
+027C: ED5B02C8          | LD DE,(VALUE_HIGH_WATER)
+0280: B7                | OR A
+0281: ED52              | SBC HL,DE
+0283: E1                | POP HL
+0284: D8                | RET C
+0285: 2202C8            | LD (VALUE_HIGH_WATER),HL
+0288: C9                | RET
+0289: DD6E0A            | LD L,(IX+10)
+028C: DD660B            | LD H,(IX+11)
+028F: E5                | PUSH HL
+0290: CDFB01            | CALL resolve_sv
+0293: E1                | POP HL
+0294: CD6302            | CALL push_sv
+0297: C33703            | JP op_next
+029A: DD6E0A            | LD L,(IX+10)
+029D: DD660B            | LD H,(IX+11)
+02A0: 7C                | LD A,H
+02A1: B5                | OR L
+02A2: CA6B03            | JP Z,error_arguments
+02A5: E5                | PUSH HL
+02A6: 110104            | LD DE,VALUE_CAPACITY+1
+02A9: B7                | OR A
+02AA: ED52              | SBC HL,DE
+02AC: D26B03            | JP NC,error_arguments
+02AF: E1                | POP HL
+02B0: 29                | ADD HL,HL
+02B1: EB                | EX DE,HL
+02B2: 2A00C8            | LD HL,(VALUE_SP)
+02B5: 220AC8            | LD (PRINT_END),HL
+02B8: B7                | OR A
+02B9: ED52              | SBC HL,DE
+02BB: DA3E03            | JP C,error_underflow
+02BE: E5                | PUSH HL
+02BF: 1100B8            | LD DE,VALUE_BASE
+02C2: B7                | OR A
+02C3: ED52              | SBC HL,DE
+02C5: DA3E03            | JP C,error_underflow
+02C8: E1                | POP HL
+02C9: 2208C8            | LD (PRINT_CURSOR),HL
+02CC: 2200C8            | LD (VALUE_SP),HL
+02CF: 2A08C8            | LD HL,(PRINT_CURSOR)
+02D2: ED5B0AC8          | LD DE,(PRINT_END)
+02D6: B7                | OR A
+02D7: ED52              | SBC HL,DE
+02D9: CAD103            | JP Z,m3_statement_done
+02DC: 2A08C8            | LD HL,(PRINT_CURSOR)
+02DF: 5E                | LD E,(HL)
+02E0: 23                | INC HL
+02E1: 56                | LD D,(HL)
+02E2: 23                | INC HL
+02E3: 2208C8            | LD (PRINT_CURSOR),HL
+02E6: EB                | EX DE,HL
+02E7: CDFB01            | CALL resolve_sv
+02EA: 7E                | LD A,(HL)
+02EB: FE00              | CP SV_UNDEF
+02ED: CACF02            | JP Z,print_argument
+02F0: FE01              | CP SV_IV
+02F2: CA5604            | JP Z,m3_print_iv
+02F5: FE02              | CP SV_PV
+02F7: C25203            | JP NZ,error_type
+02FA: 23                | INC HL
+02FB: 7E                | LD A,(HL)
+02FC: B7                | OR A
+02FD: C25703            | JP NZ,error_bank
+0300: 23                | INC HL
+0301: 5E                | LD E,(HL)
+0302: 23                | INC HL
+0303: 56                | LD D,(HL)
+0304: 23                | INC HL
+0305: 4E                | LD C,(HL)
+0306: 23                | INC HL
+0307: 46                | LD B,(HL)
+0308: EB                | EX DE,HL
+0309: CD1903            | CALL check_string
+030C: 78                | LD A,B
+030D: B1                | OR C
+030E: CACF02            | JP Z,print_argument
+0311: 7E                | LD A,(HL)
+0312: D3F0              | OUT (PORT_STDOUT),A
+0314: 23                | INC HL
+0315: 0B                | DEC BC
+0316: C30C03            | JP print_bytes
+0319: E5                | PUSH HL
+031A: 110068            | LD DE,CONST_BASE
+031D: B7                | OR A
+031E: ED52              | SBC HL,DE
+0320: DA5C03            | JP C,error_string
+0323: E1                | POP HL
+0324: E5                | PUSH HL
+0325: 09                | ADD HL,BC
+0326: DA5C03            | JP C,error_string
+0329: 110078            | LD DE,CONST_END
+032C: B7                | OR A
+032D: ED52              | SBC HL,DE
+032F: DA3503            | JP C,string_valid
+0332: C25C03            | JP NZ,error_string
+0335: E1                | POP HL
+0336: C9                | RET
+0337: DD6E04            | LD L,(IX+4)
+033A: DD6605            | LD H,(IX+5)
+033D: C9                | RET
+033E: 3E01              | LD A,E_UNDERFLOW
+0340: C37203            | JP runtime_error
+0343: 3E02              | LD A,E_OVERFLOW
+0345: C37203            | JP runtime_error
+0348: 3E03              | LD A,E_OP
+034A: C37203            | JP runtime_error
+034D: 3E04              | LD A,E_SV
+034F: C37203            | JP runtime_error
+0352: 3E05              | LD A,E_TYPE
+0354: C37203            | JP runtime_error
+0357: 3E06              | LD A,E_BANK
+0359: C37203            | JP runtime_error
+035C: 3E07              | LD A,E_STRING
+035E: C37203            | JP runtime_error
+0361: 3E08              | LD A,E_CPU_STACK
+0363: C37203            | JP runtime_error
+0366: 3E09              | LD A,E_STACK_REMAINS
+0368: C37203            | JP runtime_error
+036B: 3E0A              | LD A,E_ARGUMENTS
+036D: C37203            | JP runtime_error
+0370: 3E0B              | LD A,E_IMAGE
+0372: 21DE06            | LD HL,m3_msg_runtime
+0375: FE05              | CP E_TYPE
+0377: C2D422            | JP NZ,m2_fail
+037A: 21F006            | LD HL,m3_msg_type
+037D: C3D422            | JP m2_fail
+0380: 3206C8            | LD (ERROR_CODE),A
+0383: 3E03              | LD A,3
+0385: D3F5              | OUT (PORT_PHASE),A
+0387: 3A06C8            | LD A,(ERROR_CODE)
+038A: D3F2              | OUT (PORT_EXIT),A
+038C: 76                | HALT
+038D: C38C03            | JP stopped
+0390: 4D312072 756E7469 | DB "M1 runtime error",10
+0398: 6D652065 72726F72
+03A0: 0A
+03A1: 89029A02 89028902 | DW pp_const,pp_print,pp_padsv,pp_gvsv,pp_declare,pp_sassign
+03A9: 10052105
+03AD: B905C005 DE05FD05 | DW pp_add,pp_subtract,pp_multiply,pp_divide,pp_positive,pp_negate
+03B5: C905D205
+03B9: 34054105 40067106 | DW pp_inc,pp_dec,pp_enter,pp_leave
+03C1: 53075307 53075307 | DW pp_compare,pp_compare,pp_compare,pp_compare,pp_compare,pp_compare
+03C9: 53075307
+03CD: D307D103          | DW pp_cond_expr,m3_statement_done
+03D1: 2A00C8            | LD HL,(VALUE_SP)
+03D4: 1100B8            | LD DE,VALUE_BASE
+03D7: B7                | OR A
+03D8: ED52              | SBC HL,DE
+03DA: C26603            | JP NZ,error_stack_remains
+03DD: 210000            | LD HL,0
+03E0: 2218C9            | LD (TEMP_COUNT),HL
+03E3: C33703            | JP op_next
+03E6: 2A00C8            | LD HL,(VALUE_SP)
+03E9: 1100B8            | LD DE,VALUE_BASE
+03EC: B7                | OR A
+03ED: ED52              | SBC HL,DE
+03EF: CA3E03            | JP Z,error_underflow
+03F2: DA3E03            | JP C,error_underflow
+03F5: 19                | ADD HL,DE
+03F6: 2B                | DEC HL
+03F7: 56                | LD D,(HL)
+03F8: 2B                | DEC HL
+03F9: 5E                | LD E,(HL)
+03FA: 2200C8            | LD (VALUE_SP),HL
+03FD: EB                | EX DE,HL
+03FE: C9                | RET
+03FF: CDFB01            | CALL resolve_sv
+0402: 7E                | LD A,(HL)
+0403: B7                | OR A
+0404: CA1304            | JP Z,m3_number_undef
+0407: FE01              | CP SV_IV
+0409: C25203            | JP NZ,error_type
+040C: 23                | INC HL
+040D: 23                | INC HL
+040E: 5E                | LD E,(HL)
+040F: 23                | INC HL
+0410: 66                | LD H,(HL)
+0411: 6B                | LD L,E
+0412: C9                | RET
+0413: 210000            | LD HL,0
+0416: C9                | RET
+0417: CDFB01            | CALL resolve_sv
+041A: 7E                | LD A,(HL)
+041B: B7                | OR A
+041C: C8                | RET Z
+041D: FE01              | CP SV_IV
+041F: CA4D04            | JP Z,m3_truth_iv
+0422: FE02              | CP SV_PV
+0424: C25203            | JP NZ,error_type
+0427: 23                | INC HL
+0428: 7E                | LD A,(HL)
+0429: B7                | OR A
+042A: C25703            | JP NZ,error_bank
+042D: 23                | INC HL
+042E: 5E                | LD E,(HL)
+042F: 23                | INC HL
+0430: 56                | LD D,(HL)
+0431: 23                | INC HL
+0432: 4E                | LD C,(HL)
+0433: 23                | INC HL
+0434: 46                | LD B,(HL)
+0435: EB                | EX DE,HL
+0436: CD1903            | CALL check_string
+0439: 78                | LD A,B
+043A: B1                | OR C
+043B: C8                | RET Z
+043C: 0B                | DEC BC
+043D: 78                | LD A,B
+043E: B1                | OR C
+043F: C24804            | JP NZ,m3_truth_true
+0442: 7E                | LD A,(HL)
+0443: FE30              | CP 48
+0445: CA4B04            | JP Z,m3_truth_false
+0448: 3E01              | LD A,1
+044A: C9                | RET
+044B: AF                | XOR A
+044C: C9                | RET
+044D: 23                | INC HL
+044E: 23                | INC HL
+044F: 7E                | LD A,(HL)
+0450: 23                | INC HL
+0451: B6                | OR (HL)
+0452: C8                | RET Z
+0453: C34804            | JP m3_truth_true
+0456: 23                | INC HL
+0457: 23                | INC HL
+0458: 5E                | LD E,(HL)
+0459: 23                | INC HL
+045A: 66                | LD H,(HL)
+045B: 6B                | LD L,E
+045C: CB7C              | BIT 7,H
+045E: CA6804            | JP Z,m3_print_magnitude
+0461: 3E2D              | LD A,45
+0463: D3F0              | OUT (PORT_STDOUT),A
+0465: CDB304            | CALL m3_neg_hl
+0468: AF                | XOR A
+0469: 3264C8            | LD (DECIMAL_STARTED),A
+046C: 111027            | LD DE,10000
+046F: CD9204            | CALL m3_stdout_digit
+0472: 11E803            | LD DE,1000
+0475: CD9204            | CALL m3_stdout_digit
+0478: 116400            | LD DE,100
+047B: CD9204            | CALL m3_stdout_digit
+047E: 110A00            | LD DE,10
+0481: CD9204            | CALL m3_stdout_digit
+0484: 3E01              | LD A,1
+0486: 3264C8            | LD (DECIMAL_STARTED),A
+0489: 110100            | LD DE,1
+048C: CD9204            | CALL m3_stdout_digit
+048F: C3CF02            | JP print_argument
+0492: 0E30              | LD C,48
+0494: B7                | OR A
+0495: ED52              | SBC HL,DE
+0497: DA9E04            | JP C,m3_stdout_digit_ready
+049A: 0C                | INC C
+049B: C39404            | JP m3_stdout_digit_loop
+049E: 19                | ADD HL,DE
+049F: 79                | LD A,C
+04A0: FE30              | CP 48
+04A2: C2AA04            | JP NZ,m3_stdout_digit_emit
+04A5: 3A64C8            | LD A,(DECIMAL_STARTED)
+04A8: B7                | OR A
+04A9: C8                | RET Z
+04AA: 3E01              | LD A,1
+04AC: 3264C8            | LD (DECIMAL_STARTED),A
+04AF: 79                | LD A,C
+04B0: D3F0              | OUT (PORT_STDOUT),A
+04B2: C9                | RET
+04B3: AF                | XOR A
+04B4: 95                | SUB L
+04B5: 6F                | LD L,A
+04B6: 9F                | SBC A,A
+04B7: 94                | SUB H
+04B8: 67                | LD H,A
+04B9: C9                | RET
+04BA: DD6E0A            | LD L,(IX+10)
+04BD: DD660B            | LD H,(IX+11)
+04C0: 2268C9            | LD (ASSIGN_TARGET),HL
+04C3: E5                | PUSH HL
+04C4: 110101            | LD DE,257
+04C7: B7                | OR A
+04C8: ED52              | SBC HL,DE
+04CA: DA4D03            | JP C,error_sv
+04CD: 110001            | LD DE,256
+04D0: B7                | OR A
+04D1: ED52              | SBC HL,DE
+04D3: D24D03            | JP NC,error_sv
+04D6: E1                | POP HL
+04D7: E5                | PUSH HL
+04D8: 118101            | LD DE,385
+04DB: B7                | OR A
+04DC: ED52              | SBC HL,DE
+04DE: DAFA04            | JP C,m3_target_pad
+04E1: E5                | PUSH HL
+04E2: ED5B14C9          | LD DE,(GLOBAL_COUNT)
+04E6: B7                | OR A
+04E7: ED52              | SBC HL,DE
+04E9: D24D03            | JP NC,error_sv
+04EC: E1                | POP HL
+04ED: 29                | ADD HL,HL
+04EE: 29                | ADD HL,HL
+04EF: 29                | ADD HL,HL
+04F0: 1104A4            | LD DE,GLOBAL_BASE+4
+04F3: 19                | ADD HL,DE
+04F4: 3601              | LD (HL),1
+04F6: E1                | POP HL
+04F7: C3FB01            | JP resolve_sv
+04FA: E1                | POP HL
+04FB: E5                | PUSH HL
+04FC: 110101            | LD DE,257
+04FF: B7                | OR A
+0500: ED52              | SBC HL,DE
+0502: ED5B12C9          | LD DE,(PAD_COUNT)
+0506: B7                | OR A
+0507: ED52              | SBC HL,DE
+0509: D24D03            | JP NC,error_sv
+050C: E1                | POP HL
+050D: C3FB01            | JP resolve_sv
+0510: CDBA04            | CALL m3_target
+0513: 0608              | LD B,SV_SIZE
+0515: AF                | XOR A
+0516: 77                | LD (HL),A
+0517: 23                | INC HL
+0518: 10FC              | DJNZ m3_clear_variable
+051A: DDCB0146          | BIT 0,(IX+1)
+051E: CAD103            | JP Z,m3_statement_done
+0521: CDBA04            | CALL m3_target
+0524: E5                | PUSH HL
+0525: CDE603            | CALL pop_sv
+0528: CDFB01            | CALL resolve_sv
+052B: D1                | POP DE
+052C: 010800            | LD BC,SV_SIZE
+052F: EDB0              | LDIR
+0531: C3D103            | JP m3_statement_done
+0534: CDBA04            | CALL m3_target
+0537: 2A68C9            | LD HL,(ASSIGN_TARGET)
+053A: CDFF03            | CALL sv_number
+053D: 23                | INC HL
+053E: C34B05            | JP m3_store_update
+0541: CDBA04            | CALL m3_target
+0544: 2A68C9            | LD HL,(ASSIGN_TARGET)
+0547: CDFF03            | CALL sv_number
+054A: 2B                | DEC HL
+054B: E5                | PUSH HL
+054C: 2A68C9            | LD HL,(ASSIGN_TARGET)
+054F: CDFB01            | CALL resolve_sv
+0552: D1                | POP DE
+0553: CD5905            | CALL m3_write_iv
+0556: C3D103            | JP m3_statement_done
+0559: 3601              | LD (HL),SV_IV
+055B: 23                | INC HL
+055C: 3600              | LD (HL),0
+055E: 23                | INC HL
+055F: 73                | LD (HL),E
+0560: 23                | INC HL
+0561: 72                | LD (HL),D
+0562: 23                | INC HL
+0563: 3600              | LD (HL),0
+0565: 23                | INC HL
+0566: 3600              | LD (HL),0
+0568: 23                | INC HL
+0569: 3600              | LD (HL),0
+056B: 23                | INC HL
+056C: 3600              | LD (HL),0
+056E: C9                | RET
+056F: E5                | PUSH HL
+0570: 2A18C9            | LD HL,(TEMP_COUNT)
+0573: 110001            | LD DE,TEMP_CAPACITY
+0576: B7                | OR A
+0577: ED52              | SBC HL,DE
+0579: D2C606            | JP NC,m3_error_temp
+057C: 19                | ADD HL,DE
+057D: 23                | INC HL
+057E: 2218C9            | LD (TEMP_COUNT),HL
+0581: E5                | PUSH HL
+0582: ED5B1AC9          | LD DE,(TEMP_HIGH_WATER)
+0586: B7                | OR A
+0587: ED52              | SBC HL,DE
+0589: E1                | POP HL
+058A: DA9005            | JP C,m3_temp_high_done
+058D: 221AC9            | LD (TEMP_HIGH_WATER),HL
+0590: 110002            | LD DE,512
+0593: 19                | ADD HL,DE
+0594: E5                | PUSH HL
+0595: CDFB01            | CALL resolve_sv
+0598: C1                | POP BC
+0599: D1                | POP DE
+059A: C5                | PUSH BC
+059B: CD5905            | CALL m3_write_iv
+059E: E1                | POP HL
+059F: CD6302            | CALL push_sv
+05A2: C33703            | JP op_next
+05A5: CDE603            | CALL pop_sv
+05A8: CDFF03            | CALL sv_number
+05AB: 2264C9            | LD (ARITH_RIGHT),HL
+05AE: CDE603            | CALL pop_sv
+05B1: CDFF03            | CALL sv_number
+05B4: ED5B64C9          | LD DE,(ARITH_RIGHT)
+05B8: C9                | RET
+05B9: CDA505            | CALL m3_binary_numbers
+05BC: 19                | ADD HL,DE
+05BD: C36F05            | JP m3_push_number
+05C0: CDA505            | CALL m3_binary_numbers
+05C3: B7                | OR A
+05C4: ED52              | SBC HL,DE
+05C6: C36F05            | JP m3_push_number
+05C9: CDE603            | CALL pop_sv
+05CC: CDFF03            | CALL sv_number
+05CF: C36F05            | JP m3_push_number
+05D2: CDE603            | CALL pop_sv
+05D5: CDFF03            | CALL sv_number
+05D8: CDB304            | CALL m3_neg_hl
+05DB: C36F05            | JP m3_push_number
+05DE: CDA505            | CALL m3_binary_numbers
+05E1: 44                | LD B,H
+05E2: 4D                | LD C,L
+05E3: 210000            | LD HL,0
+05E6: 3E10              | LD A,16
+05E8: CB43              | BIT 0,E
+05EA: CAEE05            | JP Z,m3_multiply_skip
+05ED: 09                | ADD HL,BC
+05EE: CB21              | SLA C
+05F0: CB10              | RL B
+05F2: CB3A              | SRL D
+05F4: CB1B              | RR E
+05F6: 3D                | DEC A
+05F7: C2E805            | JP NZ,m3_multiply_loop
+05FA: C36F05            | JP m3_push_number
+05FD: CDA505            | CALL m3_binary_numbers
+0600: 7A                | LD A,D
+0601: B3                | OR E
+0602: CAD606            | JP Z,m3_error_divzero
+0605: 7C                | LD A,H
+0606: AA                | XOR D
+0607: E680              | AND 128
+0609: 3266C9            | LD (ARITH_SIGN),A
+060C: CB7C              | BIT 7,H
+060E: C4B304            | CALL NZ,m3_neg_hl
+0611: EB                | EX DE,HL
+0612: CB7C              | BIT 7,H
+0614: C4B304            | CALL NZ,m3_neg_hl
+0617: EB                | EX DE,HL
+0618: 44                | LD B,H
+0619: 4D                | LD C,L
+061A: 210000            | LD HL,0
+061D: 3E10              | LD A,16
+061F: CB21              | SLA C
+0621: CB10              | RL B
+0623: ED6A              | ADC HL,HL
+0625: B7                | OR A
+0626: ED52              | SBC HL,DE
+0628: D22F06            | JP NC,m3_divide_set
+062B: 19                | ADD HL,DE
+062C: C33006            | JP m3_divide_next
+062F: 0C                | INC C
+0630: 3D                | DEC A
+0631: C21F06            | JP NZ,m3_divide_loop
+0634: 60                | LD H,B
+0635: 69                | LD L,C
+0636: 3A66C9            | LD A,(ARITH_SIGN)
+0639: B7                | OR A
+063A: C4B304            | CALL NZ,m3_neg_hl
+063D: C36F05            | JP m3_push_number
+0640: 2A1CC9            | LD HL,(SCOPE_SP)
+0643: 1100E0            | LD DE,SCOPE_END
+0646: B7                | OR A
+0647: ED52              | SBC HL,DE
+0649: D2CE06            | JP NC,m3_error_scope
+064C: 19                | ADD HL,DE
+064D: DD5E0A            | LD E,(IX+10)
+0650: DD560B            | LD D,(IX+11)
+0653: 7A                | LD A,D
+0654: B3                | OR E
+0655: CACE06            | JP Z,m3_error_scope
+0658: 73                | LD (HL),E
+0659: 23                | INC HL
+065A: 72                | LD (HL),D
+065B: 23                | INC HL
+065C: 221CC9            | LD (SCOPE_SP),HL
+065F: E5                | PUSH HL
+0660: ED5B1EC9          | LD DE,(SCOPE_HIGH_WATER)
+0664: B7                | OR A
+0665: ED52              | SBC HL,DE
+0667: E1                | POP HL
+0668: DAD103            | JP C,m3_statement_done
+066B: 221EC9            | LD (SCOPE_HIGH_WATER),HL
+066E: C3D103            | JP m3_statement_done
+0671: 2A1CC9            | LD HL,(SCOPE_SP)
+0674: 1100D8            | LD DE,SCOPE_BASE
+0677: B7                | OR A
+0678: ED52              | SBC HL,DE
+067A: CACE06            | JP Z,m3_error_scope
+067D: DACE06            | JP C,m3_error_scope
+0680: 19                | ADD HL,DE
+0681: 2B                | DEC HL
+0682: 56                | LD D,(HL)
+0683: 2B                | DEC HL
+0684: 5E                | LD E,(HL)
+0685: 221CC9            | LD (SCOPE_SP),HL
+0688: ED536AC9          | LD (SCOPE_ID),DE
+068C: 2100A0            | LD HL,PAD_BASE
+068F: ED4B12C9          | LD BC,(PAD_COUNT)
+0693: 78                | LD A,B
+0694: B1                | OR C
+0695: CAD103            | JP Z,m3_statement_done
+0698: C5                | PUSH BC
+0699: E5                | PUSH HL
+069A: 23                | INC HL
+069B: 23                | INC HL
+069C: 5E                | LD E,(HL)
+069D: 23                | INC HL
+069E: 56                | LD D,(HL)
+069F: 2A6AC9            | LD HL,(SCOPE_ID)
+06A2: B7                | OR A
+06A3: ED52              | SBC HL,DE
+06A5: E1                | POP HL
+06A6: E5                | PUSH HL
+06A7: C2BC06            | JP NZ,m3_leave_next
+06AA: 110400            | LD DE,4
+06AD: 19                | ADD HL,DE
+06AE: 5E                | LD E,(HL)
+06AF: 23                | INC HL
+06B0: 56                | LD D,(HL)
+06B1: EB                | EX DE,HL
+06B2: CDFB01            | CALL resolve_sv
+06B5: 0608              | LD B,SV_SIZE
+06B7: AF                | XOR A
+06B8: 77                | LD (HL),A
+06B9: 23                | INC HL
+06BA: 10FC              | DJNZ m3_leave_zero
+06BC: E1                | POP HL
+06BD: 110800            | LD DE,8
+06C0: 19                | ADD HL,DE
+06C1: C1                | POP BC
+06C2: 0B                | DEC BC
+06C3: C39306            | JP m3_leave_scan
+06C6: 3E1F              | LD A,E_TEMP
+06C8: 210707            | LD HL,m3_msg_temp
+06CB: C3D422            | JP m2_fail
+06CE: 3E20              | LD A,E_SCOPE
+06D0: 212407            | LD HL,m3_msg_scope
+06D3: C3D422            | JP m2_fail
+06D6: 3E21              | LD A,E_DIVZERO
+06D8: 213A07            | LD HL,m3_msg_divzero
+06DB: C3D422            | JP m2_fail
+06DE: 5A383020 72756E74 | m3_msg_runtime: DB "Z80 runtime error",0
+06E6: 696D6520 6572726F
+06EE: 7200
+06F0: 5A383020 6E756D65 | m3_msg_type: DB "Z80 numeric type error",0
+06F8: 72696320 74797065
+0700: 20657272 6F7200
+0707: 5A383020 74656D70 | m3_msg_temp: DB "Z80 temporary capacity error",0
+070F: 6F726172 79206361
+0717: 70616369 74792065
+071F: 72726F72 00
+0724: 5A383020 73636F70 | m3_msg_scope: DB "Z80 scope stack error",0
+072C: 65207374 61636B20
+0734: 6572726F 7200
+073A: 496C6C65 67616C20 | m3_msg_divzero: DB "Illegal division by zero",0
+0742: 64697669 73696F6E
+074A: 20627920 7A65726F
+0752: 00
+0753: CDA505            | CALL m3_binary_numbers
+0756: 7C                | LD A,H
+0757: AA                | XOR D
+0758: CB7F              | BIT 7,A
+075A: C26907            | JP NZ,m4_compare_signs
+075D: B7                | OR A
+075E: ED52              | SBC HL,DE
+0760: CA7807            | JP Z,m4_compare_equal
+0763: DA7307            | JP C,m4_compare_less
+0766: C36E07            | JP m4_compare_greater
+0769: CB7C              | BIT 7,H
+076B: C27307            | JP NZ,m4_compare_less
+076E: 0E02              | LD C,2
+0770: C37A07            | JP m4_compare_result
+0773: 0E01              | LD C,1
+0775: C37A07            | JP m4_compare_result
+0778: 0E00              | LD C,0
+077A: DD7E00            | LD A,(IX+0)
+077D: FE11              | CP OP_EQ
+077F: CA9F07            | JP Z,m4_equal_result
+0782: FE12              | CP OP_NE
+0784: CAA707            | JP Z,m4_not_equal_result
+0787: FE13              | CP OP_LT
+0789: CAAF07            | JP Z,m4_less_result
+078C: FE14              | CP OP_LE
+078E: CAB807            | JP Z,m4_less_equal_result
+0791: FE15              | CP OP_GT
+0793: CAC107            | JP Z,m4_greater_result
+0796: 79                | LD A,C
+0797: FE01              | CP 1
+0799: C2CD07            | JP NZ,m4_compare_true
+079C: C3C707            | JP m4_compare_false
+079F: 79                | LD A,C
+07A0: B7                | OR A
+07A1: CACD07            | JP Z,m4_compare_true
+07A4: C3C707            | JP m4_compare_false
+07A7: 79                | LD A,C
+07A8: B7                | OR A
+07A9: C2CD07            | JP NZ,m4_compare_true
+07AC: C3C707            | JP m4_compare_false
+07AF: 79                | LD A,C
+07B0: FE01              | CP 1
+07B2: CACD07            | JP Z,m4_compare_true
+07B5: C3C707            | JP m4_compare_false
+07B8: 79                | LD A,C
+07B9: FE02              | CP 2
+07BB: C2CD07            | JP NZ,m4_compare_true
+07BE: C3C707            | JP m4_compare_false
+07C1: 79                | LD A,C
+07C2: FE02              | CP 2
+07C4: CACD07            | JP Z,m4_compare_true
+07C7: 210000            | LD HL,0
+07CA: C36F05            | JP m3_push_number
+07CD: 210100            | LD HL,1
+07D0: C36F05            | JP m3_push_number
+07D3: CDE603            | CALL pop_sv
+07D6: CD1704            | CALL sv_truth
+07D9: B7                | OR A
+07DA: CAE607            | JP Z,m4_branch_false
+07DD: DD6E04            | LD L,(IX+4)
+07E0: DD6605            | LD H,(IX+5)
+07E3: C3EC07            | JP m4_branch_cleanup
+07E6: DD6E0A            | LD L,(IX+10)
+07E9: DD660B            | LD H,(IX+11)
+07EC: E5                | PUSH HL
+07ED: 2A00C8            | LD HL,(VALUE_SP)
+07F0: 1100B8            | LD DE,VALUE_BASE
+07F3: B7                | OR A
+07F4: ED52              | SBC HL,DE
+07F6: C26603            | JP NZ,error_stack_remains
+07F9: 210000            | LD HL,0
+07FC: 2218C9            | LD (TEMP_COUNT),HL
+07FF: E1                | POP HL
+0800: C9                | RET
+1800: F3                | DI
+1801: 31FEFF            | LD SP,CPU_STACK_TOP
+1804: 2120C8            | LD HL,M2_STATE_BASE
+1807: 1121C8            | LD DE,M2_STATE_BASE+1
+180A: 014B00            | LD BC,M2_STATE_END-M2_STATE_BASE-1
+180D: 3600              | LD (HL),0
+180F: EDB0              | LDIR
+1811: CD1424            | CALL m3_init
+1814: 210100            | LD HL,1
+1817: 2256C8            | LD (ERROR_LINE),HL
+181A: 2224C8            | LD (LEX_LINE),HL
+181D: 210058            | LD HL,SOURCE_BASE
+1820: 2222C8            | LD (LEX_PTR),HL
+1823: 210068            | LD HL,CONST_BASE
+1826: 222EC8            | LD (CONST_PTR),HL
+1829: 3E04              | LD A,4
+182B: D3F5              | OUT (PORT_PHASE),A
+182D: 2ACA00            | LD HL,(SOURCE_LENGTH)
+1830: 110110            | LD DE,SOURCE_END-SOURCE_BASE+1
+1833: B7                | OR A
+1834: ED52              | SBC HL,DE
+1836: D29722            | JP NC,m2_error_source
+1839: 19                | ADD HL,DE
+183A: 110058            | LD DE,SOURCE_BASE
+183D: 19                | ADD HL,DE
+183E: 2220C8            | LD (SRC_LIMIT),HL
+1841: 2A24C8            | LD HL,(LEX_LINE)
+1844: 2256C8            | LD (ERROR_LINE),HL
+1847: CDBC18            | CALL m2_take
+184A: DA6918            | JP C,m2_validate_done
+184D: FE09              | CP 9
+184F: CA4118            | JP Z,m2_validate
+1852: FE0A              | CP 10
+1854: CA4118            | JP Z,m2_validate
+1857: FE0D              | CP 13
+1859: CA4118            | JP Z,m2_validate
+185C: FE20              | CP 32
+185E: DA9F22            | JP C,m2_error_lexical
+1861: FE7F              | CP 127
+1863: D29F22            | JP NC,m2_error_lexical
+1866: C34118            | JP m2_validate
+1869: 210058            | LD HL,SOURCE_BASE
+186C: 2222C8            | LD (LEX_PTR),HL
+186F: 210100            | LD HL,1
+1872: 2224C8            | LD (LEX_LINE),HL
+1875: 215A50            | LD HL,0x505A
+1878: 22C000            | LD (IMAGE_MAGIC),HL
+187B: 210400            | LD HL,ABI_VERSION
+187E: 22C200            | LD (IMAGE_VERSION),HL
+1881: 210000            | LD HL,0
+1884: 22C400            | LD (IMAGE_ENTRY),HL
+1887: 22C600            | LD (IMAGE_OP_COUNT),HL
+188A: 22C800            | LD (IMAGE_SV_COUNT),HL
+188D: 2100B0            | LD HL,PARSER_BASE
+1890: 1101B0            | LD DE,PARSER_BASE+1
+1893: 010F00            | LD BC,PARSER_FRAME-1
+1896: 3600              | LD (HL),0
+1898: EDB0              | LDIR
+189A: 2110B0            | LD HL,PARSER_BASE+PARSER_FRAME
+189D: 2230C8            | LD (PARSER_SP),HL
+18A0: 2232C8            | LD (PARSER_HIGH_WATER),HL
+18A3: CDB91B            | CALL m2_parse
+18A6: C30001            | JP boot
+18A9: 2A22C8            | LD HL,(LEX_PTR)
+18AC: ED5B20C8          | LD DE,(SRC_LIMIT)
+18B0: B7                | OR A
+18B1: ED52              | SBC HL,DE
+18B3: D2BA18            | JP NC,m2_eof
+18B6: 19                | ADD HL,DE
+18B7: 7E                | LD A,(HL)
+18B8: B7                | OR A
+18B9: C9                | RET
+18BA: 37                | SCF
+18BB: C9                | RET
+18BC: CDA918            | CALL m2_peek
+18BF: D8                | RET C
+18C0: F5                | PUSH AF
+18C1: 2A22C8            | LD HL,(LEX_PTR)
+18C4: 23                | INC HL
+18C5: 2222C8            | LD (LEX_PTR),HL
+18C8: FE0A              | CP 10
+18CA: C2D418            | JP NZ,m2_take_done
+18CD: 2A24C8            | LD HL,(LEX_LINE)
+18D0: 23                | INC HL
+18D1: 2224C8            | LD (LEX_LINE),HL
+18D4: F1                | POP AF
+18D5: B7                | OR A
+18D6: C9                | RET
+18D7: CDA918            | CALL m2_peek
+18DA: DA0A19            | JP C,m2_token_start
+18DD: FE20              | CP 32
+18DF: CA0419            | JP Z,m2_skip
+18E2: FE09              | CP 9
+18E4: CA0419            | JP Z,m2_skip
+18E7: FE0A              | CP 10
+18E9: CA0419            | JP Z,m2_skip
+18EC: FE0D              | CP 13
+18EE: CA0419            | JP Z,m2_skip
+18F1: FE23              | CP 35
+18F3: C20A19            | JP NZ,m2_token_start
+18F6: CDBC18            | CALL m2_take
+18F9: DA0A19            | JP C,m2_token_start
+18FC: FE0A              | CP 10
+18FE: C2F618            | JP NZ,m2_comment
+1901: C3D718            | JP m2_lex
+1904: CDBC18            | CALL m2_take
+1907: C3D718            | JP m2_lex
+190A: 2A24C8            | LD HL,(LEX_LINE)
+190D: 222AC8            | LD (TOKEN_LINE),HL
+1910: 2256C8            | LD (ERROR_LINE),HL
+1913: 2A22C8            | LD HL,(LEX_PTR)
+1916: 110058            | LD DE,SOURCE_BASE
+1919: B7                | OR A
+191A: ED52              | SBC HL,DE
+191C: 222CC8            | LD (TOKEN_OFFSET),HL
+191F: 210000            | LD HL,0
+1922: 2228C8            | LD (TOKEN_VALUE),HL
+1925: CDA918            | CALL m2_peek
+1928: DAB319            | JP C,m2_token_eof
+192B: FE27              | CP 39
+192D: CAD61A            | JP Z,m2_string
+1930: FE22              | CP 34
+1932: CAD61A            | JP Z,m2_string
+1935: FE3B              | CP 59
+1937: CA9319            | JP Z,m2_semicolon
+193A: FE2C              | CP 44
+193C: CA9B19            | JP Z,m2_comma
+193F: FE28              | CP 40
+1941: CAA319            | JP Z,m2_lparen
+1944: FE29              | CP 41
+1946: CAAB19            | JP Z,m2_rparen
+1949: FE24              | CP 36
+194B: CA0C25            | JP Z,m3_variable_token
+194E: FE30              | CP 48
+1950: DA5819            | JP C,m3_lex_operator
+1953: FE3A              | CP 58
+1955: DA8A24            | JP C,m3_integer_token
+1958: FE2B              | CP 43
+195A: CA3C24            | JP Z,m3_plus_token
+195D: FE2D              | CP 45
+195F: CA5724            | JP Z,m3_minus_token
+1962: FE2A              | CP 42
+1964: CA7224            | JP Z,m3_star_token
+1967: FE2F              | CP 47
+1969: CA7A24            | JP Z,m3_slash_token
+196C: FE3D              | CP 61
+196E: CA6F1A            | JP Z,m4_equal_token
+1971: FE21              | CP 33
+1973: CA8A1A            | JP Z,m4_not_token
+1976: FE3C              | CP 60
+1978: CAA01A            | JP Z,m4_less_token
+197B: FE3E              | CP 62
+197D: CABB1A            | JP Z,m4_greater_token
+1980: CDBE19            | CALL m2_is_word
+1983: DADF19            | JP C,m2_word
+1986: FE7B              | CP 123
+1988: CA5F1A            | JP Z,m4_lbrace
+198B: FE7D              | CP 125
+198D: CA671A            | JP Z,m4_rbrace
+1990: C39F22            | JP m2_error_lexical
+1993: CDBC18            | CALL m2_take
+1996: 3E13              | LD A,TOK_SEMI
+1998: C3B519            | JP m2_emit_token
+199B: CDBC18            | CALL m2_take
+199E: 3E1B              | LD A,TOK_COMMA
+19A0: C3B519            | JP m2_emit_token
+19A3: CDBC18            | CALL m2_take
+19A6: 3E14              | LD A,TOK_LPAREN
+19A8: C3B519            | JP m2_emit_token
+19AB: CDBC18            | CALL m2_take
+19AE: 3E15              | LD A,TOK_RPAREN
+19B0: C3B519            | JP m2_emit_token
+19B3: 3E00              | LD A,TOK_EOF
+19B5: 6F                | LD L,A
+19B6: 2600              | LD H,0
+19B8: 2226C8            | LD (TOKEN_KIND),HL
+19BB: D3F6              | OUT (PORT_TOKEN),A
+19BD: C9                | RET
+19BE: FE5F              | CP 95
+19C0: CADD19            | JP Z,m2_word_yes
+19C3: FE30              | CP 48
+19C5: DADB19            | JP C,m2_word_no
+19C8: FE3A              | CP 58
+19CA: D8                | RET C
+19CB: FE41              | CP 65
+19CD: DADB19            | JP C,m2_word_no
+19D0: FE5B              | CP 91
+19D2: D8                | RET C
+19D3: FE61              | CP 97
+19D5: DADB19            | JP C,m2_word_no
+19D8: FE7B              | CP 123
+19DA: D8                | RET C
+19DB: B7                | OR A
+19DC: C9                | RET
+19DD: 37                | SCF
+19DE: C9                | RET
+19DF: 2A22C8            | LD HL,(LEX_PTR)
+19E2: 2252C8            | LD (WORD_START),HL
+19E5: CDBC18            | CALL m2_take
+19E8: CDA918            | CALL m2_peek
+19EB: DAF419            | JP C,m2_word_end
+19EE: CDBE19            | CALL m2_is_word
+19F1: DAE519            | JP C,m2_word_loop
+19F4: 2A22C8            | LD HL,(LEX_PTR)
+19F7: ED5B52C8          | LD DE,(WORD_START)
+19FB: B7                | OR A
+19FC: ED52              | SBC HL,DE
+19FE: 2220C9            | LD (NAME_LENGTH),HL
+1A01: DD21421A          | LD IX,m4_keywords
+1A05: DD7E00            | LD A,(IX+0)
+1A08: B7                | OR A
+1A09: CAAF22            | JP Z,m2_error_unsupported
+1A0C: 5F                | LD E,A
+1A0D: 1600              | LD D,0
+1A0F: 2A20C9            | LD HL,(NAME_LENGTH)
+1A12: B7                | OR A
+1A13: ED52              | SBC HL,DE
+1A15: C2361A            | JP NZ,m4_keyword_skip
+1A18: 4B                | LD C,E
+1A19: 0600              | LD B,0
+1A1B: DDE5              | PUSH IX
+1A1D: D1                | POP DE
+1A1E: 13                | INC DE
+1A1F: 13                | INC DE
+1A20: 2A52C8            | LD HL,(WORD_START)
+1A23: 1A                | LD A,(DE)
+1A24: BE                | CP (HL)
+1A25: C2361A            | JP NZ,m4_keyword_skip
+1A28: 13                | INC DE
+1A29: 23                | INC HL
+1A2A: 0B                | DEC BC
+1A2B: 78                | LD A,B
+1A2C: B1                | OR C
+1A2D: C2231A            | JP NZ,m4_keyword_bytes
+1A30: DD7E01            | LD A,(IX+1)
+1A33: C3B519            | JP m2_emit_token
+1A36: DD5E00            | LD E,(IX+0)
+1A39: 1600              | LD D,0
+1A3B: 13                | INC DE
+1A3C: 13                | INC DE
+1A3D: DD19              | ADD IX,DE
+1A3F: C3051A            | JP m4_keyword_next
+1A42: 02036D79          | DB 2,TOK_MY,"my"
+1A46: 05077072 696E74   | DB 5,TOK_PRINT,"print"
+1A4D: 020A6966          | DB 2,TOK_IF,"if"
+1A51: 050B656C 736966   | DB 5,TOK_ELSIF,"elsif"
+1A58: 040C656C 7365     | DB 4,TOK_ELSE,"else"
+1A5E: 00                | DB 0
+1A5F: CDBC18            | CALL m2_take
+1A62: 3E16              | LD A,TOK_LBRACE
+1A64: C3B519            | JP m2_emit_token
+1A67: CDBC18            | CALL m2_take
+1A6A: 3E17              | LD A,TOK_RBRACE
+1A6C: C3B519            | JP m2_emit_token
+1A6F: CDBC18            | CALL m2_take
+1A72: CDA918            | CALL m2_peek
+1A75: DA851A            | JP C,m4_assign_token
+1A78: FE3D              | CP 61
+1A7A: C2851A            | JP NZ,m4_assign_token
+1A7D: CDBC18            | CALL m2_take
+1A80: 3E0D              | LD A,TOK_EQ
+1A82: C3B519            | JP m2_emit_token
+1A85: 3E1A              | LD A,TOK_EQUAL
+1A87: C3B519            | JP m2_emit_token
+1A8A: CDBC18            | CALL m2_take
+1A8D: CDA918            | CALL m2_peek
+1A90: DAAF22            | JP C,m2_error_unsupported
+1A93: FE3D              | CP 61
+1A95: C2AF22            | JP NZ,m2_error_unsupported
+1A98: CDBC18            | CALL m2_take
+1A9B: 3E0E              | LD A,TOK_NE
+1A9D: C3B519            | JP m2_emit_token
+1AA0: CDBC18            | CALL m2_take
+1AA3: CDA918            | CALL m2_peek
+1AA6: DAB61A            | JP C,m4_lt_token
+1AA9: FE3D              | CP 61
+1AAB: C2B61A            | JP NZ,m4_lt_token
+1AAE: CDBC18            | CALL m2_take
+1AB1: 3E10              | LD A,TOK_LE
+1AB3: C3B519            | JP m2_emit_token
+1AB6: 3E0F              | LD A,TOK_LT
+1AB8: C3B519            | JP m2_emit_token
+1ABB: CDBC18            | CALL m2_take
+1ABE: CDA918            | CALL m2_peek
+1AC1: DAD11A            | JP C,m4_gt_token
+1AC4: FE3D              | CP 61
+1AC6: C2D11A            | JP NZ,m4_gt_token
+1AC9: CDBC18            | CALL m2_take
+1ACC: 3E12              | LD A,TOK_GE
+1ACE: C3B519            | JP m2_emit_token
+1AD1: 3E11              | LD A,TOK_GT
+1AD3: C3B519            | JP m2_emit_token
+1AD6: 3250C8            | LD (QUOTE_CHAR),A
+1AD9: CDBC18            | CALL m2_take
+1ADC: 2A2EC8            | LD HL,(CONST_PTR)
+1ADF: 224CC8            | LD (STRING_START),HL
+1AE2: CDBC18            | CALL m2_take
+1AE5: DA9F22            | JP C,m2_error_lexical
+1AE8: 47                | LD B,A
+1AE9: 3A50C8            | LD A,(QUOTE_CHAR)
+1AEC: B8                | CP B
+1AED: CA7D1B            | JP Z,m2_string_end
+1AF0: 78                | LD A,B
+1AF1: FE5C              | CP 92
+1AF3: CA0F1B            | JP Z,m2_escape
+1AF6: 3A50C8            | LD A,(QUOTE_CHAR)
+1AF9: FE22              | CP 34
+1AFB: 78                | LD A,B
+1AFC: C2091B            | JP NZ,m2_string_append
+1AFF: FE24              | CP 36
+1B01: CAAF22            | JP Z,m2_error_unsupported
+1B04: FE40              | CP 64
+1B06: CAAF22            | JP Z,m2_error_unsupported
+1B09: CD681B            | CALL m2_append_byte
+1B0C: C3E21A            | JP m2_string_loop
+1B0F: CDBC18            | CALL m2_take
+1B12: DA9F22            | JP C,m2_error_lexical
+1B15: 47                | LD B,A
+1B16: 3A50C8            | LD A,(QUOTE_CHAR)
+1B19: FE27              | CP 39
+1B1B: 78                | LD A,B
+1B1C: C2331B            | JP NZ,m2_double_escape
+1B1F: FE27              | CP 39
+1B21: CA091B            | JP Z,m2_string_append
+1B24: FE5C              | CP 92
+1B26: CA091B            | JP Z,m2_string_append
+1B29: F5                | PUSH AF
+1B2A: 3E5C              | LD A,92
+1B2C: CD681B            | CALL m2_append_byte
+1B2F: F1                | POP AF
+1B30: C3091B            | JP m2_string_append
+1B33: FE6E              | CP 110
+1B35: CA591B            | JP Z,m2_escape_lf
+1B38: FE72              | CP 114
+1B3A: CA5E1B            | JP Z,m2_escape_cr
+1B3D: FE74              | CP 116
+1B3F: CA631B            | JP Z,m2_escape_tab
+1B42: FE5C              | CP 92
+1B44: CA091B            | JP Z,m2_string_append
+1B47: FE22              | CP 34
+1B49: CA091B            | JP Z,m2_string_append
+1B4C: FE24              | CP 36
+1B4E: CA091B            | JP Z,m2_string_append
+1B51: FE40              | CP 64
+1B53: CA091B            | JP Z,m2_string_append
+1B56: C39F22            | JP m2_error_lexical
+1B59: 3E0A              | LD A,10
+1B5B: C3091B            | JP m2_string_append
+1B5E: 3E0D              | LD A,13
+1B60: C3091B            | JP m2_string_append
+1B63: 3E09              | LD A,9
+1B65: C3091B            | JP m2_string_append
+1B68: F5                | PUSH AF
+1B69: 2A2EC8            | LD HL,(CONST_PTR)
+1B6C: 110078            | LD DE,CONST_END
+1B6F: B7                | OR A
+1B70: ED52              | SBC HL,DE
+1B72: D2B722            | JP NC,m2_error_constants
+1B75: 19                | ADD HL,DE
+1B76: F1                | POP AF
+1B77: 77                | LD (HL),A
+1B78: 23                | INC HL
+1B79: 222EC8            | LD (CONST_PTR),HL
+1B7C: C9                | RET
+1B7D: 2AC800            | LD HL,(IMAGE_SV_COUNT)
+1B80: 23                | INC HL
+1B81: 110101            | LD DE,SV_CAPACITY+1
+1B84: B7                | OR A
+1B85: ED52              | SBC HL,DE
+1B87: D2BF22            | JP NC,m2_error_sv_capacity
+1B8A: 19                | ADD HL,DE
+1B8B: 22C800            | LD (IMAGE_SV_COUNT),HL
+1B8E: 2228C8            | LD (TOKEN_VALUE),HL
+1B91: CDFB01            | CALL resolve_sv
+1B94: 3602              | LD (HL),SV_PV
+1B96: 23                | INC HL
+1B97: 3600              | LD (HL),0
+1B99: 23                | INC HL
+1B9A: ED5B4CC8          | LD DE,(STRING_START)
+1B9E: 73                | LD (HL),E
+1B9F: 23                | INC HL
+1BA0: 72                | LD (HL),D
+1BA1: 23                | INC HL
+1BA2: E5                | PUSH HL
+1BA3: 2A2EC8            | LD HL,(CONST_PTR)
+1BA6: B7                | OR A
+1BA7: ED52              | SBC HL,DE
+1BA9: EB                | EX DE,HL
+1BAA: E1                | POP HL
+1BAB: 73                | LD (HL),E
+1BAC: 23                | INC HL
+1BAD: 72                | LD (HL),D
+1BAE: 23                | INC HL
+1BAF: 3600              | LD (HL),0
+1BB1: 23                | INC HL
+1BB2: 3600              | LD (HL),0
+1BB4: 3E06              | LD A,TOK_STRING
+1BB6: C3B519            | JP m2_emit_token
+1BB9: 2A34C8            | LD HL,(PARSE_STATE)
+1BBC: 110400            | LD DE,YYFINAL
+1BBF: B7                | OR A
+1BC0: ED52              | SBC HL,DE
+1BC2: C8                | RET Z
+1BC3: 3A36C8            | LD A,(HAVE_TOKEN)
+1BC6: B7                | OR A
+1BC7: C2D21B            | JP NZ,m2_have_token
+1BCA: CDD718            | CALL m2_lex
+1BCD: 3E01              | LD A,1
+1BCF: 3236C8            | LD (HAVE_TOKEN),A
+1BD2: 2A34C8            | LD HL,(PARSE_STATE)
+1BD5: 110050            | LD DE,yypact
+1BD8: CDAC1C            | CALL m2_table_word
+1BDB: 11ABFF            | LD DE,YYPACT_NINF
+1BDE: B7                | OR A
+1BDF: ED52              | SBC HL,DE
+1BE1: CA0F1C            | JP Z,m2_default_action
+1BE4: 19                | ADD HL,DE
+1BE5: ED5B26C8          | LD DE,(TOKEN_KIND)
+1BE9: 19                | ADD HL,DE
+1BEA: CDB31C            | CALL m2_checked_table
+1BED: D20F1C            | JP NC,m2_default_action
+1BF0: 7C                | LD A,H
+1BF1: B5                | OR L
+1BF2: CAA722            | JP Z,m2_error_syntax
+1BF5: 11EFFF            | LD DE,YYTABLE_NINF
+1BF8: E5                | PUSH HL
+1BF9: B7                | OR A
+1BFA: ED52              | SBC HL,DE
+1BFC: E1                | POP HL
+1BFD: CAA722            | JP Z,m2_error_syntax
+1C00: CB7C              | BIT 7,H
+1C02: CA201C            | JP Z,m2_shift
+1C05: EB                | EX DE,HL
+1C06: 210000            | LD HL,0
+1C09: B7                | OR A
+1C0A: ED52              | SBC HL,DE
+1C0C: C33B1C            | JP m2_reduce
+1C0F: 2A34C8            | LD HL,(PARSE_STATE)
+1C12: 11CC50            | LD DE,yydefact
+1C15: CDAC1C            | CALL m2_table_word
+1C18: 7C                | LD A,H
+1C19: B5                | OR L
+1C1A: CAA722            | JP Z,m2_error_syntax
+1C1D: C33B1C            | JP m2_reduce
+1C20: E5                | PUSH HL
+1C21: CDE11C            | CALL m2_clear_sem
+1C24: 2A28C8            | LD HL,(TOKEN_VALUE)
+1C27: 2200C9            | LD (SEM_FIRST),HL
+1C2A: 2A2AC8            | LD HL,(TOKEN_LINE)
+1C2D: 2208C9            | LD (SEM_LINE),HL
+1C30: E1                | POP HL
+1C31: CDEF1C            | CALL m2_push_frame
+1C34: AF                | XOR A
+1C35: 3236C8            | LD (HAVE_TOKEN),A
+1C38: C3B91B            | JP m2_parse
+1C3B: 2238C8            | LD (REDUCE_RULE),HL
+1C3E: 7D                | LD A,L
+1C3F: D3F7              | OUT (PORT_REDUCE),A
+1C41: 11CA53            | LD DE,yyr2
+1C44: CDAC1C            | CALL m2_table_word
+1C47: 223CC8            | LD (RULE_LENGTH),HL
+1C4A: 29                | ADD HL,HL
+1C4B: 29                | ADD HL,HL
+1C4C: 29                | ADD HL,HL
+1C4D: 29                | ADD HL,HL
+1C4E: EB                | EX DE,HL
+1C4F: 2A30C8            | LD HL,(PARSER_SP)
+1C52: B7                | OR A
+1C53: ED52              | SBC HL,DE
+1C55: 223AC8            | LD (RHS_PTR),HL
+1C58: CDE11C            | CALL m2_clear_sem
+1C5B: 2A38C8            | LD HL,(REDUCE_RULE)
+1C5E: 114C54            | LD DE,yy_actions
+1C61: CDAC1C            | CALL m2_table_word
+1C64: CDC001            | CALL call_handler
+1C67: 2A3AC8            | LD HL,(RHS_PTR)
+1C6A: 2230C8            | LD (PARSER_SP),HL
+1C6D: 111000            | LD DE,PARSER_FRAME
+1C70: B7                | OR A
+1C71: ED52              | SBC HL,DE
+1C73: 5E                | LD E,(HL)
+1C74: 23                | INC HL
+1C75: 56                | LD D,(HL)
+1C76: ED5334C8          | LD (PARSE_STATE),DE
+1C7A: 2A38C8            | LD HL,(REDUCE_RULE)
+1C7D: 114853            | LD DE,yyr1
+1C80: CDAC1C            | CALL m2_table_word
+1C83: 111E00            | LD DE,YYNTOKENS
+1C86: B7                | OR A
+1C87: ED52              | SBC HL,DE
+1C89: 223EC8            | LD (RULE_LHS),HL
+1C8C: 119851            | LD DE,yypgoto
+1C8F: CDAC1C            | CALL m2_table_word
+1C92: ED5B34C8          | LD DE,(PARSE_STATE)
+1C96: 19                | ADD HL,DE
+1C97: CDB31C            | CALL m2_checked_table
+1C9A: DAA61C            | JP C,m2_goto_ready
+1C9D: 2A3EC8            | LD HL,(RULE_LHS)
+1CA0: 11C651            | LD DE,yydefgoto
+1CA3: CDAC1C            | CALL m2_table_word
+1CA6: CDEF1C            | CALL m2_push_frame
+1CA9: C3B91B            | JP m2_parse
+1CAC: 29                | ADD HL,HL
+1CAD: 19                | ADD HL,DE
+1CAE: 5E                | LD E,(HL)
+1CAF: 23                | INC HL
+1CB0: 66                | LD H,(HL)
+1CB1: 6B                | LD L,E
+1CB2: C9                | RET
+1CB3: ED5366C8          | LD (CHECK_EXPECTED),DE
+1CB7: CB7C              | BIT 7,H
+1CB9: C2DF1C            | JP NZ,m2_table_miss
+1CBC: E5                | PUSH HL
+1CBD: 115500            | LD DE,YYLAST+1
+1CC0: B7                | OR A
+1CC1: ED52              | SBC HL,DE
+1CC3: E1                | POP HL
+1CC4: D0                | RET NC
+1CC5: E5                | PUSH HL
+1CC6: 119E52            | LD DE,yycheck
+1CC9: CDAC1C            | CALL m2_table_word
+1CCC: ED5B66C8          | LD DE,(CHECK_EXPECTED)
+1CD0: B7                | OR A
+1CD1: ED52              | SBC HL,DE
+1CD3: E1                | POP HL
+1CD4: C2DF1C            | JP NZ,m2_table_miss
+1CD7: 11F451            | LD DE,yytable
+1CDA: CDAC1C            | CALL m2_table_word
+1CDD: 37                | SCF
+1CDE: C9                | RET
+1CDF: B7                | OR A
+1CE0: C9                | RET
+1CE1: 2100C9            | LD HL,SEM_FIRST
+1CE4: 1101C9            | LD DE,SEM_FIRST+1
+1CE7: 010D00            | LD BC,13
+1CEA: 3600              | LD (HL),0
+1CEC: EDB0              | LDIR
+1CEE: C9                | RET
+1CEF: 226AC8            | LD (NEW_STATE),HL
+1CF2: 2A30C8            | LD HL,(PARSER_SP)
+1CF5: 111000            | LD DE,PARSER_FRAME
+1CF8: 19                | ADD HL,DE
+1CF9: 1101B8            | LD DE,PARSER_END+1
+1CFC: B7                | OR A
+1CFD: ED52              | SBC HL,DE
+1CFF: D2CF22            | JP NC,m2_error_parser_capacity
+1D02: 2A30C8            | LD HL,(PARSER_SP)
+1D05: ED5B6AC8          | LD DE,(NEW_STATE)
+1D09: 73                | LD (HL),E
+1D0A: 23                | INC HL
+1D0B: 72                | LD (HL),D
+1D0C: 23                | INC HL
+1D0D: EB                | EX DE,HL
+1D0E: 2100C9            | LD HL,SEM_FIRST
+1D11: 010E00            | LD BC,14
+1D14: EDB0              | LDIR
+1D16: EB                | EX DE,HL
+1D17: 2230C8            | LD (PARSER_SP),HL
+1D1A: E5                | PUSH HL
+1D1B: ED5B32C8          | LD DE,(PARSER_HIGH_WATER)
+1D1F: B7                | OR A
+1D20: ED52              | SBC HL,DE
+1D22: E1                | POP HL
+1D23: DA291D            | JP C,m2_frame_done
+1D26: 2232C8            | LD (PARSER_HIGH_WATER),HL
+1D29: 2A6AC8            | LD HL,(NEW_STATE)
+1D2C: 2234C8            | LD (PARSE_STATE),HL
+1D2F: C9                | RET
+1D30: C9                | RET
+1D31: 2A3AC8            | LD HL,(RHS_PTR)
+1D34: 23                | INC HL
+1D35: 23                | INC HL
+1D36: C3401D            | JP m3_copy_sem
+1D39: 2A3AC8            | LD HL,(RHS_PTR)
+1D3C: 111200            | LD DE,PARSER_FRAME+2
+1D3F: 19                | ADD HL,DE
+1D40: 1100C9            | LD DE,SEM_FIRST
+1D43: 010E00            | LD BC,14
+1D46: EDB0              | LDIR
+1D48: C9                | RET
+1D49: 2100C9            | LD HL,SEM_FIRST
+1D4C: 1140C9            | LD DE,LEFT_SEM
+1D4F: 010E00            | LD BC,14
+1D52: EDB0              | LDIR
+1D54: C9                | RET
+1D55: 2140C9            | LD HL,LEFT_SEM
+1D58: C3401D            | JP m3_copy_sem
+1D5B: 2A3AC8            | LD HL,(RHS_PTR)
+1D5E: 112200            | LD DE,PARSER_FRAME*2+2
+1D61: 19                | ADD HL,DE
+1D62: 1150C9            | LD DE,RIGHT_SEM
+1D65: 010E00            | LD BC,14
+1D68: EDB0              | LDIR
+1D6A: C9                | RET
+1D6B: 2A3AC8            | LD HL,(RHS_PTR)
+1D6E: 111200            | LD DE,PARSER_FRAME+2
+1D71: 19                | ADD HL,DE
+1D72: 1150C9            | LD DE,RIGHT_SEM
+1D75: 010E00            | LD BC,14
+1D78: EDB0              | LDIR
+1D7A: C9                | RET
+1D7B: 2150C9            | LD HL,RIGHT_SEM
+1D7E: C3401D            | JP m3_copy_sem
+1D81: DD2A3AC8          | LD IX,(RHS_PTR)
+1D85: DD6E0A            | LD L,(IX+10)
+1D88: DD660B            | LD H,(IX+11)
+1D8B: 2208C9            | LD (SEM_LINE),HL
+1D8E: 2256C8            | LD (ERROR_LINE),HL
+1D91: C9                | RET
+1D92: CD6122            | CALL m2_new_op
+1D95: 2260C9            | LD (NEW_NODE),HL
+1D98: 3A2CC9            | LD A,(NODE_KIND)
+1D9B: DD7700            | LD (IX+0),A
+1D9E: 3D                | DEC A
+1D9F: 6F                | LD L,A
+1DA0: 2600              | LD H,0
+1DA2: 11A103            | LD DE,m3_handlers
+1DA5: CDAC1C            | CALL m2_table_word
+1DA8: DD7502            | LD (IX+2),L
+1DAB: DD7403            | LD (IX+3),H
+1DAE: 2A2EC9            | LD HL,(NODE_OPERAND)
+1DB1: DD750A            | LD (IX+10),L
+1DB4: DD740B            | LD (IX+11),H
+1DB7: 3A30C9            | LD A,(NODE_FLAGS)
+1DBA: DD7701            | LD (IX+1),A
+1DBD: CD5622            | CALL m2_set_op_line
+1DC0: 2A60C9            | LD HL,(NEW_NODE)
+1DC3: C9                | RET
+1DC4: CD921D            | CALL m3_make_node
+1DC7: 2200C9            | LD (SEM_FIRST),HL
+1DCA: 2202C9            | LD (SEM_LAST),HL
+1DCD: 2204C9            | LD (SEM_ROOT),HL
+1DD0: 220CC9            | LD (SEM_SPARE),HL
+1DD3: 210100            | LD HL,1
+1DD6: 2206C9            | LD (SEM_COUNT),HL
+1DD9: C9                | RET
+1DDA: CD811D            | CALL m3_token_line
+1DDD: DD6E02            | LD L,(IX+2)
+1DE0: DD6603            | LD H,(IX+3)
+1DE3: 222EC9            | LD (NODE_OPERAND),HL
+1DE6: AF                | XOR A
+1DE7: 3230C9            | LD (NODE_FLAGS),A
+1DEA: 3E01              | LD A,OP_CONST
+1DEC: 322CC9            | LD (NODE_KIND),A
+1DEF: C3C41D            | JP m3_leaf
+1DF2: CD811D            | CALL m3_token_line
+1DF5: DD6E02            | LD L,(IX+2)
+1DF8: DD6603            | LD H,(IX+3)
+1DFB: 2224C9            | LD (NAME_ID),HL
+1DFE: CDE125            | CALL m3_resolve_name
+1E01: 220AC9            | LD (SEM_VAR),HL
+1E04: 222EC9            | LD (NODE_OPERAND),HL
+1E07: CD141E            | CALL m3_variable_kind
+1E0A: 322CC9            | LD (NODE_KIND),A
+1E0D: AF                | XOR A
+1E0E: 3230C9            | LD (NODE_FLAGS),A
+1E11: C3C41D            | JP m3_leaf
+1E14: 118101            | LD DE,385
+1E17: B7                | OR A
+1E18: ED52              | SBC HL,DE
+1E1A: 3E03              | LD A,OP_PADSV
+1E1C: D8                | RET C
+1E1D: 3E04              | LD A,OP_GVSV
+1E1F: C9                | RET
+1E20: 3E07              | LD A,OP_ADD
+1E22: C3311E            | JP m3_binary
+1E25: 3E08              | LD A,OP_SUBTRACT
+1E27: C3311E            | JP m3_binary
+1E2A: 3E09              | LD A,OP_MULTIPLY
+1E2C: C3311E            | JP m3_binary
+1E2F: 3E0A              | LD A,OP_DIVIDE
+1E31: 322CC9            | LD (NODE_KIND),A
+1E34: CD311D            | CALL m3_action_first
+1E37: CD491D            | CALL m3_save_left
+1E3A: CD5B1D            | CALL m3_third_right
+1E3D: 2A4AC9            | LD HL,(LEFT_SEM+10)
+1E40: ED5B5AC9          | LD DE,(RIGHT_SEM+10)
+1E44: 7C                | LD A,H
+1E45: B5                | OR L
+1E46: CA571E            | JP Z,m3_binary_right_binding
+1E49: 7A                | LD A,D
+1E4A: B3                | OR E
+1E4B: CA5B1E            | JP Z,m3_binary_binding_ok
+1E4E: B7                | OR A
+1E4F: ED52              | SBC HL,DE
+1E51: C26127            | JP NZ,m3_error_variables
+1E54: C35B1E            | JP m3_binary_binding_ok
+1E57: ED530AC9          | LD (SEM_VAR),DE
+1E5B: 210000            | LD HL,0
+1E5E: 222EC9            | LD (NODE_OPERAND),HL
+1E61: AF                | XOR A
+1E62: 3230C9            | LD (NODE_FLAGS),A
+1E65: CD921D            | CALL m3_make_node
+1E68: 2A44C9            | LD HL,(LEFT_SEM+4)
+1E6B: DD7506            | LD (IX+6),L
+1E6E: DD7407            | LD (IX+7),H
+1E71: ED5B54C9          | LD DE,(RIGHT_SEM+4)
+1E75: CD8822            | CALL m2_link_sibling
+1E78: 2A42C9            | LD HL,(LEFT_SEM+2)
+1E7B: ED5B50C9          | LD DE,(RIGHT_SEM)
+1E7F: CD8222            | CALL m2_link_next
+1E82: 2A52C9            | LD HL,(RIGHT_SEM+2)
+1E85: ED5B60C9          | LD DE,(NEW_NODE)
+1E89: CD8222            | CALL m2_link_next
+1E8C: C3BF1E            | JP m3_expression_result
+1E8F: 3E0B              | LD A,OP_POSITIVE
+1E91: C3961E            | JP m3_unary
+1E94: 3E0C              | LD A,OP_NEGATE
+1E96: 322CC9            | LD (NODE_KIND),A
+1E99: CD391D            | CALL m3_action_second
+1E9C: CD811D            | CALL m3_token_line
+1E9F: 210000            | LD HL,0
+1EA2: 222EC9            | LD (NODE_OPERAND),HL
+1EA5: AF                | XOR A
+1EA6: 3230C9            | LD (NODE_FLAGS),A
+1EA9: CD921D            | CALL m3_make_node
+1EAC: 2A04C9            | LD HL,(SEM_ROOT)
+1EAF: DD7506            | LD (IX+6),L
+1EB2: DD7407            | LD (IX+7),H
+1EB5: 2A02C9            | LD HL,(SEM_LAST)
+1EB8: ED5B60C9          | LD DE,(NEW_NODE)
+1EBC: CD8222            | CALL m2_link_next
+1EBF: 2A60C9            | LD HL,(NEW_NODE)
+1EC2: 2202C9            | LD (SEM_LAST),HL
+1EC5: 2204C9            | LD (SEM_ROOT),HL
+1EC8: 220CC9            | LD (SEM_SPARE),HL
+1ECB: 210100            | LD HL,1
+1ECE: 2206C9            | LD (SEM_COUNT),HL
+1ED1: C9                | RET
+1ED2: CD311D            | CALL m3_action_first
+1ED5: CD5B1D            | CALL m3_third_right
+1ED8: 2A02C9            | LD HL,(SEM_LAST)
+1EDB: ED5B50C9          | LD DE,(RIGHT_SEM)
+1EDF: CD8222            | CALL m2_link_next
+1EE2: 2A0CC9            | LD HL,(SEM_SPARE)
+1EE5: ED5B54C9          | LD DE,(RIGHT_SEM+4)
+1EE9: CD8822            | CALL m2_link_sibling
+1EEC: 2A52C9            | LD HL,(RIGHT_SEM+2)
+1EEF: 2202C9            | LD (SEM_LAST),HL
+1EF2: 2A54C9            | LD HL,(RIGHT_SEM+4)
+1EF5: 220CC9            | LD (SEM_SPARE),HL
+1EF8: 2A06C9            | LD HL,(SEM_COUNT)
+1EFB: 23                | INC HL
+1EFC: 2206C9            | LD (SEM_COUNT),HL
+1EFF: 210000            | LD HL,0
+1F02: 220AC9            | LD (SEM_VAR),HL
+1F05: C9                | RET
+1F06: CD391D            | CALL m3_action_second
+1F09: CD811D            | CALL m3_token_line
+1F0C: 2A06C9            | LD HL,(SEM_COUNT)
+1F0F: 222EC9            | LD (NODE_OPERAND),HL
+1F12: 3E02              | LD A,OP_PRINT
+1F14: 322CC9            | LD (NODE_KIND),A
+1F17: AF                | XOR A
+1F18: 3230C9            | LD (NODE_FLAGS),A
+1F1B: C3A61F            | JP m3_statement_node
+1F1E: CD5B1D            | CALL m3_third_right
+1F21: CD7B1D            | CALL m3_load_right
+1F24: CD811D            | CALL m3_token_line
+1F27: DD6E12            | LD L,(IX+18)
+1F2A: DD6613            | LD H,(IX+19)
+1F2D: 2224C9            | LD (NAME_ID),HL
+1F30: CD7A26            | CALL m3_declare_name
+1F33: 222EC9            | LD (NODE_OPERAND),HL
+1F36: 2A00C9            | LD HL,(SEM_FIRST)
+1F39: 7C                | LD A,H
+1F3A: B5                | OR L
+1F3B: 3E00              | LD A,0
+1F3D: CA411F            | JP Z,m3_my_flags
+1F40: 3C                | INC A
+1F41: 3230C9            | LD (NODE_FLAGS),A
+1F44: 3E05              | LD A,OP_DECLARE
+1F46: 322CC9            | LD (NODE_KIND),A
+1F49: C3A61F            | JP m3_statement_node
+1F4C: CD5B1D            | CALL m3_third_right
+1F4F: CD7B1D            | CALL m3_load_right
+1F52: CD811D            | CALL m3_token_line
+1F55: DD6E02            | LD L,(IX+2)
+1F58: DD6603            | LD H,(IX+3)
+1F5B: 2224C9            | LD (NAME_ID),HL
+1F5E: CDE125            | CALL m3_resolve_name
+1F61: 222EC9            | LD (NODE_OPERAND),HL
+1F64: 3E06              | LD A,OP_SASSIGN
+1F66: 322CC9            | LD (NODE_KIND),A
+1F69: AF                | XOR A
+1F6A: 3230C9            | LD (NODE_FLAGS),A
+1F6D: C3A61F            | JP m3_statement_node
+1F70: 3E0D              | LD A,OP_INC
+1F72: C3771F            | JP m3_update_second
+1F75: 3E0E              | LD A,OP_DEC
+1F77: 322CC9            | LD (NODE_KIND),A
+1F7A: CD811D            | CALL m3_token_line
+1F7D: DD6E12            | LD L,(IX+18)
+1F80: DD6613            | LD H,(IX+19)
+1F83: C3991F            | JP m3_update_name
+1F86: 3E0D              | LD A,OP_INC
+1F88: C38D1F            | JP m3_update_first
+1F8B: 3E0E              | LD A,OP_DEC
+1F8D: 322CC9            | LD (NODE_KIND),A
+1F90: CD811D            | CALL m3_token_line
+1F93: DD6E02            | LD L,(IX+2)
+1F96: DD6603            | LD H,(IX+3)
+1F99: 2224C9            | LD (NAME_ID),HL
+1F9C: CDE125            | CALL m3_resolve_name
+1F9F: 222EC9            | LD (NODE_OPERAND),HL
+1FA2: AF                | XOR A
+1FA3: 3230C9            | LD (NODE_FLAGS),A
+1FA6: CD921D            | CALL m3_make_node
+1FA9: ED5B04C9          | LD DE,(SEM_ROOT)
+1FAD: DD7306            | LD (IX+6),E
+1FB0: DD7207            | LD (IX+7),D
+1FB3: 2A00C9            | LD HL,(SEM_FIRST)
+1FB6: 7C                | LD A,H
+1FB7: B5                | OR L
+1FB8: C2C41F            | JP NZ,m3_statement_expression
+1FBB: 2A60C9            | LD HL,(NEW_NODE)
+1FBE: 2200C9            | LD (SEM_FIRST),HL
+1FC1: C3CE1F            | JP m3_statement_chain
+1FC4: 2A02C9            | LD HL,(SEM_LAST)
+1FC7: ED5B60C9          | LD DE,(NEW_NODE)
+1FCB: CD8222            | CALL m2_link_next
+1FCE: 2A60C9            | LD HL,(NEW_NODE)
+1FD1: 2202C9            | LD (SEM_LAST),HL
+1FD4: 2204C9            | LD (SEM_ROOT),HL
+1FD7: 220CC9            | LD (SEM_SPARE),HL
+1FDA: 210100            | LD HL,1
+1FDD: 2206C9            | LD (SEM_COUNT),HL
+1FE0: 210000            | LD HL,0
+1FE3: 220AC9            | LD (SEM_VAR),HL
+1FE6: 2A00C9            | LD HL,(SEM_FIRST)
+1FE9: C3EC1F            | JP m4_set_lines
+1FEC: 7C                | LD A,H
+1FED: B5                | OR L
+1FEE: C8                | RET Z
+1FEF: CDDD01            | CALL resolve_op
+1FF2: E5                | PUSH HL
+1FF3: 110C00            | LD DE,12
+1FF6: 19                | ADD HL,DE
+1FF7: ED5B08C9          | LD DE,(SEM_LINE)
+1FFB: 73                | LD (HL),E
+1FFC: 23                | INC HL
+1FFD: 72                | LD (HL),D
+1FFE: E1                | POP HL
+1FFF: 110400            | LD DE,4
+2002: 19                | ADD HL,DE
+2003: 5E                | LD E,(HL)
+2004: 23                | INC HL
+2005: 56                | LD D,(HL)
+2006: EB                | EX DE,HL
+2007: C3EC1F            | JP m4_set_lines
+200A: CD311D            | CALL m3_action_first
+200D: 2A00C9            | LD HL,(SEM_FIRST)
+2010: 22C400            | LD (IMAGE_ENTRY),HL
+2013: 2A04C9            | LD HL,(SEM_ROOT)
+2016: 224AC8            | LD (ROOT_PRINT),HL
+2019: C9                | RET
+201A: CD311D            | CALL m3_action_first
+201D: CD6B1D            | CALL m3_second_right
+2020: 2A00C9            | LD HL,(SEM_FIRST)
+2023: 7C                | LD A,H
+2024: B5                | OR L
+2025: CA7B1D            | JP Z,m3_load_right
+2028: 2A50C9            | LD HL,(RIGHT_SEM)
+202B: 7C                | LD A,H
+202C: B5                | OR L
+202D: C8                | RET Z
+202E: EB                | EX DE,HL
+202F: 2A02C9            | LD HL,(SEM_LAST)
+2032: CD8222            | CALL m2_link_next
+2035: 2A0CC9            | LD HL,(SEM_SPARE)
+2038: ED5B54C9          | LD DE,(RIGHT_SEM+4)
+203C: CD8822            | CALL m2_link_sibling
+203F: 2A52C9            | LD HL,(RIGHT_SEM+2)
+2042: 2202C9            | LD (SEM_LAST),HL
+2045: 2A5CC9            | LD HL,(RIGHT_SEM+12)
+2048: 220CC9            | LD (SEM_SPARE),HL
+204B: C9                | RET
+204C: CDD226            | CALL m3_compile_enter
+204F: 2200C9            | LD (SEM_FIRST),HL
+2052: 2A3AC8            | LD HL,(RHS_PTR)
+2055: 110600            | LD DE,6
+2058: B7                | OR A
+2059: ED52              | SBC HL,DE
+205B: 5E                | LD E,(HL)
+205C: 23                | INC HL
+205D: 56                | LD D,(HL)
+205E: ED5308C9          | LD (SEM_LINE),DE
+2062: C9                | RET
+2063: ED4B3AC8          | LD BC,(RHS_PTR)
+2067: 09                | ADD HL,BC
+2068: 010E00            | LD BC,14
+206B: EDB0              | LDIR
+206D: C9                | RET
+206E: 212200            | LD HL,34
+2071: 1140C9            | LD DE,LEFT_SEM
+2074: CD6320            | CALL m4_rhs_copy
+2077: DD2A3AC8          | LD IX,(RHS_PTR)
+207B: DD6E12            | LD L,(IX+18)
+207E: DD6613            | LD H,(IX+19)
+2081: 2200CA            | LD (BLOCK_SCOPE),HL
+2084: CD811D            | CALL m3_token_line
+2087: CD0127            | CALL m3_compile_leave
+208A: AF                | XOR A
+208B: 3230C9            | LD (NODE_FLAGS),A
+208E: 2A00CA            | LD HL,(BLOCK_SCOPE)
+2091: 222EC9            | LD (NODE_OPERAND),HL
+2094: 3E0F              | LD A,OP_ENTER
+2096: 322CC9            | LD (NODE_KIND),A
+2099: CD921D            | CALL m3_make_node
+209C: 2202CA            | LD (BLOCK_ENTER),HL
+209F: 3E10              | LD A,OP_LEAVE
+20A1: 322CC9            | LD (NODE_KIND),A
+20A4: 210000            | LD HL,0
+20A7: 222EC9            | LD (NODE_OPERAND),HL
+20AA: CD921D            | CALL m3_make_node
+20AD: 2204CA            | LD (BLOCK_LEAVE),HL
+20B0: 2A40C9            | LD HL,(LEFT_SEM)
+20B3: 7C                | LD A,H
+20B4: B5                | OR L
+20B5: CADC20            | JP Z,m4_empty_block
+20B8: 2A42C9            | LD HL,(LEFT_SEM+2)
+20BB: ED5B04CA          | LD DE,(BLOCK_LEAVE)
+20BF: CD8222            | CALL m2_link_next
+20C2: 2A4CC9            | LD HL,(LEFT_SEM+12)
+20C5: ED5B04CA          | LD DE,(BLOCK_LEAVE)
+20C9: CD8822            | CALL m2_link_sibling
+20CC: 2A02CA            | LD HL,(BLOCK_ENTER)
+20CF: ED5B40C9          | LD DE,(LEFT_SEM)
+20D3: CD8222            | CALL m2_link_next
+20D6: 2A44C9            | LD HL,(LEFT_SEM+4)
+20D9: C3E920            | JP m4_block_child
+20DC: 2A02CA            | LD HL,(BLOCK_ENTER)
+20DF: ED5B04CA          | LD DE,(BLOCK_LEAVE)
+20E3: CD8222            | CALL m2_link_next
+20E6: 2A04CA            | LD HL,(BLOCK_LEAVE)
+20E9: E5                | PUSH HL
+20EA: 2A02CA            | LD HL,(BLOCK_ENTER)
+20ED: CDDD01            | CALL resolve_op
+20F0: 110600            | LD DE,6
+20F3: 19                | ADD HL,DE
+20F4: D1                | POP DE
+20F5: 73                | LD (HL),E
+20F6: 23                | INC HL
+20F7: 72                | LD (HL),D
+20F8: 2A02CA            | LD HL,(BLOCK_ENTER)
+20FB: 2200C9            | LD (SEM_FIRST),HL
+20FE: 2204C9            | LD (SEM_ROOT),HL
+2101: 220CC9            | LD (SEM_SPARE),HL
+2104: 2A04CA            | LD HL,(BLOCK_LEAVE)
+2107: 2202C9            | LD (SEM_LAST),HL
+210A: C9                | RET
+210B: 211100            | LD HL,OP_EQ
+210E: C32C21            | JP m4_comparison_kind
+2111: 211200            | LD HL,OP_NE
+2114: C32C21            | JP m4_comparison_kind
+2117: 211300            | LD HL,OP_LT
+211A: C32C21            | JP m4_comparison_kind
+211D: 211400            | LD HL,OP_LE
+2120: C32C21            | JP m4_comparison_kind
+2123: 211500            | LD HL,OP_GT
+2126: C32C21            | JP m4_comparison_kind
+2129: 211600            | LD HL,OP_GE
+212C: 2200C9            | LD (SEM_FIRST),HL
+212F: C9                | RET
+2130: DD2A3AC8          | LD IX,(RHS_PTR)
+2134: DD7E12            | LD A,(IX+18)
+2137: C3311E            | JP m3_binary
+213A: AF                | XOR A
+213B: C34021            | JP m4_signed_constant
+213E: 3E01              | LD A,1
+2140: 3230C9            | LD (NODE_FLAGS),A
+2143: CD811D            | CALL m3_token_line
+2146: DD6E12            | LD L,(IX+18)
+2149: DD6613            | LD H,(IX+19)
+214C: 222EC9            | LD (NODE_OPERAND),HL
+214F: 3A30C9            | LD A,(NODE_FLAGS)
+2152: B7                | OR A
+2153: CA6721            | JP Z,m4_signed_ready
+2156: CDFF03            | CALL sv_number
+2159: CDB304            | CALL m3_neg_hl
+215C: E5                | PUSH HL
+215D: 2A2EC9            | LD HL,(NODE_OPERAND)
+2160: CDFB01            | CALL resolve_sv
+2163: D1                | POP DE
+2164: CD5905            | CALL m3_write_iv
+2167: AF                | XOR A
+2168: 3230C9            | LD (NODE_FLAGS),A
+216B: 3E01              | LD A,OP_CONST
+216D: 322CC9            | LD (NODE_KIND),A
+2170: C3C41D            | JP m3_leaf
+2173: 212200            | LD HL,34
+2176: 1110CA            | LD DE,CONDITION_SEM
+2179: CD6320            | CALL m4_rhs_copy
+217C: 214200            | LD HL,66
+217F: 1120CA            | LD DE,THEN_SEM
+2182: CD6320            | CALL m4_rhs_copy
+2185: 215200            | LD HL,82
+2188: 1130CA            | LD DE,ELSE_SEM
+218B: CD6320            | CALL m4_rhs_copy
+218E: CD811D            | CALL m3_token_line
+2191: 2A08C9            | LD HL,(SEM_LINE)
+2194: 2240CA            | LD (BRANCH_LINE),HL
+2197: 2A10CA            | LD HL,(CONDITION_SEM)
+219A: CDEC1F            | CALL m4_set_lines
+219D: 210000            | LD HL,0
+21A0: 222EC9            | LD (NODE_OPERAND),HL
+21A3: AF                | XOR A
+21A4: 3230C9            | LD (NODE_FLAGS),A
+21A7: 3E17              | LD A,OP_COND_EXPR
+21A9: 322CC9            | LD (NODE_KIND),A
+21AC: CD921D            | CALL m3_make_node
+21AF: 2206CA            | LD (BRANCH_ID),HL
+21B2: ED5B14CA          | LD DE,(CONDITION_SEM+4)
+21B6: DD7306            | LD (IX+6),E
+21B9: DD7207            | LD (IX+7),D
+21BC: 3E18              | LD A,OP_NULL
+21BE: 322CC9            | LD (NODE_KIND),A
+21C1: CD921D            | CALL m3_make_node
+21C4: 2208CA            | LD (JOIN_ID),HL
+21C7: 2A12CA            | LD HL,(CONDITION_SEM+2)
+21CA: ED5B06CA          | LD DE,(BRANCH_ID)
+21CE: CD8222            | CALL m2_link_next
+21D1: 2A06CA            | LD HL,(BRANCH_ID)
+21D4: ED5B20CA          | LD DE,(THEN_SEM)
+21D8: CD8222            | CALL m2_link_next
+21DB: 2A22CA            | LD HL,(THEN_SEM+2)
+21DE: ED5B08CA          | LD DE,(JOIN_ID)
+21E2: CD8222            | CALL m2_link_next
+21E5: 2A14CA            | LD HL,(CONDITION_SEM+4)
+21E8: ED5B24CA          | LD DE,(THEN_SEM+4)
+21EC: CD8822            | CALL m2_link_sibling
+21EF: 2A30CA            | LD HL,(ELSE_SEM)
+21F2: 7C                | LD A,H
+21F3: B5                | OR L
+21F4: CA1B22            | JP Z,m4_no_alternative
+21F7: 2A32CA            | LD HL,(ELSE_SEM+2)
+21FA: ED5B08CA          | LD DE,(JOIN_ID)
+21FE: CD8222            | CALL m2_link_next
+2201: 2A24CA            | LD HL,(THEN_SEM+4)
+2204: ED5B34CA          | LD DE,(ELSE_SEM+4)
+2208: CD8822            | CALL m2_link_sibling
+220B: 2A34CA            | LD HL,(ELSE_SEM+4)
+220E: ED5B08CA          | LD DE,(JOIN_ID)
+2212: CD8822            | CALL m2_link_sibling
+2215: 2A30CA            | LD HL,(ELSE_SEM)
+2218: C32822            | JP m4_false_edge
+221B: 2A24CA            | LD HL,(THEN_SEM+4)
+221E: ED5B08CA          | LD DE,(JOIN_ID)
+2222: CD8822            | CALL m2_link_sibling
+2225: 2A08CA            | LD HL,(JOIN_ID)
+2228: E5                | PUSH HL
+2229: 2A06CA            | LD HL,(BRANCH_ID)
+222C: CDDD01            | CALL resolve_op
+222F: 110A00            | LD DE,10
+2232: 19                | ADD HL,DE
+2233: D1                | POP DE
+2234: 73                | LD (HL),E
+2235: 23                | INC HL
+2236: 72                | LD (HL),D
+2237: CDE11C            | CALL m2_clear_sem
+223A: 2A10CA            | LD HL,(CONDITION_SEM)
+223D: 2200C9            | LD (SEM_FIRST),HL
+2240: 2A08CA            | LD HL,(JOIN_ID)
+2243: 2202C9            | LD (SEM_LAST),HL
+2246: 2A06CA            | LD HL,(BRANCH_ID)
+2249: 2204C9            | LD (SEM_ROOT),HL
+224C: 220CC9            | LD (SEM_SPARE),HL
+224F: 2A40CA            | LD HL,(BRANCH_LINE)
+2252: 2208C9            | LD (SEM_LINE),HL
+2255: C9                | RET
+2256: ED5B08C9          | LD DE,(SEM_LINE)
+225A: DD730C            | LD (IX+12),E
+225D: DD720D            | LD (IX+13),D
+2260: C9                | RET
+2261: 2AC600            | LD HL,(IMAGE_OP_COUNT)
+2264: 23                | INC HL
+2265: 110102            | LD DE,OP_CAPACITY+1
+2268: B7                | OR A
+2269: ED52              | SBC HL,DE
+226B: D2C722            | JP NC,m2_error_op_capacity
+226E: 19                | ADD HL,DE
+226F: 22C600            | LD (IMAGE_OP_COUNT),HL
+2272: E5                | PUSH HL
+2273: CDDD01            | CALL resolve_op
+2276: E5                | PUSH HL
+2277: DDE1              | POP IX
+2279: 0610              | LD B,OP_SIZE
+227B: AF                | XOR A
+227C: 77                | LD (HL),A
+227D: 23                | INC HL
+227E: 10FC              | DJNZ m2_zero_op
+2280: E1                | POP HL
+2281: C9                | RET
+2282: 010400            | LD BC,4
+2285: C38B22            | JP m2_link
+2288: 010800            | LD BC,8
+228B: D5                | PUSH DE
+228C: C5                | PUSH BC
+228D: CDDD01            | CALL resolve_op
+2290: C1                | POP BC
+2291: 09                | ADD HL,BC
+2292: D1                | POP DE
+2293: 73                | LD (HL),E
+2294: 23                | INC HL
+2295: 72                | LD (HL),D
+2296: C9                | RET
+2297: 3E14              | LD A,E_SOURCE
+2299: 214323            | LD HL,m2_msg_source
+229C: C3D422            | JP m2_fail
+229F: 3E15              | LD A,E_LEXICAL
+22A1: 215D23            | LD HL,m2_msg_lexical
+22A4: C3D422            | JP m2_fail
+22A7: 3E16              | LD A,E_SYNTAX
+22A9: 216F23            | LD HL,m2_msg_syntax
+22AC: C3D422            | JP m2_fail
+22AF: 3E17              | LD A,E_UNSUPPORTED
+22B1: 218023            | LD HL,m2_msg_unsupported
+22B4: C3D422            | JP m2_fail
+22B7: 3E18              | LD A,E_CONSTANTS
+22B9: 219723            | LD HL,m2_msg_constants
+22BC: C3D422            | JP m2_fail
+22BF: 3E19              | LD A,E_SV_CAPACITY
+22C1: 21B323            | LD HL,m2_msg_sv
+22C4: C3D422            | JP m2_fail
+22C7: 3E1A              | LD A,E_OP_CAPACITY
+22C9: 21C923            | LD HL,m2_msg_op
+22CC: C3D422            | JP m2_fail
+22CF: 3E1B              | LD A,E_PARSER_CAPACITY
+22D1: 21DF23            | LD HL,m2_msg_parser
+22D4: 3206C8            | LD (ERROR_CODE),A
+22D7: 31FEFF            | LD SP,CPU_STACK_TOP
+22DA: CD1923            | CALL m2_write_message
+22DD: 21FF23            | LD HL,m2_msg_location
+22E0: CD1923            | CALL m2_write_message
+22E3: 2A56C8            | LD HL,(ERROR_LINE)
+22E6: AF                | XOR A
+22E7: 3264C8            | LD (DECIMAL_STARTED),A
+22EA: 111027            | LD DE,10000
+22ED: CD2223            | CALL m2_decimal_digit
+22F0: 11E803            | LD DE,1000
+22F3: CD2223            | CALL m2_decimal_digit
+22F6: 116400            | LD DE,100
+22F9: CD2223            | CALL m2_decimal_digit
+22FC: 110A00            | LD DE,10
+22FF: CD2223            | CALL m2_decimal_digit
+2302: 3E01              | LD A,1
+2304: 3264C8            | LD (DECIMAL_STARTED),A
+2307: 110100            | LD DE,1
+230A: CD2223            | CALL m2_decimal_digit
+230D: 211124            | LD HL,m2_msg_end
+2310: CD1923            | CALL m2_write_message
+2313: 3A06C8            | LD A,(ERROR_CODE)
+2316: C38003            | JP machine_exit
+2319: 7E                | LD A,(HL)
+231A: B7                | OR A
+231B: C8                | RET Z
+231C: D3F1              | OUT (PORT_STDERR),A
+231E: 23                | INC HL
+231F: C31923            | JP m2_write_message
+2322: 0E30              | LD C,48
+2324: B7                | OR A
+2325: ED52              | SBC HL,DE
+2327: DA2E23            | JP C,m2_decimal_ready
+232A: 0C                | INC C
+232B: C32423            | JP m2_decimal_loop
+232E: 19                | ADD HL,DE
+232F: 79                | LD A,C
+2330: FE30              | CP 48
+2332: C23A23            | JP NZ,m2_decimal_emit
+2335: 3A64C8            | LD A,(DECIMAL_STARTED)
+2338: B7                | OR A
+2339: C8                | RET Z
+233A: 3E01              | LD A,1
+233C: 3264C8            | LD (DECIMAL_STARTED),A
+233F: 79                | LD A,C
+2340: D3F1              | OUT (PORT_STDERR),A
+2342: C9                | RET
+2343: 5A383020 736F7572 | m2_msg_source: DB "Z80 source capacity error",0
+234B: 63652063 61706163
+2353: 69747920 6572726F
+235B: 7200
+235D: 5A383020 6C657869 | m2_msg_lexical: DB "Z80 lexical error",0
+2365: 63616C20 6572726F
+236D: 7200
+236F: 5A383020 73796E74 | m2_msg_syntax: DB "Z80 syntax error",0
+2377: 61782065 72726F72
+237F: 00
+2380: 5A383020 756E7375 | m2_msg_unsupported: DB "Z80 unsupported syntax",0
+2388: 70706F72 74656420
+2390: 73796E74 617800
+2397: 5A383020 636F6E73 | m2_msg_constants: DB "Z80 constant capacity error",0
+239F: 74616E74 20636170
+23A7: 61636974 79206572
+23AF: 726F7200
+23B3: 5A383020 53562063 | m2_msg_sv: DB "Z80 SV capacity error",0
+23BB: 61706163 69747920
+23C3: 6572726F 7200
+23C9: 5A383020 4F502063 | m2_msg_op: DB "Z80 OP capacity error",0
+23D1: 61706163 69747920
+23D9: 6572726F 7200
+23DF: 5A383020 70617273 | m2_msg_parser: DB "Z80 parser stack capacity error",0
+23E7: 65722073 7461636B
+23EF: 20636170 61636974
+23F7: 79206572 726F7200
+23FF: 20617420 63617365 | m2_msg_location: DB " at case.pl line ",0
+2407: 2E706C20 6C696E65
+240F: 2000
+2411: 2E0A00            | m2_msg_end: DB ".",10,0
+2414: 2100C9            | LD HL,M3_STATE_BASE
+2417: 1101C9            | LD DE,M3_STATE_BASE+1
+241A: 017F00            | LD BC,M3_STATE_END-M3_STATE_BASE-1
+241D: 3600              | LD (HL),0
+241F: EDB0              | LDIR
+2421: 210098            | LD HL,NAME_BASE
+2424: 110198            | LD DE,NAME_BASE+1
+2427: 01FF0F            | LD BC,GLOBAL_END-NAME_BASE-1
+242A: 3600              | LD (HL),0
+242C: EDB0              | LDIR
+242E: 2100C0            | LD HL,VARIABLE_BASE
+2431: 1101C0            | LD DE,VARIABLE_BASE+1
+2434: 01FF07            | LD BC,VARIABLE_END-VARIABLE_BASE-1
+2437: 3600              | LD (HL),0
+2439: EDB0              | LDIR
+243B: C9                | RET
+243C: CDBC18            | CALL m2_take
+243F: CDA918            | CALL m2_peek
+2442: DA5224            | JP C,m3_single_plus
+2445: FE2B              | CP 43
+2447: C25224            | JP NZ,m3_single_plus
+244A: CDBC18            | CALL m2_take
+244D: 3E08              | LD A,TOK_INC
+244F: C3B519            | JP m2_emit_token
+2452: 3E18              | LD A,TOK_PLUS
+2454: C3B519            | JP m2_emit_token
+2457: CDBC18            | CALL m2_take
+245A: CDA918            | CALL m2_peek
+245D: DA6D24            | JP C,m3_single_minus
+2460: FE2D              | CP 45
+2462: C26D24            | JP NZ,m3_single_minus
+2465: CDBC18            | CALL m2_take
+2468: 3E09              | LD A,TOK_DEC
+246A: C3B519            | JP m2_emit_token
+246D: 3E19              | LD A,TOK_MINUS
+246F: C3B519            | JP m2_emit_token
+2472: CDBC18            | CALL m2_take
+2475: 3E1C              | LD A,TOK_STAR
+2477: C3B519            | JP m2_emit_token
+247A: CDBC18            | CALL m2_take
+247D: 3E1D              | LD A,TOK_SLASH
+247F: C3B519            | JP m2_emit_token
+2482: CDBC18            | CALL m2_take
+2485: 3E1A              | LD A,TOK_EQUAL
+2487: C3B519            | JP m2_emit_token
+248A: 322AC9            | LD (NUMBER_FIRST),A
+248D: 210000            | LD HL,0
+2490: 2228C9            | LD (NUMBER_VALUE),HL
+2493: 2220C9            | LD (NAME_LENGTH),HL
+2496: CDBC18            | CALL m2_take
+2499: D630              | SUB 48
+249B: 4F                | LD C,A
+249C: 0600              | LD B,0
+249E: 2A28C9            | LD HL,(NUMBER_VALUE)
+24A1: 29                | ADD HL,HL
+24A2: 54                | LD D,H
+24A3: 5D                | LD E,L
+24A4: 29                | ADD HL,HL
+24A5: 29                | ADD HL,HL
+24A6: 19                | ADD HL,DE
+24A7: 09                | ADD HL,BC
+24A8: 2228C9            | LD (NUMBER_VALUE),HL
+24AB: 2A20C9            | LD HL,(NAME_LENGTH)
+24AE: 23                | INC HL
+24AF: 2220C9            | LD (NAME_LENGTH),HL
+24B2: CDA918            | CALL m2_peek
+24B5: DAC224            | JP C,m3_integer_end
+24B8: FE30              | CP 48
+24BA: DAC224            | JP C,m3_integer_end
+24BD: FE3A              | CP 58
+24BF: DA9624            | JP C,m3_integer_loop
+24C2: 2A20C9            | LD HL,(NAME_LENGTH)
+24C5: 2B                | DEC HL
+24C6: 7C                | LD A,H
+24C7: B5                | OR L
+24C8: CAD324            | JP Z,m3_integer_suffix
+24CB: 3A2AC9            | LD A,(NUMBER_FIRST)
+24CE: FE30              | CP 48
+24D0: CAAF22            | JP Z,m2_error_unsupported
+24D3: CDA918            | CALL m2_peek
+24D6: DAE424            | JP C,m3_integer_ready
+24D9: FE2E              | CP 46
+24DB: CAAF22            | JP Z,m2_error_unsupported
+24DE: CDBE19            | CALL m2_is_word
+24E1: DAAF22            | JP C,m2_error_unsupported
+24E4: CDF524            | CALL m3_new_constant
+24E7: E5                | PUSH HL
+24E8: ED5B28C9          | LD DE,(NUMBER_VALUE)
+24EC: CD5905            | CALL m3_write_iv
+24EF: E1                | POP HL
+24F0: 3E05              | LD A,TOK_INT
+24F2: C3B519            | JP m2_emit_token
+24F5: 2AC800            | LD HL,(IMAGE_SV_COUNT)
+24F8: 23                | INC HL
+24F9: 110101            | LD DE,SV_CAPACITY+1
+24FC: B7                | OR A
+24FD: ED52              | SBC HL,DE
+24FF: D2BF22            | JP NC,m2_error_sv_capacity
+2502: 19                | ADD HL,DE
+2503: 22C800            | LD (IMAGE_SV_COUNT),HL
+2506: 2228C8            | LD (TOKEN_VALUE),HL
+2509: C3FB01            | JP resolve_sv
+250C: CDBC18            | CALL m2_take
+250F: CDA918            | CALL m2_peek
+2512: DA9F22            | JP C,m2_error_lexical
+2515: FE30              | CP 48
+2517: DA1F25            | JP C,m3_variable_first
+251A: FE3A              | CP 58
+251C: DAAF22            | JP C,m2_error_unsupported
+251F: CDBE19            | CALL m2_is_word
+2522: D2AF22            | JP NC,m2_error_unsupported
+2525: 2A22C8            | LD HL,(LEX_PTR)
+2528: 2252C8            | LD (WORD_START),HL
+252B: CDBC18            | CALL m2_take
+252E: CDA918            | CALL m2_peek
+2531: DA3A25            | JP C,m3_variable_end
+2534: CDBE19            | CALL m2_is_word
+2537: DA2B25            | JP C,m3_variable_loop
+253A: 2A22C8            | LD HL,(LEX_PTR)
+253D: ED5B52C8          | LD DE,(WORD_START)
+2541: B7                | OR A
+2542: ED52              | SBC HL,DE
+2544: 2220C9            | LD (NAME_LENGTH),HL
+2547: CD5225            | CALL m3_intern_name
+254A: 2228C8            | LD (TOKEN_VALUE),HL
+254D: 3E04              | LD A,TOK_VAR
+254F: C3B519            | JP m2_emit_token
+2552: 210098            | LD HL,NAME_BASE
+2555: 2222C9            | LD (NAME_CURSOR),HL
+2558: 210100            | LD HL,1
+255B: 2224C9            | LD (NAME_ID),HL
+255E: 2A24C9            | LD HL,(NAME_ID)
+2561: ED5B10C9          | LD DE,(NAME_COUNT)
+2565: B7                | OR A
+2566: ED52              | SBC HL,DE
+2568: DA7125            | JP C,m3_name_compare
+256B: CA7125            | JP Z,m3_name_compare
+256E: C3B425            | JP m3_name_new
+2571: 2A22C9            | LD HL,(NAME_CURSOR)
+2574: 23                | INC HL
+2575: 23                | INC HL
+2576: 5E                | LD E,(HL)
+2577: 23                | INC HL
+2578: 56                | LD D,(HL)
+2579: 2A20C9            | LD HL,(NAME_LENGTH)
+257C: B7                | OR A
+257D: ED52              | SBC HL,DE
+257F: C2A025            | JP NZ,m3_name_next
+2582: 2A22C9            | LD HL,(NAME_CURSOR)
+2585: 5E                | LD E,(HL)
+2586: 23                | INC HL
+2587: 56                | LD D,(HL)
+2588: 2A52C8            | LD HL,(WORD_START)
+258B: ED4B20C9          | LD BC,(NAME_LENGTH)
+258F: 1A                | LD A,(DE)
+2590: BE                | CP (HL)
+2591: C2A025            | JP NZ,m3_name_next
+2594: 23                | INC HL
+2595: 13                | INC DE
+2596: 0B                | DEC BC
+2597: 78                | LD A,B
+2598: B1                | OR C
+2599: C28F25            | JP NZ,m3_name_bytes
+259C: 2A24C9            | LD HL,(NAME_ID)
+259F: C9                | RET
+25A0: 2A22C9            | LD HL,(NAME_CURSOR)
+25A3: 110800            | LD DE,8
+25A6: 19                | ADD HL,DE
+25A7: 2222C9            | LD (NAME_CURSOR),HL
+25AA: 2A24C9            | LD HL,(NAME_ID)
+25AD: 23                | INC HL
+25AE: 2224C9            | LD (NAME_ID),HL
+25B1: C35E25            | JP m3_name_scan
+25B4: 2A10C9            | LD HL,(NAME_COUNT)
+25B7: 110001            | LD DE,NAME_CAPACITY
+25BA: B7                | OR A
+25BB: ED52              | SBC HL,DE
+25BD: D24927            | JP NC,m3_error_names
+25C0: 19                | ADD HL,DE
+25C1: 23                | INC HL
+25C2: 2210C9            | LD (NAME_COUNT),HL
+25C5: E5                | PUSH HL
+25C6: CDDA25            | CALL m3_name_address
+25C9: ED5B52C8          | LD DE,(WORD_START)
+25CD: 73                | LD (HL),E
+25CE: 23                | INC HL
+25CF: 72                | LD (HL),D
+25D0: 23                | INC HL
+25D1: ED5B20C9          | LD DE,(NAME_LENGTH)
+25D5: 73                | LD (HL),E
+25D6: 23                | INC HL
+25D7: 72                | LD (HL),D
+25D8: E1                | POP HL
+25D9: C9                | RET
+25DA: 2B                | DEC HL
+25DB: 110098            | LD DE,NAME_BASE
+25DE: C35E02            | JP m3_sv_address
+25E1: 2A12C9            | LD HL,(PAD_COUNT)
+25E4: 44                | LD B,H
+25E5: 4D                | LD C,L
+25E6: 11F89F            | LD DE,PAD_BASE-8
+25E9: CD5E02            | CALL m3_sv_address
+25EC: 78                | LD A,B
+25ED: B1                | OR C
+25EE: CA2126            | JP Z,m3_resolve_global
+25F1: E5                | PUSH HL
+25F2: 110600            | LD DE,6
+25F5: 19                | ADD HL,DE
+25F6: 7E                | LD A,(HL)
+25F7: E1                | POP HL
+25F8: B7                | OR A
+25F9: CA1726            | JP Z,m3_pad_next
+25FC: 5E                | LD E,(HL)
+25FD: 23                | INC HL
+25FE: 56                | LD D,(HL)
+25FF: 2B                | DEC HL
+2600: E5                | PUSH HL
+2601: 2A24C9            | LD HL,(NAME_ID)
+2604: B7                | OR A
+2605: ED52              | SBC HL,DE
+2607: E1                | POP HL
+2608: C21726            | JP NZ,m3_pad_next
+260B: 110400            | LD DE,4
+260E: 19                | ADD HL,DE
+260F: 5E                | LD E,(HL)
+2610: 23                | INC HL
+2611: 56                | LD D,(HL)
+2612: EB                | EX DE,HL
+2613: 2226C9            | LD (BIND_ID),HL
+2616: C9                | RET
+2617: 110800            | LD DE,8
+261A: B7                | OR A
+261B: ED52              | SBC HL,DE
+261D: 0B                | DEC BC
+261E: C3EC25            | JP m3_pad_scan
+2621: 2A24C9            | LD HL,(NAME_ID)
+2624: CDDA25            | CALL m3_name_address
+2627: 110400            | LD DE,4
+262A: 19                | ADD HL,DE
+262B: 5E                | LD E,(HL)
+262C: 23                | INC HL
+262D: 56                | LD D,(HL)
+262E: 7A                | LD A,D
+262F: B3                | OR E
+2630: CA3826            | JP Z,m3_new_global
+2633: EB                | EX DE,HL
+2634: 2226C9            | LD (BIND_ID),HL
+2637: C9                | RET
+2638: 2A14C9            | LD HL,(GLOBAL_COUNT)
+263B: 118000            | LD DE,GLOBAL_CAPACITY
+263E: B7                | OR A
+263F: ED52              | SBC HL,DE
+2641: D25927            | JP NC,m3_error_global
+2644: 19                | ADD HL,DE
+2645: E5                | PUSH HL
+2646: 23                | INC HL
+2647: 2214C9            | LD (GLOBAL_COUNT),HL
+264A: 118001            | LD DE,384
+264D: 19                | ADD HL,DE
+264E: 2226C9            | LD (BIND_ID),HL
+2651: E1                | POP HL
+2652: 1100A4            | LD DE,GLOBAL_BASE
+2655: CD5E02            | CALL m3_sv_address
+2658: ED5B24C9          | LD DE,(NAME_ID)
+265C: 73                | LD (HL),E
+265D: 23                | INC HL
+265E: 72                | LD (HL),D
+265F: 23                | INC HL
+2660: ED5B26C9          | LD DE,(BIND_ID)
+2664: 73                | LD (HL),E
+2665: 23                | INC HL
+2666: 72                | LD (HL),D
+2667: 2A24C9            | LD HL,(NAME_ID)
+266A: CDDA25            | CALL m3_name_address
+266D: 110400            | LD DE,4
+2670: 19                | ADD HL,DE
+2671: ED5B26C9          | LD DE,(BIND_ID)
+2675: 73                | LD (HL),E
+2676: 23                | INC HL
+2677: 72                | LD (HL),D
+2678: EB                | EX DE,HL
+2679: C9                | RET
+267A: 2A24C9            | LD HL,(NAME_ID)
+267D: CDDA25            | CALL m3_name_address
+2680: 5E                | LD E,(HL)
+2681: 23                | INC HL
+2682: 56                | LD D,(HL)
+2683: 23                | INC HL
+2684: 7E                | LD A,(HL)
+2685: FE01              | CP 1
+2687: C29626            | JP NZ,m3_declare_allocate
+268A: 23                | INC HL
+268B: 7E                | LD A,(HL)
+268C: B7                | OR A
+268D: C29626            | JP NZ,m3_declare_allocate
+2690: 1A                | LD A,(DE)
+2691: FE5F              | CP 95
+2693: CAAF22            | JP Z,m2_error_unsupported
+2696: 2A12C9            | LD HL,(PAD_COUNT)
+2699: 118000            | LD DE,PAD_CAPACITY
+269C: B7                | OR A
+269D: ED52              | SBC HL,DE
+269F: D25127            | JP NC,m3_error_pad
+26A2: 19                | ADD HL,DE
+26A3: E5                | PUSH HL
+26A4: 23                | INC HL
+26A5: 2212C9            | LD (PAD_COUNT),HL
+26A8: 110001            | LD DE,256
+26AB: 19                | ADD HL,DE
+26AC: 2226C9            | LD (BIND_ID),HL
+26AF: E1                | POP HL
+26B0: 1100A0            | LD DE,PAD_BASE
+26B3: CD5E02            | CALL m3_sv_address
+26B6: ED5B24C9          | LD DE,(NAME_ID)
+26BA: 73                | LD (HL),E
+26BB: 23                | INC HL
+26BC: 72                | LD (HL),D
+26BD: 23                | INC HL
+26BE: ED5B16C9          | LD DE,(COMPILE_SCOPE)
+26C2: 73                | LD (HL),E
+26C3: 23                | INC HL
+26C4: 72                | LD (HL),D
+26C5: 23                | INC HL
+26C6: ED5B26C9          | LD DE,(BIND_ID)
+26CA: 73                | LD (HL),E
+26CB: 23                | INC HL
+26CC: 72                | LD (HL),D
+26CD: 23                | INC HL
+26CE: 3601              | LD (HL),1
+26D0: EB                | EX DE,HL
+26D1: C9                | RET
+26D2: 2A6EC9            | LD HL,(COMPILE_DEPTH)
+26D5: 110004            | LD DE,(COMPILE_SCOPE_END-COMPILE_SCOPE_BASE)/2
+26D8: B7                | OR A
+26D9: ED52              | SBC HL,DE
+26DB: D2CE06            | JP NC,m3_error_scope
+26DE: 19                | ADD HL,DE
+26DF: E5                | PUSH HL
+26E0: 23                | INC HL
+26E1: 226EC9            | LD (COMPILE_DEPTH),HL
+26E4: E1                | POP HL
+26E5: 29                | ADD HL,HL
+26E6: 1100E0            | LD DE,COMPILE_SCOPE_BASE
+26E9: 19                | ADD HL,DE
+26EA: ED5B16C9          | LD DE,(COMPILE_SCOPE)
+26EE: 73                | LD (HL),E
+26EF: 23                | INC HL
+26F0: 72                | LD (HL),D
+26F1: 2A70C9            | LD HL,(NEXT_SCOPE_ID)
+26F4: 23                | INC HL
+26F5: 7C                | LD A,H
+26F6: B5                | OR L
+26F7: CACE06            | JP Z,m3_error_scope
+26FA: 2270C9            | LD (NEXT_SCOPE_ID),HL
+26FD: 2216C9            | LD (COMPILE_SCOPE),HL
+2700: C9                | RET
+2701: 2A6EC9            | LD HL,(COMPILE_DEPTH)
+2704: 7C                | LD A,H
+2705: B5                | OR L
+2706: CACE06            | JP Z,m3_error_scope
+2709: 2100A0            | LD HL,PAD_BASE
+270C: ED4B12C9          | LD BC,(PAD_COUNT)
+2710: 78                | LD A,B
+2711: B1                | OR C
+2712: CA3527            | JP Z,m3_hide_done
+2715: E5                | PUSH HL
+2716: 23                | INC HL
+2717: 23                | INC HL
+2718: 5E                | LD E,(HL)
+2719: 23                | INC HL
+271A: 56                | LD D,(HL)
+271B: 2A16C9            | LD HL,(COMPILE_SCOPE)
+271E: B7                | OR A
+271F: ED52              | SBC HL,DE
+2721: E1                | POP HL
+2722: E5                | PUSH HL
+2723: C22C27            | JP NZ,m3_hide_next
+2726: 110600            | LD DE,6
+2729: 19                | ADD HL,DE
+272A: 3600              | LD (HL),0
+272C: E1                | POP HL
+272D: 110800            | LD DE,8
+2730: 19                | ADD HL,DE
+2731: 0B                | DEC BC
+2732: C31027            | JP m3_hide_scan
+2735: 2A6EC9            | LD HL,(COMPILE_DEPTH)
+2738: 2B                | DEC HL
+2739: 226EC9            | LD (COMPILE_DEPTH),HL
+273C: 29                | ADD HL,HL
+273D: 1100E0            | LD DE,COMPILE_SCOPE_BASE
+2740: 19                | ADD HL,DE
+2741: 5E                | LD E,(HL)
+2742: 23                | INC HL
+2743: 56                | LD D,(HL)
+2744: ED5316C9          | LD (COMPILE_SCOPE),DE
+2748: C9                | RET
+2749: 3E1C              | LD A,E_NAMES
+274B: 216927            | LD HL,m3_msg_names
+274E: C3D422            | JP m2_fail
+2751: 3E1D              | LD A,E_PAD
+2753: 218127            | LD HL,m3_msg_pad
+2756: C3D422            | JP m2_fail
+2759: 3E1E              | LD A,E_GLOBAL
+275B: 219827            | LD HL,m3_msg_global
+275E: C3D422            | JP m2_fail
+2761: 3E22              | LD A,E_VARIABLES
+2763: 21B227            | LD HL,m3_msg_variables
+2766: C3D422            | JP m2_fail
+2769: 5A383020 6E616D65 | m3_msg_names: DB "Z80 name capacity error",0
+2771: 20636170 61636974
+2779: 79206572 726F7200
+2781: 5A383020 70616420 | m3_msg_pad: DB "Z80 pad capacity error",0
+2789: 63617061 63697479
+2791: 20657272 6F7200
+2798: 5A383020 676C6F62 | m3_msg_global: DB "Z80 global capacity error",0
+27A0: 616C2063 61706163
+27A8: 69747920 6572726F
+27B0: 7200
+27B2: 5A383020 64696666 | m3_msg_variables: DB "Z80 different variables in arithmetic",0
+27BA: 6572656E 74207661
+27C2: 72696162 6C657320
+27CA: 696E2061 72697468
+27D2: 6D657469 6300
+5000: ABFF1500 ABFF2000 | DW -85,21,-85,32,-85,20,11,1,34,44,51,-85
+5008: ABFF1400 0B000100
+5010: 22002C00 3300ABFF
+5018: ABFFABFF 2D002E00 | DW -85,-85,45,46,-85,-85,-2,-85,-85,-85,-2,-2
+5020: ABFFABFF FEFFABFF
+5028: ABFFABFF FEFFFEFF
+5030: 2100F5FF 1100ABFF | DW 33,-11,17,-85,-85,-85,5,-85,-2,-85,-85,-85
+5038: ABFFABFF 0500ABFF
+5040: FEFFABFF ABFFABFF
+5048: ABFFFEFF FEFFFEFF | DW -85,-2,-2,-2,41,39,-85,-85,-85,-85,-2,-2
+5050: 29002700 ABFFABFF
+5058: ABFFABFF FEFFFEFF
+5060: FEFFFEFF FEFF3400 | DW -2,-2,-2,52,-85,-85,69,70,55,40,-85,41
+5068: ABFFABFF 45004600
+5070: 37002800 ABFF2900
+5078: 2600ABFF ABFFFEFF | DW 38,-85,-85,-2,-2,-2,-2,41,39,39,-85,-85
+5080: FEFFFEFF FEFF2900
+5088: 27002700 ABFFABFF
+5090: ABFFABFF 3800ABFF | DW -85,-85,56,-85,-85,-85,-85,-85,-85,7,-85,39
+5098: ABFFABFF ABFFABFF
+50A0: ABFF0700 ABFF2700
+50A8: 2700ABFF ABFFABFF | DW 39,-85,-85,-85,58,-85,-85,57,56,-85,59,5
+50B0: 3A00ABFF ABFF3900
+50B8: 3800ABFF 3B000500
+50C0: ABFFABFF 3C003800 | DW -85,-85,60,56,58,-85
+50C8: 3A00ABFF
+50CC: 04000000 02000800 | DW 4,0,2,8,1,0,0,0,0,0,0,5
+50D4: 01000000 00000000
+50DC: 00000000 00000500
+50E4: 03000700 09002500 | DW 3,7,9,37,33,35,0,49,47,48,0,0
+50EC: 21002300 00003100
+50F4: 2F003000 00000000
+50FC: 24002700 29002C00 | DW 36,39,41,44,32,34,0,6,0,30,63,61
+5104: 20002200 00000600
+510C: 00001E00 3F003D00
+5114: 3E000000 00000000 | DW 62,0,0,0,31,52,55,58,50,51,0,0
+511C: 1F003400 37003A00
+5124: 32003300 00000000
+512C: 00000000 00001400 | DW 0,0,0,20,27,17,0,0,0,0,18,38
+5134: 1B001100 00000000
+513C: 00000000 12002600
+5144: 00003B00 3C000000 | DW 0,59,60,0,0,0,0,40,42,43,45,46
+514C: 00000000 00002800
+5154: 2A002B00 2D002E00
+515C: 1C001D00 00001500 | DW 28,29,0,21,22,23,24,25,26,0,64,53
+5164: 16001700 18001900
+516C: 1A000000 40003500
+5174: 36003800 39000F00 | DW 54,56,57,15,11,19,4,0,0,10,0,0
+517C: 0B001300 04000000
+5184: 00000A00 00000000
+518C: 0C000E00 00000000 | DW 12,14,0,0,11,13
+5194: 0B000D00
+5198: ABFFABFF F6FFABFF | DW -85,-85,-10,-85,-85,-85,-21,-84,-85,-12,-85,-85
+51A0: ABFFABFF EBFFACFF
+51A8: ABFFF4FF ABFFABFF
+51B0: 0300ABFF ABFFABFF | DW 3,-85,-85,-85,-85,-85,-85,15,-14,-22,-85
+51B8: ABFFABFF ABFF0F00
+51C0: F2FFEAFF ABFF
+51C6: FFFF0100 02000300 | DW -1,1,2,3,12,13,93,88,90,56,57,81
+51CE: 0C000D00 5D005800
+51D6: 5A003800 39005100
+51DE: 3A000E00 21001800 | DW 58,14,33,24,25,26,27,40,41,42,43
+51E6: 19001A00 1B002800
+51EE: 29002A00 2B00
+51F4: 2C002D00 22002300 | DW 44,45,34,35,36,19,20,21,96,51,52,53
+51FC: 24001300 14001500
+5204: 60003300 34003500
+520C: 34002F00 30006400 | DW 52,47,48,100,61,62,37,16,17,4,38,39
+5214: 3D003E00 25001000
+521C: 11000400 26002700
+5224: 0F001600 17004600 | DW 15,22,23,70,71,54,55,54,55,68,69,5
+522C: 47003600 37003600
+5234: 37004400 45000500
+523C: 06001200 1C000700 | DW 6,18,28,7,8,9,10,85,86,49,50,59
+5244: 08000900 0A005500
+524C: 56003100 32003B00
+5254: 1D005300 54000B00 | DW 29,83,84,11,60,75,76,77,78,79,80,82
+525C: 3C004B00 4C004D00
+5264: 4E004F00 50005200
+526C: 2E004300 3F004000 | DW 46,67,63,64,31,63,64,65,66,91,92,30
+5274: 1F003F00 40004100
+527C: 42005B00 5C001E00
+5284: 2000F0FF 48004900 | DW 32,-16,72,73,74,95,87,101,94,99,97,98
+528C: 4A005F00 57006500
+5294: 5E006300 61006200
+529C: 5900              | DW 89
+529E: 16001700 04000500 | DW 22,23,4,5,6,4,5,6,92,4,5,6
+52A6: 06000400 05000600
+52AE: 5C000400 05000600
+52B6: 05001800 19006300 | DW 5,24,25,99,38,39,20,8,9,0,24,25
+52BE: 26002700 14000800
+52C6: 09000000 18001900
+52CE: 04001800 19003100 | DW 4,24,25,49,50,24,25,24,25,47,48,3
+52D6: 32001800 19001800
+52DE: 19002F00 30000300
+52E6: 04001A00 04000700 | DW 4,26,4,7,8,9,10,65,66,28,29,32
+52EE: 08000900 0A004100
+52F6: 42001C00 1D002000
+52FE: 04003F00 40001300 | DW 4,63,64,19,37,13,14,15,16,17,18,21
+5306: 25000D00 0E000F00
+530E: 10001100 12001500
+5316: 1B002E00 18001900 | DW 27,46,24,25,19,24,25,28,29,11,12,20
+531E: 13001800 19001C00
+5326: 1D000B00 0C001400
+532E: 1A001500 05000500 | DW 26,21,5,5,21,20,22,100,90,21,23,95
+5336: 15001400 16006400
+533E: 5A001500 17005F00
+5346: 5100              | DW 81
+5348: 00001E00 1F002000 | DW 0,30,31,32,33,33,33,33,34,34,35,36
+5350: 21002100 21002100
+5358: 22002200 23002400
+5360: 24002400 25002600 | DW 36,36,37,38,39,39,39,39,40,41,41,41
+5368: 27002700 27002700
+5370: 28002900 29002900
+5378: 29002900 29002A00 | DW 41,41,41,42,42,42,43,43,43,43,43,43
+5380: 2A002A00 2B002B00
+5388: 2B002B00 2B002B00
+5390: 2B002C00 2C002D00 | DW 43,44,44,45,45,46,46,46,47,47,47,48
+5398: 2D002E00 2E002E00
+53A0: 2F002F00 2F003000
+53A8: 30003000 30003000 | DW 48,48,48,48,49,49,49,50,50,50,51,51
+53B0: 31003100 31003200
+53B8: 32003200 33003300
+53C0: 33003400 34003400 | DW 51,52,52,52,52
+53C8: 3400
+53CA: 00000200 01000200 | DW 0,2,1,2,0,2,3,2,0,1,6,0
+53D2: 00000200 03000200
+53DA: 00000100 06000000
+53E2: 02000600 04000000 | DW 2,6,4,0,1,1,1,3,1,1,1,1
+53EA: 01000100 01000300
+53F2: 01000100 01000100
+53FA: 01000100 01000100 | DW 1,1,1,1,2,2,3,3,2,2,2,2
+5402: 02000200 03000300
+540A: 02000200 02000200
+5412: 02000000 02000100 | DW 2,0,2,1,3,1,3,3,1,3,3,1
+541A: 03000100 03000300
+5422: 01000300 03000100
+542A: 01000100 02000200 | DW 1,1,2,2,1,3,3,1,3,3,1,2
+5432: 01000300 03000100
+543A: 03000300 01000200
+5442: 02000100 01000100 | DW 2,1,1,1,3
+544A: 0300
+544C: 301D              | DW m2_action_none
+544E: 301D              | DW m2_action_none
+5450: 0A20              | DW m4_action_program
+5452: 1A20              | DW m4_action_sequence
+5454: 301D              | DW m2_action_none
+5456: 311D              | DW m3_action_first
+5458: 1A20              | DW m4_action_sequence
+545A: 1A20              | DW m4_action_sequence
+545C: 301D              | DW m2_action_none
+545E: 311D              | DW m3_action_first
+5460: 7321              | DW m4_action_if
+5462: 301D              | DW m2_action_none
+5464: 391D              | DW m3_action_second
+5466: 7321              | DW m4_action_if
+5468: 6E20              | DW m4_action_block
+546A: 4C20              | DW m4_action_scope_enter
+546C: F21D              | DW m3_action_variable
+546E: DA1D              | DW m3_action_const
+5470: 311D              | DW m3_action_first
+5472: 3021              | DW m4_action_compare
+5474: F21D              | DW m3_action_variable
+5476: 0B21              | DW m4_action_eq
+5478: 1121              | DW m4_action_ne
+547A: 1721              | DW m4_action_lt
+547C: 1D21              | DW m4_action_le
+547E: 2321              | DW m4_action_gt
+5480: 2921              | DW m4_action_ge
+5482: DA1D              | DW m3_action_const
+5484: 3A21              | DW m4_action_signed_plus
+5486: 3E21              | DW m4_action_signed_minus
+5488: 1E1F              | DW m3_action_my
+548A: 4C1F              | DW m3_action_assign
+548C: 701F              | DW m3_action_preinc
+548E: 861F              | DW m3_action_postinc
+5490: 751F              | DW m3_action_predec
+5492: 8B1F              | DW m3_action_postdec
+5494: 061F              | DW m3_action_print
+5496: 301D              | DW m2_action_none
+5498: 391D              | DW m3_action_second
+549A: 311D              | DW m3_action_first
+549C: D21E              | DW m3_action_arguments
+549E: 311D              | DW m3_action_first
+54A0: 201E              | DW m3_action_add
+54A2: 251E              | DW m3_action_subtract
+54A4: 311D              | DW m3_action_first
+54A6: 2A1E              | DW m3_action_multiply
+54A8: 2F1E              | DW m3_action_divide
+54AA: DA1D              | DW m3_action_const
+54AC: DA1D              | DW m3_action_const
+54AE: F21D              | DW m3_action_variable
+54B0: 8F1E              | DW m3_action_positive
+54B2: 941E              | DW m3_action_negate
+54B4: 311D              | DW m3_action_first
+54B6: 201E              | DW m3_action_add
+54B8: 251E              | DW m3_action_subtract
+54BA: 311D              | DW m3_action_first
+54BC: 2A1E              | DW m3_action_multiply
+54BE: 2F1E              | DW m3_action_divide
+54C0: 311D              | DW m3_action_first
+54C2: 8F1E              | DW m3_action_positive
+54C4: 941E              | DW m3_action_negate
+54C6: DA1D              | DW m3_action_const
+54C8: DA1D              | DW m3_action_const
+54CA: F21D              | DW m3_action_variable
+54CC: 391D              | DW m3_action_second
+00C0: 5A500400 00000000 | DW 0x505A,ABI_VERSION,0,0,0,0
+00C8: 00000000
+0000: C30018            | JP m2_boot

@@ -1,0 +1,496 @@
+TAP version 13
+# Subtest: true-if
+ok 1 - true-if
+  ---
+  duration_ms: 92.711416
+  type: 'test'
+  ...
+# Subtest: false-no-else
+ok 2 - false-no-else
+  ---
+  duration_ms: 71.805208
+  type: 'test'
+  ...
+# Subtest: else
+ok 3 - else
+  ---
+  duration_ms: 72.664583
+  type: 'test'
+  ...
+# Subtest: first-true
+ok 4 - first-true
+  ---
+  duration_ms: 95.206208
+  type: 'test'
+  ...
+# Subtest: second-true
+ok 5 - second-true
+  ---
+  duration_ms: 114.18375
+  type: 'test'
+  ...
+# Subtest: last-elsif
+ok 6 - last-elsif
+  ---
+  duration_ms: 89.38525
+  type: 'test'
+  ...
+# Subtest: all-false
+ok 7 - all-false
+  ---
+  duration_ms: 87.000292
+  type: 'test'
+  ...
+# Subtest: all-false-else
+ok 8 - all-false-else
+  ---
+  duration_ms: 83.871417
+  type: 'test'
+  ...
+# Subtest: nested
+ok 9 - nested
+  ---
+  duration_ms: 124.667333
+  type: 'test'
+  ...
+# Subtest: empty-blocks
+ok 10 - empty-blocks
+  ---
+  duration_ms: 93.6295
+  type: 'test'
+  ...
+# Subtest: semicolon-close
+ok 11 - semicolon-close
+  ---
+  duration_ms: 90.010334
+  type: 'test'
+  ...
+# Subtest: comments
+ok 12 - comments
+  ---
+  duration_ms: 76.57025
+  type: 'test'
+  ...
+# Subtest: lexical-shadow
+ok 13 - lexical-shadow
+  ---
+  duration_ms: 94.28425
+  type: 'test'
+  ...
+# Subtest: outer-update
+ok 14 - outer-update
+  ---
+  duration_ms: 96.4365
+  type: 'test'
+  ...
+# Subtest: global-persistence
+ok 15 - global-persistence
+  ---
+  duration_ms: 65.123417
+  type: 'test'
+  ...
+# Subtest: global-fallback
+ok 16 - global-fallback
+  ---
+  duration_ms: 93.060708
+  type: 'test'
+  ...
+# Subtest: global-read-before-write
+ok 17 - global-read-before-write
+  ---
+  duration_ms: 60.623625
+  type: 'test'
+  ...
+# Subtest: global-update-undef
+ok 18 - global-update-undef
+  ---
+  duration_ms: 63.74075
+  type: 'test'
+  ...
+# Subtest: global-vs-pad
+ok 19 - global-vs-pad
+  ---
+  duration_ms: 77.633917
+  type: 'test'
+  ...
+# Subtest: redeclare-in-block
+ok 20 - redeclare-in-block
+  ---
+  duration_ms: 100.579333
+  type: 'test'
+  ...
+# Subtest: sibling-scopes
+ok 21 - sibling-scopes
+  ---
+  duration_ms: 122.667292
+  type: 'test'
+  ...
+# Subtest: branch-private-name
+ok 22 - branch-private-name
+  ---
+  duration_ms: 102.448
+  type: 'test'
+  ...
+# Subtest: later-declaration
+ok 23 - later-declaration
+  ---
+  duration_ms: 95.768416
+  type: 'test'
+  ...
+# Subtest: skip-side-effects
+ok 24 - skip-side-effects
+  ---
+  duration_ms: 101.856375
+  type: 'test'
+  ...
+# Subtest: else-if-as-nested
+ok 25 - else-if-as-nested
+  ---
+  duration_ms: 68.848416
+  type: 'test'
+  ...
+# Subtest: uninitialized-compare
+ok 26 - uninitialized-compare
+  ---
+  duration_ms: 77.199542
+  type: 'test'
+  ...
+# Subtest: negative-signed-condition
+ok 27 - negative-signed-condition
+  ---
+  duration_ms: 89.682292
+  type: 'test'
+  ...
+# Subtest: truth undef
+ok 28 - truth undef
+  ---
+  duration_ms: 63.377584
+  type: 'test'
+  ...
+# Subtest: truth int-zero
+ok 29 - truth int-zero
+  ---
+  duration_ms: 62.409917
+  type: 'test'
+  ...
+# Subtest: truth int-negative
+ok 30 - truth int-negative
+  ---
+  duration_ms: 63.364583
+  type: 'test'
+  ...
+# Subtest: truth empty
+ok 31 - truth empty
+  ---
+  duration_ms: 62.078166
+  type: 'test'
+  ...
+# Subtest: truth string-zero
+ok 32 - truth string-zero
+  ---
+  duration_ms: 62.25025
+  type: 'test'
+  ...
+# Subtest: truth string-zeros
+ok 33 - truth string-zeros
+  ---
+  duration_ms: 62.864375
+  type: 'test'
+  ...
+# Subtest: truth string-decimal
+ok 34 - truth string-decimal
+  ---
+  duration_ms: 62.048833
+  type: 'test'
+  ...
+# Subtest: truth string-negative-zero
+ok 35 - truth string-negative-zero
+  ---
+  duration_ms: 62.677625
+  type: 'test'
+  ...
+# Subtest: string and undef conditions preserve original SVs
+ok 36 - string and undef conditions preserve original SVs
+  ---
+  duration_ms: 74.683875
+  type: 'test'
+  ...
+# Subtest: unselected branches and later conditions do not cause runtime errors
+ok 37 - unselected branches and later conditions do not cause runtime errors
+  ---
+  duration_ms: 195.070833
+  type: 'test'
+  ...
+# Subtest: selected comparison rejects PV and selected arithmetic still diagnoses
+ok 38 - selected comparison rejects PV and selected arithmetic still diagnoses
+  ---
+  duration_ms: 188.938416
+  type: 'test'
+  ...
+# Subtest: syntax rejection missing-condition
+ok 39 - syntax rejection missing-condition
+  ---
+  duration_ms: 36.908042
+  type: 'test'
+  ...
+# Subtest: syntax rejection missing-parens
+ok 40 - syntax rejection missing-parens
+  ---
+  duration_ms: 37.121
+  type: 'test'
+  ...
+# Subtest: syntax rejection no-block
+ok 41 - syntax rejection no-block
+  ---
+  duration_ms: 40.342208
+  type: 'test'
+  ...
+# Subtest: syntax rejection bare-block
+ok 42 - syntax rejection bare-block
+  ---
+  duration_ms: 37.204375
+  type: 'test'
+  ...
+# Subtest: syntax rejection modifier
+ok 43 - syntax rejection modifier
+  ---
+  duration_ms: 44.667833
+  type: 'test'
+  ...
+# Subtest: syntax rejection else-alone
+ok 44 - syntax rejection else-alone
+  ---
+  duration_ms: 37.844875
+  type: 'test'
+  ...
+# Subtest: syntax rejection elsif-alone
+ok 45 - syntax rejection elsif-alone
+  ---
+  duration_ms: 38.5455
+  type: 'test'
+  ...
+# Subtest: syntax rejection double-else
+ok 46 - syntax rejection double-else
+  ---
+  duration_ms: 54.933958
+  type: 'test'
+  ...
+# Subtest: syntax rejection elsif-after-else
+ok 47 - syntax rejection elsif-after-else
+  ---
+  duration_ms: 54.922417
+  type: 'test'
+  ...
+# Subtest: syntax rejection else-if
+ok 48 - syntax rejection else-if
+  ---
+  duration_ms: 46.702625
+  type: 'test'
+  ...
+# Subtest: syntax rejection semicolon-before-else
+ok 49 - syntax rejection semicolon-before-else
+  ---
+  duration_ms: 50.521791
+  type: 'test'
+  ...
+# Subtest: syntax rejection missing-close
+ok 50 - syntax rejection missing-close
+  ---
+  duration_ms: 48.659625
+  type: 'test'
+  ...
+# Subtest: syntax rejection extra-close
+ok 51 - syntax rejection extra-close
+  ---
+  duration_ms: 48.473708
+  type: 'test'
+  ...
+# Subtest: syntax rejection condition-arithmetic
+ok 52 - syntax rejection condition-arithmetic
+  ---
+  duration_ms: 38.567084
+  type: 'test'
+  ...
+# Subtest: syntax rejection condition-assign
+ok 53 - syntax rejection condition-assign
+  ---
+  duration_ms: 39.21
+  type: 'test'
+  ...
+# Subtest: syntax rejection condition-inc
+ok 54 - syntax rejection condition-inc
+  ---
+  duration_ms: 39.003375
+  type: 'test'
+  ...
+# Subtest: syntax rejection condition-my
+ok 55 - syntax rejection condition-my
+  ---
+  duration_ms: 37.317458
+  type: 'test'
+  ...
+# Subtest: syntax rejection condition-vars
+ok 56 - syntax rejection condition-vars
+  ---
+  duration_ms: 44.447542
+  type: 'test'
+  ...
+# Subtest: syntax rejection constant-comparison
+ok 57 - syntax rejection constant-comparison
+  ---
+  duration_ms: 39.0015
+  type: 'test'
+  ...
+# Subtest: syntax rejection reverse-comparison
+ok 58 - syntax rejection reverse-comparison
+  ---
+  duration_ms: 38.765333
+  type: 'test'
+  ...
+# Subtest: syntax rejection compare-chain
+ok 59 - syntax rejection compare-chain
+  ---
+  duration_ms: 42.763958
+  type: 'test'
+  ...
+# Subtest: syntax rejection comparison-expression
+ok 60 - syntax rejection comparison-expression
+  ---
+  duration_ms: 43.191375
+  type: 'test'
+  ...
+# Subtest: syntax rejection condition-string-rhs
+ok 61 - syntax rejection condition-string-rhs
+  ---
+  duration_ms: 40.023958
+  type: 'test'
+  ...
+# Subtest: syntax rejection nested-condition-parens
+ok 62 - syntax rejection nested-condition-parens
+  ---
+  duration_ms: 37.326833
+  type: 'test'
+  ...
+# Subtest: dead branches still receive syntax, subset, binding and ASCII checks
+ok 63 - dead branches still receive syntax, subset, binding and ASCII checks
+  ---
+  duration_ms: 231.127041
+  type: 'test'
+  ...
+# Subtest: longest comparison tokens and source positions are preserved
+ok 64 - longest comparison tokens and source positions are preserved
+  ---
+  duration_ms: 77.071
+  type: 'test'
+  ...
+# Subtest: M1/M2/M3 preserved executable images remain identical after shared code extraction
+ok 65 - M1/M2/M3 preserved executable images remain identical after shared code extraction
+  ---
+  duration_ms: 28.12175
+  type: 'test'
+  ...
+# Subtest: M3 successful scalar programs also execute under the M4 compiler
+ok 66 - M3 successful scalar programs also execute under the M4 compiler
+  ---
+  duration_ms: 6468.810208
+  type: 'test'
+  ...
+# Subtest: nested blocks fit to a measured limit and reject overflow before execution
+ok 67 - nested blocks fit to a measured limit and reject overflow before execution
+  ---
+  duration_ms: 388.219916
+  type: 'test'
+  ...
+# Subtest: branch-generated OP capacity is checked before any execution
+ok 68 - branch-generated OP capacity is checked before any execution
+  ---
+  duration_ms: 2520.740292
+  type: 'test'
+  ...
+# Subtest: demo exercises branches, scope and globals
+ok 69 - demo exercises branches, scope and globals
+  ---
+  duration_ms: 269.210042
+  type: 'test'
+  ...
+# Subtest: signed comparison matrix ==
+ok 70 - signed comparison matrix ==
+  ---
+  duration_ms: 5792.668375
+  type: 'test'
+  ...
+# Subtest: signed comparison matrix !=
+ok 71 - signed comparison matrix !=
+  ---
+  duration_ms: 5521.997042
+  type: 'test'
+  ...
+# Subtest: signed comparison matrix <
+ok 72 - signed comparison matrix <
+  ---
+  duration_ms: 5335.660833
+  type: 'test'
+  ...
+# Subtest: signed comparison matrix <=
+ok 73 - signed comparison matrix <=
+  ---
+  duration_ms: 5175.248375
+  type: 'test'
+  ...
+# Subtest: signed comparison matrix >
+ok 74 - signed comparison matrix >
+  ---
+  duration_ms: 5145.121875
+  type: 'test'
+  ...
+# Subtest: signed comparison matrix >=
+ok 75 - signed comparison matrix >=
+  ---
+  duration_ms: 5261.248375
+  type: 'test'
+  ...
+# Subtest: wrapped signed literals in conditions follow the 16-bit contract
+ok 76 - wrapped signed literals in conditions follow the 16-bit contract
+  ---
+  duration_ms: 301.648583
+  type: 'test'
+  ...
+# Subtest: true and false control edges are separate from tree child/sibling edges
+ok 77 - true and false control edges are separate from tree child/sibling edges
+  ---
+  duration_ms: 104.226667
+  type: 'test'
+  ...
+# Subtest: each elsif route and nested block produces a consistent complete tree and chosen trace
+ok 78 - each elsif route and nested block produces a consistent complete tree and chosen trace
+  ---
+  duration_ms: 701.313041
+  type: 'test'
+  ...
+# Subtest: all parsing happens before the first OP, and skips never materialize globals
+ok 79 - all parsing happens before the first OP, and skips never materialize globals
+  ---
+  duration_ms: 92.001167
+  type: 'test'
+  ...
+# Subtest: portable M4 session observes identical branch edges, values and output to CLI
+ok 80 - portable M4 session observes identical branch edges, values and output to CLI
+  ---
+  duration_ms: 658.716125
+  type: 'test'
+  ...
+# Subtest: OP stepping follows false edge and shows scope enter and leave
+ok 81 - OP stepping follows false edge and shows scope enter and leave
+  ---
+  duration_ms: 81.411792
+  type: 'test'
+  ...
+1..81
+# tests 81
+# suites 0
+# pass 81
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32660.439417

@@ -5,16 +5,20 @@ import { inspectResult as inspectM2 } from '../tools/shared/m2-inspect.mjs';
 import { m3Options } from '../tools/shared/m3-input.mjs';
 import { inspectResult as inspectM3 } from '../tools/shared/m3-inspect.mjs';
 
+import { m4Options } from '../tools/shared/m4-input.mjs';
+import { inspectResult as inspectM4 } from '../tools/shared/m4-inspect.mjs';
+
 // Browser and test entry point. Only the Z80 consumes/compiles source.
 export class ExecutionSession {
   constructor(metadata, binary, source, { maxTstates = 20_000_000, sliceTstates = 25_000 } = {}) {
     this.metadata = metadata;
-    this.isM3 = metadata.stage === 'M3';
+    this.inputOptions = metadata.stage === 'M4' ? m4Options : metadata.stage === 'M3' ? m3Options : m2Options;
+    this.inspect = metadata.stage === 'M4' ? inspectM4 : metadata.stage === 'M3' ? inspectM3 : inspectM2;
     this.source = source;
     this.bytes = new TextEncoder().encode(source);
     this.sliceTstates = sliceTstates;
     this.machine = new PinMachine({ binary, origin: metadata.origin, entry: metadata.entry },
-      { ...(this.isM3 ? m3Options : m2Options)(this.bytes, metadata.symbols), maxTstates });
+      { ...this.inputOptions(this.bytes, metadata.symbols), maxTstates });
     this.status = 'ready'; this.mode = 'run'; this.pauseReason = null;
   }
   start(mode = 'run') {
@@ -38,7 +42,7 @@ export class ExecutionSession {
     const s = this.metadata.symbols, r = this.machine.result(), word = a => r.memory[a] | r.memory[a + 1] << 8;
     const initialized = r.phases.some(p => p.phase === 4), compiled = r.phases.some(p => p.phase === 1);
     const executed = r.phases.some(p => p.phase === 2);
-    const observed = initialized ? (this.isM3 ? inspectM3 : inspectM2)({ ...r, symbols: s, source: this.bytes }) : {
+    const observed = initialized ? this.inspect({ ...r, symbols: s, source: this.bytes }) : {
       stdout: '', stderr: '', tokens: [], reductions: [], ops: [], svs: [], trace: [], phases: [],
       opCount: 0, svCount: 0, root: 0, entry: 0, constantBytes: 0, traceCount: 0, probeCount: 0,
       parserHighWaterBytes: null, valueHighWaterBytes: null, cpuHighWaterBytes: null,

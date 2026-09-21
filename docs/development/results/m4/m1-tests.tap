@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: assembler and pin bus preserve repeated I/O writes exactly once
+ok 1 - assembler and pin bus preserve repeated I/O writes exactly once
+  ---
+  duration_ms: 2.581333
+  type: 'test'
+  ...
+# Subtest: HALT without exit notification is not normal completion
+ok 2 - HALT without exit notification is not normal completion
+  ---
+  duration_ms: 0.162042
+  type: 'test'
+  ...
+# Subtest: host timeout is distinct from normal exit, even after an exit byte
+ok 3 - host timeout is distinct from normal exit, even after an exit byte
+  ---
+  duration_ms: 0.585209
+  type: 'test'
+  ...
+# Subtest: hand-built CONST/PRINT demo runs on Z80 and balances both stacks
+ok 4 - hand-built CONST/PRINT demo runs on Z80 and balances both stacks
+  ---
+  duration_ms: 5.235458
+  type: 'test'
+  ...
+# Subtest: handler-returned next IDs determine execution, not array or tree order
+ok 5 - handler-returned next IDs determine execution, not array or tree order
+  ---
+  duration_ms: 8.936
+  type: 'test'
+  ...
+# Subtest: two print statements consume their own arguments without residual values
+ok 6 - two print statements consume their own arguments without residual values
+  ---
+  duration_ms: 8.646458
+  type: 'test'
+  ...
+# Subtest: empty run terminates with no output
+ok 7 - empty run terminates with no output
+  ---
+  duration_ms: 2.0335
+  type: 'test'
+  ...
+# Subtest: empty string and undef produce no bytes
+ok 8 - empty string and undef produce no bytes
+  ---
+  duration_ms: 13.147667
+  type: 'test'
+  ...
+# Subtest: printing does not change the SV or its constant bytes
+ok 9 - printing does not change the SV or its constant bytes
+  ---
+  duration_ms: 6.004584
+  type: 'test'
+  ...
+# Subtest: PRINT detects stack underflow before output
+ok 10 - PRINT detects stack underflow before output
+  ---
+  duration_ms: 5.715375
+  type: 'test'
+  ...
+# Subtest: overflow stops at exactly the value stack boundary without overwriting the guard
+ok 11 - overflow stops at exactly the value stack boundary without overwriting the guard
+  ---
+  duration_ms: 202.315333
+  type: 'test'
+  ...
+# Subtest: dangling values at end of run are an internal error
+ok 12 - dangling values at end of run are an internal error
+  ---
+  duration_ms: 5.288458
+  type: 'test'
+  ...
+# Subtest: invalid OP IDs, kinds, and handler addresses are rejected
+ok 13 - invalid OP IDs, kinds, and handler addresses are rejected
+  ---
+  duration_ms: 20.379
+  type: 'test'
+  ...
+# Subtest: invalid SV IDs are rejected
+ok 14 - invalid SV IDs are rejected
+  ---
+  duration_ms: 19.118125
+  type: 'test'
+  ...
+# Subtest: PRINT rejects zero and overflowing argument counts
+ok 15 - PRINT rejects zero and overflowing argument counts
+  ---
+  duration_ms: 15.274291
+  type: 'test'
+  ...
+# Subtest: unsupported type and nonresident bank are not silently reinterpreted
+ok 16 - unsupported type and nonresident bank are not silently reinterpreted
+  ---
+  duration_ms: 16.173792
+  type: 'test'
+  ...
+# Subtest: string reads validate both bounds and addition wraparound
+ok 17 - string reads validate both bounds and addition wraparound
+  ---
+  duration_ms: 33.70525
+  type: 'test'
+  ...
+# Subtest: invalid image version and arena counts fail during boot
+ok 18 - invalid image version and arena counts fail during boot
+  ---
+  duration_ms: 14.658334
+  type: 'test'
+  ...
+# Subtest: CPU stack low-water check precedes helper CALL and PUSH
+ok 19 - CPU stack low-water check precedes helper CALL and PUSH
+  ---
+  duration_ms: 5.22625
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 473.1095
