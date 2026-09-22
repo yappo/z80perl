@@ -1,0 +1,376 @@
+TAP version 13
+# Subtest: allocations and stack high-water marks stay constant across 1 to 1000 iterations
+ok 1 - allocations and stack high-water marks stay constant across 1 to 1000 iterations
+  ---
+  duration_ms: 8231.010375
+  type: 'test'
+  ...
+# Subtest: infinite and empty loops stop at the host budget without a language exit
+ok 2 - infinite and empty loops stop at the host budget without a language exit
+  ---
+  duration_ms: 528.267875
+  type: 'test'
+  ...
+# Subtest: M4 and earlier executable bytes are unchanged
+ok 3 - M4 and earlier executable bytes are unchanged
+  ---
+  duration_ms: 50.185417
+  type: 'test'
+  ...
+# Subtest: while OP capacity rejects incomplete programs before running
+ok 4 - while OP capacity rejects incomplete programs before running
+  ---
+  duration_ms: 2556.237375
+  type: 'test'
+  ...
+# Subtest: parser overflow in nested while is detected without touching the value arena
+ok 5 - parser overflow in nested while is detected without touching the value arena
+  ---
+  duration_ms: 409.993625
+  type: 'test'
+  ...
+# Subtest: while creates a cyclic execution path and an acyclic complete tree
+ok 6 - while creates a cyclic execution path and an acyclic complete tree
+  ---
+  duration_ms: 116.735708
+  type: 'test'
+  ...
+# Subtest: nested if and while connect their own exits and back edges
+ok 7 - nested if and while connect their own exits and back edges
+  ---
+  duration_ms: 446.942625
+  type: 'test'
+  ...
+# Subtest: condition and body counts include the final false check
+ok 8 - condition and body counts include the final false check
+  ---
+  duration_ms: 234.297792
+  type: 'test'
+  ...
+# Subtest: zero
+ok 9 - zero
+  ---
+  duration_ms: 107.43225
+  type: 'test'
+  ...
+# Subtest: one
+ok 10 - one
+  ---
+  duration_ms: 97.935292
+  type: 'test'
+  ...
+# Subtest: increment
+ok 11 - increment
+  ---
+  duration_ms: 105.730958
+  type: 'test'
+  ...
+# Subtest: decrement
+ok 12 - decrement
+  ---
+  duration_ms: 118.205666
+  type: 'test'
+  ...
+# Subtest: not-equal
+ok 13 - not-equal
+  ---
+  duration_ms: 105.521917
+  type: 'test'
+  ...
+# Subtest: equal
+ok 14 - equal
+  ---
+  duration_ms: 88.550417
+  type: 'test'
+  ...
+# Subtest: less-equal
+ok 15 - less-equal
+  ---
+  duration_ms: 98.984333
+  type: 'test'
+  ...
+# Subtest: greater
+ok 16 - greater
+  ---
+  duration_ms: 93.661042
+  type: 'test'
+  ...
+# Subtest: fresh-undef
+ok 17 - fresh-undef
+  ---
+  duration_ms: 129.790833
+  type: 'test'
+  ...
+# Subtest: fresh-initializer
+ok 18 - fresh-initializer
+  ---
+  duration_ms: 104.7525
+  type: 'test'
+  ...
+# Subtest: global-persists
+ok 19 - global-persists
+  ---
+  duration_ms: 100.014625
+  type: 'test'
+  ...
+# Subtest: shadow-global
+ok 20 - shadow-global
+  ---
+  duration_ms: 123.692
+  type: 'test'
+  ...
+# Subtest: shadow-lexical
+ok 21 - shadow-lexical
+  ---
+  duration_ms: 128.07525
+  type: 'test'
+  ...
+# Subtest: condition-binding
+ok 22 - condition-binding
+  ---
+  duration_ms: 109.509125
+  type: 'test'
+  ...
+# Subtest: branch-in-loop
+ok 23 - branch-in-loop
+  ---
+  duration_ms: 141.497166
+  type: 'test'
+  ...
+# Subtest: loop-in-branch
+ok 24 - loop-in-branch
+  ---
+  duration_ms: 108.925583
+  type: 'test'
+  ...
+# Subtest: loop-in-else
+ok 25 - loop-in-else
+  ---
+  duration_ms: 112.879375
+  type: 'test'
+  ...
+# Subtest: loop-in-elsif
+ok 26 - loop-in-elsif
+  ---
+  duration_ms: 103.411916
+  type: 'test'
+  ...
+# Subtest: nested-loops
+ok 27 - nested-loops
+  ---
+  duration_ms: 141.676833
+  type: 'test'
+  ...
+# Subtest: successive-loops
+ok 28 - successive-loops
+  ---
+  duration_ms: 112.123625
+  type: 'test'
+  ...
+# Subtest: nested-same-name
+ok 29 - nested-same-name
+  ---
+  duration_ms: 120.477167
+  type: 'test'
+  ...
+# Subtest: conditional-declaration
+ok 30 - conditional-declaration
+  ---
+  duration_ms: 144.00075
+  type: 'test'
+  ...
+# Subtest: undef-condition
+ok 31 - undef-condition
+  ---
+  duration_ms: 72.037
+  type: 'test'
+  ...
+# Subtest: empty-string
+ok 32 - empty-string
+  ---
+  duration_ms: 60.901708
+  type: 'test'
+  ...
+# Subtest: zero-string
+ok 33 - zero-string
+  ---
+  duration_ms: 61.980167
+  type: 'test'
+  ...
+# Subtest: mutable-string-truth
+ok 34 - mutable-string-truth
+  ---
+  duration_ms: 80.588833
+  type: 'test'
+  ...
+# Subtest: copy-survives-leave
+ok 35 - copy-survives-leave
+  ---
+  duration_ms: 97.8105
+  type: 'test'
+  ...
+# Subtest: comments-and-close
+ok 36 - comments-and-close
+  ---
+  duration_ms: 80.307375
+  type: 'test'
+  ...
+# Subtest: keyword-names
+ok 37 - keyword-names
+  ---
+  duration_ms: 71.731708
+  type: 'test'
+  ...
+# Subtest: empty-false-body
+ok 38 - empty-false-body
+  ---
+  duration_ms: 52.928459
+  type: 'test'
+  ...
+# Subtest: skip-loop-errors
+ok 39 - skip-loop-errors
+  ---
+  duration_ms: 102.5885
+  type: 'test'
+  ...
+# Subtest: condition reads changed type on every iteration
+ok 40 - condition reads changed type on every iteration
+  ---
+  duration_ms: 76.293583
+  type: 'test'
+  ...
+# Subtest: runtime arithmetic error stops the loop and following statements
+ok 41 - runtime arithmetic error stops the loop and following statements
+  ---
+  duration_ms: 199.640167
+  type: 'test'
+  ...
+# Subtest: reject while(){}
+ok 42 - reject while(){}
+  ---
+  duration_ms: 56.113292
+  type: 'test'
+  ...
+# Subtest: reject while 1 {}
+ok 43 - reject while 1 {}
+  ---
+  duration_ms: 41.91175
+  type: 'test'
+  ...
+# Subtest: reject while(1) print 1;
+ok 44 - reject while(1) print 1;
+  ---
+  duration_ms: 43.018708
+  type: 'test'
+  ...
+# Subtest: reject while($x+1){}
+ok 45 - reject while($x+1){}
+  ---
+  duration_ms: 42.9205
+  type: 'test'
+  ...
+# Subtest: reject while($x=$x){}
+ok 46 - reject while($x=$x){}
+  ---
+  duration_ms: 40.4085
+  type: 'test'
+  ...
+# Subtest: reject while($x++){}
+ok 47 - reject while($x++){}
+  ---
+  duration_ms: 45.082167
+  type: 'test'
+  ...
+# Subtest: reject while(my $x=1){}
+ok 48 - reject while(my $x=1){}
+  ---
+  duration_ms: 40.463125
+  type: 'test'
+  ...
+# Subtest: reject while($x<$y){}
+ok 49 - reject while($x<$y){}
+  ---
+  duration_ms: 42.778125
+  type: 'test'
+  ...
+# Subtest: reject while(1<2){}
+ok 50 - reject while(1<2){}
+  ---
+  duration_ms: 42.415417
+  type: 'test'
+  ...
+# Subtest: reject while(($x)){}
+ok 51 - reject while(($x)){}
+  ---
+  duration_ms: 40.31975
+  type: 'test'
+  ...
+# Subtest: reject while(0){}else{}
+ok 52 - reject while(0){}else{}
+  ---
+  duration_ms: 51.268458
+  type: 'test'
+  ...
+# Subtest: reject while(0){}elsif(1){}
+ok 53 - reject while(0){}elsif(1){}
+  ---
+  duration_ms: 51.456916
+  type: 'test'
+  ...
+# Subtest: reject print 1 while(0);
+ok 54 - reject print 1 while(0);
+  ---
+  duration_ms: 46.980458
+  type: 'test'
+  ...
+# Subtest: future syntax stays rejected even inside a never executed loop
+ok 55 - future syntax stays rejected even inside a never executed loop
+  ---
+  duration_ms: 260.717958
+  type: 'test'
+  ...
+# Subtest: 16-bit wrap changes the next condition without an arithmetic trap
+ok 56 - 16-bit wrap changes the next condition without an arithmetic trap
+  ---
+  duration_ms: 176.645167
+  type: 'test'
+  ...
+# Subtest: M4 successful sources also run through M5
+ok 57 - M4 successful sources also run through M5
+  ---
+  duration_ms: 11590.675084
+  type: 'test'
+  ...
+# Subtest: demo
+ok 58 - demo
+  ---
+  duration_ms: 238.524209
+  type: 'test'
+  ...
+# Subtest: portable M5 session matches CLI for loops, nesting and runtime errors
+ok 59 - portable M5 session matches CLI for loops, nesting and runtime errors
+  ---
+  duration_ms: 629.733416
+  type: 'test'
+  ...
+# Subtest: stepping observes fresh undef, per-iteration scope release and reused OP ids
+ok 60 - stepping observes fresh undef, per-iteration scope release and reused OP ids
+  ---
+  duration_ms: 104.318583
+  type: 'test'
+  ...
+# Subtest: pause resumes an infinite loop, stop and timeout remain distinct from die
+ok 61 - pause resumes an infinite loop, stop and timeout remain distinct from die
+  ---
+  duration_ms: 235.872125
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16433.098958

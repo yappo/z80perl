@@ -1,0 +1,424 @@
+TAP version 13
+# Subtest: warning loops reuse values and leave stacks empty
+ok 1 - warning loops reuse values and leave stacks empty
+  ---
+  duration_ms: 5907.948792
+  type: 'test'
+  ...
+# Subtest: M1 to M5 executable bytes remain reproducible
+ok 2 - M1 to M5 executable bytes remain reproducible
+  ---
+  duration_ms: 59.379375
+  type: 'test'
+  ...
+# Subtest: maximum argument count allowed by the OP budget and its boundary
+ok 3 - maximum argument count allowed by the OP budget and its boundary
+  ---
+  duration_ms: 5637.895125
+  type: 'test'
+  ...
+# Subtest: joined output can exceed the constant arena without allocating another string
+ok 4 - joined output can exceed the constant arena without allocating another string
+  ---
+  duration_ms: 338.330333
+  type: 'test'
+  ...
+# Subtest: malformed diagnostic operands are rejected by the CPU before output
+ok 5 - malformed diagnostic operands are rejected by the CPU before output
+  ---
+  duration_ms: 118.935875
+  type: 'test'
+  ...
+# Subtest: warn text
+ok 6 - warn text
+  ---
+  duration_ms: 95.806125
+  type: 'test'
+  ...
+# Subtest: warn newline
+ok 7 - warn newline
+  ---
+  duration_ms: 81.119375
+  type: 'test'
+  ...
+# Subtest: warn newline-only
+ok 8 - warn newline-only
+  ---
+  duration_ms: 68.545167
+  type: 'test'
+  ...
+# Subtest: warn embedded-newline
+ok 9 - warn embedded-newline
+  ---
+  duration_ms: 68.850875
+  type: 'test'
+  ...
+# Subtest: warn cr
+ok 10 - warn cr
+  ---
+  duration_ms: 71.460958
+  type: 'test'
+  ...
+# Subtest: warn crlf
+ok 11 - warn crlf
+  ---
+  duration_ms: 72.916292
+  type: 'test'
+  ...
+# Subtest: warn many
+ok 12 - warn many
+  ---
+  duration_ms: 90.245
+  type: 'test'
+  ...
+# Subtest: warn minmax
+ok 13 - warn minmax
+  ---
+  duration_ms: 84.870875
+  type: 'test'
+  ...
+# Subtest: warn zero
+ok 14 - warn zero
+  ---
+  duration_ms: 70.771
+  type: 'test'
+  ...
+# Subtest: warn zero-string
+ok 15 - warn zero-string
+  ---
+  duration_ms: 69.187041
+  type: 'test'
+  ...
+# Subtest: warn tail-empty
+ok 16 - warn tail-empty
+  ---
+  duration_ms: 81.288
+  type: 'test'
+  ...
+# Subtest: warn tail-iv
+ok 17 - warn tail-iv
+  ---
+  duration_ms: 75.730375
+  type: 'test'
+  ...
+# Subtest: warn prefix-empty
+ok 18 - warn prefix-empty
+  ---
+  duration_ms: 82.074625
+  type: 'test'
+  ...
+# Subtest: warn arithmetic
+ok 19 - warn arithmetic
+  ---
+  duration_ms: 111.697875
+  type: 'test'
+  ...
+# Subtest: die text
+ok 20 - die text
+  ---
+  duration_ms: 65.918292
+  type: 'test'
+  ...
+# Subtest: die newline
+ok 21 - die newline
+  ---
+  duration_ms: 63.558708
+  type: 'test'
+  ...
+# Subtest: die newline-only
+ok 22 - die newline-only
+  ---
+  duration_ms: 61.521541
+  type: 'test'
+  ...
+# Subtest: die embedded-newline
+ok 23 - die embedded-newline
+  ---
+  duration_ms: 62.920417
+  type: 'test'
+  ...
+# Subtest: die cr
+ok 24 - die cr
+  ---
+  duration_ms: 62.521416
+  type: 'test'
+  ...
+# Subtest: die crlf
+ok 25 - die crlf
+  ---
+  duration_ms: 61.132792
+  type: 'test'
+  ...
+# Subtest: die many
+ok 26 - die many
+  ---
+  duration_ms: 81.494375
+  type: 'test'
+  ...
+# Subtest: die minmax
+ok 27 - die minmax
+  ---
+  duration_ms: 74.52175
+  type: 'test'
+  ...
+# Subtest: die zero
+ok 28 - die zero
+  ---
+  duration_ms: 59.2135
+  type: 'test'
+  ...
+# Subtest: die zero-string
+ok 29 - die zero-string
+  ---
+  duration_ms: 60.214292
+  type: 'test'
+  ...
+# Subtest: die tail-empty
+ok 30 - die tail-empty
+  ---
+  duration_ms: 69.9535
+  type: 'test'
+  ...
+# Subtest: die tail-iv
+ok 31 - die tail-iv
+  ---
+  duration_ms: 66.463792
+  type: 'test'
+  ...
+# Subtest: die prefix-empty
+ok 32 - die prefix-empty
+  ---
+  duration_ms: 72.472583
+  type: 'test'
+  ...
+# Subtest: die arithmetic
+ok 33 - die arithmetic
+  ---
+  duration_ms: 99.041666
+  type: 'test'
+  ...
+# Subtest: warn empty ''
+ok 34 - warn empty ''
+  ---
+  duration_ms: 51.919666
+  type: 'test'
+  ...
+# Subtest: warn empty $unset
+ok 35 - warn empty $unset
+  ---
+  duration_ms: 52.746334
+  type: 'test'
+  ...
+# Subtest: warn empty '', $unset, ''
+ok 36 - warn empty '', $unset, ''
+  ---
+  duration_ms: 64.826542
+  type: 'test'
+  ...
+# Subtest: die empty ''
+ok 37 - die empty ''
+  ---
+  duration_ms: 49.397584
+  type: 'test'
+  ...
+# Subtest: die empty $unset
+ok 38 - die empty $unset
+  ---
+  duration_ms: 52.309292
+  type: 'test'
+  ...
+# Subtest: die empty '', $unset, ''
+ok 39 - die empty '', $unset, ''
+  ---
+  duration_ms: 62.26175
+  type: 'test'
+  ...
+# Subtest: warn-then-die
+ok 40 - warn-then-die
+  ---
+  duration_ms: 71.864208
+  type: 'test'
+  ...
+# Subtest: repeated-warnings
+ok 41 - repeated-warnings
+  ---
+  duration_ms: 101.169834
+  type: 'test'
+  ...
+# Subtest: choose-branches
+ok 42 - choose-branches
+  ---
+  duration_ms: 153.743292
+  type: 'test'
+  ...
+# Subtest: die-in-nested-loop
+ok 43 - die-in-nested-loop
+  ---
+  duration_ms: 129.336209
+  type: 'test'
+  ...
+# Subtest: skip-die
+ok 44 - skip-die
+  ---
+  duration_ms: 121.40475
+  type: 'test'
+  ...
+# Subtest: mutable-values
+ok 45 - mutable-values
+  ---
+  duration_ms: 84.905167
+  type: 'test'
+  ...
+# Subtest: keyword-names
+ok 46 - keyword-names
+  ---
+  duration_ms: 88.094334
+  type: 'test'
+  ...
+# Subtest: multiline
+ok 47 - multiline
+  ---
+  duration_ms: 61.548292
+  type: 'test'
+  ...
+# Subtest: crlf-source
+ok 48 - crlf-source
+  ---
+  duration_ms: 54.952334
+  type: 'test'
+  ...
+# Subtest: line-10
+ok 49 - line-10
+  ---
+  duration_ms: 44.372667
+  type: 'test'
+  ...
+# Subtest: line-100
+ok 50 - line-100
+  ---
+  duration_ms: 60.69125
+  type: 'test'
+  ...
+# Subtest: line-1000
+ok 51 - line-1000
+  ---
+  duration_ms: 206.706958
+  type: 'test'
+  ...
+# Subtest: default-reset
+ok 52 - default-reset
+  ---
+  duration_ms: 60.502041
+  type: 'test'
+  ...
+# Subtest: warn-keeps-undef
+ok 53 - warn-keeps-undef
+  ---
+  duration_ms: 73.277292
+  type: 'test'
+  ...
+# Subtest: same-binding-arithmetic
+ok 54 - same-binding-arithmetic
+  ---
+  duration_ms: 67.004875
+  type: 'test'
+  ...
+# Subtest: all arguments evaluate before any diagnostic text is emitted
+ok 55 - all arguments evaluate before any diagnostic text is emitted
+  ---
+  duration_ms: 147.942416
+  type: 'test'
+  ...
+# Subtest: different-variable arithmetic and string numeric conversion stay rejected
+ok 56 - different-variable arithmetic and string numeric conversion stay rejected
+  ---
+  duration_ms: 87.673291
+  type: 'test'
+  ...
+# Subtest: reject warn;
+ok 57 - reject warn;
+  ---
+  duration_ms: 39.275833
+  type: 'test'
+  ...
+# Subtest: reject die;
+ok 58 - reject die;
+  ---
+  duration_ms: 38.125625
+  type: 'test'
+  ...
+# Subtest: reject warn();
+ok 59 - reject warn();
+  ---
+  duration_ms: 40.763584
+  type: 'test'
+  ...
+# Subtest: reject die();
+ok 60 - reject die();
+  ---
+  duration_ms: 39.856667
+  type: 'test'
+  ...
+# Subtest: reject warn('x');
+ok 61 - reject warn('x');
+  ---
+  duration_ms: 39.990125
+  type: 'test'
+  ...
+# Subtest: reject die ('x');
+ok 62 - reject die ('x');
+  ---
+  duration_ms: 39.924791
+  type: 'test'
+  ...
+# Subtest: a syntax error after die is still detected before execution
+ok 63 - a syntax error after die is still detected before execution
+  ---
+  duration_ms: 38.331167
+  type: 'test'
+  ...
+# Subtest: M5 accepted programs replay with the same outputs
+ok 64 - M5 accepted programs replay with the same outputs
+  ---
+  duration_ms: 14851.928083
+  type: 'test'
+  ...
+# Subtest: demonstration and final semicolon-free die
+ok 65 - demonstration and final semicolon-free die
+  ---
+  duration_ms: 206.928791
+  type: 'test'
+  ...
+# Subtest: Node portable session and CLI observe identical stdout stderr and termination
+ok 66 - Node portable session and CLI observe identical stdout stderr and termination
+  ---
+  duration_ms: 585.126583
+  type: 'test'
+  ...
+# Subtest: step through WARN, following PRINT and terminal DIE with complete OP graph
+ok 67 - step through WARN, following PRINT and terminal DIE with complete OP graph
+  ---
+  duration_ms: 170.724208
+  type: 'test'
+  ...
+# Subtest: die preserves active scope for inspection and emits no following leave or write
+ok 68 - die preserves active scope for inspection and emits no following leave or write
+  ---
+  duration_ms: 93.12575
+  type: 'test'
+  ...
+# Subtest: host stop and timeout remain separate from a language die
+ok 69 - host stop and timeout remain separate from a language die
+  ---
+  duration_ms: 233.953792
+  type: 'test'
+  ...
+1..69
+# tests 69
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19499.08425

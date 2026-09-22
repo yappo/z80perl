@@ -1,0 +1,150 @@
+; WARN/DIE consume already evaluated arguments in source order. No joined
+; string allocation is needed for the current undef/IV/immutable-PV subset.
+pp_warn:
+    XOR A
+    JP m6_diagnostic
+pp_die:
+    LD A,1
+m6_diagnostic:
+    LD (DIAG_FATAL),A
+    XOR A
+    LD (DIAG_LAST),A
+    LD L,(IX+10)
+    LD H,(IX+11)
+    LD A,H
+    OR L
+    JP Z,error_arguments
+    PUSH HL
+    LD DE,VALUE_CAPACITY+1
+    OR A
+    SBC HL,DE
+    JP NC,error_arguments
+    POP HL
+    ADD HL,HL
+    EX DE,HL
+    LD HL,(VALUE_SP)
+    LD (PRINT_END),HL
+    OR A
+    SBC HL,DE
+    JP C,error_underflow
+    PUSH HL
+    LD DE,VALUE_BASE
+    OR A
+    SBC HL,DE
+    JP C,error_underflow
+    POP HL
+    LD (PRINT_CURSOR),HL
+    LD (VALUE_SP),HL
+m6_argument:
+    LD HL,(PRINT_CURSOR)
+    LD DE,(PRINT_END)
+    OR A
+    SBC HL,DE
+    JP Z,m6_message_end
+    LD HL,(PRINT_CURSOR)
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    LD (PRINT_CURSOR),HL
+    EX DE,HL
+    CALL resolve_sv
+    LD A,(HL)
+    CP SV_UNDEF
+    JP Z,m6_argument
+    CP SV_IV
+    JP Z,m6_integer
+    CP SV_PV
+    JP NZ,error_type
+    INC HL
+    LD A,(HL)
+    OR A
+    JP NZ,error_bank
+    INC HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    LD C,(HL)
+    INC HL
+    LD B,(HL)
+    EX DE,HL
+    CALL check_string
+m6_bytes:
+    LD A,B
+    OR C
+    JP Z,m6_argument
+    LD A,(HL)
+    OUT (PORT_STDERR),A
+    LD (DIAG_LAST),A
+    INC HL
+    DEC BC
+    JP m6_bytes
+m6_integer:
+    INC HL
+    INC HL
+    LD E,(HL)
+    INC HL
+    LD H,(HL)
+    LD L,E
+    ; Decimal IV always emits at least one byte, never ends in LF.
+    LD A,48
+    LD (DIAG_LAST),A
+    BIT 7,H
+    JP Z,m6_magnitude
+    LD A,45
+    OUT (PORT_STDERR),A
+    CALL m3_neg_hl
+m6_magnitude:
+    CALL m6_unsigned
+    JP m6_argument
+; Unsigned magnitude/line number in HL. Existing checked stderr digit helper.
+m6_unsigned:
+    XOR A
+    LD (DECIMAL_STARTED),A
+    LD DE,10000
+    CALL m2_decimal_digit
+    LD DE,1000
+    CALL m2_decimal_digit
+    LD DE,100
+    CALL m2_decimal_digit
+    LD DE,10
+    CALL m2_decimal_digit
+    LD A,1
+    LD (DECIMAL_STARTED),A
+    LD DE,1
+    JP m2_decimal_digit
+m6_message_end:
+    LD A,(DIAG_LAST)
+    CP 10
+    JP Z,m6_finish
+    OR A
+    JP NZ,m6_location
+    ; NUL cannot occur in accepted source strings, so LAST=0 means empty.
+    LD A,(DIAG_FATAL)
+    OR A
+    LD HL,m6_msg_warn
+    JP Z,m6_default_message
+    LD HL,m6_msg_die
+m6_default_message:
+    CALL m2_write_message
+m6_location:
+    LD HL,m2_msg_location
+    CALL m2_write_message
+    LD HL,(ERROR_LINE)
+    CALL m6_unsigned
+    LD HL,m2_msg_end
+    CALL m2_write_message
+m6_finish:
+    LD A,(DIAG_FATAL)
+    OR A
+    JP Z,m3_statement_done
+    ; Terminal language failure: keep pad/scope for inspection, clear consumed
+    ; temporaries and discard handler call frames. No next OP or unwind/resume.
+    LD HL,0
+    LD (TEMP_COUNT),HL
+    LD SP,CPU_STACK_TOP
+    LD A,E_DIE
+    JP machine_exit
+m6_msg_warn: DB "Warning: something's wrong",0
+m6_msg_die: DB "Died",0

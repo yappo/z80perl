@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: web image matches the committed M2 machine code byte for byte
+ok 1 - web image matches the committed M2 machine code byte for byte
+  ---
+  duration_ms: 1.771875
+  type: 'test'
+  ...
+# Subtest: one-T-state slices cannot duplicate bus writes or OUT events
+ok 2 - one-T-state slices cannot duplicate bus writes or OUT events
+  ---
+  duration_ms: 77.021417
+  type: 'test'
+  ...
+# Subtest: browser path matches CLI execution and tree observations
+ok 3 - browser path matches CLI execution and tree observations
+  ---
+  duration_ms: 216.500542
+  type: 'test'
+  ...
+# Subtest: compile-only pauses with the complete tree and no executed OP
+ok 4 - compile-only pauses with the complete tree and no executed OP
+  ---
+  duration_ms: 15.860459
+  type: 'test'
+  ...
+# Subtest: next-OP stepping pauses before handlers and consumes PRINT arguments exactly once
+ok 5 - next-OP stepping pauses before handlers and consumes PRINT arguments exactly once
+  ---
+  duration_ms: 39.781958
+  type: 'test'
+  ...
+# Subtest: manual pause preserves state and run resumes the same machine
+ok 6 - manual pause preserves state and run resumes the same machine
+  ---
+  duration_ms: 33.461167
+  type: 'test'
+  ...
+# Subtest: stop is a host action, has no forged exit status, and prevents resumption
+ok 7 - stop is a host action, has no forged exit status, and prevents resumption
+  ---
+  duration_ms: 0.211917
+  type: 'test'
+  ...
+# Subtest: total T-state budget survives repeated slices and yields a distinct timeout
+ok 8 - total T-state budget survives repeated slices and yields a distinct timeout
+  ---
+  duration_ms: 2.0415
+  type: 'test'
+  ...
+# Subtest: a new session cannot retain previous output or runtime state
+ok 9 - a new session cannot retain previous output or runtime state
+  ---
+  duration_ms: 16.33675
+  type: 'test'
+  ...
+# Subtest: compile failure never enters runops even in step mode
+ok 10 - compile failure never enters runops even in step mode
+  ---
+  duration_ms: 8.685375
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 491.864208

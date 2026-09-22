@@ -5,6 +5,7 @@ import { inspectResult as inspectM2 } from '../tools/shared/m2-inspect.mjs';
 import { m3Options } from '../tools/shared/m3-input.mjs';
 import { inspectResult as inspectM3 } from '../tools/shared/m3-inspect.mjs';
 
+import { m6Options } from '../tools/shared/m6-input.mjs';
 import { m4Options } from '../tools/shared/m4-input.mjs';
 import { inspectResult as inspectM4 } from '../tools/shared/m4-inspect.mjs';
 
@@ -12,8 +13,8 @@ import { inspectResult as inspectM4 } from '../tools/shared/m4-inspect.mjs';
 export class ExecutionSession {
   constructor(metadata, binary, source, { maxTstates = 20_000_000, sliceTstates = 25_000 } = {}) {
     this.metadata = metadata;
-    this.inputOptions = ['M4','M5'].includes(metadata.stage) ? m4Options : metadata.stage === 'M3' ? m3Options : m2Options;
-    this.inspect = ['M4','M5'].includes(metadata.stage) ? inspectM4 : metadata.stage === 'M3' ? inspectM3 : inspectM2;
+    this.inputOptions = metadata.stage === 'M6' ? m6Options : ['M4','M5'].includes(metadata.stage) ? m4Options : metadata.stage === 'M3' ? m3Options : m2Options;
+    this.inspect = ['M4','M5','M6'].includes(metadata.stage) ? inspectM4 : metadata.stage === 'M3' ? inspectM3 : inspectM2;
     this.source = source;
     this.bytes = new TextEncoder().encode(source);
     this.sliceTstates = sliceTstates;
