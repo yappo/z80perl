@@ -41,7 +41,7 @@ function controls() {
     status === 'running' ? `${phases[result?.phase ?? 0]} · Web Worker` :
     status === 'timeout' ? '20,000,000 T-state の上限に達しました' :
     status === 'stopped' ? 'ホスト側から停止しました' :
-    result ? `終了通知 ${result.exitCode ?? 'なし'} · ${number(result.tstates)} T-state` : metadata?.stage === 'M4' ? 'if・elsif・else とレキシカルブロックに対応' : metadata?.stage === 'M3' ? '変数・undef・16ビット四則演算・増減に対応' : '文字列・print・複数文に対応');
+    result ? `終了通知 ${result.exitCode ?? 'なし'} · ${number(result.tstates)} T-state` : metadata?.stage === 'M5' ? 'while・条件分岐と反復ごとの変数初期化に対応' : metadata?.stage === 'M4' ? 'if・elsif・else とレキシカルブロックに対応' : metadata?.stage === 'M3' ? '変数・undef・16ビット四則演算・増減に対応' : '文字列・print・複数文に対応');
   text('control-note', paused ? '「次の OP」は次の開始通知まで進みます。ソースの編集はリセット後にできます。' :
     '「解析まで」で木を作り、「次の OP」で実行を追えます。');
 }
@@ -159,13 +159,19 @@ function renderTree() {
     const box = $('op-tree').getBoundingClientRect(), node = activeNode.getBoundingClientRect();
     if (node.top < box.top || node.bottom > box.bottom) $('op-tree').scrollTop += node.top - box.top - 20;
   }
-  text('edge-label', metadata?.stage === 'M4' ? '分岐先 · 詳細は OP を選択' : 'NEXT · 実行順');
-  if (metadata?.stage === 'M4') {
+  text('edge-label', ['M4','M5'].includes(metadata?.stage) ? '分岐先 · 詳細は OP を選択' : 'NEXT · 実行順');
+  if (['M4','M5'].includes(metadata?.stage)) {
     const fragment = document.createDocumentFragment();
     fragment.append(el('span', `入口 #${result.entry}`));
     for (const op of result.ops.filter(op=>op.kind===23)) {
       const button = el('button', `#${op.id}: 真 → #${op.trueNext} / 偽 → #${op.falseNext}`, op.id === current ? 'current' : '');
       button.dataset.op=op.id; fragment.append(button);
+    }
+    if (metadata.stage === 'M5') {
+      for (const op of result.ops.filter(op=>op.kind===16)) {
+        const button = el('button', `#${op.id} LEAVE → #${op.next}`, op.id === current ? 'current' : '');
+        button.dataset.op=op.id; fragment.append(button);
+      }
     }
     $('execution-order').replaceChildren(fragment);
     return;
@@ -216,7 +222,7 @@ function render() {
   rows('trace-rows', trace.slice(-200).map((t, i) => [Math.max(0, trace.length - 200) + i + 1,
     `#${t.id} ${opName(r.ops.find(op => op.id === t.id))}`, r.ops.find(op => op.id === t.id)?.line ?? '—', number(t.tstates)]));
   text('trace-note', trace.length ? `開始通知 ${r.traceCount} 回。表示は末尾200件まで。${r.traceTruncated ? '保存上限以後の通知は未保存です。' : ''}` : 'まだ OP は実行されていません。');
-  $('variables-panel').hidden = !['M3','M4'].includes(metadata?.stage);
+  $('variables-panel').hidden = !['M3','M4','M5'].includes(metadata?.stage);
   text('variables-state', r?.pads ? [
     'LEXICAL PAD', ...r.pads.map(p=>`${p.name} #${p.value.id} scope ${p.scope}: ${valueText(p.value)}`),
     '\nMAIN GLOBALS', ...r.globals.map(p=>`${p.name} #${p.value.id}: ${valueText(p.value)}${p.materialized?'':' (未設定)'}`),
@@ -242,10 +248,10 @@ worker.onmessage = ({ data }) => {
   if (data.type === 'ready') {
     metadata = data.metadata; ready = true; status = 'ready';
     text('stage-label', metadata.stage ?? 'M2');
-    text('stage-description', metadata.stage === 'M4' ? '条件分岐とブロック' : metadata.stage === 'M3' ? '変数と16ビット演算' : '文字列と print');
-    if (['M3','M4'].includes(metadata.stage)) {
+    text('stage-description', metadata.stage === 'M5' ? '反復と条件分岐' : metadata.stage === 'M4' ? '条件分岐とブロック' : metadata.stage === 'M3' ? '変数と16ビット演算' : '文字列と print');
+    if (['M3','M4','M5'].includes(metadata.stage)) {
       samples.variables = metadata.example;
-      const option = el('option', metadata.stage === 'M4' ? '条件分岐とスコープ' : '変数と16ビット演算'); option.value = 'variables'; $('sample').prepend(option);
+      const option = el('option', metadata.stage === 'M5' ? '反復と変数の寿命' : metadata.stage === 'M4' ? '条件分岐とスコープ' : '変数と16ビット演算'); option.value = 'variables'; $('sample').prepend(option);
       $('sample').value = 'variables'; $('source').value = samples.variables;
     }
     text('build-label', `Perl ${metadata.perl} reference · ${metadata.binarySha256.slice(0, 8)}`); render(); return;

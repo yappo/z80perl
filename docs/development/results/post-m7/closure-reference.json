@@ -1,0 +1,44 @@
+{
+  "checked_on": "2026-09-22",
+  "execution": "reference Perl only; unsupported by current Z80 runtime",
+  "perl_version": "v5.44.0",
+  "source": "examples/post-m7/closure-lifetime.pl",
+  "source_sha256": "d7c8b0850f1bb155a58ebdbf372d4f9601a683179419982c7ad725cf430641d5",
+  "command": [
+    "build/m0/reference/perl-5.44.0/perl",
+    "-Ibuild/m0/reference/perl-5.44.0/lib",
+    "examples/post-m7/closure-lifetime.pl"
+  ],
+  "environment": {
+    "LC_ALL": "C",
+    "PERL5OPT": "unset",
+    "PERL5LIB": "unset"
+  },
+  "stdout": "count: 1\ncount: 2\ncount: 3\nhoge\n",
+  "stderr": "",
+  "exit_code": 0,
+  "compile_options": [
+    "Compiled at Sep 20 2026 13:16:34",
+    "HAS_TIMES",
+    "PERLIO_LAYERS",
+    "PERL_HASH_FUNC_SIPHASH13",
+    "PERL_HASH_USE_SBOX32",
+    "USE_64_BIT_ALL",
+    "USE_64_BIT_INT",
+    "USE_LARGE_FILES",
+    "USE_LOCALE_NUMERIC",
+    "USE_LOCALE_TIME",
+    "USE_PERLIO",
+    "HAS_LONG_DOUBLE",
+    "HAS_STRTOLD",
+    "PERL_COPY_ON_WRITE",
+    "PERL_MALLOC_WRAP",
+    "PERL_OP_PARENT",
+    "PERL_PRESERVE_IVUV",
+    "PERL_USE_SAFE_PUTENV",
+    "USE_LOCALE",
+    "USE_LOCALE_CTYPE",
+    "USE_PERL_ATOF"
+  ],
+  "reference_count_trace": "not measured"
+}

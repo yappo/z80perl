@@ -1,6 +1,6 @@
 # Z80 Perl 最小言語仕様 — M0
 
-更新日: 2026-09-21。M0〜M3 はユーザー承認済み。M4 は if・elsif・else とソース block・符号付き比較を実装・検証し、ユーザー確認待ち。[対応範囲と証拠](development/m4.md)。while・warn・die は未実装。以下の言語仕様全体が実装済みという意味ではない。
+更新日: 2026-09-22。M0〜M4 はユーザー承認済み。M5 は while と反復ごとの変数初期化を実装・検証し、ユーザー確認待ち。[対応範囲と証拠](development/m5.md)。warn・die は未実装。以下の言語仕様全体が実装済みという意味ではない。
 
 参照版は **Perl 5.44.0**。取得元と SHA-256 は [reference-perl.json](../reference-perl.json) に固定する。変更にはユーザーの合意が必要。以下は今回作る部分集合の仕様であり、Perl 全体との互換宣言ではない。
 
@@ -37,7 +37,7 @@
 
 ## 3. 文と式
 
-文法の試作は [perly-mini.y](../grammar/perly-mini.y)。全文法側に意味処理はまだない。M2 の文字列 print の文法と OP 生成は [perly-m2.y](../grammar/perly-m2.y) と [Z80 実装](../runtime/m2.asm) にある。名前解決・変数・数値は [perly-m3.y](../grammar/perly-m3.y) と [M3 実装](../runtime/m3.asm)で対応した。条件分岐・block は [perly-m4.y](../grammar/perly-m4.y) と [M4 の実行契約](m4-control-flow.md)にある。
+文法の試作は [perly-mini.y](../grammar/perly-mini.y)。全文法側に意味処理はまだない。M2 の文字列 print の文法と OP 生成は [perly-m2.y](../grammar/perly-m2.y) と [Z80 実装](../runtime/m2.asm) にある。名前解決・変数・数値は [perly-m3.y](../grammar/perly-m3.y) と [M3 実装](../runtime/m3.asm)で対応した。条件分岐・block は [perly-m4.y](../grammar/perly-m4.y) と [M4 の実行契約](m4-control-flow.md)にある。while は [perly-m5.y](../grammar/perly-m5.y) と [M5 の実行契約](m5-loops.md)で対応した。
 
 ```perl
 my $x;
@@ -87,6 +87,8 @@ die 'hello'
 3. `my` の名前を新たに可視にするのは文の終了時。`my $x = $x + $x;` の右辺は両方とも以前の束縛を参照する。同じスコープの再宣言も別の変数。
 4. 内側の宣言は外側の値を上書きしない。ブロック内から外側へ代入した場合、その更新をブロック終了時に巻き戻さない。グローバル値も保持する。
 5. ループ本体の宣言は毎回実行する。初期値なしの `my` は反復ごとに undef から始まる。参照・クロージャは非対応のため、それらのための寿命延長は要求しない。
+
+この寿命規則は初期の対応構文内に限る。Perl 本体の捕捉された変数の寿命、参照カウント、print と引用構文の拡張は [M7 後の検討事項](post-m7-backlog.md)に記録する。現在の pad の固定枠・LEAVE によるクリアが Perl 本体の寿命管理すべてに相当するとは扱わない。
 
 ## 6. if・elsif・else・while
 

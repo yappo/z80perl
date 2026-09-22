@@ -1,0 +1,356 @@
+[
+  {
+    "kind": "portable session under Node",
+    "source": "my $n=0;while($n<3){print $n;$n++;}",
+    "status": "normal",
+    "stdout": "012",
+    "stderr": "",
+    "tstates": 420390,
+    "trace": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      11,
+      9,
+      6,
+      7,
+      8,
+      10,
+      3,
+      4,
+      5,
+      11,
+      9,
+      6,
+      7,
+      8,
+      10,
+      3,
+      4,
+      5,
+      11,
+      9,
+      6,
+      7,
+      8,
+      10,
+      3,
+      4,
+      5,
+      11,
+      12
+    ]
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "my $n=2;while($n){my $x;if($n==1){$x++;print $x;}$n--;}",
+    "status": "normal",
+    "stdout": "1",
+    "stderr": "",
+    "tstates": 531749,
+    "trace": [
+      1,
+      2,
+      3,
+      18,
+      16,
+      4,
+      5,
+      6,
+      7,
+      13,
+      14,
+      15,
+      17,
+      3,
+      18,
+      16,
+      4,
+      5,
+      6,
+      7,
+      13,
+      11,
+      8,
+      9,
+      10,
+      12,
+      14,
+      15,
+      17,
+      3,
+      18,
+      19
+    ]
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "my $n=0;while($n<1){$n='x';}",
+    "status": "abnormal",
+    "stdout": "",
+    "stderr": "Z80 numeric type error at case.pl line 1.\n",
+    "tstates": 365148,
+    "trace": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      10,
+      8,
+      6,
+      7,
+      9,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "source": "my $i=0;while($i<2){my $x;$x++;print $x;$i++;}",
+    "kind": "per-OP lifetime observations",
+    "steps": [
+      {
+        "op": 1,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": ""
+      },
+      {
+        "op": 2,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": ""
+      },
+      {
+        "op": 3,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": ""
+      },
+      {
+        "op": 4,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": ""
+      },
+      {
+        "op": 5,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": ""
+      },
+      {
+        "op": 13,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 1,
+        "stdout": ""
+      },
+      {
+        "op": 11,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": ""
+      },
+      {
+        "op": 6,
+        "xTag": 0,
+        "x": 0,
+        "scope": 2,
+        "temp": 0,
+        "stdout": ""
+      },
+      {
+        "op": 7,
+        "xTag": 0,
+        "x": 0,
+        "scope": 2,
+        "temp": 0,
+        "stdout": ""
+      },
+      {
+        "op": 8,
+        "xTag": 1,
+        "x": 1,
+        "scope": 2,
+        "temp": 0,
+        "stdout": ""
+      },
+      {
+        "op": 9,
+        "xTag": 1,
+        "x": 1,
+        "scope": 2,
+        "temp": 0,
+        "stdout": ""
+      },
+      {
+        "op": 10,
+        "xTag": 1,
+        "x": 1,
+        "scope": 2,
+        "temp": 0,
+        "stdout": "1"
+      },
+      {
+        "op": 12,
+        "xTag": 1,
+        "x": 1,
+        "scope": 2,
+        "temp": 0,
+        "stdout": "1"
+      },
+      {
+        "op": 3,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": "1"
+      },
+      {
+        "op": 4,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": "1"
+      },
+      {
+        "op": 5,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": "1"
+      },
+      {
+        "op": 13,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 1,
+        "stdout": "1"
+      },
+      {
+        "op": 11,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": "1"
+      },
+      {
+        "op": 6,
+        "xTag": 0,
+        "x": 0,
+        "scope": 2,
+        "temp": 0,
+        "stdout": "1"
+      },
+      {
+        "op": 7,
+        "xTag": 0,
+        "x": 0,
+        "scope": 2,
+        "temp": 0,
+        "stdout": "1"
+      },
+      {
+        "op": 8,
+        "xTag": 1,
+        "x": 1,
+        "scope": 2,
+        "temp": 0,
+        "stdout": "1"
+      },
+      {
+        "op": 9,
+        "xTag": 1,
+        "x": 1,
+        "scope": 2,
+        "temp": 0,
+        "stdout": "1"
+      },
+      {
+        "op": 10,
+        "xTag": 1,
+        "x": 1,
+        "scope": 2,
+        "temp": 0,
+        "stdout": "11"
+      },
+      {
+        "op": 12,
+        "xTag": 1,
+        "x": 1,
+        "scope": 2,
+        "temp": 0,
+        "stdout": "11"
+      },
+      {
+        "op": 3,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": "11"
+      },
+      {
+        "op": 4,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": "11"
+      },
+      {
+        "op": 5,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": "11"
+      },
+      {
+        "op": 13,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 1,
+        "stdout": "11"
+      },
+      {
+        "op": 14,
+        "xTag": 0,
+        "x": 0,
+        "scope": 0,
+        "temp": 0,
+        "stdout": "11"
+      }
+    ]
+  },
+  {
+    "source": "while(1){}",
+    "userStop": "stopped",
+    "hostLimit": "timeout",
+    "exitCode": null,
+    "tstates": 900000
+  }
+]

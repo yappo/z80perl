@@ -1,0 +1,832 @@
+[
+  {
+    "name": "plateau-1",
+    "source": "my $i=0;while($i<1){my $x;$x++;if($x==1){my $s='reuse';$saved=$s;}$g++;$i++;}print $i,',',$g,',',$saved;",
+    "stdout": "1,1,reuse",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 808371,
+    "traceCount": 34,
+    "opCount": 30,
+    "svCount": 6,
+    "parserHighWaterBytes": 320,
+    "valueHighWaterBytes": 10,
+    "temporaryHighWater": 1,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 2,
+        "name": "$x",
+        "scope": 1,
+        "visible": false,
+        "value": {
+          "id": 258,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 3,
+        "name": "$s",
+        "scope": 2,
+        "visible": false,
+        "value": {
+          "id": 259,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "nameId": 4,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 385,
+          "tag": 2,
+          "bank": 0,
+          "address": 26624,
+          "length": 5,
+          "integer": 26624,
+          "bytes": [
+            114,
+            101,
+            117,
+            115,
+            101
+          ]
+        }
+      },
+      {
+        "nameId": 5,
+        "name": "$g",
+        "materialized": true,
+        "value": {
+          "id": 386,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 7,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 1,
+        "tstates": 747236
+      },
+      {
+        "phase": 2,
+        "tstates": 747488
+      },
+      {
+        "phase": 3,
+        "tstates": 808336
+      }
+    ]
+  },
+  {
+    "name": "plateau-metrics-1",
+    "iterations": 1,
+    "metrics": {
+      "ops": 30,
+      "svs": 6,
+      "names": 5,
+      "pads": 3,
+      "globals": 2,
+      "constants": 7,
+      "parser": 320,
+      "value": 10,
+      "cpu": 14,
+      "temp": 1,
+      "scope": 4
+    },
+    "tstates": 808371,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 1,
+        "tstates": 747236
+      },
+      {
+        "phase": 2,
+        "tstates": 747488
+      },
+      {
+        "phase": 3,
+        "tstates": 808336
+      }
+    ],
+    "traceCount": 34,
+    "traceTruncated": false
+  },
+  {
+    "name": "plateau-10",
+    "source": "my $i=0;while($i<10){my $x;$x++;if($x==1){my $s='reuse';$saved=$s;}$g++;$i++;}print $i,',',$g,',',$saved;",
+    "stdout": "10,10,reuse",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 1136157,
+    "traceCount": 223,
+    "opCount": 30,
+    "svCount": 6,
+    "parserHighWaterBytes": 320,
+    "valueHighWaterBytes": 10,
+    "temporaryHighWater": 1,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 10,
+          "length": 0,
+          "integer": 10,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 2,
+        "name": "$x",
+        "scope": 1,
+        "visible": false,
+        "value": {
+          "id": 258,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 3,
+        "name": "$s",
+        "scope": 2,
+        "visible": false,
+        "value": {
+          "id": 259,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "nameId": 4,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 385,
+          "tag": 2,
+          "bank": 0,
+          "address": 26624,
+          "length": 5,
+          "integer": 26624,
+          "bytes": [
+            114,
+            101,
+            117,
+            115,
+            101
+          ]
+        }
+      },
+      {
+        "nameId": 5,
+        "name": "$g",
+        "materialized": true,
+        "value": {
+          "id": 386,
+          "tag": 1,
+          "bank": 0,
+          "address": 10,
+          "length": 0,
+          "integer": 10,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 7,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 1,
+        "tstates": 748248
+      },
+      {
+        "phase": 2,
+        "tstates": 748500
+      },
+      {
+        "phase": 3,
+        "tstates": 1136122
+      }
+    ]
+  },
+  {
+    "name": "plateau-metrics-10",
+    "iterations": 10,
+    "metrics": {
+      "ops": 30,
+      "svs": 6,
+      "names": 5,
+      "pads": 3,
+      "globals": 2,
+      "constants": 7,
+      "parser": 320,
+      "value": 10,
+      "cpu": 14,
+      "temp": 1,
+      "scope": 4
+    },
+    "tstates": 1136157,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 1,
+        "tstates": 748248
+      },
+      {
+        "phase": 2,
+        "tstates": 748500
+      },
+      {
+        "phase": 3,
+        "tstates": 1136122
+      }
+    ],
+    "traceCount": 223,
+    "traceTruncated": false
+  },
+  {
+    "name": "plateau-100",
+    "source": "my $i=0;while($i<100){my $x;$x++;if($x==1){my $s='reuse';$saved=$s;}$g++;$i++;}print $i,',',$g,',',$saved;",
+    "stdout": "100,100,reuse",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 4404049,
+    "traceCount": 2113,
+    "opCount": 30,
+    "svCount": 6,
+    "parserHighWaterBytes": 320,
+    "valueHighWaterBytes": 10,
+    "temporaryHighWater": 1,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 100,
+          "length": 0,
+          "integer": 100,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 2,
+        "name": "$x",
+        "scope": 1,
+        "visible": false,
+        "value": {
+          "id": 258,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 3,
+        "name": "$s",
+        "scope": 2,
+        "visible": false,
+        "value": {
+          "id": 259,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "nameId": 4,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 385,
+          "tag": 2,
+          "bank": 0,
+          "address": 26624,
+          "length": 5,
+          "integer": 26624,
+          "bytes": [
+            114,
+            101,
+            117,
+            115,
+            101
+          ]
+        }
+      },
+      {
+        "nameId": 5,
+        "name": "$g",
+        "materialized": true,
+        "value": {
+          "id": 386,
+          "tag": 1,
+          "bank": 0,
+          "address": 100,
+          "length": 0,
+          "integer": 100,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 7,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 1,
+        "tstates": 749228
+      },
+      {
+        "phase": 2,
+        "tstates": 749480
+      },
+      {
+        "phase": 3,
+        "tstates": 4404014
+      }
+    ]
+  },
+  {
+    "name": "plateau-metrics-100",
+    "iterations": 100,
+    "metrics": {
+      "ops": 30,
+      "svs": 6,
+      "names": 5,
+      "pads": 3,
+      "globals": 2,
+      "constants": 7,
+      "parser": 320,
+      "value": 10,
+      "cpu": 14,
+      "temp": 1,
+      "scope": 4
+    },
+    "tstates": 4404049,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 1,
+        "tstates": 749228
+      },
+      {
+        "phase": 2,
+        "tstates": 749480
+      },
+      {
+        "phase": 3,
+        "tstates": 4404014
+      }
+    ],
+    "traceCount": 2113,
+    "traceTruncated": false
+  },
+  {
+    "name": "plateau-1000",
+    "source": "my $i=0;while($i<1000){my $x;$x++;if($x==1){my $s='reuse';$saved=$s;}$g++;$i++;}print $i,',',$g,',',$saved;",
+    "stdout": "1000,1000,reuse",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 37073321,
+    "traceCount": 21013,
+    "opCount": 30,
+    "svCount": 6,
+    "parserHighWaterBytes": 320,
+    "valueHighWaterBytes": 10,
+    "temporaryHighWater": 1,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1000,
+          "length": 0,
+          "integer": 1000,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 2,
+        "name": "$x",
+        "scope": 1,
+        "visible": false,
+        "value": {
+          "id": 258,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 3,
+        "name": "$s",
+        "scope": 2,
+        "visible": false,
+        "value": {
+          "id": 259,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "nameId": 4,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 385,
+          "tag": 2,
+          "bank": 0,
+          "address": 26624,
+          "length": 5,
+          "integer": 26624,
+          "bytes": [
+            114,
+            101,
+            117,
+            115,
+            101
+          ]
+        }
+      },
+      {
+        "nameId": 5,
+        "name": "$g",
+        "materialized": true,
+        "value": {
+          "id": 386,
+          "tag": 1,
+          "bank": 0,
+          "address": 1000,
+          "length": 0,
+          "integer": 1000,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 7,
+    "traceTruncated": true,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 1,
+        "tstates": 750208
+      },
+      {
+        "phase": 2,
+        "tstates": 750460
+      },
+      {
+        "phase": 3,
+        "tstates": 37073286
+      }
+    ]
+  },
+  {
+    "name": "plateau-metrics-1000",
+    "iterations": 1000,
+    "metrics": {
+      "ops": 30,
+      "svs": 6,
+      "names": 5,
+      "pads": 3,
+      "globals": 2,
+      "constants": 7,
+      "parser": 320,
+      "value": 10,
+      "cpu": 14,
+      "temp": 1,
+      "scope": 4
+    },
+    "tstates": 37073321,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 1,
+        "tstates": 750208
+      },
+      {
+        "phase": 2,
+        "tstates": 750460
+      },
+      {
+        "phase": 3,
+        "tstates": 37073286
+      }
+    ],
+    "traceCount": 21013,
+    "traceTruncated": true
+  },
+  {
+    "source": "while(1){}",
+    "termination": "timeout",
+    "exitCode": null,
+    "tstates": 1000000,
+    "traceCount": 646,
+    "traceTruncated": true,
+    "scopeHighWaterBytes": 2
+  },
+  {
+    "source": "my $n=0;while(1){$n++;}",
+    "termination": "timeout",
+    "exitCode": null,
+    "tstates": 1000000,
+    "traceCount": 491,
+    "traceTruncated": true,
+    "scopeHighWaterBytes": 2
+  },
+  {
+    "source": "while('00'){}",
+    "termination": "timeout",
+    "exitCode": null,
+    "tstates": 1000000,
+    "traceCount": 610,
+    "traceTruncated": true,
+    "scopeHighWaterBytes": 2
+  },
+  {
+    "name": "while-op512",
+    "source": "while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}print '';",
+    "stdout": "",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 7447383,
+    "traceCount": 308,
+    "opCount": 512,
+    "svCount": 103,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 2,
+    "temporaryHighWater": 0,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 0,
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 1,
+        "tstates": 7094640
+      },
+      {
+        "phase": 2,
+        "tstates": 7094892
+      },
+      {
+        "phase": 3,
+        "tstates": 7447348
+      }
+    ]
+  },
+  {
+    "name": "while-op-overflow",
+    "source": "while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}while(0){}print '';$n++;",
+    "stdout": "",
+    "stderr": "Z80 OP capacity error at case.pl line 1.\n",
+    "code": 26,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 7099237,
+    "traceCount": 0,
+    "opCount": 512,
+    "svCount": 103,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": null,
+    "temporaryHighWater": 0,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": null,
+    "scopeBytes": null,
+    "pads": [],
+    "globals": [
+      {
+        "nameId": 1,
+        "name": "$n",
+        "materialized": false,
+        "value": {
+          "id": 385,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 3,
+        "tstates": 7099202
+      }
+    ]
+  },
+  {
+    "name": "while-nest17",
+    "source": "while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){print 1}}}}}}}}}}}}}}}}}",
+    "stdout": "",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 1352521,
+    "traceCount": 3,
+    "opCount": 87,
+    "svCount": 18,
+    "parserHighWaterBytes": 1968,
+    "valueHighWaterBytes": 2,
+    "temporaryHighWater": 0,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 0,
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 1,
+        "tstates": 1348592
+      },
+      {
+        "phase": 2,
+        "tstates": 1348844
+      },
+      {
+        "phase": 3,
+        "tstates": 1352486
+      }
+    ]
+  },
+  {
+    "name": "while-nest18",
+    "source": "while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){while(0){print 1}}}}}}}}}}}}}}}}}}",
+    "stdout": "",
+    "stderr": "Z80 parser stack capacity error at case.pl line 1.\n",
+    "code": 27,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 842553,
+    "traceCount": 0,
+    "opCount": 18,
+    "svCount": 18,
+    "parserHighWaterBytes": 2048,
+    "valueHighWaterBytes": null,
+    "temporaryHighWater": 0,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": null,
+    "scopeBytes": null,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 146250
+      },
+      {
+        "phase": 3,
+        "tstates": 842518
+      }
+    ]
+  }
+]
