@@ -55,3 +55,22 @@ Z80 の命令・フラグ・タイミングの意味は Zilog [Z80 CPU User Manu
 確保・解放のために新しい I/O ポート、割り込み、IN、IY の用途は追加していない。観測は既存の OP 通知とメモリ読み出しを使う。Z80 側で SV を操作し、ブラウザは結果を読む。バンク切り替えの先行対応もない。
 
 この方式の代償としてフィボナッチ10項の実行部分は378,196から591,216 T-stateへ増えた。全体の1,157,844→1,466,066には初期化・解析も含む。試験時のトレース OUT は有効なまま。一般の Perl プログラムの平均速度を表す測定ではない。
+
+## M10 で追加した題材：文字列を組み立て、共有し、回収する
+
+[実行契約](m10-strings.md)、[実測](development/m10.md)、D041・D042と対応付ける。M9 のソースは `7a39ac0`。現在のコードの最適性を主張する記録ではなく、どの処理をどの命令で実現したかの根拠である。
+
+| Z80 の使い方 | Perl 側の処理 | 根拠と確認 |
+| --- | --- | --- |
+| HL/DE/BC と `LDIR` | 引数を長さ計測とコピーの2回走査し、完成した連結・引用文字列を作る。HLが読取元、DEが書込先、BCが長さ。長さ0ではLDIRを呼ばない | [string-values.inc](../runtime/shared/string-values.inc) の `m10_join`。保存後に元変数を変える試験、空文字、4092B境界 |
+| `ADD HL,BC` のcarryと `SBC HL,DE` | 文字列長の桁あふれと最大長4092Bを検査する。IVのwrap規則を長さへ流用しない | `m10_measure`、`pv_alloc`。4094Bは通知38。構築前に止める |
+| 16ビットのアドレス計算と物理順の走査 | 可変長blockをfirst fitで探し、残りを分割する。解放時は隣接した空きを併合する | [string-heap.inc](../runtime/shared/string-heap.inc)。全block境界と所有者照合、断片化の容量失敗、全解放後4096B |
+| `INC DE` / `DEC DE` とゼロ判定 | PVを持つSVの個数を数える。SV自体へのスタック参照数と分ける | `pv_retain_value` / `pv_release_value`。Webで異なる二つのSVはrefs1、共有bufferのSV所有数2。最後に使用0 |
+| `PUSH/POP` による保存 | 代入のcopy元・先とSV IDを保ちながら、retain→旧値release→6Bコピーを行う | [m3-values.inc](../runtime/m3-values.inc)。自己代入・自己連結・コピー元上書きでも値を失わない |
+| `BIT 7,H`、符号反転、繰り返し減算 | -32768〜32767を十進文字列へ変換し、6Bのscratchで連結へ渡す。出力ポートへ直接送らない | `m10_iv_view` / `m10_iv_digit`。両符号・桁境界を固定Perlと比較 |
+| Aによる字句状態、16ビットの深さカウンタ | q/qqのbrace入れ子、展開名とliteral部分を区別する。lexerがQSTART/部分/QENDを生成し、parserがOPを組む | [string-lexer.inc](../runtime/shared/string-lexer.inc)、[string-actions.inc](../runtime/shared/string-actions.inc)。未終端・開始行・escape・変数境界を比較 |
+| IXを現在OPに保ったhelper呼び出し | INTERPOLATEはIX+10の部分数、CONCATは固定2個の引数を消費。結果をstackへ移し、`op_next` が次OPを読む | [string-values.inc](../runtime/shared/string-values.inc)。OPごとの所有数と実行順を試験 |
+
+新しい I/O ポート・IN・IY・割り込み用途は追加していない。stdout の OUT も既存F0のまま。printが返す1はZ80内部のIVであり、ブラウザが成功値を注入するものではない。出力接続に失敗通知がないので、失敗戻り値は今回未実装とする。
+
+フィボナッチはM9よりprint結果の生成・DISCARDが増え、OP実行591,216→638,814 T-state。新しい文字列サンプルではCPU stack最大26B、ヒープ最大32B。反復試験10/100/1000回でヒープ最大27Bのままという回収の実測と、処理コストの増加を両方示す。実機や一般入力の上界を測ったとは説明しない。

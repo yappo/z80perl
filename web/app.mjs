@@ -31,7 +31,7 @@ function controls() {
   $('export').disabled = !result;
   $('sample').disabled = locked || !ready;
   $('source').readOnly = locked || !ready;
-  text('status', status === 'abnormal' && !result?.compiled ? '解析エラー' : status === 'abnormal' && ['M6','M8','M9'].includes(metadata?.stage) && result?.exitCode === metadata?.symbols?.E_DIE ? 'die による異常終了' : labels[status] ?? '読み込み中');
+  text('status', status === 'abnormal' && !result?.compiled ? '解析エラー' : status === 'abnormal' && ['M6','M8','M9','M10'].includes(metadata?.stage) && result?.exitCode === metadata?.symbols?.E_DIE ? 'die による異常終了' : labels[status] ?? '読み込み中');
   $('status-dot').className = 'status-dot ' + status;
   text('status-detail', status === 'loading' ? 'ランタイムを準備しています' :
     status === 'error' ? 'エラーの内容を確認してください' :
@@ -41,7 +41,7 @@ function controls() {
     status === 'running' ? `${phases[result?.phase ?? 0]} · Web Worker` :
     status === 'timeout' ? '20,000,000 T-state の上限に達しました' :
     status === 'stopped' ? 'ホスト側から停止しました' :
-    result ? `終了通知 ${result.exitCode ?? 'なし'} · ${number(result.tstates)} T-state` : metadata?.stage === 'M9' ? 'SV の所有権・参照数・再利用を観測' : metadata?.stage === 'M8' ? '複数変数の算術式・条件式に対応' : ['M6','M8','M9'].includes(metadata?.stage) ? 'warn は継続、die は異常終了' : metadata?.stage === 'M5' ? 'while・条件分岐と反復ごとの変数初期化に対応' : metadata?.stage === 'M4' ? 'if・elsif・else とレキシカルブロックに対応' : metadata?.stage === 'M3' ? '変数・undef・16ビット四則演算・増減に対応' : '文字列・print・複数文に対応');
+    result ? `終了通知 ${result.exitCode ?? 'なし'} · ${number(result.tstates)} T-state` : metadata?.stage === 'M10' ? '連結・変数展開・引用構文・print の戻り値に対応' : metadata?.stage === 'M9' ? 'SV の所有権・参照数・再利用を観測' : metadata?.stage === 'M8' ? '複数変数の算術式・条件式に対応' : ['M6','M8','M9','M10'].includes(metadata?.stage) ? 'warn は継続、die は異常終了' : metadata?.stage === 'M5' ? 'while・条件分岐と反復ごとの変数初期化に対応' : metadata?.stage === 'M4' ? 'if・elsif・else とレキシカルブロックに対応' : metadata?.stage === 'M3' ? '変数・undef・16ビット四則演算・増減に対応' : '文字列・print・複数文に対応');
   text('control-note', paused ? '「次の OP」は次の開始通知まで進みます。ソースの編集はリセット後にできます。' :
     '「解析まで」で木を作り、「次の OP」で実行を追えます。');
 }
@@ -114,7 +114,7 @@ function pickOp(id) { selectedOp = id; treeKey = ''; renderTree(); renderDetail(
 $('op-tree').addEventListener('click', event => { const button = event.target.closest('[data-op]'); if (button) pickOp(Number(button.dataset.op)); });
 $('execution-order').addEventListener('click', event => { const button = event.target.closest('[data-op]'); if (button) pickOp(Number(button.dataset.op)); });
 const decode = new TextDecoder();
-const opNames = ['?', 'CONST', 'PRINT', 'PADSV', 'GVSV', 'DECLARE', 'SASSIGN', 'ADD', 'SUBTRACT', 'MULTIPLY', 'DIVIDE', 'POSITIVE', 'NEGATE', 'INC', 'DEC', 'ENTER', 'LEAVE', 'EQ', 'NE', 'LT', 'LE', 'GT', 'GE', 'COND_EXPR', 'NULL', 'WARN', 'DIE'];
+const opNames = ['?', 'CONST', 'PRINT', 'PADSV', 'GVSV', 'DECLARE', 'SASSIGN', 'ADD', 'SUBTRACT', 'MULTIPLY', 'DIVIDE', 'POSITIVE', 'NEGATE', 'INC', 'DEC', 'ENTER', 'LEAVE', 'EQ', 'NE', 'LT', 'LE', 'GT', 'GE', 'COND_EXPR', 'NULL', 'WARN', 'DIE', 'CONCAT', 'INTERPOLATE', 'DISCARD'];
 const opName = op => opNames[op?.kind] ?? '?';
 function valueText(sv) { return !sv ? '—' : sv.tag === 0 ? 'undef' : sv.tag === 1 ? String(sv.integer) : JSON.stringify(decode.decode(Uint8Array.from(sv.bytes))); }
 function svText(id) {
@@ -122,7 +122,7 @@ function svText(id) {
     ...(result?.globals ?? []).map(p=>p.value), ...(result?.temporaries ?? [])].find(v=>v.id===id));
 }
 function opPreview(op) {
-  if (metadata?.stage === 'M9' && [3,4,5,6,13,14].includes(op.kind)) {
+  if (['M9','M10'].includes(metadata?.stage) && [3,4,5,6,13,14].includes(op.kind)) {
     const binding = [...(result?.pads ?? []), ...(result?.globals ?? [])].find(b=>b.bindingId===op.operand);
     return `binding #${op.operand} ${binding?.name ?? ''} → ${binding?.value.id ? `SV #${binding.value.id} = ${valueText(binding.value)} · refs ${binding.value.refcount}` : 'SV 未確保'}`;
   } if (op.kind === 23) return `真 → #${op.trueNext} / 偽 → #${op.falseNext}`; return [1,3,4,5,6,13,14].includes(op.kind) ? `SV #${op.operand} = ${svText(op.operand)}` : [2,25,26].includes(op.kind) ? `${op.operand} arguments` : [15,16].includes(op.kind) ? `scope ${op.operand}` : ''; }
@@ -133,7 +133,7 @@ function emptyTree(message = '解析すると、Z80 が生成した木がここ�
 }
 function renderTree() {
   if (!result?.compiled) { emptyTree(result?.status === 'abnormal' ? '解析で停止しました。OP は実行していません。' : undefined); return; }
-  const key = JSON.stringify([result.ops, result.currentOp, status, selectedOp]);
+  const key = JSON.stringify([result.ops, result.currentOp, status, selectedOp, result.pads, result.globals]);
   if (key === treeKey) return;
   treeKey = key;
   const scroll = $('op-tree').scrollTop, ops = new Map(result.ops.map(op => [op.id, op]));
@@ -163,15 +163,15 @@ function renderTree() {
     const box = $('op-tree').getBoundingClientRect(), node = activeNode.getBoundingClientRect();
     if (node.top < box.top || node.bottom > box.bottom) $('op-tree').scrollTop += node.top - box.top - 20;
   }
-  text('edge-label', ['M4','M5','M6','M8','M9'].includes(metadata?.stage) ? '分岐先 · 詳細は OP を選択' : 'NEXT · 実行順');
-  if (['M4','M5','M6','M8','M9'].includes(metadata?.stage)) {
+  text('edge-label', ['M4','M5','M6','M8','M9','M10'].includes(metadata?.stage) ? '分岐先 · 詳細は OP を選択' : 'NEXT · 実行順');
+  if (['M4','M5','M6','M8','M9','M10'].includes(metadata?.stage)) {
     const fragment = document.createDocumentFragment();
     fragment.append(el('span', `入口 #${result.entry}`));
     for (const op of result.ops.filter(op=>op.kind===23)) {
       const button = el('button', `#${op.id}: 真 → #${op.trueNext} / 偽 → #${op.falseNext}`, op.id === current ? 'current' : '');
       button.dataset.op=op.id; fragment.append(button);
     }
-    if (['M5','M6','M8','M9'].includes(metadata.stage)) {
+    if (['M5','M6','M8','M9','M10'].includes(metadata.stage)) {
       for (const op of result.ops.filter(op=>op.kind===16)) {
         const button = el('button', `#${op.id} LEAVE → #${op.next}`, op.id === current ? 'current' : '');
         button.dataset.op=op.id; fragment.append(button);
@@ -226,9 +226,11 @@ function render() {
   rows('trace-rows', trace.slice(-200).map((t, i) => [Math.max(0, trace.length - 200) + i + 1,
     `#${t.id} ${opName(r.ops.find(op => op.id === t.id))}`, r.ops.find(op => op.id === t.id)?.line ?? '—', number(t.tstates)]));
   text('trace-note', trace.length ? `開始通知 ${r.traceCount} 回。表示は末尾200件まで。${r.traceTruncated ? '保存上限以後の通知は未保存です。' : ''}` : 'まだ OP は実行されていません。');
-  $('variables-panel').hidden = !['M3','M4','M5','M6','M8','M9'].includes(metadata?.stage);
+  $('variables-panel').hidden = !['M3','M4','M5','M6','M8','M9','M10'].includes(metadata?.stage);
   text('variables-state', r?.pool ? [
     `SV プール: 生存 ${r.pool.live} / ${r.pool.capacity} · 空き ${r.pool.free} · 最大 ${r.pool.highWater}`,
+    ...(r.heap ? [`文字列ヒープ: 使用 ${r.heap.used} / ${r.heap.capacity} B · 最大 ${r.heap.highWater} B · 生存 ${r.heap.live}個`,
+      ...r.heap.blocks.filter(b=>b.refcount).map(b=>`buffer ${hex(b.payload)}: ${b.size-4} B容量 / SV所有数 ${b.refcount}`)] : []),
     '\nLEXICAL PAD', ...r.pads.map(p=>`${p.name} binding #${p.bindingId} scope ${p.scope} → ${p.bound ? `SV #${p.value.id} refs ${p.value.refcount}: ${valueText(p.value)}` : 'SV 未確保'}`),
     '\nMAIN GLOBALS', ...r.globals.map(p=>`${p.name} binding #${p.bindingId} → ${p.materialized ? `SV #${p.value.id} refs ${p.value.refcount}: ${valueText(p.value)}` : '未設定 (undef)'}`),
     '\n変数に結び付いていない SV', ...r.temporaries.map(v=>`SV #${v.id} refs ${v.refcount}: ${valueText(v)}`)
@@ -257,11 +259,11 @@ worker.onmessage = ({ data }) => {
   if (data.type === 'ready') {
     metadata = data.metadata; ready = true; status = 'ready';
     text('stage-label', metadata.stage ?? 'M2');
-    text('stage-description', metadata.stage === 'M9' ? 'SV の所有権と寿命' : metadata.stage === 'M8' ? '複数変数の式と条件' : ['M6','M8','M9'].includes(metadata.stage) ? '警告と異常終了' : metadata.stage === 'M5' ? '反復と条件分岐' : metadata.stage === 'M4' ? '条件分岐とブロック' : metadata.stage === 'M3' ? '変数と16ビット演算' : '文字列と print');
-    if (['M3','M4','M5','M6','M8','M9'].includes(metadata.stage)) {
+    text('stage-description', metadata.stage === 'M10' ? '文字列と print' : metadata.stage === 'M9' ? 'SV の所有権と寿命' : metadata.stage === 'M8' ? '複数変数の式と条件' : ['M6','M8','M9','M10'].includes(metadata.stage) ? '警告と異常終了' : metadata.stage === 'M5' ? '反復と条件分岐' : metadata.stage === 'M4' ? '条件分岐とブロック' : metadata.stage === 'M3' ? '変数と16ビット演算' : '文字列と print');
+    if (['M3','M4','M5','M6','M8','M9','M10'].includes(metadata.stage)) {
       samples.variables = metadata.example;
-      const option = el('option', ['M8','M9'].includes(metadata.stage) ? 'フィボナッチ数列（10項）' : ['M6','M8','M9'].includes(metadata.stage) ? '反復・警告・実行継続' : metadata.stage === 'M5' ? '反復と変数の寿命' : metadata.stage === 'M4' ? '条件分岐とスコープ' : '変数と16ビット演算'); option.value = 'variables'; $('sample').prepend(option);
-      if (['M6','M8','M9'].includes(metadata.stage)) {
+      const option = el('option', metadata.stage === 'M10' ? '保存する文字列と print' : ['M8','M9','M10'].includes(metadata.stage) ? 'フィボナッチ数列（10項）' : ['M6','M8','M9','M10'].includes(metadata.stage) ? '反復・警告・実行継続' : metadata.stage === 'M5' ? '反復と変数の寿命' : metadata.stage === 'M4' ? '条件分岐とスコープ' : '変数と16ビット演算'); option.value = 'variables'; $('sample').prepend(option);
+      if (['M6','M8','M9','M10'].includes(metadata.stage)) {
         samples.finale = "die 'hello'";
         const finale = el('option', '最後の実演: die'); finale.value = 'finale'; $('sample').append(finale);
       }

@@ -3,7 +3,7 @@
 作成日: 2026-09-16  
 更新日: 2026-09-25
 
-状態: M7 までの実装・検証を完了し、`da8edc8` へコミット済み。追加の [M8〜M12 実施計画](post-m7-implementation-plan.md)を作成。M8 の式拡張を実装し、ユーザー確認待ち。現在の仕様は [M8](m8-expressions.md)、実施結果は [記録](development/m8.md)。
+状態: M7 までの実装・検証を完了し、`da8edc8` へコミット済み。追加の [M8〜M12 実施計画](post-m7-implementation-plan.md)を作成。M8・M9 は承認・コミット済み。M10 の文字列・出力拡張を実装・検証し、ユーザー確認待ち。現在の差分は [M8](m8-expressions.md)・[M9](m9-ownership.md)・[M10](m10-strings.md)、結果は [M10 記録](development/m10.md)。
 関連文書: [プレゼン計画](presentation-plan.md)
 
 M0 成果物: [言語仕様](language-spec.md)、[実施記録・測定・再現手順](development/m0.md)、[参照 Perl の固定情報](../reference-perl.json)。

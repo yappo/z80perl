@@ -1,0 +1,28 @@
+{
+  "command": "npm run record:m10",
+  "recordedAt": "2026-09-25T14:50:02.357Z",
+  "files": {
+    "summary.json": "d6cf61c4aab3f6815810050f87ce113755484eb98007ad9614f2236e9c1c3abb",
+    "acceptance.json": "e18dab74bc99de7f414cf85c86f50d61de0c076fdecd597fc169092e13581c9a",
+    "memory-map.json": "f3b20fdc3062b04e787b818f6cad74f2ac4d6a97faacefeeb119a7b3fe7c6bf3",
+    "demo-result.json": "abb4a9eb1781df214ea989ea4dc67e4f212dd0cb80bfd7b2100c3f4f29220ada",
+    "dependency-tests.json": "79c6fe22963d1cacec026df02e95fc8e038b14d910fd2c25890b36dae636f675",
+    "tests.tap": "e53997dc481149ef8ebaa3a74d414fe0667e232d3ceef478ae69b07f720b6729",
+    "diagnostics-observations.json": "0b48c40fdf99a0171450aded0c0645acd722477b0210438e16a72e930f9445da",
+    "expressions-observations.json": "4c14c0fad7c3347580148fd49fc1b541de1e91608b4cf73db5257a5a36880f92",
+    "resources-observations.json": "d81a2945fbd9d86e3781c4d4a1fc9976b90bf03b08d36c526ba367b76f7881b0",
+    "session-observations.json": "97913008a18094647a6111bbed12e1d2ee39c6941a6e59ef53fbcf9060960711",
+    "ownership-observations.json": "f2aa872781d2dd2a1ee0729aceec76c1b744159f89a8a7d5f855c1f754522a76",
+    "strings-observations.json": "22e81a16d55c9dfe5972ed2d75348184634a6f39da14517b45f15f07e4f31f1a",
+    "interpreter.bin": "9664f9b9dd75ca62829a3734af4648d4fef56fe3f0cc694cac82cea29592e704",
+    "interpreter.lst": "470a4f1b572012ae03eca91bde15112559343ae0862edeaf38307d79b638262d",
+    "interpreter.sym": "bbfccf86759d906fdd5ffaba1e5f5d42f1ce515e52db6d04e077ca9de42d4413",
+    "build-report.json": "224752ff070fc9e175df5308494abc3437dbb2341d38b3fea659ca23c79ef3ff",
+    "parser-report.json": "fad01909e042c6d18aa312422a80d8cca3e8980a4d7c95593dcc81c313ef427a",
+    "parser-tables.bin": "e515cbe94dd1c9565a4d071d02c90072f903dcbe9b4dfcc80206a16f645f8296",
+    "parser-tables.inc": "570e730c9be052350959bb4b0db6a72561e5c0dae972ec7c3c9da4f06a463bb5",
+    "parser.output": "2fa079527a4b663fe0a655d37f9a37c19376876f9b94e218fb698ce6afc37a45",
+    "browser-check.json": "1f8fa153bc25b9485fd84ea78e3fa6d80b1bc9384622a1c82221538e79e5608d"
+  },
+  "browserCheck": "Separately observed in the real browser after building the same binary."
+}

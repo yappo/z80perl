@@ -1,0 +1,2032 @@
+TAP version 13
+# Subtest: M0 contract on current core: print_string
+ok 1 - M0 contract on current core: print_string
+  ---
+  duration_ms: 161.869083
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: print_list
+ok 2 - M0 contract on current core: print_list
+  ---
+  duration_ms: 192.65975
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: semicolon_eof
+ok 3 - M0 contract on current core: semicolon_eof
+  ---
+  duration_ms: 89.034042
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: empty_source
+ok 4 - M0 contract on current core: empty_source
+  ---
+  duration_ms: 72.465334
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: uninitialized_lexical
+ok 5 - M0 contract on current core: uninitialized_lexical
+  ---
+  duration_ms: 123.264375
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: uninitialized_global
+ok 6 - M0 contract on current core: uninitialized_global
+  ---
+  duration_ms: 110.128458
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: global_assignment
+ok 7 - M0 contract on current core: global_assignment
+  ---
+  duration_ms: 113.593708
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: global_update
+ok 8 - M0 contract on current core: global_update
+  ---
+  duration_ms: 143.939541
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: prefix_postfix
+ok 9 - M0 contract on current core: prefix_postfix
+  ---
+  duration_ms: 133.728958
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: reassign_types
+ok 10 - M0 contract on current core: reassign_types
+  ---
+  duration_ms: 146.901875
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: copy_independent
+ok 11 - M0 contract on current core: copy_independent
+  ---
+  duration_ms: 119.501666
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: display_then_add
+ok 12 - M0 contract on current core: display_then_add
+  ---
+  duration_ms: 131.513208
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: undef_arithmetic
+ok 13 - M0 contract on current core: undef_arithmetic
+  ---
+  duration_ms: 121.653666
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: same_variable_twice
+ok 14 - M0 contract on current core: same_variable_twice
+  ---
+  duration_ms: 107.766083
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: same_variable_nested
+ok 15 - M0 contract on current core: same_variable_nested
+  ---
+  duration_ms: 109.761
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: precedence
+ok 16 - M0 contract on current core: precedence
+  ---
+  duration_ms: 95.293583
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: parentheses
+ok 17 - M0 contract on current core: parentheses
+  ---
+  duration_ms: 99.987084
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: left_associative
+ok 18 - M0 contract on current core: left_associative
+  ---
+  duration_ms: 119.958584
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: negative_display
+ok 19 - M0 contract on current core: negative_display
+  ---
+  duration_ms: 97.027083
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: integer_division
+ok 20 - M0 contract on current core: integer_division
+  ---
+  duration_ms: 231.3445
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: global_survives_block
+ok 21 - M0 contract on current core: global_survives_block
+  ---
+  duration_ms: 117.775125
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: my_initializer_global
+ok 22 - M0 contract on current core: my_initializer_global
+  ---
+  duration_ms: 145.51925
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: my_initializer_lexical
+ok 23 - M0 contract on current core: my_initializer_lexical
+  ---
+  duration_ms: 152.486416
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: global_after_scope
+ok 24 - M0 contract on current core: global_after_scope
+  ---
+  duration_ms: 158.495292
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: outer_mutation
+ok 25 - M0 contract on current core: outer_mutation
+  ---
+  duration_ms: 112.903291
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: same_scope_redeclare
+ok 26 - M0 contract on current core: same_scope_redeclare
+  ---
+  duration_ms: 114.635917
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: declaration_before_use
+ok 27 - M0 contract on current core: declaration_before_use
+  ---
+  duration_ms: 117.185625
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: if_elsif_first
+ok 28 - M0 contract on current core: if_elsif_first
+  ---
+  duration_ms: 201.226167
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: if_else
+ok 29 - M0 contract on current core: if_else
+  ---
+  duration_ms: 137.789083
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: if_no_else
+ok 30 - M0 contract on current core: if_no_else
+  ---
+  duration_ms: 111.975125
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: false_values
+ok 31 - M0 contract on current core: false_values
+  ---
+  duration_ms: 223.998792
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: true_strings
+ok 32 - M0 contract on current core: true_strings
+  ---
+  duration_ms: 136.8815
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: all_comparisons
+ok 33 - M0 contract on current core: all_comparisons
+  ---
+  duration_ms: 313.203333
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: branch_no_side_effect
+ok 34 - M0 contract on current core: branch_no_side_effect
+  ---
+  duration_ms: 143.1875
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: block_semicolon_omission
+ok 35 - M0 contract on current core: block_semicolon_omission
+  ---
+  duration_ms: 111.356417
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: while_zero
+ok 36 - M0 contract on current core: while_zero
+  ---
+  duration_ms: 117.687042
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: while_one
+ok 37 - M0 contract on current core: while_one
+  ---
+  duration_ms: 121.760125
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: while_many
+ok 38 - M0 contract on current core: while_many
+  ---
+  duration_ms: 137.463416
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: loop_undef_reset
+ok 39 - M0 contract on current core: loop_undef_reset
+  ---
+  duration_ms: 160.473625
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: loop_initializer
+ok 40 - M0 contract on current core: loop_initializer
+  ---
+  duration_ms: 156.515
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: nested_loop_branch
+ok 41 - M0 contract on current core: nested_loop_branch
+  ---
+  duration_ms: 242.162042
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: comment
+ok 42 - M0 contract on current core: comment
+  ---
+  duration_ms: 83.351292
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: double_escapes
+ok 43 - M0 contract on current core: double_escapes
+  ---
+  duration_ms: 87.997625
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: single_escapes
+ok 44 - M0 contract on current core: single_escapes
+  ---
+  duration_ms: 91.894834
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: warn_continues
+ok 45 - M0 contract on current core: warn_continues
+  ---
+  duration_ms: 108.017166
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: warn_location
+ok 46 - M0 contract on current core: warn_location
+  ---
+  duration_ms: 116.94975
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: warn_empty
+ok 47 - M0 contract on current core: warn_empty
+  ---
+  duration_ms: 89.250125
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: die_newline
+ok 48 - M0 contract on current core: die_newline
+  ---
+  duration_ms: 93.155542
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: die_final
+ok 49 - M0 contract on current core: die_final
+  ---
+  duration_ms: 83.17425
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: die_empty
+ok 50 - M0 contract on current core: die_empty
+  ---
+  duration_ms: 86.308583
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: diagnostic_line
+ok 51 - M0 contract on current core: diagnostic_line
+  ---
+  duration_ms: 89.573875
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: die_in_false_branch
+ok 52 - M0 contract on current core: die_in_false_branch
+  ---
+  duration_ms: 120.60625
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: divide_zero
+ok 53 - M0 contract on current core: divide_zero
+  ---
+  duration_ms: 116.25375
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: print_group_unary_plus
+ok 54 - M0 contract on current core: print_group_unary_plus
+  ---
+  duration_ms: 100.308666
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: warn_multiline_start
+ok 55 - M0 contract on current core: warn_multiline_start
+  ---
+  duration_ms: 85.528
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: string_copy_independent
+ok 56 - M0 contract on current core: string_copy_independent
+  ---
+  duration_ms: 122.120666
+  type: 'test'
+  ...
+# Subtest: M0 contract on current core: undef_copy_independent
+ok 57 - M0 contract on current core: undef_copy_independent
+  ---
+  duration_ms: 122.1135
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: add_overflow
+ok 58 - 16-bit contract on current core: add_overflow
+  ---
+  duration_ms: 93.118334
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: subtract_underflow
+ok 59 - 16-bit contract on current core: subtract_underflow
+  ---
+  duration_ms: 99.26525
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: multiply_wrap
+ok 60 - 16-bit contract on current core: multiply_wrap
+  ---
+  duration_ms: 92.764292
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: divide_overflow
+ok 61 - 16-bit contract on current core: divide_overflow
+  ---
+  duration_ms: 104.187625
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: divide_pp
+ok 62 - 16-bit contract on current core: divide_pp
+  ---
+  duration_ms: 90.011834
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: divide_np
+ok 63 - 16-bit contract on current core: divide_np
+  ---
+  duration_ms: 109.360459
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: divide_pn
+ok 64 - 16-bit contract on current core: divide_pn
+  ---
+  duration_ms: 91.948458
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: divide_nn
+ok 65 - 16-bit contract on current core: divide_nn
+  ---
+  duration_ms: 107.633834
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: increment_wrap
+ok 66 - 16-bit contract on current core: increment_wrap
+  ---
+  duration_ms: 80.79275
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: decrement_wrap
+ok 67 - 16-bit contract on current core: decrement_wrap
+  ---
+  duration_ms: 89.097042
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: negate_min
+ok 68 - 16-bit contract on current core: negate_min
+  ---
+  duration_ms: 84.812625
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: literal_65535
+ok 69 - 16-bit contract on current core: literal_65535
+  ---
+  duration_ms: 72.602333
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: literal_65536
+ok 70 - 16-bit contract on current core: literal_65536
+  ---
+  duration_ms: 74.03275
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: literal_large
+ok 71 - 16-bit contract on current core: literal_large
+  ---
+  duration_ms: 78.455083
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on current core: intermediate_wrap
+ok 72 - 16-bit contract on current core: intermediate_wrap
+  ---
+  duration_ms: 105.23025
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: compound_assignment
+ok 73 - Rejected contract on current core: compound_assignment
+  ---
+  duration_ms: 78.15325
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: increment_expression
+ok 74 - Rejected contract on current core: increment_expression
+  ---
+  duration_ms: 75.063458
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: string_arithmetic
+ok 75 - Rejected contract on current core: string_arithmetic
+  ---
+  duration_ms: 94.747708
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: string_increment
+ok 76 - Rejected contract on current core: string_increment
+  ---
+  duration_ms: 74.263417
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: logical_condition
+ok 77 - Rejected contract on current core: logical_condition
+  ---
+  duration_ms: 59.852792
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: condition_assignment
+ok 78 - Rejected contract on current core: condition_assignment
+  ---
+  duration_ms: 72.756083
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: utf8_source
+ok 79 - Rejected contract on current core: utf8_source
+  ---
+  duration_ms: 56.414583
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: unicode_name
+ok 80 - Rejected contract on current core: unicode_name
+  ---
+  duration_ms: 65.761042
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: local
+ok 81 - Rejected contract on current core: local
+  ---
+  duration_ms: 64.93375
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: our
+ok 82 - Rejected contract on current core: our
+  ---
+  duration_ms: 61.647291
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: strict
+ok 83 - Rejected contract on current core: strict
+  ---
+  duration_ms: 57.417583
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: special_my
+ok 84 - Rejected contract on current core: special_my
+  ---
+  duration_ms: 61.471125
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: leading_zero
+ok 85 - Rejected contract on current core: leading_zero
+  ---
+  duration_ms: 71.557375
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: floating_point
+ok 86 - Rejected contract on current core: floating_point
+  ---
+  duration_ms: 70.907666
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: hex_literal
+ok 87 - Rejected contract on current core: hex_literal
+  ---
+  duration_ms: 78.63075
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: unterminated_string
+ok 88 - Rejected contract on current core: unterminated_string
+  ---
+  duration_ms: 71.728125
+  type: 'test'
+  ...
+# Subtest: Rejected contract on current core: dead_branch_syntax
+ok 89 - Rejected contract on current core: dead_branch_syntax
+  ---
+  duration_ms: 85.778333
+  type: 'test'
+  ...
+# Subtest: Final core capacity: source4096
+ok 90 - Final core capacity: source4096
+  ---
+  duration_ms: 710.443375
+  type: 'test'
+  ...
+# Subtest: Final core capacity: source4097
+ok 91 - Final core capacity: source4097
+  ---
+  duration_ms: 65.207292
+  type: 'test'
+  ...
+# Subtest: Final core capacity: pad128
+ok 92 - Final core capacity: pad128
+  ---
+  duration_ms: 949.108
+  type: 'test'
+  ...
+# Subtest: Final core capacity: pad129
+ok 93 - Final core capacity: pad129
+  ---
+  duration_ms: 881.894167
+  type: 'test'
+  ...
+# Subtest: Final core capacity: global128
+ok 94 - Final core capacity: global128
+  ---
+  duration_ms: 1602.877084
+  type: 'test'
+  ...
+# Subtest: Final core capacity: global129
+ok 95 - Final core capacity: global129
+  ---
+  duration_ms: 1456.787583
+  type: 'test'
+  ...
+# Subtest: Final core capacity: sv256
+ok 96 - Final core capacity: sv256
+  ---
+  duration_ms: 1454.600333
+  type: 'test'
+  ...
+# Subtest: Final core capacity: sv257
+ok 97 - Final core capacity: sv257
+  ---
+  duration_ms: 1157.6565
+  type: 'test'
+  ...
+# Subtest: Final core capacity: op512
+ok 98 - Final core capacity: op512
+  ---
+  duration_ms: 2870.313167
+  type: 'test'
+  ...
+# Subtest: Final core capacity: op513
+ok 99 - Final core capacity: op513
+  ---
+  duration_ms: 2568.819042
+  type: 'test'
+  ...
+# Subtest: Final core capacity: nest17
+ok 100 - Final core capacity: nest17
+  ---
+  duration_ms: 347.863125
+  type: 'test'
+  ...
+# Subtest: Final core capacity: nest18
+ok 101 - Final core capacity: nest18
+  ---
+  duration_ms: 218.180125
+  type: 'test'
+  ...
+# Subtest: all assigned memory regions are disjoint and capacity constants agree
+ok 102 - all assigned memory regions are disjoint and capacity constants agree
+  ---
+  duration_ms: 0.306292
+  type: 'test'
+  ...
+# Subtest: integrated demo agrees with fixed Perl and covers all three branches
+ok 103 - integrated demo agrees with fixed Perl and covers all three branches
+  ---
+  duration_ms: 584.819541
+  type: 'test'
+  ...
+# Subtest: host trace retention does not change CPU execution or output
+ok 104 - host trace retention does not change CPU execution or output
+  ---
+  duration_ms: 1142.22325
+  type: 'test'
+  ...
+# Subtest: infinite loop is a host timeout, not a language exit
+ok 105 - infinite loop is a host timeout, not a language exit
+  ---
+  duration_ms: 118.338333
+  type: 'test'
+  ...
+# Subtest: final presentation example remains last and stops after DIE
+ok 106 - final presentation example remains last and stops after DIE
+  ---
+  duration_ms: 74.622458
+  type: 'test'
+  ...
+# Subtest: the current interpreter reset vector runs the same compiler as its ENTRY address
+ok 107 - the current interpreter reset vector runs the same compiler as its ENTRY address
+  ---
+  duration_ms: 515.934292
+  type: 'test'
+  ...
+# Subtest: the assembler adapter and pin bus can load and execute above 0x7fff
+ok 108 - the assembler adapter and pin bus can load and execute above 0x7fff
+  ---
+  duration_ms: 0.386042
+  type: 'test'
+  ...
+# Subtest: warn text
+ok 109 - warn text
+  ---
+  duration_ms: 219.501916
+  type: 'test'
+  ...
+# Subtest: warn newline
+ok 110 - warn newline
+  ---
+  duration_ms: 150.279166
+  type: 'test'
+  ...
+# Subtest: warn newline-only
+ok 111 - warn newline-only
+  ---
+  duration_ms: 138.252208
+  type: 'test'
+  ...
+# Subtest: warn embedded-newline
+ok 112 - warn embedded-newline
+  ---
+  duration_ms: 118.726459
+  type: 'test'
+  ...
+# Subtest: warn cr
+ok 113 - warn cr
+  ---
+  duration_ms: 103.381583
+  type: 'test'
+  ...
+# Subtest: warn crlf
+ok 114 - warn crlf
+  ---
+  duration_ms: 119.287459
+  type: 'test'
+  ...
+# Subtest: warn many
+ok 115 - warn many
+  ---
+  duration_ms: 139.640167
+  type: 'test'
+  ...
+# Subtest: warn minmax
+ok 116 - warn minmax
+  ---
+  duration_ms: 124.895833
+  type: 'test'
+  ...
+# Subtest: warn zero
+ok 117 - warn zero
+  ---
+  duration_ms: 113.716542
+  type: 'test'
+  ...
+# Subtest: warn zero-string
+ok 118 - warn zero-string
+  ---
+  duration_ms: 104.934375
+  type: 'test'
+  ...
+# Subtest: warn tail-empty
+ok 119 - warn tail-empty
+  ---
+  duration_ms: 141.84225
+  type: 'test'
+  ...
+# Subtest: warn tail-iv
+ok 120 - warn tail-iv
+  ---
+  duration_ms: 129.786042
+  type: 'test'
+  ...
+# Subtest: warn prefix-empty
+ok 121 - warn prefix-empty
+  ---
+  duration_ms: 115.725417
+  type: 'test'
+  ...
+# Subtest: warn arithmetic
+ok 122 - warn arithmetic
+  ---
+  duration_ms: 139.3055
+  type: 'test'
+  ...
+# Subtest: die text
+ok 123 - die text
+  ---
+  duration_ms: 94.441334
+  type: 'test'
+  ...
+# Subtest: die newline
+ok 124 - die newline
+  ---
+  duration_ms: 107.862667
+  type: 'test'
+  ...
+# Subtest: die newline-only
+ok 125 - die newline-only
+  ---
+  duration_ms: 103.937291
+  type: 'test'
+  ...
+# Subtest: die embedded-newline
+ok 126 - die embedded-newline
+  ---
+  duration_ms: 94.161875
+  type: 'test'
+  ...
+# Subtest: die cr
+ok 127 - die cr
+  ---
+  duration_ms: 101.719208
+  type: 'test'
+  ...
+# Subtest: die crlf
+ok 128 - die crlf
+  ---
+  duration_ms: 104.426625
+  type: 'test'
+  ...
+# Subtest: die many
+ok 129 - die many
+  ---
+  duration_ms: 114.936833
+  type: 'test'
+  ...
+# Subtest: die minmax
+ok 130 - die minmax
+  ---
+  duration_ms: 117.412084
+  type: 'test'
+  ...
+# Subtest: die zero
+ok 131 - die zero
+  ---
+  duration_ms: 95.273416
+  type: 'test'
+  ...
+# Subtest: die zero-string
+ok 132 - die zero-string
+  ---
+  duration_ms: 94.255834
+  type: 'test'
+  ...
+# Subtest: die tail-empty
+ok 133 - die tail-empty
+  ---
+  duration_ms: 130.813417
+  type: 'test'
+  ...
+# Subtest: die tail-iv
+ok 134 - die tail-iv
+  ---
+  duration_ms: 99.885292
+  type: 'test'
+  ...
+# Subtest: die prefix-empty
+ok 135 - die prefix-empty
+  ---
+  duration_ms: 128.284625
+  type: 'test'
+  ...
+# Subtest: die arithmetic
+ok 136 - die arithmetic
+  ---
+  duration_ms: 143.02975
+  type: 'test'
+  ...
+# Subtest: warn empty ''
+ok 137 - warn empty ''
+  ---
+  duration_ms: 81.378416
+  type: 'test'
+  ...
+# Subtest: warn empty $unset
+ok 138 - warn empty $unset
+  ---
+  duration_ms: 88.034292
+  type: 'test'
+  ...
+# Subtest: warn empty '', $unset, ''
+ok 139 - warn empty '', $unset, ''
+  ---
+  duration_ms: 100.496666
+  type: 'test'
+  ...
+# Subtest: die empty ''
+ok 140 - die empty ''
+  ---
+  duration_ms: 83.480959
+  type: 'test'
+  ...
+# Subtest: die empty $unset
+ok 141 - die empty $unset
+  ---
+  duration_ms: 87.568584
+  type: 'test'
+  ...
+# Subtest: die empty '', $unset, ''
+ok 142 - die empty '', $unset, ''
+  ---
+  duration_ms: 99.027583
+  type: 'test'
+  ...
+# Subtest: warn-then-die
+ok 143 - warn-then-die
+  ---
+  duration_ms: 115.892375
+  type: 'test'
+  ...
+# Subtest: repeated-warnings
+ok 144 - repeated-warnings
+  ---
+  duration_ms: 135.935833
+  type: 'test'
+  ...
+# Subtest: choose-branches
+ok 145 - choose-branches
+  ---
+  duration_ms: 223.199209
+  type: 'test'
+  ...
+# Subtest: die-in-nested-loop
+ok 146 - die-in-nested-loop
+  ---
+  duration_ms: 174.984542
+  type: 'test'
+  ...
+# Subtest: skip-die
+ok 147 - skip-die
+  ---
+  duration_ms: 158.433917
+  type: 'test'
+  ...
+# Subtest: mutable-values
+ok 148 - mutable-values
+  ---
+  duration_ms: 110.144125
+  type: 'test'
+  ...
+# Subtest: keyword-names
+ok 149 - keyword-names
+  ---
+  duration_ms: 129.018667
+  type: 'test'
+  ...
+# Subtest: multiline
+ok 150 - multiline
+  ---
+  duration_ms: 90.511292
+  type: 'test'
+  ...
+# Subtest: crlf-source
+ok 151 - crlf-source
+  ---
+  duration_ms: 87.673625
+  type: 'test'
+  ...
+# Subtest: line-10
+ok 152 - line-10
+  ---
+  duration_ms: 76.021708
+  type: 'test'
+  ...
+# Subtest: line-100
+ok 153 - line-100
+  ---
+  duration_ms: 84.568667
+  type: 'test'
+  ...
+# Subtest: line-1000
+ok 154 - line-1000
+  ---
+  duration_ms: 273.58275
+  type: 'test'
+  ...
+# Subtest: default-reset
+ok 155 - default-reset
+  ---
+  duration_ms: 101.484875
+  type: 'test'
+  ...
+# Subtest: warn-keeps-undef
+ok 156 - warn-keeps-undef
+  ---
+  duration_ms: 127.577125
+  type: 'test'
+  ...
+# Subtest: same-binding-arithmetic
+ok 157 - same-binding-arithmetic
+  ---
+  duration_ms: 101.434041
+  type: 'test'
+  ...
+# Subtest: all arguments evaluate before any diagnostic text is emitted
+ok 158 - all arguments evaluate before any diagnostic text is emitted
+  ---
+  duration_ms: 220.921834
+  type: 'test'
+  ...
+# Subtest: diagnostic arguments accept multiple bindings but reject string numeric conversion
+ok 159 - diagnostic arguments accept multiple bindings but reject string numeric conversion
+  ---
+  duration_ms: 153.628791
+  type: 'test'
+  ...
+# Subtest: reject warn;
+ok 160 - reject warn;
+  ---
+  duration_ms: 64.2485
+  type: 'test'
+  ...
+# Subtest: reject die;
+ok 161 - reject die;
+  ---
+  duration_ms: 69.177
+  type: 'test'
+  ...
+# Subtest: reject warn();
+ok 162 - reject warn();
+  ---
+  duration_ms: 63.692416
+  type: 'test'
+  ...
+# Subtest: reject die();
+ok 163 - reject die();
+  ---
+  duration_ms: 70.935375
+  type: 'test'
+  ...
+# Subtest: reject warn('x');
+ok 164 - reject warn('x');
+  ---
+  duration_ms: 68.889
+  type: 'test'
+  ...
+# Subtest: reject die ('x');
+ok 165 - reject die ('x');
+  ---
+  duration_ms: 68.830959
+  type: 'test'
+  ...
+# Subtest: a syntax error after die is still detected before execution
+ok 166 - a syntax error after die is still detected before execution
+  ---
+  duration_ms: 68.745541
+  type: 'test'
+  ...
+# Subtest: earlier behavior corpus within current OP capacity has the same output
+ok 167 - earlier behavior corpus within current OP capacity has the same output
+  ---
+  duration_ms: 20660.713417
+  type: 'test'
+  ...
+# Subtest: demonstration and final semicolon-free die
+ok 168 - demonstration and final semicolon-free die
+  ---
+  duration_ms: 327.018459
+  type: 'test'
+  ...
+# Subtest: precedence
+ok 169 - precedence
+  ---
+  duration_ms: 301.910041
+  type: 'test'
+  ...
+# Subtest: associativity
+ok 170 - associativity
+  ---
+  duration_ms: 203.11125
+  type: 'test'
+  ...
+# Subtest: division
+ok 171 - division
+  ---
+  duration_ms: 149.708125
+  type: 'test'
+  ...
+# Subtest: expressions-in-condition
+ok 172 - expressions-in-condition
+  ---
+  duration_ms: 161.55725
+  type: 'test'
+  ...
+# Subtest: bare-condition
+ok 173 - bare-condition
+  ---
+  duration_ms: 174.284833
+  type: 'test'
+  ...
+# Subtest: condition-loop
+ok 174 - condition-loop
+  ---
+  duration_ms: 191.50125
+  type: 'test'
+  ...
+# Subtest: shadowing
+ok 175 - shadowing
+  ---
+  duration_ms: 205.017208
+  type: 'test'
+  ...
+# Subtest: undefined-global
+ok 176 - undefined-global
+  ---
+  duration_ms: 151.347958
+  type: 'test'
+  ...
+# Subtest: numeric-after-print
+ok 177 - numeric-after-print
+  ---
+  duration_ms: 152.376708
+  type: 'test'
+  ...
+# Subtest: diagnostic-arguments
+ok 178 - diagnostic-arguments
+  ---
+  duration_ms: 127.874625
+  type: 'test'
+  ...
+# Subtest: independent signed16 variable matrix +
+ok 179 - independent signed16 variable matrix +
+  ---
+  duration_ms: 6265.306334
+  type: 'test'
+  ...
+# Subtest: independent signed16 variable matrix -
+ok 180 - independent signed16 variable matrix -
+  ---
+  duration_ms: 6784.9695
+  type: 'test'
+  ...
+# Subtest: independent signed16 variable matrix *
+ok 181 - independent signed16 variable matrix *
+  ---
+  duration_ms: 6572.391834
+  type: 'test'
+  ...
+# Subtest: independent signed16 variable matrix /
+ok 182 - independent signed16 variable matrix /
+  ---
+  duration_ms: 5987.952666
+  type: 'test'
+  ...
+# Subtest: signed comparison of expression results ==
+ok 183 - signed comparison of expression results ==
+  ---
+  duration_ms: 2024.177958
+  type: 'test'
+  ...
+# Subtest: signed comparison of expression results !=
+ok 184 - signed comparison of expression results !=
+  ---
+  duration_ms: 1885.542375
+  type: 'test'
+  ...
+# Subtest: signed comparison of expression results <
+ok 185 - signed comparison of expression results <
+  ---
+  duration_ms: 1771.185708
+  type: 'test'
+  ...
+# Subtest: signed comparison of expression results <=
+ok 186 - signed comparison of expression results <=
+  ---
+  duration_ms: 1722.121
+  type: 'test'
+  ...
+# Subtest: signed comparison of expression results >
+ok 187 - signed comparison of expression results >
+  ---
+  duration_ms: 1554.145333
+  type: 'test'
+  ...
+# Subtest: signed comparison of expression results >=
+ok 188 - signed comparison of expression results >=
+  ---
+  duration_ms: 1557.657875
+  type: 'test'
+  ...
+# Subtest: intermediate wrap, literal wrap and truncating division survive nested variables
+ok 189 - intermediate wrap, literal wrap and truncating division survive nested variables
+  ---
+  duration_ms: 447.931458
+  type: 'test'
+  ...
+# Subtest: undef reads, shadowed bindings and output do not mutate operand SVs
+ok 190 - undef reads, shadowed bindings and output do not mutate operand SVs
+  ---
+  duration_ms: 275.732209
+  type: 'test'
+  ...
+# Subtest: bare parenthesized expression truth ''
+ok 191 - bare parenthesized expression truth ''
+  ---
+  duration_ms: 82.534958
+  type: 'test'
+  ...
+# Subtest: bare parenthesized expression truth '0'
+ok 192 - bare parenthesized expression truth '0'
+  ---
+  duration_ms: 82.857
+  type: 'test'
+  ...
+# Subtest: bare parenthesized expression truth '00'
+ok 193 - bare parenthesized expression truth '00'
+  ---
+  duration_ms: 82.314792
+  type: 'test'
+  ...
+# Subtest: bare parenthesized expression truth '0.0'
+ok 194 - bare parenthesized expression truth '0.0'
+  ---
+  duration_ms: 88.059625
+  type: 'test'
+  ...
+# Subtest: bare parenthesized expression truth $u
+ok 195 - bare parenthesized expression truth $u
+  ---
+  duration_ms: 88.020334
+  type: 'test'
+  ...
+# Subtest: bare parenthesized expression truth -$u
+ok 196 - bare parenthesized expression truth -$u
+  ---
+  duration_ms: 90.199292
+  type: 'test'
+  ...
+# Subtest: bare parenthesized expression truth 1-1
+ok 197 - bare parenthesized expression truth 1-1
+  ---
+  duration_ms: 93.033
+  type: 'test'
+  ...
+# Subtest: bare parenthesized expression truth -1+0
+ok 198 - bare parenthesized expression truth -1+0
+  ---
+  duration_ms: 91.118792
+  type: 'test'
+  ...
+# Subtest: selected arithmetic and comparison diagnose, skipped paths do not execute
+ok 199 - selected arithmetic and comparison diagnose, skipped paths do not execute
+  ---
+  duration_ms: 734.529709
+  type: 'test'
+  ...
+# Subtest: operand subtrees execute left to right before their parent
+ok 200 - operand subtrees execute left to right before their parent
+  ---
+  duration_ms: 282.134792
+  type: 'test'
+  ...
+# Subtest: loop condition rereads both variables and evaluates after each body
+ok 201 - loop condition rereads both variables and evaluates after each body
+  ---
+  duration_ms: 250.645292
+  type: 'test'
+  ...
+# Subtest: outside M10 my $a=$x<$y;
+ok 202 - outside M10 my $a=$x<$y;
+  ---
+  duration_ms: 60.809667
+  type: 'test'
+  ...
+# Subtest: outside M10 print $x<$y;
+ok 203 - outside M10 print $x<$y;
+  ---
+  duration_ms: 59.179166
+  type: 'test'
+  ...
+# Subtest: outside M10 if($a<$b<$c){}
+ok 204 - outside M10 if($a<$b<$c){}
+  ---
+  duration_ms: 62.135958
+  type: 'test'
+  ...
+# Subtest: outside M10 if($a==$b==$c){}
+ok 205 - outside M10 if($a==$b==$c){}
+  ---
+  duration_ms: 63.309584
+  type: 'test'
+  ...
+# Subtest: outside M10 if(($a<$b)){}
+ok 206 - outside M10 if(($a<$b)){}
+  ---
+  duration_ms: 57.554167
+  type: 'test'
+  ...
+# Subtest: outside M10 if($a&&$b){}
+ok 207 - outside M10 if($a&&$b){}
+  ---
+  duration_ms: 65.664792
+  type: 'test'
+  ...
+# Subtest: outside M10 if($a||$b){}
+ok 208 - outside M10 if($a||$b){}
+  ---
+  duration_ms: 59.470541
+  type: 'test'
+  ...
+# Subtest: outside M10 if(!$a){}
+ok 209 - outside M10 if(!$a){}
+  ---
+  duration_ms: 86.245167
+  type: 'test'
+  ...
+# Subtest: outside M10 if($a=1){}
+ok 210 - outside M10 if($a=1){}
+  ---
+  duration_ms: 65.656625
+  type: 'test'
+  ...
+# Subtest: outside M10 while($a++){}
+ok 211 - outside M10 while($a++){}
+  ---
+  duration_ms: 51.281291
+  type: 'test'
+  ...
+# Subtest: outside M10 if(++$a){}
+ok 212 - outside M10 if(++$a){}
+  ---
+  duration_ms: 48.905708
+  type: 'test'
+  ...
+# Subtest: outside M10 if(my $a=1){}
+ok 213 - outside M10 if(my $a=1){}
+  ---
+  duration_ms: 47.035792
+  type: 'test'
+  ...
+# Subtest: outside M10 $a+=$b;
+ok 214 - outside M10 $a+=$b;
+  ---
+  duration_ms: 47.472666
+  type: 'test'
+  ...
+# Subtest: outside M10 print $a++;
+ok 215 - outside M10 print $a++;
+  ---
+  duration_ms: 54.737209
+  type: 'test'
+  ...
+# Subtest: outside M10 sub f {}
+ok 216 - outside M10 sub f {}
+  ---
+  duration_ms: 45.936375
+  type: 'test'
+  ...
+# Subtest: Fibonacci uses multiple values with fresh lexical temporaries
+ok 217 - Fibonacci uses multiple values with fresh lexical temporaries
+  ---
+  duration_ms: 238.716583
+  type: 'test'
+  ...
+# Subtest: ownership source: copy-IV
+ok 218 - ownership source: copy-IV
+  ---
+  duration_ms: 242.151125
+  type: 'test'
+  ...
+# Subtest: ownership source: self-assignment
+ok 219 - ownership source: self-assignment
+  ---
+  duration_ms: 138.449417
+  type: 'test'
+  ...
+# Subtest: ownership source: undef-copy
+ok 220 - ownership source: undef-copy
+  ---
+  duration_ms: 134.969625
+  type: 'test'
+  ...
+# Subtest: ownership source: global-copy
+ok 221 - ownership source: global-copy
+  ---
+  duration_ms: 138.200584
+  type: 'test'
+  ...
+# Subtest: ownership source: copy-PV
+ok 222 - ownership source: copy-PV
+  ---
+  duration_ms: 151.812166
+  type: 'test'
+  ...
+# Subtest: ownership source: PV-IV-undef
+ok 223 - ownership source: PV-IV-undef
+  ---
+  duration_ms: 208.43725
+  type: 'test'
+  ...
+# Subtest: ownership source: leave-and-copy
+ok 224 - ownership source: leave-and-copy
+  ---
+  duration_ms: 146.772542
+  type: 'test'
+  ...
+# Subtest: ownership source: repeated-redeclare
+ok 225 - ownership source: repeated-redeclare
+  ---
+  duration_ms: 1394.687208
+  type: 'test'
+  ...
+# Subtest: ownership source: undeclared-read-no-owner
+ok 226 - ownership source: undeclared-read-no-owner
+  ---
+  duration_ms: 144.863792
+  type: 'test'
+  ...
+# Subtest: ownership source: shadowing-before-init
+ok 227 - ownership source: shadowing-before-init
+  ---
+  duration_ms: 128.584542
+  type: 'test'
+  ...
+# Subtest: compile creates bindings but no runtime SV; GV read and first write are distinct
+ok 228 - compile creates bindings but no runtime SV; GV read and first write are distinct
+  ---
+  duration_ms: 111.545
+  type: 'test'
+  ...
+# Subtest: stack owns each occurrence; consumption restores the pad owner count
+ok 229 - stack owns each occurrence; consumption restores the pad owner count
+  ---
+  duration_ms: 111.151833
+  type: 'test'
+  ...
+# Subtest: another owner survives LEAVE, then the final release makes the same slot reusable
+ok 230 - another owner survives LEAVE, then the final release makes the same slot reusable
+  ---
+  duration_ms: 92.4145
+  type: 'test'
+  ...
+# Subtest: reexecuting my replaces its pad SV while an external owner retains the old value
+ok 231 - reexecuting my replaces its pad SV while an external owner retains the old value
+  ---
+  duration_ms: 90.334708
+  type: 'test'
+  ...
+# Subtest: all 512 slots can be live, exhaustion is a defined error
+ok 232 - all 512 slots can be live, exhaustion is a defined error
+  ---
+  duration_ms: 173.480833
+  type: 'test'
+  ...
+# Subtest: release from a full pool restores every slot and permits allocation again
+ok 233 - release from a full pool restores every slot and permits allocation again
+  ---
+  duration_ms: 295.248083
+  type: 'test'
+  ...
+# Subtest: retain reaches 65535 then errors without wrapping or changing the SV
+ok 234 - retain reaches 65535 then errors without wrapping or changing the SV
+  ---
+  duration_ms: 10707.044041
+  type: 'test'
+  ...
+# Subtest: reject freed SV via sv_release
+ok 235 - reject freed SV via sv_release
+  ---
+  duration_ms: 84.560334
+  type: 'test'
+  ...
+# Subtest: reject freed SV via sv_retain
+ok 236 - reject freed SV via sv_retain
+  ---
+  duration_ms: 84.654375
+  type: 'test'
+  ...
+# Subtest: reject freed SV via resolve_sv
+ok 237 - reject freed SV via resolve_sv
+  ---
+  duration_ms: 92.968667
+  type: 'test'
+  ...
+# Subtest: reject out-of-range SV 769
+ok 238 - reject out-of-range SV 769
+  ---
+  duration_ms: 97.7855
+  type: 'test'
+  ...
+# Subtest: reject out-of-range SV 65535
+ok 239 - reject out-of-range SV 65535
+  ---
+  duration_ms: 80.583375
+  type: 'test'
+  ...
+# Subtest: shared undef and constants never enter the mutable pool
+ok 240 - shared undef and constants never enter the mutable pool
+  ---
+  duration_ms: 92.3085
+  type: 'test'
+  ...
+# Subtest: retained SV keeps its dynamic PV after LEAVE; final release frees both
+ok 241 - retained SV keeps its dynamic PV after LEAVE; final release frees both
+  ---
+  duration_ms: 99.504583
+  type: 'test'
+  ...
+# Subtest: complex conditions and statements reuse temporaries across 1 to 1000 iterations
+ok 242 - complex conditions and statements reuse temporaries across 1 to 1000 iterations
+  ---
+  duration_ms: 28333.689375
+  type: 'test'
+  ...
+# Subtest: each statement and branch consumes its values before the following OP
+ok 243 - each statement and branch consumes its values before the following OP
+  ---
+  duration_ms: 320.39925
+  type: 'test'
+  ...
+# Subtest: long expressions reclaim consumed results within a statement
+ok 244 - long expressions reclaim consumed results within a statement
+  ---
+  duration_ms: 1587.73275
+  type: 'test'
+  ...
+# Subtest: Node portable session and CLI observe identical stdout stderr and termination
+ok 245 - Node portable session and CLI observe identical stdout stderr and termination
+  ---
+  duration_ms: 1049.840458
+  type: 'test'
+  ...
+# Subtest: step through WARN, following PRINT and terminal DIE with complete OP graph
+ok 246 - step through WARN, following PRINT and terminal DIE with complete OP graph
+  ---
+  duration_ms: 268.439917
+  type: 'test'
+  ...
+# Subtest: die preserves active scope for inspection and emits no following leave or write
+ok 247 - die preserves active scope for inspection and emits no following leave or write
+  ---
+  duration_ms: 130.893959
+  type: 'test'
+  ...
+# Subtest: host stop and timeout remain separate from a language die
+ok 248 - host stop and timeout remain separate from a language die
+  ---
+  duration_ms: 289.467333
+  type: 'test'
+  ...
+# Subtest: string/print: saved-interpolation
+ok 249 - string/print: saved-interpolation
+  ---
+  duration_ms: 255.170208
+  type: 'test'
+  ...
+# Subtest: string/print: concat-precedence
+ok 250 - string/print: concat-precedence
+  ---
+  duration_ms: 171.383833
+  type: 'test'
+  ...
+# Subtest: string/print: concat-associated
+ok 251 - string/print: concat-associated
+  ---
+  duration_ms: 141.667667
+  type: 'test'
+  ...
+# Subtest: string/print: concat-integer
+ok 252 - string/print: concat-integer
+  ---
+  duration_ms: 118.160792
+  type: 'test'
+  ...
+# Subtest: string/print: concat-copy
+ok 253 - string/print: concat-copy
+  ---
+  duration_ms: 152.501833
+  type: 'test'
+  ...
+# Subtest: string/print: concat-self
+ok 254 - string/print: concat-self
+  ---
+  duration_ms: 141.006208
+  type: 'test'
+  ...
+# Subtest: string/print: concat-leave
+ok 255 - string/print: concat-leave
+  ---
+  duration_ms: 143.139625
+  type: 'test'
+  ...
+# Subtest: string/print: concat-clear
+ok 256 - string/print: concat-clear
+  ---
+  duration_ms: 157.177334
+  type: 'test'
+  ...
+# Subtest: string/print: names
+ok 257 - string/print: names
+  ---
+  duration_ms: 126.967334
+  type: 'test'
+  ...
+# Subtest: string/print: braced-suffix
+ok 258 - string/print: braced-suffix
+  ---
+  duration_ms: 139.648709
+  type: 'test'
+  ...
+# Subtest: string/print: quote-snapshot
+ok 259 - string/print: quote-snapshot
+  ---
+  duration_ms: 135.314541
+  type: 'test'
+  ...
+# Subtest: string/print: empty-quotes
+ok 260 - string/print: empty-quotes
+  ---
+  duration_ms: 94.0475
+  type: 'test'
+  ...
+# Subtest: string/print: q-nesting
+ok 261 - string/print: q-nesting
+  ---
+  duration_ms: 115.299917
+  type: 'test'
+  ...
+# Subtest: string/print: qq-nesting
+ok 262 - string/print: qq-nesting
+  ---
+  duration_ms: 100.274792
+  type: 'test'
+  ...
+# Subtest: string/print: q-literal
+ok 263 - string/print: q-literal
+  ---
+  duration_ms: 79.556917
+  type: 'test'
+  ...
+# Subtest: string/print: qq-space
+ok 264 - string/print: qq-space
+  ---
+  duration_ms: 117.54575
+  type: 'test'
+  ...
+# Subtest: string/print: escapes
+ok 265 - string/print: escapes
+  ---
+  duration_ms: 92.018917
+  type: 'test'
+  ...
+# Subtest: string/print: quote-lexical
+ok 266 - string/print: quote-lexical
+  ---
+  duration_ms: 136.225
+  type: 'test'
+  ...
+# Subtest: string/print: default-print
+ok 267 - string/print: default-print
+  ---
+  duration_ms: 116.463875
+  type: 'test'
+  ...
+# Subtest: string/print: default-undef
+ok 268 - string/print: default-undef
+  ---
+  duration_ms: 97.933625
+  type: 'test'
+  ...
+# Subtest: string/print: default-IV
+ok 269 - string/print: default-IV
+  ---
+  duration_ms: 89.501
+  type: 'test'
+  ...
+# Subtest: string/print: default-copy
+ok 270 - string/print: default-copy
+  ---
+  duration_ms: 114.00325
+  type: 'test'
+  ...
+# Subtest: string/print: print-assignment
+ok 271 - string/print: print-assignment
+  ---
+  duration_ms: 102.260041
+  type: 'test'
+  ...
+# Subtest: string/print: print-call-arithmetic
+ok 272 - string/print: print-call-arithmetic
+  ---
+  duration_ms: 119.16375
+  type: 'test'
+  ...
+# Subtest: string/print: print-left-arithmetic
+ok 273 - string/print: print-left-arithmetic
+  ---
+  duration_ms: 117.425333
+  type: 'test'
+  ...
+# Subtest: string/print: print-group
+ok 274 - string/print: print-group
+  ---
+  duration_ms: 106.541625
+  type: 'test'
+  ...
+# Subtest: string/print: print-leading-paren
+ok 275 - string/print: print-leading-paren
+  ---
+  duration_ms: 100.876625
+  type: 'test'
+  ...
+# Subtest: string/print: print-nested-bare
+ok 276 - string/print: print-nested-bare
+  ---
+  duration_ms: 102.506708
+  type: 'test'
+  ...
+# Subtest: string/print: print-nested-call
+ok 277 - string/print: print-nested-call
+  ---
+  duration_ms: 98.394791
+  type: 'test'
+  ...
+# Subtest: string/print: print-return-truth
+ok 278 - string/print: print-return-truth
+  ---
+  duration_ms: 100.9245
+  type: 'test'
+  ...
+# Subtest: string/print: print-return-comparison
+ok 279 - string/print: print-return-comparison
+  ---
+  duration_ms: 119.539417
+  type: 'test'
+  ...
+# Subtest: string/print: print-comment
+ok 280 - string/print: print-comment
+  ---
+  duration_ms: 100.799834
+  type: 'test'
+  ...
+# Subtest: string/print: print-return-string
+ok 281 - string/print: print-return-string
+  ---
+  duration_ms: 117.43925
+  type: 'test'
+  ...
+# Subtest: string/print: print-bare-right
+ok 282 - string/print: print-bare-right
+  ---
+  duration_ms: 110.25925
+  type: 'test'
+  ...
+# Subtest: string/print: print-empty-right
+ok 283 - string/print: print-empty-right
+  ---
+  duration_ms: 89.852042
+  type: 'test'
+  ...
+# Subtest: string/print: print-nested-evaluation
+ok 284 - string/print: print-nested-evaluation
+  ---
+  duration_ms: 107.410875
+  type: 'test'
+  ...
+# Subtest: string/print: concat-truth
+ok 285 - string/print: concat-truth
+  ---
+  duration_ms: 130.30625
+  type: 'test'
+  ...
+# Subtest: string/print: diagnostic-generated
+ok 286 - string/print: diagnostic-generated
+  ---
+  duration_ms: 111.24525
+  type: 'test'
+  ...
+# Subtest: each OP boundary preserves immutable buffer ownership through aliasing and reclamation
+ok 287 - each OP boundary preserves immutable buffer ownership through aliasing and reclamation
+  ---
+  duration_ms: 236.144167
+  type: 'test'
+  ...
+# Subtest: variable-sized heap reuse: 10
+ok 288 - variable-sized heap reuse: 10
+  ---
+  duration_ms: 479.690708
+  type: 'test'
+  ...
+# Subtest: variable-sized heap reuse: 100
+ok 289 - variable-sized heap reuse: 100
+  ---
+  duration_ms: 2475.842542
+  type: 'test'
+  ...
+# Subtest: variable-sized heap reuse: 1000
+ok 290 - variable-sized heap reuse: 1000
+  ---
+  duration_ms: 22120.11975
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: bare-print-comparison
+ok 291 - explicit subset rejection: bare-print-comparison
+  ---
+  duration_ms: 57.43075
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: right-bare-print-comparison
+ok 292 - explicit subset rejection: right-bare-print-comparison
+  ---
+  duration_ms: 59.098291
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: parenthesized-bare-print-comparison
+ok 293 - explicit subset rejection: parenthesized-bare-print-comparison
+  ---
+  duration_ms: 59.0665
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: other-q-delimiter
+ok 294 - explicit subset rejection: other-q-delimiter
+  ---
+  duration_ms: 49.043875
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: other-qq-delimiter
+ok 295 - explicit subset rejection: other-qq-delimiter
+  ---
+  duration_ms: 48.404459
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: array-interpolation
+ok 296 - explicit subset rejection: array-interpolation
+  ---
+  duration_ms: 47.701083
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: array-suffix
+ok 297 - explicit subset rejection: array-suffix
+  ---
+  duration_ms: 47.637625
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: hash-suffix
+ok 298 - explicit subset rejection: hash-suffix
+  ---
+  duration_ms: 45.544542
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: deref-suffix
+ok 299 - explicit subset rejection: deref-suffix
+  ---
+  duration_ms: 44.391583
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: package-suffix
+ok 300 - explicit subset rejection: package-suffix
+  ---
+  duration_ms: 44.531
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: special-variable
+ok 301 - explicit subset rejection: special-variable
+  ---
+  duration_ms: 43.265
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: unclosed-q
+ok 302 - explicit subset rejection: unclosed-q
+  ---
+  duration_ms: 45.750083
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: unclosed-qq
+ok 303 - explicit subset rejection: unclosed-qq
+  ---
+  duration_ms: 46.303667
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: unclosed-double
+ok 304 - explicit subset rejection: unclosed-double
+  ---
+  duration_ms: 44.209792
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: unclosed-interpolation
+ok 305 - explicit subset rejection: unclosed-interpolation
+  ---
+  duration_ms: 45.064458
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: unknown-escape
+ok 306 - explicit subset rejection: unknown-escape
+  ---
+  duration_ms: 45.77
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: warn-parentheses
+ok 307 - explicit subset rejection: warn-parentheses
+  ---
+  duration_ms: 44.435292
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: die-empty
+ok 308 - explicit subset rejection: die-empty
+  ---
+  duration_ms: 42.694333
+  type: 'test'
+  ...
+# Subtest: explicit subset rejection: general-comma
+ok 309 - explicit subset rejection: general-comma
+  ---
+  duration_ms: 48.980125
+  type: 'test'
+  ...
+# Subtest: string to number remains unsupported
+ok 310 - string to number remains unsupported
+  ---
+  duration_ms: 76.231
+  type: 'test'
+  ...
+# Subtest: heap-exact
+ok 311 - heap-exact
+  ---
+  duration_ms: 521.951584
+  type: 'test'
+  ...
+# Subtest: heap-too-large
+ok 312 - heap-too-large
+  ---
+  duration_ms: 450.934292
+  type: 'test'
+  ...
+# Subtest: final buffer release coalesces every free block
+ok 313 - final buffer release coalesces every free block
+  ---
+  duration_ms: 139.169625
+  type: 'test'
+  ...
+# Subtest: IV string conversion -32768
+ok 314 - IV string conversion -32768
+  ---
+  duration_ms: 90.933333
+  type: 'test'
+  ...
+# Subtest: IV string conversion -32767
+ok 315 - IV string conversion -32767
+  ---
+  duration_ms: 91.713584
+  type: 'test'
+  ...
+# Subtest: IV string conversion -10000
+ok 316 - IV string conversion -10000
+  ---
+  duration_ms: 91.377333
+  type: 'test'
+  ...
+# Subtest: IV string conversion -1000
+ok 317 - IV string conversion -1000
+  ---
+  duration_ms: 88.637167
+  type: 'test'
+  ...
+# Subtest: IV string conversion -100
+ok 318 - IV string conversion -100
+  ---
+  duration_ms: 90.542417
+  type: 'test'
+  ...
+# Subtest: IV string conversion -10
+ok 319 - IV string conversion -10
+  ---
+  duration_ms: 88.673625
+  type: 'test'
+  ...
+# Subtest: IV string conversion -1
+ok 320 - IV string conversion -1
+  ---
+  duration_ms: 90.54425
+  type: 'test'
+  ...
+# Subtest: IV string conversion 0
+ok 321 - IV string conversion 0
+  ---
+  duration_ms: 86.64925
+  type: 'test'
+  ...
+# Subtest: IV string conversion 1
+ok 322 - IV string conversion 1
+  ---
+  duration_ms: 85.120583
+  type: 'test'
+  ...
+# Subtest: IV string conversion 9
+ok 323 - IV string conversion 9
+  ---
+  duration_ms: 84.28775
+  type: 'test'
+  ...
+# Subtest: IV string conversion 10
+ok 324 - IV string conversion 10
+  ---
+  duration_ms: 87.985208
+  type: 'test'
+  ...
+# Subtest: IV string conversion 99
+ok 325 - IV string conversion 99
+  ---
+  duration_ms: 84.836958
+  type: 'test'
+  ...
+# Subtest: IV string conversion 100
+ok 326 - IV string conversion 100
+  ---
+  duration_ms: 89.456375
+  type: 'test'
+  ...
+# Subtest: IV string conversion 999
+ok 327 - IV string conversion 999
+  ---
+  duration_ms: 88.59325
+  type: 'test'
+  ...
+# Subtest: IV string conversion 1000
+ok 328 - IV string conversion 1000
+  ---
+  duration_ms: 84.029708
+  type: 'test'
+  ...
+# Subtest: IV string conversion 9999
+ok 329 - IV string conversion 9999
+  ---
+  duration_ms: 85.102167
+  type: 'test'
+  ...
+# Subtest: IV string conversion 10000
+ok 330 - IV string conversion 10000
+  ---
+  duration_ms: 82.647708
+  type: 'test'
+  ...
+# Subtest: IV string conversion 32767
+ok 331 - IV string conversion 32767
+  ---
+  duration_ms: 88.837583
+  type: 'test'
+  ...
+# Subtest: fragmentation reports capacity without destroying surviving buffers
+ok 332 - fragmentation reports capacity without destroying surviving buffers
+  ---
+  duration_ms: 427.366125
+  type: 'test'
+  ...
+# Subtest: self concatenation requires space for live input and result
+ok 333 - self concatenation requires space for live input and result
+  ---
+  duration_ms: 262.551333
+  type: 'test'
+  ...
+# Subtest: unterminated quote comparison: q
+ok 334 - unterminated quote comparison: q
+  ---
+  duration_ms: 45.49075
+  type: 'test'
+  ...
+# Subtest: unterminated quote comparison: qq
+ok 335 - unterminated quote comparison: qq
+  ---
+  duration_ms: 48.212125
+  type: 'test'
+  ...
+# Subtest: unterminated quote comparison: double
+ok 336 - unterminated quote comparison: double
+  ---
+  duration_ms: 46.748875
+  type: 'test'
+  ...
+# Subtest: unterminated quote retains its opening line and never runs prior output
+ok 337 - unterminated quote retains its opening line and never runs prior output
+  ---
+  duration_ms: 61.178208
+  type: 'test'
+  ...
+1..337
+# tests 337
+# suites 0
+# pass 337
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41967.355791

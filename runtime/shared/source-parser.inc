@@ -101,6 +101,9 @@ m2_take_done:
 
 ; Lexer emits internal Bison terminal numbers, not external token numbers.
 m2_lex:
+    LD A,(QUOTE_ACTIVE)
+    OR A
+    JP NZ,m10_quote_next
     CALL m2_peek
     JP C,m2_token_start
     CP 32
@@ -154,6 +157,8 @@ m2_token_start:
     CP 58
     JP C,m3_integer_token
 m3_lex_operator:
+    CP 46
+    JP Z,m10_dot
     CP 43
     JP Z,m3_plus_token
     CP 45
@@ -196,6 +201,13 @@ m2_rparen:
 m2_token_eof:
     LD A,TOK_EOF
 m2_emit_token:
+    CP TOK_Q
+    JP Z,m10_q_open
+    CP TOK_QQ
+    JP Z,m10_q_open
+    CP TOK_PRINT
+    JP Z,m10_print_token
+m2_emit_raw:
     LD L,A
     LD H,0
     LD (TOKEN_KIND),HL
@@ -234,74 +246,7 @@ m2_word_loop:
     CALL m2_is_word
     JP C,m2_word_loop
 INCLUDE "../m6-lexer.inc"
-m2_string:
-    LD (QUOTE_CHAR),A
-    CALL m2_take
-    LD HL,(CONST_PTR)
-    LD (STRING_START),HL
-m2_string_loop:
-    CALL m2_take
-    JP C,m2_error_lexical
-    LD B,A
-    LD A,(QUOTE_CHAR)
-    CP B
-    JP Z,m2_string_end
-    LD A,B
-    CP 92
-    JP Z,m2_escape
-    LD A,(QUOTE_CHAR)
-    CP 34
-    LD A,B
-    JP NZ,m2_string_append
-    CP 36
-    JP Z,m2_error_unsupported
-    CP 64
-    JP Z,m2_error_unsupported
-m2_string_append:
-    CALL m2_append_byte
-    JP m2_string_loop
-m2_escape:
-    CALL m2_take
-    JP C,m2_error_lexical
-    LD B,A
-    LD A,(QUOTE_CHAR)
-    CP 39
-    LD A,B
-    JP NZ,m2_double_escape
-    CP 39
-    JP Z,m2_string_append
-    CP 92
-    JP Z,m2_string_append
-    PUSH AF
-    LD A,92
-    CALL m2_append_byte
-    POP AF
-    JP m2_string_append
-m2_double_escape:
-    CP 110
-    JP Z,m2_escape_lf
-    CP 114
-    JP Z,m2_escape_cr
-    CP 116
-    JP Z,m2_escape_tab
-    CP 92
-    JP Z,m2_string_append
-    CP 34
-    JP Z,m2_string_append
-    CP 36
-    JP Z,m2_string_append
-    CP 64
-    JP Z,m2_string_append
-    JP m2_error_lexical
-m2_escape_lf:
-    LD A,10
-    JP m2_string_append
-m2_escape_cr:
-    LD A,13
-    JP m2_string_append
-m2_escape_tab:
-    LD A,9
-    JP m2_string_append
+INCLUDE "string-lexer.inc"
 m2_append_byte:
     PUSH AF
     LD HL,(CONST_PTR)

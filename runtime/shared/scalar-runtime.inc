@@ -220,7 +220,7 @@ pp_const:
     CALL push_sv
     JP op_next
 
-; PRINT is a statement in the minimal language. operand is argument count.
+; PRINT consumes argument count values and returns a true IV.
 ; Consume that many IDs from the stack in original left-to-right order.
 pp_print:
     LD L,(IX+10)
@@ -261,7 +261,7 @@ print_argument:
     LD DE,(PRINT_END)
     OR A
     SBC HL,DE
-    JP Z,m3_statement_done
+    JP Z,m10_print_result
     LD HL,(PRINT_CURSOR)
     LD E,(HL)
     INC HL
@@ -304,6 +304,12 @@ print_bytes:
 
 ; HL=start, BC=length. Reject wraparound and reads outside constant storage.
 check_string:
+    PUSH BC
+    PUSH HL
+    CALL pv_is_dynamic
+    POP HL
+    POP BC
+    JP C,m10_check_heap_string
     PUSH HL
     LD DE,CONST_BASE
     OR A
@@ -319,6 +325,24 @@ check_string:
     JP C,string_valid
     JP NZ,error_string
 string_valid:
+    POP HL
+    RET
+m10_check_heap_string:
+    PUSH HL
+    PUSH BC
+    CALL pv_header
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    LD DE,4
+    OR A
+    SBC HL,DE
+    POP BC
+    JP C,error_string
+    OR A
+    SBC HL,BC
+    JP C,error_string
     POP HL
     RET
 op_next:

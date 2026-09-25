@@ -36,7 +36,7 @@ sv_pool_init_loop:
     LD (POOL_END-6),HL
     LD HL,257
     LD (POOL_FREE_HEAD),HL
-    RET
+    JP pv_heap_init
 ; Validate a pool ID and calculate its address, including free slots.
 sv_pool_address:
     LD DE,257
@@ -116,6 +116,7 @@ sv_release:
     OR E
     POP HL
     JP NZ,sv_owner_done
+    CALL pv_release_value
     LD (HL),255
     INC HL
     LD (HL),0

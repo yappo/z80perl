@@ -197,9 +197,13 @@ pp_sassign:
     CALL pop_sv
     PUSH HL
     CALL resolve_sv
+    CALL pv_retain_value
     POP BC
     POP DE
     PUSH BC
+    EX DE,HL
+    CALL pv_release_value
+    EX DE,HL
     ; Copy the six value bytes only. Never copy the reference count.
     LD BC,6
     LDIR

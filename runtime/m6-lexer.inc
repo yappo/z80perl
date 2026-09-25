@@ -8,5 +8,7 @@ m4_keywords:
     DB 5,TOK_WHILE,"while"
     DB 4,TOK_WARN,"warn"
     DB 3,TOK_DIE,"die"
+    DB 1,TOK_Q,"q"
+    DB 2,TOK_QQ,"qq"
     DB 0
 INCLUDE "shared/branch-operators.inc"

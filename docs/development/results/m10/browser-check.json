@@ -1,0 +1,80 @@
+{
+  "browser": "Codex In-app Browser",
+  "date": "2026-09-25",
+  "stage": "M10",
+  "binarySha256": "9664f9b9dd75ca62829a3734af4648d4fef56fe3f0cc694cac82cea29592e704",
+  "checks": [
+    {
+      "name": "sample-compile",
+      "sourceFile": "examples/m10/strings.pl",
+      "opCount": 52,
+      "newOps": [
+        "INTERPOLATE",
+        "CONCAT",
+        "DISCARD"
+      ],
+      "poolLive": 0,
+      "heapUsed": 0,
+      "pads": "all unbound"
+    },
+    {
+      "name": "sample-run",
+      "stdout": "count: 1\nnow: 2\nq keeps $n\ndefault / return=1\nstep 0\nstep 1\nstep 2\n",
+      "stderr": "",
+      "status": "normal",
+      "exitCode": 0,
+      "tstates": 1673189,
+      "heap": {
+        "used": 22,
+        "highWater": 32,
+        "live": 2
+      },
+      "pool": {
+        "live": 6,
+        "highWater": 8
+      },
+      "linePad": "unbound after loop",
+      "screenshot": "visually inspected; no image file saved"
+    },
+    {
+      "name": "copy-step",
+      "source": "my $a=\"a\".\"b\";my $b=$a;$a=0;print $b;$b=0;",
+      "afterCopy": {
+        "currentOp": 7,
+        "a": {
+          "sv": 258,
+          "refs": 1,
+          "value": "ab"
+        },
+        "b": {
+          "sv": 257,
+          "refs": 1,
+          "value": "ab"
+        },
+        "bufferAddress": "0x3804",
+        "bufferSVOwners": 2,
+        "heapUsed": 6
+      },
+      "final": {
+        "stdout": "ab",
+        "heapUsed": 0,
+        "heapLive": 0,
+        "heapHighWater": 6,
+        "tstates": 531723
+      }
+    },
+    {
+      "name": "capacity",
+      "source": "my $x='xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';print $x.$x;",
+      "statusLabel": "ランタイムエラー",
+      "exitCode": 38,
+      "stderr": "Z80 string heap capacity error at case.pl line 1.\n",
+      "tstates": 2370061
+    }
+  ],
+  "consoleErrorOrWarn": [],
+  "notes": [
+    "UI observations are separate from Node ExecutionSession tests.",
+    "Restored initial sample after checking."
+  ]
+}
