@@ -1,0 +1,104 @@
+{
+  "date": "2026-09-26",
+  "method": "Codex In-app Browser; UI actions, DOM reads and screenshot visual inspection",
+  "runtime": "M11 ABI 11",
+  "binarySha256": "f1e5284b1f3c6beaf40b9d49f2021769aae1327e0c0f529598beac1030f073fb",
+  "screenshotSaved": false,
+  "checks": [
+    {
+      "name": "compile sample",
+      "opCount": 46,
+      "functions": [
+        "answer",
+        "factorial",
+        "greeting"
+      ],
+      "SVlive": 0,
+      "heapUsed": 0,
+      "callDepth": 0,
+      "returnAndCallContextLabelsVerified": true
+    },
+    {
+      "name": "recursive OP steps",
+      "callDepth": 3,
+      "frameBytes": 48,
+      "savedPadBytes": 12,
+      "valueFloor": "B806",
+      "savedValues": [
+        {
+          "sv": 261,
+          "value": 5,
+          "refcount": 2
+        },
+        {
+          "sv": 262,
+          "value": 4,
+          "refcount": 2
+        }
+      ],
+      "valueStack": [
+        7,
+        261,
+        262
+      ]
+    },
+    {
+      "name": "sample completes",
+      "stdout": "answer: 42\n5! = 120\n",
+      "stderr": "",
+      "callDepth": 0,
+      "savedPadBytes": 0,
+      "frameHighWaterBytes": 80,
+      "savedPadHighWaterBytes": 20,
+      "heapUsed": 0,
+      "heapHighWater": 14,
+      "SVlive": 2,
+      "SVhighWater": 14
+    },
+    {
+      "name": "returned PV",
+      "source": "sub f{my $n=7;return \"n=$n\";}my $s=f();print $s;",
+      "stdout": "n=7",
+      "stderr": "",
+      "callDepth": 0,
+      "savedPadBytes": 0,
+      "calleePadBound": false,
+      "callerSV": 257,
+      "heapUsed": 7,
+      "bufferOwners": 1
+    },
+    {
+      "name": "undefined call",
+      "source": "sub f{my $n=7;missing();}f();print \"never\";",
+      "stdout": "",
+      "stderr": "Undefined subroutine &main::missing called at case.pl line 1.\n",
+      "status": "runtime error",
+      "callDepth": 1,
+      "context": "void",
+      "calleeValue": 7
+    },
+    {
+      "name": "capture rejected",
+      "source": "my $n=7;sub f{return $n;}print f();",
+      "stdout": "",
+      "stderr": "Z80 unsupported lexical capture at case.pl line 1.\n",
+      "status": "compile error",
+      "SVlive": 0,
+      "callDepth": 0
+    },
+    {
+      "name": "syntax error sample",
+      "stdout": "",
+      "stderr": "Z80 syntax error at case.pl line 2.\n",
+      "status": "compile error"
+    },
+    {
+      "name": "finale",
+      "source": "die 'hello'",
+      "stdout": "",
+      "stderr": "hello at case.pl line 1.\n",
+      "status": "die abnormal termination",
+      "callDepth": 0
+    }
+  ]
+}

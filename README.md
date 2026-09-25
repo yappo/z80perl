@@ -2,9 +2,9 @@
 
 最小の Perl 構文を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M10 の文字列・引用・print の拡張は承認済み。次は M11 の名前付きサブルーチンへ進む。** `my`、undef、global、代入、16ビット四則演算、増減、if・elsif・else、while、print・warn・die に対応する。M8 で異なる変数を含む演算と、式を使った条件・数値比較を追加した。lexer、parser、OP 生成、runops はすべて Z80 命令で動く。
+**M10 は `45de754` にコミット済み。M11 の名前付きサブルーチンを実装・検証し、ユーザー確認待ち。** `my`、undef、global、代入、16ビット四則演算、増減、if・elsif・else、while、print・warn・die に対応する。M8 で異なる変数を含む演算と、式を使った条件・数値比較を追加した。lexer、parser、OP 生成、runops はすべて Z80 命令で動く。
 
-[式の仕様](docs/m8-expressions.md)・[SV 所有権](docs/m9-ownership.md)・[M10 の文字列と print](docs/m10-strings.md)・[実施記録](docs/development/m10.md)。サブルーチン・クロージャは [M8〜M12 実施計画](docs/post-m7-implementation-plan.md)の後続段階。メモリバンクは実際に容量・配置に困ってから検討する。
+[式の仕様](docs/m8-expressions.md)・[SV 所有権](docs/m9-ownership.md)・[M10 の文字列と print](docs/m10-strings.md)・[M11 の sub](docs/m11-subroutines.md)・[実施記録](docs/development/m11.md)。クロージャは [M8〜M12 実施計画](docs/post-m7-implementation-plan.md)の後続段階。メモリバンクは実際に容量・配置に困ってから検討する。
 
 ## Web console で試す
 
@@ -16,17 +16,17 @@ npm ci
 npm start
 ```
 
-[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。`npm start` と `npm run start:m10` は M10 を起動する。初期表示は [保存する文字列と print](examples/m10/strings.pl)。連結 `.`、二重引用符の変数展開、q/qq、print の括弧・省略・戻り値に対応する。
+[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。`npm start` と `npm run start:m11` は M11 を起動する。初期表示は [サブルーチンと再帰](examples/m11/subroutines.pl)。引数なしの名前付きsub、明示・暗黙の戻り値、再帰に対応する。連結・変数展開・q/qq・print の拡張も使える。
 
-「解析まで」で Z80 が作った OP tree を表示し、「次の OP」で実行を追う。stdout/stderr、真偽それぞれの分岐先、ループの戻り先、実行履歴、レジスタとスタックを確認できる。「変数と一時値」では解析時の binding、実行時の SV ID・参照数、プールの生存数・空き数、文字列ヒープの使用量・回収とバッファの所有数を観測できる。「実行記録」から入力と測定値を JSON で取得できる。
+「解析まで」で Z80 が作った OP tree を表示し、「次の OP」で実行を追う。stdout/stderr、分岐先、実行履歴、レジスタとスタックを確認できる。「変数と一時値」では binding、SV ID・参照数、プールと文字列ヒープの使用量・回収を観測できる。「関数と呼び出しフレーム」では各subの木・復帰先OP・文脈・退避したpadの値を表示する。「実行記録」から入力と測定値を JSON で取得できる。
 
 ## 実演
 
 ```sh
-npm run demo:m10
+npm run demo:m11
 ```
 
-フィボナッチ10項、保存する文字列と print、コアの統合例、最後に `die 'hello'` の順に実行する。フィボナッチは次を出力する。
+42の返却と再帰による階乗、フィボナッチ10項、保存する文字列と print、コアの統合例、最後に `die 'hello'` の順に実行する。フィボナッチは次を出力する。
 
 ```text
 0
@@ -52,15 +52,15 @@ python3 tools/m0/build_reference.py
 npm test
 ```
 
-`npm test` は CPU269件・ASM128件と、現在の M10 処理系337件、合計734件。固定 Perl206比較も含む。M10 の試験だけなら `npm run test:m10`。
+`npm test` は CPU269件・ASM128件と、現在の M11 処理系427件、合計824件。固定 Perl278比較も含む。M11 の試験だけなら `npm run test:m11`。
 
 ```sh
-node tools/m10/record.mjs
+node tools/m11/record.mjs
 ```
 
-現在のビルド・試験・OP tree・実行経路・使用量・T-state・ハッシュを `build/m10/` へ生成する。`npm run record:m10` は同じ処理に `--save` を付け、`docs/development/results/m10/` へ保存する。M0〜M9 の保存先は更新しない。
+現在のビルド・試験・OP tree・実行経路・使用量・T-state・ハッシュを `build/m11/` へ生成する。`npm run record:m11` は同じ処理に `--save` を付け、`docs/development/results/m11/` へ保存する。M0〜M10 の保存先は更新しない。
 
-CPU とアセンブラは `z80emuweb` サブモジュールを利用する。利用する版は Git のサブモジュール参照で管理し、依存更新時に回帰試験を行って参照を更新する。README に特定の依存コミットを恒久的な要件として重複記載しない。検証に用いたコミットと変更経緯は [CPU・ASM 更新の記録](docs/development/dependency-refresh-2026-09-25.md)、現在の版は M10 の build-report.json に記録する。
+CPU とアセンブラは `z80emuweb` サブモジュールを利用する。利用する版は Git のサブモジュール参照で管理し、依存更新時に回帰試験を行って参照を更新する。README に特定の依存コミットを恒久的な要件として重複記載しない。検証に用いたコミットと変更経緯は [CPU・ASM 更新の記録](docs/development/dependency-refresh-2026-09-25.md)、現在の版は M11 の build-report.json に記録する。
 
 ## 発表に使う開発記録
 
@@ -79,9 +79,10 @@ CPU とアセンブラは `z80emuweb` サブモジュールを利用する。利
 | CPU・ASM 更新 | `be07416` | [更新後の912件と当時のバイナリ一致](docs/development/dependency-refresh-2026-09-25.md) |
 | M8 | `56641cc` | [複数変数の式と条件](docs/development/m8.md) |
 | M9 | `7a39ac0` | [SV 所有権と寿命](docs/development/m9.md) |
-| M10 | 今回のコミット（実行入力のハッシュも保存） | [文字列・引用・print](docs/development/m10.md) |
+| M10 | `45de754` | [文字列・引用・print](docs/development/m10.md) |
+| M11 | 未コミット（実行入力のハッシュを保存） | [名前付きsubと再帰](docs/development/m11.md) |
 
-現在の試験件数は旧段階の全試験の合計ではない。今も必要な契約・入力は M10 で検証し、解除済みの制限を拒否する試験や過去バイナリ一致の試験は通常の試験から外している。当時の試験と数値は各記録に残す。
+現在の試験件数は旧段階の全試験の合計ではない。今も必要な契約・入力は M11 で検証し、解除済みの制限を拒否する試験や過去バイナリ一致の試験は通常の試験から外している。当時の試験と数値は各記録に残す。
 
 - [実装計画](docs/implementation-plan.md)・[M8〜M12 の計画](docs/post-m7-implementation-plan.md)
 - [初期言語仕様](docs/language-spec.md)・[M8 の拡張](docs/m8-expressions.md)

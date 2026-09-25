@@ -1,5 +1,7 @@
 INCLUDE "shared/keyword-scan.inc"
 m4_keywords:
+    DB 3,TOK_SUB,"sub"
+    DB 6,TOK_RETURN,"return"
     DB 2,TOK_MY,"my"
     DB 5,TOK_PRINT,"print"
     DB 2,TOK_IF,"if"

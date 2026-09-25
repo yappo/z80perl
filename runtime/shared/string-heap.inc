@@ -10,7 +10,7 @@ pv_heap_init:
     LD (HEAP_BASE),HL
     LD HL,0
     LD (HEAP_BASE+2),HL
-    RET
+    JP m11_init
 ; HL=payload, carry iff it points into the dynamic heap. Preserve HL,BC.
 pv_is_dynamic:
     PUSH HL

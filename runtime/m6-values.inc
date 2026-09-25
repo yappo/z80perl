@@ -28,7 +28,7 @@ m6_diagnostic:
     SBC HL,DE
     JP C,error_underflow
     PUSH HL
-    LD DE,VALUE_BASE
+    LD DE,(VALUE_FLOOR)
     OR A
     SBC HL,DE
     JP C,error_underflow
@@ -89,6 +89,10 @@ m6_bytes:
     JP m6_bytes
 m6_integer:
     INC HL
+    BIT 0,(HL)
+    JP NZ,m6_argument
+    DEC HL
+    INC HL
     INC HL
     LD E,(HL)
     INC HL
@@ -145,7 +149,7 @@ m6_location:
 m6_finish:
     LD A,(DIAG_FATAL)
     OR A
-    JP Z,m3_statement_done
+    JP Z,m11_warn_result
     ; Terminal language failure: keep pad/scope for inspection, clear consumed
     ; temporaries and discard handler call frames. No next OP or unwind/resume.
     LD SP,CPU_STACK_TOP
@@ -153,3 +157,8 @@ m6_finish:
     JP machine_exit
 m6_msg_warn: DB "Warning: something's wrong",0
 m6_msg_die: DB "Died",0
+
+m11_warn_result:
+    LD HL,1
+    CALL m11_record_iv
+    JP m3_statement_done

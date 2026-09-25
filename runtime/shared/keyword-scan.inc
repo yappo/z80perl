@@ -9,7 +9,7 @@ m2_word_end:
 m4_keyword_next:
     LD A,(IX+0)
     OR A
-    JP Z,m2_error_unsupported
+    JP Z,m11_word_token
     LD E,A
     LD D,0
     LD HL,(NAME_LENGTH)

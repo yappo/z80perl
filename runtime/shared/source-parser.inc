@@ -201,6 +201,8 @@ m2_rparen:
 m2_token_eof:
     LD A,TOK_EOF
 m2_emit_token:
+    CP TOK_SUB
+    JP Z,m11_sub_token
     CP TOK_Q
     JP Z,m10_q_open
     CP TOK_QQ

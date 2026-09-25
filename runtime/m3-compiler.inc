@@ -249,6 +249,13 @@ m3_pad_scan:
     SBC HL,DE
     POP HL
     JP NZ,m3_pad_next
+    PUSH HL
+    LD DE,7
+    ADD HL,DE
+    LD A,(COMPILE_UNIT)
+    CP (HL)
+    JP NZ,m11_error_capture
+    POP HL
     LD H,B
     LD L,C
     LD DE,256
@@ -354,6 +361,9 @@ m3_declare_allocate:
     INC HL
     INC HL
     LD (HL),1
+    INC HL
+    LD A,(COMPILE_UNIT)
+    LD (HL),A
     LD HL,(BIND_ID)
     RET
 ; Compile scope helpers are exercised directly in M3; M4 supplies block actions.

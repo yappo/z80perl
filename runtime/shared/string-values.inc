@@ -22,7 +22,7 @@ m10_join:
     JP C,error_underflow
     LD (STR_START),HL
     LD (STR_CURSOR),HL
-    LD DE,VALUE_BASE
+    LD DE,(VALUE_FLOOR)
     OR A
     SBC HL,DE
     JP C,error_underflow
@@ -136,6 +136,10 @@ m10_empty_view:
     RET
 m10_iv_view:
     INC HL
+    BIT 0,(HL)
+    JP NZ,m10_empty_view
+    DEC HL
+    INC HL
     INC HL
     LD E,(HL)
     INC HL
@@ -201,6 +205,7 @@ m10_iv_byte:
     RET
 pp_discard:
     CALL pop_sv
+    CALL m11_record_result
     CALL sv_release
     JP m3_statement_done
 m10_print_result:

@@ -242,7 +242,7 @@ pp_print:
     SBC HL,DE
     JP C,error_underflow
     PUSH HL
-    LD DE,VALUE_BASE
+    LD DE,(VALUE_FLOOR)
     OR A
     SBC HL,DE
     JP C,error_underflow

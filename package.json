@@ -11,7 +11,7 @@
     "test:m1": "npm run build:m1 && node --test tests/m1/*.test.mjs",
     "demo:m1": "npm run build:m1 && node tools/m1/demo.mjs",
     "test:dependencies": "vitest run --config tools/m1/vitest.config.mjs",
-    "test": "npm run test:dependencies && npm run test:m10",
+    "test": "npm run test:dependencies && npm run test:m11",
     "build:m2": "node tools/m2/build.mjs",
     "test:m2": "npm run build:m2 && node --test tests/m2/*.test.mjs",
     "demo:m2": "npm run build:m2 && node tools/m2/demo.mjs",
@@ -58,7 +58,12 @@
     "test:m10": "npm run build:m10 && node --test tests/m10/*.test.mjs",
     "demo:m10": "npm run build:m10 && node tools/m10/demo.mjs",
     "start:m10": "node tools/web/build.mjs --m10 && node tools/web/serve.mjs",
-    "record:m10": "node tools/m10/record.mjs --save"
+    "record:m10": "node tools/m10/record.mjs --save",
+    "build:m11": "node tools/m11/build.mjs",
+    "test:m11": "npm run build:m11 && node --test tests/m11/*.test.mjs",
+    "demo:m11": "npm run build:m11 && node tools/m11/demo.mjs",
+    "start:m11": "node tools/web/build.mjs --m11 && node tools/web/serve.mjs",
+    "record:m11": "node tools/m11/record.mjs --save"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

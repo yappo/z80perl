@@ -12,7 +12,7 @@ m5_action_while:
     LD (BRANCH_LINE),HL
     LD HL,(CONDITION_SEM)
     CALL m4_set_lines
-    XOR A
+    LD A,4
     LD (NODE_FLAGS),A
     LD HL,0
     LD (NODE_OPERAND),HL

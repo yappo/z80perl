@@ -63,13 +63,13 @@ m4_greater_result:
     CP 2
     JP Z,m4_compare_true
 m4_compare_false:
-    LD HL,0
-    JP m3_push_number
+    JP m11_push_false
 m4_compare_true:
     LD HL,1
     JP m3_push_number
 pp_cond_expr:
     CALL pop_sv
+    CALL m11_record_result
     PUSH HL
     CALL sv_truth
     POP HL
@@ -82,12 +82,14 @@ pp_cond_expr:
     LD H,(IX+5)
     JP m4_branch_cleanup
 m4_branch_false:
+    BIT 2,(IX+1)
+    CALL NZ,m11_unspecified_result
     LD L,(IX+10)
     LD H,(IX+11)
 m4_branch_cleanup:
     PUSH HL
     LD HL,(VALUE_SP)
-    LD DE,VALUE_BASE
+    LD DE,(VALUE_FLOOR)
     OR A
     SBC HL,DE
     JP NZ,error_stack_remains

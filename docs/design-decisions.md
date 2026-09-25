@@ -422,3 +422,23 @@ Perl 5.44.0 の [perly.y](https://github.com/Perl/perl5/blob/v5.44.0/perly.y) �
 - **比較の境界:** 既存の比較は条件専用であり、裸の `print 2<1` を `(print 2)<1` と誤解釈することを避ける。比較のどちらかの式に括弧なしprintがあれば拒否し、明示した `print(2)<1` は許可する。全面的な比較式化はM10の選定に含めない。これにより `(print 2)<1` も拒否する制約を文書化する。
 - **代償・未確認:** 文法・token・OP数が増え、過去のOP容量境界やステップ番号は変わる。warn/dieの呼び出し拡張、全escape、q/qqの別delimiterは未対応。出力I/Oには失敗通知がないためprintの失敗戻り値は未実装。
 - **見直す条件・成果物:** リスト・subの返却値・一般比較・文字列内の式等を導入する場合。現在の [文法](../grammar/perly-m10.y)、[lexer](../runtime/shared/string-lexer.inc)、[意味処理](../runtime/shared/string-actions.inc)、[試験](../tests/m10/strings.test.mjs)、[実施記録](development/m10.md)から根拠を追えるようにする。
+
+## D043：M11 は OP ディスパッチと明示的な呼び出しフレームで sub を実行する
+
+- **日付・状態:** 2026-09-26、M10を45de754へコミット後のM11開始はユーザー承認済み。実装・検証済み、ユーザー確認待ち。
+- **問題・選定:** 呼び出し元の計算途中の値と再帰ごとのmyを残すため、Z80内に32段×16Bのframeと2048Bのpad退避領域を持つ。ENTERSUB/RETURN/LEAVESUBがrunopsへ次OPを返す。名前付き関数表は64件×8B。ABI11、Bison2.3、固定Perl5.44.0。外部依存を追加しない。
+- **代案・理由:** Z80のCALLでPerlの再帰を表すと、ホストのOPステップと復帰OP・値の寿命の関係を追いにくい。毎回128padの完全配列を複製すると不要な領域も消費するため、呼ぶ定義のpadのSVセルだけを退避する。退避は所有権の移動でretainを不要にする。比較案の別実装・性能比較は行っていない。
+- **配置の理由:** 未使用の0xC000〜0xC800と0xCC00〜0xD000を使用する。padやSVの既存領域を移動せず、現在必要なframeと関数表を配置できる。64関数・32段は初期予約でありPerl自身の上限ではない。255定義単位の識別子をpadの未使用+7へ持ち、同名関数の再定義と外側レキシカル捕捉の検出を分ける。
+- **一次資料:** 固定Perl `inline.h` のcx_pushsub/cx_popsub、`pp_hot.c`のpp_entersub/pp_leavesub、`pp_ctl.c`のpp_return、`pod/perlsub.pod`。値を保護してからscope/padを戻し、保存したretopへ復帰する考え方を参照する。PerlのCV/PADLISTや全context形式の複製ではない。
+- **代償・未確認:** 呼び出す定義のpadを探す線形走査と退避コスト、定義・深さ・SV等の複数の上限。捕捉は解析時に未対応として拒否する。階乗サンプルは5段80B・退避20B・CPUスタック30B、1,627,630 T-state。詳細はM11記録。世代付き参照・例外unwind・引数・コード参照は未実装。
+- **見直す条件・成果物:** M12の捕捉、引数や呼び出し文脈の拡張、実際の入力による容量/性能問題。[契約](m11-subroutines.md)、[sub-runtime.inc](../runtime/shared/sub-runtime.inc)、[sub-actions.inc](../runtime/shared/sub-actions.inc)、[M11記録](development/m11.md)。バンクは先行導入しない。
+
+## D044：M11 の末尾値・scalar/void と未規定なループ結果
+
+- **日付・状態:** 2026-09-26、M11の実装者の選定。固定Perlと一次資料の前調査後に実装・検証済み。
+- **問題・選定:** returnがないsubにも戻り値があり、呼び出し元の文脈と、最後に選ばれた枝に依存する。scalar frameは最後の文のスナップショットを所有し、void frameは保持しない。単独call文はvoid、末尾のcallとreturnの単独callはcallerの文脈を引き継ぐ。比較偽値のIVに文字列表示が空になる印を追加する。
+- **代案・理由:** 常にundefを返す方式やglobalのSVをそのまま返す方式では、固定Perlの42返却や返却後にglobalを変更する例と異なる。末尾OPだけに特殊な返却handlerを付ける案より、既存の文結果と制御フローに沿って値を記録する方法を選ぶ。未使用の中間結果のコピーも発生するため、速度最適化とは主張しない。代案の比較実装は未実施。
+- **一次資料・実測:** `pod/perlsub.pod`のreturn/末尾式と未規定なwhile、`pp_ctl.c`のpp_returnによる値の保護、`pp_hot.c`のpp_leavesubのgimme処理。固定Perlではif偽の比較値は空文字/数値0、リテラル0条件は0を返す。再代入しても返却済みglobal値が変わらない例も確認した。`pp.c`のS_postincdec_commonと比較実行でundef++は0、undef--はundefを返す違いを確かめた。全体824件・固定Perl278比較とOP境界の所有数検査はM11記録。
+- **未規定の扱い:** Perl文書が末尾ループの戻り値を未規定としているため、固定した最適化結果の偶然を言語仕様にせず、必要なスカラー結果が末尾whileのままなら通知44で停止する。明示returnを促す診断を出す。voidの呼び出しやループ内の早期returnは継続して対応する。
+- **代償・制限:** 一般list/wantarrayは未対応。IVのfalse表示フラグがprint/連結/warn/die/観測にも必要になる。scalar frameの中間値の確保は資源を使う。現在の制限と実測は契約・記録へ残す。
+- **見直す条件・成果物:** 文脈/引数/リストが増える、実測でコピー負荷が問題になる場合。最適化時も主張と証拠を残す。[M11契約](m11-subroutines.md)、[文法](../grammar/perly-m11.y)、M11の固定Perl比較とWeb観測。

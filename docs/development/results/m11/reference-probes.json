@@ -1,0 +1,184 @@
+[
+  {
+    "name": "answer",
+    "source": "sub answer{return 42;} my $r=answer();",
+    "status": 0,
+    "stdout": "defined[42]",
+    "stderr": ""
+  },
+  {
+    "name": "empty",
+    "source": "sub f{} my $r=f();",
+    "status": 0,
+    "stdout": "undef",
+    "stderr": ""
+  },
+  {
+    "name": "return-empty",
+    "source": "sub f{return;}my $r=f();",
+    "status": 0,
+    "stdout": "undef",
+    "stderr": ""
+  },
+  {
+    "name": "tail-expression",
+    "source": "sub f{40+2;}my $r=f();",
+    "status": 0,
+    "stdout": "defined[42]",
+    "stderr": ""
+  },
+  {
+    "name": "tail-my",
+    "source": "sub f{my $x=7;}my $r=f();",
+    "status": 0,
+    "stdout": "defined[7]",
+    "stderr": ""
+  },
+  {
+    "name": "tail-my-undef",
+    "source": "sub f{my $x;}my $r=f();",
+    "status": 0,
+    "stdout": "undef",
+    "stderr": ""
+  },
+  {
+    "name": "tail-assign",
+    "source": "sub f{$x=7;}my $r=f();",
+    "status": 0,
+    "stdout": "defined[7]",
+    "stderr": ""
+  },
+  {
+    "name": "tail-preinc",
+    "source": "sub f{my $x=7;++$x;}my $r=f();",
+    "status": 0,
+    "stdout": "defined[8]",
+    "stderr": ""
+  },
+  {
+    "name": "tail-postinc",
+    "source": "sub f{my $x=7;$x++;}my $r=f();",
+    "status": 0,
+    "stdout": "defined[7]",
+    "stderr": ""
+  },
+  {
+    "name": "tail-undef-postinc",
+    "source": "sub f{my $x;$x++;}my $r=f();",
+    "status": 0,
+    "stdout": "defined[0]",
+    "stderr": ""
+  },
+  {
+    "name": "tail-if-true",
+    "source": "sub f{if(1){7}}my $r=f();",
+    "status": 0,
+    "stdout": "defined[7]",
+    "stderr": ""
+  },
+  {
+    "name": "tail-if-false",
+    "source": "sub f{if(0){7}}my $r=f();",
+    "status": 0,
+    "stdout": "defined[0]",
+    "stderr": ""
+  },
+  {
+    "name": "tail-if-empty",
+    "source": "sub f{if(1){}}my $r=f();",
+    "status": 0,
+    "stdout": "undef",
+    "stderr": ""
+  },
+  {
+    "name": "tail-elsif-false",
+    "source": "sub f{if(0){7}elsif(0){8}}my $r=f();",
+    "status": 0,
+    "stdout": "defined[0]",
+    "stderr": ""
+  },
+  {
+    "name": "tail-while",
+    "source": "sub f{my $x=0;while($x<3){$x++;7;}}my $r=f();",
+    "status": 0,
+    "stdout": "defined[]",
+    "stderr": ""
+  },
+  {
+    "name": "tail-while-zero",
+    "source": "sub f{while(0){7}}my $r=f();",
+    "status": 0,
+    "stdout": "defined[0]",
+    "stderr": ""
+  },
+  {
+    "name": "tail-warn",
+    "source": "sub f{warn \"w\\n\";}my $r=f();",
+    "status": 0,
+    "stdout": "defined[1]",
+    "stderr": "w\n"
+  },
+  {
+    "name": "forward",
+    "source": "my $r=f();sub f{return 9;}",
+    "status": 0,
+    "stdout": "defined[9]",
+    "stderr": ""
+  },
+  {
+    "name": "redefine",
+    "source": "sub f{1}my $x=f();sub f{2}my $r=$x.f();",
+    "status": 0,
+    "stdout": "defined[22]",
+    "stderr": ""
+  },
+  {
+    "name": "sub-in-false",
+    "source": "if(0){sub f{9}}my $r=f();",
+    "status": 0,
+    "stdout": "defined[9]",
+    "stderr": ""
+  },
+  {
+    "name": "nested-sub",
+    "source": "sub outer{sub inner{8}return inner();}my $r=inner();",
+    "status": 0,
+    "stdout": "defined[8]",
+    "stderr": ""
+  },
+  {
+    "name": "return-outside",
+    "source": "return 4;my $r;",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Can't return outside a subroutine at case.pl line 1.\n"
+  },
+  {
+    "name": "return-outside-unreached",
+    "source": "if(0){return 4;}my $r=7;",
+    "status": 0,
+    "stdout": "defined[7]",
+    "stderr": ""
+  },
+  {
+    "name": "undefined",
+    "source": "my $r=missing();",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Undefined subroutine &main::missing called at case.pl line 1.\n"
+  },
+  {
+    "name": "return-snapshot",
+    "source": "$g=1;sub f{return $g;}sub change{$g=2;return 3;}my $r=f().change();",
+    "status": 0,
+    "stdout": "defined[13]",
+    "stderr": ""
+  },
+  {
+    "name": "default-snapshot",
+    "source": "$g=1;sub f{$g}sub change{$g=2;return 3;}my $r=f().change();",
+    "status": 0,
+    "stdout": "defined[13]",
+    "stderr": ""
+  }
+]

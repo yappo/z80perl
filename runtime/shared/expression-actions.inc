@@ -242,6 +242,8 @@ m3_action_preinc:
 m3_action_predec:
     LD A,OP_DEC
 m3_update_second:
+    LD HL,0
+    LD (UPDATE_OLD),HL
     LD (NODE_KIND),A
     CALL m3_token_line
     LD L,(IX+18)
@@ -253,6 +255,8 @@ m3_action_postinc:
 m3_action_postdec:
     LD A,OP_DEC
 m3_update_first:
+    LD HL,2
+    LD (UPDATE_OLD),HL
     LD (NODE_KIND),A
     CALL m3_token_line
     LD L,(IX+2)
@@ -261,7 +265,7 @@ m3_update_name:
     LD (NAME_ID),HL
     CALL m3_resolve_name
     LD (NODE_OPERAND),HL
-    XOR A
+    LD A,(UPDATE_OLD)
     LD (NODE_FLAGS),A
 m3_statement_node:
     CALL m3_make_node

@@ -1,13 +1,13 @@
 m3_statement_done:
     LD HL,(VALUE_SP)
-    LD DE,VALUE_BASE
+    LD DE,(VALUE_FLOOR)
     OR A
     SBC HL,DE
     JP NZ,error_stack_remains
     JP op_next
 pop_sv:
     LD HL,(VALUE_SP)
-    LD DE,VALUE_BASE
+    LD DE,(VALUE_FLOOR)
     OR A
     SBC HL,DE
     JP Z,error_underflow
@@ -89,6 +89,10 @@ m3_truth_iv:
 
 ; Decimal conversion uses registers only; no string is stored in the SV.
 m3_print_iv:
+    INC HL
+    BIT 0,(HL)
+    JP NZ,print_argument
+    DEC HL
     INC HL
     INC HL
     LD E,(HL)
@@ -190,7 +194,7 @@ pp_declare:
     INC HL
     LD (HL),D
     BIT 0,(IX+1)
-    JP Z,m3_statement_done
+    JP Z,m11_assignment_result
 pp_sassign:
     CALL m3_target
     PUSH HL
@@ -209,16 +213,18 @@ pp_sassign:
     LDIR
     POP HL
     CALL sv_release
-    JP m3_statement_done
+    JP m11_assignment_result
 
 pp_inc:
     CALL m3_target
+    CALL m11_before_update
     LD HL,(ASSIGN_TARGET)
     CALL sv_number
     INC HL
     JP m3_store_update
 pp_dec:
     CALL m3_target
+    CALL m11_before_update
     LD HL,(ASSIGN_TARGET)
     CALL sv_number
     DEC HL
@@ -228,7 +234,7 @@ m3_store_update:
     CALL resolve_sv
     POP DE
     CALL m3_write_iv
-    JP m3_statement_done
+    JP m11_update_result
 ; HL=SV address, DE=integer. Preserve the owner count at +6.
 m3_write_iv:
     LD (HL),SV_IV
@@ -349,6 +355,7 @@ m3_divide_next:
 
 ; LEAVE detaches pad owners in this scope. Other owners keep the SV alive.
 pp_enter:
+    CALL m11_block_result
     LD HL,(SCOPE_SP)
     LD DE,SCOPE_END
     OR A
