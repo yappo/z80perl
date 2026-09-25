@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import {execute,observations} from './observe.mjs';
+// Source bytes go to the Z80 compiler. This tool only verifies and records output.
+for(const [id,file,expected] of [
+ ['fibonacci','examples/m8/fibonacci.pl',{stdout:'0\n1\n1\n2\n3\n5\n8\n13\n21\n34\n',stderr:'',exitCode:0,termination:'normal'}],
+ ['core','examples/m7/core.pl',{stdout:'unset=[]\nfresh=[], zero: 0\nfresh=[], one: 2\nfresh=[], two: 6\ninner=4\nouter=3, total=3\ndone\n',stderr:'still running\n',exitCode:0,termination:'normal'}],
+ ['finale','examples/m6/finale.pl',{stdout:'',stderr:'hello at case.pl line 1.\n',exitCode:35,termination:'abnormal'}],
+]){
+ const {o}=execute(id,fs.readFileSync(file),{expected,full:true});
+ console.log(id+':');process.stdout.write(o.stdout);process.stderr.write(o.stderr);
+ console.log(`${o.termination}; exit ${o.exitCode}; ${o.tstates} T-states`);
+}
+fs.writeFileSync('build/m8/demo-result.json',JSON.stringify({runtime:'M8 ABI 8',cases:observations},null,2)+'\n');

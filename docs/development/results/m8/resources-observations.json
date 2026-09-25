@@ -1,0 +1,1952 @@
+[
+  {
+    "name": "plateau-1",
+    "source": "my $i=0;my $limit=1;my $a=2;my $b=3;while($i+1<=$limit+0){my $t=($a+$b)*($b-$a);if($t+$a>$b*2){$saved=$t+$a;}else{die 'bad';}$i++;}print $i,\",\",$saved;",
+    "stdout": "1,7",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 1154445,
+    "traceCount": 55,
+    "opCount": 51,
+    "svCount": 9,
+    "parserHighWaterBytes": 336,
+    "valueHighWaterBytes": 6,
+    "temporaryHighWater": 3,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 2,
+        "name": "$limit",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 3,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 259,
+          "tag": 1,
+          "bank": 0,
+          "address": 2,
+          "length": 0,
+          "integer": 2,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 4,
+        "name": "$b",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 260,
+          "tag": 1,
+          "bank": 0,
+          "address": 3,
+          "length": 0,
+          "integer": 3,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 5,
+        "name": "$t",
+        "scope": 1,
+        "visible": false,
+        "value": {
+          "id": 261,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "nameId": 6,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 385,
+          "tag": 1,
+          "bank": 0,
+          "address": 7,
+          "length": 0,
+          "integer": 7,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 4,
+    "traceTruncated": true,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 133515
+      },
+      {
+        "phase": 1,
+        "tstates": 1053201
+      },
+      {
+        "phase": 2,
+        "tstates": 1053439
+      },
+      {
+        "phase": 3,
+        "tstates": 1154414
+      }
+    ]
+  },
+  {
+    "name": "plateau-measurement",
+    "iterations": 1,
+    "metrics": {
+      "opCount": 51,
+      "svCount": 9,
+      "names": 6,
+      "pads": 5,
+      "globals": 1,
+      "constantBytes": 4,
+      "value": 6,
+      "temp": 3,
+      "scope": 4,
+      "cpu": 14,
+      "parser": 336
+    },
+    "tstates": 1154445,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 133515
+      },
+      {
+        "phase": 1,
+        "tstates": 1053201
+      },
+      {
+        "phase": 2,
+        "tstates": 1053439
+      },
+      {
+        "phase": 3,
+        "tstates": 1154414
+      }
+    ]
+  },
+  {
+    "name": "plateau-10",
+    "source": "my $i=0;my $limit=10;my $a=2;my $b=3;while($i+1<=$limit+0){my $t=($a+$b)*($b-$a);if($t+$a>$b*2){$saved=$t+$a;}else{die 'bad';}$i++;}print $i,\",\",$saved;",
+    "stdout": "10,7",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 1716373,
+    "traceCount": 361,
+    "opCount": 51,
+    "svCount": 9,
+    "parserHighWaterBytes": 336,
+    "valueHighWaterBytes": 6,
+    "temporaryHighWater": 3,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 10,
+          "length": 0,
+          "integer": 10,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 2,
+        "name": "$limit",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 10,
+          "length": 0,
+          "integer": 10,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 3,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 259,
+          "tag": 1,
+          "bank": 0,
+          "address": 2,
+          "length": 0,
+          "integer": 2,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 4,
+        "name": "$b",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 260,
+          "tag": 1,
+          "bank": 0,
+          "address": 3,
+          "length": 0,
+          "integer": 3,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 5,
+        "name": "$t",
+        "scope": 1,
+        "visible": false,
+        "value": {
+          "id": 261,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "nameId": 6,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 385,
+          "tag": 1,
+          "bank": 0,
+          "address": 7,
+          "length": 0,
+          "integer": 7,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 4,
+    "traceTruncated": true,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 133515
+      },
+      {
+        "phase": 1,
+        "tstates": 1054129
+      },
+      {
+        "phase": 2,
+        "tstates": 1054367
+      },
+      {
+        "phase": 3,
+        "tstates": 1716342
+      }
+    ]
+  },
+  {
+    "name": "plateau-measurement",
+    "iterations": 10,
+    "metrics": {
+      "opCount": 51,
+      "svCount": 9,
+      "names": 6,
+      "pads": 5,
+      "globals": 1,
+      "constantBytes": 4,
+      "value": 6,
+      "temp": 3,
+      "scope": 4,
+      "cpu": 14,
+      "parser": 336
+    },
+    "tstates": 1716373,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 133515
+      },
+      {
+        "phase": 1,
+        "tstates": 1054129
+      },
+      {
+        "phase": 2,
+        "tstates": 1054367
+      },
+      {
+        "phase": 3,
+        "tstates": 1716342
+      }
+    ]
+  },
+  {
+    "name": "plateau-100",
+    "source": "my $i=0;my $limit=100;my $a=2;my $b=3;while($i+1<=$limit+0){my $t=($a+$b)*($b-$a);if($t+$a>$b*2){$saved=$t+$a;}else{die 'bad';}$i++;}print $i,\",\",$saved;",
+    "stdout": "100,7",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 7326920,
+    "traceCount": 3421,
+    "opCount": 51,
+    "svCount": 9,
+    "parserHighWaterBytes": 336,
+    "valueHighWaterBytes": 6,
+    "temporaryHighWater": 3,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 100,
+          "length": 0,
+          "integer": 100,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 2,
+        "name": "$limit",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 100,
+          "length": 0,
+          "integer": 100,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 3,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 259,
+          "tag": 1,
+          "bank": 0,
+          "address": 2,
+          "length": 0,
+          "integer": 2,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 4,
+        "name": "$b",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 260,
+          "tag": 1,
+          "bank": 0,
+          "address": 3,
+          "length": 0,
+          "integer": 3,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 5,
+        "name": "$t",
+        "scope": 1,
+        "visible": false,
+        "value": {
+          "id": 261,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "nameId": 6,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 385,
+          "tag": 1,
+          "bank": 0,
+          "address": 7,
+          "length": 0,
+          "integer": 7,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 4,
+    "traceTruncated": true,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 133515
+      },
+      {
+        "phase": 1,
+        "tstates": 1055027
+      },
+      {
+        "phase": 2,
+        "tstates": 1055265
+      },
+      {
+        "phase": 3,
+        "tstates": 7326889
+      }
+    ]
+  },
+  {
+    "name": "plateau-measurement",
+    "iterations": 100,
+    "metrics": {
+      "opCount": 51,
+      "svCount": 9,
+      "names": 6,
+      "pads": 5,
+      "globals": 1,
+      "constantBytes": 4,
+      "value": 6,
+      "temp": 3,
+      "scope": 4,
+      "cpu": 14,
+      "parser": 336
+    },
+    "tstates": 7326920,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 133515
+      },
+      {
+        "phase": 1,
+        "tstates": 1055027
+      },
+      {
+        "phase": 2,
+        "tstates": 1055265
+      },
+      {
+        "phase": 3,
+        "tstates": 7326889
+      }
+    ]
+  },
+  {
+    "name": "plateau-1000",
+    "source": "my $i=0;my $limit=1000;my $a=2;my $b=3;while($i+1<=$limit+0){my $t=($a+$b)*($b-$a);if($t+$a>$b*2){$saved=$t+$a;}else{die 'bad';}$i++;}print $i,\",\",$saved;",
+    "stdout": "1000,7",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 63423957,
+    "traceCount": 34021,
+    "opCount": 51,
+    "svCount": 9,
+    "parserHighWaterBytes": 336,
+    "valueHighWaterBytes": 6,
+    "temporaryHighWater": 3,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1000,
+          "length": 0,
+          "integer": 1000,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 2,
+        "name": "$limit",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 1000,
+          "length": 0,
+          "integer": 1000,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 3,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 259,
+          "tag": 1,
+          "bank": 0,
+          "address": 2,
+          "length": 0,
+          "integer": 2,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 4,
+        "name": "$b",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 260,
+          "tag": 1,
+          "bank": 0,
+          "address": 3,
+          "length": 0,
+          "integer": 3,
+          "bytes": []
+        }
+      },
+      {
+        "nameId": 5,
+        "name": "$t",
+        "scope": 1,
+        "visible": false,
+        "value": {
+          "id": 261,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "nameId": 6,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 385,
+          "tag": 1,
+          "bank": 0,
+          "address": 7,
+          "length": 0,
+          "integer": 7,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 4,
+    "traceTruncated": true,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 133515
+      },
+      {
+        "phase": 1,
+        "tstates": 1055925
+      },
+      {
+        "phase": 2,
+        "tstates": 1056163
+      },
+      {
+        "phase": 3,
+        "tstates": 63423926
+      }
+    ]
+  },
+  {
+    "name": "plateau-measurement",
+    "iterations": 1000,
+    "metrics": {
+      "opCount": 51,
+      "svCount": 9,
+      "names": 6,
+      "pads": 5,
+      "globals": 1,
+      "constantBytes": 4,
+      "value": 6,
+      "temp": 3,
+      "scope": 4,
+      "cpu": 14,
+      "parser": 336
+    },
+    "tstates": 63423957,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 133515
+      },
+      {
+        "phase": 1,
+        "tstates": 1055925
+      },
+      {
+        "phase": 2,
+        "tstates": 1056163
+      },
+      {
+        "phase": 3,
+        "tstates": 63423926
+      }
+    ]
+  },
+  {
+    "name": "boundary-steps",
+    "source": "my $a=2;my $b=3;my $i=0;while($i+1<=2){my $n=($a+$b)*($b-$a);if($n>$a+$b-1){print $n+$a,\",\";}else{die \"bad\";}$i++;}warn $a+$b,\"\\n\";",
+    "samples": [
+      {
+        "afterOp": 2,
+        "next": 3,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 4,
+        "next": 5,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 6,
+        "next": 7,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 43,
+        "next": 41,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 41,
+        "next": 12,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 19,
+        "next": 20,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 38,
+        "next": 32,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 32,
+        "next": 27,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 31,
+        "next": 33,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 33,
+        "next": 39,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 39,
+        "next": 40,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 40,
+        "next": 42,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 42,
+        "next": 7,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 43,
+        "next": 41,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 41,
+        "next": 12,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 19,
+        "next": 20,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 38,
+        "next": 32,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 32,
+        "next": 27,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 31,
+        "next": 33,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 33,
+        "next": 39,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 39,
+        "next": 40,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 40,
+        "next": 42,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 42,
+        "next": 7,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 43,
+        "next": 44,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 44,
+        "next": 45,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 49,
+        "next": 49,
+        "valueDepth": 0,
+        "temporaries": 0
+      }
+    ],
+    "trace": [
+      {
+        "id": 1,
+        "tstates": 986359,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 2,
+        "tstates": 987571,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 3,
+        "tstates": 990178,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 4,
+        "tstates": 991390,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 5,
+        "tstates": 993997,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 6,
+        "tstates": 995209,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 7,
+        "tstates": 997816,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 8,
+        "tstates": 999019,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 9,
+        "tstates": 1000231,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 10,
+        "tstates": 1002830,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 11,
+        "tstates": 1004042,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 43,
+        "tstates": 1006937,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 41,
+        "tstates": 1008325,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 12,
+        "tstates": 1009381,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 13,
+        "tstates": 1010564,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 14,
+        "tstates": 1011767,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 15,
+        "tstates": 1014341,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 16,
+        "tstates": 1015544,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 17,
+        "tstates": 1016747,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 18,
+        "tstates": 1019345,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 19,
+        "tstates": 1023198,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 20,
+        "tstates": 1025903,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 21,
+        "tstates": 1027086,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 22,
+        "tstates": 1028269,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 23,
+        "tstates": 1029472,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 24,
+        "tstates": 1032046,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 25,
+        "tstates": 1033258,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 26,
+        "tstates": 1035956,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 38,
+        "tstates": 1038869,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 32,
+        "tstates": 1040257,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 27,
+        "tstates": 1041313,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 28,
+        "tstates": 1042496,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 29,
+        "tstates": 1043679,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 30,
+        "tstates": 1046253,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 31,
+        "tstates": 1047445,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 33,
+        "tstates": 1050794,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 39,
+        "tstates": 1052556,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 40,
+        "tstates": 1053352,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 42,
+        "tstates": 1055354,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 7,
+        "tstates": 1057562,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 8,
+        "tstates": 1058745,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 9,
+        "tstates": 1059937,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 10,
+        "tstates": 1062520,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 11,
+        "tstates": 1063712,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 43,
+        "tstates": 1066571,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 41,
+        "tstates": 1067959,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 12,
+        "tstates": 1068989,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 13,
+        "tstates": 1070172,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 14,
+        "tstates": 1071355,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 15,
+        "tstates": 1073929,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 16,
+        "tstates": 1075112,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 17,
+        "tstates": 1076315,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 18,
+        "tstates": 1078897,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 19,
+        "tstates": 1082750,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 20,
+        "tstates": 1085455,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 21,
+        "tstates": 1086638,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 22,
+        "tstates": 1087821,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 23,
+        "tstates": 1089024,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 24,
+        "tstates": 1091598,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 25,
+        "tstates": 1092810,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 26,
+        "tstates": 1095508,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 38,
+        "tstates": 1098421,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 32,
+        "tstates": 1099809,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 27,
+        "tstates": 1100865,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 28,
+        "tstates": 1102048,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 29,
+        "tstates": 1103231,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 30,
+        "tstates": 1105805,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 31,
+        "tstates": 1106997,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 33,
+        "tstates": 1110346,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 39,
+        "tstates": 1112108,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 40,
+        "tstates": 1112904,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 42,
+        "tstates": 1114906,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 7,
+        "tstates": 1117114,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 8,
+        "tstates": 1118297,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 9,
+        "tstates": 1119489,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 10,
+        "tstates": 1122072,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 11,
+        "tstates": 1123264,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 43,
+        "tstates": 1126163,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 44,
+        "tstates": 1127520,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 45,
+        "tstates": 1128316,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 46,
+        "tstates": 1129499,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 47,
+        "tstates": 1130682,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 48,
+        "tstates": 1133256,
+        "pc": 395,
+        "cpuSp": 65534
+      },
+      {
+        "id": 49,
+        "tstates": 1134468,
+        "pc": 395,
+        "cpuSp": 65534
+      }
+    ],
+    "ops": [
+      {
+        "id": 1,
+        "kind": 1,
+        "handler": 649,
+        "next": 2,
+        "child": 0,
+        "sibling": 0,
+        "operand": 1,
+        "line": 1
+      },
+      {
+        "id": 2,
+        "kind": 5,
+        "handler": 1300,
+        "next": 3,
+        "child": 1,
+        "sibling": 4,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 3,
+        "kind": 1,
+        "handler": 649,
+        "next": 4,
+        "child": 0,
+        "sibling": 0,
+        "operand": 2,
+        "line": 1
+      },
+      {
+        "id": 4,
+        "kind": 5,
+        "handler": 1300,
+        "next": 5,
+        "child": 3,
+        "sibling": 6,
+        "operand": 258,
+        "line": 1
+      },
+      {
+        "id": 5,
+        "kind": 1,
+        "handler": 649,
+        "next": 6,
+        "child": 0,
+        "sibling": 0,
+        "operand": 3,
+        "line": 1
+      },
+      {
+        "id": 6,
+        "kind": 5,
+        "handler": 1300,
+        "next": 7,
+        "child": 5,
+        "sibling": 43,
+        "operand": 259,
+        "line": 1
+      },
+      {
+        "id": 7,
+        "kind": 3,
+        "handler": 649,
+        "next": 8,
+        "child": 0,
+        "sibling": 8,
+        "operand": 259,
+        "line": 1
+      },
+      {
+        "id": 8,
+        "kind": 1,
+        "handler": 649,
+        "next": 9,
+        "child": 0,
+        "sibling": 0,
+        "operand": 4,
+        "line": 1
+      },
+      {
+        "id": 9,
+        "kind": 7,
+        "handler": 1469,
+        "next": 10,
+        "child": 7,
+        "sibling": 10,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 10,
+        "kind": 1,
+        "handler": 649,
+        "next": 11,
+        "child": 0,
+        "sibling": 0,
+        "operand": 5,
+        "line": 1
+      },
+      {
+        "id": 11,
+        "kind": 20,
+        "handler": 1879,
+        "next": 43,
+        "child": 9,
+        "sibling": 41,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 12,
+        "kind": 3,
+        "handler": 649,
+        "next": 13,
+        "child": 0,
+        "sibling": 13,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 13,
+        "kind": 3,
+        "handler": 649,
+        "next": 14,
+        "child": 0,
+        "sibling": 0,
+        "operand": 258,
+        "line": 1
+      },
+      {
+        "id": 14,
+        "kind": 7,
+        "handler": 1469,
+        "next": 15,
+        "child": 12,
+        "sibling": 17,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 15,
+        "kind": 3,
+        "handler": 649,
+        "next": 16,
+        "child": 0,
+        "sibling": 16,
+        "operand": 258,
+        "line": 1
+      },
+      {
+        "id": 16,
+        "kind": 3,
+        "handler": 649,
+        "next": 17,
+        "child": 0,
+        "sibling": 0,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 17,
+        "kind": 8,
+        "handler": 1476,
+        "next": 18,
+        "child": 15,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 18,
+        "kind": 9,
+        "handler": 1506,
+        "next": 19,
+        "child": 14,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 19,
+        "kind": 5,
+        "handler": 1300,
+        "next": 20,
+        "child": 18,
+        "sibling": 38,
+        "operand": 260,
+        "line": 1
+      },
+      {
+        "id": 20,
+        "kind": 3,
+        "handler": 649,
+        "next": 21,
+        "child": 0,
+        "sibling": 25,
+        "operand": 260,
+        "line": 1
+      },
+      {
+        "id": 21,
+        "kind": 3,
+        "handler": 649,
+        "next": 22,
+        "child": 0,
+        "sibling": 22,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 22,
+        "kind": 3,
+        "handler": 649,
+        "next": 23,
+        "child": 0,
+        "sibling": 0,
+        "operand": 258,
+        "line": 1
+      },
+      {
+        "id": 23,
+        "kind": 7,
+        "handler": 1469,
+        "next": 24,
+        "child": 21,
+        "sibling": 24,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 24,
+        "kind": 1,
+        "handler": 649,
+        "next": 25,
+        "child": 0,
+        "sibling": 0,
+        "operand": 6,
+        "line": 1
+      },
+      {
+        "id": 25,
+        "kind": 8,
+        "handler": 1476,
+        "next": 26,
+        "child": 23,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 26,
+        "kind": 21,
+        "handler": 1879,
+        "next": 38,
+        "child": 20,
+        "sibling": 32,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 27,
+        "kind": 3,
+        "handler": 649,
+        "next": 28,
+        "child": 0,
+        "sibling": 28,
+        "operand": 260,
+        "line": 1
+      },
+      {
+        "id": 28,
+        "kind": 3,
+        "handler": 649,
+        "next": 29,
+        "child": 0,
+        "sibling": 0,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 29,
+        "kind": 7,
+        "handler": 1469,
+        "next": 30,
+        "child": 27,
+        "sibling": 30,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 30,
+        "kind": 1,
+        "handler": 649,
+        "next": 31,
+        "child": 0,
+        "sibling": 0,
+        "operand": 7,
+        "line": 1
+      },
+      {
+        "id": 31,
+        "kind": 2,
+        "handler": 666,
+        "next": 33,
+        "child": 29,
+        "sibling": 33,
+        "operand": 2,
+        "line": 1
+      },
+      {
+        "id": 32,
+        "kind": 15,
+        "handler": 1604,
+        "next": 27,
+        "child": 31,
+        "sibling": 36,
+        "operand": 2,
+        "line": 1
+      },
+      {
+        "id": 33,
+        "kind": 16,
+        "handler": 1653,
+        "next": 39,
+        "child": 0,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 34,
+        "kind": 1,
+        "handler": 649,
+        "next": 35,
+        "child": 0,
+        "sibling": 0,
+        "operand": 8,
+        "line": 1
+      },
+      {
+        "id": 35,
+        "kind": 26,
+        "handler": 2057,
+        "next": 37,
+        "child": 34,
+        "sibling": 37,
+        "operand": 1,
+        "line": 1
+      },
+      {
+        "id": 36,
+        "kind": 15,
+        "handler": 1604,
+        "next": 34,
+        "child": 35,
+        "sibling": 39,
+        "operand": 3,
+        "line": 1
+      },
+      {
+        "id": 37,
+        "kind": 16,
+        "handler": 1653,
+        "next": 39,
+        "child": 0,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 38,
+        "kind": 23,
+        "handler": 2007,
+        "next": 32,
+        "child": 26,
+        "sibling": 40,
+        "operand": 36,
+        "line": 1,
+        "trueNext": 32,
+        "falseNext": 36
+      },
+      {
+        "id": 39,
+        "kind": 24,
+        "handler": 981,
+        "next": 40,
+        "child": 0,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 40,
+        "kind": 13,
+        "handler": 1336,
+        "next": 42,
+        "child": 0,
+        "sibling": 42,
+        "operand": 259,
+        "line": 1
+      },
+      {
+        "id": 41,
+        "kind": 15,
+        "handler": 1604,
+        "next": 12,
+        "child": 19,
+        "sibling": 44,
+        "operand": 1,
+        "line": 1
+      },
+      {
+        "id": 42,
+        "kind": 16,
+        "handler": 1653,
+        "next": 7,
+        "child": 0,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 43,
+        "kind": 23,
+        "handler": 2007,
+        "next": 41,
+        "child": 11,
+        "sibling": 49,
+        "operand": 44,
+        "line": 1,
+        "trueNext": 41,
+        "falseNext": 44
+      },
+      {
+        "id": 44,
+        "kind": 24,
+        "handler": 981,
+        "next": 45,
+        "child": 0,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 45,
+        "kind": 3,
+        "handler": 649,
+        "next": 46,
+        "child": 0,
+        "sibling": 46,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 46,
+        "kind": 3,
+        "handler": 649,
+        "next": 47,
+        "child": 0,
+        "sibling": 0,
+        "operand": 258,
+        "line": 1
+      },
+      {
+        "id": 47,
+        "kind": 7,
+        "handler": 1469,
+        "next": 48,
+        "child": 45,
+        "sibling": 48,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 48,
+        "kind": 1,
+        "handler": 649,
+        "next": 49,
+        "child": 0,
+        "sibling": 0,
+        "operand": 9,
+        "line": 1
+      },
+      {
+        "id": 49,
+        "kind": 25,
+        "handler": 2053,
+        "next": 0,
+        "child": 47,
+        "sibling": 0,
+        "operand": 2,
+        "line": 1
+      }
+    ]
+  },
+  {
+    "name": "temporary-limit-256",
+    "source": "my $a=1;if(- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a){print 1;}",
+    "stdout": "1",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 3312290,
+    "traceCount": 272,
+    "opCount": 272,
+    "svCount": 2,
+    "parserHighWaterBytes": 608,
+    "valueHighWaterBytes": 4,
+    "temporaryHighWater": 256,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 2,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "nameId": 1,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 133515
+      },
+      {
+        "phase": 1,
+        "tstates": 2709736
+      },
+      {
+        "phase": 2,
+        "tstates": 2709974
+      },
+      {
+        "phase": 3,
+        "tstates": 3312259
+      }
+    ]
+  },
+  {
+    "name": "temporary-limit-257",
+    "source": "my $a=1;if(- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a){print 1;}",
+    "stdout": "",
+    "stderr": "Z80 temporary capacity error at case.pl line 1.\n",
+    "code": 31,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 3317460,
+    "traceCount": 267,
+    "opCount": 273,
+    "svCount": 2,
+    "parserHighWaterBytes": 608,
+    "valueHighWaterBytes": 4,
+    "temporaryHighWater": 256,
+    "cpuHighWaterBytes": 14,
+    "scopeHighWaterBytes": 0,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "nameId": 1,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 133515
+      },
+      {
+        "phase": 1,
+        "tstates": 2718675
+      },
+      {
+        "phase": 2,
+        "tstates": 2718913
+      },
+      {
+        "phase": 3,
+        "tstates": 3317429
+      }
+    ]
+  }
+]

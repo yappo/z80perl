@@ -1,0 +1,28 @@
+{
+  "command": "npm run record:m8",
+  "recordedAt": "2026-09-25T13:30:52.099Z",
+  "files": {
+    "summary.json": "afec6759470542aa623a376e28dc9748e64004e6e3efa87c04767a5a5e71bf0d",
+    "acceptance.json": "a2a7f49443e39181b0bf135d80caf7d1ad21bf87e3dad4238e102a6e0ad72caf",
+    "memory-map.json": "552ef564c47f87ea25bc9dbb661f3ab9f84000f848987948fb61411aaec1067d",
+    "demo-result.json": "e99c8a4419c4c6928b169f46a20637d7c78dd487e4e4bcc34d1c0d5f9cfeeec2",
+    "dependency-tests.json": "b1f44a6269ee8bca759508c205afdfc8a0eaaa3a9112a4fee5f1c334bb26425e",
+    "tests.tap": "5a1e49767c3663036de2c29abf4aed05c880de1701cbb9b336292ae1773f822c",
+    "diagnostics-observations.json": "6a5e66ebf5555f005d3d73ed921339e16fc982203ac7c8d713cfe81d32ba13f3",
+    "expressions-observations.json": "e6213369b100be6835ca244f46471b2338c16c6d59461689852f86c74e892608",
+    "resources-observations.json": "afe59408b13331049d85800f3a6d54a39c3c735cef8c91bd01c6a1027d8c6492",
+    "session-observations.json": "dfd5566969446ec3660e87d3b86ce22053baad2efbc67560ef6d4f5a7ad281b1",
+    "interpreter.bin": "331152ca8ad9ac8d1319b8eee0e59857f262619977debf0367548e3b73dba760",
+    "interpreter.lst": "9d385290e3b9e6d8807cfb91e237c2aaa0ff45fa9ad92582a2a69e02a5d05ae7",
+    "interpreter.sym": "81f893868781e62120ff2ae7552f58ff0e679f3dad8ad24a0d6d31c49bd733ba",
+    "build-report.json": "b72e883d6c56603650e8a2b7683e8eeeabf38384d4ed926ed24e4a9f68358559",
+    "parser-report.json": "4eb807791acedd3dc2438abdc3d91fb5e9712b667c898dc695dbabfe76094c09",
+    "parser-tables.bin": "9bfd7eec54a670f326cc2370e4e52ada2977ea0691d4b50827cc7c71b53c9893",
+    "parser-tables.inc": "1ea54cd8f82b7cbb276af656e95fbdef8f4c837c000385f7f2131eb8c2625170",
+    "parser.output": "433854b0813fd33e2fee6148ff0c71717eff3613259c09d0412e8999b648842a",
+    "browser-check.json": "386e0a678d97278af18b55a2d038778752b39f4f563ccce9bd13e2c74b21f5b5"
+  },
+  "manualEvidence": [
+    "browser-check.json"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "date": "2026-09-25",
+  "environment": "Codex in-app browser on local console",
+  "binarySha256": "331152ca8ad9ac8d1319b8eee0e59857f262619977debf0367548e3b73dba760",
+  "method": "UI buttons and visible execution-record JSON; separate from Node tests",
+  "checks": [
+    {
+      "name": "compile pause",
+      "opCount": 29,
+      "traceCount": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "one OP step",
+      "currentOp": 1,
+      "traceCount": 1,
+      "state": "paused before executing OP"
+    },
+    {
+      "name": "fibonacci resumed",
+      "source": "# Ten terms, using both preceding values.\nmy $a = 0;\nmy $b = 1;\nmy $i = 0;\nmy $limit = 10;\nwhile ($i + 1 <= $limit) {\n    print $a, \"\\n\";\n    my $next = $a + $b;\n    $a = $b;\n    $b = $next;\n    $i++;\n}\n",
+      "stdout": "0\n1\n1\n2\n3\n5\n8\n13\n21\n34\n",
+      "stderr": "",
+      "exitCode": 0,
+      "tstates": 1157844,
+      "traceCount": 215,
+      "valueStack": [],
+      "scopeBytes": 0,
+      "temporaryCount": 0,
+      "temporaryHighWater": 2,
+      "parserHighWaterBytes": 240,
+      "valueHighWaterBytes": 4,
+      "blockNextValue": "undef"
+    },
+    {
+      "name": "expression branch warn and die",
+      "source": "my $a=2;my $b=3;\nif($a+$b>$b){warn $a+$b,\"\\n\";}\nprint $a*$b;\ndie 'hello';\nprint 'unreachable';",
+      "stdout": "6",
+      "stderr": "5\nhello at case.pl line 4.\n",
+      "exitCode": 35,
+      "tstates": 646594,
+      "lastKind": 26,
+      "trace": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        17,
+        15,
+        10,
+        11,
+        12,
+        13,
+        14,
+        16,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    }
+  ],
+  "limitations": "One local browser; no cross-browser or hardware validation."
+}

@@ -31,7 +31,7 @@ function controls() {
   $('export').disabled = !result;
   $('sample').disabled = locked || !ready;
   $('source').readOnly = locked || !ready;
-  text('status', status === 'abnormal' && !result?.compiled ? '解析エラー' : status === 'abnormal' && metadata?.stage === 'M6' && result?.exitCode === metadata?.symbols?.E_DIE ? 'die による異常終了' : labels[status] ?? '読み込み中');
+  text('status', status === 'abnormal' && !result?.compiled ? '解析エラー' : status === 'abnormal' && ['M6','M8'].includes(metadata?.stage) && result?.exitCode === metadata?.symbols?.E_DIE ? 'die による異常終了' : labels[status] ?? '読み込み中');
   $('status-dot').className = 'status-dot ' + status;
   text('status-detail', status === 'loading' ? 'ランタイムを準備しています' :
     status === 'error' ? 'エラーの内容を確認してください' :
@@ -41,7 +41,7 @@ function controls() {
     status === 'running' ? `${phases[result?.phase ?? 0]} · Web Worker` :
     status === 'timeout' ? '20,000,000 T-state の上限に達しました' :
     status === 'stopped' ? 'ホスト側から停止しました' :
-    result ? `終了通知 ${result.exitCode ?? 'なし'} · ${number(result.tstates)} T-state` : metadata?.stage === 'M6' ? 'warn は継続、die は異常終了' : metadata?.stage === 'M5' ? 'while・条件分岐と反復ごとの変数初期化に対応' : metadata?.stage === 'M4' ? 'if・elsif・else とレキシカルブロックに対応' : metadata?.stage === 'M3' ? '変数・undef・16ビット四則演算・増減に対応' : '文字列・print・複数文に対応');
+    result ? `終了通知 ${result.exitCode ?? 'なし'} · ${number(result.tstates)} T-state` : metadata?.stage === 'M8' ? '複数変数の算術式・条件式に対応' : ['M6','M8'].includes(metadata?.stage) ? 'warn は継続、die は異常終了' : metadata?.stage === 'M5' ? 'while・条件分岐と反復ごとの変数初期化に対応' : metadata?.stage === 'M4' ? 'if・elsif・else とレキシカルブロックに対応' : metadata?.stage === 'M3' ? '変数・undef・16ビット四則演算・増減に対応' : '文字列・print・複数文に対応');
   text('control-note', paused ? '「次の OP」は次の開始通知まで進みます。ソースの編集はリセット後にできます。' :
     '「解析まで」で木を作り、「次の OP」で実行を追えます。');
 }
@@ -159,15 +159,15 @@ function renderTree() {
     const box = $('op-tree').getBoundingClientRect(), node = activeNode.getBoundingClientRect();
     if (node.top < box.top || node.bottom > box.bottom) $('op-tree').scrollTop += node.top - box.top - 20;
   }
-  text('edge-label', ['M4','M5','M6'].includes(metadata?.stage) ? '分岐先 · 詳細は OP を選択' : 'NEXT · 実行順');
-  if (['M4','M5','M6'].includes(metadata?.stage)) {
+  text('edge-label', ['M4','M5','M6','M8'].includes(metadata?.stage) ? '分岐先 · 詳細は OP を選択' : 'NEXT · 実行順');
+  if (['M4','M5','M6','M8'].includes(metadata?.stage)) {
     const fragment = document.createDocumentFragment();
     fragment.append(el('span', `入口 #${result.entry}`));
     for (const op of result.ops.filter(op=>op.kind===23)) {
       const button = el('button', `#${op.id}: 真 → #${op.trueNext} / 偽 → #${op.falseNext}`, op.id === current ? 'current' : '');
       button.dataset.op=op.id; fragment.append(button);
     }
-    if (['M5','M6'].includes(metadata.stage)) {
+    if (['M5','M6','M8'].includes(metadata.stage)) {
       for (const op of result.ops.filter(op=>op.kind===16)) {
         const button = el('button', `#${op.id} LEAVE → #${op.next}`, op.id === current ? 'current' : '');
         button.dataset.op=op.id; fragment.append(button);
@@ -222,7 +222,7 @@ function render() {
   rows('trace-rows', trace.slice(-200).map((t, i) => [Math.max(0, trace.length - 200) + i + 1,
     `#${t.id} ${opName(r.ops.find(op => op.id === t.id))}`, r.ops.find(op => op.id === t.id)?.line ?? '—', number(t.tstates)]));
   text('trace-note', trace.length ? `開始通知 ${r.traceCount} 回。表示は末尾200件まで。${r.traceTruncated ? '保存上限以後の通知は未保存です。' : ''}` : 'まだ OP は実行されていません。');
-  $('variables-panel').hidden = !['M3','M4','M5','M6'].includes(metadata?.stage);
+  $('variables-panel').hidden = !['M3','M4','M5','M6','M8'].includes(metadata?.stage);
   text('variables-state', r?.pads ? [
     'LEXICAL PAD', ...r.pads.map(p=>`${p.name} #${p.value.id} scope ${p.scope}: ${valueText(p.value)}`),
     '\nMAIN GLOBALS', ...r.globals.map(p=>`${p.name} #${p.value.id}: ${valueText(p.value)}${p.materialized?'':' (未設定)'}`),
@@ -248,11 +248,11 @@ worker.onmessage = ({ data }) => {
   if (data.type === 'ready') {
     metadata = data.metadata; ready = true; status = 'ready';
     text('stage-label', metadata.stage ?? 'M2');
-    text('stage-description', metadata.stage === 'M6' ? '警告と異常終了' : metadata.stage === 'M5' ? '反復と条件分岐' : metadata.stage === 'M4' ? '条件分岐とブロック' : metadata.stage === 'M3' ? '変数と16ビット演算' : '文字列と print');
-    if (['M3','M4','M5','M6'].includes(metadata.stage)) {
+    text('stage-description', metadata.stage === 'M8' ? '複数変数の式と条件' : ['M6','M8'].includes(metadata.stage) ? '警告と異常終了' : metadata.stage === 'M5' ? '反復と条件分岐' : metadata.stage === 'M4' ? '条件分岐とブロック' : metadata.stage === 'M3' ? '変数と16ビット演算' : '文字列と print');
+    if (['M3','M4','M5','M6','M8'].includes(metadata.stage)) {
       samples.variables = metadata.example;
-      const option = el('option', metadata.stage === 'M6' ? '反復・警告・実行継続' : metadata.stage === 'M5' ? '反復と変数の寿命' : metadata.stage === 'M4' ? '条件分岐とスコープ' : '変数と16ビット演算'); option.value = 'variables'; $('sample').prepend(option);
-      if (metadata.stage === 'M6') {
+      const option = el('option', metadata.stage === 'M8' ? 'フィボナッチ数列（10項）' : ['M6','M8'].includes(metadata.stage) ? '反復・警告・実行継続' : metadata.stage === 'M5' ? '反復と変数の寿命' : metadata.stage === 'M4' ? '条件分岐とスコープ' : '変数と16ビット演算'); option.value = 'variables'; $('sample').prepend(option);
+      if (['M6','M8'].includes(metadata.stage)) {
         samples.finale = "die 'hello'";
         const finale = el('option', '最後の実演: die'); finale.value = 'finale'; $('sample').append(finale);
       }

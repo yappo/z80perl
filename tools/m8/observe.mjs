@@ -1,0 +1,63 @@
+// Acceptance observations only. Perl parsing and execution stay in the M8 Z80 image.
+import assert from 'node:assert/strict';
+import {assembleFile,symbolsOf,runSource,inspectResult} from '../../build/m8/tools.mjs';
+export const image=assembleFile('runtime/m8.asm'), abi=symbolsOf(image);
+const s=abi;
+export const regions=[
+ ['header',s.IMAGE_HEADER,s.SOURCE_LENGTH+2], ['runtime',s.BOOT,s.RUNTIME_END],
+ ['frontend',s.M2_BOOT,s.M2_CODE_END], ['tables',0x5000,s.M8_TABLES_END],
+ ...['SOURCE','CONST','OP','NAME','PAD','GLOBAL','SV','PARSER','VALUE','VARIABLE'].map(n=>[n.toLowerCase(),s[n+'_BASE'],s[n+'_END']]),
+ ['runtime-state',s.VALUE_SP,s.STATE_END],['lexer-state',s.M2_STATE_BASE,s.M2_STATE_END],
+ ['scalar-state',s.M3_STATE_BASE,s.M3_STATE_END],['branch-state',s.M4_STATE_BASE,s.M4_STATE_END],
+ ['diagnostic-state',s.M6_STATE_BASE,s.M6_STATE_END],
+ ...['TEMP','SCOPE','COMPILE_SCOPE'].map(n=>[n.toLowerCase(),s[n+'_BASE'],s[n+'_END']]),
+ ['cpu-stack',s.CPU_STACK_MIN,s.CPU_STACK_TOP],
+].map(([name,start,end])=>({name,start,end,capacityBytes:end-start}));
+export function validateLayout(){
+ const sorted=[...regions].sort((a,b)=>a.start-b.start);
+ for(const [i,r] of sorted.entries()){
+  assert.ok(Number.isInteger(r.start)&&r.start>=0&&r.end<=65536&&r.start<r.end,r.name);
+  if(i)assert.ok(sorted[i-1].end<=r.start,`${sorted[i-1].name} overlaps ${r.name}`);
+ }
+ for(const [name,size] of [['OP',16],['SV',8],['PAD',8],['GLOBAL',8],['NAME',8],['VALUE',2],['TEMP',8]])
+  assert.equal(s[name+'_CAPACITY']*size,s[name+'_END']-s[name+'_BASE'],name);
+ return sorted;
+}
+export const observations=[];
+export function execute(id,source,options={}){
+ const {expected,full=false,...machineOptions}=options;
+ const r=runSource(source,{image,...machineOptions}),o=inspectResult(r),w=a=>r.memory[a]|r.memory[a+1]<<8;
+ assert.equal(r.fault,null,id);
+ assert.equal(r.termination==='machine-fault',false,id);
+ assert.deepEqual(r.memory.slice(s.SOURCE_BASE,s.SOURCE_BASE+Math.min(Buffer.byteLength(source),4096)),new Uint8Array(Buffer.from(source).subarray(0,4096)),id);
+ const staticRegions=new Set(['runtime','frontend','tables','source']);
+ const touches=regions.map(region=>{
+  const addresses=[...r.writes.keys()].filter(a=>a>=region.start&&a<region.end);
+  if(staticRegions.has(region.name))assert.equal(addresses.length,0,region.name);
+  return {region:region.name,distinctWrittenBytes:addresses.length,first:addresses.length?Math.min(...addresses):null,last:addresses.length?Math.max(...addresses):null};
+ });
+ for(const a of r.writes.keys())assert.ok(regions.some(region=>!staticRegions.has(region.name)&&a>=region.start&&a<region.end),`unassigned write ${a.toString(16)}`);
+ const compile=touches.find(t=>t.region==='compile_scope');
+ const used={source:Math.min(Buffer.byteLength(source),4096),constants:o.constantBytes,ops:o.opCount*16,constantSVs:o.svCount*8,
+  names:o.names.length*8,padBindings:o.pads.length*8,globalBindings:o.globals.length*8,
+  lexicalValueSlots:o.pads.length*8,materializedGlobalValues:o.globals.filter(g=>g.materialized).length*8,
+  parser:o.parserHighWaterBytes,value:o.valueHighWaterBytes,cpu:o.cpuHighWaterBytes,
+  temporaries:o.temporaryHighWater*8,scope:o.scopeHighWaterBytes,compileScope:compile.last===null?0:compile.last+1-s.COMPILE_SCOPE_BASE};
+ for(const [field,region] of [['constants','const'],['ops','op'],['constantSVs','sv'],['names','name'],['padBindings','pad'],['globalBindings','global'],['parser','parser'],['value','value'],['cpu','cpu-stack'],['temporaries','temp'],['scope','scope'],['compileScope','compile_scope']])
+  if(used[field]!==null)assert.ok(used[field]>=0&&used[field]<=regions.find(r=>r.name===region).capacityBytes,`${id}: ${field}`);
+ if(expected)for(const [k,v]of Object.entries(expected))assert.deepEqual(o[k],v,`${id}: ${k}`);
+ if(o.termination==='normal'){
+  assert.equal(w(s.VALUE_SP),s.VALUE_BASE,id);assert.equal(w(s.TEMP_COUNT),0,id);assert.equal(w(s.SCOPE_SP),s.SCOPE_BASE,id);
+ }
+ if(['normal','abnormal'].includes(o.termination))assert.equal(r.state.registers.sp,s.CPU_STACK_TOP,id);
+ const phase=n=>o.phases.find(p=>p.phase===n)?.tstates;
+ const entry={id,source:Buffer.from(source).toString(),sourceBytes:Buffer.byteLength(source),
+  stdout:o.stdout,stderr:o.stderr,termination:o.termination,exitCode:o.exitCode,
+  tstates:o.tstates,phases:o.phases,parseToBootTstates:phase(1)===undefined?null:phase(1)-phase(4),
+  runToExitTstates:phase(3)===undefined||phase(2)===undefined?null:phase(3)-phase(2),
+  traceLimit:machineOptions.traceLimit??4096,traceCount:o.traceCount,traceTruncated:o.traceTruncated,
+  maxTstates:machineOptions.maxTstates??20_000_000,z80TraceInstructions:true,used,touches,
+  ...(full?{tree:o.ops,tokens:o.tokens,reductions:o.reductions,trace:o.trace,pads:o.pads,globals:o.globals}:{} )};
+ observations.push(entry);
+ return {r,o,entry};
+}

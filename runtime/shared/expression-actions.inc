@@ -1,5 +1,5 @@
 ; Semantic payload (14 bytes): first execution ID, last execution ID,
-; tree root, count, line, unique variable binding (0=no refs), last argument root.
+; tree root, count, line, variable binding hint (not a restriction in M8), last argument root.
 m3_action_first:
     LD HL,(RHS_PTR)
     INC HL
@@ -126,22 +126,7 @@ m3_binary:
     CALL m3_action_first
     CALL m3_save_left
     CALL m3_third_right
-    ; Enforce one resolved binding per arithmetic expression, not one use.
-    LD HL,(LEFT_SEM+10)
-    LD DE,(RIGHT_SEM+10)
-    LD A,H
-    OR L
-    JP Z,m3_binary_right_binding
-    LD A,D
-    OR E
-    JP Z,m3_binary_binding_ok
-    OR A
-    SBC HL,DE
-    JP NZ,m3_error_variables
-    JP m3_binary_binding_ok
-m3_binary_right_binding:
-    LD (SEM_VAR),DE
-m3_binary_binding_ok:
+    ; Both operand fragments may refer to any resolved bindings.
     LD HL,0
     LD (NODE_OPERAND),HL
     XOR A
