@@ -1,0 +1,31 @@
+{
+  "command": "npm run record:m12",
+  "recordedAt": "2026-09-25T16:14:28.432Z",
+  "files": {
+    "summary.json": "7391c32cf8de906e688da7227095048f0aed0e1fe9875797495dc2cf04bf19d3",
+    "acceptance.json": "aa75ad5870a92e5174158f42f1cf5e8fdef18cf136f73e8acc8a4dcfff2aadd2",
+    "memory-map.json": "8452dd451eee2aad0b641c971414661598e27700339510a23b0696ad66f4ffff",
+    "demo-result.json": "555263b1ee942db0a7a68280dc600eb79b81ff2b719fcf027db8e10e8aecb68d",
+    "dependency-tests.json": "6c8822c773a3662f20ae6ef5c5ebf4a2edb1f0e6d20afbff545e2249c9c12ac9",
+    "tests.tap": "79a1318903adb6508fd91c9049254171f4d3fea5d04f3e477988a037b6a031d5",
+    "reference-probes.json": "1ff91641755f87d79f8fb4ad0bbcb8d812b3bf4ee4937dae81e8c8d3253e23a2",
+    "diagnostics-observations.json": "60b0dcb75cd6447407ce928b0de5c0d6302871441924b57312fd8c0d4b6b683d",
+    "expressions-observations.json": "8af5a6e7b9f5563b8d2c3eb72ae013ad09d89b270e49a741885bb454c7987c1e",
+    "resources-observations.json": "b9b9cd35caa9d67c61c3d693a67adaefb7beaf63ea4476b9754045cffda59f4e",
+    "session-observations.json": "5baffc8d0ae5ea9362855de93e9b6bb22c724932fbb0c146de7455311a0d9591",
+    "ownership-observations.json": "2eb5049eefda8a7b4ed269680f492f90847dcfa7203fbde99ff5351431506bba",
+    "strings-observations.json": "19f3874c1b251ae8f0fef12e1dac50f8605506777ba02f396d48e52b43bd4153",
+    "subroutines-observations.json": "efb99b987e43528c4998f1130d6c39d1a45839a89f8322a13fa3aaf071c6a7a0",
+    "closures-observations.json": "a0d6943190e7c0b2cd632f3553ca101d0c863803baa5bb22246f38f07b5d3431",
+    "interpreter.bin": "d053b5b54724d3c358321610fbadd3981c5f123edc31d9ffe1c9924c2cccc441",
+    "interpreter.lst": "eb1d984878c9618dc902dc0975418d55e2550fdeb362bc24147c2c8a52579fec",
+    "interpreter.sym": "08695b3b840f6cffa96ad9dbf6e87fbe6df2cecd06f36cab119483cb3fd807fc",
+    "build-report.json": "6833d38fb7326e8f375c81122bc1174f78df32a3399b2371e8f8a1ad26468310",
+    "parser-report.json": "8861fe8c2296f69f5c1d9b88f31d7b110bc9e5561a4b57a98f08b13b8a4d408c",
+    "parser-tables.bin": "8d0bd9651ff0f59b3734f86ec2586f257a593f07c81ba855ce6779ef10095b8a",
+    "parser-tables.inc": "795b933ddd760738d5184f2e5717a216a59560ef705bba14728767a4264d8db8",
+    "parser.output": "dcd3497ad25b91b4fb28cf796755296be1b1e84b720f91ea08e159a2987488c8",
+    "reproduction.json": "c55fbae5d4abac9abb92c9874d4ab0c8e20f28f0a660cae0268c36c4aadb3df6",
+    "browser-check.json": "a05ba06fc43f1ee30af256a1dd77311dc19a5593e08232029c8018af5625a25b"
+  }
+}

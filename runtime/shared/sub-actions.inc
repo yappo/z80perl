@@ -6,6 +6,8 @@ m11_word_token:
     OR A
     JP NZ,m11_word_ready
     CALL m11_skip_trivia
+    CP 45
+    JP Z,m11_word_ready
     CP 40
     JP NZ,m2_error_unsupported
 m11_word_ready:
@@ -80,14 +82,8 @@ m11_action_sub_begin:
     LD (SEM_FIRST),HL
     LD HL,(COMPILE_UNIT)
     LD (SEM_ROOT),HL
-    LD HL,(UNIT_COUNT)
-    INC HL
-    LD A,H
-    OR A
-    JP NZ,m11_error_functions
-    LD (UNIT_COUNT),HL
-    LD (COMPILE_UNIT),HL
-    RET
+    XOR A
+    JP m12_new_unit
 m11_action_sub:
     LD HL,50
     LD DE,SUB_BODY_SEM
@@ -99,6 +95,7 @@ m11_action_sub:
     LD L,(IX+38)
     LD H,(IX+39)
     LD (SUB_PREVIOUS_UNIT),HL
+m12_sub_finish:
     ; Only calls whose scalar result may be the sub result inherit context.
     LD HL,(SUB_BODY_SEM+4)
     CALL m11_mark_tail_block
@@ -117,19 +114,46 @@ m11_action_sub:
     LD HL,(SUB_BODY_SEM+2)
     LD DE,(NEW_NODE)
     CALL m2_link_next
+    POP DE
+    LD (SUB_BODY_SEM+4),DE
+    LD HL,(COMPILE_UNIT)
+    CALL m12_unit_address
+    INC HL
+    INC HL
+    LD DE,(SUB_BODY_SEM)
+    CALL m11_write_word
+    LD DE,(SUB_BODY_SEM+4)
+    CALL m11_write_word
     LD HL,(SUB_DEF_ID)
+    LD A,H
+    OR L
+    JP Z,m12_anon_finish
     CALL m11_function_address
     INC HL
     INC HL
     LD DE,(SUB_BODY_SEM)
     CALL m11_write_word
-    POP DE
+    LD DE,(SUB_BODY_SEM+4)
     CALL m11_write_word
     LD DE,(COMPILE_UNIT)
     CALL m11_write_word
     LD HL,(SUB_PREVIOUS_UNIT)
     LD (COMPILE_UNIT),HL
     JP m2_clear_sem
+m12_anon_finish:
+    LD HL,(COMPILE_UNIT)
+    PUSH HL
+    LD HL,(SUB_PREVIOUS_UNIT)
+    LD (COMPILE_UNIT),HL
+    CALL m2_clear_sem
+    CALL m3_token_line
+    POP HL
+    LD (NODE_OPERAND),HL
+    LD A,OP_ANONCODE
+    LD (NODE_KIND),A
+    XOR A
+    LD (NODE_FLAGS),A
+    JP m3_leaf
 m11_action_call:
     CALL m3_token_line
     LD L,(IX+2)
@@ -172,8 +196,11 @@ m11_mark_call_context:
     PUSH AF
     CALL resolve_op
     LD A,(HL)
+    CP OP_CALLREF
+    JP Z,m12_mark_call_found
     CP OP_ENTERSUB
     JP NZ,m11_mark_call_done
+m12_mark_call_found:
     POP AF
     INC HL
     LD (HL),A

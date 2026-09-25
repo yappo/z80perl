@@ -1,0 +1,99 @@
+{
+  "stage": "M12",
+  "date": "2026-09-26",
+  "browser": "Codex In-app Browser",
+  "binarySha256": "d053b5b54724d3c358321610fbadd3981c5f123edc31d9ffe1c9924c2cccc441",
+  "method": "Actual browser controls and OP stepping; DOM observations and a screenshot inspected. Screenshot image file not saved.",
+  "checks": [
+    {
+      "name": "compile-counters",
+      "ops": 41,
+      "trace": 0,
+      "svLive": 0,
+      "codeLive": 1,
+      "heapBytes": 8,
+      "trees": [
+        "counter",
+        "anonymous #2"
+      ]
+    },
+    {
+      "name": "first-capture-step",
+      "binding": 257,
+      "sv": 257,
+      "svRefcount": 2,
+      "codeAddress": 16396,
+      "codeRefcount": 1,
+      "frameDepth": 1
+    },
+    {
+      "name": "independent-captures-after-return",
+      "binding": 257,
+      "activePadEmpty": true,
+      "captures": [
+        {
+          "code": 16396,
+          "sv": 257,
+          "value": 0
+        },
+        {
+          "code": 16408,
+          "sv": 260,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "counter-copy-and-release",
+      "stdout": "1,2,1\n3\n",
+      "stderr": "",
+      "exit": 0,
+      "heapBytes": 8,
+      "heapHighWater": 32,
+      "codeLive": 1,
+      "svLive": 3,
+      "frameDepth": 0,
+      "padSaveBytes": 0
+    },
+    {
+      "name": "user-lifetime-example",
+      "stdout": "count: 1\ncount: 2\ncount: 3\nhoge\n",
+      "codeLive": 2,
+      "captures": [
+        {
+          "name": "cd",
+          "sv": 257,
+          "value": 3
+        },
+        {
+          "name": "callback",
+          "sv": 258,
+          "value": "hoge"
+        }
+      ],
+      "note": "The same logic as the preserved example, with pragmas omitted and whitespace condensed in the editor."
+    },
+    {
+      "name": "unreachable-cycle",
+      "stdout": "ok",
+      "svLive": 1,
+      "codeLive": 1,
+      "heapBytes": 12,
+      "selfCapture": true
+    },
+    {
+      "name": "undefined-code-reference",
+      "source": "my $f;\n$f->();\nprint \"unreached\";",
+      "stderr": "Can't use an undefined value as a subroutine reference at case.pl line 2.\n"
+    },
+    {
+      "name": "finale",
+      "source": "die 'hello'",
+      "stdout": "",
+      "stderr": "hello at case.pl line 1.\n",
+      "exit": 35,
+      "status": "die による異常終了",
+      "tstates": 335433
+    }
+  ]
+}

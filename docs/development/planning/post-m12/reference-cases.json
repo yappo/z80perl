@@ -1,0 +1,213 @@
+{
+  "reference": "Perl 5.44.0",
+  "date": "2026-09-26",
+  "scope": "Reference Perl execution only. No Z80 implementation or conformance test of the proposed features was run.",
+  "strict": false,
+  "warnings": false,
+  "filename": "case.pl",
+  "environment": {
+    "LC_ALL": "C",
+    "LANG": "C",
+    "PERL_variables": "removed"
+  },
+  "invocation": [
+    "<reference>/perl",
+    "-I<reference>/lib",
+    "case.pl"
+  ],
+  "referenceLockSha256": "2cf6e476222be50cb1c63aef83c11a0ef25d97ea03524c3ae5cf9b681f54d176",
+  "cases": [
+    {
+      "phase": "M13",
+      "name": "short-circuit-values",
+      "source": "my $n=0; my $r=0 && ++$n; my $z=0; print $n,\":\",($z||7),\":\",($z//7),\"\\n\";",
+      "status": 0,
+      "stdout": "0:7:0\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M13",
+      "name": "expression-update",
+      "source": "my $n=1; my $before=$n++; $n+=3; print \"$before:$n\\n\";",
+      "status": 0,
+      "stdout": "1:5\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M13",
+      "name": "string-comparison",
+      "source": "my $yes=(\"cat\" eq \"cat\"); my $no=(\"cat\" eq \"dog\"); print \"[$yes][$no]\\n\";",
+      "status": 0,
+      "stdout": "[1][]\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M14",
+      "name": "array-vs-comma",
+      "source": "my @a=(4,5,6); my $count=@a; my $last=(4,5,6); print \"$count:$last\\n\";",
+      "status": 0,
+      "stdout": "3:6\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M14",
+      "name": "list-swap",
+      "source": "my $x=2;my $y=7;($x,$y)=($y,$x);print \"$x:$y\\n\";",
+      "status": 0,
+      "stdout": "7:2\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M15",
+      "name": "argument-alias",
+      "source": "sub inc { $_[0]++; } my $n=3; inc($n); print \"$n\\n\";",
+      "status": 0,
+      "stdout": "4\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M15",
+      "name": "argument-copy",
+      "source": "sub inc { my ($n)=@_; $n++; } my $n=3; inc($n); print \"$n\\n\";",
+      "status": 0,
+      "stdout": "3\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M15",
+      "name": "argument-readonly",
+      "source": "sub inc { $_[0]++; } inc(3);",
+      "status": 255,
+      "stdout": "",
+      "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+    },
+    {
+      "phase": "M15",
+      "name": "missing-element-read",
+      "source": "sub readarg { my $n=$_[0]; } my @a; readarg($a[3]); print scalar(@a),\"\\n\";",
+      "status": 0,
+      "stdout": "0\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M15",
+      "name": "missing-element-write",
+      "source": "sub setarg { $_[0]=7; } my @a; setarg($a[3]); print scalar(@a),\":\",$a[3],\"\\n\";",
+      "status": 0,
+      "stdout": "4:7\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M15",
+      "name": "list-return",
+      "source": "sub items { return (4,5,6); } my @a=items(); my $n=items(); print scalar(@a),\":\",$n,\"\\n\";",
+      "status": 0,
+      "stdout": "3:6\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M15",
+      "name": "call-context",
+      "source": "sub context { if (!defined(wantarray)) {print \"V\";} elsif(wantarray){print \"L\";}else{print \"S\";} } context(); my $s=context(); my @a=context(); print \"\\n\";",
+      "status": 0,
+      "stdout": "VSL\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M16",
+      "name": "foreach-alias-restore",
+      "source": "my @a=(1,2);my $x=9;for $x (@a){$x++;}print \"$x:\",join(\",\",@a),\"\\n\";",
+      "status": 0,
+      "stdout": "9:2,3\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M17",
+      "name": "hash-undef-vs-absent",
+      "source": "my %h=(a=>undef); print exists($h{a})?1:0,\":\",defined($h{a})?1:0; delete $h{a};print \":\",exists($h{a})?1:0,\"\\n\";",
+      "status": 0,
+      "stdout": "1:0:0\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M18",
+      "name": "reference-sharing",
+      "source": "my $a=[1,2];my $b=$a;$b->[0]=9;print $a->[0],\"\\n\";",
+      "status": 0,
+      "stdout": "9\n",
+      "stderr": ""
+    },
+    {
+      "phase": "later",
+      "name": "local-vs-my",
+      "source": "$x=1;sub readx{return $x;}{local $x=2;print readx();}print readx(),\"\\n\";",
+      "status": 0,
+      "stdout": "21\n",
+      "stderr": ""
+    },
+    {
+      "phase": "later",
+      "name": "eval-restores-local",
+      "source": "$x=1;eval{local $x=2;die \"stop\\n\";};print \"$x:$@\";",
+      "status": 0,
+      "stdout": "1:stop\n",
+      "stderr": ""
+    },
+    {
+      "phase": "later",
+      "name": "regex-alternative-priority",
+      "source": "my $s=\"aa\"; $s =~ /(a|aa)/;print \"$1\\n\";",
+      "status": 0,
+      "stdout": "a\n",
+      "stderr": ""
+    },
+    {
+      "phase": "later",
+      "name": "regex-greedy-backtrack",
+      "source": "my $s=\"aaab\"; $s =~ /(a+)(ab)/;print \"$1:$2\\n\";",
+      "status": 0,
+      "stdout": "aa:ab\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M14",
+      "name": "array-negative-index",
+      "source": "my @a=(4,5,6); print $a[-1], \":\", scalar(@a), \"\\n\";",
+      "status": 0,
+      "stdout": "6:3\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M18",
+      "name": "reference-keeps-scalar",
+      "source": "my @a=(3); my $r=\\$a[0]; @a=(7); print $$r, \":\", $a[0], \"\\n\";",
+      "status": 0,
+      "stdout": "3:7\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M19",
+      "name": "substring-cow",
+      "source": "my $a=\"abcd\"; my $b=$a; my $old=substr($a,1,2,\"X\"); print \"$a:$b:$old\\n\";",
+      "status": 0,
+      "stdout": "aXd:abcd:bc\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M20",
+      "name": "map-alias",
+      "source": "my @a=(1,2); my @b=map { $_ *= 2 } @a; print join(\",\",@a), \":\", join(\",\",@b), \"\\n\";",
+      "status": 0,
+      "stdout": "2,4:2,4\n",
+      "stderr": ""
+    },
+    {
+      "phase": "M20",
+      "name": "sort-numeric",
+      "source": "my @a=(10,2,1); print join(\",\",sort @a), \":\", join(\",\",sort { $a <=> $b } @a), \"\\n\";",
+      "status": 0,
+      "stdout": "1,10,2:1,2,10\n",
+      "stderr": ""
+    }
+  ]
+}

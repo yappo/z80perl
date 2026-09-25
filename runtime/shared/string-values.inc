@@ -112,6 +112,8 @@ m10_string_view:
     LD A,(HL)
     CP SV_IV
     JP Z,m10_iv_view
+    CP SV_CODE
+    JP Z,m12_code_view
     OR A
     JP Z,m10_empty_view
     CP SV_PV

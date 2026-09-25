@@ -46,6 +46,8 @@ sv_truth:
     RET Z
     CP SV_IV
     JP Z,m3_truth_iv
+    CP SV_CODE
+    JP Z,m3_truth_true
     CP SV_PV
     JP NZ,error_type
     INC HL
@@ -176,23 +178,14 @@ m9_target_existing:
     JP resolve_sv
 
 pp_declare:
-    LD L,(IX+10)
-    LD H,(IX+11)
-    CALL binding_slot
-    PUSH HL
-    LD E,(HL)
-    LD (HL),0
+    CALL m3_target
+    CALL pv_release_value
+    LD B,6
+    XOR A
+m12_declare_clear:
+    LD (HL),A
     INC HL
-    LD D,(HL)
-    LD (HL),0
-    EX DE,HL
-    CALL sv_release
-    CALL sv_alloc
-    POP DE
-    EX DE,HL
-    LD (HL),E
-    INC HL
-    LD (HL),D
+    DJNZ m12_declare_clear
     BIT 0,(IX+1)
     JP Z,m11_assignment_result
 pp_sassign:

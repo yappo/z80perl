@@ -1,10 +1,12 @@
 # Z80 Perl 実装計画
 
 作成日: 2026-09-16  
-更新日: 2026-09-25
+更新日: 2026-09-26
 
-状態: M7 までの実装・検証を完了し、`da8edc8` へコミット済み。追加の [M8〜M12 実施計画](post-m7-implementation-plan.md)に従い、M8・M9・M10 は承認・コミット済み。M11 の名前付きsubを実装・検証し、ユーザー確認待ち。現在の差分は [M8](m8-expressions.md)・[M9](m9-ownership.md)・[M10](m10-strings.md)・[M11](m11-subroutines.md)、結果は [M11 記録](development/m11.md)。
+状態: M7 までの実装・検証を完了し、`da8edc8` へコミット済み。追加の [M8〜M12 実施計画](post-m7-implementation-plan.md)に従い、M8〜M11 は承認・コミット済み。M12 のクロージャと統合再現を実装・検証し、ユーザー確認待ち。現在の差分は [M8](m8-expressions.md)・[M9](m9-ownership.md)・[M10](m10-strings.md)・[M11](m11-subroutines.md)・[M12](m12-closures.md)、結果は [M12 記録](development/m12.md)。
 関連文書: [プレゼン計画](presentation-plan.md)
+
+2026-09-26 の追加計画依頼: M12 を終えた段階で、ユーザーは引数・配列・ハッシュを中心に言語を広げる方向を選び、将来の Pure Perl CPAN モジュール実行を目標に挙げた。[M12 後の実施計画案](post-m12-implementation-plan.md)に順序と完了条件を記録した。strict/warnings は発表までの後段の目標で、最新指定により今回の計画には含めない。M13 開始・commit・push は未指示。以下の初期計画と過去の確認状態は当時の記録として保持する。
 
 M0 成果物: [言語仕様](language-spec.md)、[実施記録・測定・再現手順](development/m0.md)、[参照 Perl の固定情報](../reference-perl.json)。
 

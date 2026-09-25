@@ -1,0 +1,485 @@
+[
+  {
+    "kind": "portable session under Node",
+    "source": "warn 'x';print 'ok';",
+    "status": "normal",
+    "stdout": "ok",
+    "stderr": "x at case.pl line 1.\n",
+    "exitCode": 0,
+    "tstates": 391188
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "my $n=0;while($n<3){warn $n,\"\\n\";$n++;}",
+    "status": "normal",
+    "stdout": "",
+    "stderr": "0\n1\n2\n",
+    "exitCode": 0,
+    "tstates": 612529
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "if(1){die 'hello'}print 'never';",
+    "status": "abnormal",
+    "stdout": "",
+    "stderr": "hello at case.pl line 1.\n",
+    "exitCode": 35,
+    "tstates": 453847
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "warn 1/0;",
+    "status": "abnormal",
+    "stdout": "",
+    "stderr": "Illegal division by zero at case.pl line 1.\n",
+    "exitCode": 33,
+    "tstates": 359820
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "sub f{my $x=7;return \"x=$x\";}print f();",
+    "status": "normal",
+    "stdout": "x=7",
+    "stderr": "",
+    "exitCode": 0,
+    "tstates": 556260
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "sub f{my $x=1;missing();}f();",
+    "status": "abnormal",
+    "stdout": "",
+    "stderr": "Undefined subroutine &main::missing called at case.pl line 1.\n",
+    "exitCode": 39,
+    "tstates": 481317
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "sub f{die \"hello\";}f();",
+    "status": "abnormal",
+    "stdout": "",
+    "stderr": "hello at case.pl line 1.\n",
+    "exitCode": 35,
+    "tstates": 451791
+  },
+  {
+    "source": "warn 'w',1+2;print 'p';die 'd';print 'unreachable';",
+    "steps": [
+      {
+        "op": 1,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [],
+        "temporaries": 0
+      },
+      {
+        "op": 2,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [
+          1
+        ],
+        "temporaries": 0
+      },
+      {
+        "op": 3,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [
+          1,
+          2
+        ],
+        "temporaries": 0
+      },
+      {
+        "op": 4,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [
+          1,
+          2,
+          3
+        ],
+        "temporaries": 0
+      },
+      {
+        "op": 5,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [
+          1,
+          257
+        ],
+        "temporaries": 1
+      },
+      {
+        "op": 6,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [],
+        "temporaries": 0
+      },
+      {
+        "op": 7,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [
+          4
+        ],
+        "temporaries": 0
+      },
+      {
+        "op": 8,
+        "status": "paused",
+        "stdout": "p",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [
+          257
+        ],
+        "temporaries": 1
+      },
+      {
+        "op": 9,
+        "status": "paused",
+        "stdout": "p",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [],
+        "temporaries": 0
+      },
+      {
+        "op": 10,
+        "status": "paused",
+        "stdout": "p",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [
+          5
+        ],
+        "temporaries": 0
+      },
+      {
+        "op": 10,
+        "status": "abnormal",
+        "stdout": "p",
+        "stderr": "w3 at case.pl line 1.\nd at case.pl line 1.\n",
+        "valueStack": [],
+        "temporaries": 0
+      }
+    ],
+    "trace": [
+      {
+        "id": 1,
+        "tstates": 511599,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 2,
+        "tstates": 513180,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 3,
+        "tstates": 514761,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 4,
+        "tstates": 516342,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 5,
+        "tstates": 520360,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 6,
+        "tstates": 527574,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 7,
+        "tstates": 529135,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 8,
+        "tstates": 533316,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 9,
+        "tstates": 535470,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 10,
+        "tstates": 537031,
+        "pc": 389,
+        "cpuSp": 65534
+      }
+    ],
+    "ops": [
+      {
+        "id": 1,
+        "kind": 1,
+        "handler": 630,
+        "next": 2,
+        "child": 0,
+        "sibling": 4,
+        "operand": 1,
+        "line": 1,
+        "flags": 0
+      },
+      {
+        "id": 2,
+        "kind": 1,
+        "handler": 630,
+        "next": 3,
+        "child": 0,
+        "sibling": 3,
+        "operand": 2,
+        "line": 1,
+        "flags": 0
+      },
+      {
+        "id": 3,
+        "kind": 1,
+        "handler": 630,
+        "next": 4,
+        "child": 0,
+        "sibling": 0,
+        "operand": 3,
+        "line": 1,
+        "flags": 0
+      },
+      {
+        "id": 4,
+        "kind": 7,
+        "handler": 1891,
+        "next": 5,
+        "child": 2,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1,
+        "flags": 0
+      },
+      {
+        "id": 5,
+        "kind": 25,
+        "handler": 2441,
+        "next": 6,
+        "child": 1,
+        "sibling": 8,
+        "operand": 2,
+        "line": 1,
+        "flags": 0
+      },
+      {
+        "id": 6,
+        "kind": 1,
+        "handler": 630,
+        "next": 7,
+        "child": 0,
+        "sibling": 0,
+        "operand": 4,
+        "line": 1,
+        "flags": 0
+      },
+      {
+        "id": 7,
+        "kind": 2,
+        "handler": 647,
+        "next": 8,
+        "child": 6,
+        "sibling": 0,
+        "operand": 1,
+        "line": 1,
+        "flags": 2
+      },
+      {
+        "id": 8,
+        "kind": 29,
+        "handler": 3679,
+        "next": 9,
+        "child": 7,
+        "sibling": 10,
+        "operand": 0,
+        "line": 1,
+        "flags": 0
+      },
+      {
+        "id": 9,
+        "kind": 1,
+        "handler": 630,
+        "next": 10,
+        "child": 0,
+        "sibling": 0,
+        "operand": 5,
+        "line": 1,
+        "flags": 0
+      },
+      {
+        "id": 10,
+        "kind": 26,
+        "handler": 2445,
+        "next": 11,
+        "child": 9,
+        "sibling": 13,
+        "operand": 1,
+        "line": 1,
+        "flags": 0
+      },
+      {
+        "id": 11,
+        "kind": 1,
+        "handler": 630,
+        "next": 12,
+        "child": 0,
+        "sibling": 0,
+        "operand": 6,
+        "line": 1,
+        "flags": 0
+      },
+      {
+        "id": 12,
+        "kind": 2,
+        "handler": 647,
+        "next": 13,
+        "child": 11,
+        "sibling": 0,
+        "operand": 1,
+        "line": 1,
+        "flags": 2
+      },
+      {
+        "id": 13,
+        "kind": 29,
+        "handler": 3679,
+        "next": 0,
+        "child": 12,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1,
+        "flags": 0
+      }
+    ]
+  },
+  {
+    "source": "my $n=1;while($n){my $x=9;die 'stop';$n--;}print 'never';",
+    "scopeBytes": 2,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$n",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "refcount": 1,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$x",
+        "scope": 1,
+        "visible": false,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 9,
+          "length": 0,
+          "integer": 9,
+          "refcount": 1,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "trace": [
+      {
+        "id": 1,
+        "tstates": 553706,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 2,
+        "tstates": 555287,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 3,
+        "tstates": 560377,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 11,
+        "tstates": 562291,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 9,
+        "tstates": 564703,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 4,
+        "tstates": 566008,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 5,
+        "tstates": 567589,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 6,
+        "tstates": 572679,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 7,
+        "tstates": 574260,
+        "pc": 389,
+        "cpuSp": 65534
+      }
+    ]
+  }
+]

@@ -35,6 +35,7 @@ boot:
     OR A
     SBC HL,DE
     JP NC,error_image
+    CALL m12_prepare_named
     LD A,2
     OUT (PORT_PHASE),A
     LD HL,(IMAGE_ENTRY)
@@ -276,6 +277,8 @@ print_argument:
     JP Z,print_argument
     CP SV_IV
     JP Z,m3_print_iv
+    CP SV_CODE
+    JP Z,m12_print_code
     CP SV_PV
     JP NZ,error_type
     INC HL

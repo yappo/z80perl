@@ -27,10 +27,16 @@ m3_minus_token:
     CALL m2_take
     CALL m2_peek
     JP C,m3_single_minus
+    CP 62
+    JP Z,m12_arrow_token
     CP 45
     JP NZ,m3_single_minus
     CALL m2_take
     LD A,TOK_DEC
+    JP m2_emit_token
+m12_arrow_token:
+    CALL m2_take
+    LD A,TOK_ARROW
     JP m2_emit_token
 m3_single_minus:
     LD A,TOK_MINUS
@@ -254,7 +260,7 @@ m3_pad_scan:
     ADD HL,DE
     LD A,(COMPILE_UNIT)
     CP (HL)
-    JP NZ,m11_error_capture
+    JP NZ,m12_resolve_capture
     POP HL
     LD H,B
     LD L,C

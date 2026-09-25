@@ -1,0 +1,51 @@
+{
+  "date": "2026-09-26",
+  "scope": "Source inspection and native Perl 5.44.0 smoke cases only. These modules do not run on the current Z80 interpreter. No distribution test suite was run.",
+  "referenceLockSha256": "2cf6e476222be50cb1c63aef83c11a0ef25d97ea03524c3ae5cf9b681f54d176",
+  "modules": [
+    {
+      "name": "Class::Accessor::Lite",
+      "version": "0.08",
+      "sourceUrl": "https://fastapi.metacpan.org/v1/source/KAZUHO/Class-Accessor-Lite-0.08/lib/Class/Accessor/Lite.pm",
+      "sourceSha256": "75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1",
+      "sourceBytes": 6801,
+      "bytesBeforeEndMarker": 2688,
+      "sourceLinesBeforeEndMarker": 137,
+      "unmodifiedSource": true,
+      "invocation": [
+        "<reference>/perl",
+        "-I<reference>/lib",
+        "-I.",
+        "case.pl"
+      ],
+      "case": {
+        "source": "package Demo;\nuse Class::Accessor::Lite (new => 1, rw => ['count']);\npackage main;\nmy $obj = Demo->new(count => 1);\nprint $obj->count, \"\\n\";\n$obj->count($obj->count + 1);\nprint $obj->count, \"\\n\";\n",
+        "status": 0,
+        "stdout": "1\n2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "Object::Tiny",
+      "version": "1.09",
+      "sourceUrl": "https://fastapi.metacpan.org/v1/source/ETHER/Object-Tiny-1.09/lib/Object/Tiny.pm",
+      "sourceSha256": "8cec420fdbe43504739c807daf11d4e00388e21c486541b3dc96be5e19d10329",
+      "sourceBytes": 8963,
+      "bytesBeforeEndMarker": 545,
+      "sourceLinesBeforeEndMarker": 29,
+      "unmodifiedSource": true,
+      "invocation": [
+        "<reference>/perl",
+        "-I<reference>/lib",
+        "-I.",
+        "case.pl"
+      ],
+      "case": {
+        "source": "package Demo;\nuse Object::Tiny qw(count);\npackage main;\nmy $obj = Demo->new(count => 3);\nprint $obj->count, \"\\n\";\n",
+        "status": 0,
+        "stdout": "3\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

@@ -76,8 +76,11 @@ pv_retain_value:
     PUSH DE
     PUSH HL
     LD A,(HL)
+    CP SV_CODE
+    JP Z,pv_retain_payload
     CP SV_PV
     JP NZ,pv_owner_done
+pv_retain_payload:
     INC HL
     INC HL
     LD E,(HL)
@@ -109,6 +112,8 @@ pv_release_value:
     PUSH DE
     PUSH HL
     LD A,(HL)
+    CP SV_CODE
+    JP Z,m12_release_code_value
     CP SV_PV
     JP NZ,pv_owner_done
     INC HL

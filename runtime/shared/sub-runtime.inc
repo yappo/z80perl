@@ -19,7 +19,7 @@ m11_init:
     LD (PAD_SAVE_HIGH_WATER),HL
     LD HL,VALUE_BASE
     LD (VALUE_FLOOR),HL
-    RET
+    JP m12_init
 m11_frame:
     LD HL,(CALL_SP)
     LD DE,CALL_FRAME
@@ -190,6 +190,36 @@ pp_entersub:
     LD A,D
     OR E
     JP Z,m11_undefined
+    LD HL,(FUNC_CURSOR)
+    LD DE,6
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    CALL m12_unit_address
+    LD DE,6
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    CALL m12_cv_retain
+    LD (CALL_CODE),HL
+    JP m12_enter_code
+m12_enter_code:
+    LD HL,(CALL_CODE)
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    LD (CALL_UNIT),DE
+    EX DE,HL
+    CALL m12_unit_address
+    INC HL
+    INC HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
     PUSH DE
     LD HL,(CALL_SP)
     LD DE,CALL_END
@@ -207,7 +237,7 @@ pp_entersub:
     CALL m11_write_word
     LD DE,(PAD_SAVE_SP)
     CALL m11_write_word
-    LD DE,(FUNC_ID)
+    LD DE,(CALL_CODE)
     CALL m11_write_word
     LD DE,0
     CALL m11_write_word
@@ -244,11 +274,8 @@ m11_call_context:
 m11_call_peak_ready:
     LD HL,(VALUE_SP)
     LD (VALUE_FLOOR),HL
-    LD HL,(FUNC_CURSOR)
-    LD DE,6
-    ADD HL,DE
-    LD A,(HL)
-    LD (FUNC_UNIT),A
+    LD HL,(CALL_UNIT)
+    LD (FUNC_UNIT),HL
     LD HL,PAD_BASE
     LD BC,(PAD_COUNT)
 m11_call_save_loop:
@@ -262,37 +289,30 @@ m11_call_save_loop:
     LD A,(FUNC_UNIT)
     CP (HL)
     JP NZ,m11_call_save_next
-    LD HL,(PAD_SAVE_SP)
-    LD DE,PAD_SAVE_END
-    OR A
-    SBC HL,DE
-    JP NC,m11_error_pad_save
     POP HL
     PUSH HL
     LD DE,4
     ADD HL,DE
-    LD B,H
-    LD C,L
+    CALL m12_save_pad
+    PUSH HL
+    LD DE,PAD_BASE+4
+    OR A
+    SBC HL,DE
+    SRL H
+    RR L
+    SRL H
+    RR L
+    LD DE,SEED_BASE
+    ADD HL,DE
     LD E,(HL)
     LD (HL),0
     INC HL
     LD D,(HL)
     LD (HL),0
-    PUSH DE
-    LD HL,(PAD_SAVE_SP)
-    LD D,B
-    LD E,C
-    CALL m11_write_word
-    POP DE
-    CALL m11_write_word
-    LD (PAD_SAVE_SP),HL
-    LD DE,(PAD_SAVE_HIGH_WATER)
-    PUSH HL
-    OR A
-    SBC HL,DE
     POP HL
-    JP C,m11_call_save_next
-    LD (PAD_SAVE_HIGH_WATER),HL
+    LD (HL),E
+    INC HL
+    LD (HL),D
 m11_call_save_next:
     POP HL
     LD DE,8
@@ -301,6 +321,7 @@ m11_call_save_next:
     DEC BC
     JP m11_call_save_loop
 m11_call_saved:
+    CALL m12_install_captures
     POP HL
     RET
 ; Write DE to HL and advance HL by two. Preserve DE,BC.
@@ -418,6 +439,13 @@ m11_restore_pad_loop:
 m11_return_restored:
     LD HL,(CALL_CURSOR)
     LD (CALL_SP),HL
+    LD DE,8
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    CALL m12_cv_release
     LD HL,(RETURN_VALUE)
     CALL push_owned_sv
     LD HL,(RETURN_OP)

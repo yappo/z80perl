@@ -61,6 +61,8 @@ m6_argument:
     JP Z,m6_argument
     CP SV_IV
     JP Z,m6_integer
+    CP SV_CODE
+    JP Z,m12_warn_code
     CP SV_PV
     JP NZ,error_type
     INC HL
