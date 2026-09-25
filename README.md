@@ -2,7 +2,9 @@
 
 最小の Perl 構文を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M0〜M6 と Web console は承認済み。M7 は580件の通し検証と新しい checkout での再現確認を完了し、ユーザー確認待ち。** `my`・undef・global・代入・16ビット四則演算・増減・print を、Perl ソース → Z80 lexer → parser → OP tree → runops の順に実行する。M4 で if・elsif・else とブロックのスコープを接続した。M5 で while と反復ごとの変数初期化に対応した。M6 で warn の継続と die の異常終了に対応した。
+**M0〜M6 と Web console は承認済み。M7 は580件の通し検証と新しい checkout での再現確認を完了し、コミット済み。** `my`・undef・global・代入・16ビット四則演算・増減・print を、Perl ソース → Z80 lexer → parser → OP tree → runops の順に実行する。M4 で if・elsif・else とブロックのスコープを接続した。M5 で while と反復ごとの変数初期化に対応した。M6 で warn の継続と die の異常終了に対応した。
+
+次の開発は [M8〜M12 実施計画](docs/post-m7-implementation-plan.md)。式・値の寿命・文字列・サブルーチン・クロージャを段階的に追加する計画で、実装は未着手。メモリバンクは実際に容量・配置に困ってから検討する。
 
 ## Web console で試す
 
