@@ -131,7 +131,9 @@ npm test
 
 M1 の手組み OP のデモは `npm run demo:m1`。M1 の保存済み成果物は当時の記録として維持する。
 
-既存の CPU とアセンブラは `z80emuweb` サブモジュールを使い、参照先は `5555ce695c44b7c66ee4031f27ace641b07b0567`。M1 時点の修正に加え、再点検後の CPU 修正（PR #30）と ASM 修正（PR #31）を含む。現在の checkout にパッチを適用する必要はない。[M1 時点の修正記録](docs/development/z80-cpu-bugs.md)と[依存更新の記録](docs/development/dependency-refresh-2026-09-25.md)を参照。
+CPU とアセンブラは `z80emuweb` サブモジュールを利用する。`git submodule update --init --recursive` で、このリポジトリに記録された依存コミットを取得する。利用する版は Git のサブモジュール参照で管理し、依存更新時に回帰試験を行って参照を更新する。
+
+検証に用いたコミットと修正経緯は開発記録に残す。[M1 時点の修正記録](docs/development/z80-cpu-bugs.md)と[CPU・ASM 再点検後の対応記録](docs/development/dependency-refresh-2026-09-25.md)を参照。
 
 - [実装計画](docs/implementation-plan.md)
 - [言語仕様](docs/language-spec.md)
