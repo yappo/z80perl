@@ -1,5 +1,8 @@
-; M2 entry and reset vector start the compiler. M1 runtime code is unchanged.
-INCLUDE "m1.asm"
+; M2 owns its reset vector; the shared M1 execution core has no entry vector.
+ORG 0
+    JP m2_boot
+INCLUDE "abi.inc"
+INCLUDE "shared/m1-runtime.inc"
 INCLUDE "m2-abi.inc"
 ORG 0x0400
 ENTRY m2_boot
@@ -803,5 +806,3 @@ ORG 0x5000
 INCLUDE "../build/m2/parser-tables.inc"
 ORG 0x00C0
     DW 0x505A,ABI_VERSION,0,0,0,0
-ORG 0
-    JP m2_boot

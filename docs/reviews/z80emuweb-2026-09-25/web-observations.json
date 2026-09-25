@@ -1,0 +1,23 @@
+{
+  "id": "WEB-01-error-recovery",
+  "browser": "145.0.7632.6",
+  "expected": {
+    "runDisabledAfterError": false,
+    "assembleDisabledAfterError": false
+  },
+  "actual": {
+    "afterError": {
+      "status": "Assemble failed",
+      "runDisabled": true,
+      "assembleDisabled": true
+    },
+    "afterCorrection": {
+      "runDisabled": true,
+      "assembleDisabled": true
+    },
+    "afterStop": {
+      "runDisabled": false
+    }
+  },
+  "pageErrors": []
+}

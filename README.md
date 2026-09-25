@@ -6,6 +6,8 @@
 
 次の開発は [M8〜M12 実施計画](docs/post-m7-implementation-plan.md)。式・値の寿命・文字列・サブルーチン・クロージャを段階的に追加する計画で、実装は未着手。メモリバンクは実際に容量・配置に困ってから検討する。
 
+2026-09-25、CPU・ASM の修正を含む依存へ更新し、リセットベクタの重複配置を解消した。更新後の912件が成功し、M1〜M6 の機械語は保存済みのものと一致する。[再点検の対応状況](docs/reviews/z80emuweb-2026-09-25/report.md)と[利用側の対応・検証記録](docs/development/dependency-refresh-2026-09-25.md)。
+
 ## Web console で試す
 
 ユーザーの依頼により、M3 の前に M2 を試すブラウザ用の環境を追加した。ソース入力、実行・一時停止・停止、解析までの停止、OP ごとのステップ、stdout/stderr、OP tree、トークン、レジスタとスタックを表示する。
@@ -26,11 +28,10 @@ npm run demo:m7
 [統合デモ](examples/m7/core.pl)で undef、変数、演算、分岐、反復、スコープ、警告後の継続を確認し、最後に `die 'hello'` を実行する。同じ M6 の Z80 バイナリを使う。[受け入れと新しい checkout からの再現手順](docs/m7-acceptance.md)、[M7 の実施記録](docs/development/m7.md)。
 
 ```sh
-npm run record:m7
-npm run reproduce:m7
+node tools/m7/record.mjs
 ```
 
-参照 Perl の構築など前提は後述。後者は一時的な新しい checkout で依存・参照 Perl・処理系を作り直して照合する。npm の取得済みキャッシュが必要。
+参照 Perl の構築など前提は後述。このコマンドは現在の試験・デモ・測定を `build/m7/` に生成する。保存済みの M7 記録を維持するため `--save` は付けない。M7 当時の新しい checkout での再現結果と手順は、上の受け入れ文書を参照。
 
 ## M6 の実演
 
@@ -124,13 +125,13 @@ python3 tools/m0/build_reference.py
 npm test
 ```
 
-構築済みなら最初のコマンドは不要。`npm test` は依存67件・M1 19件・M2 52件・Web 用実行セッション10件・M3 110件・M4 81件・M5 61件・M6 69件・M7 111件、計580件。`npm run test:m7` は最終コアの受け入れ試験のみ。`npm run test:m6` は M6 のみ。`npm run test:m5` は M5 のみ。`npm run test:m4` は M4 のみ。`npm run test:m3` は M3 のみ、`npm run test:m2` は M2 のみ、`npm run test:web` は Web 用セッションのみ。
+構築済みなら最初のコマンドは不要。`npm test` は依存397件・M1 19件・M2 52件・Web 用実行セッション10件・M3 110件・M4 81件・M5 61件・M6 69件・M7 113件、計912件。依存試験は CPU 269件と ASM API 128件。`npm run test:m7` は最終コアの受け入れ・依存との接続試験のみ。`npm run test:m6` は M6 のみ。`npm run test:m5` は M5 のみ。`npm run test:m4` は M4 のみ。`npm run test:m3` は M3 のみ、`npm run test:m2` は M2 のみ、`npm run test:web` は Web 用セッションのみ。
 
-現在の成果と回帰確認は `npm run record:m7` で `docs/development/results/m7/` に保存する。M1〜M6/Web console の既存の記録は当時のスナップショットとして保持する。
+現在の成果と回帰確認は `node tools/m7/record.mjs` で `build/m7/` に生成する。M1〜M7/Web console の既存の記録は当時のスナップショットとして保持し、今回の依存更新の記録は `docs/development/results/dependency-refresh-2026-09-25/` に分けている。`npm run record:m7` は `--save` を付けて既存 M7 記録を更新するコマンド、`npm run reproduce:m7` も再現結果を同じ保存先へ書くため、通常の回帰確認には使わない。
 
 M1 の手組み OP のデモは `npm run demo:m1`。M1 の保存済み成果物は当時の記録として維持する。
 
-既存の CPU とアセンブラは `z80emuweb` サブモジュールを使う。M1 で見つかった CPU 修正は `8b714b5` として上流へ統合済み。文書更新を含む参照 HEAD は `3c3fd8e`。現在の checkout にパッチを適用する必要はない。[発見から修正・文書更新までの記録](docs/development/z80-cpu-bugs.md)を参照。
+既存の CPU とアセンブラは `z80emuweb` サブモジュールを使い、参照先は `5555ce695c44b7c66ee4031f27ace641b07b0567`。M1 時点の修正に加え、再点検後の CPU 修正（PR #30）と ASM 修正（PR #31）を含む。現在の checkout にパッチを適用する必要はない。[M1 時点の修正記録](docs/development/z80-cpu-bugs.md)と[依存更新の記録](docs/development/dependency-refresh-2026-09-25.md)を参照。
 
 - [実装計画](docs/implementation-plan.md)
 - [言語仕様](docs/language-spec.md)

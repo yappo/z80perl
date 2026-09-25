@@ -1,5 +1,8 @@
 ; M4 compiler with source-level branches and lexical blocks.
 ; m2_ helper names are retained for direct comparison with M2.
+; The source compiler owns the reset vector.
+ORG 0
+    JP m2_boot
 INCLUDE "m4-runtime.asm"
 ORG 0x1800
 ENTRY m2_boot
@@ -694,5 +697,3 @@ ORG 0x5000
 INCLUDE "../build/m4/parser-tables.inc"
 ORG 0x00C0
     DW 0x505A,ABI_VERSION,0,0,0,0
-ORG 0
-    JP m2_boot

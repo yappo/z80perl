@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-09-25",
+  "command": "npm run record:m7 (results archived separately; historical M7 save restored)",
+  "submodule": "5555ce695c44b7c66ee4031f27ace641b07b0567",
+  "files": {
+    "binary-comparison.json": "f9dbebd892c657f8f294c3ae340316e7453f75fb839477363dab905e524b47c2",
+    "demo-result.json": "ab885a5e154ba20e16a13dedba26bf3a4c4b23c8d4dc498f8548909de9d78ec6",
+    "dependency-tests.json": "7d053df6938ffcce8d6c807226bc4a20019f0a8921d7b53e54f2440eb85d377f",
+    "m1-tests.tap": "7a9ddda2b0734265116c44c0024116e69a0142ee631f0b70a93de00e4793b59b",
+    "m2-tests.tap": "c2efc79452ed82dbb5fad63d66cbe20a40a2e412d4c70c1d90dccebabbb0f0c0",
+    "m3-tests.tap": "a734ae65acfb3c2e38365a5a7ad40c40c6510c50d1e0bbf2efefee4db8793ed1",
+    "m4-tests.tap": "02e40f6740ce305ff13440881fb597992fb6c5b60b6976a4512426860d05d8f4",
+    "m5-tests.tap": "897d54a694b767f375d33568791c39cc0cee51396be914d27935069b26fa45b2",
+    "m6-tests.tap": "a71b21860385944487c36b496825caa4cefb0a682c47504040c4a2516893edd4",
+    "m7-tests.tap": "c376d9baf074a8e4fa83782eeeefb42b027d127eff0a88d36c74e0ef6e4a6cd7",
+    "summary.json": "ba318d2f926c8f6596f1a20b95a9f7157da0efb766768949563c3e8b609d356e",
+    "web-tests.tap": "5b797774c2319474340867b24c92ef1e9a25708678f14fd61a29ea9a6201609e"
+  }
+}

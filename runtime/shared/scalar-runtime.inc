@@ -1,7 +1,4 @@
-ORG 0
-ENTRY boot
-JP boot
-
+; Execution core; the including program supplies the reset vector and ENTRY.
 ORG 0x0100
 boot:
     DI

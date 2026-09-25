@@ -1,0 +1,678 @@
+{
+  "auditedCommit": "3c3fd8e68cc45d12998f946d3515dced50296856",
+  "node": "v25.5.0",
+  "platform": "darwin/arm64",
+  "note": "matchesExpected=false means a reproduced discrepancy, not a passing compatibility test. No emulator source is changed.",
+  "observations": [
+    {
+      "id": "CONTROL-indexed-L",
+      "classification": "control",
+      "input": "DD 6E 02; HL=ABCD IX=7800 [7802]=12",
+      "expected": {
+        "hl": "AB12",
+        "ix": "7800"
+      },
+      "actual": {
+        "hl": "AB12",
+        "ix": "7800"
+      },
+      "matchesExpected": true
+    },
+    {
+      "id": "CONTROL-io-address",
+      "classification": "control",
+      "input": "OUT (F0),A; A=41",
+      "expected": [
+        {
+          "port": 16880,
+          "value": 65
+        }
+      ],
+      "actual": [
+        {
+          "port": 16880,
+          "value": 65
+        }
+      ],
+      "matchesExpected": true
+    },
+    {
+      "id": "CPU-01-LDI",
+      "classification": "confirmed",
+      "input": "LDI; F=C1 BC=0001 HL=2000 DE=3000 [2000]=42",
+      "expected": {
+        "copied": 66,
+        "flagsSZC": "C1"
+      },
+      "actual": {
+        "copied": 66,
+        "flagsSZC": "01"
+      },
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-01-LDD",
+      "classification": "confirmed",
+      "input": "LDD; F=C1 BC=0001 HL=2000 DE=3000 [2000]=42",
+      "expected": {
+        "copied": 66,
+        "flagsSZC": "C1"
+      },
+      "actual": {
+        "copied": 66,
+        "flagsSZC": "01"
+      },
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-01-LDIR",
+      "classification": "confirmed",
+      "input": "LDIR; F=C1 BC=0001 HL=2000 DE=3000 [2000]=42",
+      "expected": {
+        "copied": 66,
+        "flagsSZC": "C1"
+      },
+      "actual": {
+        "copied": 66,
+        "flagsSZC": "01"
+      },
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-01-LDDR",
+      "classification": "confirmed",
+      "input": "LDDR; F=C1 BC=0001 HL=2000 DE=3000 [2000]=42",
+      "expected": {
+        "copied": 66,
+        "flagsSZC": "C1"
+      },
+      "actual": {
+        "copied": 66,
+        "flagsSZC": "01"
+      },
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-02-NEG",
+      "classification": "confirmed",
+      "input": "NEG; A=10",
+      "expected": {
+        "a": "F0",
+        "halfCarry": false
+      },
+      "actual": {
+        "a": "F0",
+        "halfCarry": true
+      },
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-03-NOP",
+      "classification": "confirmed",
+      "input": {
+        "bytes": "00",
+        "registers": {},
+        "wait": false
+      },
+      "expected": 4,
+      "actual": 5,
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-03-LD B,C",
+      "classification": "confirmed",
+      "input": {
+        "bytes": "41",
+        "registers": {},
+        "wait": false
+      },
+      "expected": 4,
+      "actual": 6,
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-03-LD A,n",
+      "classification": "confirmed",
+      "input": {
+        "bytes": "3E 01",
+        "registers": {},
+        "wait": false
+      },
+      "expected": 7,
+      "actual": 8,
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-03-INC BC",
+      "classification": "control",
+      "input": {
+        "bytes": "03",
+        "registers": {},
+        "wait": false
+      },
+      "expected": 6,
+      "actual": 6,
+      "matchesExpected": true
+    },
+    {
+      "id": "CPU-03-ADD HL,BC",
+      "classification": "confirmed",
+      "input": {
+        "bytes": "09",
+        "registers": {},
+        "wait": false
+      },
+      "expected": 11,
+      "actual": 6,
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-03-PUSH BC",
+      "classification": "confirmed",
+      "input": {
+        "bytes": "C5",
+        "registers": {},
+        "wait": false
+      },
+      "expected": 11,
+      "actual": 14,
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-03-JP nn",
+      "classification": "confirmed",
+      "input": {
+        "bytes": "C3 10 00",
+        "registers": {},
+        "wait": false
+      },
+      "expected": 10,
+      "actual": 12,
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-03-JR e",
+      "classification": "confirmed",
+      "input": {
+        "bytes": "18 00",
+        "registers": {},
+        "wait": false
+      },
+      "expected": 12,
+      "actual": 14,
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-03-DJNZ taken",
+      "classification": "confirmed",
+      "input": {
+        "bytes": "10 00",
+        "registers": {
+          "b": 2
+        },
+        "wait": false
+      },
+      "expected": 13,
+      "actual": 14,
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-03-DJNZ not taken",
+      "classification": "control",
+      "input": {
+        "bytes": "10 00",
+        "registers": {
+          "b": 1
+        },
+        "wait": false
+      },
+      "expected": 8,
+      "actual": 8,
+      "matchesExpected": true
+    },
+    {
+      "id": "CPU-03-LDI",
+      "classification": "confirmed",
+      "input": {
+        "bytes": "ED A0",
+        "registers": {
+          "h": 32,
+          "d": 48,
+          "c": 1
+        },
+        "wait": false
+      },
+      "expected": 16,
+      "actual": 17,
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-06-ADD-exhaustive",
+      "classification": "control",
+      "input": {
+        "opcode": "80",
+        "cases": 65536,
+        "comparedFlags": "S Z H P/V N C"
+      },
+      "expected": 0,
+      "actual": 0,
+      "matchesExpected": true,
+      "examples": []
+    },
+    {
+      "id": "CPU-06-ADC-exhaustive",
+      "classification": "confirmed",
+      "input": {
+        "opcode": "88",
+        "cases": 131072,
+        "comparedFlags": "S Z H P/V N C"
+      },
+      "expected": 0,
+      "actual": 256,
+      "matchesExpected": false,
+      "examples": [
+        {
+          "a": "00",
+          "b": "7F",
+          "carry": 1,
+          "expectedA": "80",
+          "actualA": "80",
+          "expectedFlags": "94",
+          "actualFlags": "90"
+        },
+        {
+          "a": "01",
+          "b": "7F",
+          "carry": 1,
+          "expectedA": "81",
+          "actualA": "81",
+          "expectedFlags": "94",
+          "actualFlags": "90"
+        },
+        {
+          "a": "02",
+          "b": "7F",
+          "carry": 1,
+          "expectedA": "82",
+          "actualA": "82",
+          "expectedFlags": "94",
+          "actualFlags": "90"
+        }
+      ]
+    },
+    {
+      "id": "CPU-06-SUB-exhaustive",
+      "classification": "control",
+      "input": {
+        "opcode": "90",
+        "cases": 65536,
+        "comparedFlags": "S Z H P/V N C"
+      },
+      "expected": 0,
+      "actual": 0,
+      "matchesExpected": true,
+      "examples": []
+    },
+    {
+      "id": "CPU-06-SBC-exhaustive",
+      "classification": "confirmed",
+      "input": {
+        "opcode": "98",
+        "cases": 131072,
+        "comparedFlags": "S Z H P/V N C"
+      },
+      "expected": 0,
+      "actual": 256,
+      "matchesExpected": false,
+      "examples": [
+        {
+          "a": "00",
+          "b": "7F",
+          "carry": 1,
+          "expectedA": "80",
+          "actualA": "80",
+          "expectedFlags": "93",
+          "actualFlags": "97"
+        },
+        {
+          "a": "01",
+          "b": "7F",
+          "carry": 1,
+          "expectedA": "81",
+          "actualA": "81",
+          "expectedFlags": "93",
+          "actualFlags": "97"
+        },
+        {
+          "a": "02",
+          "b": "7F",
+          "carry": 1,
+          "expectedA": "82",
+          "actualA": "82",
+          "expectedFlags": "93",
+          "actualFlags": "97"
+        }
+      ]
+    },
+    {
+      "id": "CPU-06-CP-exhaustive",
+      "classification": "control",
+      "input": {
+        "opcode": "B8",
+        "cases": 65536,
+        "comparedFlags": "S Z H P/V N C"
+      },
+      "expected": 0,
+      "actual": 0,
+      "matchesExpected": true,
+      "examples": []
+    },
+    {
+      "id": "CPU-04-INT-pulse",
+      "classification": "confirmed",
+      "input": "DI; EI; NOP; HALT. INT active only for the first T-state while IFF1=false.",
+      "expected": {
+        "pc": "0004",
+        "sp": "FFFF"
+      },
+      "actual": {
+        "pc": "0039",
+        "sp": "FFFD"
+      },
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-04-reset-mode",
+      "classification": "confirmed",
+      "input": "Z80Cpu.reset()",
+      "expected": 0,
+      "actual": 1,
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-04-nested-NMI",
+      "classification": "confirmed",
+      "input": "IFF1=IFF2=true; accept two NMI edges without EI/DI in between",
+      "expected": {
+        "iff1": false,
+        "iff2": true
+      },
+      "actual": {
+        "iff1": false,
+        "iff2": false
+      },
+      "matchesExpected": false
+    },
+    {
+      "id": "CPU-05-BUSRQ",
+      "classification": "confirmed",
+      "input": "NOP first M1 T-state, then BUSRQ=true at second tick",
+      "expected": false,
+      "actual": true,
+      "matchesExpected": false
+    },
+    {
+      "id": "STATE-01-mid-instruction",
+      "classification": "confirmed",
+      "input": {
+        "bytes": "3E 04 76",
+        "snapshotAtTick": 3,
+        "pc": 1,
+        "queueDepth": 5
+      },
+      "expected": {
+        "a": 4,
+        "b": 0,
+        "pc": 3
+      },
+      "actual": {
+        "a": 0,
+        "b": 1,
+        "pc": 3
+      },
+      "matchesExpected": false
+    },
+    {
+      "id": "STATE-01-EI-delay",
+      "classification": "confirmed",
+      "input": "Snapshot after EI (queueDepth=0); assert INT after restoring",
+      "expected": 2,
+      "actual": 1,
+      "matchesExpected": false
+    },
+    {
+      "id": "STATE-02-banks",
+      "classification": "confirmed",
+      "input": "RAM bank0[4000]=11 bank1[4000]=22; port19=21; snapshot with bank1 active, restore to new machine",
+      "expected": {
+        "bank0": 17,
+        "bank1": 34,
+        "exRomBank": 2
+      },
+      "actual": {
+        "bank0": 34,
+        "bank1": 34,
+        "exRomBank": 0
+      },
+      "matchesExpected": false
+    },
+    {
+      "id": "ASM-01-LD IXH,(IX+1)",
+      "classification": "confirmed",
+      "input": "LD IXH,(IX+1)",
+      "expected": false,
+      "actual": true,
+      "matchesExpected": false,
+      "details": {
+        "ok": true,
+        "bytes": "DD 66 01",
+        "symbols": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "ASM-01-LD (HL),IXH",
+      "classification": "confirmed",
+      "input": "LD (HL),IXH",
+      "expected": false,
+      "actual": true,
+      "matchesExpected": false,
+      "details": {
+        "ok": true,
+        "bytes": "DD 74",
+        "symbols": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "ASM-01-LD H,IXL",
+      "classification": "confirmed",
+      "input": "LD H,IXL",
+      "expected": false,
+      "actual": true,
+      "matchesExpected": false,
+      "details": {
+        "ok": true,
+        "bytes": "DD 65",
+        "symbols": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "ASM-02-EQU-current-address",
+      "classification": "confirmed",
+      "input": "ORG 0x100\nSTART: DB 1,2,3\nSIZE EQU $-START\nDW SIZE",
+      "expected": "01 02 03 03 00",
+      "actual": "01 02 03 00 FF",
+      "matchesExpected": false,
+      "details": {
+        "ok": true,
+        "bytes": "01 02 03 00 FF",
+        "symbols": [
+          {
+            "name": "START",
+            "value": 256,
+            "kind": "label"
+          },
+          {
+            "name": "SIZE",
+            "value": -256,
+            "kind": "equ"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "ASM-03-symbolic-layout-ORG",
+      "classification": "confirmed",
+      "input": "BASE EQU 0x100\nORG BASE\nNOP",
+      "expected": true,
+      "actual": false,
+      "matchesExpected": false,
+      "details": {
+        "ok": false,
+        "bytes": "00",
+        "symbols": [
+          {
+            "name": "BASE",
+            "value": 256,
+            "kind": "equ"
+          }
+        ],
+        "errors": [
+          "Unknown symbol: BASE in expression: BASE"
+        ]
+      }
+    },
+    {
+      "id": "ASM-03-symbolic-layout-DS",
+      "classification": "confirmed",
+      "input": "COUNT EQU 4\nDS COUNT\nNEXT: NOP",
+      "expected": true,
+      "actual": false,
+      "matchesExpected": false,
+      "details": {
+        "ok": false,
+        "bytes": "00 00 00 00 00",
+        "symbols": [
+          {
+            "name": "NEXT",
+            "value": 0,
+            "kind": "label"
+          },
+          {
+            "name": "COUNT",
+            "value": 4,
+            "kind": "equ"
+          }
+        ],
+        "errors": [
+          "Unknown symbol: COUNT in expression: COUNT",
+          "DS requires non-negative count"
+        ]
+      }
+    },
+    {
+      "id": "ASM-04-diagnostics-ORG",
+      "classification": "confirmed",
+      "input": "ORG",
+      "expected": "diagnostics",
+      "actual": "exception",
+      "matchesExpected": false,
+      "details": {
+        "exception": "ORG expects 1 operand(s)"
+      }
+    },
+    {
+      "id": "ASM-04-diagnostics-DB 256",
+      "classification": "confirmed",
+      "input": "DB 256",
+      "expected": "diagnostics",
+      "actual": "exception",
+      "matchesExpected": false,
+      "details": {
+        "exception": "DB value out of range: 256"
+      }
+    },
+    {
+      "id": "ASM-04-diagnostics-DS 1,256",
+      "classification": "confirmed",
+      "input": "DS 1,256",
+      "expected": "diagnostics",
+      "actual": "exception",
+      "matchesExpected": false,
+      "details": {
+        "exception": "DS fill out of range: 256"
+      }
+    },
+    {
+      "id": "ASM-05-shadow-comment",
+      "classification": "confirmed",
+      "input": "EX AF,AF' ; swap registers",
+      "expected": {
+        "ok": true,
+        "bytes": "08"
+      },
+      "actual": {
+        "ok": false,
+        "bytes": ""
+      },
+      "matchesExpected": false,
+      "details": {
+        "ok": false,
+        "bytes": "",
+        "symbols": [],
+        "errors": [
+          "Unsupported EX operands",
+          "Unsupported EX operands"
+        ]
+      }
+    },
+    {
+      "id": "ASM-06-image-overflow",
+      "classification": "confirmed",
+      "input": "DS 65537,0xAA",
+      "expected": false,
+      "actual": true,
+      "matchesExpected": false,
+      "details": {
+        "binaryLength": 65536,
+        "listingBytes": 65537,
+        "errors": []
+      }
+    },
+    {
+      "id": "DESIGN-01-chipset-port-width",
+      "classification": "design-limitation",
+      "input": "LD A,41; OUT (F0),A; HALT through BasicChipset",
+      "expected": [
+        {
+          "port": 16880,
+          "value": 65
+        }
+      ],
+      "actual": [
+        {
+          "port": 240,
+          "value": 65
+        }
+      ],
+      "matchesExpected": false
+    },
+    {
+      "id": "CONTROL-firmware-image",
+      "classification": "control",
+      "input": "Assemble checked-in kernel.asm and includes; compare to BASIC_INTERPRETER_ROM_IMAGE",
+      "expected": {
+        "ok": true,
+        "bytesEqual": true
+      },
+      "actual": {
+        "ok": true,
+        "bytesEqual": true
+      },
+      "matchesExpected": true
+    }
+  ]
+}

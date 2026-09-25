@@ -1,0 +1,688 @@
+TAP version 13
+# Subtest: M0 contract on final core: print_string
+ok 1 - M0 contract on final core: print_string
+  ---
+  duration_ms: 59.848542
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: print_list
+ok 2 - M0 contract on final core: print_list
+  ---
+  duration_ms: 53.767208
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: semicolon_eof
+ok 3 - M0 contract on final core: semicolon_eof
+  ---
+  duration_ms: 38.742792
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: empty_source
+ok 4 - M0 contract on final core: empty_source
+  ---
+  duration_ms: 30.316458
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: uninitialized_lexical
+ok 5 - M0 contract on final core: uninitialized_lexical
+  ---
+  duration_ms: 54.988042
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: uninitialized_global
+ok 6 - M0 contract on final core: uninitialized_global
+  ---
+  duration_ms: 45.6175
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: global_assignment
+ok 7 - M0 contract on final core: global_assignment
+  ---
+  duration_ms: 55.704834
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: global_update
+ok 8 - M0 contract on final core: global_update
+  ---
+  duration_ms: 58.02225
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: prefix_postfix
+ok 9 - M0 contract on final core: prefix_postfix
+  ---
+  duration_ms: 60.55125
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: reassign_types
+ok 10 - M0 contract on final core: reassign_types
+  ---
+  duration_ms: 67.461125
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: copy_independent
+ok 11 - M0 contract on final core: copy_independent
+  ---
+  duration_ms: 66.142958
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: display_then_add
+ok 12 - M0 contract on final core: display_then_add
+  ---
+  duration_ms: 75.04625
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: undef_arithmetic
+ok 13 - M0 contract on final core: undef_arithmetic
+  ---
+  duration_ms: 61.936833
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: same_variable_twice
+ok 14 - M0 contract on final core: same_variable_twice
+  ---
+  duration_ms: 47.828459
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: same_variable_nested
+ok 15 - M0 contract on final core: same_variable_nested
+  ---
+  duration_ms: 55.497375
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: precedence
+ok 16 - M0 contract on final core: precedence
+  ---
+  duration_ms: 53.272417
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: parentheses
+ok 17 - M0 contract on final core: parentheses
+  ---
+  duration_ms: 54.490208
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: left_associative
+ok 18 - M0 contract on final core: left_associative
+  ---
+  duration_ms: 52.6815
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: negative_display
+ok 19 - M0 contract on final core: negative_display
+  ---
+  duration_ms: 45.771459
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: integer_division
+ok 20 - M0 contract on final core: integer_division
+  ---
+  duration_ms: 122.215375
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: global_survives_block
+ok 21 - M0 contract on final core: global_survives_block
+  ---
+  duration_ms: 52.91
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: my_initializer_global
+ok 22 - M0 contract on final core: my_initializer_global
+  ---
+  duration_ms: 77.8895
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: my_initializer_lexical
+ok 23 - M0 contract on final core: my_initializer_lexical
+  ---
+  duration_ms: 79.883792
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: global_after_scope
+ok 24 - M0 contract on final core: global_after_scope
+  ---
+  duration_ms: 77.296458
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: outer_mutation
+ok 25 - M0 contract on final core: outer_mutation
+  ---
+  duration_ms: 61.049375
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: same_scope_redeclare
+ok 26 - M0 contract on final core: same_scope_redeclare
+  ---
+  duration_ms: 55.308916
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: declaration_before_use
+ok 27 - M0 contract on final core: declaration_before_use
+  ---
+  duration_ms: 64.551916
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: if_elsif_first
+ok 28 - M0 contract on final core: if_elsif_first
+  ---
+  duration_ms: 110.536208
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: if_else
+ok 29 - M0 contract on final core: if_else
+  ---
+  duration_ms: 65.677917
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: if_no_else
+ok 30 - M0 contract on final core: if_no_else
+  ---
+  duration_ms: 51.983709
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: false_values
+ok 31 - M0 contract on final core: false_values
+  ---
+  duration_ms: 106.889375
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: true_strings
+ok 32 - M0 contract on final core: true_strings
+  ---
+  duration_ms: 62.715958
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: all_comparisons
+ok 33 - M0 contract on final core: all_comparisons
+  ---
+  duration_ms: 169.163416
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: branch_no_side_effect
+ok 34 - M0 contract on final core: branch_no_side_effect
+  ---
+  duration_ms: 65.788708
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: block_semicolon_omission
+ok 35 - M0 contract on final core: block_semicolon_omission
+  ---
+  duration_ms: 49.622375
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: while_zero
+ok 36 - M0 contract on final core: while_zero
+  ---
+  duration_ms: 60.768959
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: while_one
+ok 37 - M0 contract on final core: while_one
+  ---
+  duration_ms: 64.724209
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: while_many
+ok 38 - M0 contract on final core: while_many
+  ---
+  duration_ms: 66.139625
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: loop_undef_reset
+ok 39 - M0 contract on final core: loop_undef_reset
+  ---
+  duration_ms: 89.282833
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: loop_initializer
+ok 40 - M0 contract on final core: loop_initializer
+  ---
+  duration_ms: 80.216875
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: nested_loop_branch
+ok 41 - M0 contract on final core: nested_loop_branch
+  ---
+  duration_ms: 132.115541
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: comment
+ok 42 - M0 contract on final core: comment
+  ---
+  duration_ms: 36.179
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: double_escapes
+ok 43 - M0 contract on final core: double_escapes
+  ---
+  duration_ms: 36.65425
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: single_escapes
+ok 44 - M0 contract on final core: single_escapes
+  ---
+  duration_ms: 34.511041
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: warn_continues
+ok 45 - M0 contract on final core: warn_continues
+  ---
+  duration_ms: 41.226334
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: warn_location
+ok 46 - M0 contract on final core: warn_location
+  ---
+  duration_ms: 40.948584
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: warn_empty
+ok 47 - M0 contract on final core: warn_empty
+  ---
+  duration_ms: 33.456833
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: die_newline
+ok 48 - M0 contract on final core: die_newline
+  ---
+  duration_ms: 40.0745
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: die_final
+ok 49 - M0 contract on final core: die_final
+  ---
+  duration_ms: 32.859041
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: die_empty
+ok 50 - M0 contract on final core: die_empty
+  ---
+  duration_ms: 32.936875
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: diagnostic_line
+ok 51 - M0 contract on final core: diagnostic_line
+  ---
+  duration_ms: 42.296167
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: die_in_false_branch
+ok 52 - M0 contract on final core: die_in_false_branch
+  ---
+  duration_ms: 50.907542
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: divide_zero
+ok 53 - M0 contract on final core: divide_zero
+  ---
+  duration_ms: 51.73925
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: print_group_unary_plus
+ok 54 - M0 contract on final core: print_group_unary_plus
+  ---
+  duration_ms: 47.051125
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: warn_multiline_start
+ok 55 - M0 contract on final core: warn_multiline_start
+  ---
+  duration_ms: 34.454041
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: string_copy_independent
+ok 56 - M0 contract on final core: string_copy_independent
+  ---
+  duration_ms: 62.111542
+  type: 'test'
+  ...
+# Subtest: M0 contract on final core: undef_copy_independent
+ok 57 - M0 contract on final core: undef_copy_independent
+  ---
+  duration_ms: 62.487625
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: add_overflow
+ok 58 - 16-bit contract on final core: add_overflow
+  ---
+  duration_ms: 44.545542
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: subtract_underflow
+ok 59 - 16-bit contract on final core: subtract_underflow
+  ---
+  duration_ms: 46.291792
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: multiply_wrap
+ok 60 - 16-bit contract on final core: multiply_wrap
+  ---
+  duration_ms: 43.753208
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: divide_overflow
+ok 61 - 16-bit contract on final core: divide_overflow
+  ---
+  duration_ms: 47.18325
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: divide_pp
+ok 62 - 16-bit contract on final core: divide_pp
+  ---
+  duration_ms: 43.706709
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: divide_np
+ok 63 - 16-bit contract on final core: divide_np
+  ---
+  duration_ms: 44.474541
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: divide_pn
+ok 64 - 16-bit contract on final core: divide_pn
+  ---
+  duration_ms: 44.23625
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: divide_nn
+ok 65 - 16-bit contract on final core: divide_nn
+  ---
+  duration_ms: 46.530333
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: increment_wrap
+ok 66 - 16-bit contract on final core: increment_wrap
+  ---
+  duration_ms: 43.459417
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: decrement_wrap
+ok 67 - 16-bit contract on final core: decrement_wrap
+  ---
+  duration_ms: 44.693917
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: negate_min
+ok 68 - 16-bit contract on final core: negate_min
+  ---
+  duration_ms: 43.051292
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: literal_65535
+ok 69 - 16-bit contract on final core: literal_65535
+  ---
+  duration_ms: 30.949625
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: literal_65536
+ok 70 - 16-bit contract on final core: literal_65536
+  ---
+  duration_ms: 30.969166
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: literal_large
+ok 71 - 16-bit contract on final core: literal_large
+  ---
+  duration_ms: 31.31075
+  type: 'test'
+  ...
+# Subtest: 16-bit contract on final core: intermediate_wrap
+ok 72 - 16-bit contract on final core: intermediate_wrap
+  ---
+  duration_ms: 50.789833
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: different_variables
+ok 73 - Rejected contract on final core: different_variables
+  ---
+  duration_ms: 45.416958
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: compound_assignment
+ok 74 - Rejected contract on final core: compound_assignment
+  ---
+  duration_ms: 31.3065
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: increment_expression
+ok 75 - Rejected contract on final core: increment_expression
+  ---
+  duration_ms: 37.40125
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: string_arithmetic
+ok 76 - Rejected contract on final core: string_arithmetic
+  ---
+  duration_ms: 43.516375
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: string_increment
+ok 77 - Rejected contract on final core: string_increment
+  ---
+  duration_ms: 36.701167
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: logical_condition
+ok 78 - Rejected contract on final core: logical_condition
+  ---
+  duration_ms: 26.649042
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: condition_assignment
+ok 79 - Rejected contract on final core: condition_assignment
+  ---
+  duration_ms: 27.4405
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: variable_comparison
+ok 80 - Rejected contract on final core: variable_comparison
+  ---
+  duration_ms: 28.088292
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: paren_call
+ok 81 - Rejected contract on final core: paren_call
+  ---
+  duration_ms: 24.924459
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: empty_args
+ok 82 - Rejected contract on final core: empty_args
+  ---
+  duration_ms: 24.277625
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: interpolation
+ok 83 - Rejected contract on final core: interpolation
+  ---
+  duration_ms: 25.072166
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: utf8_source
+ok 84 - Rejected contract on final core: utf8_source
+  ---
+  duration_ms: 22.878292
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: unicode_name
+ok 85 - Rejected contract on final core: unicode_name
+  ---
+  duration_ms: 22.483084
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: local
+ok 86 - Rejected contract on final core: local
+  ---
+  duration_ms: 23.931375
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: our
+ok 87 - Rejected contract on final core: our
+  ---
+  duration_ms: 23.382083
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: strict
+ok 88 - Rejected contract on final core: strict
+  ---
+  duration_ms: 23.836125
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: special_my
+ok 89 - Rejected contract on final core: special_my
+  ---
+  duration_ms: 25.122875
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: leading_zero
+ok 90 - Rejected contract on final core: leading_zero
+  ---
+  duration_ms: 24.908
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: floating_point
+ok 91 - Rejected contract on final core: floating_point
+  ---
+  duration_ms: 24.404209
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: hex_literal
+ok 92 - Rejected contract on final core: hex_literal
+  ---
+  duration_ms: 24.850333
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: unterminated_string
+ok 93 - Rejected contract on final core: unterminated_string
+  ---
+  duration_ms: 24.80625
+  type: 'test'
+  ...
+# Subtest: Rejected contract on final core: dead_branch_syntax
+ok 94 - Rejected contract on final core: dead_branch_syntax
+  ---
+  duration_ms: 38.781208
+  type: 'test'
+  ...
+# Subtest: Final core capacity: source4096
+ok 95 - Final core capacity: source4096
+  ---
+  duration_ms: 443.531792
+  type: 'test'
+  ...
+# Subtest: Final core capacity: source4097
+ok 96 - Final core capacity: source4097
+  ---
+  duration_ms: 22.375917
+  type: 'test'
+  ...
+# Subtest: Final core capacity: pad128
+ok 97 - Final core capacity: pad128
+  ---
+  duration_ms: 580.376958
+  type: 'test'
+  ...
+# Subtest: Final core capacity: pad129
+ok 98 - Final core capacity: pad129
+  ---
+  duration_ms: 550.05175
+  type: 'test'
+  ...
+# Subtest: Final core capacity: global128
+ok 99 - Final core capacity: global128
+  ---
+  duration_ms: 985.54475
+  type: 'test'
+  ...
+# Subtest: Final core capacity: global129
+ok 100 - Final core capacity: global129
+  ---
+  duration_ms: 948.569709
+  type: 'test'
+  ...
+# Subtest: Final core capacity: sv256
+ok 101 - Final core capacity: sv256
+  ---
+  duration_ms: 1128.694959
+  type: 'test'
+  ...
+# Subtest: Final core capacity: sv257
+ok 102 - Final core capacity: sv257
+  ---
+  duration_ms: 1017.178958
+  type: 'test'
+  ...
+# Subtest: Final core capacity: op512
+ok 103 - Final core capacity: op512
+  ---
+  duration_ms: 1828.437333
+  type: 'test'
+  ...
+# Subtest: Final core capacity: op513
+ok 104 - Final core capacity: op513
+  ---
+  duration_ms: 1674.756042
+  type: 'test'
+  ...
+# Subtest: Final core capacity: nest17
+ok 105 - Final core capacity: nest17
+  ---
+  duration_ms: 203.832417
+  type: 'test'
+  ...
+# Subtest: Final core capacity: nest18
+ok 106 - Final core capacity: nest18
+  ---
+  duration_ms: 126.433042
+  type: 'test'
+  ...
+# Subtest: all assigned memory regions are disjoint and capacity constants agree
+ok 107 - all assigned memory regions are disjoint and capacity constants agree
+  ---
+  duration_ms: 0.18375
+  type: 'test'
+  ...
+# Subtest: integrated demo agrees with fixed Perl and covers all three branches
+ok 108 - integrated demo agrees with fixed Perl and covers all three branches
+  ---
+  duration_ms: 325.85075
+  type: 'test'
+  ...
+# Subtest: host trace retention does not change CPU execution or output
+ok 109 - host trace retention does not change CPU execution or output
+  ---
+  duration_ms: 675.153833
+  type: 'test'
+  ...
+# Subtest: infinite loop is a host timeout, not a language exit
+ok 110 - infinite loop is a host timeout, not a language exit
+  ---
+  duration_ms: 82.202875
+  type: 'test'
+  ...
+# Subtest: final presentation example remains last and stops after DIE
+ok 111 - final presentation example remains last and stops after DIE
+  ---
+  duration_ms: 32.232458
+  type: 'test'
+  ...
+# Subtest: the final core reset vector runs the same compiler as its ENTRY address
+ok 112 - the final core reset vector runs the same compiler as its ENTRY address
+  ---
+  duration_ms: 214.65225
+  type: 'test'
+  ...
+# Subtest: the assembler adapter and pin bus can load and execute above 0x7fff
+ok 113 - the assembler adapter and pin bus can load and execute above 0x7fff
+  ---
+  duration_ms: 0.284166
+  type: 'test'
+  ...
+1..113
+# tests 113
+# suites 0
+# pass 113
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15505.643542

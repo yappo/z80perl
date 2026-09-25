@@ -10,7 +10,7 @@ const { assembleFile, symbolsOf, writeArtifacts } = await import('../../build/m2
 const image = assembleFile('runtime/m2.asm'), s = symbolsOf(image);
 if (s.M2_CODE_END > 0x5000 || s.M2_TABLES_END > s.SOURCE_BASE) throw new Error('M2 region overflow');
 writeArtifacts(image, 'build/m2/interpreter');
-const files = ['grammar/perly-m2.y', 'runtime/m1.asm', 'runtime/abi.inc',
+const files = ['grammar/perly-m2.y', 'runtime/m1.asm', 'runtime/shared/m1-runtime.inc', 'runtime/abi.inc',
   'runtime/m2.asm', 'runtime/m2-abi.inc', 'tools/m2/generate_tables.py', 'tools/m2/build.mjs',
   'tools/m2/index.mjs', 'tools/m2/source-machine.mjs', 'tools/m1/assemble.mjs',
   'tools/m1/machine.mjs', 'package.json', 'package-lock.json', 'tools/m2/demo.mjs', 'tools/m2/record.mjs',

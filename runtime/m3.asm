@@ -1,5 +1,8 @@
 ; M3 compiler, derived from the frozen M2 table-driven lexer/parser.
 ; m2_ helper names are retained for direct comparison with M2.
+; The source compiler owns the reset vector.
+ORG 0
+    JP m2_boot
 INCLUDE "m3-runtime.asm"
 ORG 0x1800
 ENTRY m2_boot
@@ -725,5 +728,3 @@ ORG 0x5000
 INCLUDE "../build/m3/parser-tables.inc"
 ORG 0x00C0
     DW 0x505A,ABI_VERSION,0,0,0,0
-ORG 0
-    JP m2_boot

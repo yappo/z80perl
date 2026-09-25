@@ -17,7 +17,7 @@ writeArtifacts(image, 'build/m1/hello');
 const patch = execFileSync('git', ['-C', 'z80emuweb', 'diff', '--binary', 'HEAD', '--',
   'packages/core-z80/src/z80-cpu.ts', 'packages/core-z80/tests/z80-cpu.test.ts'], { encoding: 'utf8' });
 fs.writeFileSync('build/m1/core-z80.patch', patch);
-const files = ['runtime/abi.inc', 'runtime/m1.asm', 'examples/m1/hello.asm',
+const files = ['runtime/abi.inc', 'runtime/m1.asm', 'runtime/shared/m1-runtime.inc', 'examples/m1/hello.asm',
   'tools/m1/machine.mjs', 'tools/shared/pin-machine.mjs', 'tools/m1/assemble.mjs', 'tools/m1/index.mjs',
   'tools/m1/build.mjs', 'tools/m1/demo.mjs', 'tools/m1/record.mjs',
   'tools/m1/vitest.config.mjs', 'tests/m1/runtime.test.mjs', 'package.json', 'package-lock.json',

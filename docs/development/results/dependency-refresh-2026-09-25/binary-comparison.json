@@ -1,0 +1,54 @@
+{
+  "baselineCommit": "ef128a16454330d06b0f15e504b3b2df0efb666f",
+  "submodule": "5555ce695c44b7c66ee4031f27ace641b07b0567",
+  "images": [
+    {
+      "stage": "M1",
+      "baselineFile": "docs/development/results/m1/hello.bin",
+      "identical": true,
+      "bytes": 43032,
+      "sha256": "798a5b1b956e1c1c9acbb2202a41e35027bdc6b7138157d79598062aeafdcfe0",
+      "entry": 256
+    },
+    {
+      "stage": "M2",
+      "baselineFile": "docs/development/results/m2/interpreter.bin",
+      "identical": true,
+      "bytes": 20720,
+      "sha256": "c24154191c11bd8fb05f36e3e31bf6036ed2b58942ef475992d135973b22f0a9",
+      "entry": 1024
+    },
+    {
+      "stage": "M3",
+      "baselineFile": "docs/development/results/m3/interpreter.bin",
+      "identical": true,
+      "bytes": 21284,
+      "sha256": "23be8cacb385dfac77caf8d3206629b680749537d22097f46cd7fae70ae1cf3b",
+      "entry": 6144
+    },
+    {
+      "stage": "M4",
+      "baselineFile": "docs/development/results/m4/interpreter.bin",
+      "identical": true,
+      "bytes": 21710,
+      "sha256": "7ae9204a8a0ac99b1e22f4053f978114464fdf888fdcfd5eace4c82685303d44",
+      "entry": 6144
+    },
+    {
+      "stage": "M5",
+      "baselineFile": "docs/development/results/m5/interpreter.bin",
+      "identical": true,
+      "bytes": 21756,
+      "sha256": "510a17752fd775b7b41d8e0078531757d368181cae0ee7c95f9096dd0bf806ea",
+      "entry": 6144
+    },
+    {
+      "stage": "M6",
+      "baselineFile": "docs/development/results/m6/interpreter.bin",
+      "identical": true,
+      "bytes": 21800,
+      "sha256": "d2cd1712bbb03e0a205eb41981810ea7302663795c9a8f6b0a4fc85d3c3c9ab7",
+      "entry": 6144
+    }
+  ]
+}
