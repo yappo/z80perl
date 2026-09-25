@@ -1,4 +1,4 @@
-; M3 ABI v3, forked from the frozen M1/M2 ABI. All words are little-endian. IDs are 1-based, not addresses.
+; Current resident ABI definitions. All words are little-endian; IDs are not addresses.
 IMAGE_HEADER      EQU 0x00C0
 IMAGE_MAGIC       EQU IMAGE_HEADER
 IMAGE_VERSION     EQU IMAGE_HEADER+2
@@ -27,11 +27,11 @@ CPU_STACK_TOP     EQU 0xFFFE
 ;     sibling:id16 operand:u16 line:u16 reserved:u16
 OP_CONST          EQU 1
 OP_PRINT          EQU 2
-; SV: tag:u8 bank:u8 payload:u16 length:u16 reserved:u16
+; SV: tag:u8 resident:u8 payload:u16 length:u16 refcount:u16 (dynamic only)
 SV_UNDEF          EQU 0
 SV_IV             EQU 1
 SV_PV             EQU 2
-; bank=0 means resident address; other banks are rejected in M1.
+; resident=0; other storage forms are unsupported.
 
 PORT_STDOUT       EQU 0xF0
 PORT_STDERR       EQU 0xF1

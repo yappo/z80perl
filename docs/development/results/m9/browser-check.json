@@ -1,0 +1,82 @@
+{
+  "method": "Codex In-app Browser UI operations and DOM observations; screenshot inspected, not saved",
+  "binarySha256": "70fa90d096fbd6285ecba2fe89446eadf6033a500006767f620a758ad456b8f5",
+  "cases": [
+    {
+      "source": "examples/m9/fibonacci.pl",
+      "compile": {
+        "pads": 5,
+        "live": 0,
+        "free": 512
+      },
+      "end": {
+        "stdout": "0\n1\n1\n2\n3\n5\n8\n13\n21\n34\n",
+        "live": 4,
+        "free": 508,
+        "highWater": 6,
+        "nextBound": false
+      }
+    },
+    {
+      "source": "my $x=3;print $x,$x;",
+      "steps": [
+        {
+          "trace": 1,
+          "stack": [],
+          "live": 0
+        },
+        {
+          "trace": 2,
+          "stack": [
+            1
+          ],
+          "live": 0
+        },
+        {
+          "trace": 3,
+          "stack": [],
+          "live": 1,
+          "refcount": 1
+        },
+        {
+          "trace": 4,
+          "stack": [
+            257
+          ],
+          "refcount": 2
+        },
+        {
+          "trace": 5,
+          "stack": [
+            257,
+            257
+          ],
+          "refcount": 3
+        }
+      ],
+      "end": {
+        "stdout": "33",
+        "stack": [],
+        "refcount": 1,
+        "live": 1
+      }
+    },
+    {
+      "source": "my $x=2;warn $x+1,\"\\n\";if(1){my $y=$x;die $y,\"\\n\";}print \"never\";",
+      "end": {
+        "status": "die による異常終了",
+        "stdout": "",
+        "stderr": "3\n2\n",
+        "stack": [],
+        "live": 2,
+        "free": 510,
+        "highWater": 2,
+        "refcounts": [
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "browserErrorAndWarnLogs": []
+}

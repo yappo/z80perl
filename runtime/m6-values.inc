@@ -35,7 +35,13 @@ m6_diagnostic:
     POP HL
     LD (PRINT_CURSOR),HL
     LD (VALUE_SP),HL
+    LD HL,0
+    LD (OUTPUT_OWNER),HL
 m6_argument:
+    LD HL,(OUTPUT_OWNER)
+    CALL sv_release
+    LD HL,0
+    LD (OUTPUT_OWNER),HL
     LD HL,(PRINT_CURSOR)
     LD DE,(PRINT_END)
     OR A
@@ -48,6 +54,7 @@ m6_argument:
     INC HL
     LD (PRINT_CURSOR),HL
     EX DE,HL
+    LD (OUTPUT_OWNER),HL
     CALL resolve_sv
     LD A,(HL)
     CP SV_UNDEF
@@ -141,8 +148,6 @@ m6_finish:
     JP Z,m3_statement_done
     ; Terminal language failure: keep pad/scope for inspection, clear consumed
     ; temporaries and discard handler call frames. No next OP or unwind/resume.
-    LD HL,0
-    LD (TEMP_COUNT),HL
     LD SP,CPU_STACK_TOP
     LD A,E_DIE
     JP machine_exit

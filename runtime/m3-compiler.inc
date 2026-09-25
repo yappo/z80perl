@@ -10,12 +10,7 @@ m3_init:
     LD BC,GLOBAL_END-NAME_BASE-1
     LD (HL),0
     LDIR
-    LD HL,VARIABLE_BASE
-    LD DE,VARIABLE_BASE+1
-    LD BC,VARIABLE_END-VARIABLE_BASE-1
-    LD (HL),0
-    LDIR
-    RET
+    JP sv_pool_init
 m3_plus_token:
     CALL m2_take
     CALL m2_peek
@@ -254,12 +249,10 @@ m3_pad_scan:
     SBC HL,DE
     POP HL
     JP NZ,m3_pad_next
-    LD DE,4
+    LD H,B
+    LD L,C
+    LD DE,256
     ADD HL,DE
-    LD E,(HL)
-    INC HL
-    LD D,(HL)
-    EX DE,HL
     LD (BIND_ID),HL
     RET
 m3_pad_next:
@@ -302,11 +295,7 @@ m3_new_global:
     LD (HL),E
     INC HL
     LD (HL),D
-    INC HL
-    LD DE,(BIND_ID)
-    LD (HL),E
-    INC HL
-    LD (HL),D
+    ; Runtime SV ID remains zero until the first executed write.
     LD HL,(NAME_ID)
     CALL m3_name_address
     LD DE,4
@@ -361,13 +350,11 @@ m3_declare_allocate:
     INC HL
     LD (HL),D
     INC HL
-    LD DE,(BIND_ID)
-    LD (HL),E
+    ; +4 is the runtime SV ID (zero), +6 is compile visibility.
     INC HL
-    LD (HL),D
     INC HL
     LD (HL),1
-    EX DE,HL
+    LD HL,(BIND_ID)
     RET
 ; Compile scope helpers are exercised directly in M3; M4 supplies block actions.
 ; Each entry has a unique scope ID, while the stack restores the outer ID.

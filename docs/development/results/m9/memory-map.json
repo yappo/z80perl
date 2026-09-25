@@ -1,0 +1,273 @@
+{
+  "intervals": "start inclusive, end exclusive",
+  "regions": [
+    {
+      "name": "header",
+      "start": 192,
+      "end": 204,
+      "capacityBytes": 12
+    },
+    {
+      "name": "runtime",
+      "start": 256,
+      "end": 2676,
+      "capacityBytes": 2420
+    },
+    {
+      "name": "frontend",
+      "start": 6144,
+      "end": 10323,
+      "capacityBytes": 4179
+    },
+    {
+      "name": "tables",
+      "start": 20480,
+      "end": 21692,
+      "capacityBytes": 1212
+    },
+    {
+      "name": "source",
+      "start": 22528,
+      "end": 26624,
+      "capacityBytes": 4096
+    },
+    {
+      "name": "const",
+      "start": 26624,
+      "end": 30720,
+      "capacityBytes": 4096
+    },
+    {
+      "name": "op",
+      "start": 30720,
+      "end": 38912,
+      "capacityBytes": 8192
+    },
+    {
+      "name": "name",
+      "start": 38912,
+      "end": 40960,
+      "capacityBytes": 2048
+    },
+    {
+      "name": "pad",
+      "start": 40960,
+      "end": 41984,
+      "capacityBytes": 1024
+    },
+    {
+      "name": "global",
+      "start": 41984,
+      "end": 43008,
+      "capacityBytes": 1024
+    },
+    {
+      "name": "sv",
+      "start": 43008,
+      "end": 45056,
+      "capacityBytes": 2048
+    },
+    {
+      "name": "parser",
+      "start": 45056,
+      "end": 47104,
+      "capacityBytes": 2048
+    },
+    {
+      "name": "value",
+      "start": 47104,
+      "end": 49152,
+      "capacityBytes": 2048
+    },
+    {
+      "name": "runtime-state",
+      "start": 51200,
+      "end": 51212,
+      "capacityBytes": 12
+    },
+    {
+      "name": "lexer-state",
+      "start": 51232,
+      "end": 51308,
+      "capacityBytes": 76
+    },
+    {
+      "name": "scalar-state",
+      "start": 51456,
+      "end": 51584,
+      "capacityBytes": 128
+    },
+    {
+      "name": "branch-state",
+      "start": 51712,
+      "end": 51792,
+      "capacityBytes": 80
+    },
+    {
+      "name": "diagnostic-state",
+      "start": 51792,
+      "end": 51794,
+      "capacityBytes": 2
+    },
+    {
+      "name": "ownership-state",
+      "start": 51808,
+      "end": 51824,
+      "capacityBytes": 16
+    },
+    {
+      "name": "pool",
+      "start": 53248,
+      "end": 57344,
+      "capacityBytes": 4096
+    },
+    {
+      "name": "scope",
+      "start": 57344,
+      "end": 59392,
+      "capacityBytes": 2048
+    },
+    {
+      "name": "compile_scope",
+      "start": 59392,
+      "end": 61440,
+      "capacityBytes": 2048
+    },
+    {
+      "name": "cpu-stack",
+      "start": 61440,
+      "end": 65534,
+      "capacityBytes": 4094
+    }
+  ],
+  "measuredMaxima": {
+    "source": {
+      "bytes": 4096,
+      "cases": [
+        "source4096",
+        "source4097"
+      ]
+    },
+    "constants": {
+      "bytes": 79,
+      "cases": [
+        "core-demo",
+        "trace-retained",
+        "trace-discarded"
+      ]
+    },
+    "ops": {
+      "bytes": 8192,
+      "cases": [
+        "op512",
+        "op513"
+      ]
+    },
+    "constantSVs": {
+      "bytes": 2048,
+      "cases": [
+        "sv256",
+        "sv257"
+      ]
+    },
+    "names": {
+      "bytes": 1032,
+      "cases": [
+        "global129"
+      ]
+    },
+    "padBindings": {
+      "bytes": 1024,
+      "cases": [
+        "pad128",
+        "pad129"
+      ]
+    },
+    "globalBindings": {
+      "bytes": 1024,
+      "cases": [
+        "global128",
+        "global129"
+      ]
+    },
+    "lexicalValueSlots": {
+      "bytes": 1024,
+      "cases": [
+        "pad128"
+      ]
+    },
+    "materializedGlobalValues": {
+      "bytes": 1024,
+      "cases": [
+        "global128"
+      ]
+    },
+    "parser": {
+      "bytes": 2048,
+      "cases": [
+        "nest18"
+      ]
+    },
+    "value": {
+      "bytes": 512,
+      "cases": [
+        "sv256"
+      ]
+    },
+    "cpu": {
+      "bytes": 22,
+      "cases": [
+        "display_then_add",
+        "undef_arithmetic",
+        "same_variable_nested",
+        "precedence",
+        "parentheses",
+        "left_associative",
+        "integer_division",
+        "my_initializer_global",
+        "my_initializer_lexical",
+        "same_scope_redeclare",
+        "declaration_before_use",
+        "if_elsif_first",
+        "all_comparisons",
+        "while_many",
+        "loop_undef_reset",
+        "loop_initializer",
+        "nested_loop_branch",
+        "divide_zero",
+        "print_group_unary_plus",
+        "add_overflow",
+        "subtract_underflow",
+        "multiply_wrap",
+        "divide_pp",
+        "divide_np",
+        "divide_pn",
+        "intermediate_wrap",
+        "string_arithmetic",
+        "core-demo",
+        "trace-retained",
+        "trace-discarded"
+      ]
+    },
+    "pool": {
+      "bytes": 1024,
+      "cases": [
+        "pad128",
+        "global128"
+      ]
+    },
+    "scope": {
+      "bytes": 6,
+      "cases": [
+        "nested_loop_branch"
+      ]
+    },
+    "compileScope": {
+      "bytes": 36,
+      "cases": [
+        "nest18"
+      ]
+    }
+  },
+  "caveat": "Maxima belong to this finite input set. Region write counts include initialization, not live allocation. Z80 tracing remains enabled."
+}

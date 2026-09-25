@@ -2,9 +2,9 @@
 
 最小の Perl 構文を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M8 の式拡張は承認済み。次は M9 の所有権・寿命管理へ進む。** `my`、undef、global、代入、16ビット四則演算、増減、if・elsif・else、while、print・warn・die に対応する。M8 で異なる変数を含む演算と、式を使った条件・数値比較を追加した。lexer、parser、OP 生成、runops はすべて Z80 命令で動く。
+**M9 の SV 所有権・寿命管理は承認済み。次は M10 の文字列・出力拡張へ進む。** `my`、undef、global、代入、16ビット四則演算、増減、if・elsif・else、while、print・warn・die に対応する。M8 で異なる変数を含む演算と、式を使った条件・数値比較を追加した。lexer、parser、OP 生成、runops はすべて Z80 命令で動く。
 
-[M8 の仕様](docs/m8-expressions.md)・[実施記録](docs/development/m8.md)。サブルーチンや文字列処理は [M8〜M12 実施計画](docs/post-m7-implementation-plan.md)の後続段階。メモリバンクは実際に容量・配置に困ってから検討する。
+[式の仕様](docs/m8-expressions.md)・[M9 の所有権と配置](docs/m9-ownership.md)・[実施記録](docs/development/m9.md)。サブルーチンや文字列処理は [M8〜M12 実施計画](docs/post-m7-implementation-plan.md)の後続段階。メモリバンクは実際に容量・配置に困ってから検討する。
 
 ## Web console で試す
 
@@ -16,14 +16,14 @@ npm ci
 npm start
 ```
 
-[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。`npm start` と `npm run start:m8` は M8 を起動する。初期表示は [フィボナッチ数列10項](examples/m8/fibonacci.pl)。
+[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。`npm start` と `npm run start:m9` は M9 を起動する。初期表示は [フィボナッチ数列10項](examples/m9/fibonacci.pl)。
 
-「解析まで」で Z80 が作った OP tree を表示し、「次の OP」で実行を追う。stdout/stderr、真偽それぞれの分岐先、ループの戻り先、実行履歴、レジスタとスタックを確認できる。「変数と一時値」では pad/global の値と一時領域を観測できる。「実行記録」から入力と測定値を JSON で取得できる。
+「解析まで」で Z80 が作った OP tree を表示し、「次の OP」で実行を追う。stdout/stderr、真偽それぞれの分岐先、ループの戻り先、実行履歴、レジスタとスタックを確認できる。「変数と一時値」では解析時の binding、実行時の SV ID・参照数、プールの生存数・空き数を観測できる。「実行記録」から入力と測定値を JSON で取得できる。
 
 ## 実演
 
 ```sh
-npm run demo:m8
+npm run demo:m9
 ```
 
 フィボナッチ10項、コアの統合例、最後に `die 'hello'` の順に実行する。フィボナッチは次を出力する。
@@ -52,15 +52,15 @@ python3 tools/m0/build_reference.py
 npm test
 ```
 
-`npm test` は CPU269件・ASM128件と、現在の M8 処理系229件、合計626件。固定 Perl132比較も含む。M8 の試験だけなら `npm run test:m8`。
+`npm test` は CPU269件・ASM128件と、現在の M9 処理系252件、合計649件。固定 Perl142比較も含む。M9 の試験だけなら `npm run test:m9`。
 
 ```sh
-node tools/m8/record.mjs
+node tools/m9/record.mjs
 ```
 
-現在のビルド・試験・OP tree・実行経路・使用量・T-state・ハッシュを `build/m8/` へ生成する。`npm run record:m8` は同じ処理に `--save` を付け、`docs/development/results/m8/` へ保存する。M0〜M7 の保存先は更新しない。
+現在のビルド・試験・OP tree・実行経路・使用量・T-state・ハッシュを `build/m9/` へ生成する。`npm run record:m9` は同じ処理に `--save` を付け、`docs/development/results/m9/` へ保存する。M0〜M8 の保存先は更新しない。
 
-CPU とアセンブラは `z80emuweb` サブモジュールを利用する。利用する版は Git のサブモジュール参照で管理し、依存更新時に回帰試験を行って参照を更新する。README に特定の依存コミットを恒久的な要件として重複記載しない。検証に用いたコミットと変更経緯は [CPU・ASM 更新の記録](docs/development/dependency-refresh-2026-09-25.md)、現在の版は M8 の build-report.json に記録する。
+CPU とアセンブラは `z80emuweb` サブモジュールを利用する。利用する版は Git のサブモジュール参照で管理し、依存更新時に回帰試験を行って参照を更新する。README に特定の依存コミットを恒久的な要件として重複記載しない。検証に用いたコミットと変更経緯は [CPU・ASM 更新の記録](docs/development/dependency-refresh-2026-09-25.md)、現在の版は M9 の build-report.json に記録する。
 
 ## 発表に使う開発記録
 
@@ -77,8 +77,9 @@ CPU とアセンブラは `z80emuweb` サブモジュールを利用する。利
 | M6 | `462f13f` | [warn・die](docs/development/m6.md) |
 | M7 | `da8edc8` | [受け入れと再現確認](docs/development/m7.md) |
 | CPU・ASM 更新 | `be07416` | [更新後の912件と当時のバイナリ一致](docs/development/dependency-refresh-2026-09-25.md) |
+| M8 | `56641cc` | [複数変数の式と条件](docs/development/m8.md) |
 
-現在の試験件数は旧段階の全試験の合計ではない。今も必要な契約・入力は M8 で検証し、解除済みの制限を拒否する試験や過去バイナリ一致の試験は通常の試験から外している。当時の試験と数値は各記録に残す。
+現在の試験件数は旧段階の全試験の合計ではない。今も必要な契約・入力は M9 で検証し、解除済みの制限を拒否する試験や過去バイナリ一致の試験は通常の試験から外している。当時の試験と数値は各記録に残す。
 
 - [実装計画](docs/implementation-plan.md)・[M8〜M12 の計画](docs/post-m7-implementation-plan.md)
 - [初期言語仕様](docs/language-spec.md)・[M8 の拡張](docs/m8-expressions.md)

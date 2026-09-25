@@ -1,0 +1,2062 @@
+[
+  {
+    "name": "plateau-1",
+    "source": "my $i=0;my $limit=1;my $a=2;my $b=3;$saved=0;while($i+1<=$limit+0){my $t=($a+$b)*($b-$a);if($t+$a>$b*2){$saved=$t+$a;}else{die 'bad';}$i++;}print $i,\",\",$saved;",
+    "stdout": "1,7",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 1354851,
+    "traceCount": 57,
+    "opCount": 53,
+    "svCount": 10,
+    "parserHighWaterBytes": 336,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 5,
+      "free": 507,
+      "highWater": 8,
+      "freeHead": 263
+    },
+    "cpuHighWaterBytes": 22,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$limit",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 259,
+        "nameId": 3,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 259,
+          "tag": 1,
+          "bank": 0,
+          "address": 2,
+          "length": 0,
+          "integer": 2,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 260,
+        "nameId": 4,
+        "name": "$b",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 260,
+          "tag": 1,
+          "bank": 0,
+          "address": 3,
+          "length": 0,
+          "integer": 3,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 261,
+        "nameId": 6,
+        "name": "$t",
+        "scope": 1,
+        "visible": false,
+        "bound": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "bindingId": 385,
+        "nameId": 5,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 261,
+          "tag": 1,
+          "bank": 0,
+          "address": 7,
+          "length": 0,
+          "integer": 7,
+          "refcount": 1,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 4,
+    "traceTruncated": true,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 229189
+      },
+      {
+        "phase": 1,
+        "tstates": 1191634
+      },
+      {
+        "phase": 2,
+        "tstates": 1191872
+      },
+      {
+        "phase": 3,
+        "tstates": 1354820
+      }
+    ]
+  },
+  {
+    "name": "plateau-measurement",
+    "iterations": 1,
+    "metrics": {
+      "opCount": 53,
+      "svCount": 10,
+      "names": 6,
+      "pads": 5,
+      "globals": 1,
+      "constantBytes": 4,
+      "value": 6,
+      "pool": 8,
+      "scope": 4,
+      "cpu": 22,
+      "parser": 336
+    },
+    "tstates": 1354851,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 229189
+      },
+      {
+        "phase": 1,
+        "tstates": 1191634
+      },
+      {
+        "phase": 2,
+        "tstates": 1191872
+      },
+      {
+        "phase": 3,
+        "tstates": 1354820
+      }
+    ]
+  },
+  {
+    "name": "plateau-10",
+    "source": "my $i=0;my $limit=10;my $a=2;my $b=3;$saved=0;while($i+1<=$limit+0){my $t=($a+$b)*($b-$a);if($t+$a>$b*2){$saved=$t+$a;}else{die 'bad';}$i++;}print $i,\",\",$saved;",
+    "stdout": "10,7",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 2252731,
+    "traceCount": 363,
+    "opCount": 53,
+    "svCount": 10,
+    "parserHighWaterBytes": 336,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 5,
+      "free": 507,
+      "highWater": 8,
+      "freeHead": 262
+    },
+    "cpuHighWaterBytes": 22,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 10,
+          "length": 0,
+          "integer": 10,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$limit",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 10,
+          "length": 0,
+          "integer": 10,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 259,
+        "nameId": 3,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 259,
+          "tag": 1,
+          "bank": 0,
+          "address": 2,
+          "length": 0,
+          "integer": 2,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 260,
+        "nameId": 4,
+        "name": "$b",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 260,
+          "tag": 1,
+          "bank": 0,
+          "address": 3,
+          "length": 0,
+          "integer": 3,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 261,
+        "nameId": 6,
+        "name": "$t",
+        "scope": 1,
+        "visible": false,
+        "bound": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "bindingId": 385,
+        "nameId": 5,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 261,
+          "tag": 1,
+          "bank": 0,
+          "address": 7,
+          "length": 0,
+          "integer": 7,
+          "refcount": 1,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 4,
+    "traceTruncated": true,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 229189
+      },
+      {
+        "phase": 1,
+        "tstates": 1192562
+      },
+      {
+        "phase": 2,
+        "tstates": 1192800
+      },
+      {
+        "phase": 3,
+        "tstates": 2252700
+      }
+    ]
+  },
+  {
+    "name": "plateau-measurement",
+    "iterations": 10,
+    "metrics": {
+      "opCount": 53,
+      "svCount": 10,
+      "names": 6,
+      "pads": 5,
+      "globals": 1,
+      "constantBytes": 4,
+      "value": 6,
+      "pool": 8,
+      "scope": 4,
+      "cpu": 22,
+      "parser": 336
+    },
+    "tstates": 2252731,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 229189
+      },
+      {
+        "phase": 1,
+        "tstates": 1192562
+      },
+      {
+        "phase": 2,
+        "tstates": 1192800
+      },
+      {
+        "phase": 3,
+        "tstates": 2252700
+      }
+    ]
+  },
+  {
+    "name": "plateau-100",
+    "source": "my $i=0;my $limit=100;my $a=2;my $b=3;$saved=0;while($i+1<=$limit+0){my $t=($a+$b)*($b-$a);if($t+$a>$b*2){$saved=$t+$a;}else{die 'bad';}$i++;}print $i,\",\",$saved;",
+    "stdout": "100,7",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 11222798,
+    "traceCount": 3423,
+    "opCount": 53,
+    "svCount": 10,
+    "parserHighWaterBytes": 336,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 5,
+      "free": 507,
+      "highWater": 8,
+      "freeHead": 262
+    },
+    "cpuHighWaterBytes": 22,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 100,
+          "length": 0,
+          "integer": 100,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$limit",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 100,
+          "length": 0,
+          "integer": 100,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 259,
+        "nameId": 3,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 259,
+          "tag": 1,
+          "bank": 0,
+          "address": 2,
+          "length": 0,
+          "integer": 2,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 260,
+        "nameId": 4,
+        "name": "$b",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 260,
+          "tag": 1,
+          "bank": 0,
+          "address": 3,
+          "length": 0,
+          "integer": 3,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 261,
+        "nameId": 6,
+        "name": "$t",
+        "scope": 1,
+        "visible": false,
+        "bound": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "bindingId": 385,
+        "nameId": 5,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 261,
+          "tag": 1,
+          "bank": 0,
+          "address": 7,
+          "length": 0,
+          "integer": 7,
+          "refcount": 1,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 4,
+    "traceTruncated": true,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 229189
+      },
+      {
+        "phase": 1,
+        "tstates": 1193460
+      },
+      {
+        "phase": 2,
+        "tstates": 1193698
+      },
+      {
+        "phase": 3,
+        "tstates": 11222767
+      }
+    ]
+  },
+  {
+    "name": "plateau-measurement",
+    "iterations": 100,
+    "metrics": {
+      "opCount": 53,
+      "svCount": 10,
+      "names": 6,
+      "pads": 5,
+      "globals": 1,
+      "constantBytes": 4,
+      "value": 6,
+      "pool": 8,
+      "scope": 4,
+      "cpu": 22,
+      "parser": 336
+    },
+    "tstates": 11222798,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 229189
+      },
+      {
+        "phase": 1,
+        "tstates": 1193460
+      },
+      {
+        "phase": 2,
+        "tstates": 1193698
+      },
+      {
+        "phase": 3,
+        "tstates": 11222767
+      }
+    ]
+  },
+  {
+    "name": "plateau-1000",
+    "source": "my $i=0;my $limit=1000;my $a=2;my $b=3;$saved=0;while($i+1<=$limit+0){my $t=($a+$b)*($b-$a);if($t+$a>$b*2){$saved=$t+$a;}else{die 'bad';}$i++;}print $i,\",\",$saved;",
+    "stdout": "1000,7",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 100915035,
+    "traceCount": 34023,
+    "opCount": 53,
+    "svCount": 10,
+    "parserHighWaterBytes": 336,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 5,
+      "free": 507,
+      "highWater": 8,
+      "freeHead": 262
+    },
+    "cpuHighWaterBytes": 22,
+    "scopeHighWaterBytes": 4,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1000,
+          "length": 0,
+          "integer": 1000,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$limit",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 1000,
+          "length": 0,
+          "integer": 1000,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 259,
+        "nameId": 3,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 259,
+          "tag": 1,
+          "bank": 0,
+          "address": 2,
+          "length": 0,
+          "integer": 2,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 260,
+        "nameId": 4,
+        "name": "$b",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 260,
+          "tag": 1,
+          "bank": 0,
+          "address": 3,
+          "length": 0,
+          "integer": 3,
+          "refcount": 1,
+          "bytes": []
+        }
+      },
+      {
+        "bindingId": 261,
+        "nameId": 6,
+        "name": "$t",
+        "scope": 1,
+        "visible": false,
+        "bound": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [
+      {
+        "bindingId": 385,
+        "nameId": 5,
+        "name": "$saved",
+        "materialized": true,
+        "value": {
+          "id": 261,
+          "tag": 1,
+          "bank": 0,
+          "address": 7,
+          "length": 0,
+          "integer": 7,
+          "refcount": 1,
+          "bytes": []
+        }
+      }
+    ],
+    "constantBytes": 4,
+    "traceTruncated": true,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 229189
+      },
+      {
+        "phase": 1,
+        "tstates": 1194358
+      },
+      {
+        "phase": 2,
+        "tstates": 1194596
+      },
+      {
+        "phase": 3,
+        "tstates": 100915004
+      }
+    ]
+  },
+  {
+    "name": "plateau-measurement",
+    "iterations": 1000,
+    "metrics": {
+      "opCount": 53,
+      "svCount": 10,
+      "names": 6,
+      "pads": 5,
+      "globals": 1,
+      "constantBytes": 4,
+      "value": 6,
+      "pool": 8,
+      "scope": 4,
+      "cpu": 22,
+      "parser": 336
+    },
+    "tstates": 100915035,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 229189
+      },
+      {
+        "phase": 1,
+        "tstates": 1194358
+      },
+      {
+        "phase": 2,
+        "tstates": 1194596
+      },
+      {
+        "phase": 3,
+        "tstates": 100915004
+      }
+    ]
+  },
+  {
+    "name": "boundary-steps",
+    "source": "my $a=2;my $b=3;my $i=0;while($i+1<=2){my $n=($a+$b)*($b-$a);if($n>$a+$b-1){print $n+$a,\",\";}else{die \"bad\";}$i++;}warn $a+$b,\"\\n\";",
+    "samples": [
+      {
+        "afterOp": 2,
+        "next": 3,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 4,
+        "next": 5,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 6,
+        "next": 7,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 43,
+        "next": 41,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 41,
+        "next": 12,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 19,
+        "next": 20,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 38,
+        "next": 32,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 32,
+        "next": 27,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 31,
+        "next": 33,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 33,
+        "next": 39,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 39,
+        "next": 40,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 40,
+        "next": 42,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 42,
+        "next": 7,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 43,
+        "next": 41,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 41,
+        "next": 12,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 19,
+        "next": 20,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 38,
+        "next": 32,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 32,
+        "next": 27,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 31,
+        "next": 33,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 33,
+        "next": 39,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 39,
+        "next": 40,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 40,
+        "next": 42,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 42,
+        "next": 7,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 43,
+        "next": 44,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 44,
+        "next": 45,
+        "valueDepth": 0,
+        "temporaries": 0
+      },
+      {
+        "afterOp": 49,
+        "next": 49,
+        "valueDepth": 0,
+        "temporaries": 0
+      }
+    ],
+    "trace": [
+      {
+        "id": 1,
+        "tstates": 1081503,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 2,
+        "tstates": 1083084,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 3,
+        "tstates": 1086865,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 4,
+        "tstates": 1088446,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 5,
+        "tstates": 1092227,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 6,
+        "tstates": 1093808,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 7,
+        "tstates": 1097589,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 8,
+        "tstates": 1099503,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 9,
+        "tstates": 1101084,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 10,
+        "tstates": 1105571,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 11,
+        "tstates": 1107152,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 43,
+        "tstates": 1112000,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 41,
+        "tstates": 1114336,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 12,
+        "tstates": 1115366,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 13,
+        "tstates": 1117260,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 14,
+        "tstates": 1119174,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 15,
+        "tstates": 1124150,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 16,
+        "tstates": 1126064,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 17,
+        "tstates": 1127978,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 18,
+        "tstates": 1132962,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 19,
+        "tstates": 1139315,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 20,
+        "tstates": 1143757,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 21,
+        "tstates": 1145651,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 22,
+        "tstates": 1147545,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 23,
+        "tstates": 1149459,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 24,
+        "tstates": 1154435,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 25,
+        "tstates": 1156016,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 26,
+        "tstates": 1160683,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 38,
+        "tstates": 1166047,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 32,
+        "tstates": 1168383,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 27,
+        "tstates": 1169413,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 28,
+        "tstates": 1171307,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 29,
+        "tstates": 1173201,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 30,
+        "tstates": 1178177,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 31,
+        "tstates": 1179738,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 33,
+        "tstates": 1184774,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 39,
+        "tstates": 1186510,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 40,
+        "tstates": 1187280,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 42,
+        "tstates": 1189878,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 7,
+        "tstates": 1192525,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 8,
+        "tstates": 1194419,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 9,
+        "tstates": 1195980,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 10,
+        "tstates": 1200451,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 11,
+        "tstates": 1202012,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 43,
+        "tstates": 1206824,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 41,
+        "tstates": 1209160,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 12,
+        "tstates": 1210164,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 13,
+        "tstates": 1212058,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 14,
+        "tstates": 1213952,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 15,
+        "tstates": 1218912,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 16,
+        "tstates": 1220806,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 17,
+        "tstates": 1222720,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 18,
+        "tstates": 1227704,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 19,
+        "tstates": 1234057,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 20,
+        "tstates": 1238499,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 21,
+        "tstates": 1240393,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 22,
+        "tstates": 1242287,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 23,
+        "tstates": 1244201,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 24,
+        "tstates": 1249177,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 25,
+        "tstates": 1250758,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 26,
+        "tstates": 1255425,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 38,
+        "tstates": 1260789,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 32,
+        "tstates": 1263125,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 27,
+        "tstates": 1264155,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 28,
+        "tstates": 1266049,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 29,
+        "tstates": 1267943,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 30,
+        "tstates": 1272919,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 31,
+        "tstates": 1274480,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 33,
+        "tstates": 1279516,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 39,
+        "tstates": 1281252,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 40,
+        "tstates": 1282022,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 42,
+        "tstates": 1284620,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 7,
+        "tstates": 1287267,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 8,
+        "tstates": 1289161,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 9,
+        "tstates": 1290722,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 10,
+        "tstates": 1295193,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 11,
+        "tstates": 1296754,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 43,
+        "tstates": 1301606,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 44,
+        "tstates": 1303911,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 45,
+        "tstates": 1304681,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 46,
+        "tstates": 1306575,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 47,
+        "tstates": 1308469,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 48,
+        "tstates": 1313429,
+        "pc": 386,
+        "cpuSp": 65534
+      },
+      {
+        "id": 49,
+        "tstates": 1315020,
+        "pc": 386,
+        "cpuSp": 65534
+      }
+    ],
+    "ops": [
+      {
+        "id": 1,
+        "kind": 1,
+        "handler": 627,
+        "next": 2,
+        "child": 0,
+        "sibling": 0,
+        "operand": 1,
+        "line": 1
+      },
+      {
+        "id": 2,
+        "kind": 5,
+        "handler": 1648,
+        "next": 3,
+        "child": 1,
+        "sibling": 4,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 3,
+        "kind": 1,
+        "handler": 627,
+        "next": 4,
+        "child": 0,
+        "sibling": 0,
+        "operand": 2,
+        "line": 1
+      },
+      {
+        "id": 4,
+        "kind": 5,
+        "handler": 1648,
+        "next": 5,
+        "child": 3,
+        "sibling": 6,
+        "operand": 258,
+        "line": 1
+      },
+      {
+        "id": 5,
+        "kind": 1,
+        "handler": 627,
+        "next": 6,
+        "child": 0,
+        "sibling": 0,
+        "operand": 3,
+        "line": 1
+      },
+      {
+        "id": 6,
+        "kind": 5,
+        "handler": 1648,
+        "next": 7,
+        "child": 5,
+        "sibling": 43,
+        "operand": 259,
+        "line": 1
+      },
+      {
+        "id": 7,
+        "kind": 3,
+        "handler": 608,
+        "next": 8,
+        "child": 0,
+        "sibling": 8,
+        "operand": 259,
+        "line": 1
+      },
+      {
+        "id": 8,
+        "kind": 1,
+        "handler": 627,
+        "next": 9,
+        "child": 0,
+        "sibling": 0,
+        "operand": 4,
+        "line": 1
+      },
+      {
+        "id": 9,
+        "kind": 7,
+        "handler": 1812,
+        "next": 10,
+        "child": 7,
+        "sibling": 10,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 10,
+        "kind": 1,
+        "handler": 627,
+        "next": 11,
+        "child": 0,
+        "sibling": 0,
+        "operand": 5,
+        "line": 1
+      },
+      {
+        "id": 11,
+        "kind": 20,
+        "handler": 2176,
+        "next": 43,
+        "child": 9,
+        "sibling": 41,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 12,
+        "kind": 3,
+        "handler": 608,
+        "next": 13,
+        "child": 0,
+        "sibling": 13,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 13,
+        "kind": 3,
+        "handler": 608,
+        "next": 14,
+        "child": 0,
+        "sibling": 0,
+        "operand": 258,
+        "line": 1
+      },
+      {
+        "id": 14,
+        "kind": 7,
+        "handler": 1812,
+        "next": 15,
+        "child": 12,
+        "sibling": 17,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 15,
+        "kind": 3,
+        "handler": 608,
+        "next": 16,
+        "child": 0,
+        "sibling": 16,
+        "operand": 258,
+        "line": 1
+      },
+      {
+        "id": 16,
+        "kind": 3,
+        "handler": 608,
+        "next": 17,
+        "child": 0,
+        "sibling": 0,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 17,
+        "kind": 8,
+        "handler": 1819,
+        "next": 18,
+        "child": 15,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 18,
+        "kind": 9,
+        "handler": 1843,
+        "next": 19,
+        "child": 14,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 19,
+        "kind": 5,
+        "handler": 1648,
+        "next": 20,
+        "child": 18,
+        "sibling": 38,
+        "operand": 260,
+        "line": 1
+      },
+      {
+        "id": 20,
+        "kind": 3,
+        "handler": 608,
+        "next": 21,
+        "child": 0,
+        "sibling": 25,
+        "operand": 260,
+        "line": 1
+      },
+      {
+        "id": 21,
+        "kind": 3,
+        "handler": 608,
+        "next": 22,
+        "child": 0,
+        "sibling": 22,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 22,
+        "kind": 3,
+        "handler": 608,
+        "next": 23,
+        "child": 0,
+        "sibling": 0,
+        "operand": 258,
+        "line": 1
+      },
+      {
+        "id": 23,
+        "kind": 7,
+        "handler": 1812,
+        "next": 24,
+        "child": 21,
+        "sibling": 24,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 24,
+        "kind": 1,
+        "handler": 627,
+        "next": 25,
+        "child": 0,
+        "sibling": 0,
+        "operand": 6,
+        "line": 1
+      },
+      {
+        "id": 25,
+        "kind": 8,
+        "handler": 1819,
+        "next": 26,
+        "child": 23,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 26,
+        "kind": 21,
+        "handler": 2176,
+        "next": 38,
+        "child": 20,
+        "sibling": 32,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 27,
+        "kind": 3,
+        "handler": 608,
+        "next": 28,
+        "child": 0,
+        "sibling": 28,
+        "operand": 260,
+        "line": 1
+      },
+      {
+        "id": 28,
+        "kind": 3,
+        "handler": 608,
+        "next": 29,
+        "child": 0,
+        "sibling": 0,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 29,
+        "kind": 7,
+        "handler": 1812,
+        "next": 30,
+        "child": 27,
+        "sibling": 30,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 30,
+        "kind": 1,
+        "handler": 627,
+        "next": 31,
+        "child": 0,
+        "sibling": 0,
+        "operand": 7,
+        "line": 1
+      },
+      {
+        "id": 31,
+        "kind": 2,
+        "handler": 644,
+        "next": 33,
+        "child": 29,
+        "sibling": 33,
+        "operand": 2,
+        "line": 1
+      },
+      {
+        "id": 32,
+        "kind": 15,
+        "handler": 1941,
+        "next": 27,
+        "child": 31,
+        "sibling": 36,
+        "operand": 2,
+        "line": 1
+      },
+      {
+        "id": 33,
+        "kind": 16,
+        "handler": 1990,
+        "next": 39,
+        "child": 0,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 34,
+        "kind": 1,
+        "handler": 627,
+        "next": 35,
+        "child": 0,
+        "sibling": 0,
+        "operand": 8,
+        "line": 1
+      },
+      {
+        "id": 35,
+        "kind": 26,
+        "handler": 2355,
+        "next": 37,
+        "child": 34,
+        "sibling": 37,
+        "operand": 1,
+        "line": 1
+      },
+      {
+        "id": 36,
+        "kind": 15,
+        "handler": 1941,
+        "next": 34,
+        "child": 35,
+        "sibling": 39,
+        "operand": 3,
+        "line": 1
+      },
+      {
+        "id": 37,
+        "kind": 16,
+        "handler": 1990,
+        "next": 39,
+        "child": 0,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 38,
+        "kind": 23,
+        "handler": 2304,
+        "next": 32,
+        "child": 26,
+        "sibling": 40,
+        "operand": 36,
+        "line": 1,
+        "trueNext": 32,
+        "falseNext": 36
+      },
+      {
+        "id": 39,
+        "kind": 24,
+        "handler": 1388,
+        "next": 40,
+        "child": 0,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 40,
+        "kind": 13,
+        "handler": 1710,
+        "next": 42,
+        "child": 0,
+        "sibling": 42,
+        "operand": 259,
+        "line": 1
+      },
+      {
+        "id": 41,
+        "kind": 15,
+        "handler": 1941,
+        "next": 12,
+        "child": 19,
+        "sibling": 44,
+        "operand": 1,
+        "line": 1
+      },
+      {
+        "id": 42,
+        "kind": 16,
+        "handler": 1990,
+        "next": 7,
+        "child": 0,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 43,
+        "kind": 23,
+        "handler": 2304,
+        "next": 41,
+        "child": 11,
+        "sibling": 49,
+        "operand": 44,
+        "line": 1,
+        "trueNext": 41,
+        "falseNext": 44
+      },
+      {
+        "id": 44,
+        "kind": 24,
+        "handler": 1388,
+        "next": 45,
+        "child": 0,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 45,
+        "kind": 3,
+        "handler": 608,
+        "next": 46,
+        "child": 0,
+        "sibling": 46,
+        "operand": 257,
+        "line": 1
+      },
+      {
+        "id": 46,
+        "kind": 3,
+        "handler": 608,
+        "next": 47,
+        "child": 0,
+        "sibling": 0,
+        "operand": 258,
+        "line": 1
+      },
+      {
+        "id": 47,
+        "kind": 7,
+        "handler": 1812,
+        "next": 48,
+        "child": 45,
+        "sibling": 48,
+        "operand": 0,
+        "line": 1
+      },
+      {
+        "id": 48,
+        "kind": 1,
+        "handler": 627,
+        "next": 49,
+        "child": 0,
+        "sibling": 0,
+        "operand": 9,
+        "line": 1
+      },
+      {
+        "id": 49,
+        "kind": 25,
+        "handler": 2351,
+        "next": 0,
+        "child": 47,
+        "sibling": 0,
+        "operand": 2,
+        "line": 1
+      }
+    ]
+  },
+  {
+    "name": "reclaim-within-expression-256",
+    "source": "my $a=1;if(- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a){print 1;}",
+    "stdout": "1",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 3814383,
+    "traceCount": 272,
+    "opCount": 272,
+    "svCount": 2,
+    "parserHighWaterBytes": 608,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 3,
+      "freeHead": 258
+    },
+    "cpuHighWaterBytes": 20,
+    "scopeHighWaterBytes": 2,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "refcount": 1,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 229189
+      },
+      {
+        "phase": 1,
+        "tstates": 2805154
+      },
+      {
+        "phase": 2,
+        "tstates": 2805392
+      },
+      {
+        "phase": 3,
+        "tstates": 3814352
+      }
+    ]
+  },
+  {
+    "name": "reclaim-within-expression-257",
+    "source": "my $a=1;if(- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a + - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - $a){print 1;}",
+    "stdout": "1",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 3827107,
+    "traceCount": 273,
+    "opCount": 273,
+    "svCount": 2,
+    "parserHighWaterBytes": 608,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 3,
+      "freeHead": 258
+    },
+    "cpuHighWaterBytes": 20,
+    "scopeHighWaterBytes": 2,
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "refcount": 1,
+          "bytes": []
+        }
+      }
+    ],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 229189
+      },
+      {
+        "phase": 1,
+        "tstates": 2814093
+      },
+      {
+        "phase": 2,
+        "tstates": 2814331
+      },
+      {
+        "phase": 3,
+        "tstates": 3827076
+      }
+    ]
+  }
+]

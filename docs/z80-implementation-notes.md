@@ -38,3 +38,20 @@ M8 の OP は16バイトで、先頭は0x7800。kind は +0、handler は +2〜3
 Z80 の命令・フラグ・タイミングの意味は Zilog [Z80 CPU User Manual UM008011-0816](https://www.zilog.com/docs/z80/um0080.pdf) と実際のコード・試験を照合する。Perl の考え方は固定した5.44.0を参照する。[技術選定記録](design-decisions.md)、[発表計画](presentation-plan.md)、各段階の保存物を根拠として関連付ける。
 
 割り込み・IN・IY・代替レジスタ等も終盤の確認対象とするが、未使用なら未使用と記す。将来の SV 所有権・文字列・sub/closure の追加によって役割が変わった場合は、当時の説明を消さず段階ごとの差を追記する。
+
+## M9 で追加した題材：SV の保持と回収
+
+[所有権の契約](m9-ownership.md)、[実測](development/m9.md)、選定理由 D040 を対応付ける。M8 のソースは `56641cc` で参照する。上の M8 節から共用ファイルへのリンクは現在のコードを開くので、当時の処理を確認するときは Git の該当版へ戻る。
+
+| Z80 の使い方 | Perl の処理との関係 | 再現・根拠 |
+| --- | --- | --- |
+| `ADD HL,HL` を3回、`ADD HL,DE` | 動的 SV ID を8バイト枠のアドレスへ変換する。OP の binding ID とは別に解決する | `sv_pool_address` / `binding_slot` in [sv-ownership.inc](../runtime/shared/sv-ownership.inc) |
+| `INC DE` と `LD A,D; OR E` | 16ビット参照数を増やし、0になったら書き戻す前に桁あふれ停止。言語の IV 演算の折り返しとは分ける | `sv_retain`。実際に65,534回 retain した後の overflow を [所有権試験](../tests/m9/ownership.test.mjs)で確認 |
+| `DEC DE` と0判定、空き枠の payload | 最後の所有権を解放した SV を free list の先頭へ戻す。保持側が残る SV の値は消さない | `sv_release`。スコープ終了後42が残る→最後の release→同一枠再利用、512枠全解放の試験 |
+| `PUSH/POP BC,DE,HL` | retain/release の呼び出し前後で参照IDや算術結果を保持する。IX は変更せず現在の OP を指し続ける | `sv_retain` / `sv_release` / `m9_pop_number`。フィボナッチのCPUスタック最大量は M8 の14 Bから22 Bへ増えた |
+| `LDIR` の長さを8から6へ変更 | 代入でコピーするのは値だけ。末尾2バイトの所有数までコピーすると他の SV の寿命を壊すため除外する | `pp_sassign` in [m3-values.inc](../runtime/m3-values.inc)。自己代入、undef/IV/PVコピーと別々の更新で検証 |
+| 値スタックと出力中の引数範囲 | pop で値を読んだ後 release、演算結果の確保時の所有権は追加カウントせずスタックへ渡す。出力中は引数範囲を処理側が所有する | [実行コア](../runtime/shared/scalar-runtime.inc)、[diagnostics](../runtime/m6-values.inc)。Web の `my $x=3;print $x,$x;` で refs 1→2→3→1を確認 |
+
+確保・解放のために新しい I/O ポート、割り込み、IN、IY の用途は追加していない。観測は既存の OP 通知とメモリ読み出しを使う。Z80 側で SV を操作し、ブラウザは結果を読む。バンク切り替えの先行対応もない。
+
+この方式の代償としてフィボナッチ10項の実行部分は378,196から591,216 T-stateへ増えた。全体の1,157,844→1,466,066には初期化・解析も含む。試験時のトレース OUT は有効なまま。一般の Perl プログラムの平均速度を表す測定ではない。

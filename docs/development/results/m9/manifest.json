@@ -1,0 +1,27 @@
+{
+  "command": "npm run record:m9",
+  "recordedAt": "2026-09-25T14:04:45.489Z",
+  "files": {
+    "summary.json": "182ec2bc3e52be1fc6dc4937228c19de3893a2bc1ebf4080047516e1f1d0fa73",
+    "acceptance.json": "06e80cf26ec86c8d52d97490a4f40ce98529185bc8e6324d81eee4986cf05ae3",
+    "memory-map.json": "0c04d9b32be28941449a57ef432b0398d17953fa4c795b136d4733e1b28cd4ed",
+    "demo-result.json": "dd415b75e46c07492976eddec2ef4e19fd5c583ad93295f961cc8e460ab4e2a3",
+    "dependency-tests.json": "0a85f7e6f4dfe5f07409240d13823de7b7c35bad71569ec757eb209b40172f83",
+    "tests.tap": "4d8cf0832faac1aa0aabc6c019e067a5d99c080ac0fb7e49fc0692e783d1087b",
+    "diagnostics-observations.json": "b2a8b8a367171cc55b3514d4b092536ba3509a1d1bc4ee32633b2fde27d1c146",
+    "expressions-observations.json": "61ed98fa2c114ccd9200f6482f15661bd2aa3d1ed02b3f8cb22130b66886e21e",
+    "resources-observations.json": "c47c35798b43e87e679d151095fedd9f048f81036a76e3a9154eec1eb939972a",
+    "session-observations.json": "84a56d52591598e5b7feda840b74c36153caa9ebf240f3c600cb609623d8f8ea",
+    "ownership-observations.json": "658f81cf4d92dfa84bd0118973ec43db503cc26367f0191a3b3e209fe97f9096",
+    "interpreter.bin": "70fa90d096fbd6285ecba2fe89446eadf6033a500006767f620a758ad456b8f5",
+    "interpreter.lst": "bf85e6065ff8fff92215808bdb5e0ee7770fd4501c8b4d3a9cccdedd3bbf3602",
+    "interpreter.sym": "c1b0bab4bf7a82fc8699ab49473d43fb6946438dd2448b2e1d7a0f305b1b5a1d",
+    "build-report.json": "f0a6a831b9bee842628d3e487ab0ecac1c509298024ae04352d893bbd68d988c",
+    "parser-report.json": "4eb807791acedd3dc2438abdc3d91fb5e9712b667c898dc695dbabfe76094c09",
+    "parser-tables.bin": "9bfd7eec54a670f326cc2370e4e52ada2977ea0691d4b50827cc7c71b53c9893",
+    "parser-tables.inc": "80a37b09a91dbbba0608bb0159759cfd43e1b8651efb21154d1e642049c89d16",
+    "parser.output": "433854b0813fd33e2fee6148ff0c71717eff3613259c09d0412e8999b648842a",
+    "browser-check.json": "a9f435ac92378fd6aaa8c17d36c06d924f9db9c9df0408612657b3d750aff76d"
+  },
+  "manualEvidence": "browser-check.json records separate actual UI checks, not a record:m9 automation result"
+}

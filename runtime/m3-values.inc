@@ -4,8 +4,6 @@ m3_statement_done:
     OR A
     SBC HL,DE
     JP NZ,error_stack_remains
-    LD HL,0
-    LD (TEMP_COUNT),HL
     JP op_next
 pop_sv:
     LD HL,(VALUE_SP)
@@ -149,74 +147,64 @@ m3_neg_hl:
     LD H,A
     RET
 
-; A compile-time binding always identifies a dedicated writable variable SV.
-; Validate it and mark global materialization on first write (not on reads).
+; Runtime binding slots own one SV, independently of compile-time name IDs.
 m3_target:
     LD L,(IX+10)
     LD H,(IX+11)
 m3_target_id:
+    CALL binding_slot
+    PUSH HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    LD A,D
+    OR E
+    JP NZ,m9_target_existing
+    CALL sv_alloc
+    EX DE,HL
+m9_target_existing:
+    POP HL
+    LD (HL),E
+    INC HL
+    LD (HL),D
+    EX DE,HL
     LD (ASSIGN_TARGET),HL
-    PUSH HL
-    LD DE,257
-    OR A
-    SBC HL,DE
-    JP C,error_sv
-    LD DE,256
-    OR A
-    SBC HL,DE
-    JP NC,error_sv
-    POP HL
-    PUSH HL
-    LD DE,385
-    OR A
-    SBC HL,DE
-    JP C,m3_target_pad
-    PUSH HL
-    LD DE,(GLOBAL_COUNT)
-    OR A
-    SBC HL,DE
-    JP NC,error_sv
-    POP HL
-    ADD HL,HL
-    ADD HL,HL
-    ADD HL,HL
-    LD DE,GLOBAL_BASE+4
-    ADD HL,DE
-    LD (HL),1
-    POP HL
-    JP resolve_sv
-m3_target_pad:
-    POP HL
-    PUSH HL
-    LD DE,257
-    OR A
-    SBC HL,DE
-    LD DE,(PAD_COUNT)
-    OR A
-    SBC HL,DE
-    JP NC,error_sv
-    POP HL
     JP resolve_sv
 
 pp_declare:
-    CALL m3_target
-    LD B,SV_SIZE
-    XOR A
-m3_clear_variable:
-    LD (HL),A
+    LD L,(IX+10)
+    LD H,(IX+11)
+    CALL binding_slot
+    PUSH HL
+    LD E,(HL)
+    LD (HL),0
     INC HL
-    DJNZ m3_clear_variable
+    LD D,(HL)
+    LD (HL),0
+    EX DE,HL
+    CALL sv_release
+    CALL sv_alloc
+    POP DE
+    EX DE,HL
+    LD (HL),E
+    INC HL
+    LD (HL),D
     BIT 0,(IX+1)
     JP Z,m3_statement_done
 pp_sassign:
     CALL m3_target
     PUSH HL
     CALL pop_sv
+    PUSH HL
     CALL resolve_sv
+    POP BC
     POP DE
-    ; Copy records, sharing only immutable PV bytes. Self-copy is harmless.
-    LD BC,SV_SIZE
+    PUSH BC
+    ; Copy the six value bytes only. Never copy the reference count.
+    LD BC,6
     LDIR
+    POP HL
+    CALL sv_release
     JP m3_statement_done
 
 pp_inc:
@@ -237,7 +225,7 @@ m3_store_update:
     POP DE
     CALL m3_write_iv
     JP m3_statement_done
-; HL=SV address, DE=integer. Canonical IV clears all other fields.
+; HL=SV address, DE=integer. Preserve the owner count at +6.
 m3_write_iv:
     LD (HL),SV_IV
     INC HL
@@ -250,32 +238,11 @@ m3_write_iv:
     LD (HL),0
     INC HL
     LD (HL),0
-    INC HL
-    LD (HL),0
-    INC HL
-    LD (HL),0
     RET
-; Allocate temporary IV from an arena reset at each statement boundary.
+; Allocation returns one owned reference, transferred to the value stack.
 m3_push_number:
     PUSH HL
-    LD HL,(TEMP_COUNT)
-    LD DE,TEMP_CAPACITY
-    OR A
-    SBC HL,DE
-    JP NC,m3_error_temp
-    ADD HL,DE
-    INC HL
-    LD (TEMP_COUNT),HL
-    PUSH HL
-    LD DE,(TEMP_HIGH_WATER)
-    OR A
-    SBC HL,DE
-    POP HL
-    JP C,m3_temp_high_done
-    LD (TEMP_HIGH_WATER),HL
-m3_temp_high_done:
-    LD DE,512
-    ADD HL,DE
+    CALL sv_alloc
     PUSH HL
     CALL resolve_sv
     POP BC
@@ -283,14 +250,22 @@ m3_temp_high_done:
     PUSH BC
     CALL m3_write_iv
     POP HL
-    CALL push_sv
+    CALL push_owned_sv
     JP op_next
+; pop transfers stack ownership; read it, then release before allocating results.
+m9_pop_number:
+    CALL pop_sv
+    PUSH HL
+    CALL sv_number
+    EX DE,HL
+    POP HL
+    CALL sv_release
+    EX DE,HL
+    RET
 m3_binary_numbers:
-    CALL pop_sv
-    CALL sv_number
+    CALL m9_pop_number
     LD (ARITH_RIGHT),HL
-    CALL pop_sv
-    CALL sv_number
+    CALL m9_pop_number
     LD DE,(ARITH_RIGHT)
     RET
 pp_add:
@@ -303,12 +278,10 @@ pp_subtract:
     SBC HL,DE
     JP m3_push_number
 pp_positive:
-    CALL pop_sv
-    CALL sv_number
+    CALL m9_pop_number
     JP m3_push_number
 pp_negate:
-    CALL pop_sv
-    CALL sv_number
+    CALL m9_pop_number
     CALL m3_neg_hl
     JP m3_push_number
 pp_multiply:
@@ -370,8 +343,7 @@ m3_divide_next:
     CALL NZ,m3_neg_hl
     JP m3_push_number
 
-; Scope frames hold IDs, not snapshots of outer values. LEAVE clears only
-; slots owned by that scope. M4 will emit these for parsed control blocks.
+; LEAVE detaches pad owners in this scope. Other owners keep the SV alive.
 pp_enter:
     LD HL,(SCOPE_SP)
     LD DE,SCOPE_END
@@ -433,16 +405,12 @@ m3_leave_scan:
     LD DE,4
     ADD HL,DE
     LD E,(HL)
+    LD (HL),0
     INC HL
     LD D,(HL)
+    LD (HL),0
     EX DE,HL
-    CALL resolve_sv
-    LD B,SV_SIZE
-    XOR A
-m3_leave_zero:
-    LD (HL),A
-    INC HL
-    DJNZ m3_leave_zero
+    CALL sv_release
 m3_leave_next:
     POP HL
     LD DE,8
@@ -450,10 +418,6 @@ m3_leave_next:
     POP BC
     DEC BC
     JP m3_leave_scan
-m3_error_temp:
-    LD A,E_TEMP
-    LD HL,m3_msg_temp
-    JP m2_fail
 m3_error_scope:
     LD A,E_SCOPE
     LD HL,m3_msg_scope
@@ -464,6 +428,5 @@ m3_error_divzero:
     JP m2_fail
 m3_msg_runtime: DB "Z80 runtime error",0
 m3_msg_type: DB "Z80 numeric type error",0
-m3_msg_temp: DB "Z80 temporary capacity error",0
 m3_msg_scope: DB "Z80 scope stack error",0
 m3_msg_divzero: DB "Illegal division by zero",0

@@ -70,7 +70,12 @@ m4_compare_true:
     JP m3_push_number
 pp_cond_expr:
     CALL pop_sv
+    PUSH HL
     CALL sv_truth
+    POP HL
+    PUSH AF
+    CALL sv_release
+    POP AF
     OR A
     JP Z,m4_branch_false
     LD L,(IX+4)
@@ -86,7 +91,5 @@ m4_branch_cleanup:
     OR A
     SBC HL,DE
     JP NZ,error_stack_remains
-    LD HL,0
-    LD (TEMP_COUNT),HL
     POP HL
     RET

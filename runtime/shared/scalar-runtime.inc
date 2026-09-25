@@ -10,9 +10,6 @@ boot:
     LD (CURRENT_OP),HL
     XOR A
     LD (ERROR_CODE),A
-    LD HL,0
-    LD (TEMP_COUNT),HL
-    LD (TEMP_HIGH_WATER),HL
     LD HL,SCOPE_BASE
     LD (SCOPE_SP),HL
     LD (SCOPE_HIGH_WATER),HL
@@ -108,7 +105,7 @@ runops_done:
     XOR A
     JP machine_exit
 
-; Resolve stable IDs in one place. Banked storage may replace these later.
+; Resolve IDs within the current resident layout.
 ; Input HL=id; output HL=resident address; clobber AF,DE.
 resolve_op:
     LD A,H
@@ -133,42 +130,31 @@ resolve_op_valid:
 resolve_sv:
     LD A,H
     OR L
-    JP Z,error_sv
+    JP Z,sv_resolve_undef
     LD A,H
     CP 1
     JP C,m3_resolve_constant
-    JP NZ,m3_resolve_higher
+    JP NZ,sv_resolve_dynamic
     LD A,L
     OR A
     JP Z,m3_resolve_constant
-    LD DE,257
-    OR A
-    SBC HL,DE
-    LD DE,VARIABLE_BASE
-    JP m3_sv_address
-m3_resolve_higher:
-    CP 2
-    JP C,error_sv
-    JP NZ,m3_resolve_temp
-    LD A,L
-    OR A
-    JP NZ,m3_resolve_temp
-    LD HL,255
-    LD DE,VARIABLE_BASE
-    JP m3_sv_address
-m3_resolve_temp:
-    LD DE,513
-    OR A
-    SBC HL,DE
-    JP C,error_sv
+sv_resolve_dynamic:
+    CALL sv_pool_address
+    LD A,(HL)
+    CP 255
+    JP Z,error_sv
     PUSH HL
-    LD DE,(TEMP_COUNT)
-    OR A
-    SBC HL,DE
-    JP NC,error_sv
+    LD DE,6
+    ADD HL,DE
+    LD A,(HL)
+    INC HL
+    OR (HL)
     POP HL
-    LD DE,TEMP_BASE
-    JP m3_sv_address
+    JP Z,error_sv
+    RET
+sv_resolve_undef:
+    LD HL,SHARED_UNDEF
+    RET
 m3_resolve_constant:
     PUSH HL
     LD DE,(IMAGE_SV_COUNT)
@@ -189,6 +175,9 @@ m3_sv_address:
 
 ; Push an SV ID; the CPU's call stack is not the expression value stack.
 push_sv:
+    CALL sv_retain
+; Transfer an already-owned reference; allocation and pop do not add owners.
+push_owned_sv:
     PUSH HL
     LD HL,(VALUE_SP)
     LD DE,VALUE_END
@@ -213,6 +202,15 @@ push_sv:
 
 pp_padsv:
 pp_gvsv:
+    LD L,(IX+10)
+    LD H,(IX+11)
+    CALL binding_slot
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    CALL push_sv
+    JP op_next
 pp_const:
     LD L,(IX+10)
     LD H,(IX+11)
@@ -251,7 +249,14 @@ pp_print:
     POP HL
     LD (PRINT_CURSOR),HL
     LD (VALUE_SP),HL
+    LD HL,0
+    LD (OUTPUT_OWNER),HL
 print_argument:
+    ; PRINT owns the argument range after it leaves the value stack.
+    LD HL,(OUTPUT_OWNER)
+    CALL sv_release
+    LD HL,0
+    LD (OUTPUT_OWNER),HL
     LD HL,(PRINT_CURSOR)
     LD DE,(PRINT_END)
     OR A
@@ -264,6 +269,7 @@ print_argument:
     INC HL
     LD (PRINT_CURSOR),HL
     EX DE,HL
+    LD (OUTPUT_OWNER),HL
     CALL resolve_sv
     LD A,(HL)
     CP SV_UNDEF
