@@ -268,7 +268,7 @@ m10_interp_unbraced:
     CP 123
     JP Z,m2_error_unsupported
     CP 58
-    JP Z,m2_error_unsupported
+    JP Z,m13_interp_colon
     CP 39
     JP Z,m2_error_unsupported
     CP 45
@@ -285,5 +285,16 @@ m10_interp_ready:
     JP m2_emit_raw
 m10_dot:
     CALL m2_take
+    CALL m2_peek
+    CP 61
+    JP Z,m13_acat_token
     LD A,TOK_DOT
     JP m2_emit_raw
+
+m13_interp_colon:
+    LD HL,(LEX_PTR)
+    INC HL
+    LD A,(HL)
+    CP 58
+    JP Z,m2_error_unsupported
+    JP m10_interp_ready

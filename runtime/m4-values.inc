@@ -24,6 +24,14 @@ m4_compare_equal:
     LD C,0
 m4_compare_result:
     LD A,(IX+0)
+    CP OP_NCMP
+    JP Z,m13_threeway
+    CP OP_SCMP
+    JP Z,m13_threeway
+    CP OP_SEQ
+    JP C,m13_compare_kind_ready
+    SUB OP_SEQ-OP_EQ
+m13_compare_kind_ready:
     CP OP_EQ
     JP Z,m4_equal_result
     CP OP_NE

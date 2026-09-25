@@ -1,0 +1,5866 @@
+Terminals which are not used
+
+   Q
+   QQ
+
+
+Grammar
+
+    0 $accept: program $end
+
+    1 program: sequence
+
+    2 sequence: completed tail
+
+    3 completed: /* empty */
+    4          | completed ';'
+    5          | completed simple ';'
+    6          | completed compound
+
+    7 tail: /* empty */
+    8     | simple
+
+    9 compound: block
+   10         | sub_definition
+   11         | IF '(' condition ')' block alternative
+   12         | WHILE '(' condition ')' block
+
+   13 alternative: /* empty */
+   14            | ELSE block
+   15            | ELSIF '(' condition ')' block alternative
+
+   16 block: '{' scope_enter sequence '}'
+
+   17 scope_enter: /* empty */
+
+   18 condition: expression
+
+   19 sub_definition: SUB IDENT sub_begin block
+
+   20 anon_definition: SUB anon_begin block
+
+   21 anon_begin: /* empty */
+
+   22 sub_begin: /* empty */
+
+   23 simple: simple_body
+
+   24 simple_body: expression
+   25            | WARN arguments
+   26            | DIE arguments
+
+   27 initializer: /* empty */
+   28            | '=' expression
+
+   29 arguments: expression
+   30          | arguments ',' expression
+
+   31 expression: atom
+   32           | RETURN
+   33           | RETURN expression
+   34           | RETURN '(' ')'
+   35           | MY VAR initializer
+   36           | expression '=' expression
+   37           | expression AADD expression
+   38           | expression ASUB expression
+   39           | expression AMUL expression
+   40           | expression ADIV expression
+   41           | expression ACAT expression
+   42           | INC expression
+   43           | DEC expression
+   44           | expression INC
+   45           | expression DEC
+   46           | expression '.' expression
+   47           | expression '+' expression
+   48           | expression '-' expression
+   49           | expression '*' expression
+   50           | expression '/' expression
+   51           | '+' expression
+   52           | '-' expression
+   53           | '!' expression
+   54           | WNOT expression
+   55           | DEFINED expression
+   56           | expression EQ expression
+   57           | expression NE expression
+   58           | expression LT expression
+   59           | expression LE expression
+   60           | expression GT expression
+   61           | expression GE expression
+   62           | expression NCMP expression
+   63           | expression SEQ expression
+   64           | expression SNE expression
+   65           | expression SLT expression
+   66           | expression SLE expression
+   67           | expression SGT expression
+   68           | expression SGE expression
+   69           | expression SCMP expression
+   70           | expression AND expression
+   71           | expression OR expression
+   72           | expression DOR expression
+   73           | expression WAND expression
+   74           | expression WOR expression
+   75           | expression '?' expression ':' expression
+   76           | PRINT
+   77           | PRINT print_args
+
+   78 print_args: expression
+   79           | print_args ',' expression
+
+   80 print_optional: /* empty */
+   81               | print_args
+
+   82 print_call: PRINTP '(' print_optional ')'
+
+   83 sub_call: IDENT '(' ')'
+
+   84 atom_call: atom ARROW '(' ')'
+   85          | IDENT ARROW '(' ')'
+
+   86 defined_prefix: DEFINEDP '('
+
+   87 atom: defined_prefix expression ')'
+   88     | atom_call
+   89     | anon_definition
+   90     | sub_call
+   91     | UNDEF
+   92     | INT
+   93     | STRING
+   94     | VAR
+   95     | quoted
+   96     | print_call
+   97     | '(' expression ')'
+
+   98 quoted: QSTART quote_parts QEND
+
+   99 quote_parts: /* empty */
+  100            | quote_parts quote_piece
+
+  101 quote_piece: STRING
+  102            | VAR
+
+
+Terminals, with rules where they appear
+
+$end (0) 0
+'!' (33) 53
+'(' (40) 11 12 15 34 82 83 84 85 86 97
+')' (41) 11 12 15 34 82 83 84 85 87 97
+'*' (42) 49
+'+' (43) 47 51
+',' (44) 30 79
+'-' (45) 48 52
+'.' (46) 46
+'/' (47) 50
+':' (58) 75
+';' (59) 4 5
+'=' (61) 28 36
+'?' (63) 75
+'{' (123) 16
+'}' (125) 16
+error (256)
+MY (258) 35
+VAR (259) 35 94 102
+INT (260) 92
+STRING (261) 93 101
+PRINT (262) 76 77
+PRINTP (263) 82
+INC (264) 42 44
+DEC (265) 43 45
+IF (266) 11
+ELSIF (267) 15
+ELSE (268) 14
+EQ (269) 56
+NE (270) 57
+LT (271) 58
+LE (272) 59
+GT (273) 60
+GE (274) 61
+WHILE (275) 12
+WARN (276) 25
+DIE (277) 26
+Q (278)
+QQ (279)
+QSTART (280) 98
+QEND (281) 98
+SUB (282) 19 20
+IDENT (283) 19 83 85
+RETURN (284) 32 33 34
+ARROW (285) 84 85
+AND (286) 70
+OR (287) 71
+DOR (288) 72
+WAND (289) 73
+WOR (290) 74
+WNOT (291) 54
+DEFINED (292) 55
+DEFINEDP (293) 86
+UNDEF (294) 91
+NCMP (295) 62
+SEQ (296) 63
+SNE (297) 64
+SLT (298) 65
+SLE (299) 66
+SGT (300) 67
+SGE (301) 68
+SCMP (302) 69
+AADD (303) 37
+ASUB (304) 38
+AMUL (305) 39
+ADIV (306) 40
+ACAT (307) 41
+EMPTY_PRINT (308)
+UMINUS (309)
+
+
+Nonterminals, with rules where they appear
+
+$accept (70)
+    on left: 0
+program (71)
+    on left: 1, on right: 0
+sequence (72)
+    on left: 2, on right: 1 16
+completed (73)
+    on left: 3 4 5 6, on right: 2 4 5 6
+tail (74)
+    on left: 7 8, on right: 2
+compound (75)
+    on left: 9 10 11 12, on right: 6
+alternative (76)
+    on left: 13 14 15, on right: 11 15
+block (77)
+    on left: 16, on right: 9 11 12 14 15 19 20
+scope_enter (78)
+    on left: 17, on right: 16
+condition (79)
+    on left: 18, on right: 11 12 15
+sub_definition (80)
+    on left: 19, on right: 10
+anon_definition (81)
+    on left: 20, on right: 89
+anon_begin (82)
+    on left: 21, on right: 20
+sub_begin (83)
+    on left: 22, on right: 19
+simple (84)
+    on left: 23, on right: 5 8
+simple_body (85)
+    on left: 24 25 26, on right: 23
+initializer (86)
+    on left: 27 28, on right: 35
+arguments (87)
+    on left: 29 30, on right: 25 26 30
+expression (88)
+    on left: 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48
+    49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69
+    70 71 72 73 74 75 76 77, on right: 18 24 28 29 30 33 36 37 38 39
+    40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60
+    61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 78 79 87 97
+print_args (89)
+    on left: 78 79, on right: 77 79 81
+print_optional (90)
+    on left: 80 81, on right: 82
+print_call (91)
+    on left: 82, on right: 96
+sub_call (92)
+    on left: 83, on right: 90
+atom_call (93)
+    on left: 84 85, on right: 88
+defined_prefix (94)
+    on left: 86, on right: 87
+atom (95)
+    on left: 87 88 89 90 91 92 93 94 95 96 97, on right: 31 84
+quoted (96)
+    on left: 98, on right: 95
+quote_parts (97)
+    on left: 99 100, on right: 98 100
+quote_piece (98)
+    on left: 101 102, on right: 100
+
+
+state 0
+
+    0 $accept: . program $end
+
+    $default  reduce using rule 3 (completed)
+
+    program    go to state 1
+    sequence   go to state 2
+    completed  go to state 3
+
+
+state 1
+
+    0 $accept: program . $end
+
+    $end  shift, and go to state 4
+
+
+state 2
+
+    1 program: sequence .
+
+    $default  reduce using rule 1 (program)
+
+
+state 3
+
+    2 sequence: completed . tail
+    4 completed: completed . ';'
+    5          | completed . simple ';'
+    6          | completed . compound
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    IF        shift, and go to state 13
+    WHILE     shift, and go to state 14
+    WARN      shift, and go to state 15
+    DIE       shift, and go to state 16
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 18
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    ';'       shift, and go to state 28
+    '('       shift, and go to state 29
+    '{'       shift, and go to state 30
+
+    $default  reduce using rule 7 (tail)
+
+    tail             go to state 31
+    compound         go to state 32
+    block            go to state 33
+    sub_definition   go to state 34
+    anon_definition  go to state 35
+    simple           go to state 36
+    simple_body      go to state 37
+    expression       go to state 38
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 4
+
+    0 $accept: program $end .
+
+    $default  accept
+
+
+state 5
+
+   35 expression: MY . VAR initializer
+
+    VAR  shift, and go to state 45
+
+
+state 6
+
+   94 atom: VAR .
+
+    $default  reduce using rule 94 (atom)
+
+
+state 7
+
+   92 atom: INT .
+
+    $default  reduce using rule 92 (atom)
+
+
+state 8
+
+   93 atom: STRING .
+
+    $default  reduce using rule 93 (atom)
+
+
+state 9
+
+   76 expression: PRINT .
+   77           | PRINT . print_args
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    $default  reduce using rule 76 (expression)
+
+    anon_definition  go to state 35
+    expression       go to state 47
+    print_args       go to state 48
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 10
+
+   82 print_call: PRINTP . '(' print_optional ')'
+
+    '('  shift, and go to state 49
+
+
+state 11
+
+   42 expression: INC . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 50
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 12
+
+   43 expression: DEC . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 51
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 13
+
+   11 compound: IF . '(' condition ')' block alternative
+
+    '('  shift, and go to state 52
+
+
+state 14
+
+   12 compound: WHILE . '(' condition ')' block
+
+    '('  shift, and go to state 53
+
+
+state 15
+
+   25 simple_body: WARN . arguments
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    arguments        go to state 54
+    expression       go to state 55
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 16
+
+   26 simple_body: DIE . arguments
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    arguments        go to state 56
+    expression       go to state 55
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 17
+
+   98 quoted: QSTART . quote_parts QEND
+
+    $default  reduce using rule 99 (quote_parts)
+
+    quote_parts  go to state 57
+
+
+state 18
+
+   19 sub_definition: SUB . IDENT sub_begin block
+   20 anon_definition: SUB . anon_begin block
+
+    IDENT  shift, and go to state 58
+
+    $default  reduce using rule 21 (anon_begin)
+
+    anon_begin  go to state 59
+
+
+state 19
+
+   83 sub_call: IDENT . '(' ')'
+   85 atom_call: IDENT . ARROW '(' ')'
+
+    ARROW  shift, and go to state 60
+    '('    shift, and go to state 61
+
+
+state 20
+
+   32 expression: RETURN .
+   33           | RETURN . expression
+   34           | RETURN . '(' ')'
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 62
+
+    $default  reduce using rule 32 (expression)
+
+    anon_definition  go to state 35
+    expression       go to state 63
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 21
+
+   54 expression: WNOT . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 64
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 22
+
+   55 expression: DEFINED . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 65
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 23
+
+   86 defined_prefix: DEFINEDP . '('
+
+    '('  shift, and go to state 66
+
+
+state 24
+
+   91 atom: UNDEF .
+
+    $default  reduce using rule 91 (atom)
+
+
+state 25
+
+   51 expression: '+' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 67
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 26
+
+   52 expression: '-' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 68
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 27
+
+   53 expression: '!' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 69
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 28
+
+    4 completed: completed ';' .
+
+    $default  reduce using rule 4 (completed)
+
+
+state 29
+
+   97 atom: '(' . expression ')'
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 70
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 30
+
+   16 block: '{' . scope_enter sequence '}'
+
+    $default  reduce using rule 17 (scope_enter)
+
+    scope_enter  go to state 71
+
+
+state 31
+
+    2 sequence: completed tail .
+
+    $default  reduce using rule 2 (sequence)
+
+
+state 32
+
+    6 completed: completed compound .
+
+    $default  reduce using rule 6 (completed)
+
+
+state 33
+
+    9 compound: block .
+
+    $default  reduce using rule 9 (compound)
+
+
+state 34
+
+   10 compound: sub_definition .
+
+    $default  reduce using rule 10 (compound)
+
+
+state 35
+
+   89 atom: anon_definition .
+
+    $default  reduce using rule 89 (atom)
+
+
+state 36
+
+    5 completed: completed simple . ';'
+    8 tail: simple .
+
+    ';'  shift, and go to state 72
+
+    $default  reduce using rule 8 (tail)
+
+
+state 37
+
+   23 simple: simple_body .
+
+    $default  reduce using rule 23 (simple)
+
+
+state 38
+
+   24 simple_body: expression .
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    WAND  shift, and go to state 84
+    WOR   shift, and go to state 85
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 24 (simple_body)
+
+
+state 39
+
+   96 atom: print_call .
+
+    $default  reduce using rule 96 (atom)
+
+
+state 40
+
+   90 atom: sub_call .
+
+    $default  reduce using rule 90 (atom)
+
+
+state 41
+
+   88 atom: atom_call .
+
+    $default  reduce using rule 88 (atom)
+
+
+state 42
+
+   87 atom: defined_prefix . expression ')'
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 106
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 43
+
+   31 expression: atom .
+   84 atom_call: atom . ARROW '(' ')'
+
+    ARROW  shift, and go to state 107
+
+    $default  reduce using rule 31 (expression)
+
+
+state 44
+
+   95 atom: quoted .
+
+    $default  reduce using rule 95 (atom)
+
+
+state 45
+
+   35 expression: MY VAR . initializer
+
+    '='  shift, and go to state 108
+
+    $default  reduce using rule 27 (initializer)
+
+    initializer  go to state 109
+
+
+state 46
+
+   20 anon_definition: SUB . anon_begin block
+
+    $default  reduce using rule 21 (anon_begin)
+
+    anon_begin  go to state 59
+
+
+state 47
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+   78 print_args: expression .
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 78 (print_args)
+
+
+state 48
+
+   77 expression: PRINT print_args .
+   79 print_args: print_args . ',' expression
+
+    ','  shift, and go to state 110
+
+    $default  reduce using rule 77 (expression)
+
+
+state 49
+
+   82 print_call: PRINTP '(' . print_optional ')'
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    $default  reduce using rule 80 (print_optional)
+
+    anon_definition  go to state 35
+    expression       go to state 47
+    print_args       go to state 111
+    print_optional   go to state 112
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 50
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   42           | INC expression .
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  error (nonassociative)
+    DEC  error (nonassociative)
+
+    $default  reduce using rule 42 (expression)
+
+
+state 51
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   43           | DEC expression .
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  error (nonassociative)
+    DEC  error (nonassociative)
+
+    $default  reduce using rule 43 (expression)
+
+
+state 52
+
+   11 compound: IF '(' . condition ')' block alternative
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    condition        go to state 113
+    anon_definition  go to state 35
+    expression       go to state 114
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 53
+
+   12 compound: WHILE '(' . condition ')' block
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    condition        go to state 115
+    anon_definition  go to state 35
+    expression       go to state 114
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 54
+
+   25 simple_body: WARN arguments .
+   30 arguments: arguments . ',' expression
+
+    ','  shift, and go to state 116
+
+    $default  reduce using rule 25 (simple_body)
+
+
+state 55
+
+   29 arguments: expression .
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    WAND  shift, and go to state 84
+    WOR   shift, and go to state 85
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 29 (arguments)
+
+
+state 56
+
+   26 simple_body: DIE arguments .
+   30 arguments: arguments . ',' expression
+
+    ','  shift, and go to state 116
+
+    $default  reduce using rule 26 (simple_body)
+
+
+state 57
+
+   98 quoted: QSTART quote_parts . QEND
+  100 quote_parts: quote_parts . quote_piece
+
+    VAR     shift, and go to state 117
+    STRING  shift, and go to state 118
+    QEND    shift, and go to state 119
+
+    quote_piece  go to state 120
+
+
+state 58
+
+   19 sub_definition: SUB IDENT . sub_begin block
+
+    $default  reduce using rule 22 (sub_begin)
+
+    sub_begin  go to state 121
+
+
+state 59
+
+   20 anon_definition: SUB anon_begin . block
+
+    '{'  shift, and go to state 30
+
+    block  go to state 122
+
+
+state 60
+
+   85 atom_call: IDENT ARROW . '(' ')'
+
+    '('  shift, and go to state 123
+
+
+state 61
+
+   83 sub_call: IDENT '(' . ')'
+
+    ')'  shift, and go to state 124
+
+
+state 62
+
+   34 expression: RETURN '(' . ')'
+   97 atom: '(' . expression ')'
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+    ')'       shift, and go to state 125
+
+    anon_definition  go to state 35
+    expression       go to state 70
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 63
+
+   33 expression: RETURN expression .
+   36           | expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 33 (expression)
+
+
+state 64
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   54           | WNOT expression .
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 54 (expression)
+
+
+state 65
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   55           | DEFINED expression .
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    $default  reduce using rule 55 (expression)
+
+
+state 66
+
+   86 defined_prefix: DEFINEDP '(' .
+
+    $default  reduce using rule 86 (defined_prefix)
+
+
+state 67
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   51           | '+' expression .
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+
+    $default  reduce using rule 51 (expression)
+
+
+state 68
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   52           | '-' expression .
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+
+    $default  reduce using rule 52 (expression)
+
+
+state 69
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   53           | '!' expression .
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+
+    $default  reduce using rule 53 (expression)
+
+
+state 70
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+   97 atom: '(' expression . ')'
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    WAND  shift, and go to state 84
+    WOR   shift, and go to state 85
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+    ')'   shift, and go to state 126
+
+
+state 71
+
+   16 block: '{' scope_enter . sequence '}'
+
+    $default  reduce using rule 3 (completed)
+
+    sequence   go to state 127
+    completed  go to state 3
+
+
+state 72
+
+    5 completed: completed simple ';' .
+
+    $default  reduce using rule 5 (completed)
+
+
+state 73
+
+   44 expression: expression INC .
+
+    $default  reduce using rule 44 (expression)
+
+
+state 74
+
+   45 expression: expression DEC .
+
+    $default  reduce using rule 45 (expression)
+
+
+state 75
+
+   56 expression: expression EQ . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 128
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 76
+
+   57 expression: expression NE . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 129
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 77
+
+   58 expression: expression LT . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 130
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 78
+
+   59 expression: expression LE . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 131
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 79
+
+   60 expression: expression GT . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 132
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 80
+
+   61 expression: expression GE . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 133
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 81
+
+   70 expression: expression AND . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 134
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 82
+
+   71 expression: expression OR . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 135
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 83
+
+   72 expression: expression DOR . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 136
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 84
+
+   73 expression: expression WAND . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 137
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 85
+
+   74 expression: expression WOR . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 138
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 86
+
+   62 expression: expression NCMP . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 139
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 87
+
+   63 expression: expression SEQ . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 140
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 88
+
+   64 expression: expression SNE . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 141
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 89
+
+   65 expression: expression SLT . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 142
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 90
+
+   66 expression: expression SLE . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 143
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 91
+
+   67 expression: expression SGT . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 144
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 92
+
+   68 expression: expression SGE . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 145
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 93
+
+   69 expression: expression SCMP . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 146
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 94
+
+   37 expression: expression AADD . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 147
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 95
+
+   38 expression: expression ASUB . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 148
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 96
+
+   39 expression: expression AMUL . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 149
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 97
+
+   40 expression: expression ADIV . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 150
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 98
+
+   41 expression: expression ACAT . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 151
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 99
+
+   36 expression: expression '=' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 152
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 100
+
+   75 expression: expression '?' . expression ':' expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 153
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 101
+
+   46 expression: expression '.' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 154
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 102
+
+   47 expression: expression '+' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 155
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 103
+
+   48 expression: expression '-' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 156
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 104
+
+   49 expression: expression '*' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 157
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 105
+
+   50 expression: expression '/' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 158
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 106
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+   87 atom: defined_prefix expression . ')'
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    WAND  shift, and go to state 84
+    WOR   shift, and go to state 85
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+    ')'   shift, and go to state 159
+
+
+state 107
+
+   84 atom_call: atom ARROW . '(' ')'
+
+    '('  shift, and go to state 160
+
+
+state 108
+
+   28 initializer: '=' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 161
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 109
+
+   35 expression: MY VAR initializer .
+
+    $default  reduce using rule 35 (expression)
+
+
+state 110
+
+   79 print_args: print_args ',' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 162
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 111
+
+   79 print_args: print_args . ',' expression
+   81 print_optional: print_args .
+
+    ','  shift, and go to state 110
+
+    $default  reduce using rule 81 (print_optional)
+
+
+state 112
+
+   82 print_call: PRINTP '(' print_optional . ')'
+
+    ')'  shift, and go to state 163
+
+
+state 113
+
+   11 compound: IF '(' condition . ')' block alternative
+
+    ')'  shift, and go to state 164
+
+
+state 114
+
+   18 condition: expression .
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    WAND  shift, and go to state 84
+    WOR   shift, and go to state 85
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 18 (condition)
+
+
+state 115
+
+   12 compound: WHILE '(' condition . ')' block
+
+    ')'  shift, and go to state 165
+
+
+state 116
+
+   30 arguments: arguments ',' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 166
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 117
+
+  102 quote_piece: VAR .
+
+    $default  reduce using rule 102 (quote_piece)
+
+
+state 118
+
+  101 quote_piece: STRING .
+
+    $default  reduce using rule 101 (quote_piece)
+
+
+state 119
+
+   98 quoted: QSTART quote_parts QEND .
+
+    $default  reduce using rule 98 (quoted)
+
+
+state 120
+
+  100 quote_parts: quote_parts quote_piece .
+
+    $default  reduce using rule 100 (quote_parts)
+
+
+state 121
+
+   19 sub_definition: SUB IDENT sub_begin . block
+
+    '{'  shift, and go to state 30
+
+    block  go to state 167
+
+
+state 122
+
+   20 anon_definition: SUB anon_begin block .
+
+    $default  reduce using rule 20 (anon_definition)
+
+
+state 123
+
+   85 atom_call: IDENT ARROW '(' . ')'
+
+    ')'  shift, and go to state 168
+
+
+state 124
+
+   83 sub_call: IDENT '(' ')' .
+
+    $default  reduce using rule 83 (sub_call)
+
+
+state 125
+
+   34 expression: RETURN '(' ')' .
+
+    $default  reduce using rule 34 (expression)
+
+
+state 126
+
+   97 atom: '(' expression ')' .
+
+    $default  reduce using rule 97 (atom)
+
+
+state 127
+
+   16 block: '{' scope_enter sequence . '}'
+
+    '}'  shift, and go to state 169
+
+
+state 128
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   56           | expression EQ expression .
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    LT   shift, and go to state 77
+    LE   shift, and go to state 78
+    GT   shift, and go to state 79
+    GE   shift, and go to state 80
+    SLT  shift, and go to state 89
+    SLE  shift, and go to state 90
+    SGT  shift, and go to state 91
+    SGE  shift, and go to state 92
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    EQ    error (nonassociative)
+    NE    error (nonassociative)
+    NCMP  error (nonassociative)
+    SEQ   error (nonassociative)
+    SNE   error (nonassociative)
+    SCMP  error (nonassociative)
+
+    $default  reduce using rule 56 (expression)
+
+
+state 129
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   57           | expression NE expression .
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    LT   shift, and go to state 77
+    LE   shift, and go to state 78
+    GT   shift, and go to state 79
+    GE   shift, and go to state 80
+    SLT  shift, and go to state 89
+    SLE  shift, and go to state 90
+    SGT  shift, and go to state 91
+    SGE  shift, and go to state 92
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    EQ    error (nonassociative)
+    NE    error (nonassociative)
+    NCMP  error (nonassociative)
+    SEQ   error (nonassociative)
+    SNE   error (nonassociative)
+    SCMP  error (nonassociative)
+
+    $default  reduce using rule 57 (expression)
+
+
+state 130
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   58           | expression LT expression .
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    LT   error (nonassociative)
+    LE   error (nonassociative)
+    GT   error (nonassociative)
+    GE   error (nonassociative)
+    SLT  error (nonassociative)
+    SLE  error (nonassociative)
+    SGT  error (nonassociative)
+    SGE  error (nonassociative)
+
+    $default  reduce using rule 58 (expression)
+
+
+state 131
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   59           | expression LE expression .
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    LT   error (nonassociative)
+    LE   error (nonassociative)
+    GT   error (nonassociative)
+    GE   error (nonassociative)
+    SLT  error (nonassociative)
+    SLE  error (nonassociative)
+    SGT  error (nonassociative)
+    SGE  error (nonassociative)
+
+    $default  reduce using rule 59 (expression)
+
+
+state 132
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   60           | expression GT expression .
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    LT   error (nonassociative)
+    LE   error (nonassociative)
+    GT   error (nonassociative)
+    GE   error (nonassociative)
+    SLT  error (nonassociative)
+    SLE  error (nonassociative)
+    SGT  error (nonassociative)
+    SGE  error (nonassociative)
+
+    $default  reduce using rule 60 (expression)
+
+
+state 133
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   61           | expression GE expression .
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    LT   error (nonassociative)
+    LE   error (nonassociative)
+    GT   error (nonassociative)
+    GE   error (nonassociative)
+    SLT  error (nonassociative)
+    SLE  error (nonassociative)
+    SGT  error (nonassociative)
+    SGE  error (nonassociative)
+
+    $default  reduce using rule 61 (expression)
+
+
+state 134
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   70           | expression AND expression .
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 70 (expression)
+
+
+state 135
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   71           | expression OR expression .
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 71 (expression)
+
+
+state 136
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   72           | expression DOR expression .
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 72 (expression)
+
+
+state 137
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   73           | expression WAND expression .
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 73 (expression)
+
+
+state 138
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   74           | expression WOR expression .
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    WAND  shift, and go to state 84
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 74 (expression)
+
+
+state 139
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   62           | expression NCMP expression .
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    LT   shift, and go to state 77
+    LE   shift, and go to state 78
+    GT   shift, and go to state 79
+    GE   shift, and go to state 80
+    SLT  shift, and go to state 89
+    SLE  shift, and go to state 90
+    SGT  shift, and go to state 91
+    SGE  shift, and go to state 92
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    EQ    error (nonassociative)
+    NE    error (nonassociative)
+    NCMP  error (nonassociative)
+    SEQ   error (nonassociative)
+    SNE   error (nonassociative)
+    SCMP  error (nonassociative)
+
+    $default  reduce using rule 62 (expression)
+
+
+state 140
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   63           | expression SEQ expression .
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    LT   shift, and go to state 77
+    LE   shift, and go to state 78
+    GT   shift, and go to state 79
+    GE   shift, and go to state 80
+    SLT  shift, and go to state 89
+    SLE  shift, and go to state 90
+    SGT  shift, and go to state 91
+    SGE  shift, and go to state 92
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    EQ    error (nonassociative)
+    NE    error (nonassociative)
+    NCMP  error (nonassociative)
+    SEQ   error (nonassociative)
+    SNE   error (nonassociative)
+    SCMP  error (nonassociative)
+
+    $default  reduce using rule 63 (expression)
+
+
+state 141
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   64           | expression SNE expression .
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    LT   shift, and go to state 77
+    LE   shift, and go to state 78
+    GT   shift, and go to state 79
+    GE   shift, and go to state 80
+    SLT  shift, and go to state 89
+    SLE  shift, and go to state 90
+    SGT  shift, and go to state 91
+    SGE  shift, and go to state 92
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    EQ    error (nonassociative)
+    NE    error (nonassociative)
+    NCMP  error (nonassociative)
+    SEQ   error (nonassociative)
+    SNE   error (nonassociative)
+    SCMP  error (nonassociative)
+
+    $default  reduce using rule 64 (expression)
+
+
+state 142
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   65           | expression SLT expression .
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    LT   error (nonassociative)
+    LE   error (nonassociative)
+    GT   error (nonassociative)
+    GE   error (nonassociative)
+    SLT  error (nonassociative)
+    SLE  error (nonassociative)
+    SGT  error (nonassociative)
+    SGE  error (nonassociative)
+
+    $default  reduce using rule 65 (expression)
+
+
+state 143
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   66           | expression SLE expression .
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    LT   error (nonassociative)
+    LE   error (nonassociative)
+    GT   error (nonassociative)
+    GE   error (nonassociative)
+    SLT  error (nonassociative)
+    SLE  error (nonassociative)
+    SGT  error (nonassociative)
+    SGE  error (nonassociative)
+
+    $default  reduce using rule 66 (expression)
+
+
+state 144
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   67           | expression SGT expression .
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    LT   error (nonassociative)
+    LE   error (nonassociative)
+    GT   error (nonassociative)
+    GE   error (nonassociative)
+    SLT  error (nonassociative)
+    SLE  error (nonassociative)
+    SGT  error (nonassociative)
+    SGE  error (nonassociative)
+
+    $default  reduce using rule 67 (expression)
+
+
+state 145
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   68           | expression SGE expression .
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    LT   error (nonassociative)
+    LE   error (nonassociative)
+    GT   error (nonassociative)
+    GE   error (nonassociative)
+    SLT  error (nonassociative)
+    SLE  error (nonassociative)
+    SGT  error (nonassociative)
+    SGE  error (nonassociative)
+
+    $default  reduce using rule 68 (expression)
+
+
+state 146
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   69           | expression SCMP expression .
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    LT   shift, and go to state 77
+    LE   shift, and go to state 78
+    GT   shift, and go to state 79
+    GE   shift, and go to state 80
+    SLT  shift, and go to state 89
+    SLE  shift, and go to state 90
+    SGT  shift, and go to state 91
+    SGE  shift, and go to state 92
+    '.'  shift, and go to state 101
+    '+'  shift, and go to state 102
+    '-'  shift, and go to state 103
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    EQ    error (nonassociative)
+    NE    error (nonassociative)
+    NCMP  error (nonassociative)
+    SEQ   error (nonassociative)
+    SNE   error (nonassociative)
+    SCMP  error (nonassociative)
+
+    $default  reduce using rule 69 (expression)
+
+
+state 147
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   37           | expression AADD expression .
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 37 (expression)
+
+
+state 148
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   38           | expression ASUB expression .
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 38 (expression)
+
+
+state 149
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   39           | expression AMUL expression .
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 39 (expression)
+
+
+state 150
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   40           | expression ADIV expression .
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 40 (expression)
+
+
+state 151
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   41           | expression ACAT expression .
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 41 (expression)
+
+
+state 152
+
+   36 expression: expression . '=' expression
+   36           | expression '=' expression .
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 36 (expression)
+
+
+state 153
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+   75           | expression '?' expression . ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    WAND  shift, and go to state 84
+    WOR   shift, and go to state 85
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    ':'   shift, and go to state 170
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+
+state 154
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   46           | expression '.' expression .
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    $default  reduce using rule 46 (expression)
+
+
+state 155
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   47           | expression '+' expression .
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    $default  reduce using rule 47 (expression)
+
+
+state 156
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   48           | expression '-' expression .
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+    '*'  shift, and go to state 104
+    '/'  shift, and go to state 105
+
+    $default  reduce using rule 48 (expression)
+
+
+state 157
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   49           | expression '*' expression .
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+
+    $default  reduce using rule 49 (expression)
+
+
+state 158
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   50           | expression '/' expression .
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC  shift, and go to state 73
+    DEC  shift, and go to state 74
+
+    $default  reduce using rule 50 (expression)
+
+
+state 159
+
+   87 atom: defined_prefix expression ')' .
+
+    $default  reduce using rule 87 (atom)
+
+
+state 160
+
+   84 atom_call: atom ARROW '(' . ')'
+
+    ')'  shift, and go to state 171
+
+
+state 161
+
+   28 initializer: '=' expression .
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 28 (initializer)
+
+
+state 162
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+   79 print_args: print_args ',' expression .
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 79 (print_args)
+
+
+state 163
+
+   82 print_call: PRINTP '(' print_optional ')' .
+
+    $default  reduce using rule 82 (print_call)
+
+
+state 164
+
+   11 compound: IF '(' condition ')' . block alternative
+
+    '{'  shift, and go to state 30
+
+    block  go to state 172
+
+
+state 165
+
+   12 compound: WHILE '(' condition ')' . block
+
+    '{'  shift, and go to state 30
+
+    block  go to state 173
+
+
+state 166
+
+   30 arguments: arguments ',' expression .
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    WAND  shift, and go to state 84
+    WOR   shift, and go to state 85
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    AADD  shift, and go to state 94
+    ASUB  shift, and go to state 95
+    AMUL  shift, and go to state 96
+    ADIV  shift, and go to state 97
+    ACAT  shift, and go to state 98
+    '='   shift, and go to state 99
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 30 (arguments)
+
+
+state 167
+
+   19 sub_definition: SUB IDENT sub_begin block .
+
+    $default  reduce using rule 19 (sub_definition)
+
+
+state 168
+
+   85 atom_call: IDENT ARROW '(' ')' .
+
+    $default  reduce using rule 85 (atom_call)
+
+
+state 169
+
+   16 block: '{' scope_enter sequence '}' .
+
+    $default  reduce using rule 16 (block)
+
+
+state 170
+
+   75 expression: expression '?' expression ':' . expression
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    anon_definition  go to state 35
+    expression       go to state 174
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 171
+
+   84 atom_call: atom ARROW '(' ')' .
+
+    $default  reduce using rule 84 (atom_call)
+
+
+state 172
+
+   11 compound: IF '(' condition ')' block . alternative
+
+    ELSIF  shift, and go to state 175
+    ELSE   shift, and go to state 176
+
+    $default  reduce using rule 13 (alternative)
+
+    alternative  go to state 177
+
+
+state 173
+
+   12 compound: WHILE '(' condition ')' block .
+
+    $default  reduce using rule 12 (compound)
+
+
+state 174
+
+   36 expression: expression . '=' expression
+   37           | expression . AADD expression
+   38           | expression . ASUB expression
+   39           | expression . AMUL expression
+   40           | expression . ADIV expression
+   41           | expression . ACAT expression
+   44           | expression . INC
+   45           | expression . DEC
+   46           | expression . '.' expression
+   47           | expression . '+' expression
+   48           | expression . '-' expression
+   49           | expression . '*' expression
+   50           | expression . '/' expression
+   56           | expression . EQ expression
+   57           | expression . NE expression
+   58           | expression . LT expression
+   59           | expression . LE expression
+   60           | expression . GT expression
+   61           | expression . GE expression
+   62           | expression . NCMP expression
+   63           | expression . SEQ expression
+   64           | expression . SNE expression
+   65           | expression . SLT expression
+   66           | expression . SLE expression
+   67           | expression . SGT expression
+   68           | expression . SGE expression
+   69           | expression . SCMP expression
+   70           | expression . AND expression
+   71           | expression . OR expression
+   72           | expression . DOR expression
+   73           | expression . WAND expression
+   74           | expression . WOR expression
+   75           | expression . '?' expression ':' expression
+   75           | expression '?' expression ':' expression .
+
+    INC   shift, and go to state 73
+    DEC   shift, and go to state 74
+    EQ    shift, and go to state 75
+    NE    shift, and go to state 76
+    LT    shift, and go to state 77
+    LE    shift, and go to state 78
+    GT    shift, and go to state 79
+    GE    shift, and go to state 80
+    AND   shift, and go to state 81
+    OR    shift, and go to state 82
+    DOR   shift, and go to state 83
+    NCMP  shift, and go to state 86
+    SEQ   shift, and go to state 87
+    SNE   shift, and go to state 88
+    SLT   shift, and go to state 89
+    SLE   shift, and go to state 90
+    SGT   shift, and go to state 91
+    SGE   shift, and go to state 92
+    SCMP  shift, and go to state 93
+    '?'   shift, and go to state 100
+    '.'   shift, and go to state 101
+    '+'   shift, and go to state 102
+    '-'   shift, and go to state 103
+    '*'   shift, and go to state 104
+    '/'   shift, and go to state 105
+
+    $default  reduce using rule 75 (expression)
+
+
+state 175
+
+   15 alternative: ELSIF . '(' condition ')' block alternative
+
+    '('  shift, and go to state 178
+
+
+state 176
+
+   14 alternative: ELSE . block
+
+    '{'  shift, and go to state 30
+
+    block  go to state 179
+
+
+state 177
+
+   11 compound: IF '(' condition ')' block alternative .
+
+    $default  reduce using rule 11 (compound)
+
+
+state 178
+
+   15 alternative: ELSIF '(' . condition ')' block alternative
+
+    MY        shift, and go to state 5
+    VAR       shift, and go to state 6
+    INT       shift, and go to state 7
+    STRING    shift, and go to state 8
+    PRINT     shift, and go to state 9
+    PRINTP    shift, and go to state 10
+    INC       shift, and go to state 11
+    DEC       shift, and go to state 12
+    QSTART    shift, and go to state 17
+    SUB       shift, and go to state 46
+    IDENT     shift, and go to state 19
+    RETURN    shift, and go to state 20
+    WNOT      shift, and go to state 21
+    DEFINED   shift, and go to state 22
+    DEFINEDP  shift, and go to state 23
+    UNDEF     shift, and go to state 24
+    '+'       shift, and go to state 25
+    '-'       shift, and go to state 26
+    '!'       shift, and go to state 27
+    '('       shift, and go to state 29
+
+    condition        go to state 180
+    anon_definition  go to state 35
+    expression       go to state 114
+    print_call       go to state 39
+    sub_call         go to state 40
+    atom_call        go to state 41
+    defined_prefix   go to state 42
+    atom             go to state 43
+    quoted           go to state 44
+
+
+state 179
+
+   14 alternative: ELSE block .
+
+    $default  reduce using rule 14 (alternative)
+
+
+state 180
+
+   15 alternative: ELSIF '(' condition . ')' block alternative
+
+    ')'  shift, and go to state 181
+
+
+state 181
+
+   15 alternative: ELSIF '(' condition ')' . block alternative
+
+    '{'  shift, and go to state 30
+
+    block  go to state 182
+
+
+state 182
+
+   15 alternative: ELSIF '(' condition ')' block . alternative
+
+    ELSIF  shift, and go to state 175
+    ELSE   shift, and go to state 176
+
+    $default  reduce using rule 13 (alternative)
+
+    alternative  go to state 183
+
+
+state 183
+
+   15 alternative: ELSIF '(' condition ')' block alternative .
+
+    $default  reduce using rule 15 (alternative)

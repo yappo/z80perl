@@ -125,17 +125,23 @@ m11_assignment_result:
     INC HL
     LD D,(HL)
     EX DE,HL
+    BIT 2,(IX+1)
+    JP NZ,m13_assignment_result
     CALL m11_record_result
     JP m3_statement_done
 m11_update_result:
     BIT 1,(IX+1)
     JP Z,m11_assignment_result
+    BIT 2,(IX+1)
+    JP NZ,m13_update_result
     JP m3_statement_done
 ; Preserve the old scalar for postfix. Perl special-cases undef++ to 0,
 ; while undef-- returns undef (pp.c S_postincdec_common).
 m11_before_update:
     BIT 1,(IX+1)
     RET Z
+    BIT 2,(IX+1)
+    JP NZ,m13_before_update
     LD A,(HL)
     OR A
     JP NZ,m11_before_copy

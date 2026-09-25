@@ -18,6 +18,8 @@ import { inspectResult as inspectM10 } from '../tools/shared/m10-inspect.mjs';
 import { m11Options } from '../tools/shared/m11-input.mjs';
 import { inspectResult as inspectM11 } from '../tools/shared/m11-inspect.mjs';
 
+import {m13Options} from '../tools/shared/m13-input.mjs';
+import {inspectResult as inspectM13} from '../tools/shared/m13-inspect.mjs';
 import {m12Options} from '../tools/shared/m12-input.mjs';
 import {inspectResult as inspectM12} from '../tools/shared/m12-inspect.mjs';
 
@@ -25,8 +27,8 @@ import {inspectResult as inspectM12} from '../tools/shared/m12-inspect.mjs';
 export class ExecutionSession {
   constructor(metadata, binary, source, { maxTstates = 20_000_000, sliceTstates = 25_000 } = {}) {
     this.metadata = metadata;
-    this.inputOptions = metadata.stage === 'M12' ? m12Options : metadata.stage === 'M11' ? m11Options : metadata.stage === 'M10' ? m10Options : metadata.stage === 'M9' ? m9Options : ['M6','M8'].includes(metadata.stage) ? m6Options : ['M4','M5'].includes(metadata.stage) ? m4Options : metadata.stage === 'M3' ? m3Options : m2Options;
-    this.inspect = metadata.stage === 'M12' ? inspectM12 : metadata.stage === 'M11' ? inspectM11 : metadata.stage === 'M10' ? inspectM10 : metadata.stage === 'M9' ? inspectM9 : ['M4','M5','M6','M8'].includes(metadata.stage) ? inspectM4 : metadata.stage === 'M3' ? inspectM3 : inspectM2;
+    this.inputOptions = metadata.stage === 'M13' ? m13Options : metadata.stage === 'M12' ? m12Options : metadata.stage === 'M11' ? m11Options : metadata.stage === 'M10' ? m10Options : metadata.stage === 'M9' ? m9Options : ['M6','M8'].includes(metadata.stage) ? m6Options : ['M4','M5'].includes(metadata.stage) ? m4Options : metadata.stage === 'M3' ? m3Options : m2Options;
+    this.inspect = metadata.stage === 'M13' ? inspectM13 : metadata.stage === 'M12' ? inspectM12 : metadata.stage === 'M11' ? inspectM11 : metadata.stage === 'M10' ? inspectM10 : metadata.stage === 'M9' ? inspectM9 : ['M4','M5','M6','M8'].includes(metadata.stage) ? inspectM4 : metadata.stage === 'M3' ? inspectM3 : inspectM2;
     this.source = source;
     this.bytes = new TextEncoder().encode(source);
     this.sliceTstates = sliceTstates;

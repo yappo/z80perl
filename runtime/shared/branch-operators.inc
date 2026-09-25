@@ -21,9 +21,9 @@ m4_assign_token:
 m4_not_token:
     CALL m2_take
     CALL m2_peek
-    JP C,m2_error_unsupported
+    JP C,m13_not_token
     CP 61
-    JP NZ,m2_error_unsupported
+    JP NZ,m13_not_token
     CALL m2_take
     LD A,TOK_NE
     JP m2_emit_token
@@ -34,6 +34,9 @@ m4_less_token:
     CP 61
     JP NZ,m4_lt_token
     CALL m2_take
+    CALL m2_peek
+    CP 62
+    JP Z,m13_ncmp_token
     LD A,TOK_LE
     JP m2_emit_token
 m4_lt_token:

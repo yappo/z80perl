@@ -2,11 +2,11 @@
 
 最小の Perl 構文を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M11 は `30d9646` にコミット済み。M12 のクロージャと統合検証を完了し、後続の計画を検討中。** `my`、undef、global、代入、16ビット四則演算、増減、if・elsif・else、while、print・warn・die に対応する。M8 で異なる変数を含む演算と、式を使った条件・数値比較を追加した。lexer、parser、OP 生成、runops はすべて Z80 命令で動く。
+**M12 と追加計画は `3b14355` にコミット済み。M13 の比較・論理・代入式を実装・検証し、ユーザー確認待ち。** `my`、undef、global、代入、16ビット四則演算、増減、if・elsif・else、while、print・warn・die に対応する。M13では数値／ASCII文字列の比較、defined、短絡論理、三項演算子、式中の更新と複合代入を追加した。lexer、parser、OP 生成、runops はすべて Z80 命令で動く。
 
-[式の仕様](docs/m8-expressions.md)・[SV 所有権](docs/m9-ownership.md)・[M10 の文字列と print](docs/m10-strings.md)・[M11 の sub](docs/m11-subroutines.md)・[M12 のクロージャ](docs/m12-closures.md)・[実施記録](docs/development/m12.md)。メモリバンクは実際に容量・配置に困ってから検討する。
+[式の仕様](docs/m8-expressions.md)・[SV 所有権](docs/m9-ownership.md)・[M10 の文字列と print](docs/m10-strings.md)・[M11 の sub](docs/m11-subroutines.md)・[M12 のクロージャ](docs/m12-closures.md)・[M13 の一般式](docs/m13-expressions.md)・[実施記録](docs/development/m13.md)。メモリバンクは実際に容量・配置に困ってから検討する。
 
-[M12 後の計画案](docs/post-m12-implementation-plan.md)は、引数・配列・ハッシュを中心に言語を広げ、将来の Pure Perl CPAN モジュール実行へつなぐもの。M13 以降は未着手。strict/warnings はユーザー指定により後段とし、今回の計画に含めない。
+[M12 後の計画](docs/post-m12-implementation-plan.md)は、引数・配列・ハッシュを中心に言語を広げ、将来の **Class::Accessor::Lite 0.08** の実行へつなぐもの。M14以降とCPAN原本の実行は未着手。strict/warnings はユーザー指定により後段とし、今回の計画に含めない。
 
 ## Web console で試す
 
@@ -18,17 +18,17 @@ npm ci
 npm start
 ```
 
-[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。`npm start` と `npm run start:m12` は M12 を起動する。初期表示は [独立したカウンタとコピー](examples/m12/counters.pl)。名前付き・匿名sub、コード参照の呼び出し、外側myの捕捉、戻り値と再帰に対応する。連結・変数展開・q/qq・print の拡張も使える。
+[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。`npm start` と `npm run start:m13` は M13 を起動する。初期表示は [短絡・更新・比較の例](examples/m13/expressions.pl)。名前付き・匿名sub、コード参照の呼び出し、外側myの捕捉、戻り値と再帰に対応する。連結・変数展開・q/qq・print の拡張も使える。
 
 「解析まで」で Z80 が作った OP tree を表示し、「次の OP」で実行を追う。stdout/stderr、分岐先、実行履歴、レジスタとスタックを確認できる。「変数と一時値」では binding、SV ID・参照数、プールと文字列ヒープの使用量・回収を観測できる。「関数と呼び出しフレーム」では各subの木・復帰先OP・文脈・退避したpadの値を表示する。「実行記録」から入力と測定値を JSON で取得できる。
 
 ## 実演
 
 ```sh
-npm run demo:m12
+npm run demo:m13
 ```
 
-独立したカウンタ、ブロック終了後の変数の保持、42の返却と再帰による階乗、フィボナッチ10項、保存する文字列と print、コアの統合例、最後に `die 'hello'` の順に実行する。フィボナッチは次を出力する。
+短絡・更新・比較の例、独立したカウンタ、ブロック終了後の変数の保持、42の返却と再帰による階乗、フィボナッチ10項、保存する文字列と print、コアの統合例、最後に `die 'hello'` の順に実行する。フィボナッチは次を出力する。
 
 ```text
 0
@@ -54,17 +54,17 @@ python3 tools/m0/build_reference.py
 npm test
 ```
 
-`npm test` は CPU269件・ASM128件と、現在の M12 処理系483件、合計880件。固定 Perl330比較も含む。M12 の試験だけなら `npm run test:m12`。
+`npm test` は CPU269件・ASM128件と、現在の M13 処理系599件、合計996件。固定 Perl457比較も含む。M13 の試験だけなら `npm run test:m13`。
 
 ```sh
-node tools/m12/record.mjs
+node tools/m13/record.mjs
 ```
 
-現在のビルド・試験・OP tree・実行経路・使用量・T-state・ハッシュを `build/m12/` へ生成する。`npm run record:m12` は同じ処理に `--save` を付け、`docs/development/results/m12/` へ保存する。M0〜M11 の保存先は更新しない。
+現在のビルド・試験・OP tree・実行経路・使用量・T-state・ハッシュを `build/m13/` へ生成する。`npm run record:m13` は同じ処理に `--save` を付け、`docs/development/results/m13/` へ保存する。M0〜M12 の保存先は更新しない。
 
-`npm run reproduce:m12` は新しいローカルcheckoutで依存・参照Perlから作り直す。今回は880件と19成果物の一致を確認した。[再現結果と条件](docs/development/results/m12/reproduction.json)。
+M12では新しいローカルcheckoutで依存・参照Perlから作り直し、880件と19成果物の一致を確認した。[当時の再現結果と条件](docs/development/results/m12/reproduction.json)。M13でこの独立checkoutの試験は実施していない。
 
-CPU とアセンブラは `z80emuweb` サブモジュールを利用する。利用する版は Git のサブモジュール参照で管理し、依存更新時に回帰試験を行って参照を更新する。README に特定の依存コミットを恒久的な要件として重複記載しない。検証に用いたコミットと変更経緯は [CPU・ASM 更新の記録](docs/development/dependency-refresh-2026-09-25.md)、現在の版は M12 の build-report.json に記録する。
+CPU とアセンブラは `z80emuweb` サブモジュールを利用する。利用する版は Git のサブモジュール参照で管理し、依存更新時に回帰試験を行って参照を更新する。README に特定の依存コミットを恒久的な要件として重複記載しない。検証に用いたコミットと変更経緯は [CPU・ASM 更新の記録](docs/development/dependency-refresh-2026-09-25.md)、現在の版は M13 の build-report.json に記録する。
 
 循環GC・弱参照・引数・シンボリックsub呼び出しは未対応。深いコード連鎖の解放にもCPUスタックの容量制限がある。[対応範囲と限界](docs/m12-closures.md)を参照。
 
@@ -87,9 +87,10 @@ CPU とアセンブラは `z80emuweb` サブモジュールを利用する。利
 | M9 | `7a39ac0` | [SV 所有権と寿命](docs/development/m9.md) |
 | M10 | `45de754` | [文字列・引用・print](docs/development/m10.md) |
 | M11 | `30d9646` | [名前付きsubと再帰](docs/development/m11.md) |
-| M12 | 未コミット（実行入力のハッシュを保存） | [クロージャと統合再現](docs/development/m12.md) |
+| M12 | `3b14355` | [クロージャと統合再現](docs/development/m12.md) |
+| M13 | 未コミット（実行入力のハッシュを保存） | [比較・論理・代入式](docs/development/m13.md) |
 
-現在の試験件数は旧段階の全試験の合計ではない。今も必要な契約・入力は M12 で検証し、解除済みの制限を拒否する試験や過去バイナリ一致の試験は通常の試験から外している。当時の試験と数値は各記録に残す。
+現在の試験件数は旧段階の全試験の合計ではない。今も必要な契約・入力は M13 で検証し、解除済みの制限を拒否する試験や過去バイナリ一致の試験は通常の試験から外している。当時の試験と数値は各記録に残す。
 
 - [実装計画](docs/implementation-plan.md)・[M8〜M12 の計画](docs/post-m7-implementation-plan.md)
 - [M12 後の計画案](docs/post-m12-implementation-plan.md)・[固定 Perl と CPAN 候補の参照調査](docs/development/planning/post-m12/README.md)

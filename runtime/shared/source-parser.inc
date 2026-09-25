@@ -175,6 +175,14 @@ m3_lex_operator:
     JP Z,m4_less_token
     CP 62
     JP Z,m4_greater_token
+    CP 38
+    JP Z,m13_and_token
+    CP 124
+    JP Z,m13_or_token
+    CP 63
+    JP Z,m13_question_token
+    CP 58
+    JP Z,m13_colon_token
     CALL m2_is_word
     JP C,m2_word
     CP 123
@@ -201,6 +209,12 @@ m2_rparen:
 m2_token_eof:
     LD A,TOK_EOF
 m2_emit_token:
+    CP TOK_DEFINED
+    JP Z,m13_defined_token
+    CP TOK_WARN
+    JP Z,m13_diag_token
+    CP TOK_DIE
+    JP Z,m13_diag_token
     CP TOK_SUB
     JP Z,m11_sub_token
     CP TOK_Q
@@ -433,7 +447,7 @@ m2_checked_table:
     RET NC
     PUSH HL
     LD DE,yycheck
-    CALL m2_table_word
+    CALL m13_table_check_byte
     LD DE,(CHECK_EXPECTED)
     OR A
     SBC HL,DE

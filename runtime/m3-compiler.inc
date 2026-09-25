@@ -15,6 +15,8 @@ m3_plus_token:
     CALL m2_take
     CALL m2_peek
     JP C,m3_single_plus
+    CP 61
+    JP Z,m13_aadd_token
     CP 43
     JP NZ,m3_single_plus
     CALL m2_take
@@ -27,6 +29,8 @@ m3_minus_token:
     CALL m2_take
     CALL m2_peek
     JP C,m3_single_minus
+    CP 61
+    JP Z,m13_asub_token
     CP 62
     JP Z,m12_arrow_token
     CP 45
@@ -43,10 +47,18 @@ m3_single_minus:
     JP m2_emit_token
 m3_star_token:
     CALL m2_take
+    CALL m2_peek
+    CP 61
+    JP Z,m13_amul_token
     LD A,TOK_STAR
     JP m2_emit_token
 m3_slash_token:
     CALL m2_take
+    CALL m2_peek
+    CP 61
+    JP Z,m13_adiv_token
+    CP 47
+    JP Z,m13_dor_token
     LD A,TOK_SLASH
     JP m2_emit_token
 m3_equal_token:
@@ -243,8 +255,8 @@ m3_pad_scan:
     ADD HL,DE
     LD A,(HL)
     POP HL
-    OR A
-    JP Z,m3_pad_next
+    CP 1
+    JP NZ,m3_pad_next
     LD E,(HL)
     INC HL
     LD D,(HL)
