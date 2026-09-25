@@ -1,6 +1,6 @@
 # Z80 Perl 最小言語仕様 — M0
 
-更新日: 2026-09-22。M0〜M5 はユーザー承認済み。M6 は warn・die と診断・終了を実装・検証し、ユーザー確認待ち。[対応範囲と証拠](development/m6.md)。M7 の通し検証・成果物整備は未着手。
+更新日: 2026-09-23。M0〜M6 はユーザー承認済み。M7 は同じコアの通し検証・再現確認を完了し、ユーザー確認待ち。[仕様と最終コアの証拠の対応](m7-acceptance.md)。
 
 参照版は **Perl 5.44.0**。取得元と SHA-256 は [reference-perl.json](../reference-perl.json) に固定する。変更にはユーザーの合意が必要。以下は今回作る部分集合の仕様であり、Perl 全体との互換宣言ではない。
 
@@ -126,3 +126,5 @@ M6 の構文と実行は [perly-m6.y](../grammar/perly-m6.y)、[診断 handler](
 - [grammar-cases.json](../tests/m0/grammar-cases.json): トークン列の文法確認。異なる変数の演算など、名前と値を必要とする検査はこの試験の対象外。
 - [rejected-cases.json](../tests/m0/rejected-cases.json): 初期処理系が拒否すべきソースと検出段階。M0 時点では Z80 で未実行。M3 での拒否試験は [M3 記録](development/m3.md)へ別に保存した。
 - [M0 の実施記録](development/m0.md): 実測値、方式の選択、メモリ配分、再現手順、未確認事項。
+
+M7 では M0 の比較57例・整数15例・拒否22例をすべて M6 の最終コアで実行し、統合デモを含む固定 Perl58比較を行った。M0 の pending は当時の記録であり、現在の実行結果は [M7 の受け入れ記録](development/results/m7/acceptance.json)に保存する。

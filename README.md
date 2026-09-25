@@ -2,7 +2,7 @@
 
 最小の Perl 構文を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M0〜M5 と Web console は承認済み。M6 は実装・検証済み、ユーザー確認待ち。** `my`・undef・global・代入・16ビット四則演算・増減・print を、Perl ソース → Z80 lexer → parser → OP tree → runops の順に実行する。M4 で if・elsif・else とブロックのスコープを接続した。M5 で while と反復ごとの変数初期化に対応した。M6 で warn の継続と die の異常終了に対応した。
+**M0〜M6 と Web console は承認済み。M7 は580件の通し検証と新しい checkout での再現確認を完了し、ユーザー確認待ち。** `my`・undef・global・代入・16ビット四則演算・増減・print を、Perl ソース → Z80 lexer → parser → OP tree → runops の順に実行する。M4 で if・elsif・else とブロックのスコープを接続した。M5 で while と反復ごとの変数初期化に対応した。M6 で warn の継続と die の異常終了に対応した。
 
 ## Web console で試す
 
@@ -14,6 +14,21 @@ npm run start:m6
 ```
 
 [http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。前提ツールは下の M2 と同じ。まず「解析まで」、続いて「次の OP」で木と実行を追う。「変数と一時値」を開くと pad/global の現在値を確認できる。M5 では真偽それぞれの分岐先、LEAVE の戻り先、実際の反復履歴も確認できる。M6 では WARN/DIE と引数数、stderr、die による異常終了も表示する。[M6 の操作・検証結果](docs/development/m6.md)。`npm run start:m5` は M5。`npm run start:m4` は M4。`npm run start:m3` は M3、既存 `npm start` は文字列 print の M2 を起動する。各版のビルド先は build/web で、最後にビルドした版を配信する。
+
+## M7 の統合デモと再現確認
+
+```sh
+npm run demo:m7
+```
+
+[統合デモ](examples/m7/core.pl)で undef、変数、演算、分岐、反復、スコープ、警告後の継続を確認し、最後に `die 'hello'` を実行する。同じ M6 の Z80 バイナリを使う。[受け入れと新しい checkout からの再現手順](docs/m7-acceptance.md)、[M7 の実施記録](docs/development/m7.md)。
+
+```sh
+npm run record:m7
+npm run reproduce:m7
+```
+
+参照 Perl の構築など前提は後述。後者は一時的な新しい checkout で依存・参照 Perl・処理系を作り直して照合する。npm の取得済みキャッシュが必要。
 
 ## M6 の実演
 
@@ -107,9 +122,9 @@ python3 tools/m0/build_reference.py
 npm test
 ```
 
-構築済みなら最初のコマンドは不要。`npm test` は依存67件・M1 19件・M2 52件・Web 用実行セッション10件・M3 110件・M4 81件・M5 61件・M6 69件、計469件。`npm run test:m6` は M6 のみ。`npm run test:m5` は M5 のみ。`npm run test:m4` は M4 のみ。`npm run test:m3` は M3 のみ、`npm run test:m2` は M2 のみ、`npm run test:web` は Web 用セッションのみ。
+構築済みなら最初のコマンドは不要。`npm test` は依存67件・M1 19件・M2 52件・Web 用実行セッション10件・M3 110件・M4 81件・M5 61件・M6 69件・M7 111件、計580件。`npm run test:m7` は最終コアの受け入れ試験のみ。`npm run test:m6` は M6 のみ。`npm run test:m5` は M5 のみ。`npm run test:m4` は M4 のみ。`npm run test:m3` は M3 のみ、`npm run test:m2` は M2 のみ、`npm run test:web` は Web 用セッションのみ。
 
-現在の成果と回帰確認は `npm run record:m6` で `docs/development/results/m6/` に保存する。M1〜M5/Web console の既存の記録は当時のスナップショットとして保持する。
+現在の成果と回帰確認は `npm run record:m7` で `docs/development/results/m7/` に保存する。M1〜M6/Web console の既存の記録は当時のスナップショットとして保持する。
 
 M1 の手組み OP のデモは `npm run demo:m1`。M1 の保存済み成果物は当時の記録として維持する。
 
@@ -118,6 +133,8 @@ M1 の手組み OP のデモは `npm run demo:m1`。M1 の保存済み成果物�
 - [実装計画](docs/implementation-plan.md)
 - [言語仕様](docs/language-spec.md)
 - [M7 後の検討事項：変数の寿命・クロージャ・print・引用構文](docs/post-m7-backlog.md)
+- [M7 の受け入れ・再現・測定結果](docs/development/m7.md)
+- [仕様と証拠の対応・再現手順](docs/m7-acceptance.md)
 - [M6 の成果・検証・制限](docs/development/m6.md)
 - [M5 の成果・検証・制限](docs/development/m5.md)
 - [M4 の成果・検証・制限](docs/development/m4.md)

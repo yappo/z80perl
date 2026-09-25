@@ -1,0 +1,28 @@
+{
+  "command": "npm run record:m7",
+  "recordedAt": "2026-09-22T16:22:29.679Z",
+  "files": {
+    "summary.json": "3007821d8cd9218fe0e6fd3d73e7da322fde78135f9b75896b73466a3abb15f6",
+    "acceptance.json": "c000abd5de7af25dae4da1432bb482396c773e2fb0f5c08b59aa6138d85f11db",
+    "memory-map.json": "a48b3461cd68b5d6b3636421646201fa5cebf994f27501e710ddbb9caac04354",
+    "demo-result.json": "08108273fd4ad2ec8c1b073098222295926d8a2e7dc0d4c6ba0fc0dd18fb5b12",
+    "dependency-tests.json": "ea5531f5ae368226525f5df43def72263a0d6ae5b85ca28aa5732f0d110c8fdf",
+    "m1-tests.tap": "f0b7ecfc897028b111da04cbdfc0acace0273952a64631ad8ef0f78445f636ba",
+    "m2-tests.tap": "3b505b56e8b25d93df14e456f3d334fdee51a428f2ce5e655f56d069d896d638",
+    "web-tests.tap": "4b3d181a1bf7257ad615e67a7b67c882094ef17d008ae8af7187513f31deabf6",
+    "m3-tests.tap": "16831d385af6bd772c6169e02cd58bae938e8e09b5e6301f08e8a818bc029788",
+    "m4-tests.tap": "611fce6386a62270a2b64e6903a521c5bc88901f5acb60dfc1a43334c408f9c2",
+    "m5-tests.tap": "989adafe1dc22e324186d6fb12f90afe22c6ad9bad2ad4edac2e5c076f030640",
+    "m6-tests.tap": "6566eeea0377afadd3c1ad679c4dea792bec32ce8fec1c52462ebabbfc1d99ab",
+    "m7-tests.tap": "cc1008477af91320dfa2d3a87b2700c50908b4e7b0e888ede5d65c77e57917fa",
+    "interpreter.bin": "d2cd1712bbb03e0a205eb41981810ea7302663795c9a8f6b0a4fc85d3c3c9ab7",
+    "interpreter.lst": "8386a1206dbd8aa7085ef49b390a51e7f2108f4091bb93cc03ef3ed10d6f96ab",
+    "interpreter.sym": "05ebcdb43346c4f04fff8542bc3f5f012a1bc72540008e7500885f189f02ef35",
+    "build-report.json": "ff1fdcb96ea4e226ad284eab8f50c7bb44eb4432361a9b3f1d9e14a95547d1a8",
+    "parser-report.json": "cf4d558b991959968ed25b6ea88d3c2058eed6748f2c115c47d9bb2d8080b506",
+    "parser-tables.bin": "031e1ce26baa4f7fa492e74fce2bfb3ca12ff34f930402072bc746e57d1146fe",
+    "parser-tables.inc": "0920f76956571d36d42db3fa31b010411b3cfb04a92ea7f57baabbd8a268a3a1",
+    "parser.output": "943a7eba88d8db131249e1a00487cd5531e4f90cd31c2ca5c182bdce899d6bbf",
+    "reproduction.json": "7432745cf86da5ccb8a1858bba328415f779822a7072a0da3545aa950a7e3d37"
+  }
+}
