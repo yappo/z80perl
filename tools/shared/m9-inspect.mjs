@@ -6,7 +6,7 @@ export function inspectResult(r){
  const sv=(id,a)=>({id,tag:m[a],bank:m[a+1],address:w(a+2),length:w(a+4),integer:(w(a+2)<<16)>>16,
   refcount:id>256?w(a+6):null,bytes:m[a]===2?[...m.slice(w(a+2),w(a+2)+w(a+4))]:[]});
  const undef=sv(0,s.SHARED_UNDEF);
- const dynamicSVs=Array.from({length:s.POOL_CAPACITY},(_,i)=>sv(257+i,s.POOL_BASE+i*8)).filter(v=>v.tag!==255);
+ const dynamicSVs=(s.ABI_VERSION>=18 && !w(s.POOL_FREE_HEAD) && !w(s.POOL_LIVE))?[]:Array.from({length:s.POOL_CAPACITY},(_,i)=>sv(257+i,s.POOL_BASE+i*8)).filter(v=>v.tag!==255);
  const value=id=>id===0?undef:dynamicSVs.find(v=>v.id===id)??{id,tag:255,refcount:0};
  const names=Array.from({length:Math.min(w(s.NAME_COUNT),s.NAME_CAPACITY)},(_,i)=>{
   const a=s.NAME_BASE+i*8;return{id:i+1,name:'$'+decoder.decode(m.slice(w(a),w(a)+w(a+2)))};});

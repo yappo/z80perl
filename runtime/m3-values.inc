@@ -46,6 +46,8 @@ sv_truth:
     RET Z
     CP SV_IV
     JP Z,m3_truth_iv
+    CP SV_RV
+    JP Z,m3_truth_true
     CP SV_CODE
     JP Z,m3_truth_true
     CP SV_PV

@@ -1,0 +1,66 @@
+{
+  "method": "Interactive in-app browser at http://127.0.0.1:8080/, M18; DOM observations and step/continue controls. This is a manual browser record, not a standalone browser automation test.",
+  "binarySha256": "2559ec9b038c914f157f62ff004a7f00d5b7e80dc7676d66685525a1d2fd1012",
+  "demo": {
+    "source": "examples/m18/references.pl",
+    "sourceBytes": 430,
+    "opCount": 148,
+    "stdout": "Z80 Perl: 92\nHASH -> ARRAY\nretained: 3; current: 7\ncycle: ARRAY\n",
+    "stderr": "",
+    "exitCode": 0,
+    "tStates": 3311371,
+    "pool": {
+      "live": 14,
+      "highWater": 18
+    },
+    "heap": {
+      "used": 55,
+      "highWater": 76,
+      "live": 5
+    },
+    "sharedHash": {
+      "id": 264,
+      "references": 2,
+      "owners": [
+        260,
+        263
+      ]
+    },
+    "retainedElement": {
+      "rv": 270,
+      "referent": 261,
+      "value": 3
+    },
+    "replacementElement": {
+      "array": 262,
+      "element": 269,
+      "value": 7
+    }
+  },
+  "stepping": {
+    "source": "my $x=3; my $r=\\$x; $$r++; print $x; warn \"w\\n\"; die 'hello';",
+    "compilePause": {
+      "phase": 2,
+      "poolLive": 0,
+      "heapUsed": 0
+    },
+    "afterRefgen": {
+      "executedOp": 5,
+      "nextOp": 7,
+      "rv": 259,
+      "rvReferences": 2,
+      "referent": 257,
+      "referentValue": 3,
+      "referentReferences": 2,
+      "poolLive": 2,
+      "poolHighWater": 3,
+      "heapUsed": 0
+    },
+    "stdout": "4",
+    "stderr": "w\nhello at case.pl line 1.\n",
+    "exitCode": 35,
+    "tStates": 752607
+  },
+  "consoleErrors": [],
+  "finalScreen": "Restored and ran the default M18 references demo to normal completion."
+}

@@ -1,0 +1,527 @@
+[
+  {
+    "name": "count",
+    "source": "my %h=(a=>1,b=>undef); print scalar %h,scalar keys %h,scalar values %h;",
+    "stdout": "222",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "missing",
+    "source": "my %h; print defined $h{x}, exists $h{x}, scalar keys %h; $h{x}=undef; print exists $h{x},defined $h{x},scalar %h;",
+    "stdout": "011",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "duplicates",
+    "source": "my %h=(a=>1,a=>2,b=>3); print $h{a},$h{b},scalar %h;",
+    "stdout": "232",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "odd",
+    "source": "my %h=(a=>1,'b'); print exists $h{b},defined $h{b},scalar %h;",
+    "stdout": "12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "numeric",
+    "source": "my %h=(1=>9,-2=>7,\"\"=>3); print $h{1},$h{-2},$h{\"\"};",
+    "stdout": "973",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "fat-keyword",
+    "source": "my %h=(print=>1,if=>2,undef=>3); print $h{print},$h{if},$h{undef};",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "assign-count",
+    "source": "my %h; print scalar(%h=(a=>1,a=>2));",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "assignment-list",
+    "source": "my %h; my @a=(%h=(a=>1)); print @a;",
+    "stdout": "a1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "copy",
+    "source": "my %a=(x=>1); my %b=%a; $a{x}=2; print $b{x};",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "alias-arg-read",
+    "source": "sub f { print defined $_[0]; } my %h; f($h{x}); print exists $h{x},scalar %h;",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "alias-arg-write",
+    "source": "sub f { $_[0]++; } my %h; f($h{x}); print $h{x},exists $h{x};",
+    "stdout": "11",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "alias-for",
+    "source": "my %h=(x=>1); for my $v ($h{x}) { $v++; } print $h{x};",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "alias-for-missing",
+    "source": "my %h; for ($h{x}) { print exists $h{x}; $_=7; } print $h{x};",
+    "stdout": "17",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "values-alias",
+    "source": "my %h=(x=>1); for (values %h) { $_++; } print $h{x};",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "keys-copy",
+    "source": "my %h=(x=>1); for (keys %h) { $_=\"y\"; } print exists $h{x},exists $h{y};",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "delete",
+    "source": "my %h=(x=>1,y=>undef); print delete $h{x},exists $h{x}; print defined delete $h{y},exists $h{y}; print defined delete $h{z};",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "delete-retained",
+    "source": "my %h=(x=>4); my $f; for my $x ($h{x}) { $f=sub { return $x; }; } delete $h{x}; print $f->();",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "replace-retained",
+    "source": "my %h=(x=>4); my $f; for my $x ($h{x}) { $f=sub { return $x; }; } %h=(x=>8); print $f->(),$h{x};",
+    "stdout": "48",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "same-name",
+    "source": "my $h=1; my @h=(2); my %h=(x=>3); print $h,$h[0],$h{x};",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "scope",
+    "source": "my %h=(x=>1); {my %h=(x=>2);print $h{x};} print $h{x};",
+    "stdout": "21",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "closure",
+    "source": "sub f { my %h=(x=>1); return sub { $h{x}++; return $h{x}; }; } my $f=f();print $f->(),$f->();",
+    "stdout": "23",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "key-side-effect",
+    "source": "my $n=0;my %h; $h{++$n}=++$n; print $n,$h{2};",
+    "stdout": "22",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "undef-key",
+    "source": "my %h; $h{undef}=2; print $h{\"\"},$h{undef};",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "undef-expression-key",
+    "source": "my %h; my $u; $h{$u}=2; print $h{\"\"};",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "delete-reinsert",
+    "source": "my %h=(x=>2); print delete $h{x}; $h{x}=9;print $h{x},scalar %h;",
+    "stdout": "291",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "list-return",
+    "source": "sub f { my %h=(x=>3); return %h; } print f();",
+    "stdout": "x3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "tail-return",
+    "source": "sub f { my %h=(x=>3); %h } print scalar f();",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "return-values",
+    "source": "sub f { my %h=(x=>3); values %h } print f();",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "hash-list-alias",
+    "source": "my %h=(x=>3); sub f { $_[1]++; } f(%h);print $h{x};",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "deferred-key",
+    "source": "sub f { my $n=scalar keys %h; $_[0]=7; print $n; } my $k=\"x\";f($h{$k});print $h{x};",
+    "stdout": "07",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "empty",
+    "source": "my %h; print scalar %h,scalar keys(%h),scalar values(%h),exists($h{x});",
+    "stdout": "000",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "global",
+    "source": "print scalar %h; $h{x}=3; print $h{x},scalar %h;",
+    "stdout": "031",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "empty-clear",
+    "source": "my %h=(x=>1,y=>2); %h=(); print scalar %h,defined $h{x};",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "self-assign",
+    "source": "my %h=(x=>1,y=>2); %h=%h;print $h{x},$h{y};",
+    "stdout": "12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "swap",
+    "source": "my %h=(x=>1,y=>2); %h=(x=>$h{y},y=>$h{x});print $h{x},$h{y};",
+    "stdout": "21",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "copy-key",
+    "source": "my $k=\"x\";my %h=($k=>7);$k=\"y\";print $h{x},exists $h{y};",
+    "stdout": "7",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "long-key",
+    "source": "my $k=\"abcdefghijk\".\"abcdefghijk\";my %h; $h{$k}=9;print $h{$k};",
+    "stdout": "9",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "empty-key",
+    "source": "my %h=(\"\"=>7);print $h{\"\"},exists $h{\"\"};",
+    "stdout": "71",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "false-key",
+    "source": "my %h; $h{1==2}=8;print $h{\"\"};",
+    "stdout": "8",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "prefix-updates",
+    "source": "my %h; print ++$h{x},$h{x}++,$h{x};$h{x}+=2;print $h{x};",
+    "stdout": "2124",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "compound-string",
+    "source": "my %h=(x=>\"a\");$h{x}.=\"b\";print $h{x};",
+    "stdout": "ab",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "keys-nonalias",
+    "source": "my %h=(x=>1);sub f {$_[0]=\"y\";}f(keys %h);print exists $h{x},exists $h{y};",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "values-args",
+    "source": "my %h=(x=>1);sub f {$_[0]+=2;}f(values %h);print $h{x};",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "values-copy",
+    "source": "my %h=(x=>1);my @v=values %h;$v[0]=7;print $h{x};",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "default-for",
+    "source": "my %h=(x=>3);$_=9;for(values %h){$_++;}print $_,$h{x};",
+    "stdout": "94",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "for-values-return",
+    "source": "my %h=(x=>3);sub f {for(values %h){$_++;return $_;}return 0;}print f(),$h{x};",
+    "stdout": "44",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "delete-alias",
+    "source": "my %h=(x=>3);for my $v($h{x}){print delete $h{x};$v=8;print $v,exists $h{x};}",
+    "stdout": "38",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "delete-reinsert-alias",
+    "source": "my %h=(x=>3);for my $v($h{x}){delete $h{x};$h{x}=7;$v=8;print $v,$h{x};}",
+    "stdout": "87",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "arg-delete-alias",
+    "source": "my %h=(x=>3);sub f {delete $h{x};$_[0]=7;print $_[0],exists $h{x};}f($h{x});",
+    "stdout": "",
+    "stderr": "panic: attempt to copy value 7 to a freed scalar 105863bc8 at -e line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "arg-deferred-reset",
+    "source": "sub f {%h=(x=>4);$_[0]++;}f($h{x});print $h{x};",
+    "stdout": "5",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "deferred-captured-key",
+    "source": "sub f {$k=\"y\";$_[0]=3;}my $unused=0;$k=\"x\";f($h{$k});print $h{x},exists $h{y};",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "deferred-delete",
+    "source": "sub f {print defined $_[0]; delete $h{x};$_[0]=3;}f($h{x});print $h{x};",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "read-no-create",
+    "source": "print defined $h{x},scalar %h;",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "exists-no-create",
+    "source": "print exists $h{x},scalar %h;",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "delete-no-create",
+    "source": "print defined delete $h{x},scalar %h;",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "keys-list-context",
+    "source": "my %h=(x=>1);my @k=keys %h;print scalar @k,$k[0];",
+    "stdout": "1x",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "values-list-context",
+    "source": "my %h=(x=>1);my @v=values %h;print scalar @v,$v[0];",
+    "stdout": "11",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "context-sub",
+    "source": "my %h=(x=>1);sub f {return keys %h;}print scalar f(),f();",
+    "stdout": "1x",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "hash-scalar-condition",
+    "source": "my %h;print 1 if %h;$h{x}=1;print 2 if %h;",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "hash-short-circuit",
+    "source": "my %h=(x=>1);my @a=(1 ? %h : ());print @a;",
+    "stdout": "x1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "keyword-keys",
+    "source": "my %h=(keys=>1,values=>2,delete=>3,exists=>4);print $h{keys},$h{values},$h{delete},$h{exists};",
+    "stdout": "1234",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "fat-spaces",
+    "source": "my %h=(foo  => 3);print $h{ foo };",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "fat-comment",
+    "source": "my %h=(foo # comment\n => 3);print $h{foo};",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "delete-parens",
+    "source": "my %h=(x=>3);print delete($h{x}),exists($h{x});",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "exists-undef",
+    "source": "my %h=(x=>undef);print exists $h{x};print defined $h{x};",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "key-collision-prefix",
+    "source": "my %h=(a=>1,aa=>2,aaa=>3,b=>4);print $h{a},$h{aa},$h{aaa},$h{b};",
+    "stdout": "1234",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "delete-middle",
+    "source": "my %h=(a=>1,b=>2,c=>3);print delete $h{b};print $h{a},$h{c},scalar %h;",
+    "stdout": "2132",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "iteration-aggregate",
+    "source": "my %h=(a=>1,b=>2,c=>3);my $sum=0;for(values %h){$sum+=$_;}print $sum;",
+    "stdout": "6",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "keys-aggregate",
+    "source": "my %h=(a=>1,b=>2,c=>3);my $sum=0;for(keys %h){$sum+=$h{$_};}print $sum;",
+    "stdout": "6",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "hash-list-aggregate",
+    "source": "my %h=(a=>1,b=>2);my @a=%h;my %g=@a;print $g{a},$g{b};",
+    "stdout": "12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "nested-hash-scope",
+    "source": "my %h=(x=>1);while($h{x}<3){my %h=(y=>2);print $h{y};last;}print $h{x};",
+    "stdout": "21",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "recursive-hash",
+    "source": "sub f {my %h=(x=>shift);return $h{x} if $h{x}<2;return $h{x}+f($h{x}-1);}print f(4);",
+    "stdout": "10",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "closure-hash-clear",
+    "source": "my $f;{my %h=(x=>3);$f=sub {$h{x}++;return $h{x};};}print $f->(),$f->();",
+    "stdout": "45",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "assignment-odd-count",
+    "source": "my %h;print scalar(%h=('a'=>1,'b'));print exists $h{b};",
+    "stdout": "31",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "array-hash-names",
+    "source": "@h=(1);%h=(x=>2);$h=3;print $h[0],$h{x},$h;",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  }
+]

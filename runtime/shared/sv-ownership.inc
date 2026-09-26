@@ -7,6 +7,8 @@ sv_pool_init:
     LD BC,M9_STATE_END-M9_STATE_BASE-1
     LD (HL),0
     LDIR
+    JP pv_heap_init
+sv_pool_slots_init:
     LD HL,POOL_BASE
     LD DE,POOL_BASE+1
     LD BC,POOL_END-POOL_BASE-1
@@ -36,7 +38,7 @@ sv_pool_init_loop:
     LD (POOL_END-6),HL
     LD HL,257
     LD (POOL_FREE_HEAD),HL
-    JP pv_heap_init
+    RET
 ; Validate a pool ID and calculate its address, including free slots.
 sv_pool_address:
     LD DE,257
@@ -116,6 +118,14 @@ sv_release:
     OR E
     POP HL
     JP NZ,sv_owner_done
+    PUSH HL
+    LD HL,0
+    ADD HL,SP
+    LD DE,CPU_STACK_MIN+128
+    OR A
+    SBC HL,DE
+    JP C,error_cpu_stack
+    POP HL
     CALL pv_release_value
     LD (HL),255
     INC HL

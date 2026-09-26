@@ -132,6 +132,16 @@ m15_argument_tree:
     JP Z,m15_argument_scalar
     CP OP_GVSV
     JP Z,m15_argument_scalar
+    CP OP_RV2SV
+    JP Z,m15_argument_done
+    CP OP_RV2AV
+    JP Z,m15_argument_array
+    CP OP_RV2HV
+    JP Z,m15_argument_array
+    CP OP_AINDEX
+    JP Z,m15_argument_array
+    CP OP_HINDEX
+    JP Z,m15_argument_array
     CP OP_HV
     JP Z,m15_argument_array
     CP OP_VALUES
@@ -166,6 +176,10 @@ m15_argument_array:
     OR A
     JP Z,m16_argument_deferred
     LD A,(HL)
+    CP OP_AINDEX
+    JP Z,m17_argument_element
+    CP OP_HINDEX
+    JP Z,m17_argument_element
     CP OP_HELEM
     JP Z,m17_argument_element
     CP OP_AELEM
@@ -217,6 +231,10 @@ m15_context:
     JP Z,m15_context_call
     CP OP_LIST
     JP Z,m15_context_list
+    CP OP_RV2AV
+    JP Z,m15_context_flag
+    CP OP_RV2HV
+    JP Z,m15_context_flag
     CP OP_HV
     JP Z,m15_context_flag
     CP OP_KEYS
@@ -345,6 +363,10 @@ m15_build_discard:
     LD HL,(SEM_ROOT)
     CALL resolve_op
     LD A,(HL)
+    CP OP_RV2AV
+    JP Z,m15_mark_discard
+    CP OP_RV2HV
+    JP Z,m15_mark_discard
     CP OP_HV
     JP Z,m15_mark_discard
     CP OP_KEYS

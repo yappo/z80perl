@@ -113,6 +113,16 @@ m14_lvalue:
     PUSH HL
     CALL resolve_op
     LD A,(HL)
+    CP OP_RV2SV
+    JP Z,m18_lvalue_deref
+    CP OP_RV2AV
+    JP Z,m18_lvalue_deref
+    CP OP_RV2HV
+    JP Z,m18_lvalue_deref
+    CP OP_AINDEX
+    JP Z,m14_lvalue_element
+    CP OP_HINDEX
+    JP Z,m14_lvalue_element
     CP OP_PADSV
     JP Z,m14_lvalue_scalar
     CP OP_GVSV
@@ -184,6 +194,10 @@ m14_action_assign:
     LD HL,(SEM_ROOT)
     CALL resolve_op
     LD A,(HL)
+    CP OP_RV2AV
+    JP Z,m14_action_list_assign
+    CP OP_RV2HV
+    JP Z,m14_action_list_assign
     CP OP_HV
     JP Z,m14_action_list_assign
     CP OP_HVREF
@@ -372,6 +386,12 @@ m14_scalar_lvalue:
     LD HL,(SEM_ROOT)
     CALL resolve_op
     LD A,(HL)
+    CP OP_RV2SV
+    JP Z,m14_scalar_lvalue_ok
+    CP OP_AINDEX
+    JP Z,m14_scalar_lvalue_ok
+    CP OP_HINDEX
+    JP Z,m14_scalar_lvalue_ok
     CP OP_PADSV
     JP Z,m14_scalar_lvalue_ok
     CP OP_GVSV

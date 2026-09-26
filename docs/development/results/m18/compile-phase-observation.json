@@ -1,0 +1,22 @@
+{
+  "method": "Pause ExecutionSession at the first phase 4 notification, before parser reductions and before SV/heap materialization; assert empty observer objects and unchanged parser tables.",
+  "phase": 4,
+  "pool": {
+    "capacity": 512,
+    "live": 0,
+    "free": 512,
+    "highWater": 0,
+    "freeHead": 0
+  },
+  "heap": {
+    "capacity": 4096,
+    "used": 0,
+    "highWater": 0,
+    "live": 0,
+    "blocks": [],
+    "initialized": false
+  },
+  "referenceCount": 0,
+  "dynamicSVCount": 0,
+  "tableBytesPreserved": true
+}

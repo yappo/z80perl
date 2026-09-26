@@ -156,20 +156,22 @@ m2_token_start:
     CP 41
     JP Z,m2_rparen
     CP 37
-    JP Z,m17_hash_token
+    JP Z,m18_hash_token
     CP 64
-    JP Z,m14_array_token
+    JP Z,m18_array_token
     CP 91
     JP Z,m14_lbracket
     CP 93
     JP Z,m14_rbracket
     CP 36
-    JP Z,m14_scalar_token
+    JP Z,m18_scalar_token
     CP 48
     JP C,m3_lex_operator
     CP 58
     JP C,m3_integer_token
 m3_lex_operator:
+    CP 92
+    JP Z,m18_refgen_token
     CP 46
     JP Z,m10_dot
     CP 43
@@ -199,7 +201,7 @@ m3_lex_operator:
     CALL m2_is_word
     JP C,m2_word
     CP 123
-    JP Z,m4_lbrace
+    JP Z,m18_lbrace
     CP 125
     JP Z,m4_rbrace
     JP m2_error_lexical
@@ -222,6 +224,8 @@ m2_rparen:
 m2_token_eof:
     LD A,TOK_EOF
 m2_emit_token:
+    CP TOK_REF
+    JP Z,m18_ref_keyword
     CP TOK_EXISTS
     JP Z,m17_exists_keyword
     CP TOK_DELETE

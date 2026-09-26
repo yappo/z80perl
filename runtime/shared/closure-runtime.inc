@@ -1,3 +1,19 @@
+; Unit records: parent:u8, anonymous:u8, entry:u16, root:u16, named CV:u16.
+m12_unit_address:
+    LD A,H
+    OR L
+    JP Z,error_op
+    PUSH HL
+    LD DE,(UNIT_COUNT)
+    OR A
+    SBC HL,DE
+    JP C,m12_unit_valid
+    JP NZ,error_op
+m12_unit_valid:
+    POP HL
+    DEC HL
+    LD DE,UNIT_BASE
+    JP m3_sv_address
 ; Code payload: unit:u16, capture-count:u16, (binding:u16, SV:u16)*.
 ; Uses the same first-fit heap as PVs. The block count owns code objects.
 m12_init:

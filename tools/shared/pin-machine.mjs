@@ -6,9 +6,9 @@ export const PORT = Object.freeze({ stdout: 0xf0, stderr: 0xf1, exit: 0xf2,
 
 export class PinMachine {
   constructor(image, { maxTstates = 1_000_000, traceLimit = 4096,
-    memoryFill = 0, prepareMemory, writableRanges, probePorts = {}, stackPhases = [2] } = {}) {
+    memoryFill = 0, prepareMemory, writableRanges, compileReadOnlyRanges = [], probePorts = {}, stackPhases = [2] } = {}) {
     if (!Number.isSafeInteger(maxTstates) || maxTstates < 1) throw new Error('Invalid T-state budget');
-    this.options = { maxTstates, traceLimit, writableRanges, probePorts, stackPhases };
+    this.options = { maxTstates, traceLimit, writableRanges, compileReadOnlyRanges, probePorts, stackPhases };
     this.memory = new Uint8Array(65536).fill(memoryFill);
     if (image.origin < 0 || image.origin + image.binary.length > this.memory.length) throw new Error('Image too large');
     this.memory.set(image.binary, image.origin);
@@ -69,6 +69,7 @@ export class PinMachine {
         if (options.writableRanges && !options.writableRanges.some(([a, b]) => address >= a && address < b)) {
           throw new Error(`Write outside allowed RAM: ${address.toString(16)}`);
         }
+        if (this.phase === 4 && options.compileReadOnlyRanges.some(([a,b]) => address >= a && address < b)) throw new Error(`Write into active compiler tables/code: ${address.toString(16)}`);
         this.memory[address] = value;
         this.writes.set(address, (this.writes.get(address) ?? 0) + 1);
       } else this.output(address, value, state);

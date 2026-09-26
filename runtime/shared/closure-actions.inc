@@ -1,19 +1,3 @@
-; Unit records: parent:u8, anonymous:u8, entry:u16, root:u16, named CV:u16.
-m12_unit_address:
-    LD A,H
-    OR L
-    JP Z,error_op
-    PUSH HL
-    LD DE,(UNIT_COUNT)
-    OR A
-    SBC HL,DE
-    JP C,m12_unit_valid
-    JP NZ,error_op
-m12_unit_valid:
-    POP HL
-    DEC HL
-    LD DE,UNIT_BASE
-    JP m3_sv_address
 ; Allocate a lexical definition unit, A=anonymous flag.
 m12_new_unit:
     PUSH AF

@@ -44,6 +44,21 @@ m17_builtin:
     CALL m3_action_second
     POP AF
 m17_rekind_root:
+    PUSH AF
+    LD HL,(SEM_ROOT)
+    CALL resolve_op
+    LD A,(HL)
+    CP OP_RV2HV
+    JP NZ,m18_hash_rekind
+    LD DE,10
+    ADD HL,DE
+    POP AF
+    SUB OP_HV
+    SUB 2
+    LD (HL),A
+    RET
+m18_hash_rekind:
+    POP AF
     LD HL,(SEM_ROOT)
     JP m14_rekind
 m17_action_keys_call:
@@ -68,6 +83,12 @@ m17_element_builtin:
     LD HL,(SEM_ROOT)
     CALL resolve_op
     LD A,(HL)
+    CP OP_HINDEX
+    JP NZ,m18_named_element_builtin
+    POP AF
+    ADD A,OP_REXISTS-OP_EXISTS
+    JP m17_rekind_root
+m18_named_element_builtin:
     CP OP_HELEM
     JP NZ,m13_error_lvalue
     POP AF

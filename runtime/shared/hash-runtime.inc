@@ -17,6 +17,8 @@ m17_hvref_ready:
     CALL push_sv
     JP op_next
 m17_hash_target:
+    BIT 7,(IX+1)
+    JP NZ,m18_indirect_container
     CALL m3_target
     LD (HL),SV_HV
     LD HL,(ASSIGN_TARGET)

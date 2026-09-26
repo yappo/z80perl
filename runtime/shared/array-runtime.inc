@@ -89,6 +89,8 @@ m14_avref_ready:
     CALL push_sv
     JP op_next
 m14_array_target:
+    BIT 7,(IX+1)
+    JP NZ,m18_indirect_container
     CALL m3_target
     LD (HL),SV_AV
     LD HL,(ASSIGN_TARGET)
@@ -123,6 +125,8 @@ m14_av_empty:
     LD (AV_LENGTH),HL
     RET
 m14_av_binding:
+    BIT 7,(IX+1)
+    JP NZ,m18_indirect_container
     LD L,(IX+10)
     LD H,(IX+11)
     CALL binding_slot
