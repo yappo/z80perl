@@ -52,6 +52,7 @@
           <div class="stack-grid"><div><div class="stack-heading"><span>parser の使用量</span><span id="parser-bytes">0 / 2,048 B</span></div><meter id="parser-meter" min="0" max="2048" value="0" aria-label="parser スタック使用量"></meter></div><div><div class="stack-heading"><span>値スタック</span><span id="value-bytes">0 / 2,048 B</span></div><meter id="value-meter" min="0" max="2048" value="0" aria-label="値スタック使用量"></meter></div></div>
           <div class="stack-values"><span class="micro">STACK · SV IDs</span><div id="stack-values">空</div></div>
           <details id="calls-panel" class="register-details" hidden><summary>関数と呼び出しフレーム</summary><pre id="calls-state"></pre></details>
+          <details id="loops-panel" class="register-details" hidden><summary>ループと反復変数</summary><pre id="loops-state"></pre></details>
           <details id="closures-panel" class="register-details" hidden><summary>クロージャと捕捉した変数</summary><pre id="closures-state"></pre></details>
           <details id="variables-panel" class="register-details" hidden><summary>変数と一時値</summary><pre id="variables-state"></pre></details>
           <details class="register-details"><summary>レジスタ・確保量・段階の履歴</summary><div id="registers" class="register-grid"></div><div id="memory-summary"></div><ol id="phase-history"></ol></details>

@@ -393,6 +393,7 @@ m11_return_finish:
     CALL sv_release
     JP m11_return_finish
 m11_return_restore:
+    CALL m16_return_loops
     CALL m14_restore_marks
     CALL m11_frame
     LD (CALL_CURSOR),HL

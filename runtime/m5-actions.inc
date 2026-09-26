@@ -8,6 +8,7 @@ m5_action_while:
     LD DE,THEN_SEM
     CALL m4_rhs_copy
     CALL m3_token_line
+m5_build_while:
     LD HL,(SEM_LINE)
     LD (BRANCH_LINE),HL
     LD HL,(CONDITION_SEM)

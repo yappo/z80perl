@@ -3,7 +3,7 @@
 作成日: 2026-09-16  
 更新日: 2026-09-26
 
-**最新の状態:** M14をユーザー指定でmainの `c8381b6` にコミットし、承認されたM15を実装・検証済み、ユーザー確認待ち。[引数と戻り値の仕様](m15-arguments.md)／[M15記録](development/m15.md)。M15のcommitとM16開始は別途指示を受ける。将来のCPAN対象はClass::Accessor::Lite 0.08。以下の開始未指示・確認待ちは過去時点の履歴。
+**最新の状態:** M15をユーザー承認後mainの `3670189` にコミットし、M16のforeach・文修飾子・ループ制御を実装・検証済み、ユーザー確認待ち。1266試験・固定Perl687比較・実ブラウザ確認を完了。[M16契約](m16-loops.md)／[M16記録](development/m16.md)。最新の指示によりメモリバンクは今回考慮しない。M16の承認・commit・push・M17開始は未指示。将来のCPAN対象はClass::Accessor::Lite 0.08。以下の開始未指示・確認待ちは過去時点の履歴。
 
 状態: M7 までの実装・検証を完了し、`da8edc8` へコミット済み。追加の [M8〜M12 実施計画](post-m7-implementation-plan.md)に従い、M8〜M11 は承認・コミット済み。M12 のクロージャと統合再現を実装・検証し、ユーザー確認待ち。現在の差分は [M8](m8-expressions.md)・[M9](m9-ownership.md)・[M10](m10-strings.md)・[M11](m11-subroutines.md)・[M12](m12-closures.md)、結果は [M12 記録](development/m12.md)。
 関連文書: [プレゼン計画](presentation-plan.md)

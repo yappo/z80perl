@@ -241,6 +241,8 @@ m11_mark_tail:
     LD A,(HL)
     CP OP_DISCARD
     JP Z,m11_tail_expression
+    CP OP_LOOP_ENTER
+    JP Z,m16_tail_loop
     CP OP_ENTER
     JP Z,m11_tail_enter_address
     CP OP_COND_EXPR

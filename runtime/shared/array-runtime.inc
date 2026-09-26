@@ -392,6 +392,7 @@ pp_dup:
     JP op_next
 ; STORE flags 0: RHS,target; flags 1: target,RHS (compound assignment).
 pp_store:
+    CALL m16_validate_store
     CALL pop_sv
     PUSH HL
     CALL pop_sv

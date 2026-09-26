@@ -84,6 +84,10 @@ pp_cond_expr:
     PUSH AF
     CALL sv_release
     POP AF
+    BIT 3,(IX+1)
+    JP Z,m16_condition_ready
+    XOR 1
+m16_condition_ready:
     OR A
     JP Z,m4_branch_false
     LD L,(IX+4)

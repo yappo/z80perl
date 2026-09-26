@@ -35,6 +35,8 @@ boot:
     OR A
     SBC HL,DE
     JP NC,error_image
+    CALL pv_storage_init
+    CALL m16_loop_init
     CALL m12_prepare_named
     LD A,2
     OUT (PORT_PHASE),A
@@ -134,6 +136,16 @@ resolve_op_valid:
 resolve_sv:
     CALL resolve_sv_raw
     LD A,(HL)
+    OR A
+    JP NZ,m16_resolve_nonundef
+    ; Readonly belongs to the source slot, not to a copied undef value.
+    INC HL
+    BIT 7,(HL)
+    DEC HL
+    RET Z
+    LD HL,SHARED_UNDEF
+    RET
+m16_resolve_nonundef:
     CP SV_ALIAS
     RET NZ
     JP m15_read_alias

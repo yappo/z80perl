@@ -205,6 +205,7 @@ m4_action_if:
     LD DE,ELSE_SEM
     CALL m4_rhs_copy
     CALL m3_token_line
+m4_build_if:
     LD HL,(SEM_LINE)
     LD (BRANCH_LINE),HL
     LD HL,(CONDITION_SEM)

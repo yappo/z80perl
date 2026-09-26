@@ -1,0 +1,90 @@
+{
+  "stage": "M16",
+  "recordedAt": "2026-09-26T03:32:37.754Z",
+  "method": "Manual in-app browser actions and DOM observations; not an automated browser test suite",
+  "binarySha256": "8bba5a9614f5a3788665e01d3f323493dbfa8671e15c883fac981ba61682a3ca",
+  "cases": [
+    {
+      "name": "default demo",
+      "sourceFile": "examples/m16/loops.pl",
+      "status": "正常終了",
+      "stdout": "updated: 1121314\nrestored: 99\ncaptured: 11,13\n12\nZ80Perl\n",
+      "stderr": "",
+      "loops": {
+        "depth": 0,
+        "highWaterBytes": 32
+      }
+    },
+    {
+      "name": "compile, OP step, resume through warn and die",
+      "source": "my @a=(1,2); my $x=9; for $x (@a) { $x++; next; } print $x,@a; warn \"w\\n\"; die 'hello';",
+      "compiled": {
+        "stdout": "",
+        "stderr": "",
+        "opCount": 38,
+        "iter": {
+          "id": 24,
+          "line": 1
+        },
+        "loopExit": {
+          "id": 25,
+          "line": 1
+        }
+      },
+      "paused": {
+        "steps": 18,
+        "loopDepth": 1,
+        "highWaterBytes": 32,
+        "entry": 16,
+        "body": 22,
+        "next": 24,
+        "exit": 25,
+        "bindingId": 258,
+        "savedValue": 260,
+        "listId": 261,
+        "index": 1
+      },
+      "finished": {
+        "stdout": "923",
+        "stderr": "w\nhello at case.pl line 1.\n",
+        "loopDepth": 0,
+        "exitCode": 35
+      }
+    },
+    {
+      "name": "readonly undef value copy",
+      "source": "for (undef) { my $x=$_; $x++; print $x; }",
+      "stdout": "1",
+      "stderr": "",
+      "status": "正常終了"
+    },
+    {
+      "name": "readonly literal fatal state after observer fix",
+      "source": "for (1) { $_++; }",
+      "stdout": "",
+      "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+      "status": "ランタイムエラー",
+      "exitCode": 50,
+      "tstates": 444574,
+      "loops": {
+        "depth": 1,
+        "highWaterBytes": 32,
+        "entry": 3,
+        "body": 7,
+        "next": 9,
+        "exit": 10,
+        "bindingId": 385,
+        "savedValue": 0,
+        "listId": 257,
+        "index": 1
+      },
+      "binding": {
+        "name": "$_",
+        "svId": 1,
+        "integer": 1
+      },
+      "opTreeVisible": true
+    }
+  ],
+  "finding": "The first readonly literal check exposed a binding inspector that only resolved dynamic SVs. M16 now resolves constant SVs too; the final browser check displayed the preserved frame and value correctly."
+}

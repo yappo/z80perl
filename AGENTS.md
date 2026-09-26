@@ -1,6 +1,8 @@
 # このプロジェクトで維持する決定
 
-- 最新の承認: ユーザーの「ok, commit and goto M15」に従い、M14をmainの `c8381b6` にコミットし、M15の引数・`@_`・list返却・wantarrayを実装・検証した。1165試験・固定Perl604比較・実ブラウザ確認を完了し、ユーザー確認待ち。現在の契約と記録は `docs/m15-arguments.md` と `docs/development/m15.md`。M15のcommit、M16開始、pushは別途指示を受ける。
+- 最新の作業（2026-09-26）: M15はユーザー承認後、mainの `3670189` にコミット済み。「ok, commit and goto M16」と、その後の「メモリバンク機構はまだ考慮せずにM16を続けなさい」に従いM16を実装・検証済み、ユーザー確認待ち。1266試験・固定Perl687比較と実ブラウザ確認を完了。契約は `docs/m16-loops.md`、記録は `docs/development/m16.md`。今回はメモリバンクを検討・実装しない。解析表の254という境界は旧保存形式の都合であり、CPUの限界やバンク導入の根拠として扱わない。M16の承認・commit・push・M17開始はまだ受けていない。
+- 2026-09-26 のユーザー指定: 明確な履歴改変の指示がない限り、既存コミットを amend・rebase・reset 等で書き換えない。force push（`--force-with-lease` を含む）も明確な指示なしに実施しない。通常の commit・修正依頼は履歴改変の許可ではなく、コミット後の修正は追加コミットで行う。M15 の amend は今回限りの例外として許可されたもので、今後の許可として扱わない。
+- 過去の承認（M15完了時点）: ユーザーの「ok, commit and goto M15」に従い、M14をmainの `c8381b6` にコミットし、M15の引数・`@_`・list返却・wantarrayを実装・検証した。1165試験・固定Perl604比較・実ブラウザ確認を完了し、ユーザー確認待ち。現在の契約と記録は `docs/m15-arguments.md` と `docs/development/m15.md`。M15のcommit、M16開始、pushは別途指示を受ける。
 - M14の1,089試験・固定Perl534比較・実ブラウザ確認は `docs/development/m14.md` に当時の記録として保持する。myの名前は文終了後に可視化する。Perl5.44.0のpragmaなしの設定で比較し、`//`にuse featureを要求しない。引数の未存在要素は渡すだけで配列を伸ばさず、書き込み時に作る。`@_`は呼び出しごとに復帰し、クロージャに暗黙捕捉しない。
 - 将来のCPAN対象はユーザーが選んだ **Class::Accessor::Lite 0.08**。原本hashは `docs/development/planning/post-m12/cpan-candidates.json`。以下の対象未決定は選定前の履歴であり、現在の対象を自動変更しない。
 - 作業前に `docs/implementation-plan.md`、`docs/language-spec.md`、現在の段階の `docs/development/` の記録を確認する。確定済みの要件を実装都合で変更しない。

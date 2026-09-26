@@ -312,12 +312,14 @@ m15_release_alias:
     JP pv_owner_done
 ; HL owned possibly-deferred ID -> owned writable ID.
 m15_owned_writable:
+    ; Keep the input owner visible if writable validation terminates execution.
     PUSH HL
+    CALL push_owned_sv
+    POP HL
     CALL m15_writable
     CALL sv_retain
-    POP DE
     PUSH HL
-    EX DE,HL
+    CALL pop_sv
     CALL sv_release
     POP HL
     RET
@@ -333,6 +335,10 @@ m15_writable:
 m15_writable_pool:
     PUSH HL
     CALL resolve_sv_raw
+    INC HL
+    BIT 7,(HL)
+    JP NZ,m15_readonly
+    DEC HL
     LD A,(HL)
     CP SV_ALIAS
     JP Z,m15_write_alias

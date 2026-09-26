@@ -78,6 +78,9 @@ m15_call_node:
     LD (NODE_FLAGS),A
     JP m3_statement_node
 m15_prepare_arguments:
+    XOR A
+    LD (LOOP_BUILD_KIND),A
+m16_prepare_arguments_common:
     LD HL,(SEM_ROOT)
     LD A,H
     OR L
@@ -153,6 +156,17 @@ m15_argument_scalar:
     CALL m14_rekind
     JP m15_argument_done
 m15_argument_array:
+    LD A,(LOOP_BUILD_KIND)
+    OR A
+    JP Z,m16_argument_deferred
+    LD A,(HL)
+    CP OP_AELEM
+    JP NZ,m16_argument_deferred
+    INC HL
+    SET 0,(HL)
+    RES 1,(HL)
+    JP m15_argument_done
+m16_argument_deferred:
     INC HL
     SET 1,(HL)
     JP m15_argument_done

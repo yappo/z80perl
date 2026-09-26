@@ -1,5 +1,12 @@
 INCLUDE "shared/keyword-scan.inc"
 m4_keywords:
+    DB 3,TOK_FOR,"for"
+    DB 7,TOK_FOR,"foreach"
+    DB 6,TOK_UNLESS,"unless"
+    DB 5,TOK_UNTIL,"until"
+    DB 4,TOK_LAST,"last"
+    DB 4,TOK_NEXT,"next"
+    DB 4,TOK_REDO,"redo"
     DB 9,TOK_WANTARRAY,"wantarray"
     DB 6,TOK_SCALAR,"scalar"
     DB 4,TOK_PUSH,"push"
