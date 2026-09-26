@@ -1,6 +1,11 @@
 ; Named, argument-free calls. Perl calls use resident frames, not recursive
 ; Z80 CALLs. SV ownership moves to/from pad-save cells on recursive entry.
 m11_init:
+    LD HL,M14_STATE_BASE
+    LD DE,M14_STATE_BASE+1
+    LD BC,M14_STATE_END-M14_STATE_BASE-1
+    LD (HL),0
+    LDIR
     LD HL,M11_STATE_BASE
     LD DE,M11_STATE_BASE+1
     LD BC,M11_STATE_END-M11_STATE_BASE-1
@@ -130,6 +135,7 @@ m11_assignment_result:
     CALL m11_record_result
     JP m3_statement_done
 m11_update_result:
+    CALL m14_update_result
     BIT 1,(IX+1)
     JP Z,m11_assignment_result
     BIT 2,(IX+1)
@@ -232,6 +238,7 @@ m12_enter_code:
     OR A
     SBC HL,DE
     JP NC,m11_error_depth
+    CALL m14_save_marks
     LD HL,(CALL_SP)
     LD (CALL_CURSOR),HL
     LD E,(IX+4)
@@ -388,6 +395,7 @@ m11_return_finish:
     CALL sv_release
     JP m11_return_finish
 m11_return_restore:
+    CALL m14_restore_marks
     CALL m11_frame
     LD (CALL_CURSOR),HL
     LD E,(HL)

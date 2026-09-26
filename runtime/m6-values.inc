@@ -9,6 +9,11 @@ m6_diagnostic:
     LD (DIAG_FATAL),A
     XOR A
     LD (DIAG_LAST),A
+    BIT 4,(IX+1)
+    JP Z,m14_diag_static
+    CALL m14_output_range
+    JP m6_argument
+m14_diag_static:
     LD L,(IX+10)
     LD H,(IX+11)
     LD A,H

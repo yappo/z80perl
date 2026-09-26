@@ -172,26 +172,6 @@ m3_expression_result:
     LD HL,1
     LD (SEM_COUNT),HL
     RET
-m3_action_arguments:
-    CALL m3_action_first
-    CALL m3_third_right
-    LD HL,(SEM_LAST)
-    LD DE,(RIGHT_SEM)
-    CALL m2_link_next
-    LD HL,(SEM_SPARE)
-    LD DE,(RIGHT_SEM+4)
-    CALL m2_link_sibling
-    LD HL,(RIGHT_SEM+2)
-    LD (SEM_LAST),HL
-    LD HL,(RIGHT_SEM+4)
-    LD (SEM_SPARE),HL
-    LD HL,(SEM_COUNT)
-    INC HL
-    LD (SEM_COUNT),HL
-    LD HL,0
-    LD (SEM_VAR),HL
-    RET
-
 m3_action_print:
     CALL m3_action_second
     CALL m3_token_line
@@ -222,51 +202,6 @@ m3_my_flags:
     LD A,OP_DECLARE
     LD (NODE_KIND),A
     JP m3_statement_node
-m3_action_assign:
-    CALL m3_third_right
-    CALL m3_load_right
-    CALL m3_token_line
-    LD L,(IX+2)
-    LD H,(IX+3)
-    LD (NAME_ID),HL
-    CALL m3_resolve_name
-    LD (NODE_OPERAND),HL
-    LD A,OP_SASSIGN
-    LD (NODE_KIND),A
-    XOR A
-    LD (NODE_FLAGS),A
-    JP m3_statement_node
-m3_action_preinc:
-    LD A,OP_INC
-    JP m3_update_second
-m3_action_predec:
-    LD A,OP_DEC
-m3_update_second:
-    LD HL,0
-    LD (UPDATE_OLD),HL
-    LD (NODE_KIND),A
-    CALL m3_token_line
-    LD L,(IX+18)
-    LD H,(IX+19)
-    JP m3_update_name
-m3_action_postinc:
-    LD A,OP_INC
-    JP m3_update_first
-m3_action_postdec:
-    LD A,OP_DEC
-m3_update_first:
-    LD HL,2
-    LD (UPDATE_OLD),HL
-    LD (NODE_KIND),A
-    CALL m3_token_line
-    LD L,(IX+2)
-    LD H,(IX+3)
-m3_update_name:
-    LD (NAME_ID),HL
-    CALL m3_resolve_name
-    LD (NODE_OPERAND),HL
-    LD A,(UPDATE_OLD)
-    LD (NODE_FLAGS),A
 m3_statement_node:
     CALL m3_make_node
     LD DE,(SEM_ROOT)

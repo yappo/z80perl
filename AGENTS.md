@@ -1,6 +1,7 @@
 # このプロジェクトで維持する決定
 
-- 現在はM13の[一般式の契約](docs/m13-expressions.md)まで実装済み。myの名前は文終了後に可視化する。Perl5.44.0のpragmaなしの設定で比較し、`//`にuse featureを要求しない。次のM14は承認まで開始しない。
+- 最新の承認: ユーザーの「git commit して M14 にすすんで」に従い、M13をmainの `72772b5` にコミットし、M14のリスト文脈・配列を開始した。以下のM14未承認は当時の履歴。M14完了後のcommit、M15開始、pushは別途指示を受ける。
+- 現在はM14の[配列とlistの契約](docs/m14-arrays.md)まで実装・検証済み、ユーザー確認待ち・未コミット。1,089試験・固定Perl534比較・実ブラウザ確認は `docs/development/m14.md`。M15は承認まで開始しない。subへの引数・list返却・wantarrayはM15であり、M14の一般カンマ対応だけで実装済みとしない。myの名前は文終了後に可視化する。Perl5.44.0のpragmaなしの設定で比較し、`//`にuse featureを要求しない。
 - 将来のCPAN対象はユーザーが選んだ **Class::Accessor::Lite 0.08**。原本hashは `docs/development/planning/post-m12/cpan-candidates.json`。以下の対象未決定は選定前の履歴であり、現在の対象を自動変更しない。
 - 作業前に `docs/implementation-plan.md`、`docs/language-spec.md`、現在の段階の `docs/development/` の記録を確認する。確定済みの要件を実装都合で変更しない。
 - M0〜M7 と、追加計画の M8〜M12、M12 後の各 M は一段階ずつ実施する。各 M の成果物・実際に行った検証・未確認事項をユーザーへ提示し、明示的な OK があるまで次の M に着手しない。

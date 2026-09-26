@@ -1,0 +1,749 @@
+{
+  "intervals": "start inclusive, end exclusive",
+  "regions": [
+    {
+      "name": "header",
+      "start": 192,
+      "end": 204,
+      "capacityBytes": 12
+    },
+    {
+      "name": "runtime",
+      "start": 256,
+      "end": 8041,
+      "capacityBytes": 7785
+    },
+    {
+      "name": "frontend",
+      "start": 8192,
+      "end": 16251,
+      "capacityBytes": 8059
+    },
+    {
+      "name": "heap",
+      "start": 16384,
+      "end": 20480,
+      "capacityBytes": 4096
+    },
+    {
+      "name": "tables",
+      "start": 20480,
+      "end": 24492,
+      "capacityBytes": 4012
+    },
+    {
+      "name": "source",
+      "start": 24576,
+      "end": 28672,
+      "capacityBytes": 4096
+    },
+    {
+      "name": "const",
+      "start": 28672,
+      "end": 32768,
+      "capacityBytes": 4096
+    },
+    {
+      "name": "op",
+      "start": 32768,
+      "end": 40960,
+      "capacityBytes": 8192
+    },
+    {
+      "name": "name",
+      "start": 40960,
+      "end": 43008,
+      "capacityBytes": 2048
+    },
+    {
+      "name": "pad",
+      "start": 43008,
+      "end": 44032,
+      "capacityBytes": 1024
+    },
+    {
+      "name": "global",
+      "start": 44032,
+      "end": 45056,
+      "capacityBytes": 1024
+    },
+    {
+      "name": "sv",
+      "start": 45056,
+      "end": 47104,
+      "capacityBytes": 2048
+    },
+    {
+      "name": "parser",
+      "start": 47104,
+      "end": 49152,
+      "capacityBytes": 2048
+    },
+    {
+      "name": "value",
+      "start": 49152,
+      "end": 51200,
+      "capacityBytes": 2048
+    },
+    {
+      "name": "runtime-state",
+      "start": 51200,
+      "end": 51212,
+      "capacityBytes": 12
+    },
+    {
+      "name": "lexer-state",
+      "start": 51232,
+      "end": 51308,
+      "capacityBytes": 76
+    },
+    {
+      "name": "scalar-state",
+      "start": 51456,
+      "end": 51584,
+      "capacityBytes": 128
+    },
+    {
+      "name": "branch-state",
+      "start": 51712,
+      "end": 51792,
+      "capacityBytes": 80
+    },
+    {
+      "name": "diagnostic-state",
+      "start": 51792,
+      "end": 51794,
+      "capacityBytes": 2
+    },
+    {
+      "name": "ownership-state",
+      "start": 51808,
+      "end": 51824,
+      "capacityBytes": 16
+    },
+    {
+      "name": "array-state",
+      "start": 51824,
+      "end": 51968,
+      "capacityBytes": 144
+    },
+    {
+      "name": "string-state",
+      "start": 51968,
+      "end": 52032,
+      "capacityBytes": 64
+    },
+    {
+      "name": "sub-state",
+      "start": 52032,
+      "end": 52112,
+      "capacityBytes": 80
+    },
+    {
+      "name": "expression-state",
+      "start": 52112,
+      "end": 52224,
+      "capacityBytes": 112
+    },
+    {
+      "name": "calls",
+      "start": 52224,
+      "end": 52736,
+      "capacityBytes": 512
+    },
+    {
+      "name": "functions",
+      "start": 52736,
+      "end": 53248,
+      "capacityBytes": 512
+    },
+    {
+      "name": "pool",
+      "start": 53248,
+      "end": 57344,
+      "capacityBytes": 4096
+    },
+    {
+      "name": "saved-pads",
+      "start": 57344,
+      "end": 59392,
+      "capacityBytes": 2048
+    },
+    {
+      "name": "units",
+      "start": 59392,
+      "end": 59904,
+      "capacityBytes": 512
+    },
+    {
+      "name": "captures",
+      "start": 59904,
+      "end": 60416,
+      "capacityBytes": 512
+    },
+    {
+      "name": "seeds",
+      "start": 60416,
+      "end": 60672,
+      "capacityBytes": 256
+    },
+    {
+      "name": "scope",
+      "start": 60672,
+      "end": 60928,
+      "capacityBytes": 256
+    },
+    {
+      "name": "compile_scope",
+      "start": 60928,
+      "end": 61184,
+      "capacityBytes": 256
+    },
+    {
+      "name": "closure-state",
+      "start": 61184,
+      "end": 61440,
+      "capacityBytes": 256
+    },
+    {
+      "name": "cpu-stack",
+      "start": 61440,
+      "end": 65534,
+      "capacityBytes": 4094
+    }
+  ],
+  "measuredMaxima": {
+    "source": {
+      "bytes": 4096,
+      "cases": [
+        "source4096",
+        "source4097"
+      ]
+    },
+    "constants": {
+      "bytes": 79,
+      "cases": [
+        "core-demo",
+        "trace-retained",
+        "trace-discarded"
+      ]
+    },
+    "ops": {
+      "bytes": 8192,
+      "cases": [
+        "sv256",
+        "sv257",
+        "op512",
+        "op513"
+      ]
+    },
+    "constantSVs": {
+      "bytes": 2048,
+      "cases": [
+        "sv256",
+        "sv257"
+      ]
+    },
+    "names": {
+      "bytes": 1032,
+      "cases": [
+        "global129"
+      ]
+    },
+    "padBindings": {
+      "bytes": 1024,
+      "cases": [
+        "pad128",
+        "pad129"
+      ]
+    },
+    "globalBindings": {
+      "bytes": 1024,
+      "cases": [
+        "global128",
+        "global129"
+      ]
+    },
+    "lexicalValueSlots": {
+      "bytes": 1024,
+      "cases": [
+        "pad128"
+      ]
+    },
+    "materializedGlobalValues": {
+      "bytes": 1024,
+      "cases": [
+        "global128"
+      ]
+    },
+    "parser": {
+      "bytes": 2048,
+      "cases": [
+        "nest18"
+      ]
+    },
+    "value": {
+      "bytes": 10,
+      "cases": [
+        "core-demo",
+        "trace-retained",
+        "trace-discarded"
+      ]
+    },
+    "cpu": {
+      "bytes": 42,
+      "cases": [
+        "core-demo",
+        "trace-retained",
+        "trace-discarded"
+      ]
+    },
+    "calls": {
+      "bytes": 0,
+      "cases": [
+        "print_string",
+        "print_list",
+        "semicolon_eof",
+        "empty_source",
+        "uninitialized_lexical",
+        "uninitialized_global",
+        "global_assignment",
+        "global_update",
+        "prefix_postfix",
+        "reassign_types",
+        "copy_independent",
+        "display_then_add",
+        "undef_arithmetic",
+        "same_variable_twice",
+        "same_variable_nested",
+        "precedence",
+        "parentheses",
+        "left_associative",
+        "negative_display",
+        "integer_division",
+        "global_survives_block",
+        "my_initializer_global",
+        "my_initializer_lexical",
+        "global_after_scope",
+        "outer_mutation",
+        "same_scope_redeclare",
+        "declaration_before_use",
+        "if_elsif_first",
+        "if_else",
+        "if_no_else",
+        "false_values",
+        "true_strings",
+        "all_comparisons",
+        "branch_no_side_effect",
+        "block_semicolon_omission",
+        "while_zero",
+        "while_one",
+        "while_many",
+        "loop_undef_reset",
+        "loop_initializer",
+        "nested_loop_branch",
+        "comment",
+        "double_escapes",
+        "single_escapes",
+        "warn_continues",
+        "warn_location",
+        "warn_empty",
+        "die_newline",
+        "die_final",
+        "die_empty",
+        "diagnostic_line",
+        "die_in_false_branch",
+        "divide_zero",
+        "print_group_unary_plus",
+        "warn_multiline_start",
+        "string_copy_independent",
+        "undef_copy_independent",
+        "add_overflow",
+        "subtract_underflow",
+        "multiply_wrap",
+        "divide_overflow",
+        "divide_pp",
+        "divide_np",
+        "divide_pn",
+        "divide_nn",
+        "increment_wrap",
+        "decrement_wrap",
+        "negate_min",
+        "literal_65535",
+        "literal_65536",
+        "literal_large",
+        "intermediate_wrap",
+        "string_arithmetic",
+        "string_increment",
+        "utf8_source",
+        "unicode_name",
+        "local",
+        "our",
+        "strict",
+        "special_my",
+        "leading_zero",
+        "floating_point",
+        "hex_literal",
+        "unterminated_string",
+        "dead_branch_syntax",
+        "source4096",
+        "source4097",
+        "pad128",
+        "pad129",
+        "global128",
+        "global129",
+        "sv256",
+        "sv257",
+        "op512",
+        "op513",
+        "nest17",
+        "nest18",
+        "core-demo",
+        "trace-retained",
+        "trace-discarded",
+        "host-timeout",
+        "finale"
+      ]
+    },
+    "savedPads": {
+      "bytes": 0,
+      "cases": [
+        "print_string",
+        "print_list",
+        "semicolon_eof",
+        "empty_source",
+        "uninitialized_lexical",
+        "uninitialized_global",
+        "global_assignment",
+        "global_update",
+        "prefix_postfix",
+        "reassign_types",
+        "copy_independent",
+        "display_then_add",
+        "undef_arithmetic",
+        "same_variable_twice",
+        "same_variable_nested",
+        "precedence",
+        "parentheses",
+        "left_associative",
+        "negative_display",
+        "integer_division",
+        "global_survives_block",
+        "my_initializer_global",
+        "my_initializer_lexical",
+        "global_after_scope",
+        "outer_mutation",
+        "same_scope_redeclare",
+        "declaration_before_use",
+        "if_elsif_first",
+        "if_else",
+        "if_no_else",
+        "false_values",
+        "true_strings",
+        "all_comparisons",
+        "branch_no_side_effect",
+        "block_semicolon_omission",
+        "while_zero",
+        "while_one",
+        "while_many",
+        "loop_undef_reset",
+        "loop_initializer",
+        "nested_loop_branch",
+        "comment",
+        "double_escapes",
+        "single_escapes",
+        "warn_continues",
+        "warn_location",
+        "warn_empty",
+        "die_newline",
+        "die_final",
+        "die_empty",
+        "diagnostic_line",
+        "die_in_false_branch",
+        "divide_zero",
+        "print_group_unary_plus",
+        "warn_multiline_start",
+        "string_copy_independent",
+        "undef_copy_independent",
+        "add_overflow",
+        "subtract_underflow",
+        "multiply_wrap",
+        "divide_overflow",
+        "divide_pp",
+        "divide_np",
+        "divide_pn",
+        "divide_nn",
+        "increment_wrap",
+        "decrement_wrap",
+        "negate_min",
+        "literal_65535",
+        "literal_65536",
+        "literal_large",
+        "intermediate_wrap",
+        "string_arithmetic",
+        "string_increment",
+        "utf8_source",
+        "unicode_name",
+        "local",
+        "our",
+        "strict",
+        "special_my",
+        "leading_zero",
+        "floating_point",
+        "hex_literal",
+        "unterminated_string",
+        "dead_branch_syntax",
+        "source4096",
+        "source4097",
+        "pad128",
+        "pad129",
+        "global128",
+        "global129",
+        "sv256",
+        "sv257",
+        "op512",
+        "op513",
+        "nest17",
+        "nest18",
+        "core-demo",
+        "trace-retained",
+        "trace-discarded",
+        "host-timeout",
+        "finale"
+      ]
+    },
+    "functions": {
+      "bytes": 0,
+      "cases": [
+        "print_string",
+        "print_list",
+        "semicolon_eof",
+        "empty_source",
+        "uninitialized_lexical",
+        "uninitialized_global",
+        "global_assignment",
+        "global_update",
+        "prefix_postfix",
+        "reassign_types",
+        "copy_independent",
+        "display_then_add",
+        "undef_arithmetic",
+        "same_variable_twice",
+        "same_variable_nested",
+        "precedence",
+        "parentheses",
+        "left_associative",
+        "negative_display",
+        "integer_division",
+        "global_survives_block",
+        "my_initializer_global",
+        "my_initializer_lexical",
+        "global_after_scope",
+        "outer_mutation",
+        "same_scope_redeclare",
+        "declaration_before_use",
+        "if_elsif_first",
+        "if_else",
+        "if_no_else",
+        "false_values",
+        "true_strings",
+        "all_comparisons",
+        "branch_no_side_effect",
+        "block_semicolon_omission",
+        "while_zero",
+        "while_one",
+        "while_many",
+        "loop_undef_reset",
+        "loop_initializer",
+        "nested_loop_branch",
+        "comment",
+        "double_escapes",
+        "single_escapes",
+        "warn_continues",
+        "warn_location",
+        "warn_empty",
+        "die_newline",
+        "die_final",
+        "die_empty",
+        "diagnostic_line",
+        "die_in_false_branch",
+        "divide_zero",
+        "print_group_unary_plus",
+        "warn_multiline_start",
+        "string_copy_independent",
+        "undef_copy_independent",
+        "add_overflow",
+        "subtract_underflow",
+        "multiply_wrap",
+        "divide_overflow",
+        "divide_pp",
+        "divide_np",
+        "divide_pn",
+        "divide_nn",
+        "increment_wrap",
+        "decrement_wrap",
+        "negate_min",
+        "literal_65535",
+        "literal_65536",
+        "literal_large",
+        "intermediate_wrap",
+        "string_arithmetic",
+        "string_increment",
+        "utf8_source",
+        "unicode_name",
+        "local",
+        "our",
+        "strict",
+        "special_my",
+        "leading_zero",
+        "floating_point",
+        "hex_literal",
+        "unterminated_string",
+        "dead_branch_syntax",
+        "source4096",
+        "source4097",
+        "pad128",
+        "pad129",
+        "global128",
+        "global129",
+        "sv256",
+        "sv257",
+        "op512",
+        "op513",
+        "nest17",
+        "nest18",
+        "core-demo",
+        "trace-retained",
+        "trace-discarded",
+        "host-timeout",
+        "finale"
+      ]
+    },
+    "pool": {
+      "bytes": 1032,
+      "cases": [
+        "global128"
+      ]
+    },
+    "heap": {
+      "bytes": 0,
+      "cases": [
+        "print_string",
+        "print_list",
+        "semicolon_eof",
+        "empty_source",
+        "uninitialized_lexical",
+        "uninitialized_global",
+        "global_assignment",
+        "global_update",
+        "prefix_postfix",
+        "reassign_types",
+        "copy_independent",
+        "display_then_add",
+        "undef_arithmetic",
+        "same_variable_twice",
+        "same_variable_nested",
+        "precedence",
+        "parentheses",
+        "left_associative",
+        "negative_display",
+        "integer_division",
+        "global_survives_block",
+        "my_initializer_global",
+        "my_initializer_lexical",
+        "global_after_scope",
+        "outer_mutation",
+        "same_scope_redeclare",
+        "declaration_before_use",
+        "if_elsif_first",
+        "if_else",
+        "if_no_else",
+        "false_values",
+        "true_strings",
+        "all_comparisons",
+        "branch_no_side_effect",
+        "block_semicolon_omission",
+        "while_zero",
+        "while_one",
+        "while_many",
+        "loop_undef_reset",
+        "loop_initializer",
+        "nested_loop_branch",
+        "comment",
+        "double_escapes",
+        "single_escapes",
+        "warn_continues",
+        "warn_location",
+        "warn_empty",
+        "die_newline",
+        "die_final",
+        "die_empty",
+        "diagnostic_line",
+        "die_in_false_branch",
+        "divide_zero",
+        "print_group_unary_plus",
+        "warn_multiline_start",
+        "string_copy_independent",
+        "undef_copy_independent",
+        "add_overflow",
+        "subtract_underflow",
+        "multiply_wrap",
+        "divide_overflow",
+        "divide_pp",
+        "divide_np",
+        "divide_pn",
+        "divide_nn",
+        "increment_wrap",
+        "decrement_wrap",
+        "negate_min",
+        "literal_65535",
+        "literal_65536",
+        "literal_large",
+        "intermediate_wrap",
+        "string_arithmetic",
+        "string_increment",
+        "utf8_source",
+        "unicode_name",
+        "local",
+        "our",
+        "strict",
+        "special_my",
+        "leading_zero",
+        "floating_point",
+        "hex_literal",
+        "unterminated_string",
+        "dead_branch_syntax",
+        "source4096",
+        "source4097",
+        "pad128",
+        "pad129",
+        "global128",
+        "global129",
+        "sv256",
+        "sv257",
+        "op512",
+        "op513",
+        "nest17",
+        "nest18",
+        "core-demo",
+        "trace-retained",
+        "trace-discarded",
+        "host-timeout",
+        "finale"
+      ]
+    },
+    "scope": {
+      "bytes": 6,
+      "cases": [
+        "nested_loop_branch"
+      ]
+    },
+    "compileScope": {
+      "bytes": 36,
+      "cases": [
+        "nest18"
+      ]
+    }
+  },
+  "caveat": "Maxima belong to this finite input set. Region write counts include initialization, not live allocation. Z80 tracing remains enabled."
+}

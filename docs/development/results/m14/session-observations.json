@@ -1,0 +1,661 @@
+[
+  {
+    "kind": "portable session under Node",
+    "source": "warn 'x';print 'ok';",
+    "status": "normal",
+    "stdout": "ok",
+    "stderr": "x at case.pl line 1.\n",
+    "exitCode": 0,
+    "tstates": 398965
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "my $n=0;while($n<3){warn $n,\"\\n\";$n++;}",
+    "status": "normal",
+    "stdout": "",
+    "stderr": "0\n1\n2\n",
+    "exitCode": 0,
+    "tstates": 690692
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "if(1){die 'hello'}print 'never';",
+    "status": "abnormal",
+    "stdout": "",
+    "stderr": "hello at case.pl line 1.\n",
+    "exitCode": 35,
+    "tstates": 463697
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "warn 1/0;",
+    "status": "abnormal",
+    "stdout": "",
+    "stderr": "Illegal division by zero at case.pl line 1.\n",
+    "exitCode": 33,
+    "tstates": 363438
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "sub f{my $x=7;return \"x=$x\";}print f();",
+    "status": "normal",
+    "stdout": "x=7",
+    "stderr": "",
+    "exitCode": 0,
+    "tstates": 600810
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "sub f{my $x=1;missing();}f();",
+    "status": "abnormal",
+    "stdout": "",
+    "stderr": "Undefined subroutine &main::missing called at case.pl line 1.\n",
+    "exitCode": 39,
+    "tstates": 517756
+  },
+  {
+    "kind": "portable session under Node",
+    "source": "sub f{die \"hello\";}f();",
+    "status": "abnormal",
+    "stdout": "",
+    "stderr": "hello at case.pl line 1.\n",
+    "exitCode": 35,
+    "tstates": 465804
+  },
+  {
+    "source": "warn 'w',1+2;print 'p';die 'd';print 'unreachable';",
+    "steps": [
+      {
+        "op": 7,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [],
+        "temporaries": 0
+      },
+      {
+        "op": 6,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [],
+        "temporaries": 0
+      },
+      {
+        "op": 1,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [],
+        "temporaries": 0
+      },
+      {
+        "op": 2,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [
+          1
+        ],
+        "temporaries": 0
+      },
+      {
+        "op": 3,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [
+          1,
+          2
+        ],
+        "temporaries": 0
+      },
+      {
+        "op": 4,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [
+          1,
+          2,
+          3
+        ],
+        "temporaries": 0
+      },
+      {
+        "op": 5,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [
+          1,
+          257
+        ],
+        "temporaries": 1
+      },
+      {
+        "op": 8,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "",
+        "valueStack": [
+          1,
+          257
+        ],
+        "temporaries": 1
+      },
+      {
+        "op": 10,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [],
+        "temporaries": 0
+      },
+      {
+        "op": 9,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [],
+        "temporaries": 0
+      },
+      {
+        "op": 11,
+        "status": "paused",
+        "stdout": "",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [
+          4
+        ],
+        "temporaries": 0
+      },
+      {
+        "op": 12,
+        "status": "paused",
+        "stdout": "p",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [
+          257
+        ],
+        "temporaries": 1
+      },
+      {
+        "op": 14,
+        "status": "paused",
+        "stdout": "p",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [],
+        "temporaries": 0
+      },
+      {
+        "op": 13,
+        "status": "paused",
+        "stdout": "p",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [],
+        "temporaries": 0
+      },
+      {
+        "op": 15,
+        "status": "paused",
+        "stdout": "p",
+        "stderr": "w3 at case.pl line 1.\n",
+        "valueStack": [
+          5
+        ],
+        "temporaries": 0
+      },
+      {
+        "op": 15,
+        "status": "abnormal",
+        "stdout": "p",
+        "stderr": "w3 at case.pl line 1.\nd at case.pl line 1.\n",
+        "valueStack": [],
+        "temporaries": 0
+      }
+    ],
+    "trace": [
+      {
+        "id": 7,
+        "tstates": 529745,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 6,
+        "tstates": 530665,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 1,
+        "tstates": 531585,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 2,
+        "tstates": 533166,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 3,
+        "tstates": 534747,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 4,
+        "tstates": 536328,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 5,
+        "tstates": 540346,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 8,
+        "tstates": 541219,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 10,
+        "tstates": 548425,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 9,
+        "tstates": 549328,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 11,
+        "tstates": 550889,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 12,
+        "tstates": 555045,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 14,
+        "tstates": 557216,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 13,
+        "tstates": 558119,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 15,
+        "tstates": 559680,
+        "pc": 389,
+        "cpuSp": 65534
+      }
+    ],
+    "ops": [
+      {
+        "id": 1,
+        "kind": 1,
+        "handler": 637,
+        "next": 2,
+        "child": 0,
+        "sibling": 4,
+        "operand": 1,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 2,
+        "kind": 1,
+        "handler": 637,
+        "next": 3,
+        "child": 0,
+        "sibling": 3,
+        "operand": 2,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 3,
+        "kind": 1,
+        "handler": 637,
+        "next": 4,
+        "child": 0,
+        "sibling": 0,
+        "operand": 3,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 4,
+        "kind": 7,
+        "handler": 1969,
+        "next": 5,
+        "child": 2,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 5,
+        "kind": 54,
+        "handler": 6266,
+        "next": 8,
+        "child": 1,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1,
+        "flags": 64,
+        "context": "list"
+      },
+      {
+        "id": 6,
+        "kind": 53,
+        "handler": 6196,
+        "next": 1,
+        "child": 0,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 7,
+        "kind": 53,
+        "handler": 6196,
+        "next": 6,
+        "child": 0,
+        "sibling": 0,
+        "operand": 1,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 8,
+        "kind": 25,
+        "handler": 2536,
+        "next": 10,
+        "child": 5,
+        "sibling": 12,
+        "operand": 1,
+        "line": 1,
+        "flags": 16,
+        "context": "scalar"
+      },
+      {
+        "id": 9,
+        "kind": 1,
+        "handler": 637,
+        "next": 11,
+        "child": 0,
+        "sibling": 0,
+        "operand": 4,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 10,
+        "kind": 53,
+        "handler": 6196,
+        "next": 9,
+        "child": 0,
+        "sibling": 0,
+        "operand": 1,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 11,
+        "kind": 2,
+        "handler": 654,
+        "next": 12,
+        "child": 9,
+        "sibling": 0,
+        "operand": 1,
+        "line": 1,
+        "flags": 18,
+        "context": "scalar"
+      },
+      {
+        "id": 12,
+        "kind": 29,
+        "handler": 3792,
+        "next": 14,
+        "child": 11,
+        "sibling": 15,
+        "operand": 0,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 13,
+        "kind": 1,
+        "handler": 637,
+        "next": 15,
+        "child": 0,
+        "sibling": 0,
+        "operand": 5,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 14,
+        "kind": 53,
+        "handler": 6196,
+        "next": 13,
+        "child": 0,
+        "sibling": 0,
+        "operand": 1,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 15,
+        "kind": 26,
+        "handler": 2540,
+        "next": 17,
+        "child": 13,
+        "sibling": 19,
+        "operand": 1,
+        "line": 1,
+        "flags": 16,
+        "context": "scalar"
+      },
+      {
+        "id": 16,
+        "kind": 1,
+        "handler": 637,
+        "next": 18,
+        "child": 0,
+        "sibling": 0,
+        "operand": 6,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 17,
+        "kind": 53,
+        "handler": 6196,
+        "next": 16,
+        "child": 0,
+        "sibling": 0,
+        "operand": 1,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      },
+      {
+        "id": 18,
+        "kind": 2,
+        "handler": 654,
+        "next": 19,
+        "child": 16,
+        "sibling": 0,
+        "operand": 1,
+        "line": 1,
+        "flags": 18,
+        "context": "scalar"
+      },
+      {
+        "id": 19,
+        "kind": 29,
+        "handler": 3792,
+        "next": 0,
+        "child": 18,
+        "sibling": 0,
+        "operand": 0,
+        "line": 1,
+        "flags": 0,
+        "context": "scalar"
+      }
+    ]
+  },
+  {
+    "source": "my $n=1;while($n){my $x=9;die 'stop';$n--;}print 'never';",
+    "scopeBytes": 2,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$n",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "refcount": 1,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$x",
+        "scope": 1,
+        "visible": false,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 9,
+          "length": 0,
+          "integer": 9,
+          "refcount": 1,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "trace": [
+      {
+        "id": 1,
+        "tstates": 608450,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 2,
+        "tstates": 610031,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 3,
+        "tstates": 615769,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 4,
+        "tstates": 617620,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 16,
+        "tstates": 619534,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 14,
+        "tstates": 621946,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 5,
+        "tstates": 623251,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 6,
+        "tstates": 624832,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 7,
+        "tstates": 630570,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 9,
+        "tstates": 632421,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 8,
+        "tstates": 633341,
+        "pc": 389,
+        "cpuSp": 65534
+      },
+      {
+        "id": 10,
+        "tstates": 634922,
+        "pc": 389,
+        "cpuSp": 65534
+      }
+    ]
+  }
+]

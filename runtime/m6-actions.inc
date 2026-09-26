@@ -12,4 +12,4 @@ m6_action_diagnostic:
     LD (NODE_OPERAND),HL
     XOR A
     LD (NODE_FLAGS),A
-    JP m3_statement_node
+    JP m14_output_build

@@ -93,6 +93,9 @@ call_handler:
     JP (HL)
 
 runops_done:
+    LD A,(MARK_COUNT)
+    OR A
+    JP NZ,m14_error_mark
     LD HL,(SCOPE_SP)
     LD DE,SCOPE_BASE
     OR A
@@ -224,6 +227,11 @@ pp_const:
 ; PRINT consumes argument count values and returns a true IV.
 ; Consume that many IDs from the stack in original left-to-right order.
 pp_print:
+    BIT 4,(IX+1)
+    JP Z,m14_print_static
+    CALL m14_output_range
+    JP print_argument
+m14_print_static:
     LD L,(IX+10)
     LD H,(IX+11)
     LD A,H

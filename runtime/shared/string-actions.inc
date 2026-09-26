@@ -36,6 +36,8 @@ m10_print_build:
     LD (WORD_START),HL
     LD HL,1
     LD (NAME_LENGTH),HL
+    XOR A
+    LD (NAME_SIGIL),A
     CALL m3_intern_name
     LD (NAME_ID),HL
     CALL m3_resolve_name
@@ -52,40 +54,8 @@ m10_print_arguments_ready:
     LD (NODE_KIND),A
     LD A,(PRINT_FORM)
     LD (NODE_FLAGS),A
-    JP m3_statement_node
+    JP m14_output_build
 m10_default_name: DB "_"
-; Comparisons are condition-only in this subset. Bare print would absorb the
-; comparison to its right in Perl. Reject that ambiguous subset boundary.
-m10_action_compare:
-    LD IX,(RHS_PTR)
-    LD L,(IX+2)
-    LD H,(IX+3)
-    CALL m10_compare_fragment
-    LD IX,(RHS_PTR)
-    LD L,(IX+34)
-    LD H,(IX+35)
-    CALL m10_compare_fragment
-    JP m4_action_compare
-m10_compare_fragment:
-    LD A,H
-    OR L
-    RET Z
-    CALL resolve_op
-    LD A,(HL)
-    CP OP_PRINT
-    JP NZ,m10_compare_next
-    INC HL
-    BIT 1,(HL)
-    JP NZ,m2_error_unsupported
-    DEC HL
-m10_compare_next:
-    LD DE,4
-    ADD HL,DE
-    LD E,(HL)
-    INC HL
-    LD D,(HL)
-    EX DE,HL
-    JP m10_compare_fragment
 m10_action_quoted:
     CALL m3_action_second
     ; A single literal piece is already an immutable PV constant.

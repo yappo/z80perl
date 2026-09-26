@@ -76,6 +76,12 @@ m13_action_not:
     LD A,OP_NOT
     JP m3_unary
 m13_action_defined:
+    CALL m3_action_second
+    LD HL,(SEM_ROOT)
+    CALL resolve_op
+    LD A,(HL)
+    CP OP_AV
+    JP Z,m2_error_unsupported
     LD A,OP_DEFINED
     JP m3_unary
 m13_action_eq:
@@ -121,24 +127,6 @@ m13_action_scmp:
     LD A,OP_SCMP
     JP m3_binary
 
-; The binding is resolved in the left fragment before parsing the RHS.
-; Only a scalar variable (with optional parentheses) is an M13 lvalue.
-m13_lvalue:
-    LD HL,(SEM_ROOT)
-    CALL resolve_op
-    LD A,(HL)
-    CP OP_PADSV
-    JP Z,m13_lvalue_found
-    CP OP_GVSV
-    JP NZ,m13_error_lvalue
-m13_lvalue_found:
-    LD DE,10
-    ADD HL,DE
-    LD E,(HL)
-    INC HL
-    LD D,(HL)
-    LD (EXPR_BIND),DE
-    RET
 m13_action_my:
     CALL m3_action_my
     LD HL,(SEM_ROOT)
@@ -155,111 +143,6 @@ m13_action_my:
     ADD HL,DE
     LD (HL),2
     RET
-m13_action_assign:
-    CALL m3_action_first
-    CALL m13_lvalue
-    LD HL,(SEM_ROOT)
-    LD (EXPR_LEFT_ID),HL
-    CALL m3_third_right
-    CALL m3_load_right
-    LD HL,(EXPR_BIND)
-    LD (NODE_OPERAND),HL
-    LD A,4
-    LD (NODE_FLAGS),A
-    LD A,OP_SASSIGN
-    LD (NODE_KIND),A
-    CALL m13_rewrite_lvalue
-    LD HL,(SEM_ROOT)
-    LD (IX+6),L
-    LD (IX+7),H
-    LD HL,(SEM_LAST)
-    LD DE,(NEW_NODE)
-    CALL m2_link_next
-    JP m3_statement_chain
-m13_assign_result:
-    LD HL,(EXPR_BIND)
-    LD (NODE_OPERAND),HL
-    LD A,4
-    LD (NODE_FLAGS),A
-    LD A,OP_SASSIGN
-    LD (NODE_KIND),A
-    JP m3_statement_node
-m13_action_aadd:
-    LD A,OP_ADD
-    JP m13_compound
-m13_action_asub:
-    LD A,OP_SUBTRACT
-    JP m13_compound
-m13_action_amul:
-    LD A,OP_MULTIPLY
-    JP m13_compound
-m13_action_adiv:
-    LD A,OP_DIVIDE
-    JP m13_compound
-m13_action_acat:
-    LD A,OP_CONCAT
-m13_compound:
-    LD (EXPR_KIND),A
-    CALL m3_action_first
-    CALL m13_lvalue
-    LD A,(EXPR_KIND)
-    CALL m3_binary
-    JP m13_assign_result
-m13_action_preinc:
-    LD A,OP_INC
-    JP m13_pre_update
-m13_action_predec:
-    LD A,OP_DEC
-m13_pre_update:
-    LD (EXPR_KIND),A
-    CALL m3_action_second
-    LD A,4
-    JP m13_update
-m13_action_postinc:
-    LD A,OP_INC
-    JP m13_post_update
-m13_action_postdec:
-    LD A,OP_DEC
-m13_post_update:
-    LD (EXPR_KIND),A
-    CALL m3_action_first
-    LD A,6
-m13_update:
-    LD (NODE_FLAGS),A
-    CALL m13_lvalue
-    LD HL,(SEM_ROOT)
-    LD (EXPR_LEFT_ID),HL
-    LD HL,(EXPR_BIND)
-    LD (NODE_OPERAND),HL
-    LD A,(EXPR_KIND)
-    LD (NODE_KIND),A
-    CALL m13_rewrite_lvalue
-    JP m3_statement_chain
-
-; Reuse the scalar lookup leaf as the updating OP: its binding is already
-; resolved, and an assignment does not need to execute a redundant read.
-m13_rewrite_lvalue:
-    LD HL,(EXPR_LEFT_ID)
-    LD (NEW_NODE),HL
-    CALL resolve_op
-    PUSH HL
-    POP IX
-    LD A,(NODE_KIND)
-    LD (IX+0),A
-    DEC A
-    LD L,A
-    LD H,0
-    LD DE,m3_handlers
-    CALL m2_table_word
-    LD (IX+2),L
-    LD (IX+3),H
-    LD A,(NODE_FLAGS)
-    LD (IX+1),A
-    LD HL,(NODE_OPERAND)
-    LD (IX+10),L
-    LD (IX+11),H
-    RET
-
 ; A branch and a no-stack-effect join delimit each result-producing fragment.
 m13_action_and:
     LD A,OP_AND
@@ -379,6 +262,13 @@ m13_check_condition_tree:
     LD A,(HL)
     CP OP_DECLARE
     JP Z,m2_error_unsupported
+    CP OP_AVREF
+    JP NZ,m14_condition_children
+    INC HL
+    BIT 2,(HL)
+    JP NZ,m2_error_unsupported
+    DEC HL
+m14_condition_children:
     PUSH HL
     LD DE,6
     ADD HL,DE

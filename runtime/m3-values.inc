@@ -209,14 +209,14 @@ pp_sassign:
     JP m11_assignment_result
 
 pp_inc:
-    CALL m3_target
+    CALL m14_update_target
     CALL m11_before_update
     LD HL,(ASSIGN_TARGET)
     CALL sv_number
     INC HL
     JP m3_store_update
 pp_dec:
-    CALL m3_target
+    CALL m14_update_target
     CALL m11_before_update
     LD HL,(ASSIGN_TARGET)
     CALL sv_number

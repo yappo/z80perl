@@ -1,0 +1,49 @@
+{
+  "method": "Observed through the real in-app browser UI; no host execution of Perl source.",
+  "url": "http://127.0.0.1:8080/",
+  "binarySha256": "1373d1129b9e809d1aad68605670989bb4b816daf9fa62ea7e0f238523d5ed07",
+  "stage": "M14",
+  "referencePerl": "5.44.0",
+  "checks": [
+    {
+      "name": "array-demo",
+      "source": "examples/m14/arrays.pl",
+      "status": "normal",
+      "stdout": "values: 12357\nsum: 18\ncopy: 12359\nfirst two: 1,2\nZ80Perlarrays\ncaptured array: 1,2\n",
+      "stderr": "",
+      "arrayLengths": [
+        5,
+        5,
+        3,
+        1
+      ],
+      "capturedElement": 2,
+      "markDepth": 0,
+      "markHighWater": 5,
+      "poolLive": 23,
+      "poolHighWater": 25,
+      "heapUsed": 84,
+      "heapHighWater": 84
+    },
+    {
+      "name": "array-warn-die-step",
+      "source": "my @a=(7,8); $a[-1]++; warn @a,\"\\n\"; die 'hello';",
+      "compiled": true,
+      "firstStep": {
+        "op": 6,
+        "kind": "MARK",
+        "next": 4,
+        "handler": "0x1834",
+        "stdout": "",
+        "stderr": ""
+      },
+      "status": "die",
+      "stdout": "",
+      "stderr": "79\nhello at case.pl line 1.\n"
+    }
+  ],
+  "limitations": [
+    "Browser interaction was verified on this host only.",
+    "The semantic inspector only reads records written by the Z80."
+  ]
+}

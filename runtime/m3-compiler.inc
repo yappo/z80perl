@@ -154,9 +154,10 @@ m3_variable_end:
     OR A
     SBC HL,DE
     LD (NAME_LENGTH),HL
+    CALL m14_variable_kind
     CALL m3_intern_name
     LD (TOKEN_VALUE),HL
-    LD A,TOK_VAR
+    LD A,(ARRAY_TOKEN)
     JP m2_emit_token
 
 ; Names are source slices (ptr,length), source bytes live for the program.
@@ -175,6 +176,12 @@ m3_name_scan:
     JP Z,m3_name_compare
     JP m3_name_new
 m3_name_compare:
+    LD HL,(NAME_CURSOR)
+    LD DE,7
+    ADD HL,DE
+    LD A,(NAME_SIGIL)
+    CP (HL)
+    JP NZ,m3_name_next
     LD HL,(NAME_CURSOR)
     INC HL
     INC HL
@@ -232,6 +239,12 @@ m3_name_new:
     LD (HL),E
     INC HL
     LD (HL),D
+    INC HL
+    INC HL
+    INC HL
+    INC HL
+    LD A,(NAME_SIGIL)
+    LD (HL),A
     POP HL
     RET
 m3_name_address:

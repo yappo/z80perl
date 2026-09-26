@@ -279,6 +279,8 @@ m10_interp_unbraced:
     CP 62
     JP Z,m2_error_unsupported
 m10_interp_ready:
+    XOR A
+    LD (NAME_SIGIL),A
     CALL m3_intern_name
     LD (TOKEN_VALUE),HL
     LD A,TOK_VAR

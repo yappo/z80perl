@@ -3,7 +3,7 @@
 作成日: 2026-09-16  
 更新日: 2026-09-26
 
-**最新の状態:** M12と追加計画をmainの `3b14355` にコミットし、ユーザー承認によりM13を実装・検証した。[一般式の仕様](m13-expressions.md)／[M13記録](development/m13.md)。M13は未コミット・確認待ち、M14は未着手。将来のCPAN対象はClass::Accessor::Lite 0.08。以下の開始未指示・確認待ちは過去時点の履歴。
+**最新の状態:** M13をmainの `72772b5` にコミットし、ユーザー承認によりM14を実装・検証した。[配列とlistの仕様](m14-arrays.md)／[M14記録](development/m14.md)。M14は未コミット・確認待ち、M15は未着手。将来のCPAN対象はClass::Accessor::Lite 0.08。以下の開始未指示・確認待ちは過去時点の履歴。
 
 状態: M7 までの実装・検証を完了し、`da8edc8` へコミット済み。追加の [M8〜M12 実施計画](post-m7-implementation-plan.md)に従い、M8〜M11 は承認・コミット済み。M12 のクロージャと統合再現を実装・検証し、ユーザー確認待ち。現在の差分は [M8](m8-expressions.md)・[M9](m9-ownership.md)・[M10](m10-strings.md)・[M11](m11-subroutines.md)・[M12](m12-closures.md)、結果は [M12 記録](development/m12.md)。
 関連文書: [プレゼン計画](presentation-plan.md)

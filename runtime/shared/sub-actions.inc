@@ -196,6 +196,8 @@ m11_mark_call_context:
     PUSH AF
     CALL resolve_op
     LD A,(HL)
+    CP OP_LIST
+    JP Z,m14_mark_call_list
     CP OP_AND
     JP Z,m13_mark_logic_context
     CP OP_OR

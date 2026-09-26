@@ -101,6 +101,9 @@ m2_take_done:
 
 ; Lexer emits internal Bison terminal numbers, not external token numbers.
 m2_lex:
+    LD A,(QW_ACTIVE)
+    OR A
+    JP NZ,m14_qw_next
     LD A,(QUOTE_ACTIVE)
     OR A
     JP NZ,m10_quote_next
@@ -126,6 +129,8 @@ m2_skip:
     CALL m2_take
     JP m2_lex
 m2_token_start:
+    XOR A
+    LD (NAME_SIGIL),A
     LD HL,(LEX_LINE)
     LD (TOKEN_LINE),HL
     LD (ERROR_LINE),HL
@@ -150,8 +155,14 @@ m2_token_start:
     JP Z,m2_lparen
     CP 41
     JP Z,m2_rparen
+    CP 64
+    JP Z,m14_array_token
+    CP 91
+    JP Z,m14_lbracket
+    CP 93
+    JP Z,m14_rbracket
     CP 36
-    JP Z,m3_variable_token
+    JP Z,m14_scalar_token
     CP 48
     JP C,m3_lex_operator
     CP 58
@@ -209,6 +220,14 @@ m2_rparen:
 m2_token_eof:
     LD A,TOK_EOF
 m2_emit_token:
+    CP TOK_QW
+    JP Z,m14_qw_open
+    CP TOK_SCALAR
+    JP Z,m14_scalar_keyword
+    CP TOK_PUSH
+    JP Z,m14_push_keyword
+    CP TOK_UNSHIFT
+    JP Z,m14_unshift_keyword
     CP TOK_DEFINED
     JP Z,m13_defined_token
     CP TOK_WARN
@@ -328,8 +347,7 @@ m2_parse:
     LD (HAVE_TOKEN),A
 m2_have_token:
     LD HL,(PARSE_STATE)
-    LD DE,yypact
-    CALL m2_table_word
+    CALL m14_read_yypact
     LD DE,YYPACT_NINF
     OR A
     SBC HL,DE
@@ -357,8 +375,7 @@ m2_have_token:
     JP m2_reduce
 m2_default_action:
     LD HL,(PARSE_STATE)
-    LD DE,yydefact
-    CALL m2_table_word
+    CALL m14_read_yydefact
     LD A,H
     OR L
     JP Z,m2_error_syntax
@@ -379,8 +396,7 @@ m2_reduce:
     LD (REDUCE_RULE),HL
     LD A,L
     OUT (PORT_REDUCE),A
-    LD DE,yyr2
-    CALL m2_table_word
+    CALL m14_read_yyr2
     LD (RULE_LENGTH),HL
     ADD HL,HL
     ADD HL,HL
@@ -406,21 +422,18 @@ m2_reduce:
     LD D,(HL)
     LD (PARSE_STATE),DE
     LD HL,(REDUCE_RULE)
-    LD DE,yyr1
-    CALL m2_table_word
+    CALL m14_read_yyr1
     LD DE,YYNTOKENS
     OR A
     SBC HL,DE
     LD (RULE_LHS),HL
-    LD DE,yypgoto
-    CALL m2_table_word
+    CALL m14_read_yypgoto
     LD DE,(PARSE_STATE)
     ADD HL,DE
     CALL m2_checked_table
     JP C,m2_goto_ready
     LD HL,(RULE_LHS)
-    LD DE,yydefgoto
-    CALL m2_table_word
+    CALL m14_read_yydefgoto
 m2_goto_ready:
     CALL m2_push_frame
     JP m2_parse
@@ -446,15 +459,13 @@ m2_checked_table:
     POP HL
     RET NC
     PUSH HL
-    LD DE,yycheck
-    CALL m13_table_check_byte
+    CALL m14_read_yycheck
     LD DE,(CHECK_EXPECTED)
     OR A
     SBC HL,DE
     POP HL
     JP NZ,m2_table_miss
-    LD DE,yytable
-    CALL m2_table_word
+    CALL m14_read_yytable
     SCF
     RET
 m2_table_miss:

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
-const stage = process.argv.includes('--m13') ? 'm13' : process.argv.includes('--m12') ? 'm12' : process.argv.includes('--m11') ? 'm11' : process.argv.includes('--m10') ? 'm10' : process.argv.includes('--m9') ? 'm9' : process.argv.includes('--m8') ? 'm8' : process.argv.includes('--m6') ? 'm6' : process.argv.includes('--m5') ? 'm5' : process.argv.includes('--m4') ? 'm4' : process.argv.includes('--m3') ? 'm3' : process.argv.includes('--m2') ? 'm2' : 'm13';
+const stage = process.argv.includes('--m14') ? 'm14' : process.argv.includes('--m13') ? 'm13' : process.argv.includes('--m12') ? 'm12' : process.argv.includes('--m11') ? 'm11' : process.argv.includes('--m10') ? 'm10' : process.argv.includes('--m9') ? 'm9' : process.argv.includes('--m8') ? 'm8' : process.argv.includes('--m6') ? 'm6' : process.argv.includes('--m5') ? 'm5' : process.argv.includes('--m4') ? 'm4' : process.argv.includes('--m3') ? 'm3' : process.argv.includes('--m2') ? 'm2' : 'm14';
 execFileSync(process.execPath, [`tools/${stage}/build.mjs`], { stdio: 'inherit' });
 const { assembleFile, symbolsOf } = await import(`../../build/${stage}/tools.mjs`);
 const image = assembleFile(`runtime/${stage}.asm`);
@@ -17,5 +17,5 @@ fs.writeFileSync('build/web/interpreter.bin', image.binary);
 fs.writeFileSync('build/web/runtime.json', JSON.stringify({ origin: image.origin, entry: image.entry,
   stage: stage.toUpperCase(), symbols: symbolsOf(image), perl: JSON.parse(fs.readFileSync('reference-perl.json')).version,
   binarySha256: createHash('sha256').update(image.binary).digest('hex'),
-  example: fs.readFileSync(stage === 'm13' ? 'examples/m13/expressions.pl' : stage === 'm12' ? 'examples/m12/counters.pl' : stage === 'm11' ? 'examples/m11/subroutines.pl' : stage === 'm10' ? 'examples/m10/strings.pl' : stage === 'm9' ? 'examples/m9/fibonacci.pl' : stage === 'm8' ? 'examples/m8/fibonacci.pl' : stage === 'm6' ? 'examples/m6/diagnostics.pl' : stage === 'm5' ? 'examples/m5/loops.pl' : stage === 'm4' ? 'examples/m4/branches.pl' : stage === 'm3' ? 'examples/m3/variables.pl' : 'examples/m2/hello.pl', 'utf8') }, null, 2) + '\n');
+  example: fs.readFileSync(stage === 'm14' ? 'examples/m14/arrays.pl' : stage === 'm13' ? 'examples/m13/expressions.pl' : stage === 'm12' ? 'examples/m12/counters.pl' : stage === 'm11' ? 'examples/m11/subroutines.pl' : stage === 'm10' ? 'examples/m10/strings.pl' : stage === 'm9' ? 'examples/m9/fibonacci.pl' : stage === 'm8' ? 'examples/m8/fibonacci.pl' : stage === 'm6' ? 'examples/m6/diagnostics.pl' : stage === 'm5' ? 'examples/m5/loops.pl' : stage === 'm4' ? 'examples/m4/branches.pl' : stage === 'm3' ? 'examples/m3/variables.pl' : 'examples/m2/hello.pl', 'utf8') }, null, 2) + '\n');
 console.log(`Web console built in build/web (${stage.toUpperCase()} machine code).`);
