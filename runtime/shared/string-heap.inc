@@ -112,6 +112,8 @@ pv_release_value:
     PUSH DE
     PUSH HL
     LD A,(HL)
+    CP SV_ALIAS
+    JP Z,m15_release_alias
     CP SV_AV
     JP Z,m14_release_array
     CP SV_CODE

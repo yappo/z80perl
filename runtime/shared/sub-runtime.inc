@@ -82,7 +82,7 @@ m11_record_result:
     PUSH HL
     CALL m11_wants_result
     JP NC,m11_record_done
-    CALL m11_clone
+    CALL m15_record_value
     CALL m11_store_result
 m11_record_done:
     POP HL
@@ -121,7 +121,8 @@ m11_record_iv:
     PUSH BC
     CALL m3_write_iv
     POP HL
-    JP m11_store_result
+    CALL m11_record_result
+    JP sv_release
 m11_assignment_result:
     LD L,(IX+10)
     LD H,(IX+11)
@@ -160,9 +161,10 @@ m11_before_copy:
     LD HL,(ASSIGN_TARGET)
     JP m11_record_result
 m11_block_result:
+    CALL m11_wants_result
+    RET NC
     LD HL,0
-    CALL m11_record_result
-    RET
+    JP m11_store_result
 m11_unspecified_result:
     CALL m11_block_result
     CALL m11_wants_result
@@ -238,6 +240,7 @@ m12_enter_code:
     OR A
     SBC HL,DE
     JP NC,m11_error_depth
+    CALL m15_enter_arguments
     CALL m14_save_marks
     LD HL,(CALL_SP)
     LD (CALL_CURSOR),HL
@@ -254,21 +257,10 @@ m12_enter_code:
     CALL m11_write_word
     LD DE,0
     CALL m11_write_word
-    ; flags 0=scalar expression, 1=void statement, 2=inherit caller.
+    ; flags: scalar, void, inherited, list, inherited-list-or-void.
     PUSH HL
     LD A,(IX+1)
-    OR A
-    JP Z,m11_call_scalar
-    CP 1
-    JP Z,m11_call_void
-    CALL m11_wants_result
-    JP NC,m11_call_void
-m11_call_scalar:
-    LD A,1
-    JP m11_call_context
-m11_call_void:
-    XOR A
-m11_call_context:
+    CALL m15_call_context
     POP HL
     LD (HL),A
     INC HL
@@ -276,6 +268,10 @@ m11_call_context:
     INC HL
     LD DE,(CURRENT_OP)
     CALL m11_write_word
+    LD DE,(ARG_PREVIOUS)
+    CALL m11_write_word
+    LD DE,14
+    ADD HL,DE
     LD (CALL_SP),HL
     LD DE,(CALL_HIGH_WATER)
     PUSH HL
@@ -345,6 +341,8 @@ m11_write_word:
     INC HL
     RET
 pp_return:
+    JP m15_return
+m15_old_return:
     LD HL,(CALL_SP)
     LD DE,CALL_BASE
     OR A
@@ -460,8 +458,8 @@ m11_return_restored:
     LD D,(HL)
     EX DE,HL
     CALL m12_cv_release
-    LD HL,(RETURN_VALUE)
-    CALL push_owned_sv
+    CALL m15_return_arguments
+    CALL m15_push_return
     LD HL,(RETURN_OP)
     RET
 m11_undefined:

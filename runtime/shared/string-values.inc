@@ -206,6 +206,9 @@ m10_iv_byte:
     POP HL
     RET
 pp_discard:
+    BIT 1,(IX+1)
+    JP NZ,m15_discard
+m15_old_discard:
     CALL pop_sv
     CALL m11_record_result
     CALL sv_release

@@ -1,5 +1,6 @@
 INCLUDE "shared/keyword-scan.inc"
 m4_keywords:
+    DB 9,TOK_WANTARRAY,"wantarray"
     DB 6,TOK_SCALAR,"scalar"
     DB 4,TOK_PUSH,"push"
     DB 3,TOK_POP,"pop"

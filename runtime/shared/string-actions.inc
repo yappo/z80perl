@@ -2,10 +2,9 @@ m10_action_concat:
     LD A,OP_CONCAT
     JP m3_binary
 m10_action_discard:
-    CALL m3_action_first
     LD A,OP_DISCARD
     LD (NODE_KIND),A
-    XOR A
+    LD A,(LIST_MODE)
     LD (NODE_FLAGS),A
     LD HL,0
     LD (NODE_OPERAND),HL

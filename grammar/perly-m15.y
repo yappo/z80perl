@@ -1,0 +1,155 @@
+/* M13: scalar expressions; lexical declarations in conditions remain deferred. */
+%token WANTARRAY
+%token AVAR ELEMVAR LASTVAR SCALAR SCALARP PUSH PUSHP POP SHIFT UNSHIFT UNSHIFTP QW
+%token MY VAR INT STRING PRINT PRINTP INC DEC IF ELSIF ELSE EQ NE LT LE GT GE WHILE WARN DIE Q QQ QSTART QEND SUB IDENT RETURN ARROW
+%token AND OR DOR WAND WOR WNOT DEFINED DEFINEDP UNDEF NCMP SEQ SNE SLT SLE SGT SGE SCMP AADD ASUB AMUL ADIV ACAT
+%nonassoc EMPTY_PRINT
+%left WOR
+%left WAND
+%right WNOT
+%right PRINT RETURN
+%left ','
+%right '=' AADD ASUB AMUL ADIV ACAT
+%right '?' ':'
+%left OR DOR
+%left AND
+%nonassoc EQ NE NCMP SEQ SNE SCMP
+%nonassoc LT LE GT GE SLT SLE SGT SGE
+%nonassoc DEFINED SCALAR
+%left '.' '+' '-'
+%left '*' '/'
+%right UMINUS '!'
+%nonassoc INC DEC
+%left ARROW '['
+%start program
+%%
+program : sequence { /* z80: m4_action_program */ } ;
+sequence : completed tail { /* z80: m4_action_sequence */ } ;
+completed : /* empty */
+          | completed ';' { /* z80: m3_action_first */ }
+          | completed simple ';' { /* z80: m4_action_sequence */ }
+          | completed compound { /* z80: m4_action_sequence */ } ;
+tail : /* empty */ | simple { /* z80: m3_action_first */ } ;
+compound : block { /* z80: m3_action_first */ }
+         | sub_definition { /* z80: m3_action_first */ }
+         | IF '(' condition ')' block alternative { /* z80: m4_action_if */ }
+         | WHILE '(' condition ')' block { /* z80: m5_action_while */ } ;
+alternative : /* empty */
+            | ELSE block { /* z80: m3_action_second */ }
+            | ELSIF '(' condition ')' block alternative { /* z80: m4_action_if */ } ;
+block : '{' scope_enter sequence '}' { /* z80: m4_action_block */ } ;
+scope_enter : /* empty */ { /* z80: m4_action_scope_enter */ } ;
+condition : expression { /* z80: m13_action_condition */ } ;
+sub_definition : SUB IDENT sub_begin block { /* z80: m11_action_sub */ } ;
+anon_definition : SUB anon_begin block { /* z80: m12_action_anon */ } ;
+anon_begin : /* empty */ { /* z80: m12_action_anon_begin */ } ;
+sub_begin : /* empty */ { /* z80: m11_action_sub_begin */ } ;
+simple : simple_body { /* z80: m13_action_simple_done */ } ;
+simple_body : expression { /* z80: m11_action_discard */ }
+       | WARN expression { /* z80: m6_action_warn */ }
+       | DIE expression { /* z80: m6_action_die */ } ;
+paren_expression : '(' expression ')' { /* z80: m3_action_second */ } ;
+initializer : /* empty */ %prec '=' | '=' expression %prec '=' { /* z80: m3_action_second */ } ;
+expression : atom { /* z80: m3_action_first */ }
+           | RETURN %prec EMPTY_PRINT { /* z80: m11_action_return_empty */ }
+           | RETURN expression %prec PRINT { /* z80: m11_action_return */ }
+           | MY VAR initializer %prec '=' { /* z80: m13_action_my */ }
+           | MY AVAR initializer %prec '=' { /* z80: m14_action_my_array */ }
+           | paren_expression '=' expression %prec '=' { /* z80: m14_action_parent_assign */ }
+           | my_list %prec EMPTY_PRINT { /* z80: m3_action_first */ }
+           | expression ',' expression { /* z80: m14_action_comma */ }
+           | SCALAR expression { /* z80: m14_action_scalar */ }
+           | PUSH array_target ',' expression %prec PRINT { /* z80: m14_action_push */ }
+           | PUSH array_target %prec PRINT { /* z80: m14_action_push_empty */ }
+           | UNSHIFT array_target ',' expression %prec PRINT { /* z80: m14_action_unshift */ }
+           | UNSHIFT array_target %prec PRINT { /* z80: m14_action_push_empty */ }
+           | expression '=' expression { /* z80: m14_action_assign */ }
+           | expression AADD expression { /* z80: m14_action_aadd */ }
+           | expression ASUB expression { /* z80: m14_action_asub */ }
+           | expression AMUL expression { /* z80: m14_action_amul */ }
+           | expression ADIV expression { /* z80: m14_action_adiv */ }
+           | expression ACAT expression { /* z80: m14_action_acat */ }
+           | INC expression { /* z80: m14_action_preinc */ }
+           | DEC expression { /* z80: m14_action_predec */ }
+           | expression INC { /* z80: m14_action_postinc */ }
+           | expression DEC { /* z80: m14_action_postdec */ }
+           | expression '.' expression { /* z80: m10_action_concat */ }
+           | expression '+' expression { /* z80: m3_action_add */ }
+           | expression '-' expression { /* z80: m3_action_subtract */ }
+           | expression '*' expression { /* z80: m3_action_multiply */ }
+           | expression '/' expression { /* z80: m3_action_divide */ }
+           | '+' expression %prec UMINUS { /* z80: m3_action_positive */ }
+           | '-' expression %prec UMINUS { /* z80: m3_action_negate */ }
+           | '!' expression { /* z80: m13_action_not */ }
+           | WNOT expression { /* z80: m13_action_not */ }
+           | DEFINED expression { /* z80: m13_action_defined */ }
+           | expression EQ expression { /* z80: m13_action_eq */ }
+           | expression NE expression { /* z80: m13_action_ne */ }
+           | expression LT expression { /* z80: m13_action_lt */ }
+           | expression LE expression { /* z80: m13_action_le */ }
+           | expression GT expression { /* z80: m13_action_gt */ }
+           | expression GE expression { /* z80: m13_action_ge */ }
+           | expression NCMP expression { /* z80: m13_action_ncmp */ }
+           | expression SEQ expression { /* z80: m13_action_seq */ }
+           | expression SNE expression { /* z80: m13_action_sne */ }
+           | expression SLT expression { /* z80: m13_action_slt */ }
+           | expression SLE expression { /* z80: m13_action_sle */ }
+           | expression SGT expression { /* z80: m13_action_sgt */ }
+           | expression SGE expression { /* z80: m13_action_sge */ }
+           | expression SCMP expression { /* z80: m13_action_scmp */ }
+           | expression AND expression { /* z80: m13_action_and */ }
+           | expression OR expression { /* z80: m13_action_or */ }
+           | expression DOR expression { /* z80: m13_action_dor */ }
+           | expression WAND expression { /* z80: m13_action_and */ }
+           | expression WOR expression { /* z80: m13_action_or */ }
+           | expression '?' expression ':' expression { /* z80: m13_action_select */ }
+           | PRINT %prec EMPTY_PRINT { /* z80: m10_action_print_empty */ }
+           | PRINT expression %prec PRINT { /* z80: m10_action_print */ } ;
+print_optional : /* empty */ | expression { /* z80: m3_action_first */ } ;
+print_call : PRINTP '(' print_optional ')' { /* z80: m10_action_print_call */ } ;
+array_target : AVAR { /* z80: m14_action_array */ } ;
+my_list : MY '(' my_variables ')' { /* z80: m14_action_my_list */ } ;
+my_variables : VAR { /* z80: m14_action_my_item */ }
+             | my_variables ',' VAR { /* z80: m14_action_my_more */ } ;
+scalar_prefix : SCALARP '(' { /* z80: m3_action_first */ } ;
+array_call : POP %prec EMPTY_PRINT { /* z80: m15_action_pop */ }
+           | SHIFT %prec EMPTY_PRINT { /* z80: m15_action_shift */ }
+           | POP '(' ')' { /* z80: m15_action_pop */ }
+           | SHIFT '(' ')' { /* z80: m15_action_shift */ }
+           | PUSHP '(' array_target ',' expression ')' { /* z80: m14_action_push_call */ }
+           | UNSHIFTP '(' array_target ',' expression ')' { /* z80: m14_action_unshift_call */ }
+           | PUSHP '(' array_target ')' { /* z80: m14_action_push_empty_call */ }
+           | UNSHIFTP '(' array_target ')' { /* z80: m14_action_push_empty_call */ }
+           | POP array_target { /* z80: m14_action_pop */ }
+           | SHIFT array_target { /* z80: m14_action_shift */ }
+           | POP '(' array_target ')' { /* z80: m14_action_pop_call */ }
+           | SHIFT '(' array_target ')' { /* z80: m14_action_shift_call */ } ;
+sub_call : IDENT '(' print_optional ')' { /* z80: m15_action_call */ } ;
+atom_call : atom ARROW '(' print_optional ')' { /* z80: m15_action_refcall */ }
+          | IDENT ARROW '(' print_optional ')' { /* z80: m15_action_callback */ } ;
+defined_prefix : DEFINEDP '(' { /* z80: m3_action_first */ } ;
+atom : WANTARRAY { /* z80: m15_action_wantarray */ }
+     | WANTARRAY '(' ')' { /* z80: m15_action_wantarray */ }
+     | array_target %prec EMPTY_PRINT { /* z80: m3_action_first */ }
+     | ELEMVAR '[' expression ']' { /* z80: m14_action_element */ }
+     | LASTVAR { /* z80: m14_action_last */ }
+     | '(' ')' { /* z80: m14_action_empty */ }
+     | array_call { /* z80: m3_action_first */ }
+     | scalar_prefix expression ')' { /* z80: m14_action_scalar */ }
+     | defined_prefix expression ')' { /* z80: m13_action_defined */ }
+     | atom_call { /* z80: m3_action_first */ }
+     | anon_definition { /* z80: m3_action_first */ }
+     | sub_call { /* z80: m3_action_first */ }
+     | UNDEF { /* z80: m13_action_undef */ }
+     | INT { /* z80: m3_action_const */ }
+     | STRING { /* z80: m3_action_const */ }
+     | VAR { /* z80: m3_action_variable */ }
+     | quoted { /* z80: m3_action_first */ }
+     | print_call { /* z80: m3_action_first */ }
+     | paren_expression %prec EMPTY_PRINT { /* z80: m3_action_first */ } ;
+quoted : QSTART quote_parts QEND { /* z80: m10_action_quoted */ } ;
+quote_parts : /* empty */
+            | quote_parts quote_piece { /* z80: m10_action_quote_parts */ } ;
+quote_piece : STRING { /* z80: m3_action_const */ }
+            | VAR { /* z80: m3_action_variable */ } ;
+%%

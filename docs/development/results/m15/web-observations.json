@@ -1,0 +1,68 @@
+{
+  "stage": "M15",
+  "method": "Actual Codex in-app browser, existing localhost console; CUA clicks, source editing, OP stepping, and DOM observations",
+  "binarySha256": "d01b597754fcb610047143b81d474a757fd18451ec52c4c438548c43f63de733",
+  "cases": [
+    {
+      "name": "default argument demo",
+      "sourceFile": "examples/m15/arguments.pl",
+      "status": "normal",
+      "stdout": "alias: 4\nlist: 79; scalar: 16\nrecursive list: 4321\nargument: Z80\n",
+      "stderr": "",
+      "calls": {
+        "depth": 0,
+        "highWaterBytes": 160,
+        "padHighWaterBytes": 20,
+        "padCapacity": 1024,
+        "argumentsId": 0
+      }
+    },
+    {
+      "name": "deferred alias, list context, warn and die",
+      "source": "sub f { $_[0]++; print wantarray ? \"L\" : \"S\"; return $_[0]; } my @a; print f($a[3]); warn @a,\"\n\"; die 'hello';",
+      "compile": {
+        "stdout": "",
+        "traceCount": 0
+      },
+      "stepsToActiveCall": 14,
+      "paused": {
+        "stdout": "",
+        "callDepth": 1,
+        "context": "list",
+        "argumentsId": 259,
+        "argumentId": 258,
+        "aliasArray": 257,
+        "aliasIndex": 3,
+        "previousArguments": 0
+      },
+      "completed": {
+        "stdout": "L1",
+        "stderr": "1\nhello at case.pl line 2.\n",
+        "exitCode": 35,
+        "callDepth": 0,
+        "argumentsId": 0,
+        "arrayLength": 4,
+        "marks": 0
+      }
+    },
+    {
+      "name": "readonly constant and final OP labels",
+      "source": "sub f { $_[0]++; } f(3);",
+      "stdout": "",
+      "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+      "exitCode": 50,
+      "tstates": 500713,
+      "labels": [
+        "WANTARRAY",
+        "@_ binding #513",
+        "stack-held update target"
+      ]
+    }
+  ],
+  "finalState": "M15 default arguments demo restored, ready; no program running",
+  "notChecked": [
+    "fresh checkout reproduction",
+    "other operating systems",
+    "physical Z80 hardware"
+  ]
+}

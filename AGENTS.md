@@ -1,7 +1,7 @@
 # このプロジェクトで維持する決定
 
-- 最新の承認: ユーザーの「git commit して M14 にすすんで」に従い、M13をmainの `72772b5` にコミットし、M14のリスト文脈・配列を開始した。以下のM14未承認は当時の履歴。M14完了後のcommit、M15開始、pushは別途指示を受ける。
-- 現在はM14の[配列とlistの契約](docs/m14-arrays.md)まで実装・検証済み、ユーザー確認待ち・未コミット。1,089試験・固定Perl534比較・実ブラウザ確認は `docs/development/m14.md`。M15は承認まで開始しない。subへの引数・list返却・wantarrayはM15であり、M14の一般カンマ対応だけで実装済みとしない。myの名前は文終了後に可視化する。Perl5.44.0のpragmaなしの設定で比較し、`//`にuse featureを要求しない。
+- 最新の承認: ユーザーの「ok, commit and goto M15」に従い、M14をmainの `c8381b6` にコミットし、M15の引数・`@_`・list返却・wantarrayを実装・検証した。1165試験・固定Perl604比較・実ブラウザ確認を完了し、ユーザー確認待ち。現在の契約と記録は `docs/m15-arguments.md` と `docs/development/m15.md`。M15のcommit、M16開始、pushは別途指示を受ける。
+- M14の1,089試験・固定Perl534比較・実ブラウザ確認は `docs/development/m14.md` に当時の記録として保持する。myの名前は文終了後に可視化する。Perl5.44.0のpragmaなしの設定で比較し、`//`にuse featureを要求しない。引数の未存在要素は渡すだけで配列を伸ばさず、書き込み時に作る。`@_`は呼び出しごとに復帰し、クロージャに暗黙捕捉しない。
 - 将来のCPAN対象はユーザーが選んだ **Class::Accessor::Lite 0.08**。原本hashは `docs/development/planning/post-m12/cpan-candidates.json`。以下の対象未決定は選定前の履歴であり、現在の対象を自動変更しない。
 - 作業前に `docs/implementation-plan.md`、`docs/language-spec.md`、現在の段階の `docs/development/` の記録を確認する。確定済みの要件を実装都合で変更しない。
 - M0〜M7 と、追加計画の M8〜M12、M12 後の各 M は一段階ずつ実施する。各 M の成果物・実際に行った検証・未確認事項をユーザーへ提示し、明示的な OK があるまで次の M に着手しない。

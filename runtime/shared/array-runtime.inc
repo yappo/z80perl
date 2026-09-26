@@ -43,7 +43,7 @@ m14_mark_pop:
     RET
 pp_list:
     CALL m14_mark_pop
-    BIT 6,(IX+1)
+    CALL m15_list_context
     JP NZ,op_next
     LD (LIST_BEGIN),HL
     LD DE,(VALUE_SP)
@@ -130,7 +130,7 @@ m14_av_binding:
     JP m14_av_read
 pp_array:
     CALL m14_av_binding
-    BIT 6,(IX+1)
+    CALL m15_list_context
     JP NZ,m14_av_list
     LD HL,(AV_LENGTH)
     JP m3_push_number
@@ -140,6 +140,8 @@ pp_alast:
     DEC HL
     JP m3_push_number
 m14_av_list:
+    LD HL,0
+    LD (AV_INDEX),HL
     LD HL,(AV_VECTOR)
     LD BC,(AV_LENGTH)
 m14_av_list_loop:
@@ -153,7 +155,10 @@ m14_av_list_loop:
     PUSH HL
     PUSH BC
     EX DE,HL
-    CALL push_sv
+    CALL m15_push_argument_element
+    LD HL,(AV_INDEX)
+    INC HL
+    LD (AV_INDEX),HL
     POP BC
     POP HL
     DEC BC
@@ -318,7 +323,8 @@ m14_av_cell:
 pp_element:
     CALL m9_pop_number
     LD (AV_INDEX),HL
-    BIT 0,(IX+1)
+    LD A,(IX+1)
+    AND 3
     JP Z,m14_element_read
     CALL m14_array_target
     JP m14_element_index
@@ -372,6 +378,8 @@ m14_element_negative:
     BIT 0,(IX+1)
     JP NZ,m14_error_index
 m14_element_undef:
+    BIT 1,(IX+1)
+    JP NZ,m15_new_alias
     LD HL,0
     CALL push_sv
     JP op_next
@@ -400,6 +408,11 @@ m14_store_ordered:
     JP op_next
 ; Borrowed source ID HL, destination ID DE. Preserve source ID.
 m14_copy_value:
+    PUSH HL
+    EX DE,HL
+    CALL m15_writable
+    EX DE,HL
+    POP HL
     PUSH HL
     PUSH DE
     CALL resolve_sv
@@ -586,7 +599,7 @@ m14_assign_return_loop:
     LD (LIST_CURSOR),HL
     EX DE,HL
     PUSH HL
-    BIT 6,(IX+1)
+    CALL m15_list_context
     JP Z,m14_assign_return_release
     CALL resolve_sv
     LD A,(HL)
@@ -606,7 +619,7 @@ m14_assign_return_release:
     CALL sv_release
     JP m14_assign_return_loop
 m14_assign_return_done:
-    BIT 6,(IX+1)
+    CALL m15_list_context
     JP Z,m14_assign_scalar_done
     LD HL,(VALUE_SP)
     LD DE,(LIST_END)
@@ -790,6 +803,7 @@ m14_update_target:
     BIT 3,(IX+1)
     JP Z,m3_target
     CALL pop_sv
+    CALL m15_owned_writable
     LD (ASSIGN_TARGET),HL
     JP resolve_sv
 m14_update_result:
@@ -811,7 +825,7 @@ m14_save_marks:
     LD DE,CALL_BASE
     OR A
     SBC HL,DE
-    LD B,4
+    LD B,5
 m14_mark_frame_shift:
     SRL H
     RR L
@@ -826,7 +840,7 @@ m14_restore_marks:
     LD DE,CALL_BASE+CALL_FRAME
     OR A
     SBC HL,DE
-    LD B,4
+    LD B,5
 m14_restore_frame_shift:
     SRL H
     RR L

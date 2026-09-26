@@ -65,7 +65,7 @@ sv_is_pool:
     RET
 sv_is_static:
     PUSH HL
-    CALL resolve_sv
+    CALL resolve_sv_raw
     POP HL
     OR A
     RET
@@ -75,7 +75,7 @@ sv_retain:
     PUSH HL
     CALL sv_is_dynamic
     JP NC,sv_owner_done
-    CALL resolve_sv
+    CALL resolve_sv_raw
     LD DE,6
     ADD HL,DE
     LD E,(HL)
@@ -101,7 +101,7 @@ sv_release:
     JP NC,sv_owner_done
     LD B,H
     LD C,L
-    CALL resolve_sv
+    CALL resolve_sv_raw
     PUSH HL
     LD DE,6
     ADD HL,DE
@@ -178,6 +178,11 @@ sv_alloc_done:
 ; HL=binding operand, return address of its runtime SV ID. No allocation.
 ; Compile pad operands 257..384; global operands 385..512.
 binding_slot:
+    LD DE,ARG_BINDING
+    OR A
+    SBC HL,DE
+    JP Z,m15_argument_slot
+    ADD HL,DE
     LD DE,257
     OR A
     SBC HL,DE

@@ -254,6 +254,8 @@ m3_name_address:
 
 ; Resolve NAME_ID: newest visible pad first, otherwise a main global slot.
 m3_resolve_name:
+    CALL m15_argument_name
+    RET C
     LD HL,(PAD_COUNT)
     LD B,H
     LD C,L

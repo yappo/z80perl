@@ -132,6 +132,12 @@ resolve_op_valid:
     ADD HL,DE
     RET
 resolve_sv:
+    CALL resolve_sv_raw
+    LD A,(HL)
+    CP SV_ALIAS
+    RET NZ
+    JP m15_read_alias
+resolve_sv_raw:
     LD A,H
     OR L
     JP Z,sv_resolve_undef

@@ -1,6 +1,6 @@
 # Z80 Perl 最小言語仕様 — M0
 
-> M14では[リスト・配列](m14-arrays.md)を追加した。M13の[一般の比較・論理・代入式](m13-expressions.md)とあわせて現在の仕様を読む。subへの引数・list返却はM15であり、まだ未対応。
+> M15では[引数・`@_`・list返却・wantarray](m15-arguments.md)を追加し、実装・検証済み。M14の[リスト・配列](m14-arrays.md)、M13の[一般の比較・論理・代入式](m13-expressions.md)とあわせて現在の仕様を読む。
 
 > 本文は M0〜M7 で確定・検証した初期仕様の記録。M8 は [複数変数の式と条件](m8-expressions.md)で §3・§6 の制限を解除した。M9 は [SV 所有権と寿命](m9-ownership.md)、M10 は [実行時文字列・引用・print](m10-strings.md)、M11 は [名前付きsubと戻り値](m11-subroutines.md)、M12 は [クロージャと裸ブロック](m12-closures.md)を追加した。現在の仕様はこれらの差分を合わせて参照する。過去版への後方互換性を要求する文書ではない。
 

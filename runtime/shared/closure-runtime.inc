@@ -248,7 +248,7 @@ pp_anoncode:
     CALL push_owned_sv
     JP op_next
 pp_callref:
-    CALL pop_sv
+    CALL m15_code_argument
     PUSH HL
     CALL resolve_sv
     LD A,(HL)

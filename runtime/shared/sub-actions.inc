@@ -171,16 +171,22 @@ m11_action_discard:
     LD HL,(SEM_ROOT)
     LD A,1
     CALL m11_mark_call_context
-    JP m10_action_discard
+    JP m15_build_discard
 m11_action_return:
     CALL m3_action_second
     LD HL,(SEM_ROOT)
     LD A,2
     CALL m11_mark_call_context
+    CALL m14_prepend_mark
     LD A,1
     JP m11_return_build
 m11_action_return_empty:
     CALL m2_clear_sem
+    CALL m14_wrap_list
+    LD HL,(SEM_ROOT)
+    LD A,3
+    CALL m15_context
+    CALL m14_prepend_mark
     XOR A
 m11_return_build:
     LD (NODE_FLAGS),A
@@ -193,31 +199,7 @@ m11_return_build:
 ; Mark a sole call with void(1) or inherited(2) context. Other expressions
 ; still evaluate scalar operands even when the expression result is discarded.
 m11_mark_call_context:
-    PUSH AF
-    CALL resolve_op
-    LD A,(HL)
-    CP OP_LIST
-    JP Z,m14_mark_call_list
-    CP OP_AND
-    JP Z,m13_mark_logic_context
-    CP OP_OR
-    JP Z,m13_mark_logic_context
-    CP OP_DOR
-    JP Z,m13_mark_logic_context
-    CP OP_SELECT
-    JP Z,m13_mark_select_context
-    CP OP_CALLREF
-    JP Z,m12_mark_call_found
-    CP OP_ENTERSUB
-    JP NZ,m11_mark_call_done
-m12_mark_call_found:
-    POP AF
-    INC HL
-    LD (HL),A
-    RET
-m11_mark_call_done:
-    POP AF
-    RET
+    JP m15_context
 ; ENTER's child list ends with LEAVE. Find the final actual statement.
 m11_mark_tail_block:
     CALL resolve_op
@@ -306,6 +288,9 @@ m11_tail_enter_address:
     INC HL
     JP m11_mark_tail_block
 m11_tail_expression:
+    INC HL
+    SET 0,(HL)
+    DEC HL
     LD DE,6
     ADD HL,DE
     LD E,(HL)
