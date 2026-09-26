@@ -5,6 +5,8 @@ m2_word_end:
     OR A
     SBC HL,DE
     LD (NAME_LENGTH),HL
+    JP m17_word_end
+m17_keyword_scan:
     LD IX,m4_keywords
 m4_keyword_next:
     LD A,(IX+0)

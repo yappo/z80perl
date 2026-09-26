@@ -100,8 +100,11 @@ m14_av_read:
     LD A,(HL)
     OR A
     JP Z,m14_av_empty
+    CP SV_HV
+    JP Z,m17_vector_read
     CP SV_AV
     JP NZ,error_type
+m17_vector_read:
     INC HL
     INC HL
     LD E,(HL)
@@ -502,6 +505,8 @@ m14_assign_target_loop:
     EX DE,HL
     CALL resolve_sv
     LD A,(HL)
+    CP SV_HV
+    JP Z,m17_assign_hash
     CP SV_AV
     JP Z,m14_assign_array
     CALL m14_rhs_next
@@ -604,11 +609,21 @@ m14_assign_return_loop:
     JP Z,m14_assign_return_release
     CALL resolve_sv
     LD A,(HL)
+    CP SV_HV
+    JP Z,m17_assign_return_hv
     CP SV_AV
     JP Z,m14_assign_return_av
     POP HL
     CALL push_owned_sv
     JP m14_assign_return_loop
+m17_assign_return_hv:
+    POP HL
+    PUSH HL
+    CALL m14_av_read
+    XOR A
+    LD (HASH_MODE),A
+    CALL m17_hash_list
+    JP m14_assign_return_release
 m14_assign_return_av:
     POP HL
     PUSH HL

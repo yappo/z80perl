@@ -146,6 +146,8 @@ resolve_sv:
     LD HL,SHARED_UNDEF
     RET
 m16_resolve_nonundef:
+    CP SV_HALIAS
+    JP Z,m17_read_alias
     CP SV_ALIAS
     RET NZ
     JP m15_read_alias

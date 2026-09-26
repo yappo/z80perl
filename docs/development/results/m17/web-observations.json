@@ -1,0 +1,85 @@
+{
+  "stage": "M17",
+  "recordedAt": "2026-09-26T04:36:28.497Z",
+  "method": "Manual in-app browser actions and DOM observations",
+  "binarySha256": "523848c0402748b6d0c1b9465b54bd178acbf727eee17d801c11ac01fe6d6f7e",
+  "cases": [
+    {
+      "name": "default hash demo",
+      "sourceFile": "examples/m17/hashes.pl",
+      "status": "正常終了",
+      "stdout": "Perl=3; Z80=4\npresent=1; defined=1\nnew=1; entries=4\nafter delete: exists=[]; captured=3\n",
+      "stderr": "",
+      "loops": {
+        "depth": 0,
+        "highWaterBytes": 32
+      },
+      "hash": {
+        "id": 262,
+        "count": 3,
+        "entries": [
+          {
+            "key": "Z80",
+            "keyId": 265,
+            "valueId": 266,
+            "value": 4
+          },
+          {
+            "key": "missing",
+            "keyId": 267,
+            "valueId": 268,
+            "value": 1
+          },
+          {
+            "key": "new",
+            "keyId": 259,
+            "valueId": 261,
+            "value": 1
+          }
+        ]
+      },
+      "capturedElement": {
+        "id": 264,
+        "value": 3
+      }
+    },
+    {
+      "name": "compile, step to deferred argument, resume through warn and die",
+      "source": "sub set { $_[0]=7; } my %h; set($h{x}); print $h{x},exists $h{x}; warn \"w\n\"; die 'hello';",
+      "compile": {
+        "status": "一時停止",
+        "stdout": "",
+        "stderr": ""
+      },
+      "beforeCall": {
+        "op": 20,
+        "kind": "ENTERSUB",
+        "hash": {
+          "id": 257,
+          "count": 0,
+          "refcount": 2
+        },
+        "alias": {
+          "id": 259,
+          "hashId": 257,
+          "keyId": 258,
+          "key": "x"
+        }
+      },
+      "finished": {
+        "status": "die による異常終了",
+        "stdout": "71",
+        "stderr": "w\nhello at case.pl line 2.\n",
+        "hash": {
+          "id": 257,
+          "count": 1,
+          "keyId": 258,
+          "valueId": 261,
+          "value": 7
+        }
+      }
+    }
+  ],
+  "browserConsoleErrors": [],
+  "finalState": "Default M17 demo, normal completion"
+}

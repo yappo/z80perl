@@ -1,0 +1,734 @@
+[
+  {
+    "name": "general-compare-==",
+    "source": "my $a=2;my $b=10;my $r=$a == $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[]:0"
+  },
+  {
+    "name": "general-compare-!=",
+    "source": "my $a=2;my $b=10;my $r=$a != $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[1]:1"
+  },
+  {
+    "name": "general-compare-<",
+    "source": "my $a=2;my $b=10;my $r=$a < $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[1]:1"
+  },
+  {
+    "name": "general-compare-<=",
+    "source": "my $a=2;my $b=10;my $r=$a <= $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[1]:1"
+  },
+  {
+    "name": "general-compare->",
+    "source": "my $a=2;my $b=10;my $r=$a > $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[]:0"
+  },
+  {
+    "name": "general-compare->=",
+    "source": "my $a=2;my $b=10;my $r=$a >= $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[]:0"
+  },
+  {
+    "name": "general-compare-<=>",
+    "source": "my $a=2;my $b=10;my $r=$a <=> $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[-1]:-1"
+  },
+  {
+    "name": "general-compare-eq",
+    "source": "my $a=2;my $b=10;my $r=$a eq $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[]:0"
+  },
+  {
+    "name": "general-compare-ne",
+    "source": "my $a=2;my $b=10;my $r=$a ne $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[1]:1"
+  },
+  {
+    "name": "general-compare-lt",
+    "source": "my $a=2;my $b=10;my $r=$a lt $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[]:0"
+  },
+  {
+    "name": "general-compare-le",
+    "source": "my $a=2;my $b=10;my $r=$a le $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[]:0"
+  },
+  {
+    "name": "general-compare-gt",
+    "source": "my $a=2;my $b=10;my $r=$a gt $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[1]:1"
+  },
+  {
+    "name": "general-compare-ge",
+    "source": "my $a=2;my $b=10;my $r=$a ge $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[1]:1"
+  },
+  {
+    "name": "general-compare-cmp",
+    "source": "my $a=2;my $b=10;my $r=$a cmp $b;print \"[\",$r,\"]:\", $r+0;",
+    "integer": false,
+    "stdout": "[1]:1"
+  },
+  {
+    "name": "expression-0 && 1/0",
+    "source": "my $r=(0 && 1/0); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[0]"
+  },
+  {
+    "name": "expression-1 || 1/0",
+    "source": "my $r=(1 || 1/0); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "expression-0 // 1/0",
+    "source": "my $r=(0 // 1/0); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[0]"
+  },
+  {
+    "name": "expression-undef // 9",
+    "source": "my $r=(undef // 9); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[9]"
+  },
+  {
+    "name": "expression-'' || 'fallback'",
+    "source": "my $r=('' || 'fallback'); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[fallback]"
+  },
+  {
+    "name": "expression-'' // 'fallback'",
+    "source": "my $r=('' // 'fallback'); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "expression-!undef",
+    "source": "my $r=(!undef); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "expression-!0",
+    "source": "my $r=(!0); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "expression-!!3",
+    "source": "my $r=(!!3); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "expression-not 0",
+    "source": "my $r=(not 0); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "expression-defined undef",
+    "source": "my $r=(defined undef); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "expression-defined(0)",
+    "source": "my $r=(defined(0)); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "expression-defined('')",
+    "source": "my $r=(defined('')); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "expression-defined($unknown)",
+    "source": "my $r=(defined($unknown)); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "expression-0 ? 1/0 : 3",
+    "source": "my $r=(0 ? 1/0 : 3); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[3]"
+  },
+  {
+    "name": "expression-1 ? 3 : 1/0",
+    "source": "my $r=(1 ? 3 : 1/0); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[3]"
+  },
+  {
+    "name": "expression-0 ? 1 : 0 ? 2 : 3",
+    "source": "my $r=(0 ? 1 : 0 ? 2 : 3); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[3]"
+  },
+  {
+    "name": "expression-1 ? 0 ? 2 : 3 : 4",
+    "source": "my $r=(1 ? 0 ? 2 : 3 : 4); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[3]"
+  },
+  {
+    "name": "expression-1 && 0 || 3",
+    "source": "my $r=(1 && 0 || 3); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[3]"
+  },
+  {
+    "name": "expression-0 // 1 || 2",
+    "source": "my $r=(0 // 1 || 2); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[2]"
+  },
+  {
+    "name": "expression-1 || 0 // 2",
+    "source": "my $r=(1 || 0 // 2); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "expression-not 1 == 1",
+    "source": "my $r=(not 1 == 1); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "expression-defined 0 + 1",
+    "source": "my $r=(defined 0 + 1); print \"[\",$r,\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "scalar-case-37",
+    "source": "my $n=1;my $before=$n++;$n+=3;print \"$before:$n\";",
+    "integer": false,
+    "stdout": "1:5"
+  },
+  {
+    "name": "scalar-case-38",
+    "source": "my $n;print $n++,\":\",$n;",
+    "integer": false,
+    "stdout": "0:1"
+  },
+  {
+    "name": "scalar-case-39",
+    "source": "my $n;print $n--,\":\",$n;",
+    "integer": false,
+    "stdout": ":-1"
+  },
+  {
+    "name": "scalar-case-40",
+    "source": "my $n=1;print ++$n,++$n;",
+    "integer": false,
+    "stdout": "33"
+  },
+  {
+    "name": "scalar-case-41",
+    "source": "my $n=1;print $n++,$n++;",
+    "integer": false,
+    "stdout": "12"
+  },
+  {
+    "name": "scalar-case-42",
+    "source": "my $n=0;my $x=0 && ++$n;my $y=1 || ++$n;my $z=0 // ++$n;print $n,\":\",$x,$y,$z;",
+    "integer": false,
+    "stdout": "0:010"
+  },
+  {
+    "name": "scalar-case-43",
+    "source": "my $x=0 or $x=7;print $x;",
+    "integer": false,
+    "stdout": "0"
+  },
+  {
+    "name": "scalar-case-44",
+    "source": "my $x=0 and $x=7;print $x;",
+    "integer": false,
+    "stdout": "0"
+  },
+  {
+    "name": "scalar-case-45",
+    "source": "my $x=1;my $r=($x+=($x=4));print $x,\":\",$r;",
+    "integer": false,
+    "stdout": "8:8"
+  },
+  {
+    "name": "scalar-case-46",
+    "source": "my $x=1;($x)=7;($x)++;++($x);print $x;",
+    "integer": false,
+    "stdout": "9"
+  },
+  {
+    "name": "scalar-case-47",
+    "source": "my $a;my $b;$a=$b=5;print $a,$b;",
+    "integer": false,
+    "stdout": "55"
+  },
+  {
+    "name": "scalar-case-48",
+    "source": "my $a=3;print $a+($a=5);",
+    "integer": false,
+    "stdout": "10"
+  },
+  {
+    "name": "scalar-case-49",
+    "source": "my $a=3;print(($a=1),($a=2));",
+    "integer": false,
+    "stdout": "22"
+  },
+  {
+    "name": "scalar-case-50",
+    "source": "my $a=8;my $r=($a/=2);$a*=3;$a-=1;print $r,\":\",$a;",
+    "integer": false,
+    "stdout": "4:11"
+  },
+  {
+    "name": "scalar-case-51",
+    "source": "my $a=\"a\";my $r=($a.=\"b\");$a.=\"c\";print $r,\":\",$a;",
+    "integer": false,
+    "stdout": "ab:abc"
+  },
+  {
+    "name": "scalar-case-52",
+    "source": "my $s=\"a\";my $t=$s.\"b\";print $t eq \"ab\", \":\", \"ab\" cmp $t;",
+    "integer": false,
+    "stdout": "1:0"
+  },
+  {
+    "name": "scalar-case-53",
+    "source": "my $n=1;print \"[$n]\" eq \"[1]\";",
+    "integer": false,
+    "stdout": "1"
+  },
+  {
+    "name": "scalar-case-54",
+    "source": "my $n=0;while(($n+=1)<4){print $n;}print \":\",$n;",
+    "integer": false,
+    "stdout": "123:4"
+  },
+  {
+    "name": "scalar-case-55",
+    "source": "my $n=3;while($n--){print $n;}print \":\",$n;",
+    "integer": false,
+    "stdout": "210:-1"
+  },
+  {
+    "name": "scalar-case-56",
+    "source": "print 2<1;print \":\";print 2>1;",
+    "integer": false,
+    "stdout": ":1"
+  },
+  {
+    "name": "scalar-case-57",
+    "source": "print \"a\" and print \"b\";",
+    "integer": false,
+    "stdout": "ab"
+  },
+  {
+    "name": "scalar-case-58",
+    "source": "print \"a\" or print \"b\";",
+    "integer": false,
+    "stdout": "a"
+  },
+  {
+    "name": "scalar-case-59",
+    "source": "print(0)||print(1);",
+    "integer": false,
+    "stdout": "0"
+  },
+  {
+    "name": "scalar-case-60",
+    "source": "print 0||1;",
+    "integer": false,
+    "stdout": "1"
+  },
+  {
+    "name": "scalar-case-61",
+    "source": "my $x=0;my $r=(1 ? ($x=2) : ($x=3));print $r,\":\",$x;",
+    "integer": false,
+    "stdout": "2:2"
+  },
+  {
+    "name": "scalar-case-62",
+    "source": "my $r=(0 ? \"bad\" : \"a\".\"b\");print $r;",
+    "integer": false,
+    "stdout": "ab"
+  },
+  {
+    "name": "scalar-case-63",
+    "source": "my $f=sub{return 7;};my $g=undef // $f;print $g->();",
+    "integer": false,
+    "stdout": "7"
+  },
+  {
+    "name": "scalar-case-64",
+    "source": "sub choose { return 0 ? 3 : 7; } print choose();",
+    "integer": false,
+    "stdout": "7"
+  },
+  {
+    "name": "scalar-case-65",
+    "source": "sub choose { 0 || 7 } print choose();",
+    "integer": false,
+    "stdout": "7"
+  },
+  {
+    "name": "scalar-case-66",
+    "source": "sub choose { 0 ? 3 : 7 } print choose();",
+    "integer": false,
+    "stdout": "7"
+  },
+  {
+    "name": "scalar-case-67",
+    "source": "sub inc { $n++; } my $r=0||inc(); print $r,\":\",$n;",
+    "integer": false,
+    "stdout": "0:1"
+  },
+  {
+    "name": "scalar-case-68",
+    "source": "sub emptyloop { while(0){} } 1&&emptyloop();print \"ok\";",
+    "integer": false,
+    "stdout": "ok"
+  },
+  {
+    "name": "scalar-case-69",
+    "source": "sub emptyloop { while(0){} } 0?3:emptyloop();print \"ok\";",
+    "integer": false,
+    "stdout": "ok"
+  },
+  {
+    "name": "scalar-case-70",
+    "source": "sub wrapper { 1 && inner() } sub inner { 1 ? 7 : 8 } print wrapper();",
+    "integer": false,
+    "stdout": "7"
+  },
+  {
+    "name": "scalar-case-71",
+    "source": "my $a=1;{my $a=$a+1;my $ok=$a==2;print $ok;}print $a;",
+    "integer": false,
+    "stdout": "11"
+  },
+  {
+    "name": "string-boundary-72",
+    "source": "print \"[\",('' cmp ''),\"]\";",
+    "integer": false,
+    "stdout": "[0]"
+  },
+  {
+    "name": "string-boundary-73",
+    "source": "print \"[\",('' eq ''),\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "string-boundary-74",
+    "source": "print \"[\",('' lt ''),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-75",
+    "source": "print \"[\",('a' cmp ''),\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "string-boundary-76",
+    "source": "print \"[\",('a' eq ''),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-77",
+    "source": "print \"[\",('a' lt ''),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-78",
+    "source": "print \"[\",('' cmp 'a'),\"]\";",
+    "integer": false,
+    "stdout": "[-1]"
+  },
+  {
+    "name": "string-boundary-79",
+    "source": "print \"[\",('' eq 'a'),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-80",
+    "source": "print \"[\",('' lt 'a'),\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "string-boundary-81",
+    "source": "print \"[\",('a' cmp 'aa'),\"]\";",
+    "integer": false,
+    "stdout": "[-1]"
+  },
+  {
+    "name": "string-boundary-82",
+    "source": "print \"[\",('a' eq 'aa'),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-83",
+    "source": "print \"[\",('a' lt 'aa'),\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "string-boundary-84",
+    "source": "print \"[\",('aaa' cmp 'aa'),\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "string-boundary-85",
+    "source": "print \"[\",('aaa' eq 'aa'),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-86",
+    "source": "print \"[\",('aaa' lt 'aa'),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-87",
+    "source": "print \"[\",('Z' cmp 'a'),\"]\";",
+    "integer": false,
+    "stdout": "[-1]"
+  },
+  {
+    "name": "string-boundary-88",
+    "source": "print \"[\",('Z' eq 'a'),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-89",
+    "source": "print \"[\",('Z' lt 'a'),\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "string-boundary-90",
+    "source": "print \"[\",(undef cmp ''),\"]\";",
+    "integer": false,
+    "stdout": "[0]"
+  },
+  {
+    "name": "string-boundary-91",
+    "source": "print \"[\",(undef eq ''),\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "string-boundary-92",
+    "source": "print \"[\",(undef lt ''),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-93",
+    "source": "print \"[\",(0 cmp '0'),\"]\";",
+    "integer": false,
+    "stdout": "[0]"
+  },
+  {
+    "name": "string-boundary-94",
+    "source": "print \"[\",(0 eq '0'),\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "string-boundary-95",
+    "source": "print \"[\",(0 lt '0'),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-96",
+    "source": "print \"[\",(-32768 cmp 32767),\"]\";",
+    "integer": false,
+    "stdout": "[-1]"
+  },
+  {
+    "name": "string-boundary-97",
+    "source": "print \"[\",(-32768 eq 32767),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-98",
+    "source": "print \"[\",(-32768 lt 32767),\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "string-boundary-99",
+    "source": "print \"[\",(32767 cmp -32768),\"]\";",
+    "integer": false,
+    "stdout": "[1]"
+  },
+  {
+    "name": "string-boundary-100",
+    "source": "print \"[\",(32767 eq -32768),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "string-boundary-101",
+    "source": "print \"[\",(32767 lt -32768),\"]\";",
+    "integer": false,
+    "stdout": "[]"
+  },
+  {
+    "name": "defined-call-precedence",
+    "source": "print defined(0)+1;",
+    "stdout": "2"
+  },
+  {
+    "name": "print-comparison-condition",
+    "source": "if(print 2<1){print \"x\";}",
+    "stdout": "x"
+  },
+  {
+    "name": "print-right-comparison",
+    "source": "if(2<print 1){print \"x\";}",
+    "stdout": "1"
+  },
+  {
+    "name": "parenthesized-bare-print-comparison",
+    "source": "if((print 2)<1){print \"x\";}",
+    "stdout": "2"
+  },
+  {
+    "name": "delayed-my-outer",
+    "source": "my $x=8;{my $x=0 or $x=7;print $x,\":\";}print $x;",
+    "stdout": "0:7"
+  },
+  {
+    "name": "delayed-my-inner-expression",
+    "source": "my $x=1;my $y=(my $x=2)+$x;print $x,\":\",$y;",
+    "stdout": "2:3"
+  },
+  {
+    "name": "delayed-my-nested-unit",
+    "source": "$x=9;my $y=(my $x=2)+(sub {my $a=1;return $x;})->();print $x,\":\",$y;",
+    "stdout": "2:11"
+  },
+  {
+    "name": "compound-callback",
+    "source": "my $x=2;my $f=sub{$x=5;return 2;};$x+=$f->();print $x;",
+    "stdout": "7"
+  },
+  {
+    "name": "compound-expression-selection",
+    "source": "my $x=2;my $r=($x+=1) ? ($x*=2) : ($x-=1);print $x,\":\",$r;",
+    "stdout": "6:6"
+  },
+  {
+    "name": "ascii-concat-precedence",
+    "source": "print 1+2 . 3;",
+    "stdout": "33"
+  },
+  {
+    "name": "selected-call-context",
+    "source": "sub foo {1 || 1/0}sub bar {0 ? 1/0 : foo()}print bar();",
+    "stdout": "1"
+  },
+  {
+    "name": "assigned-callback-selected",
+    "source": "my $f=undef;my $g=sub {return \"ok\";};my $r=$f//$g;print $r->();",
+    "stdout": "ok"
+  },
+  {
+    "name": "interpolation-single-colon",
+    "source": "my $x=4;print \"$x:$x\";",
+    "stdout": "4:4"
+  },
+  {
+    "name": "return-before-or",
+    "source": "sub f {return 0 or 7;}print f();",
+    "stdout": "0"
+  },
+  {
+    "name": "return-before-and",
+    "source": "sub f {return 1 and print \"never\";}print f();",
+    "stdout": "1"
+  },
+  {
+    "name": "return-parenthesized-or",
+    "source": "sub f {return (0 or 7);}print f();",
+    "stdout": "7"
+  },
+  {
+    "name": "return-shortcut",
+    "source": "sub f {0 || return 7;return 9;}print f();",
+    "stdout": "7"
+  },
+  {
+    "name": "return-selected",
+    "source": "sub f {my $x=1?return \"yes\":return \"no\";}print f();",
+    "stdout": "yes"
+  },
+  {
+    "name": "return-intermediate-ownership",
+    "source": "sub f {my $x=(\"a\".\"b\").(return \"ok\");}print f();",
+    "stdout": "ok"
+  },
+  {
+    "name": "adjacent-undef-or",
+    "source": "print undef||7;",
+    "stdout": "7"
+  },
+  {
+    "name": "adjacent-undef-and",
+    "source": "print undef&&7;",
+    "stdout": ""
+  },
+  {
+    "name": "adjacent-undef-ternary",
+    "source": "print undef?1:2;",
+    "stdout": "2"
+  },
+  {
+    "name": "adjacent-not-ternary",
+    "source": "print !undef?1:2;",
+    "stdout": "1"
+  },
+  {
+    "name": "adjacent-ternary-undef",
+    "source": "print (1?undef:7)//9;",
+    "stdout": ""
+  }
+]

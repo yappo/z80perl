@@ -1,5 +1,9 @@
 INCLUDE "shared/keyword-scan.inc"
 m4_keywords:
+    DB 4,TOK_KEYS,"keys"
+    DB 6,TOK_VALUES,"values"
+    DB 6,TOK_EXISTS,"exists"
+    DB 6,TOK_DELETE,"delete"
     DB 3,TOK_FOR,"for"
     DB 7,TOK_FOR,"foreach"
     DB 6,TOK_UNLESS,"unless"

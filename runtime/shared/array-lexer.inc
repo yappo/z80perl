@@ -3,6 +3,8 @@ m14_variable_kind:
     CP TOK_VAR
     RET NZ
     CALL m11_skip_trivia
+    CP 123
+    JP Z,m17_element_kind
     CP 91
     RET NZ
     LD A,1

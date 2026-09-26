@@ -1,0 +1,113 @@
+{
+  "scope": "8-byte ASCII keys; lookup-only Z80 prototypes; fixed 16 buckets and rotate-XOR byte hash; host prepares tables; includes identical entry/exit overhead; allocator, stringify, insertion and deletion not timed",
+  "results": [
+    {
+      "count": 1,
+      "method": "linear",
+      "lookupCodeBytes": 47,
+      "indexBytes": 4,
+      "sharedKeyBytes": 8,
+      "hitMeanTstates": 596,
+      "missTstates": 263
+    },
+    {
+      "count": 1,
+      "method": "chained",
+      "lookupCodeBytes": 71,
+      "indexBytes": 38,
+      "sharedKeyBytes": 8,
+      "hitMeanTstates": 939,
+      "missTstates": 403
+    },
+    {
+      "count": 4,
+      "method": "linear",
+      "lookupCodeBytes": 47,
+      "indexBytes": 16,
+      "sharedKeyBytes": 32,
+      "hitMeanTstates": 1373,
+      "missTstates": 788
+    },
+    {
+      "count": 4,
+      "method": "chained",
+      "lookupCodeBytes": 71,
+      "indexBytes": 56,
+      "sharedKeyBytes": 32,
+      "hitMeanTstates": 939,
+      "missTstates": 403
+    },
+    {
+      "count": 8,
+      "method": "linear",
+      "lookupCodeBytes": 47,
+      "indexBytes": 32,
+      "sharedKeyBytes": 64,
+      "hitMeanTstates": 2409,
+      "missTstates": 1488
+    },
+    {
+      "count": 8,
+      "method": "chained",
+      "lookupCodeBytes": 71,
+      "indexBytes": 80,
+      "sharedKeyBytes": 64,
+      "hitMeanTstates": 939,
+      "missTstates": 403
+    },
+    {
+      "count": 16,
+      "method": "linear",
+      "lookupCodeBytes": 47,
+      "indexBytes": 64,
+      "sharedKeyBytes": 128,
+      "hitMeanTstates": 4297.25,
+      "missTstates": 2888
+    },
+    {
+      "count": 16,
+      "method": "chained",
+      "lookupCodeBytes": 71,
+      "indexBytes": 128,
+      "sharedKeyBytes": 128,
+      "hitMeanTstates": 1132.875,
+      "missTstates": 626
+    },
+    {
+      "count": 32,
+      "method": "linear",
+      "lookupCodeBytes": 47,
+      "indexBytes": 128,
+      "sharedKeyBytes": 256,
+      "hitMeanTstates": 8073.75,
+      "missTstates": 5688
+    },
+    {
+      "count": 32,
+      "method": "chained",
+      "lookupCodeBytes": 71,
+      "indexBytes": 224,
+      "sharedKeyBytes": 256,
+      "hitMeanTstates": 1423.6875,
+      "missTstates": 626
+    },
+    {
+      "count": 64,
+      "method": "linear",
+      "lookupCodeBytes": 47,
+      "indexBytes": 256,
+      "sharedKeyBytes": 512,
+      "hitMeanTstates": 15580.8125,
+      "missTstates": 11288
+    },
+    {
+      "count": 64,
+      "method": "chained",
+      "lookupCodeBytes": 71,
+      "indexBytes": 416,
+      "sharedKeyBytes": 512,
+      "hitMeanTstates": 1746.8125,
+      "missTstates": 1072
+    }
+  ]
+}

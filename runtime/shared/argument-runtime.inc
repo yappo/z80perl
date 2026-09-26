@@ -340,6 +340,8 @@ m15_writable_pool:
     JP NZ,m15_readonly
     DEC HL
     LD A,(HL)
+    CP SV_HALIAS
+    JP Z,m17_write_alias
     CP SV_ALIAS
     JP Z,m15_write_alias
     POP HL

@@ -155,6 +155,8 @@ m2_token_start:
     JP Z,m2_lparen
     CP 41
     JP Z,m2_rparen
+    CP 37
+    JP Z,m17_hash_token
     CP 64
     JP Z,m14_array_token
     CP 91
@@ -220,6 +222,10 @@ m2_rparen:
 m2_token_eof:
     LD A,TOK_EOF
 m2_emit_token:
+    CP TOK_EXISTS
+    JP Z,m17_exists_keyword
+    CP TOK_DELETE
+    JP Z,m17_delete_keyword
     CP TOK_QW
     JP Z,m14_qw_open
     CP TOK_SCALAR

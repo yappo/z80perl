@@ -1,4 +1,7 @@
 m4_lbrace:
+    LD A,(TOKEN_KIND)
+    CP TOK_HELEMVAR
+    JP Z,m17_hopen
     CALL m2_take
     LD A,TOK_LBRACE
     JP m2_emit_token
@@ -10,6 +13,8 @@ m4_equal_token:
     CALL m2_take
     CALL m2_peek
     JP C,m4_assign_token
+    CP 62
+    JP Z,m17_fat_comma
     CP 61
     JP NZ,m4_assign_token
     CALL m2_take

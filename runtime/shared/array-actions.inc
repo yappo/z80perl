@@ -117,6 +117,12 @@ m14_lvalue:
     JP Z,m14_lvalue_scalar
     CP OP_GVSV
     JP Z,m14_lvalue_scalar
+    CP OP_HV
+    JP Z,m17_lvalue_hash
+    CP OP_HVREF
+    JP Z,m14_lvalue_done
+    CP OP_HELEM
+    JP Z,m14_lvalue_element
     CP OP_AV
     JP Z,m14_lvalue_array
     CP OP_AVREF
@@ -178,6 +184,10 @@ m14_action_assign:
     LD HL,(SEM_ROOT)
     CALL resolve_op
     LD A,(HL)
+    CP OP_HV
+    JP Z,m14_action_list_assign
+    CP OP_HVREF
+    JP Z,m14_action_list_assign
     CP OP_LIST
     JP Z,m14_action_list_assign
     CP OP_AV
@@ -365,6 +375,8 @@ m14_scalar_lvalue:
     CP OP_PADSV
     JP Z,m14_scalar_lvalue_ok
     CP OP_GVSV
+    JP Z,m14_scalar_lvalue_ok
+    CP OP_HELEM
     JP Z,m14_scalar_lvalue_ok
     CP OP_AELEM
     JP NZ,m13_error_lvalue
