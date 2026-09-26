@@ -1,0 +1,373 @@
+[
+  {
+    "name": "scalar",
+    "source": "my $x=3;my $r=\\$x;print $$r;$$r=4;print $x,ref $r;",
+    "stdout": "34SCALAR",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "scalar-braces",
+    "source": "my $x=3;my $r=\\$x;${$r}++;print $x;",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "array-sharing",
+    "source": "my $a=[1,2];my $b=$a;$b->[0]=9;print $a->[0],ref $a;",
+    "stdout": "9ARRAY",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "hash-sharing",
+    "source": "my $a={x=>3};my $b=$a;$b->{x}++;print $a->{x},ref $a;",
+    "stdout": "4HASH",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "array-element-held",
+    "source": "my @a=(3);my $r=\\$a[0];@a=(7);print $$r,$a[0];",
+    "stdout": "37",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "hash-element-held",
+    "source": "my %h=(x=>3);my $r=\\$h{x};delete $h{x};$h{x}=7;print $$r,$h{x};",
+    "stdout": "37",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "array-named",
+    "source": "my @a=(2,3);my $r=\\@a;push @{$r},4;print @a,scalar @{$r};",
+    "stdout": "2343",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "hash-named",
+    "source": "my %h=(x=>3);my $r=\\%h;$r->{x}=4;print $h{x},scalar %{$r};",
+    "stdout": "41",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "nested",
+    "source": "my $r={values=>[1,2]};$r->{values}->[1]++;print $r->{values}->[1];",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "array-nested",
+    "source": "my $r=[{x=>3}];print $r->[0]->{x};",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "vivify-hash-read",
+    "source": "my $r;print defined $r->{x},ref $r,scalar %{$r};",
+    "stdout": "HASH0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "vivify-array-read",
+    "source": "my $r;print defined $r->[2],ref $r,scalar @{$r};",
+    "stdout": "ARRAY0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "vivify-scalar-read",
+    "source": "my $r;print defined $$r,ref $r;",
+    "stdout": "SCALAR",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "vivify-nested-read",
+    "source": "my $r;print defined $r->{x}->[2],ref $r,ref $r->{x},scalar @{$r->{x}};",
+    "stdout": "HASHARRAY0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "vivify-nested-write",
+    "source": "my $r;$r->{x}->[2]=7;print $r->{x}->[2],scalar @{$r->{x}};",
+    "stdout": "73",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "ref-undef",
+    "source": "my $r;print \"[\",ref($r),\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "ref-number",
+    "source": "print \"[\",ref(3),\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "ref-string",
+    "source": "print \"[\",ref(\"abc\"),\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "ref-ref",
+    "source": "my $r=[];my $p=\\$r;print ref($p);$r=3;print ref($p);",
+    "stdout": "REFSCALAR",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "code-ref",
+    "source": "sub f {return 7;}my $r=\\&f;print ref($r),$r->();",
+    "stdout": "CODE7",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "anon-code-ref",
+    "source": "my $r=sub {return 8;};print ref $r,$r->();",
+    "stdout": "CODE8",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "nested-ref",
+    "source": "my $x=3;my $r=\\$x;my $p=\\$r;print $$$p;",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "closure",
+    "source": "sub f {my @a=(3);return sub {return \\@a;};}my $f=f();my $r=$f->();print $r->[0];",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "arg-scalar",
+    "source": "sub f { ${$_[0]}++; }my $x=2;f(\\$x);print $x;",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "arg-array",
+    "source": "sub f {$_[0]->[0]++;}my $a=[2];f($a);print $a->[0];",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "arg-hash",
+    "source": "sub f {$_[0]->{x}++;}my $a={x=>2};f($a);print $a->{x};",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "arg-element",
+    "source": "sub f {$_[0]++;}my $a=[2];f($a->[0]);print $a->[0];",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "arg-missing-array",
+    "source": "sub f {print scalar @{$r};$_[0]=4;}my $x=0;$r=[];f($r->[2]);print $r->[2];",
+    "stdout": "04",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "arg-missing-hash",
+    "source": "sub f {print scalar %{$r};$_[0]=4;}my $x=0;$r={};f($r->{x});print $r->{x};",
+    "stdout": "04",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "foreach",
+    "source": "my $r=[1,2];for(@{$r}){$_++;}print @{$r};",
+    "stdout": "23",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "foreach-values",
+    "source": "my $r={x=>3};for(values %{$r}){$_++;}print $r->{x};",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "assign-array",
+    "source": "my $r=[1,2];@{$r}=(3,4);print @{$r};",
+    "stdout": "34",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "assign-hash",
+    "source": "my $r={x=>1};%{$r}=(y=>2);print $r->{y},exists $r->{x};",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "delete",
+    "source": "my $r={x=>3};print exists $r->{x},delete $r->{x},exists $r->{x};",
+    "stdout": "13",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "keys-values",
+    "source": "my $r={x=>3};print keys %{$r},values %{$r};",
+    "stdout": "x3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "empty-anon",
+    "source": "my $a=[];my $h={};print scalar @{$a},scalar %{$h};",
+    "stdout": "00",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "anon-values-copied",
+    "source": "my $x=1;my $a=[$x];$a->[0]=2;print $x,$a->[0];",
+    "stdout": "12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "container-copies-shared",
+    "source": "my $r=[1];my @a=($r);my @b=@a;$b[0]->[0]=3;print $a[0]->[0];",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "element-growth",
+    "source": "my @a=(3);my $r=\\$a[0];$a[100]=7;$$r=4;print $a[0],$a[100];",
+    "stdout": "47",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "hash-growth",
+    "source": "my %h=(x=>3);my $r=\\$h{x};my $n=0;while($n<20){$h{$n}=1;$n++;}$$r=4;print $h{x};",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "self-cycle-break",
+    "source": "{my $r=[];$r->[0]=$r;print ref $r->[0];$r->[0]=undef;}",
+    "stdout": "ARRAY",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "mutual-cycle-break",
+    "source": "{my $a=[];my $b={};$a->[0]=$b;$b->{a}=$a;print ref $a->[0];delete $b->{a};}",
+    "stdout": "HASH",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "scalar-cycle-break",
+    "source": "{my $x;$x=\\$x;print ref $x;$x=undef;}",
+    "stdout": "REF",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "nested-release",
+    "source": "{my $r={a=>[1,{b=>[2,3]}]};print $r->{a}->[1]->{b}->[0];}",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "return-array",
+    "source": "sub f {return [1,2];}my $r=f();print @{$r};",
+    "stdout": "12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "return-list",
+    "source": "sub f {my $r=[1,2];return @{$r};}print f();",
+    "stdout": "12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "tail-list",
+    "source": "sub f {my $r=[1,2];@{$r}}print f();",
+    "stdout": "12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "tail-hash",
+    "source": "sub f {my $r={x=>3};%{$r}}print f();",
+    "stdout": "x3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "negative",
+    "source": "my $r=[1,2];print $r->[-1];",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "key-effect",
+    "source": "my $r={};my $n=0;$r->{++$n}=++$n;print $r->{2},$n;",
+    "stdout": "22",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "missing-reference",
+    "source": "my @a;my $r=\\$a[2];print scalar @a;$$r=3;print $a[2];",
+    "stdout": "33",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "missing-hash-reference",
+    "source": "my %h;my $r=\\$h{x};print exists $h{x};$$r=3;print $h{x};",
+    "stdout": "13",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "scalar-arg-alias",
+    "source": "sub f {$_[0]++;}my $x=3;my $r=\\$x;f($$r);print $x;",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  }
+]

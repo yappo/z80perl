@@ -1,3 +1,5 @@
+import { m20Options } from '../tools/shared/m20-input.mjs';
+import { inspectResult as inspectM20 } from '../tools/shared/m20-inspect.mjs';
 import { m19Options } from '../tools/shared/m19-input.mjs';
 import { inspectResult as inspectM19 } from '../tools/shared/m19-inspect.mjs';
 import { m18Options } from '../tools/shared/m18-input.mjs';
@@ -39,8 +41,8 @@ import {inspectResult as inspectM12} from '../tools/shared/m12-inspect.mjs';
 export class ExecutionSession {
   constructor(metadata, binary, source, { maxTstates = 20_000_000, sliceTstates = 25_000 } = {}) {
     this.metadata = metadata;
-    this.inputOptions = metadata.stage === 'M19' ? m19Options : metadata.stage === 'M18' ? m18Options : metadata.stage === 'M17' ? m17Options : metadata.stage === 'M16' ? m16Options : metadata.stage === 'M15' ? m15Options : metadata.stage === 'M14' ? m14Options : metadata.stage === 'M13' ? m13Options : metadata.stage === 'M12' ? m12Options : metadata.stage === 'M11' ? m11Options : metadata.stage === 'M10' ? m10Options : metadata.stage === 'M9' ? m9Options : ['M6','M8'].includes(metadata.stage) ? m6Options : ['M4','M5'].includes(metadata.stage) ? m4Options : metadata.stage === 'M3' ? m3Options : m2Options;
-    this.inspect = metadata.stage === 'M19' ? inspectM19 : metadata.stage === 'M18' ? inspectM18 : metadata.stage === 'M17' ? inspectM17 : metadata.stage === 'M16' ? inspectM16 : metadata.stage === 'M15' ? inspectM15 : metadata.stage === 'M14' ? inspectM14 : metadata.stage === 'M13' ? inspectM13 : metadata.stage === 'M12' ? inspectM12 : metadata.stage === 'M11' ? inspectM11 : metadata.stage === 'M10' ? inspectM10 : metadata.stage === 'M9' ? inspectM9 : ['M4','M5','M6','M8'].includes(metadata.stage) ? inspectM4 : metadata.stage === 'M3' ? inspectM3 : inspectM2;
+    this.inputOptions = metadata.stage === 'M20' ? m20Options : metadata.stage === 'M19' ? m19Options : metadata.stage === 'M18' ? m18Options : metadata.stage === 'M17' ? m17Options : metadata.stage === 'M16' ? m16Options : metadata.stage === 'M15' ? m15Options : metadata.stage === 'M14' ? m14Options : metadata.stage === 'M13' ? m13Options : metadata.stage === 'M12' ? m12Options : metadata.stage === 'M11' ? m11Options : metadata.stage === 'M10' ? m10Options : metadata.stage === 'M9' ? m9Options : ['M6','M8'].includes(metadata.stage) ? m6Options : ['M4','M5'].includes(metadata.stage) ? m4Options : metadata.stage === 'M3' ? m3Options : m2Options;
+    this.inspect = metadata.stage === 'M20' ? inspectM20 : metadata.stage === 'M19' ? inspectM19 : metadata.stage === 'M18' ? inspectM18 : metadata.stage === 'M17' ? inspectM17 : metadata.stage === 'M16' ? inspectM16 : metadata.stage === 'M15' ? inspectM15 : metadata.stage === 'M14' ? inspectM14 : metadata.stage === 'M13' ? inspectM13 : metadata.stage === 'M12' ? inspectM12 : metadata.stage === 'M11' ? inspectM11 : metadata.stage === 'M10' ? inspectM10 : metadata.stage === 'M9' ? inspectM9 : ['M4','M5','M6','M8'].includes(metadata.stage) ? inspectM4 : metadata.stage === 'M3' ? inspectM3 : inspectM2;
     this.source = source;
     this.bytes = new TextEncoder().encode(source);
     this.sliceTstates = sliceTstates;

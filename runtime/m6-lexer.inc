@@ -1,5 +1,8 @@
 INCLUDE "shared/keyword-scan.inc"
 m4_keywords:
+    DB 3,TOK_MAP,"map"
+    DB 4,TOK_GREP,"grep"
+    DB 4,TOK_SORT,"sort"
     DB 6,TOK_LENGTH,"length"
     DB 5,TOK_INDEX,"index"
     DB 6,TOK_SUBSTR,"substr"

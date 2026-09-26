@@ -1,0 +1,61 @@
+{
+  "kind": "manual browser verification",
+  "recordedAt": "2026-09-26T08:03:43.065316+00:00",
+  "url": "http://127.0.0.1:8080/",
+  "binarySha256": "0aa82796019a4c61dfdfc284895144da7ac744b1e709e168e866eee684014cc4",
+  "browser": "Codex In-app Browser",
+  "demo": {
+    "file": "examples/m20/list-operators.pl",
+    "status": "normal",
+    "stdout": "map:  6, 2, 8, 4\ngrep: 3, 4\nsort: 1, 2, 3, 4\nshared: 13, 1, 14, 2\nitem=1, item=2, item=3, item=4\nrestored: outside\n",
+    "stderr": "",
+    "poolLive": 19,
+    "poolPeak": 28,
+    "heapUsed": 48,
+    "heapPeak": 126,
+    "visibleOps": [
+      "LIST_ENTER",
+      "LIST_STEP",
+      "LIST_CAPTURE"
+    ]
+  },
+  "step": {
+    "source": "$_=9;my @v=(2,1);my @s=sort {$a<=>$b} @v;print @s;warn \"w\\n\";die 'hello';",
+    "compilePoolLive": 0,
+    "compileHeapUsed": 0,
+    "stepClicks": 22,
+    "nextOp": 16,
+    "operator": "sort",
+    "frameDepth": 1,
+    "entry": 23,
+    "body": 19,
+    "step": 24,
+    "exit": 27,
+    "inputAV": 261,
+    "blockResultAV": 262,
+    "a": {
+      "svId": 258,
+      "value": 2,
+      "refs": 4
+    },
+    "b": {
+      "svId": 259,
+      "value": 1,
+      "refs": 3
+    },
+    "stdout": "12",
+    "stderr": "w\nhello at case.pl line 1.\n",
+    "status": "die による異常終了",
+    "finalFrames": 0
+  },
+  "consoleErrors": [],
+  "limitations": [
+    "No fresh checkout reproduction or physical Z80 verification",
+    "File export not manually exercised"
+  ],
+  "extraCliCheck": {
+    "description": "Multiline block lookahead preserves warning line",
+    "line": 3,
+    "matchedPinnedPerl": true
+  }
+}

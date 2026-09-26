@@ -2,7 +2,7 @@
 
 作成日: 2026-09-26
 
-状態: **M18をmainの `7d123c9` にコミットし、ユーザー承認に従いM19の文字列機能を実装、検証済み、ユーザー確認待ち。M20以降は未着手。** [M19記録](development/m19.md)。M19のcommit・pushは今回の指示に含まれない。
+状態: **M19をmainの `4a0d12d` にコミットし、承認されたM20を実装・検証済み、ユーザー確認待ち。** [記録](development/m20.md)。M20のコミット・M21・pushは未承認。
 
 **計画作成後の承認:** 2026-09-26、ユーザーが **Class::Accessor::Lite 0.08** を対象として選び、M12 と本計画をコミットしてから M13 を開始するよう指示した。以下の「対象未定」「開始未承認」は提案時点の記録。M21 はこの対象との差分を再確認する段階とし、対象を自動で変更しない。strict/warnings の後段指定は維持する。M14 以降の開始と push は別途。
 
@@ -151,13 +151,15 @@ M12 は名前付き／匿名 sub、コード参照、捕捉、scalar/void の戻
 
 ### M19：文字列の検査と切り出し
 
-**実装・検証済み、ユーザー確認待ち。** [契約](m19-string-builtins.md)／[記録](development/m19.md)。以下は開始時の範囲と合格条件。
+**ユーザー承認済み、mainの `4a0d12d` にコミット済み。** [契約](m19-string-builtins.md)／[記録](development/m19.md)。以下は開始時の範囲と合格条件。
 
 **範囲案:** `length`、`index`、`substr` の読み出しと4引数による置換、`join`。ASCII の範囲で、引数・戻り値・undef・数値→文字列変換・負の位置と範囲外を比較する。`substr(...) = ...` という代入先形式、正規表現、`split`、`sprintf`、Unicode は後段。
 
 **合格条件:** 共有する文字列の一方を置換してもコピー済みの他方を変えない。`my $a="abcd"; my $b=$a; my $old=substr($a,1,2,"X");` は a=`aXd`、b=`abcd`、old=`bc`。空・境界・反復更新の使用量を測る。warnings のために、この段階で pragma を追加しない。
 
 ### M20：map・grep・sort
+
+**実装・検証済み、ユーザー確認待ち。** [契約](m20-list-operators.md)／[記録](development/m20.md)。以下は開始時の範囲と合格条件。
 
 **範囲案:** `map BLOCK LIST`、`grep BLOCK LIST`、比較ブロックなしの `sort LIST`、`sort BLOCK LIST`。`map/grep` の式形式、比較 sub 名を指定する sort、locale、prototypes は後段。
 

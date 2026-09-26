@@ -28,9 +28,9 @@ m15_call_context:
     JP Z,m15_context_list_value
     CP 4
     JP Z,m15_context_optional
-    JP m15_current_context
+    JP m20_expression_context
 m15_context_optional:
-    CALL m15_current_context
+    CALL m20_expression_context
     CP 2
     RET Z
 m15_context_void:
@@ -46,7 +46,7 @@ m15_context_list_value:
 m15_list_context:
     BIT 5,(IX+1)
     JP Z,m15_static_list
-    CALL m15_current_context
+    CALL m20_expression_context
     CP 2
     JP Z,m15_dynamic_list
     XOR A
@@ -59,7 +59,7 @@ m15_static_list:
     BIT 6,(IX+1)
     RET
 pp_wantarray:
-    CALL m15_current_context
+    CALL m20_want_context
     OR A
     JP Z,m15_want_void
     CP 1
@@ -173,6 +173,8 @@ m15_discard:
     CALL m15_collect_result
     JP m3_statement_done
 m15_return:
+    JP m20_return_check
+m20_normal_return:
     LD HL,(CALL_SP)
     LD DE,CALL_BASE
     OR A

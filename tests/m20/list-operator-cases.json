@@ -1,0 +1,1206 @@
+[
+  {
+    "name": "map-list-()",
+    "source": "my @v=(1,2,3);print map {$_*2} ();",
+    "stdout": "",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-scalar-()",
+    "source": "my @v=(1,2,3);my $n=map {$_*2} ();print $n;",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-list-(1)",
+    "source": "my @v=(1,2,3);print map {$_*2} (1);",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-scalar-(1)",
+    "source": "my @v=(1,2,3);my $n=map {$_*2} (1);print $n;",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-list-(1,2,3)",
+    "source": "my @v=(1,2,3);print map {$_*2} (1,2,3);",
+    "stdout": "246",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-scalar-(1,2,3)",
+    "source": "my @v=(1,2,3);my $n=map {$_*2} (1,2,3);print $n;",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-list-(0,undef,1,2)",
+    "source": "my @v=(1,2,3);print map {$_*2} (0,undef,1,2);",
+    "stdout": "0024",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-scalar-(0,undef,1,2)",
+    "source": "my @v=(1,2,3);my $n=map {$_*2} (0,undef,1,2);print $n;",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-list-@v",
+    "source": "my @v=(1,2,3);print map {$_*2} @v;",
+    "stdout": "246",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-scalar-@v",
+    "source": "my @v=(1,2,3);my $n=map {$_*2} @v;print $n;",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-restore",
+    "source": "$_=\"outer\";my @v=(1,2);my @r=map {$_++;$_} @v;print @r,\"/\",@v,\"/\",$_;",
+    "stdout": "23/23/outer",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-sub-tail",
+    "source": "sub f {map {$_*2} (1,2,3)}print f(),\"/\",scalar f();f();",
+    "stdout": "246/3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-explicit-return",
+    "source": "sub f {return map {$_*2} (1,2,3);}print f(),\"/\",scalar f();",
+    "stdout": "246/3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-body-return",
+    "source": "sub f {my @r=map {return $_+7} (1,2);return 9;}print f();",
+    "stdout": "8",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-empty-block",
+    "source": "print \"[\",map {;} (1,2),\"]\";my $x=map {;} (1,2);print $x;",
+    "stdout": "[0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-array-alias",
+    "source": "my @v=(1,2,3);for(map {$_>0 ? $_:0} @v){$_+=10;}print @v;",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-scalar-alias",
+    "source": "my $x=2;my @r=map {$_+=4;$_} ($x);print $x,\"/\",@r;",
+    "stdout": "6/6",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-hash-alias",
+    "source": "my %h=(x=>1,y=>2);my @r=map {$_+=4;$_} values %h;print $h{x},$h{y};",
+    "stdout": "56",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-copy-assignment",
+    "source": "my @v=(1,2);my @r=map {$_} @v;$r[0]=9;print @v,@r;",
+    "stdout": "1292",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-nested",
+    "source": "$_=9;my @r=map {my $n=$_;my @r=map {$_+$n} (1,2);print $_;scalar @r} (3,4);print @r,\"/\",$_;",
+    "stdout": "3422/9",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-last",
+    "source": "my $n=0;for(1,2){$n++;my @r=map {$_++;last if $_<2;$_} ($n);print @r;}print \"/\",$n;",
+    "stdout": "24/4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-next",
+    "source": "my $n=0;for(1,2){$n++;my @r=map {$_++;next if $_<2;$_} ($n);print @r;}print \"/\",$n;",
+    "stdout": "24/4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-redo",
+    "source": "my $n=0;for(1,2){$n++;my @r=map {$_++;redo if $_<2;$_} ($n);print @r;}print \"/\",$n;",
+    "stdout": "24/4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-list-()",
+    "source": "my @v=(1,2,3);print grep {$_>1} ();",
+    "stdout": "",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-scalar-()",
+    "source": "my @v=(1,2,3);my $n=grep {$_>1} ();print $n;",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-list-(1)",
+    "source": "my @v=(1,2,3);print grep {$_>1} (1);",
+    "stdout": "",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-scalar-(1)",
+    "source": "my @v=(1,2,3);my $n=grep {$_>1} (1);print $n;",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-list-(1,2,3)",
+    "source": "my @v=(1,2,3);print grep {$_>1} (1,2,3);",
+    "stdout": "23",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-scalar-(1,2,3)",
+    "source": "my @v=(1,2,3);my $n=grep {$_>1} (1,2,3);print $n;",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-list-(0,undef,1,2)",
+    "source": "my @v=(1,2,3);print grep {$_>1} (0,undef,1,2);",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-scalar-(0,undef,1,2)",
+    "source": "my @v=(1,2,3);my $n=grep {$_>1} (0,undef,1,2);print $n;",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-list-@v",
+    "source": "my @v=(1,2,3);print grep {$_>1} @v;",
+    "stdout": "23",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-scalar-@v",
+    "source": "my @v=(1,2,3);my $n=grep {$_>1} @v;print $n;",
+    "stdout": "2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-restore",
+    "source": "$_=\"outer\";my @v=(1,2);my @r=grep {$_++;$_} @v;print @r,\"/\",@v,\"/\",$_;",
+    "stdout": "23/23/outer",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-sub-tail",
+    "source": "sub f {grep {$_>1} (1,2,3)}print f(),\"/\",scalar f();f();",
+    "stdout": "23/2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-explicit-return",
+    "source": "sub f {return grep {$_>1} (1,2,3);}print f(),\"/\",scalar f();",
+    "stdout": "23/2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-body-return",
+    "source": "sub f {my @r=grep {return $_+7} (1,2);return 9;}print f();",
+    "stdout": "8",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-empty-block",
+    "source": "print \"[\",grep {;} (1,2),\"]\";my $x=grep {;} (1,2);print $x;",
+    "stdout": "[0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-array-alias",
+    "source": "my @v=(1,2,3);for(grep {$_>0 ? $_:0} @v){$_+=10;}print @v;",
+    "stdout": "111213",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-scalar-alias",
+    "source": "my $x=2;my @r=grep {$_+=4;$_} ($x);print $x,\"/\",@r;",
+    "stdout": "6/6",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-hash-alias",
+    "source": "my %h=(x=>1,y=>2);my @r=grep {$_+=4;$_} values %h;print $h{x},$h{y};",
+    "stdout": "56",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-copy-assignment",
+    "source": "my @v=(1,2);my @r=grep {$_} @v;$r[0]=9;print @v,@r;",
+    "stdout": "1292",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-nested",
+    "source": "$_=9;my @r=grep {my $n=$_;my @r=grep {$_+$n} (1,2);print $_;scalar @r} (3,4);print @r,\"/\",$_;",
+    "stdout": "3434/9",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-last",
+    "source": "my $n=0;for(1,2){$n++;my @r=grep {$_++;last if $_<2;$_} ($n);print @r;}print \"/\",$n;",
+    "stdout": "24/4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-next",
+    "source": "my $n=0;for(1,2){$n++;my @r=grep {$_++;next if $_<2;$_} ($n);print @r;}print \"/\",$n;",
+    "stdout": "24/4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-redo",
+    "source": "my $n=0;for(1,2){$n++;my @r=grep {$_++;redo if $_<2;$_} ($n);print @r;}print \"/\",$n;",
+    "stdout": "24/4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-zero-many",
+    "source": "print map {$_>1 ? ($_,$_*2) : ()} (1,2,3);my $n=map {$_>1 ? ($_,$_*2) : ()} (1,2,3);print \"/\",$n;",
+    "stdout": "2436/4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-list-sub",
+    "source": "sub f {return wantarray?(3,4):5;}print map {f()} (1,2);",
+    "stdout": "3434",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-scalar-sub",
+    "source": "sub f {return wantarray?():1;}print grep {f()} (1,2);",
+    "stdout": "12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-if",
+    "source": "print map {if($_>1){($_,$_*2)}else{()}} (1,2,3);",
+    "stdout": "2436",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-bare-block",
+    "source": "print map {;{($_,$_*2)}} (1,2);",
+    "stdout": "1224",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-branch-missing",
+    "source": "print map {if($_>1){$_*2}} (1,2);",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-lexical-return",
+    "source": "my @r=map {my $n=$_*3;$n} (1,2);print @r;",
+    "stdout": "36",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-reference",
+    "source": "my @r=map {my $n=$_;\\$n} (1,2);print ${$r[0]},${$r[1]};",
+    "stdout": "12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-closure",
+    "source": "my @r=map {my $n=$_;sub {$n}} (1,2);print $r[0]->(),$r[1]->();",
+    "stdout": "12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-string",
+    "source": "print join(\":\",map {\"x\".$_} (1,2,3));",
+    "stdout": "x1:x2:x3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-hash",
+    "source": "my %h=map {($_,$_*2)} (1,2);print $h{1},$h{2};",
+    "stdout": "24",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-join",
+    "source": "print join(\":\",map {($_,$_*2)} grep {$_>1} (1,2,3));",
+    "stdout": "2:4:3:6",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-wantarray",
+    "source": "sub f {map {wantarray?1:defined(wantarray)?2:3} (1)}print f(),scalar f();f();",
+    "stdout": "11",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-readonly",
+    "source": "map {$_++} (1,2);",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "map-undef-write",
+    "source": "map {$_=1} (undef);",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "map-missing-element",
+    "source": "my @v;print map {defined($_)} ($v[2]);print scalar @v;",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-missing-write",
+    "source": "my @v;print map {$_=7} ($v[2]);print scalar @v,$v[2];",
+    "stdout": "737",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-argument-alias",
+    "source": "sub f {my @r=map {$_+=2;$_} @_;}my @v=(1,2);f(@v);print @v;",
+    "stdout": "34",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-void",
+    "source": "my @v=(1,2);map {$_+=2} @v;print @v;",
+    "stdout": "34",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-readonly",
+    "source": "grep {$_++} (1,2);",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "grep-undef-write",
+    "source": "grep {$_=1} (undef);",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "grep-missing-element",
+    "source": "my @v;print grep {defined($_)} ($v[2]);print scalar @v;",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-missing-write",
+    "source": "my @v;print grep {$_=7} ($v[2]);print scalar @v,$v[2];",
+    "stdout": "737",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-argument-alias",
+    "source": "sub f {my @r=grep {$_+=2;$_} @_;}my @v=(1,2);f(@v);print @v;",
+    "stdout": "34",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-void",
+    "source": "my @v=(1,2);grep {$_+=2} @v;print @v;",
+    "stdout": "34",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-default-@empty",
+    "source": "print join(\":\",sort @empty);",
+    "stdout": "",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-default-(1)",
+    "source": "print join(\":\",sort (1));",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-default-(3,2,1)",
+    "source": "print join(\":\",sort (3,2,1));",
+    "stdout": "1:2:3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-default-(1,1,1)",
+    "source": "print join(\":\",sort (1,1,1));",
+    "stdout": "1:1:1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-default-(10,2,100,-2,0)",
+    "source": "print join(\":\",sort (10,2,100,-2,0));",
+    "stdout": "-2:0:10:100:2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-default-(\"z\",\"ab\",\"a\",\"\")",
+    "source": "print join(\":\",sort (\"z\",\"ab\",\"a\",\"\"));",
+    "stdout": ":a:ab:z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-default-(undef,\"\",0,\"0\")",
+    "source": "print join(\":\",sort (undef,\"\",0,\"0\"));",
+    "stdout": "::0:0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-body-$a<=>$b",
+    "source": "print join(\":\",sort {$a<=>$b} (10,2,100,-2,0,2));",
+    "stdout": "-2:0:2:2:10:100",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-body-$b<=>$a",
+    "source": "print join(\":\",sort {$b<=>$a} (10,2,100,-2,0,2));",
+    "stdout": "100:10:2:2:0:-2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-body-$a cmp $b",
+    "source": "print join(\":\",sort {$a cmp $b} (10,2,100,-2,0,2));",
+    "stdout": "-2:0:10:100:2:2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-restore",
+    "source": "$a=7;$b=8;print sort {$a<=>$b} (3,1,2);print \"/\",$a,$b;",
+    "stdout": "123/78",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-lexical",
+    "source": "my $a=8;my $b=9;print sort {$a<=>$b} (2,1);print $a,$b;",
+    "stdout": "2189",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-lexical-one",
+    "source": "$b=77;my $a=0;print sort {$a<=>$b} (2,1);print $a,$b;",
+    "stdout": "21077",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-return",
+    "source": "sub f {my @x=sort {return $a<=>$b} (3,1,2);print @x;return 9;}print f();",
+    "stdout": "1239",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-return-top",
+    "source": "print sort {return $a<=>$b} (3,1,2);",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-return-nested-map",
+    "source": "print sort {my @x=map {return $a<=>$b} (1);9} (3,1,2);",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-return-empty",
+    "source": "print sort {return} (3,1,2);",
+    "stdout": "312",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-sub-call",
+    "source": "sub f {wantarray?(9,8):$a<=>$b}print sort {f()} (3,1,2);",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-sub-return",
+    "source": "sub f {return wantarray?(9,8):$a<=>$b;}print sort {return f()} (3,1,2);",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-nested",
+    "source": "print sort {my $v=$a<=>$b;my @x=sort {$b<=>$a} (7,8);$v} (3,1,2);",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-stable",
+    "source": "my @x=([2,\"a\"],[1,\"b\"],[2,\"c\"],[1,\"d\"]);for(sort {$a->[0]<=>$b->[0]} @x){print $_->[1];}",
+    "stdout": "bdac",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-alias",
+    "source": "my @x=(3,1,2);for(sort @x){$_+=10;}print @x;",
+    "stdout": "131112",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-arg-alias",
+    "source": "sub f {$_[0]+=10;}my @x=(3,1,2);f(sort @x);print @x;",
+    "stdout": "3112",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "grep-arg-alias",
+    "source": "sub f {$_[0]+=10;}my @x=(3,1,2);f(grep {$_>1} @x);print @x;",
+    "stdout": "1312",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-copy",
+    "source": "my @x=(3,1,2);my @y=sort @x;$y[0]=9;print @x,@y;",
+    "stdout": "312923",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-wantarray",
+    "source": "sub f {my @x=sort {print wantarray?\"L\":defined(wantarray)?\"S\":\"V\";$a<=>$b} (2,1);@x}print f(),scalar f();f();",
+    "stdout": "VV122V",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-void",
+    "source": "sort {print \"BAD\";$a<=>$b} (3,2);print \"ok\";",
+    "stdout": "ok",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-tail-list",
+    "source": "sub f {sort {$a<=>$b} (3,1,2)}print f();",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-empty-block",
+    "source": "print sort {;} (3,1,2);",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-last",
+    "source": "for(1){my @x=sort {last} (2,1);print \"X\";}print \"end\";",
+    "stdout": "",
+    "stderr": "Can't \"last\" outside a loop block at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "sort-next",
+    "source": "for(1){my @x=sort {next} (2,1);print \"X\";}print \"end\";",
+    "stdout": "",
+    "stderr": "Can't \"next\" outside a loop block at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "sort-redo",
+    "source": "for(1){my @x=sort {redo} (2,1);print \"X\";}print \"end\";",
+    "stdout": "",
+    "stderr": "Can't \"redo\" outside a loop block at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "sort-inner-loop",
+    "source": "print sort {my $v;for(1){$v=$a<=>$b;last;}$v} (3,1,2);",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-die",
+    "source": "print \"before\";my @r=map {die \"bye\\n\";$_} (1,2);print \"after\";",
+    "stdout": "before",
+    "stderr": "bye\n",
+    "status": 255
+  },
+  {
+    "name": "map-warn",
+    "source": "print map {warn \"w\\n\";$_} (1,2);",
+    "stdout": "12",
+    "stderr": "w\nw\n",
+    "status": 0
+  },
+  {
+    "name": "grep-die",
+    "source": "print \"before\";my @r=grep {die \"bye\\n\";$_} (1,2);print \"after\";",
+    "stdout": "before",
+    "stderr": "bye\n",
+    "status": 255
+  },
+  {
+    "name": "grep-warn",
+    "source": "print grep {warn \"w\\n\";$_} (1,2);",
+    "stdout": "12",
+    "stderr": "w\nw\n",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-0",
+    "source": "print join(\":\",sort {$a<=>$b} ());",
+    "stdout": "",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-0",
+    "source": "print join(\":\",sort {$b<=>$a} ());",
+    "stdout": "",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-1",
+    "source": "print join(\":\",sort  (-12950));",
+    "stdout": "-12950",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-1",
+    "source": "print join(\":\",sort {$a<=>$b} (-12950));",
+    "stdout": "-12950",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-1",
+    "source": "print join(\":\",sort {$b<=>$a} (-12950));",
+    "stdout": "-12950",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-2",
+    "source": "print join(\":\",sort  (1288,-19463));",
+    "stdout": "-19463:1288",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-2",
+    "source": "print join(\":\",sort {$a<=>$b} (1288,-19463));",
+    "stdout": "-19463:1288",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-2",
+    "source": "print join(\":\",sort {$b<=>$a} (1288,-19463));",
+    "stdout": "1288:-19463",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-3",
+    "source": "print join(\":\",sort  (10148,-10568,-29232));",
+    "stdout": "-10568:-29232:10148",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-3",
+    "source": "print join(\":\",sort {$a<=>$b} (10148,-10568,-29232));",
+    "stdout": "-29232:-10568:10148",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-3",
+    "source": "print join(\":\",sort {$b<=>$a} (10148,-10568,-29232));",
+    "stdout": "10148:-10568:-29232",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-4",
+    "source": "print join(\":\",sort  (21171,20544,-22937,-19236));",
+    "stdout": "-19236:-22937:20544:21171",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-4",
+    "source": "print join(\":\",sort {$a<=>$b} (21171,20544,-22937,-19236));",
+    "stdout": "-22937:-19236:20544:21171",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-4",
+    "source": "print join(\":\",sort {$b<=>$a} (21171,20544,-22937,-19236));",
+    "stdout": "21171:20544:-19236:-22937",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-5",
+    "source": "print join(\":\",sort  (-16374,9062,29413,26135,21231));",
+    "stdout": "-16374:21231:26135:29413:9062",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-5",
+    "source": "print join(\":\",sort {$a<=>$b} (-16374,9062,29413,26135,21231));",
+    "stdout": "-16374:9062:21231:26135:29413",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-5",
+    "source": "print join(\":\",sort {$b<=>$a} (-16374,9062,29413,26135,21231));",
+    "stdout": "29413:26135:21231:9062:-16374",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-6",
+    "source": "print join(\":\",sort  (-5420,-6578,8769,11215,10320,23248));",
+    "stdout": "-5420:-6578:10320:11215:23248:8769",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-6",
+    "source": "print join(\":\",sort {$a<=>$b} (-5420,-6578,8769,11215,10320,23248));",
+    "stdout": "-6578:-5420:8769:10320:11215:23248",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-6",
+    "source": "print join(\":\",sort {$b<=>$a} (-5420,-6578,8769,11215,10320,23248));",
+    "stdout": "23248:11215:10320:8769:-5420:-6578",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-7",
+    "source": "print join(\":\",sort  (-20615,31734,20307,-22091,-5723,-965,-28168));",
+    "stdout": "-20615:-22091:-28168:-5723:-965:20307:31734",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-7",
+    "source": "print join(\":\",sort {$a<=>$b} (-20615,31734,20307,-22091,-5723,-965,-28168));",
+    "stdout": "-28168:-22091:-20615:-5723:-965:20307:31734",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-7",
+    "source": "print join(\":\",sort {$b<=>$a} (-20615,31734,20307,-22091,-5723,-965,-28168));",
+    "stdout": "31734:20307:-965:-5723:-20615:-22091:-28168",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-8",
+    "source": "print join(\":\",sort  (-6316,-20379,-21791,-7821,448,4387,7217,889));",
+    "stdout": "-20379:-21791:-6316:-7821:4387:448:7217:889",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-8",
+    "source": "print join(\":\",sort {$a<=>$b} (-6316,-20379,-21791,-7821,448,4387,7217,889));",
+    "stdout": "-21791:-20379:-7821:-6316:448:889:4387:7217",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-8",
+    "source": "print join(\":\",sort {$b<=>$a} (-6316,-20379,-21791,-7821,448,4387,7217,889));",
+    "stdout": "7217:4387:889:448:-6316:-7821:-20379:-21791",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-9",
+    "source": "print join(\":\",sort  (-11358,-17342,-29709,2300,-2103,-3976,-1630,-25427,-31067));",
+    "stdout": "-11358:-1630:-17342:-2103:-25427:-29709:-31067:-3976:2300",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-9",
+    "source": "print join(\":\",sort {$a<=>$b} (-11358,-17342,-29709,2300,-2103,-3976,-1630,-25427,-31067));",
+    "stdout": "-31067:-29709:-25427:-17342:-11358:-3976:-2103:-1630:2300",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-9",
+    "source": "print join(\":\",sort {$b<=>$a} (-11358,-17342,-29709,2300,-2103,-3976,-1630,-25427,-31067));",
+    "stdout": "2300:-1630:-2103:-3976:-11358:-17342:-25427:-29709:-31067",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-10",
+    "source": "print join(\":\",sort  (6651,3853,-14828,11253,25872,-12713,3119,23973,-12226,-11185));",
+    "stdout": "-11185:-12226:-12713:-14828:11253:23973:25872:3119:3853:6651",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-10",
+    "source": "print join(\":\",sort {$a<=>$b} (6651,3853,-14828,11253,25872,-12713,3119,23973,-12226,-11185));",
+    "stdout": "-14828:-12713:-12226:-11185:3119:3853:6651:11253:23973:25872",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-10",
+    "source": "print join(\":\",sort {$b<=>$a} (6651,3853,-14828,11253,25872,-12713,3119,23973,-12226,-11185));",
+    "stdout": "25872:23973:11253:6651:3853:3119:-11185:-12226:-12713:-14828",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-11",
+    "source": "print join(\":\",sort  (20417,-16904,-16360,23402,12422,-3405,-17518,-25975,-7420,24436,-10181));",
+    "stdout": "-10181:-16360:-16904:-17518:-25975:-3405:-7420:12422:20417:23402:24436",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-11",
+    "source": "print join(\":\",sort {$a<=>$b} (20417,-16904,-16360,23402,12422,-3405,-17518,-25975,-7420,24436,-10181));",
+    "stdout": "-25975:-17518:-16904:-16360:-10181:-7420:-3405:12422:20417:23402:24436",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-11",
+    "source": "print join(\":\",sort {$b<=>$a} (20417,-16904,-16360,23402,12422,-3405,-17518,-25975,-7420,24436,-10181));",
+    "stdout": "24436:23402:20417:12422:-3405:-7420:-10181:-16360:-16904:-17518:-25975",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-12",
+    "source": "print join(\":\",sort  (-10181,-22152,-17717,5698,-32506,8562,19935,27184,-25643,-11260,-17362,26899));",
+    "stdout": "-10181:-11260:-17362:-17717:-22152:-25643:-32506:19935:26899:27184:5698:8562",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-12",
+    "source": "print join(\":\",sort {$a<=>$b} (-10181,-22152,-17717,5698,-32506,8562,19935,27184,-25643,-11260,-17362,26899));",
+    "stdout": "-32506:-25643:-22152:-17717:-17362:-11260:-10181:5698:8562:19935:26899:27184",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-12",
+    "source": "print join(\":\",sort {$b<=>$a} (-10181,-22152,-17717,5698,-32506,8562,19935,27184,-25643,-11260,-17362,26899));",
+    "stdout": "27184:26899:19935:8562:5698:-10181:-11260:-17362:-17717:-22152:-25643:-32506",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-13",
+    "source": "print join(\":\",sort  (10948,-31107,-23187,-18534,-20544,10850,958,-21507,6685,-26959,-29211,-7288,-3980));",
+    "stdout": "-18534:-20544:-21507:-23187:-26959:-29211:-31107:-3980:-7288:10850:10948:6685:958",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-13",
+    "source": "print join(\":\",sort {$a<=>$b} (10948,-31107,-23187,-18534,-20544,10850,958,-21507,6685,-26959,-29211,-7288,-3980));",
+    "stdout": "-31107:-29211:-26959:-23187:-21507:-20544:-18534:-7288:-3980:958:6685:10850:10948",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-13",
+    "source": "print join(\":\",sort {$b<=>$a} (10948,-31107,-23187,-18534,-20544,10850,958,-21507,6685,-26959,-29211,-7288,-3980));",
+    "stdout": "10948:10850:6685:958:-3980:-7288:-18534:-20544:-21507:-23187:-26959:-29211:-31107",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-14",
+    "source": "print join(\":\",sort  (-31176,-12247,-29651,-15057,8138,-16249,22148,3282,-18452,18093,-19840,-4195,-1337,-6877));",
+    "stdout": "-12247:-1337:-15057:-16249:-18452:-19840:-29651:-31176:-4195:-6877:18093:22148:3282:8138",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-14",
+    "source": "print join(\":\",sort {$a<=>$b} (-31176,-12247,-29651,-15057,8138,-16249,22148,3282,-18452,18093,-19840,-4195,-1337,-6877));",
+    "stdout": "-31176:-29651:-19840:-18452:-16249:-15057:-12247:-6877:-4195:-1337:3282:8138:18093:22148",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-14",
+    "source": "print join(\":\",sort {$b<=>$a} (-31176,-12247,-29651,-15057,8138,-16249,22148,3282,-18452,18093,-19840,-4195,-1337,-6877));",
+    "stdout": "22148:18093:8138:3282:-1337:-4195:-6877:-12247:-15057:-16249:-18452:-19840:-29651:-31176",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-15",
+    "source": "print join(\":\",sort  (-3095,-20027,6739,-16335,18318,-14487,-21923,26020,31113,-32344,-9337,-8053,8033,20325,-20317));",
+    "stdout": "-14487:-16335:-20027:-20317:-21923:-3095:-32344:-8053:-9337:18318:20325:26020:31113:6739:8033",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-15",
+    "source": "print join(\":\",sort {$a<=>$b} (-3095,-20027,6739,-16335,18318,-14487,-21923,26020,31113,-32344,-9337,-8053,8033,20325,-20317));",
+    "stdout": "-32344:-21923:-20317:-20027:-16335:-14487:-9337:-8053:-3095:6739:8033:18318:20325:26020:31113",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-15",
+    "source": "print join(\":\",sort {$b<=>$a} (-3095,-20027,6739,-16335,18318,-14487,-21923,26020,31113,-32344,-9337,-8053,8033,20325,-20317));",
+    "stdout": "31113:26020:20325:18318:8033:6739:-3095:-8053:-9337:-14487:-16335:-20027:-20317:-21923:-32344",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-16",
+    "source": "print join(\":\",sort  (6092,-5633,15006,6320,-13915,-19835,-32132,3437,-24669,18017,16152,4263,19123,27855,-19743,-24038));",
+    "stdout": "-13915:-19743:-19835:-24038:-24669:-32132:-5633:15006:16152:18017:19123:27855:3437:4263:6092:6320",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-16",
+    "source": "print join(\":\",sort {$a<=>$b} (6092,-5633,15006,6320,-13915,-19835,-32132,3437,-24669,18017,16152,4263,19123,27855,-19743,-24038));",
+    "stdout": "-32132:-24669:-24038:-19835:-19743:-13915:-5633:3437:4263:6092:6320:15006:16152:18017:19123:27855",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-16",
+    "source": "print join(\":\",sort {$b<=>$a} (6092,-5633,15006,6320,-13915,-19835,-32132,3437,-24669,18017,16152,4263,19123,27855,-19743,-24038));",
+    "stdout": "27855:19123:18017:16152:15006:6320:6092:4263:3437:-5633:-13915:-19743:-19835:-24038:-24669:-32132",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-17",
+    "source": "print join(\":\",sort  (28743,-5072,-31455,-23595,11903,-30734,-9312,3618,5768,-19676,-32449,-27363,-5071,-5641,20458,-22518,14380));",
+    "stdout": "-19676:-22518:-23595:-27363:-30734:-31455:-32449:-5071:-5072:-5641:-9312:11903:14380:20458:28743:3618:5768",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-17",
+    "source": "print join(\":\",sort {$a<=>$b} (28743,-5072,-31455,-23595,11903,-30734,-9312,3618,5768,-19676,-32449,-27363,-5071,-5641,20458,-22518,14380));",
+    "stdout": "-32449:-31455:-30734:-27363:-23595:-22518:-19676:-9312:-5641:-5072:-5071:3618:5768:11903:14380:20458:28743",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-17",
+    "source": "print join(\":\",sort {$b<=>$a} (28743,-5072,-31455,-23595,11903,-30734,-9312,3618,5768,-19676,-32449,-27363,-5071,-5641,20458,-22518,14380));",
+    "stdout": "28743:20458:14380:11903:5768:3618:-5071:-5072:-5641:-9312:-19676:-22518:-23595:-27363:-30734:-31455:-32449",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-18",
+    "source": "print join(\":\",sort  (4319,25268,-26231,-14720,16508,19308,18881,572,-32291,27378,-20749,31720,9063,-2598,-6418,5627,26290,11357));",
+    "stdout": "-14720:-20749:-2598:-26231:-32291:-6418:11357:16508:18881:19308:25268:26290:27378:31720:4319:5627:572:9063",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-18",
+    "source": "print join(\":\",sort {$a<=>$b} (4319,25268,-26231,-14720,16508,19308,18881,572,-32291,27378,-20749,31720,9063,-2598,-6418,5627,26290,11357));",
+    "stdout": "-32291:-26231:-20749:-14720:-6418:-2598:572:4319:5627:9063:11357:16508:18881:19308:25268:26290:27378:31720",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-18",
+    "source": "print join(\":\",sort {$b<=>$a} (4319,25268,-26231,-14720,16508,19308,18881,572,-32291,27378,-20749,31720,9063,-2598,-6418,5627,26290,11357));",
+    "stdout": "31720:27378:26290:25268:19308:18881:16508:11357:9063:5627:4319:572:-2598:-6418:-14720:-20749:-26231:-32291",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-lex-19",
+    "source": "print join(\":\",sort  (17062,-5694,-25902,12870,-15088,-20809,15382,-30123,-17309,29757,-1369,-14198,6018,-31893,-14454,14866,13095,-13546,-30289));",
+    "stdout": "-13546:-1369:-14198:-14454:-15088:-17309:-20809:-25902:-30123:-30289:-31893:-5694:12870:13095:14866:15382:17062:29757:6018",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-num-19",
+    "source": "print join(\":\",sort {$a<=>$b} (17062,-5694,-25902,12870,-15088,-20809,15382,-30123,-17309,29757,-1369,-14198,6018,-31893,-14454,14866,13095,-13546,-30289));",
+    "stdout": "-31893:-30289:-30123:-25902:-20809:-17309:-15088:-14454:-14198:-13546:-5694:-1369:6018:12870:13095:14866:15382:17062:29757",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-random-rev-19",
+    "source": "print join(\":\",sort {$b<=>$a} (17062,-5694,-25902,12870,-15088,-20809,15382,-30123,-17309,29757,-1369,-14198,6018,-31893,-14454,14866,13095,-13546,-30289));",
+    "stdout": "29757:17062:15382:14866:13095:12870:6018:-1369:-5694:-13546:-14198:-14454:-15088:-17309:-20809:-25902:-30123:-30289:-31893",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-tail-warn",
+    "source": "my @r=map {warn \"w\\n\"} (1,2);print scalar @r,\"[\",@r,\"]\";",
+    "stdout": "2[11]",
+    "stderr": "w\nw\n",
+    "status": 0
+  },
+  {
+    "name": "grep-tail-warn",
+    "source": "my @r=grep {warn \"w\\n\"} (1,2);print @r;",
+    "stdout": "12",
+    "stderr": "w\nw\n",
+    "status": 0
+  },
+  {
+    "name": "map-condition-false",
+    "source": "my @r=map {if($_){2}} (0,1);print scalar @r,\"[\",@r,\"]\";",
+    "stdout": "2[02]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "map-condition-empty",
+    "source": "my @r=map {if($_){;}else{;}} (0,1);print scalar @r,\"[\",@r,\"]\";",
+    "stdout": "0[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "sort-condition",
+    "source": "print sort {if($a>$b){1}else{if($a<$b){-1}else{0}}} (3,1,2);",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  }
+]

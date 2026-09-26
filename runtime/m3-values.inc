@@ -350,6 +350,7 @@ m3_divide_next:
 
 ; LEAVE detaches pad owners in this scope. Other owners keep the SV alive.
 pp_enter:
+    CALL m20_block_start
     CALL m11_block_result
     LD HL,(SCOPE_SP)
     LD DE,SCOPE_END

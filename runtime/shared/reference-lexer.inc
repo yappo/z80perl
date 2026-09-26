@@ -44,6 +44,7 @@ m18_emit_deref:
 ; remains a lexical block, as in Perl; +{} explicitly selects a constructor.
 m18_lbrace:
     LD A,(TOKEN_KIND)
+    CALL m20_check_block_brace
     CP TOK_ARROW
     JP Z,m17_hopen
     CP TOK_DOLLAR

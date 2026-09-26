@@ -3,7 +3,7 @@
 作成日: 2026-09-16  
 更新日: 2026-09-26
 
-**最新の状態:** M18はユーザー承認後mainの `7d123c9` にコミット済み。承認されたM19の文字列機能を実装し、検証済み、ユーザー確認待ち。[M19契約](m19-string-builtins.md)／[記録](development/m19.md)。M20とpushは未承認。以下の確認待ち・未指示は当時の履歴。
+**最新の状態:** M19をユーザー承認によりmainの `4a0d12d` にコミットし、M20を実装・検証済み、ユーザー確認待ち。[契約](m20-list-operators.md)／[記録](development/m20.md)。M20のコミット・M21・pushは未承認。以下は当時の履歴。
 
 状態: M7 までの実装・検証を完了し、`da8edc8` へコミット済み。追加の [M8〜M12 実施計画](post-m7-implementation-plan.md)に従い、M8〜M11 は承認・コミット済み。M12 のクロージャと統合再現を実装・検証し、ユーザー確認待ち。現在の差分は [M8](m8-expressions.md)・[M9](m9-ownership.md)・[M10](m10-strings.md)・[M11](m11-subroutines.md)・[M12](m12-closures.md)、結果は [M12 記録](development/m12.md)。
 関連文書: [プレゼン計画](presentation-plan.md)

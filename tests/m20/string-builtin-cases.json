@@ -1,0 +1,1122 @@
+[
+  {
+    "name": "length-values",
+    "source": "my $x;print defined(length($x)),\"/\",length(\"\"),\"/\",length(\"abc\"),\"/\",length(123),\"/\",length(-32768);",
+    "stdout": "/0/3/3/6",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "length-default",
+    "source": "$_=\"abc\";print length,\"/\",length();$_=\"12345\";print length;",
+    "stdout": "3/35",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "length-precedence",
+    "source": "print length \"ab\" . \"c\",\"/\",length(\"ab\")+2,\"/\",length(scalar(1,23));",
+    "stdout": "3/4/2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "length-return",
+    "source": "sub f {return \"abcd\";}print length f();",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "length-array",
+    "source": "my @a=(1,2,3);print length(@a);",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "length-missing",
+    "source": "print defined length $missing;print defined $missing;",
+    "stdout": "",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-iv",
+    "source": "print index(12323,23),\"/\",index(-32768,76),\"/\",index(123,45);",
+    "stdout": "1/3/-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-undef",
+    "source": "my $u;print index($u,\"\"),\"/\",index(\"abc\",$u),\"/\",index($u,\"x\");",
+    "stdout": "0/0/-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-bare",
+    "source": "print index \"abcabc\", \"bc\", 2;",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-context",
+    "source": "sub f {return wantarray ? (\"wrong\",\"wrong\") : \"abc\";}my @a=(1,2);print index(f(),\"b\"),index(@a,2);",
+    "stdout": "10",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-evaluation",
+    "source": "my $s=\"abc\";print index($s,$s=\"b\"),\"/\",$s;",
+    "stdout": "0/b",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-temp",
+    "source": "sub f {return \"abcd\";}print substr(f(),1,2,\"X\");",
+    "stdout": "bc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-expr",
+    "source": "my $p=\"ab\";print substr($p.\"cd\",1,2,\"X\");",
+    "stdout": "bc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-readonly",
+    "source": "print substr(\"abcd\",1,2,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "substr-share",
+    "source": "my $a=\"abcd\";my $b=$a;my $old=substr($a,1,2,\"X\");print $a,\",\",$b,\",\",$old;",
+    "stdout": "aXd,abcd,bc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-dynamic-share",
+    "source": "my $a=\"ab\".\"cd\";my $b=$a;my $old=substr($a,1,2,\"X\");print $a,\",\",$b,\",\",$old;",
+    "stdout": "aXd,abcd,bc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-iv",
+    "source": "my $x=-32768;print substr($x,1,3,\"X\"),\"/\",$x;",
+    "stdout": "327/-X68",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-read-iv",
+    "source": "my $x=12345;print substr($x,1,2),\"/\",$x+1;",
+    "stdout": "23/12346",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-undef",
+    "source": "my $x;print defined(substr($x,0)),\"/\",defined($x);my $o=substr($x,0,0,\"ab\");print \"[\",$o,\"]\",$x;",
+    "stdout": "1/[]ab",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-undef-length",
+    "source": "print \"[\",substr(\"abc\",0,undef),\"]\";my $x=\"abc\";print substr($x,1,undef,\"X\"),$x;",
+    "stdout": "[]aXbc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-array",
+    "source": "my @a=(\"abcd\");print substr($a[0],1,2,\"X\"),$a[0];",
+    "stdout": "bcaXd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-hash",
+    "source": "my %h=(x=>\"abcd\");print substr($h{x},1,2,\"X\"),$h{x};",
+    "stdout": "bcaXd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-reference",
+    "source": "my $x=\"abcd\";my $p=\\$x;print substr($$p,1,2,\"X\"),$x;",
+    "stdout": "bcaXd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-nested",
+    "source": "my $r={x=>[\"abcd\"]};print substr($r->{x}->[0],1,2,\"X\"),$r->{x}->[0];",
+    "stdout": "bcaXd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-alias",
+    "source": "sub f {return substr($_[0],1,2,\"X\");}my $x=\"abcd\";print f($x),$x;",
+    "stdout": "bcaXd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-missing-alias",
+    "source": "sub f {print substr($_[0],0,0,\"X\");}my @a;f($a[2]);print scalar @a,$a[2];",
+    "stdout": "3X",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-missing-hash-alias",
+    "source": "sub f {print substr($_[0],0,0,\"X\");}my %h;f($h{x});print exists $h{x},$h{x};",
+    "stdout": "1X",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-foreach",
+    "source": "my @a=(\"abcd\",\"efgh\");for(@a){substr($_,1,2,\"X\");}print @a;",
+    "stdout": "aXdeXh",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-closure",
+    "source": "sub f {my $x=\"abcd\";return sub {return substr($x,0,1,\"X\");};}my $c=f();print $c->(),$c->();",
+    "stdout": "aX",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-self-replacement",
+    "source": "my $x=\"abcd\";print substr($x,1,2,$x),\"/\",$x;",
+    "stdout": "bc/aabcdd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-evaluation",
+    "source": "my $x=\"abcd\";print substr($x,0,2,$x=\"XY\"),\"/\",$x;",
+    "stdout": "XY/XY",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-bare",
+    "source": "my $x=\"abcd\";my $y=substr $x,1,2,\"X\";print $x,$y;",
+    "stdout": "aXdbc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-context",
+    "source": "sub f {return wantarray ? \"wrong\" : \"abc\";}print substr(f(),1,1);",
+    "stdout": "b",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-return",
+    "source": "sub f {return substr($_[0],1);}print f(\"abc\");",
+    "stdout": "bc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-nested-call",
+    "source": "print substr(substr(\"abcdef\",1,4),index(\"abcd\",\"b\"),length(\"xx\"));",
+    "stdout": "cd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-values",
+    "source": "print join(\"-\",\"abc\",123,undef,-32768,\"\"),\"/\",join(\":\",()),\"/\",join(\"!\",\"a\");",
+    "stdout": "abc-123---32768-//a",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-empty",
+    "source": "print \"[\",join(\"!\"),\"]\", \"[\",join(\"!\",()),\"]\";",
+    "stdout": "[][]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-undef-separator",
+    "source": "print join(undef,1,2,3);",
+    "stdout": "123",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-number-separator",
+    "source": "print join(-32,12,34,56);",
+    "stdout": "12-3234-3256",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-array",
+    "source": "my @a=(1,2,3);print join \":\", @a;",
+    "stdout": "1:2:3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-list-return",
+    "source": "sub f {return wantarray ? (1,2,3) : 9;}print join(\"/\",f());",
+    "stdout": "1/2/3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-scalar-separator",
+    "source": "my @a=(1,2);print join(@a,\"a\",\"b\");",
+    "stdout": "a2b",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-expression",
+    "source": "print join(\"-\",(1,2),3),\"/\",join(\"-\",1+2,3*4);",
+    "stdout": "1-2-3/3-12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-nested",
+    "source": "print join(\":\",join(\"-\",1,2),join(\"/\",3,4));",
+    "stdout": "1-2:3/4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-alias",
+    "source": "my $s=\"-\";print join($s,($s=\"!\",\"a\",\"b\"));",
+    "stdout": "!!a!b",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-length",
+    "source": "my @a=(\"ab\",\"cd\");print length(join(\"/\",@a));",
+    "stdout": "5",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-substr",
+    "source": "my $s=\"abcd\";print join(\"/\",substr($s,1,2,\"X\"),$s);",
+    "stdout": "bc/aXd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-empty-elements",
+    "source": "print join(\"/\",\"\",\"\",\"\"),\"/\",join(\"\",1,2);",
+    "stdout": "///12",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-hash",
+    "source": "my %h=(x=>3);print join(\"/\",keys %h),join(\"/\",values %h);",
+    "stdout": "x3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join-return",
+    "source": "sub f {return join(\"-\", @_);}print f(1,2);",
+    "stdout": "1-2",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "mutable-return",
+    "source": "my $x=substr(\"abcd\",1,2);$x.=\"X\";print $x;my $y=join(\"-\",1,2);$y.=\"Y\";print $y;",
+    "stdout": "bcX1-2Y",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-empty--32768",
+    "source": "print index(\"abca\",\"\",-32768);",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-empty--1",
+    "source": "print index(\"abca\",\"\",-1);",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-empty-0",
+    "source": "print index(\"abca\",\"\",0);",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-empty-1",
+    "source": "print index(\"abca\",\"\",1);",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-empty-3",
+    "source": "print index(\"abca\",\"\",3);",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-empty-4",
+    "source": "print index(\"abca\",\"\",4);",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-empty-32767",
+    "source": "print index(\"abca\",\"\",32767);",
+    "stdout": "4",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-a--32768",
+    "source": "print index(\"abca\",\"a\",-32768);",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-a--1",
+    "source": "print index(\"abca\",\"a\",-1);",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-a-0",
+    "source": "print index(\"abca\",\"a\",0);",
+    "stdout": "0",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-a-1",
+    "source": "print index(\"abca\",\"a\",1);",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-a-3",
+    "source": "print index(\"abca\",\"a\",3);",
+    "stdout": "3",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-a-4",
+    "source": "print index(\"abca\",\"a\",4);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-a-32767",
+    "source": "print index(\"abca\",\"a\",32767);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-bc--32768",
+    "source": "print index(\"abca\",\"bc\",-32768);",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-bc--1",
+    "source": "print index(\"abca\",\"bc\",-1);",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-bc-0",
+    "source": "print index(\"abca\",\"bc\",0);",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-bc-1",
+    "source": "print index(\"abca\",\"bc\",1);",
+    "stdout": "1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-bc-3",
+    "source": "print index(\"abca\",\"bc\",3);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-bc-4",
+    "source": "print index(\"abca\",\"bc\",4);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-bc-32767",
+    "source": "print index(\"abca\",\"bc\",32767);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-zz--32768",
+    "source": "print index(\"abca\",\"zz\",-32768);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-zz--1",
+    "source": "print index(\"abca\",\"zz\",-1);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-zz-0",
+    "source": "print index(\"abca\",\"zz\",0);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-zz-1",
+    "source": "print index(\"abca\",\"zz\",1);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-zz-3",
+    "source": "print index(\"abca\",\"zz\",3);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-zz-4",
+    "source": "print index(\"abca\",\"zz\",4);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-zz-32767",
+    "source": "print index(\"abca\",\"zz\",32767);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-abcdef--32768",
+    "source": "print index(\"abca\",\"abcdef\",-32768);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-abcdef--1",
+    "source": "print index(\"abca\",\"abcdef\",-1);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-abcdef-0",
+    "source": "print index(\"abca\",\"abcdef\",0);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-abcdef-1",
+    "source": "print index(\"abca\",\"abcdef\",1);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-abcdef-3",
+    "source": "print index(\"abca\",\"abcdef\",3);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-abcdef-4",
+    "source": "print index(\"abca\",\"abcdef\",4);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "index-abcdef-32767",
+    "source": "print index(\"abca\",\"abcdef\",32767);",
+    "stdout": "-1",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--32768-None",
+    "source": "my $v=substr(\"abcd\",-32768);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[abcd]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--32768--32768",
+    "source": "my $v=substr(\"abcd\",-32768,-32768);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--32768--6",
+    "source": "my $v=substr(\"abcd\",-32768,-6);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--32768--2",
+    "source": "my $v=substr(\"abcd\",-32768,-2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[ab]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--32768-0",
+    "source": "my $v=substr(\"abcd\",-32768,0);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--32768-2",
+    "source": "my $v=substr(\"abcd\",-32768,2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--32768-32767",
+    "source": "my $v=substr(\"abcd\",-32768,32767);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[abc]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--6-None",
+    "source": "my $v=substr(\"abcd\",-6);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[abcd]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--6--32768",
+    "source": "my $v=substr(\"abcd\",-6,-32768);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--6--6",
+    "source": "my $v=substr(\"abcd\",-6,-6);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--6--2",
+    "source": "my $v=substr(\"abcd\",-6,-2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[ab]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--6-0",
+    "source": "my $v=substr(\"abcd\",-6,0);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--6-2",
+    "source": "my $v=substr(\"abcd\",-6,2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--6-32767",
+    "source": "my $v=substr(\"abcd\",-6,32767);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[abcd]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--4-None",
+    "source": "my $v=substr(\"abcd\",-4);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[abcd]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--4--32768",
+    "source": "my $v=substr(\"abcd\",-4,-32768);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--4--6",
+    "source": "my $v=substr(\"abcd\",-4,-6);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--4--2",
+    "source": "my $v=substr(\"abcd\",-4,-2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[ab]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--4-0",
+    "source": "my $v=substr(\"abcd\",-4,0);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--4-2",
+    "source": "my $v=substr(\"abcd\",-4,2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[ab]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--4-32767",
+    "source": "my $v=substr(\"abcd\",-4,32767);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[abcd]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--1-None",
+    "source": "my $v=substr(\"abcd\",-1);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[d]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--1--32768",
+    "source": "my $v=substr(\"abcd\",-1,-32768);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--1--6",
+    "source": "my $v=substr(\"abcd\",-1,-6);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--1--2",
+    "source": "my $v=substr(\"abcd\",-1,-2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--1-0",
+    "source": "my $v=substr(\"abcd\",-1,0);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--1-2",
+    "source": "my $v=substr(\"abcd\",-1,2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[d]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr--1-32767",
+    "source": "my $v=substr(\"abcd\",-1,32767);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[d]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-0-None",
+    "source": "my $v=substr(\"abcd\",0);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[abcd]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-0--32768",
+    "source": "my $v=substr(\"abcd\",0,-32768);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-0--6",
+    "source": "my $v=substr(\"abcd\",0,-6);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-0--2",
+    "source": "my $v=substr(\"abcd\",0,-2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[ab]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-0-0",
+    "source": "my $v=substr(\"abcd\",0,0);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-0-2",
+    "source": "my $v=substr(\"abcd\",0,2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[ab]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-0-32767",
+    "source": "my $v=substr(\"abcd\",0,32767);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[abcd]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-2-None",
+    "source": "my $v=substr(\"abcd\",2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[cd]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-2--32768",
+    "source": "my $v=substr(\"abcd\",2,-32768);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-2--6",
+    "source": "my $v=substr(\"abcd\",2,-6);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-2--2",
+    "source": "my $v=substr(\"abcd\",2,-2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-2-0",
+    "source": "my $v=substr(\"abcd\",2,0);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-2-2",
+    "source": "my $v=substr(\"abcd\",2,2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[cd]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-2-32767",
+    "source": "my $v=substr(\"abcd\",2,32767);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[cd]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-4-None",
+    "source": "my $v=substr(\"abcd\",4);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-4--32768",
+    "source": "my $v=substr(\"abcd\",4,-32768);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-4--6",
+    "source": "my $v=substr(\"abcd\",4,-6);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-4--2",
+    "source": "my $v=substr(\"abcd\",4,-2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-4-0",
+    "source": "my $v=substr(\"abcd\",4,0);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-4-2",
+    "source": "my $v=substr(\"abcd\",4,2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-4-32767",
+    "source": "my $v=substr(\"abcd\",4,32767);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-5-None",
+    "source": "my $v=substr(\"abcd\",5);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-5--32768",
+    "source": "my $v=substr(\"abcd\",5,-32768);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-5--6",
+    "source": "my $v=substr(\"abcd\",5,-6);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-5--2",
+    "source": "my $v=substr(\"abcd\",5,-2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-5-0",
+    "source": "my $v=substr(\"abcd\",5,0);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-5-2",
+    "source": "my $v=substr(\"abcd\",5,2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-5-32767",
+    "source": "my $v=substr(\"abcd\",5,32767);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-32767-None",
+    "source": "my $v=substr(\"abcd\",32767);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-32767--32768",
+    "source": "my $v=substr(\"abcd\",32767,-32768);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-32767--6",
+    "source": "my $v=substr(\"abcd\",32767,-6);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-32767--2",
+    "source": "my $v=substr(\"abcd\",32767,-2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-32767-0",
+    "source": "my $v=substr(\"abcd\",32767,0);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-32767-2",
+    "source": "my $v=substr(\"abcd\",32767,2);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "substr-32767-32767",
+    "source": "my $v=substr(\"abcd\",32767,32767);print defined($v),\"[\",$v,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "replace--6-1",
+    "source": "my $x=\"abcd\";my $old=substr($x,-6,1,\"X\");print \"[\",$old,\"]\",$x;",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "replace--6-2",
+    "source": "my $x=\"abcd\";my $old=substr($x,-6,2,\"X\");print \"[\",$old,\"]\",$x;",
+    "stdout": "[]Xabcd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "replace--6-3",
+    "source": "my $x=\"abcd\";my $old=substr($x,-6,3,\"X\");print \"[\",$old,\"]\",$x;",
+    "stdout": "[a]Xbcd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "replace--4-0",
+    "source": "my $x=\"abcd\";my $old=substr($x,-4,0,\"X\");print \"[\",$old,\"]\",$x;",
+    "stdout": "[]Xabcd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "replace--1--2",
+    "source": "my $x=\"abcd\";my $old=substr($x,-1,-2,\"X\");print \"[\",$old,\"]\",$x;",
+    "stdout": "[]abcXd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "replace-0--6",
+    "source": "my $x=\"abcd\";my $old=substr($x,0,-6,\"X\");print \"[\",$old,\"]\",$x;",
+    "stdout": "[]Xabcd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "replace-0--1",
+    "source": "my $x=\"abcd\";my $old=substr($x,0,-1,\"X\");print \"[\",$old,\"]\",$x;",
+    "stdout": "[abc]Xd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "replace-2-0",
+    "source": "my $x=\"abcd\";my $old=substr($x,2,0,\"X\");print \"[\",$old,\"]\",$x;",
+    "stdout": "[]abXcd",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "replace-4-2",
+    "source": "my $x=\"abcd\";my $old=substr($x,4,2,\"X\");print \"[\",$old,\"]\",$x;",
+    "stdout": "[]abcdX",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "replace-5-1",
+    "source": "my $x=\"abcd\";my $old=substr($x,5,1,\"X\");print \"[\",$old,\"]\",$x;",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "replace-32767-0",
+    "source": "my $x=\"abcd\";my $old=substr($x,32767,0,\"X\");print \"[\",$old,\"]\",$x;",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  }
+]

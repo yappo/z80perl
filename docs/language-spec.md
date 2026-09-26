@@ -1,6 +1,6 @@
 # Z80 Perl 最小言語仕様 — M0
 
-> M18は `7d123c9` にコミット済み。M19の[文字列の検査と切り出し](m19-string-builtins.md)を実装し、検証済み、ユーザー確認待ち。[記録](development/m19.md)。以下は各段階の当時の状態。
+> M19は `4a0d12d` にコミット済み。M20の[map・grep・sort](m20-list-operators.md)を実装・検証済み、ユーザー確認待ち。[記録](development/m20.md)。以下は各段階の当時の状態。
 
 > M17は `45ce2cc` にコミット済み。M18の[データ参照と入れ子](m18-references.md)を追加し、実装・検証済み、ユーザー確認待ち。[記録](development/m18.md)。以下は各段階の当時の状態を保持する。
 

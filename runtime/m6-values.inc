@@ -168,6 +168,8 @@ m6_msg_warn: DB "Warning: something's wrong",0
 m6_msg_die: DB "Died",0
 
 m11_warn_result:
+    BIT 5,(IX+1)
+    CALL NZ,m20_capture_warn
     LD HL,1
     CALL m11_record_iv
     JP m3_statement_done

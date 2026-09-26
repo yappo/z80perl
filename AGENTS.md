@@ -1,5 +1,7 @@
 # このプロジェクトで維持する決定
 
+- 最新の承認: ユーザーの「おけ、コミットして次に進んで」によりM19をmainの `4a0d12d` に新規コミットし、M20（map・grep・sort）を実装・検証した。1839試験・固定Perl1175一致比較・実ブラウザ確認を完了。既知差1件は一致数に含めない。契約は `docs/m20-list-operators.md`、記録は `docs/development/m20.md`、理由はD065〜D067。M20はユーザー確認待ち・未コミット。M20のコミット・M21開始・pushは未承認。以下のM19未コミットは当時の履歴。
+
 - 最新の承認: ユーザーの「Dan the git commit and M19」によりM18をmainの `7d123c9` に新規コミットし、M19（length・index・substr・join）を実装・検証した。1632試験・固定Perlとの990一致比較・実ブラウザ確認が完了。定数畳み込みされた一時値のreadonly差1件は一致数に含めず記録した。契約は `docs/m19-string-builtins.md`、記録は `docs/development/m19.md`、選定理由はD062〜D064。M19はユーザー確認待ち・未コミット。M20とpushは未承認。以下の確認待ち・未承認は当時の履歴。
 
 - 過去の承認: ユーザーの「Dan the git commit and M18」によりM17をmainの `45ce2cc` に新規コミットし、M18のデータ参照と入れ子を実装・検証した。1444試験・固定Perl823比較・実ブラウザ確認が完了。契約は `docs/m18-references.md`、記録は `docs/development/m18.md`、選定理由はD059〜D061。M18はユーザー確認待ち・未コミット。過去の未承認・未コミットは当時の履歴。M19とpushは未承認。

@@ -351,3 +351,9 @@ M9 は `7a39ac0`、M10 は `45de754` にコミット済み。原初の20分の�
 `my $a="abcd"; my $b=$a; my $old=substr($a,1,2,"X");` を使い、同じPVを共有していてもaだけが`aXd`になり、bは`abcd`、oldは`bc`を保つ様子をOPステップとWebの所有数で示す。参照経由で同じSVを共有するM18の例と、値コピーでPVだけを共有する例を区別する。
 
 length/index/substr/joinのデモは[サンプル](../examples/m19/string-builtins.pl)、Z80命令の説明と測定は[M19記録](development/m19.md)。単純な探索、LDIRによるコピー、joinの2巡とヒープ確保の代償を説明できる。固定Perlが定数畳み込みする一時値のreadonly差も記録し、「Perlの全挙動を再現」とは言わない。発表の最後の`die 'hello'`は維持する。
+
+### M20から追加できる実演候補
+
+examples/m20/list-operators.plのmap・grep・sortを、ソース→OP→ブロックの反復という順で示す。grepの結果をforeachで変更すると元配列も変わる例と、mapの返却値のコピーを対にする。LIST_STEPで停止し、IYが指す制御フレームの入力AV・復元する変数・途中結果を観測する。
+
+sortが同値の要素の順序を保つことと、Z80で動く比較ブロックを示せる。挿入ソートの小さな実装と最悪の比較回数の代償はD066・M20の実測を根拠にする。Perl本体と同じsortアルゴリズムを移植したとは説明しない。最後のオチ `die 'hello'` は引き続き最後に置く。

@@ -1,0 +1,123 @@
+m20_mark_tail_block:
+    CALL resolve_op
+    INC HL
+    SET 4,(HL)
+    DEC HL
+    LD DE,6
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    LD BC,0
+m20_tail_siblings:
+    LD A,H
+    OR L
+    JP Z,m20_tail_last
+    PUSH HL
+    CALL resolve_op
+    LD A,(HL)
+    CP OP_LEAVE
+    JP Z,m20_tail_skip_leave
+    POP BC
+    PUSH BC
+m20_tail_skip_leave:
+    LD DE,8
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    POP HL
+    EX DE,HL
+    JP m20_tail_siblings
+m20_tail_last:
+    LD H,B
+    LD L,C
+m20_mark_tail:
+    LD A,H
+    OR L
+    RET Z
+    CALL resolve_op
+    LD A,(HL)
+    CP OP_WARN
+    JP Z,m20_tail_warn
+    CP OP_DISCARD
+    JP Z,m20_tail_expression
+    CP OP_LOOP_ENTER
+    JP Z,m20_tail_loop
+    CP OP_ENTER
+    JP Z,m20_tail_enter_address
+    CP OP_COND_EXPR
+    RET NZ
+    INC HL
+    BIT 2,(HL)
+    RET NZ
+    SET 4,(HL)
+    ; condition child, then block, alternative or NULL are sibling roots.
+    LD DE,5
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    CALL m11_sibling_id
+    PUSH HL
+    CALL m11_sibling_id
+    ; Stack now contains then block, HL is alternative.
+    PUSH HL
+    LD HL,0
+    ADD HL,SP
+    INC HL
+    INC HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    CALL m20_mark_tail_block
+    POP HL
+    POP DE
+    JP m20_mark_tail
+m20_tail_enter_address:
+    ; Convert ENTER address back to ID to reuse block traversal.
+    LD DE,OP_BASE
+    OR A
+    SBC HL,DE
+    SRL H
+    RR L
+    SRL H
+    RR L
+    SRL H
+    RR L
+    SRL H
+    RR L
+    INC HL
+    JP m20_mark_tail_block
+m20_tail_expression:
+    PUSH HL
+    LD (HL),OP_LIST_CAPTURE
+    INC HL
+    INC HL
+    LD DE,pp_list_capture
+    LD (HL),E
+    INC HL
+    LD (HL),D
+    POP HL
+    LD DE,6
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    LD A,(LIST_TAIL_CONTEXT)
+    JP m15_context
+m20_tail_loop:
+    INC HL
+    BIT 2,(HL)
+    JP Z,m20_tail_unspecified
+    LD DE,5
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    JP m20_mark_tail_block

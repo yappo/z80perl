@@ -89,6 +89,10 @@ pp_string_compare:
     LD (EXPR_RIGHT_ID),HL
     CALL pop_sv
     LD (EXPR_LEFT_ID),HL
+    CALL m13_string_order
+    JP m13_string_result
+m13_string_order:
+    LD HL,(EXPR_LEFT_ID)
     CALL resolve_sv
     LD A,(HL)
     CP SV_PV
@@ -136,13 +140,14 @@ m13_string_lengths:
     OR A
     SBC HL,DE
     LD C,0
-    JP Z,m13_string_result
+    RET Z
     JP C,m13_string_less
 m13_string_greater:
     LD C,2
-    JP m13_string_result
+    RET
 m13_string_less:
     LD C,1
+    RET
 m13_string_result:
     LD HL,(EXPR_LEFT_ID)
     CALL sv_release

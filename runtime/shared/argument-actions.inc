@@ -229,6 +229,8 @@ m15_context:
     JP Z,m15_context_call
     CP OP_CALLREF
     JP Z,m15_context_call
+    CP OP_LIST_ENTER
+    JP Z,m20_context_flag
     CP OP_LIST
     JP Z,m15_context_list
     CP OP_RV2AV
@@ -363,6 +365,8 @@ m15_build_discard:
     LD HL,(SEM_ROOT)
     CALL resolve_op
     LD A,(HL)
+    CP OP_LIST_ENTER
+    JP Z,m15_mark_discard
     CP OP_RV2AV
     JP Z,m15_mark_discard
     CP OP_RV2HV

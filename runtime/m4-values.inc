@@ -77,6 +77,8 @@ m4_compare_true:
     JP m3_push_number
 pp_cond_expr:
     CALL pop_sv
+    BIT 4,(IX+1)
+    CALL NZ,m20_capture_one
     CALL m11_record_result
     PUSH HL
     CALL sv_truth

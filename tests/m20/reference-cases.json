@@ -1,0 +1,72 @@
+[
+  {
+    "name": "precedence",
+    "source": "my $a=2;my $b=4;my $c=5;print $a+$b*$c,\",\",($a+$b)*$c;",
+    "stdout": "22,30",
+    "integer": false,
+    "stderr": ""
+  },
+  {
+    "name": "associativity",
+    "source": "my $a=9;my $b=3;my $c=2;print $a-$b-$c,\",\",$a-($b-$c);",
+    "stdout": "4,8",
+    "integer": false,
+    "stderr": ""
+  },
+  {
+    "name": "division",
+    "source": "my $a=-5;my $b=3;print $a/$b,\",\",$b/$a;",
+    "stdout": "-1,0",
+    "integer": true,
+    "stderr": ""
+  },
+  {
+    "name": "expressions-in-condition",
+    "source": "my $a=2;my $b=3;if($a*($b+1) < $b*$b){print \"yes\";}",
+    "stdout": "yes",
+    "integer": false,
+    "stderr": ""
+  },
+  {
+    "name": "bare-condition",
+    "source": "my $a=2;my $b=2;if($a-$b){print \"bad\";}elsif($a+$b){print \"ok\";}",
+    "stdout": "ok",
+    "integer": false,
+    "stderr": ""
+  },
+  {
+    "name": "condition-loop",
+    "source": "my $i=0;my $limit=5;while($i+1<$limit){print $i;$i++;}print \":\",$i;",
+    "stdout": "0123:4",
+    "integer": false,
+    "stderr": ""
+  },
+  {
+    "name": "shadowing",
+    "source": "my $x=2;my $y=3;if($x<$y){my $x=$x+$y;print $x+$y;}$x=$x+$y;print \":\",$x;",
+    "stdout": "8:5",
+    "integer": false,
+    "stderr": ""
+  },
+  {
+    "name": "undefined-global",
+    "source": "my $x;print $x+$missing,\":\",$x,$missing;$missing=4;print $missing+$x; ",
+    "stdout": "0:4",
+    "integer": false,
+    "stderr": ""
+  },
+  {
+    "name": "numeric-after-print",
+    "source": "my $a=12;my $b=3;print $a,\":\",$a/$b,\":\",$a+$b;",
+    "stdout": "12:4:15",
+    "integer": false,
+    "stderr": ""
+  },
+  {
+    "name": "diagnostic-arguments",
+    "source": "my $a=2;my $b=3;warn $a+$b,\"\\n\";print $a*$b;",
+    "stdout": "6",
+    "integer": false,
+    "stderr": "5\n"
+  }
+]

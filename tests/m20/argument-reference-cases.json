@@ -1,0 +1,485 @@
+[
+  {
+    "name": "alias",
+    "source": "sub f { $_[0]++; } my $n=3; f($n); print $n;",
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "constant",
+    "source": "sub f { $_[0]++; } f(3);",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "temporary",
+    "source": "sub f { $_[0]++; print $_[0]; } f(1+2);",
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "missing-read",
+    "source": "sub f { print defined $_[0] ? 1 : 0; } my @a; f($a[4]); print scalar @a;",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "missing-write",
+    "source": "sub f { $_[0]=7; } my @a; f($a[4]); print scalar @a, $a[4];",
+    "status": 0,
+    "stdout": "57",
+    "stderr": ""
+  },
+  {
+    "name": "missing-repeat",
+    "source": "sub f { $_[0]=7; print $_[1]; $_[1]++; } my @a; f($a[4],$a[4]); print scalar @a,$a[4];",
+    "status": 0,
+    "stdout": "758",
+    "stderr": ""
+  },
+  {
+    "name": "closure-args",
+    "source": "sub f { sub { $_[0] } } my $f=f(3); print $f->(9);",
+    "status": 0,
+    "stdout": "9",
+    "stderr": ""
+  },
+  {
+    "name": "reassign",
+    "source": "sub f { @_=(7,8); $_[0]++; } my $n=3; f($n); print $n;",
+    "status": 0,
+    "stdout": "3",
+    "stderr": ""
+  },
+  {
+    "name": "wantarray",
+    "source": "sub f { print defined wantarray ? (wantarray ? \"L\" : \"S\") : \"V\"; return (3,4); } f(); my $n=f(); my @a=f(); print $n,@a;",
+    "status": 0,
+    "stdout": "VSL434",
+    "stderr": ""
+  },
+  {
+    "name": "return-local",
+    "source": "sub f { my @a=(3,4); @a; } my @a=f(); print @a,scalar f();",
+    "status": 0,
+    "stdout": "342",
+    "stderr": ""
+  },
+  {
+    "name": "shift-alias",
+    "source": "sub f { my $n=shift; $n++; $_[0]++; } my $n=3; my $m=5; f($n,$m); print $n,$m;",
+    "status": 0,
+    "stdout": "36",
+    "stderr": ""
+  },
+  {
+    "name": "arg-evaluation",
+    "source": "sub f { print @_; } my $n=1; f($n,$n++,$n);",
+    "status": 0,
+    "stdout": "212",
+    "stderr": ""
+  },
+  {
+    "name": "void-element",
+    "source": "sub f { print defined wantarray ? \"D\":\"V\"; return 7; } my $n=(f(),3); print $n;",
+    "status": 0,
+    "stdout": "V3",
+    "stderr": ""
+  },
+  {
+    "name": "copy",
+    "source": "sub f { my ($a,$b)=@_; $a++; $b++; print $a,$b; } my $n=3; my $m=5; f($n,$m); print $n,$m;",
+    "status": 0,
+    "stdout": "4635",
+    "stderr": ""
+  },
+  {
+    "name": "array-alias",
+    "source": "sub f { $_[1]++; } my @a=(1,2,3); f(@a); print @a;",
+    "status": 0,
+    "stdout": "133",
+    "stderr": ""
+  },
+  {
+    "name": "array-hole",
+    "source": "sub f { $_[0]=7; } my @a; $a[2]=9; f(@a); print @a;",
+    "status": 0,
+    "stdout": "79",
+    "stderr": ""
+  },
+  {
+    "name": "array-hole-read",
+    "source": "sub f { print defined $_[1] ? 1 : 0; } my @a; $a[2]=9; f(@a); print scalar @a;",
+    "status": 0,
+    "stdout": "03",
+    "stderr": ""
+  },
+  {
+    "name": "nested",
+    "source": "sub g { $_[0]++; } sub f { print @_; g($_[0]); print @_; } my $n=3; f($n); print $n;",
+    "status": 0,
+    "stdout": "344",
+    "stderr": ""
+  },
+  {
+    "name": "recursive",
+    "source": "sub f { my $n=shift; if($n>0){return ($n,f($n-1));} return (); } print f(4);",
+    "status": 0,
+    "stdout": "4321",
+    "stderr": ""
+  },
+  {
+    "name": "recursive-scalar",
+    "source": "sub f { my $n=shift; if($n>0){return $n*f($n-1);} return 1; } print f(5);",
+    "status": 0,
+    "stdout": "120",
+    "stderr": ""
+  },
+  {
+    "name": "empty-list",
+    "source": "sub f { return (); } my @a=f(); print scalar @a, defined scalar f() ? 1 : 0;",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "empty-return",
+    "source": "sub f { return; } my @a=f(); print scalar @a, defined scalar f() ? 1 : 0;",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "empty-sub",
+    "source": "sub f {} my @a=f(); print scalar @a, defined scalar f() ? 1 : 0;",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "implicit-list",
+    "source": "sub f { (1,2,3); } print f(); print scalar f();",
+    "status": 0,
+    "stdout": "1233",
+    "stderr": ""
+  },
+  {
+    "name": "tail-branch",
+    "source": "sub f { if($_[0]){(1,2)}else{(3,4)} } print f(1),f(0),scalar f(1);",
+    "status": 0,
+    "stdout": "12342",
+    "stderr": ""
+  },
+  {
+    "name": "tail-nested-block",
+    "source": "sub f {{my @a=(7,8); @a;}} print f(),scalar f();",
+    "status": 0,
+    "stdout": "782",
+    "stderr": ""
+  },
+  {
+    "name": "void",
+    "source": "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; } f(); scalar f(); my @a=f();",
+    "status": 0,
+    "stdout": "VSL",
+    "stderr": ""
+  },
+  {
+    "name": "nested-context",
+    "source": "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; (1,2) } sub g { f() } g(); my $x=g(); my @x=g(); print $x,@x;",
+    "status": 0,
+    "stdout": "VSL212",
+    "stderr": ""
+  },
+  {
+    "name": "comma-context",
+    "source": "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; (1,2) } sub g { (f(), f()); } g(); my $x=g(); my @x=g(); print $x,@x;",
+    "status": 0,
+    "stdout": "VVSSLL21212",
+    "stderr": ""
+  },
+  {
+    "name": "return-context",
+    "source": "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; (1,2) } sub g { return f(); } g(); my $x=g(); my @x=g(); print $x,@x;",
+    "status": 0,
+    "stdout": "VSL212",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-barrier",
+    "source": "sub f { print wantarray ? \"L\":\"S\"; return (1,2); } sub g { scalar f() } print g();",
+    "status": 0,
+    "stdout": "S2",
+    "stderr": ""
+  },
+  {
+    "name": "conditional-list",
+    "source": "sub f { $_[0] ? (1,2) : (3,4) } print f(1),f(0),scalar f(1);",
+    "status": 0,
+    "stdout": "12342",
+    "stderr": ""
+  },
+  {
+    "name": "logic-list",
+    "source": "sub f { $_[0] && (3,4) } print f(1),f(0),scalar f(1);",
+    "status": 0,
+    "stdout": "3404",
+    "stderr": ""
+  },
+  {
+    "name": "callback-args",
+    "source": "sub f { sub { print @_; } } f->(3,4);",
+    "status": 0,
+    "stdout": "34",
+    "stderr": ""
+  },
+  {
+    "name": "callback-order",
+    "source": "my $n=1; my $f=sub { print @_; }; $f->($n++,$n); print $n;",
+    "status": 0,
+    "stdout": "122",
+    "stderr": ""
+  },
+  {
+    "name": "callback-factory-order",
+    "source": "my $n=1; sub f { $n++; sub { print @_; } } f->($n);",
+    "status": 0,
+    "stdout": "2",
+    "stderr": ""
+  },
+  {
+    "name": "returns-owned-values",
+    "source": "sub f { my @a=(1,2); @a; } my @a=f(); my @b=f(); $a[0]++; print @a,@b;",
+    "status": 0,
+    "stdout": "2212",
+    "stderr": ""
+  },
+  {
+    "name": "copy-arguments-return",
+    "source": "sub f { @_ } my $x=3; my @a=f($x); $a[0]++; print $x,@a;",
+    "status": 0,
+    "stdout": "34",
+    "stderr": ""
+  },
+  {
+    "name": "shift-pop",
+    "source": "sub f { print shift, pop, scalar @_; } f(1,2,3,4);",
+    "status": 0,
+    "stdout": "142",
+    "stderr": ""
+  },
+  {
+    "name": "shift-empty",
+    "source": "sub f { print defined shift ? 1:0,defined pop ? 1:0; } f();",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "shift-parens",
+    "source": "sub f { print shift(),pop(); } f(1,2);",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "argument-replace",
+    "source": "sub f { @_=(7,8); $_[0]++; print @_; } my @a=(1,2); f(@a); print @a;",
+    "status": 0,
+    "stdout": "8812",
+    "stderr": ""
+  },
+  {
+    "name": "missing-compound",
+    "source": "sub f { $_[0]+=3; $_[1].=\"b\"; } my @a; my $x=\"a\"; f($a[4],$x); print scalar @a,@a,$x;",
+    "status": 0,
+    "stdout": "53ab",
+    "stderr": ""
+  },
+  {
+    "name": "missing-listassign",
+    "source": "sub f { ($_[0],$_[1])=(7,8); } my @a; f($a[2],$a[4]); print scalar @a,@a;",
+    "status": 0,
+    "stdout": "578",
+    "stderr": ""
+  },
+  {
+    "name": "missing-negative",
+    "source": "sub f { $_[0]=1; } my @a; f($a[-1]);",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of non-creatable array value attempted, subscript -1 at case.pl line 1.\n"
+  },
+  {
+    "name": "constant-assign",
+    "source": "sub f { $_[0]=4; } f(3);",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "constant-listassign",
+    "source": "sub f { ($_[0])=(4); } f(3);",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "constant-pv",
+    "source": "sub f { $_[0].=\"x\"; } f(\"a\");",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "temporary-pv",
+    "source": "sub f { $_[0].=\"x\"; print $_[0]; } f(\"a\".\"b\");",
+    "status": 0,
+    "stdout": "abx",
+    "stderr": ""
+  },
+  {
+    "name": "global-arguments",
+    "source": "@_=(7,8); sub f { print @_; } f(3); print @_;",
+    "status": 0,
+    "stdout": "378",
+    "stderr": ""
+  },
+  {
+    "name": "closure-copy",
+    "source": "sub f { my ($x)=@_; sub { $x++; $x; } } my $f=f(3); print $f->(),$f->();",
+    "status": 0,
+    "stdout": "45",
+    "stderr": ""
+  },
+  {
+    "name": "saved-outer-arguments",
+    "source": "sub g { print @_; } sub f { g(8,9); print @_; } f(3,4);",
+    "status": 0,
+    "stdout": "8934",
+    "stderr": ""
+  },
+  {
+    "name": "last-false-if",
+    "source": "sub f { if(0){1;} } my @a=f(); print scalar @a,@a;",
+    "status": 0,
+    "stdout": "10",
+    "stderr": ""
+  },
+  {
+    "name": "early-nested-return",
+    "source": "sub f { my @a=(1,2); if(1){{return @a;}} } print f();",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "argument-undef",
+    "source": "sub f { $_[0]++; } my $x; f($x); print $x;",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "argument-global-unset",
+    "source": "sub f { $_[0]++; } f($x); print $x;",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "argument-same-variable",
+    "source": "sub f { $_[0]++; $_[1]++; } my $x=3; f($x,$x); print $x;",
+    "status": 0,
+    "stdout": "5",
+    "stderr": ""
+  },
+  {
+    "name": "argument-array-unshift",
+    "source": "sub f { unshift @_,7; $_[1]++; print @_; } my $x=3; f($x); print $x;",
+    "status": 0,
+    "stdout": "744",
+    "stderr": ""
+  },
+  {
+    "name": "argument-array-pop-replace",
+    "source": "sub f { pop @_; push @_,7; $_[0]++; } my $x=3; f($x); print $x;",
+    "status": 0,
+    "stdout": "3",
+    "stderr": ""
+  },
+  {
+    "name": "return-undef-write",
+    "source": "sub f { return undef; } sub g { $_[0]++; print $_[0]; } g(f());",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "return-constant-write",
+    "source": "sub f { return 3; } sub g { $_[0]++; print $_[0]; } g(f());",
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "return-missing-read",
+    "source": "sub f { return $_[0]; } my @a; my $x=f($a[4]); print scalar @a,defined $x ? 1:0;",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "list-return-undef-write",
+    "source": "sub f { return (undef,3); } sub g { $_[0]++; print @_; } g(f());",
+    "status": 0,
+    "stdout": "13",
+    "stderr": ""
+  },
+  {
+    "name": "shift-readonly",
+    "source": "sub f { my $x=shift; $x++; print $x; } f(3);",
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "empty-computed-write",
+    "source": "sub f { return (); } sub g { $_[0]++; print $_[0]; } g(scalar f());",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "copy-hole-write",
+    "source": "sub f { my @a=@_; $a[0]++; print @a; } my @a; f($a[4]); print scalar @a;",
+    "status": 0,
+    "stdout": "10",
+    "stderr": ""
+  },
+  {
+    "name": "my-arg-array",
+    "source": "sub f { my @_; }",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Can't use global @_ in \"my\" at case.pl line 1, near \"my @_\"\nExecution of case.pl aborted due to compilation errors.\n"
+  },
+  {
+    "name": "missing-stable-negative",
+    "source": "sub f { push @a,9; $_[0]=7; } @a=(1,2); f($a[-1]); print @a;",
+    "status": 0,
+    "stdout": "179",
+    "stderr": ""
+  },
+  {
+    "name": "missing-removed-existing",
+    "source": "sub f { @a=(); $_[0]=7; } @a=(1,2); f($a[1]); print scalar @a;",
+    "status": 255,
+    "stdout": "",
+    "stderr": "panic: attempt to copy value 7 to a freed scalar <address> at case.pl line 1.\n"
+  }
+]

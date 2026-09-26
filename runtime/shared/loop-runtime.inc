@@ -212,6 +212,8 @@ m16_unwind_scopes:
 ; Detach the alias before restoring the caller's original binding.
 m16_pop_loop:
     CALL m16_frame
+    BIT 3,(IY+7)
+    JP NZ,m20_pop_frame
     BIT 0,(IY+7)
     JP Z,m16_pop_done
     LD L,(IY+8)
@@ -238,6 +240,8 @@ m16_pop_done:
     RET
 pp_loop_exit:
     CALL m16_frame
+    BIT 4,(IY+7)
+    JP NZ,m11_error_unspecified
     CALL m16_unwind
     BIT 2,(IY+7)
     CALL Z,m11_unspecified_result
@@ -288,6 +292,8 @@ m16_control_target:
     CALL sv_release
     JP m16_control_find
 m16_control_in_call:
+    BIT 3,(IY+7)
+    JP NZ,m20_control_frame
     ; Unwind calls before touching a caller's modifier frame or scopes.
     BIT 1,(IY+7)
     JP Z,m16_control_reached

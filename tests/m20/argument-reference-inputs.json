@@ -1,0 +1,278 @@
+[
+  [
+    "alias",
+    "sub f { $_[0]++; } my $n=3; f($n); print $n;"
+  ],
+  [
+    "constant",
+    "sub f { $_[0]++; } f(3);"
+  ],
+  [
+    "temporary",
+    "sub f { $_[0]++; print $_[0]; } f(1+2);"
+  ],
+  [
+    "missing-read",
+    "sub f { print defined $_[0] ? 1 : 0; } my @a; f($a[4]); print scalar @a;"
+  ],
+  [
+    "missing-write",
+    "sub f { $_[0]=7; } my @a; f($a[4]); print scalar @a, $a[4];"
+  ],
+  [
+    "missing-repeat",
+    "sub f { $_[0]=7; print $_[1]; $_[1]++; } my @a; f($a[4],$a[4]); print scalar @a,$a[4];"
+  ],
+  [
+    "closure-args",
+    "sub f { sub { $_[0] } } my $f=f(3); print $f->(9);"
+  ],
+  [
+    "reassign",
+    "sub f { @_=(7,8); $_[0]++; } my $n=3; f($n); print $n;"
+  ],
+  [
+    "wantarray",
+    "sub f { print defined wantarray ? (wantarray ? \"L\" : \"S\") : \"V\"; return (3,4); } f(); my $n=f(); my @a=f(); print $n,@a;"
+  ],
+  [
+    "return-local",
+    "sub f { my @a=(3,4); @a; } my @a=f(); print @a,scalar f();"
+  ],
+  [
+    "shift-alias",
+    "sub f { my $n=shift; $n++; $_[0]++; } my $n=3; my $m=5; f($n,$m); print $n,$m;"
+  ],
+  [
+    "arg-evaluation",
+    "sub f { print @_; } my $n=1; f($n,$n++,$n);"
+  ],
+  [
+    "void-element",
+    "sub f { print defined wantarray ? \"D\":\"V\"; return 7; } my $n=(f(),3); print $n;"
+  ],
+  [
+    "copy",
+    "sub f { my ($a,$b)=@_; $a++; $b++; print $a,$b; } my $n=3; my $m=5; f($n,$m); print $n,$m;"
+  ],
+  [
+    "array-alias",
+    "sub f { $_[1]++; } my @a=(1,2,3); f(@a); print @a;"
+  ],
+  [
+    "array-hole",
+    "sub f { $_[0]=7; } my @a; $a[2]=9; f(@a); print @a;"
+  ],
+  [
+    "array-hole-read",
+    "sub f { print defined $_[1] ? 1 : 0; } my @a; $a[2]=9; f(@a); print scalar @a;"
+  ],
+  [
+    "nested",
+    "sub g { $_[0]++; } sub f { print @_; g($_[0]); print @_; } my $n=3; f($n); print $n;"
+  ],
+  [
+    "recursive",
+    "sub f { my $n=shift; if($n>0){return ($n,f($n-1));} return (); } print f(4);"
+  ],
+  [
+    "recursive-scalar",
+    "sub f { my $n=shift; if($n>0){return $n*f($n-1);} return 1; } print f(5);"
+  ],
+  [
+    "empty-list",
+    "sub f { return (); } my @a=f(); print scalar @a, defined scalar f() ? 1 : 0;"
+  ],
+  [
+    "empty-return",
+    "sub f { return; } my @a=f(); print scalar @a, defined scalar f() ? 1 : 0;"
+  ],
+  [
+    "empty-sub",
+    "sub f {} my @a=f(); print scalar @a, defined scalar f() ? 1 : 0;"
+  ],
+  [
+    "implicit-list",
+    "sub f { (1,2,3); } print f(); print scalar f();"
+  ],
+  [
+    "tail-branch",
+    "sub f { if($_[0]){(1,2)}else{(3,4)} } print f(1),f(0),scalar f(1);"
+  ],
+  [
+    "tail-nested-block",
+    "sub f {{my @a=(7,8); @a;}} print f(),scalar f();"
+  ],
+  [
+    "void",
+    "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; } f(); scalar f(); my @a=f();"
+  ],
+  [
+    "nested-context",
+    "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; (1,2) } sub g { f() } g(); my $x=g(); my @x=g(); print $x,@x;"
+  ],
+  [
+    "comma-context",
+    "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; (1,2) } sub g { (f(), f()); } g(); my $x=g(); my @x=g(); print $x,@x;"
+  ],
+  [
+    "return-context",
+    "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; (1,2) } sub g { return f(); } g(); my $x=g(); my @x=g(); print $x,@x;"
+  ],
+  [
+    "scalar-barrier",
+    "sub f { print wantarray ? \"L\":\"S\"; return (1,2); } sub g { scalar f() } print g();"
+  ],
+  [
+    "conditional-list",
+    "sub f { $_[0] ? (1,2) : (3,4) } print f(1),f(0),scalar f(1);"
+  ],
+  [
+    "logic-list",
+    "sub f { $_[0] && (3,4) } print f(1),f(0),scalar f(1);"
+  ],
+  [
+    "callback-args",
+    "sub f { sub { print @_; } } f->(3,4);"
+  ],
+  [
+    "callback-order",
+    "my $n=1; my $f=sub { print @_; }; $f->($n++,$n); print $n;"
+  ],
+  [
+    "callback-factory-order",
+    "my $n=1; sub f { $n++; sub { print @_; } } f->($n);"
+  ],
+  [
+    "returns-owned-values",
+    "sub f { my @a=(1,2); @a; } my @a=f(); my @b=f(); $a[0]++; print @a,@b;"
+  ],
+  [
+    "copy-arguments-return",
+    "sub f { @_ } my $x=3; my @a=f($x); $a[0]++; print $x,@a;"
+  ],
+  [
+    "shift-pop",
+    "sub f { print shift, pop, scalar @_; } f(1,2,3,4);"
+  ],
+  [
+    "shift-empty",
+    "sub f { print defined shift ? 1:0,defined pop ? 1:0; } f();"
+  ],
+  [
+    "shift-parens",
+    "sub f { print shift(),pop(); } f(1,2);"
+  ],
+  [
+    "argument-replace",
+    "sub f { @_=(7,8); $_[0]++; print @_; } my @a=(1,2); f(@a); print @a;"
+  ],
+  [
+    "missing-compound",
+    "sub f { $_[0]+=3; $_[1].=\"b\"; } my @a; my $x=\"a\"; f($a[4],$x); print scalar @a,@a,$x;"
+  ],
+  [
+    "missing-listassign",
+    "sub f { ($_[0],$_[1])=(7,8); } my @a; f($a[2],$a[4]); print scalar @a,@a;"
+  ],
+  [
+    "missing-negative",
+    "sub f { $_[0]=1; } my @a; f($a[-1]);"
+  ],
+  [
+    "constant-assign",
+    "sub f { $_[0]=4; } f(3);"
+  ],
+  [
+    "constant-listassign",
+    "sub f { ($_[0])=(4); } f(3);"
+  ],
+  [
+    "constant-pv",
+    "sub f { $_[0].=\"x\"; } f(\"a\");"
+  ],
+  [
+    "temporary-pv",
+    "sub f { $_[0].=\"x\"; print $_[0]; } f(\"a\".\"b\");"
+  ],
+  [
+    "global-arguments",
+    "@_=(7,8); sub f { print @_; } f(3); print @_;"
+  ],
+  [
+    "closure-copy",
+    "sub f { my ($x)=@_; sub { $x++; $x; } } my $f=f(3); print $f->(),$f->();"
+  ],
+  [
+    "saved-outer-arguments",
+    "sub g { print @_; } sub f { g(8,9); print @_; } f(3,4);"
+  ],
+  [
+    "last-false-if",
+    "sub f { if(0){1;} } my @a=f(); print scalar @a,@a;"
+  ],
+  [
+    "early-nested-return",
+    "sub f { my @a=(1,2); if(1){{return @a;}} } print f();"
+  ],
+  [
+    "argument-undef",
+    "sub f { $_[0]++; } my $x; f($x); print $x;"
+  ],
+  [
+    "argument-global-unset",
+    "sub f { $_[0]++; } f($x); print $x;"
+  ],
+  [
+    "argument-same-variable",
+    "sub f { $_[0]++; $_[1]++; } my $x=3; f($x,$x); print $x;"
+  ],
+  [
+    "argument-array-unshift",
+    "sub f { unshift @_,7; $_[1]++; print @_; } my $x=3; f($x); print $x;"
+  ],
+  [
+    "argument-array-pop-replace",
+    "sub f { pop @_; push @_,7; $_[0]++; } my $x=3; f($x); print $x;"
+  ],
+  [
+    "return-undef-write",
+    "sub f { return undef; } sub g { $_[0]++; print $_[0]; } g(f());"
+  ],
+  [
+    "return-constant-write",
+    "sub f { return 3; } sub g { $_[0]++; print $_[0]; } g(f());"
+  ],
+  [
+    "return-missing-read",
+    "sub f { return $_[0]; } my @a; my $x=f($a[4]); print scalar @a,defined $x ? 1:0;"
+  ],
+  [
+    "list-return-undef-write",
+    "sub f { return (undef,3); } sub g { $_[0]++; print @_; } g(f());"
+  ],
+  [
+    "shift-readonly",
+    "sub f { my $x=shift; $x++; print $x; } f(3);"
+  ],
+  [
+    "empty-computed-write",
+    "sub f { return (); } sub g { $_[0]++; print $_[0]; } g(scalar f());"
+  ],
+  [
+    "copy-hole-write",
+    "sub f { my @a=@_; $a[0]++; print @a; } my @a; f($a[4]); print scalar @a;"
+  ],
+  [
+    "my-arg-array",
+    "sub f { my @_; }"
+  ],
+  [
+    "missing-stable-negative",
+    "sub f { push @a,9; $_[0]=7; } @a=(1,2); f($a[-1]); print @a;"
+  ],
+  [
+    "missing-removed-existing",
+    "sub f { @a=(); $_[0]=7; } @a=(1,2); f($a[1]); print scalar @a;"
+  ]
+]
