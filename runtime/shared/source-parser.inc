@@ -224,6 +224,14 @@ m2_rparen:
 m2_token_eof:
     LD A,TOK_EOF
 m2_emit_token:
+    CP TOK_LENGTH
+    JP Z,m19_length_keyword
+    CP TOK_INDEX
+    JP Z,m19_index_keyword
+    CP TOK_SUBSTR
+    JP Z,m19_substr_keyword
+    CP TOK_JOIN
+    JP Z,m19_join_keyword
     CP TOK_REF
     JP Z,m18_ref_keyword
     CP TOK_EXISTS

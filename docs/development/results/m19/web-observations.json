@@ -1,0 +1,70 @@
+{
+  "method": "Interactive in-app browser at http://127.0.0.1:8080/; DOM observations and step/continue controls. Manual browser verification, not an automated browser test.",
+  "binarySha256": "0a9a74dfb82e4187dd320fdea0d9af05973caee7b9e6394fd9a677383511a045",
+  "demo": {
+    "source": "examples/m19/string-builtins.pl",
+    "sourceBytes": 333,
+    "stdout": "before: Z80 Perl\nafter:  Z80 Computer\nremoved: Perl\nlength: 12; index: 4\nZ80 / Perl / 19\n",
+    "stderr": "",
+    "exitCode": 0,
+    "tStates": 2407664,
+    "pool": {
+      "live": 7,
+      "highWater": 8
+    },
+    "heap": {
+      "used": 43,
+      "highWater": 62,
+      "live": 4
+    },
+    "displayedOps": [
+      "#11 SUBSTR",
+      "#46 LENGTH",
+      "#54 INDEX",
+      "#66 SUBSTR",
+      "#82 STRING_JOIN"
+    ]
+  },
+  "stepping": {
+    "source": "my $s=\"ab\".\"cd\";my $copy=$s;my $old=substr($s,1,2,\"X\");print $s,\",\",$copy,\",\",$old;warn \"w\\n\";die 'hello';",
+    "compilePause": {
+      "poolLive": 0,
+      "heapUsed": 0,
+      "bindings": "s, copy, old are not materialized"
+    },
+    "afterSubstr": {
+      "executedOp": 13,
+      "nextOp": 14,
+      "valueStack": [
+        259
+      ],
+      "source": {
+        "id": 258,
+        "value": "aXd",
+        "owners": 1
+      },
+      "copy": {
+        "id": 257,
+        "value": "abcd",
+        "owners": 1
+      },
+      "result": {
+        "id": 259,
+        "value": "bc",
+        "owners": 1
+      },
+      "poolLive": 3,
+      "poolHighWater": 4,
+      "heapUsed": 21,
+      "heapHighWater": 21,
+      "heapLive": 3,
+      "tStates": 1152113
+    },
+    "stdout": "aXd,abcd,bc",
+    "stderr": "w\nhello at case.pl line 1.\n",
+    "exitCode": 35,
+    "tStates": 1208018
+  },
+  "consoleErrors": [],
+  "finalScreen": "Restored default M19 string builtins demo and ran it to normal completion."
+}

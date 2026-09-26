@@ -2,11 +2,11 @@
 
 最小の Perl 構文を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M17はmainの `45ce2cc` にコミット済み。M18ではデータ参照と入れ子を追加し、実装・検証済み、ユーザー確認待ち。** `\$x`・`\@a`・`\%h`・`\&name`、匿名AV/HV、デリファレンス、`ref`をZ80命令で実装する。[M18契約](docs/m18-references.md)と[実施記録](docs/development/m18.md)。
+**M18はmainの `7d123c9` にコミット済み。M19では文字列の検査・切り出し・結合を追加し、実装・検証済み、ユーザー確認待ち。** `length`・`index`・`substr`・`join`をZ80命令で実装する。[M19契約](docs/m19-string-builtins.md)と[実施記録](docs/development/m19.md)。
 
 [式の仕様](docs/m8-expressions.md)・[SV所有権](docs/m9-ownership.md)・[文字列とprint](docs/m10-strings.md)・[sub](docs/m11-subroutines.md)・[クロージャ](docs/m12-closures.md)・[一般式](docs/m13-expressions.md)・[配列](docs/m14-arrays.md)・[引数と戻り値](docs/m15-arguments.md)・[ループ](docs/m16-loops.md)・[ハッシュ](docs/m17-hashes.md)・[実施記録](docs/development/m17.md)。メモリバンクは今回のユーザー指定により検討・実装しない。
 
-[M12後の計画](docs/post-m12-implementation-plan.md)は、引数・配列・ハッシュを中心に言語を広げ、将来の **Class::Accessor::Lite 0.08** の実行へつなぐもの。M19以降とCPAN原本の実行は未着手。strict/warningsはユーザー指定により後段とし、今回の計画に含めない。
+[M12後の計画](docs/post-m12-implementation-plan.md)は、引数・配列・ハッシュを中心に言語を広げ、将来の **Class::Accessor::Lite 0.08** の実行へつなぐもの。M20以降とCPAN原本の実行は未着手。strict/warningsはユーザー指定により後段とし、今回の計画に含めない。
 
 ## Web console で試す
 
@@ -18,17 +18,17 @@ npm ci
 npm start
 ```
 
-[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。`npm start` と `npm run start:m18` はM18を起動する。初期表示は[参照・入れ子・要素の保持の例](examples/m18/references.pl)。「変数と一時値」でRVから参照先SVへの接続、共有するAV/HV、所有数を確認できる。OP treeとステップ実行、stdout/stderr、引数・ループ・クロージャの観測も利用できる。
+[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。`npm start` と `npm run start:m19` はM19を起動する。初期表示は[文字列の検査・切り出し・結合の例](examples/m19/string-builtins.pl)。「変数と一時値」でRVから参照先SVへの接続、共有するAV/HV、所有数を確認できる。OP treeとステップ実行、stdout/stderr、引数・ループ・クロージャの観測も利用できる。
 
 「解析まで」で Z80 が作った OP tree を表示し、「次の OP」で実行を追う。stdout/stderr、分岐先、実行履歴、レジスタとスタックを確認できる。「変数と一時値」では binding、SV ID・参照数、プールと文字列ヒープの使用量・回収を観測できる。「関数と呼び出しフレーム」では各subの木・復帰先OP・文脈・退避したpadの値を表示する。「実行記録」から入力と測定値を JSON で取得できる。
 
 ## 実演
 
 ```sh
-npm run demo:m17
+npm run demo:m19
 ```
 
-foreachと制御移動、引数と文脈、配列、短絡・更新・比較、独立したカウンタ、ブロック終了後の変数の保持、42の返却と再帰による階乗、フィボナッチ10項、保存する文字列とprint、コアの統合例、最後に `die 'hello'` の順に実行する。フィボナッチは次を出力する。
+文字列の検査・切り出し・結合、参照と入れ子、ハッシュ、foreachと制御移動、引数と文脈、配列、短絡・更新・比較、独立したカウンタ、ブロック終了後の変数の保持、42の返却と再帰による階乗、フィボナッチ10項、保存する文字列とprint、コアの統合例、最後に `die 'hello'` の順に実行する。フィボナッチは次を出力する。
 
 ```text
 0
@@ -54,17 +54,17 @@ python3 tools/m0/build_reference.py
 npm test
 ```
 
-`npm test` はCPU・ASMと現在のM18処理系を検証する。1444件が成功し、固定Perl 5.44.0との823比較が一致した。最終結果は[M18記録](docs/development/m18.md)を参照。M18の試験だけなら `npm run test:m18`。
+`npm test` はCPU・ASMと現在のM19処理系を検証する。1632件が成功し、固定Perlとの990比較が一致した。定数畳み込みによるreadonly差1件は別に記録している。最終結果は[M19記録](docs/development/m19.md)を参照。M19の試験だけなら `npm run test:m19`。
 
 ```sh
-node tools/m17/record.mjs
+node tools/m19/record.mjs
 ```
 
-現在のビルド・試験・OP tree・実行経路・使用量・T-state・ハッシュを `build/m17/` へ生成する。`npm run record:m17` は同じ処理に `--save` を付け、`docs/development/results/m17/` へ保存する。M0〜M16の保存先は更新しない。
+現在のビルド・試験・OP tree・実行経路・使用量・T-state・ハッシュを `build/m19/` へ生成する。`npm run record:m19` は同じ処理に `--save` を付け、`docs/development/results/m19/` へ保存する。M0〜M18の保存先は更新しない。
 
-M12では新しいローカルcheckoutで依存・参照Perlから作り直し、880件と19成果物の一致を確認した。[当時の再現結果と条件](docs/development/results/m12/reproduction.json)。M13〜M18でこの独立checkoutの試験は実施していない。
+M12では新しいローカルcheckoutで依存・参照Perlから作り直し、880件と19成果物の一致を確認した。[当時の再現結果と条件](docs/development/results/m12/reproduction.json)。M13〜M19でこの独立checkoutの試験は実施していない。
 
-CPUとアセンブラは `z80emuweb` サブモジュールを利用する。利用する版はGitのサブモジュール参照で管理し、依存更新時に回帰試験を行って参照を更新する。READMEに特定の依存コミットを恒久的な要件として重複記載しない。検証に用いたコミットと変更経緯は[CPU・ASM更新の記録](docs/development/dependency-refresh-2026-09-25.md)、現在の版はM18のbuild-report.jsonに記録する。
+CPUとアセンブラは `z80emuweb` サブモジュールを利用する。利用する版はGitのサブモジュール参照で管理し、依存更新時に回帰試験を行って参照を更新する。READMEに特定の依存コミットを恒久的な要件として重複記載しない。検証に用いたコミットと変更経緯は[CPU・ASM更新の記録](docs/development/dependency-refresh-2026-09-25.md)、現在の版はM19のbuild-report.jsonに記録する。
 
 循環GC・弱参照・シンボリックsub呼び出しは未対応。M15ではコード配置のためCPUスタックを2046B、pad退避を1024Bへ変更した。深いコード連鎖の解放や多数のpadを伴う再帰は容量診断になる。[対応範囲と限界](docs/m15-arguments.md)を参照。
 
@@ -95,9 +95,10 @@ M18では解析表を実行時のSVプール・呼び出し等と、解析専用
 | M15 | `3670189` | [引数とリスト返却](docs/development/m15.md) |
 | M16 | `66266f0` | [foreach・文修飾子・ループ制御](docs/development/m16.md) |
 | M17 | `45ce2cc` | [ハッシュ](docs/development/m17.md) |
-| M18 | 現在の作業ツリー（確認待ち・未コミット） | [データ参照と入れ子](docs/development/m18.md) |
+| M18 | `7d123c9` | [データ参照と入れ子](docs/development/m18.md) |
+| M19 | 現在の作業ツリー（確認待ち・未コミット） | [文字列の検査と切り出し](docs/development/m19.md) |
 
-現在の試験件数は旧段階の全試験の合計ではない。今も必要な契約・入力はM18で検証し、解除済みの制限を拒否する試験や過去バイナリ一致の試験は通常の試験から外している。当時の試験と数値は各記録に残す。
+現在の試験件数は旧段階の全試験の合計ではない。今も必要な契約・入力はM19で検証し、解除済みの制限を拒否する試験や過去バイナリ一致の試験は通常の試験から外している。当時の試験と数値は各記録に残す。
 
 - [実装計画](docs/implementation-plan.md)・[M8〜M12 の計画](docs/post-m7-implementation-plan.md)
 - [M12 後の計画案](docs/post-m12-implementation-plan.md)・[固定 Perl と CPAN 候補の参照調査](docs/development/planning/post-m12/README.md)

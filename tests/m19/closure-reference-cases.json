@@ -1,0 +1,135 @@
+[
+  {
+    "name": "counter",
+    "source": "sub c{my $n=0;sub{$n++;return $n}}my $a=c();my $b=c();print $a->(),\",\",$a->(),\",\",$b->();",
+    "status": 0,
+    "stdout": "1,2,1",
+    "stderr": ""
+  },
+  {
+    "name": "named-before-parent",
+    "source": "sub outer{my $x=8;sub f{$x++;return $x;}}print \"[\",f(),\"]\";outer();print \"[\",f(),\"]\";outer();print \"[\",f(),\"]\";",
+    "status": 0,
+    "stdout": "[1][9][10]",
+    "stderr": ""
+  },
+  {
+    "name": "named-loop",
+    "source": "my $i=0;while($i<3){my $x=$i;sub f{$x++;return $x;}print f(),\":\";$i++;}print f();",
+    "status": 0,
+    "stdout": "1:2:3:4",
+    "stderr": ""
+  },
+  {
+    "name": "named-in-anon",
+    "source": "my $maker=sub{my $x=8;sub f{$x++;return $x;}};$maker->();print f();$maker->();print f();",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "named-in-anon-grandparent",
+    "source": "my $x=8;my $maker=sub{sub f{$x++;return $x;}};print f();$maker->();print f();",
+    "status": 0,
+    "stdout": "910",
+    "stderr": ""
+  },
+  {
+    "name": "nested-anon",
+    "source": "sub maker{my $x=8;return sub{return sub{$x++;return $x;};};}my $a=maker();my $b=$a->();$a=0;print $b->();",
+    "status": 0,
+    "stdout": "9",
+    "stderr": ""
+  },
+  {
+    "name": "named-ref-redefinition",
+    "source": "sub f{my $x=1;return $x;}my $a=sub{f()};sub f{my $x=2;return $x;}print $a->();",
+    "status": 0,
+    "stdout": "2",
+    "stderr": ""
+  },
+  {
+    "name": "seed-no-init",
+    "source": "{sub f{$x++;return $x;}my $x;}",
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "named-seed-undef",
+    "source": "{my $x;sub f{$x++;return $x;}print f();}print f();",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "capture-before-declare-run",
+    "source": "sub outer{if(0){return 1;}my $x=8;sub f{$x++;return $x;}}print f();outer();print f();",
+    "status": 0,
+    "stdout": "19",
+    "stderr": ""
+  },
+  {
+    "name": "capture-late-declaration",
+    "source": "my $f;{my $x=8;$f=sub{my $x=$x+1;return $x;};}print $f->(),$f->();",
+    "status": 0,
+    "stdout": "99",
+    "stderr": ""
+  },
+  {
+    "name": "callback-sugar",
+    "source": "sub cb{sub{return \"x\";}}print cb->();",
+    "status": 0,
+    "stdout": "x",
+    "stderr": ""
+  },
+  {
+    "name": "anon-empty",
+    "source": "my $f=sub{};print \"[\",$f->(),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "anon-direct",
+    "source": "print sub{42}->();",
+    "status": 0,
+    "stdout": "42",
+    "stderr": ""
+  },
+  {
+    "name": "bad-undef",
+    "source": "my $f;$f->();",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Can't use an undefined value as a subroutine reference at case.pl line 1.\n"
+  },
+  {
+    "name": "bad-iv",
+    "source": "my $f=2;$f->();",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Undefined subroutine &main::2 called at case.pl line 1.\n"
+  },
+  {
+    "name": "bad-pv",
+    "source": "my $f=\"missing\";$f->();",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Undefined subroutine &main::missing called at case.pl line 1.\n"
+  },
+  {
+    "name": "capture-redefinition",
+    "source": "{my $x=1;sub f{$x}}{my $x=2;sub f{$x}}print f();",
+    "status": 0,
+    "stdout": "2",
+    "stderr": ""
+  },
+  {
+    "name": "transitive-named",
+    "source": "sub maker{my $x=8;sub middle{return sub{$x++;return $x;}}return middle();}my $a=maker();my $b=maker();print $a->(),$b->();",
+    "status": 0,
+    "stdout": "910",
+    "stderr": ""
+  }
+]
