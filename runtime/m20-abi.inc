@@ -316,3 +316,8 @@ LIST_SORT_B EQU 0xCC38
 E_SORT_CONTEXT EQU 54
 ; Compiler-only reduction scratch uses existing semantic buffers.
 LIST_BODY_SEM EQU SUB_BODY_SEM
+
+; Compile-time evaluation state, cleared with M3 state before parsing.
+FOLD_ACTIVE EQU 0xC972
+FOLD_NUMERIC EQU 0xC973
+FOLD_LAST EQU 0xC974

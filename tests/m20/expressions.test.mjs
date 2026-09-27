@@ -55,7 +55,7 @@ test('operand subtrees execute left to right before their parent',()=>{
  const postorder=id=>{const op=o.ops[id-1],out=[];for(let c=op.child;c;c=o.ops[c-1].sibling)out.push(...postorder(c));return [...out,id];};
  const expected=postorder(root.id);
  assert.deepEqual(o.trace.slice(o.trace.findIndex(t=>t.id===root.id)-expected.length+1,o.trace.findIndex(t=>t.id===root.id)+1).map(t=>t.id),expected);
- assert.deepEqual(expected.map(id=>o.ops[id-1].kind),[abi.OP_PADSV,abi.OP_PADSV,abi.OP_ADD,abi.OP_POSITIVE,abi.OP_PADSV,abi.OP_PADSV,abi.OP_SUBTRACT,abi.OP_MULTIPLY,abi.OP_PRINT]);
+ assert.deepEqual(expected.map(id=>o.ops[id-1].kind),[abi.OP_PADSV,abi.OP_PADSV,abi.OP_ADD,abi.OP_PADSV,abi.OP_PADSV,abi.OP_SUBTRACT,abi.OP_MULTIPLY,abi.OP_PRINT]);
  assert.equal(o.valueHighWaterBytes,6);assert.equal(o.pool.highWater,5);
  observations.push({name:'tree-order',ops:o.ops,trace:o.trace});
  // A left-subtree error must happen before the right subtree is evaluated.

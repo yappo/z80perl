@@ -26,7 +26,7 @@ test('step through WARN, following PRINT and terminal DIE with complete OP graph
  for(let i=0;i<20;i++){
   s.start('op');r=finish(s);steps.push({op:r.currentOp,status:r.status,stdout:r.stdout,stderr:r.stderr,valueStack:r.valueStack,temporaries:r.temporaries.length});
   if(r.status==='abnormal')break;
-  if(r.currentOp===warn.id){assert.equal(r.stderr,'');assert.equal(r.valueStack.length,2);assert.equal(r.temporaries.length,1);}
+  if(r.currentOp===warn.id){assert.equal(r.stderr,'');assert.equal(r.valueStack.length,2);assert.equal(r.temporaries.length,0);assert.ok(r.valueStack.every(id=>id<=256));}
   if(r.currentOp===afterWarn){assert.equal(r.stderr,'w3 at case.pl line 1.\n');assert.equal(r.stdout,'');assert.deepEqual(r.valueStack,[]);assert.equal(r.temporaries.length,0);}
   if(r.currentOp===die.id){assert.equal(r.stdout,'p');assert.equal(r.stderr,'w3 at case.pl line 1.\n');}
  }

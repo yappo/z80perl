@@ -1,0 +1,19 @@
+{
+  "command": "node tools/constant-folding/record.mjs --save",
+  "files": {
+    "summary.json": "e344268dc4352f0d4f69b9cf3d6da1167396ef2a886f22e87f80761782317827",
+    "native-optrees.json": "e707056025a28f5ab3af87bd3f3bab75fe43f598993b52d2804c8a99b38a904d",
+    "constant-folding-observations.json": "bb7d7fd1e70a5da011f508ef7401ce2194a0921a35b9f2a0ce04da9c9fc59c01",
+    "string-builtins-observations.json": "d1e5983bd045c73e84174b5f7703ec130e4e301bf5ac26fd74087c8f11fc22d6",
+    "tests.tap": "3763f1af2c68730c4f58ebf9510c0299c2b4d20732bff960470597d5a34ecfc9",
+    "integration.tap": "ae688b4b49d6f07656844d76601027bd59e2e407ce74be992082903e9c0ae6b4",
+    "integration.json": "90fbf56134e32a15efb215b83e8a9248a07e9e447e96477d47220cb5d1f1176a",
+    "cpan-audit.json": "331e45fa61986b522b397377774ef8c892b561a05ee4d948eb538fa3a44e2971",
+    "dependency-tests.json": "2e57804d884c7caec2e0dae606965cf35df4967afc9c9f4ff943bf605f28af4d",
+    "interpreter.bin": "d264096cf06f9ce57b8c082a60944ea0da806cf7dffae970f2d713bcabd9084d",
+    "interpreter.sym": "f753cab32b8747f177655cceca6a8b496847004e34010b0327147b1e9aef443d",
+    "build-report.json": "77990248d356eebc0216d24f288a3f9d7b202bb46d6c4bb743bd5958b50f9f82",
+    "parser-report.json": "d0650c01c5b60dba799848b31e1567bf91edc4504d48b938aa62aa590dbaca34",
+    "memory-map.json": "127b5d045cac0e938e8fae3358f3dcf329a9e87ddfd84519948676a48301be63"
+  }
+}

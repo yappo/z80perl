@@ -9,6 +9,7 @@ m3_statement_chain:
     LD (SEM_COUNT),HL
     LD HL,0
     LD (SEM_VAR),HL
+    CALL fold_fragment
     LD HL,(SEM_FIRST)
     JP m4_set_lines
 ; HL is a not-yet-linked execution chain. Preserve statement start lines.

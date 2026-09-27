@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: integrated output and regions: records
+ok 1 - integrated output and regions: records
+  ---
+  duration_ms: 1313.488292
+  type: 'test'
+  ...
+# Subtest: every OP ownership and guest parser: records
+ok 2 - every OP ownership and guest parser: records
+  ---
+  duration_ms: 1423.80925
+  type: 'test'
+  ...
+# Subtest: integrated output and regions: accessor-closure
+ok 3 - integrated output and regions: accessor-closure
+  ---
+  duration_ms: 537.08975
+  type: 'test'
+  ...
+# Subtest: every OP ownership and guest parser: accessor-closure
+ok 4 - every OP ownership and guest parser: accessor-closure
+  ---
+  duration_ms: 522.339292
+  type: 'test'
+  ...
+# Subtest: integrated output and regions: lifetime
+ok 5 - integrated output and regions: lifetime
+  ---
+  duration_ms: 2724.697458
+  type: 'test'
+  ...
+# Subtest: every OP ownership and guest parser: lifetime
+ok 6 - every OP ownership and guest parser: lifetime
+  ---
+  duration_ms: 2845.919417
+  type: 'test'
+  ...
+# Subtest: integrated lifetime plateau 10
+ok 7 - integrated lifetime plateau 10
+  ---
+  duration_ms: 2561.219708
+  type: 'test'
+  ...
+# Subtest: integrated lifetime plateau 100
+ok 8 - integrated lifetime plateau 100
+  ---
+  duration_ms: 21605.496041
+  type: 'test'
+  ...
+# Subtest: integrated lifetime plateau 300
+ok 9 - integrated lifetime plateau 300
+  ---
+  duration_ms: 66223.949
+  type: 'test'
+  ...
+# Subtest: warning and die retain terminal diagnostic state in nested execution
+ok 10 - warning and die retain terminal diagnostic state in nested execution
+  ---
+  duration_ms: 206.3365
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100220.6995

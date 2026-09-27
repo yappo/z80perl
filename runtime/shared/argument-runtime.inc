@@ -152,6 +152,9 @@ m15_pack_loop:
     LD A,(RETURN_CONTEXT)
     OR A
     CALL NZ,m11_clone
+    LD A,(RETURN_CONTEXT)
+    OR A
+    CALL Z,fold_argument_copy
     POP DE
     EX DE,HL
     LD (HL),E
@@ -435,8 +438,8 @@ m15_push_argument_element:
 m15_record_value:
     CALL m15_current_context
     CP 2
-    JP NZ,m11_clone
-    CALL m11_clone
+    JP NZ,fold_return_copy
+    CALL fold_return_copy
     PUSH HL
     CALL sv_alloc
     PUSH HL

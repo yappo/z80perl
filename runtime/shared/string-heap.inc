@@ -221,6 +221,9 @@ pv_coalesce_end:
 ; BC=length -> HL=owned payload. Empty strings use the program's empty slice.
 ; Clobbers AF,BC,DE. On failure the interpreter stops without unwinding.
 pv_alloc:
+    LD A,(FOLD_ACTIVE)
+    OR A
+    JP NZ,fold_pv_alloc
     LD A,B
     OR C
     JP Z,pv_alloc_empty

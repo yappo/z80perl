@@ -25,7 +25,7 @@ const source=sourceSnapshot();
 source.files['docs/development/results/m5/loops-observations.json']=hash('docs/development/results/m5/loops-observations.json');
 source.fingerprint=createHash('sha256').update(JSON.stringify({files:source.files,submodule:source.submodule})).digest('hex');
 source.note='Fingerprint identifies exact executable inputs including uncommitted M20 changes; baseCommit alone does not identify them.';
-const summaries=['acceptance.json','diagnostics-observations.json','expressions-observations.json','ownership-observations.json','strings-observations.json','subroutines-observations.json','general-expressions-observations.json','closures-observations.json','arrays-observations.json','arguments-observations.json','loops-observations.json','hashes-observations.json','references-observations.json','list-operators-observations.json','string-builtins-observations.json'];
+const summaries=['constant-folding-observations.json','acceptance.json','diagnostics-observations.json','expressions-observations.json','ownership-observations.json','strings-observations.json','subroutines-observations.json','general-expressions-observations.json','closures-observations.json','arrays-observations.json','arguments-observations.json','loops-observations.json','hashes-observations.json','references-observations.json','list-operators-observations.json','string-builtins-observations.json'];
 const referenceComparisons=summaries.reduce((n,file)=>{const data=JSON.parse(fs.readFileSync(out+'/'+file));return n+(Array.isArray(data)?data.filter(x=>x.kind==='Perl 5.44.0 comparison').length:data.comparisons.length);},0);
 const referenceKnownDifferences=summaries.reduce((n,file)=>{const data=JSON.parse(fs.readFileSync(out+'/'+file));return n+(Array.isArray(data)?data.filter(x=>x.kind==='Perl 5.44.0 known difference').length:0);},0);
 const suites=[{name:'CPU + ASM',tests:dep.numTotalTests,passed:dep.numPassedTests},{name:'M20 current interpreter',tests:count('tests'),passed:count('pass')}];
@@ -34,7 +34,7 @@ fs.writeFileSync(out+'/summary.json',JSON.stringify({suites,total:suites.reduce(
  binarySha256:hash(out+'/interpreter.bin'),source},null,2)+'\n');
 if(process.argv.includes('--save')){
  const dest='docs/development/results/m20';fs.mkdirSync(dest,{recursive:true});
- const names=['summary.json','acceptance.json','memory-map.json','demo-result.json','dependency-tests.json','tests.tap','reference-probes.json',
+ const names=['constant-folding-observations.json','summary.json','acceptance.json','memory-map.json','demo-result.json','dependency-tests.json','tests.tap','reference-probes.json',
   'diagnostics-observations.json','expressions-observations.json','resources-observations.json','session-observations.json','ownership-observations.json','strings-observations.json','subroutines-observations.json','general-expressions-observations.json','closures-observations.json','arrays-observations.json','arguments-observations.json','loops-observations.json','hashes-observations.json','references-observations.json','list-operators-observations.json','string-builtins-observations.json',
   'interpreter.bin','interpreter.lst','interpreter.sym','build-report.json','parser-report.json','parser-tables.bin','parser-tables.inc','parser-readers.inc','parser-actions.inc','parser.output'];
  for(const name of names)fs.copyFileSync(out+'/'+name,dest+'/'+name);

@@ -205,3 +205,20 @@ Z80 の命令・フラグ・タイミングの意味は Zilog [Z80 CPU User Manu
 - 標準sortは文字列順序helperを共有する。IV/RV/CODEの文字列化scratchが上書きされる問題を、既存の最初のビューの退避規則で防ぐ。
 - 解析表とアクションのポインタ表を別配置にし、実行開始後に不要になる領域をヒープ等として利用する。OP・SV・ヒープ・制御スタックの容量は縮めていない。
 - 新しい割り込み・I/Oポート・バンク機構は使っていない。stdout/stderr/終了通知とOP traceは既存のOUT経路。理由はD065〜D067、実測は[M20記録](development/m20.md)。
+
+## M21：統合例で命令とデータの接続を観測する
+
+新しいCPU命令の使い方を追加した段階ではなく、既存の機構を同時に使う受け入れ段階。処理系はM20 ABI20。
+
+- [records.pl](../examples/m21/records.pl)のsort比較とmap callbackは、IXで現在OPを読み、IYの制御フレームとsubの呼出フレームを経由して共通runopsへ戻る。比較・加工をホストで計算していない。ソース、トークン、reduce履歴、OP tree、OP traceを[integration.json](development/results/m21/integration.json)に保存する。
+- 解析段階と実行段階の領域共用により、単一プログラムの容量を確保してきた。一方、将来の実行途中のrequireでは解析用領域が再度必要になる。これはZ80の命令数や状態番号の制限とは異なる、現在の配置設計に由来する課題。[CPANとの差分](m21-cpan-gap.md)へ記録した。
+- SV/CODE/PVの所有数とCPUスタックの最大使用量を、sub・closure・AV/HV/RV・map/grep/sortを同時に使った入力で測る。実測値は[M21記録](development/m21.md)から参照する。ホスト時間をZ80のT-stateと取り違えない。
+- 既存のOUTによるstdout/stderr・OP通知を観測した。新規I/O、割り込み、バンクの利用は追加していない。
+
+## M21後の修正：解析中にもZ80 OPを評価する
+
+定数式はparser reductionで検査し、実行列のハンドラを`CALL`→`JP (HL)`で呼び出す。IXは通常のrunopsと同じOPレコードを指し、VALUE_BASEの値スタックも再使用する。FOLD_ACTIVEが有効な間、sv_alloc/pv_allocは定数領域へ確保する。これにより、解析中の4000..5000のコードやD000..E800の表を動的データで破壊せず、同じ16ビット演算・文字列処理で結果を作る。
+
+定数subはunitフラグのBIT/SETで識別する。unit+6は解析中の定数IDから実行時のCV所有ポインタへ用途を変えるため、DJNZで全unitの該当欄をクリアする。静的SV+6の属性を使い、引数・反復の入力で必要なときだけSVをコピーする。動的SVの参照数と混同しない。
+
+実演候補は`sub BAR {43}`と`sub BAR (){1+6*7}`のOP tree、`substr("ab"."cd",...)`のreadonly診断、引数として渡す場合の可変コピー。追加の割り込み・I/O・バンクは使っていない。[契約](constant-folding.md)、[理由D070・D071](design-decisions.md)、[実測と制限](development/constant-folding.md)からたどれる。

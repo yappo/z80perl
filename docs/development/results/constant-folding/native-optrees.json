@@ -1,0 +1,58 @@
+[
+  {
+    "name": "literal-concat",
+    "source": "print substr(\"ab\".\"cd\",1,2,\"X\");",
+    "stdout": "1  <0> enter v\n2  <;> nextstate(main 1 -e:1) v:{\n3  <0> pushmark s\n4  <$> const(PV \"abcd\") sM/FOLD\n5  <$> const(IV 1) s\n6  <$> const(IV 2) s\n7  <$> const(PV \"X\") s\n8  <@> substr[t2] sK/4\n9  <@> print vK\na  <@> leave[1 ref] vKP/REFC\n",
+    "stderr": "-e syntax OK\n",
+    "status": 0
+  },
+  {
+    "name": "arithmetic",
+    "source": "print 1+2*3;",
+    "stdout": "1  <0> enter v\n2  <;> nextstate(main 1 -e:1) v:{\n3  <0> pushmark s\n4  <$> const(IV 7) s/FOLD\n5  <@> print vK\n6  <@> leave[1 ref] vKP/REFC\n",
+    "stderr": "-e syntax OK\n",
+    "status": 0
+  },
+  {
+    "name": "length-join",
+    "source": "print length(\"abc\"),join(\"-\",\"a\",\"b\");",
+    "stdout": "1  <0> enter v\n2  <;> nextstate(main 1 -e:1) v:{\n3  <0> pushmark s\n4  <$> const(IV 3) s/FOLD\n5  <$> const(PV \"a-b\") s/FOLD\n6  <@> print vK\n7  <@> leave[1 ref] vKP/REFC\n",
+    "stderr": "-e syntax OK\n",
+    "status": 0
+  },
+  {
+    "name": "ordinary-sub",
+    "source": "sub BAR {43}print BAR();",
+    "stdout": "1  <0> enter v\n2  <;> nextstate(main 3 -e:1) v:{\n3  <0> pushmark s\n4  <0> pushmark s\n5  <$> gv(IV \\&main::BAR) s\n6  <1> entersub lKS\n7  <@> print vK\n8  <@> leave[1 ref] vKP/REFC\n",
+    "stderr": "-e syntax OK\n",
+    "status": 0
+  },
+  {
+    "name": "constant-sub",
+    "source": "sub BAR (){43}print BAR();",
+    "stdout": "1  <0> enter v\n2  <;> nextstate(main 3 -e:1) v:{\n3  <0> pushmark s\n4  <$> const(IV 43) s*/FOLD\n5  <@> print vK\n6  <@> leave[1 ref] vKP/REFC\n",
+    "stderr": "-e syntax OK\n",
+    "status": 0
+  },
+  {
+    "name": "explicit-return",
+    "source": "sub BAR (){return 43}print BAR();",
+    "stdout": "1  <0> enter v\n2  <;> nextstate(main 3 -e:1) v:{\n3  <0> pushmark s\n4  <0> pushmark s\n5  <$> gv(IV \\\"\") s\n6  <1> entersub lKS\n7  <@> print vK\n8  <@> leave[1 ref] vKP/REFC\n",
+    "stderr": "-e syntax OK\n",
+    "status": 0
+  },
+  {
+    "name": "folded-argument",
+    "source": "sub f{$_[0]++}f(1+2);",
+    "stdout": "1  <0> enter v\n2  <;> nextstate(main 3 -e:1) v:{\n3  <0> pushmark s\n4  <$> const(IV 3) sM/FOLD\n5  <$> gv(IV \\&main::f) s\n6  <1> entersub vKS\n7  <@> leave[1 ref] vKP/REFC\n",
+    "stderr": "-e syntax OK\n",
+    "status": 0
+  },
+  {
+    "name": "constant-pragma-reference-only",
+    "source": "use constant FOO=>1;print FOO;",
+    "stdout": "1  <0> enter v\n2  <;> nextstate(main 186 -e:1) v:{\n3  <0> pushmark s\n4  <$> const(IV 1) s*/FOLD\n5  <@> print vK\n6  <@> leave[1 ref] vKP/REFC\n",
+    "stderr": "-e syntax OK\n",
+    "status": 0
+  }
+]

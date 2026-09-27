@@ -146,6 +146,9 @@ sv_release:
     JP sv_owner_done
 ; Return HL=id with one owner, initialized to undef. Clobber AF,BC,DE.
 sv_alloc:
+    LD A,(FOLD_ACTIVE)
+    OR A
+    JP NZ,fold_sv_alloc
     LD HL,(POOL_FREE_HEAD)
     LD A,H
     OR L

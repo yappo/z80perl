@@ -1,0 +1,471 @@
+{
+  "module": "Class::Accessor::Lite",
+  "version": "0.08",
+  "sourceUrl": "https://fastapi.metacpan.org/v1/source/KAZUHO/Class-Accessor-Lite-0.08/lib/Class/Accessor/Lite.pm",
+  "sha256": "75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1",
+  "sourceBytes": 6801,
+  "bytesBeforeEnd": 2688,
+  "moduleCases": [
+    {
+      "name": "rw-and-array-value",
+      "source": "package Demo;use Class::Accessor::Lite (new=>1,rw=>['n']);package main;my $a=Demo->new(n=>1);print $a->n,\"\\n\";$a->n(7);print $a->n,\"\\n\";$a->n(2,3);print join(':',@{$a->n}),\"\\n\";",
+      "status": 0,
+      "stdout": "1\n7\n2:3\n",
+      "stderr": "",
+      "engine": "native Perl 5.44.0; original module unmodified"
+    },
+    {
+      "name": "hash-constructor-ro-wo",
+      "source": "package Demo;use Class::Accessor::Lite (new=>1,ro=>['r'],wo=>['w']);package main;my $a=Demo->new({r=>8});print $a->r,\"\\n\";$a->w(9);print $a->{w},\"\\n\";",
+      "status": 0,
+      "stdout": "8\n9\n",
+      "stderr": "",
+      "engine": "native Perl 5.44.0; original module unmodified"
+    },
+    {
+      "name": "ro-error",
+      "source": "package Demo;use Class::Accessor::Lite (new=>1,ro=>['r']);package main;my $a=Demo->new(r=>1);$a->r(2);",
+      "status": 255,
+      "stdout": "",
+      "stderr": "'main' cannot access the value of 'r' on objects of class 'Demo' at case.pl line 1.\n",
+      "engine": "native Perl 5.44.0; original module unmodified"
+    },
+    {
+      "name": "wo-error",
+      "source": "package Demo;use Class::Accessor::Lite (new=>1,wo=>['w']);package main;my $a=Demo->new(w=>1);$a->w;",
+      "status": 255,
+      "stdout": "",
+      "stderr": "'main' cannot alter the value of 'w' on objects of class 'Demo' at case.pl line 1.\n",
+      "engine": "native Perl 5.44.0; original module unmodified"
+    },
+    {
+      "name": "import-error",
+      "source": "package Demo;use Class::Accessor::Lite (rw=>1);",
+      "status": 255,
+      "stdout": "",
+      "stderr": "value of the 'rw' parameter should be an arrayref at case.pl line 1.\nBEGIN failed--compilation aborted at case.pl line 1.\n",
+      "engine": "native Perl 5.44.0; original module unmodified"
+    },
+    {
+      "name": "manual-install",
+      "source": "package Demo;use Class::Accessor::Lite ();Class::Accessor::Lite->mk_new_and_accessors('n');package main;my $a=Demo->new(n=>5);print $a->n,\"\\n\";",
+      "status": 0,
+      "stdout": "5\n",
+      "stderr": "",
+      "engine": "native Perl 5.44.0; original module unmodified"
+    }
+  ],
+  "probes": [
+    {
+      "name": "package",
+      "source": "package Demo;$n=1;package main;print $Demo::n;",
+      "native": {
+        "status": 0,
+        "stdout": "1",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "exitCode": 23,
+        "termination": "abnormal",
+        "opCount": 0,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "our",
+      "source": "our $n=3;print $n;",
+      "native": {
+        "status": 0,
+        "stdout": "3",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "exitCode": 23,
+        "termination": "abnormal",
+        "opCount": 0,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "local",
+      "source": "$n=1;{local $n=2;print $n;}print $n;",
+      "native": {
+        "status": 0,
+        "stdout": "21",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "exitCode": 23,
+        "termination": "abnormal",
+        "opCount": 4,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "named-code-reference",
+      "source": "sub f {3}my $f=\\&f;print $f->();",
+      "native": {
+        "status": 0,
+        "stdout": "3",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "3",
+        "stderr": "",
+        "exitCode": 0,
+        "termination": "normal",
+        "opCount": 16,
+        "traceCount": 16
+      },
+      "matches": true
+    },
+    {
+      "name": "caller",
+      "source": "sub f {scalar caller(0)}print f();",
+      "native": {
+        "status": 0,
+        "stdout": "main",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Undefined subroutine &main::caller called at case.pl line 1.\n",
+        "exitCode": 39,
+        "termination": "abnormal",
+        "opCount": 15,
+        "traceCount": 9
+      },
+      "matches": false
+    },
+    {
+      "name": "typeglob",
+      "source": "my $n=\"f\";*{$n}=sub {3};print f();",
+      "native": {
+        "status": 0,
+        "stdout": "3",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 syntax error at case.pl line 1.\n",
+        "exitCode": 22,
+        "termination": "abnormal",
+        "opCount": 3,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "bless-and-method",
+      "source": "package Demo;sub n {$_[0]->{n}}package main;my $x=bless {n=>4},\"Demo\";print $x->n();",
+      "native": {
+        "status": 0,
+        "stdout": "4",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "exitCode": 23,
+        "termination": "abnormal",
+        "opCount": 0,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "shift-dereference",
+      "source": "sub f {my $n=\"x\";shift->{$n}=7}my $h={};f($h);print $h->{x};",
+      "native": {
+        "status": 0,
+        "stdout": "7",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "7",
+        "stderr": "",
+        "exitCode": 0,
+        "termination": "normal",
+        "opCount": 32,
+        "traceCount": 32
+      },
+      "matches": true
+    },
+    {
+      "name": "array-argument-reference",
+      "source": "sub f {shift->{x}=\\@_}my $h={};f($h,2,3);print @{$h->{x}};",
+      "native": {
+        "status": 0,
+        "stdout": "23",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "23",
+        "stderr": "",
+        "exitCode": 0,
+        "termination": "normal",
+        "opCount": 37,
+        "traceCount": 37
+      },
+      "matches": true
+    },
+    {
+      "name": "undef-list-target",
+      "source": "sub f {(undef,my @p)=@_;print @p}f(1,2,3);",
+      "native": {
+        "status": 0,
+        "stdout": "23",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported assignment target at case.pl line 1.\n",
+        "exitCode": 23,
+        "termination": "abnormal",
+        "opCount": 13,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "conditional-list-and-trailing-comma",
+      "source": "my @a=(1,2);my $h={(@a==2 ? (x=>3) : (x=>4)),};print $h->{x};",
+      "native": {
+        "status": 0,
+        "stdout": "3",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 syntax error at case.pl line 1.\n",
+        "exitCode": 22,
+        "termination": "abnormal",
+        "opCount": 23,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "conditional-list",
+      "source": "my @a=(1,2);my @b=(@a==2 ? (3,4) : (5,6));print @b;",
+      "native": {
+        "status": 0,
+        "stdout": "34",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "34",
+        "stderr": "",
+        "exitCode": 0,
+        "termination": "normal",
+        "opCount": 33,
+        "traceCount": 29
+      },
+      "matches": true
+    },
+    {
+      "name": "hash-trailing-comma",
+      "source": "my $h={x=>3,};print $h->{x};",
+      "native": {
+        "status": 0,
+        "stdout": "3",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 syntax error at case.pl line 1.\n",
+        "exitCode": 22,
+        "termination": "abnormal",
+        "opCount": 4,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "bless-only",
+      "source": "my $x=bless({},\"Demo\");print ref($x);",
+      "native": {
+        "status": 0,
+        "stdout": "Demo",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Undefined subroutine &main::bless called at case.pl line 1.\n",
+        "exitCode": 39,
+        "termination": "abnormal",
+        "opCount": 17,
+        "traceCount": 10
+      },
+      "matches": false
+    },
+    {
+      "name": "hash-flatten",
+      "source": "my $a={x=>3};my $b={%{$a}};print $b->{x};",
+      "native": {
+        "status": 0,
+        "stdout": "3",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "3",
+        "stderr": "",
+        "exitCode": 0,
+        "termination": "normal",
+        "opCount": 23,
+        "traceCount": 23
+      },
+      "matches": true
+    },
+    {
+      "name": "code-in-hash-call",
+      "source": "my %f=(rw=>sub {shift()+1});print $f{rw}->(2);",
+      "native": {
+        "status": 0,
+        "stdout": "3",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "3",
+        "stderr": "",
+        "exitCode": 0,
+        "termination": "normal",
+        "opCount": 26,
+        "traceCount": 26
+      },
+      "matches": true
+    },
+    {
+      "name": "sort-keys",
+      "source": "my %h=(b=>1,a=>2);print sort keys %h;",
+      "native": {
+        "status": 0,
+        "stdout": "ab",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "ab",
+        "stderr": "",
+        "exitCode": 0,
+        "termination": "normal",
+        "opCount": 23,
+        "traceCount": 23
+      },
+      "matches": true
+    },
+    {
+      "name": "use-strict",
+      "source": "use strict;my $n=3;print $n;",
+      "native": {
+        "status": 0,
+        "stdout": "3",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "exitCode": 23,
+        "termination": "abnormal",
+        "opCount": 0,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "no-strict",
+      "source": "no strict \"refs\";print \"ok\";",
+      "native": {
+        "status": 0,
+        "stdout": "ok",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "exitCode": 23,
+        "termination": "abnormal",
+        "opCount": 0,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "require",
+      "source": "require Class::Accessor::Lite;print \"loaded\";",
+      "native": {
+        "status": 0,
+        "stdout": "loaded",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "exitCode": 23,
+        "termination": "abnormal",
+        "opCount": 0,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "end-marker",
+      "source": "print \"ok\";\n__END__\nnot perl\n",
+      "native": {
+        "status": 0,
+        "stdout": "ok",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 2.\n",
+        "exitCode": 23,
+        "termination": "abnormal",
+        "opCount": 4,
+        "traceCount": 0
+      },
+      "matches": false
+    },
+    {
+      "name": "pod",
+      "source": "print \"ok\";\n=head1 EXAMPLE\nnot perl\n=cut\nprint \"!\";",
+      "native": {
+        "status": 0,
+        "stdout": "ok!",
+        "stderr": ""
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 syntax error at case.pl line 2.\n",
+        "exitCode": 22,
+        "termination": "abnormal",
+        "opCount": 4,
+        "traceCount": 0
+      },
+      "matches": false
+    }
+  ],
+  "originalOnZ80": {
+    "unmodified": true,
+    "sourceBytes": 6801,
+    "stdout": "",
+    "stderr": "Z80 source capacity error at case.pl line 1.\n",
+    "exitCode": 20,
+    "termination": "abnormal",
+    "traceCount": 0
+  },
+  "limitations": [
+    "Native module smoke cases only; not the distribution test suite.",
+    "Probe matches describe only those inputs, not complete support for the feature.",
+    "The unmodified module does not run on Z80.",
+    "strict and warnings remain a later phase."
+  ]
+}

@@ -30,6 +30,7 @@ m12_init:
     RET
 ; After parsing, materialize only the final named definitions.
 m12_prepare_named:
+    CALL fold_clear_units
     LD HL,FUNC_BASE
     LD BC,(FUNC_COUNT)
 m12_prepare_loop:
@@ -211,6 +212,7 @@ m12_capture_value:
     INC HL
     LD A,(HL)
     OR A
+    AND 1
     ; Named sub inside an anonymous prototype does not capture its instances.
     JP NZ,sv_alloc
 m12_capture_seed:

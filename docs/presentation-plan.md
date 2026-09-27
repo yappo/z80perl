@@ -357,3 +357,15 @@ length/index/substr/joinのデモは[サンプル](../examples/m19/string-builti
 examples/m20/list-operators.plのmap・grep・sortを、ソース→OP→ブロックの反復という順で示す。grepの結果をforeachで変更すると元配列も変わる例と、mapの返却値のコピーを対にする。LIST_STEPで停止し、IYが指す制御フレームの入力AV・復元する変数・途中結果を観測する。
 
 sortが同値の要素の順序を保つことと、Z80で動く比較ブロックを示せる。挿入ソートの小さな実装と最悪の比較回数の代償はD066・M20の実測を根拠にする。Perl本体と同じsortアルゴリズムを移植したとは説明しない。最後のオチ `die 'hello'` は引き続き最後に置く。
+
+### M21の統合例とCPANへの距離
+
+Webサンプル「統合例: レコードの抽出・整列・加工」は、ハッシュ参照を配列へ入れ、grep→sort→mapの後に引数付き関数で集計する。入力値が同じ8のZ80/OPの相対順、callbackが捕捉したprefix、参照先の共有更新を一つの例で見せられる。[ソース](../examples/m21/records.pl)と[実測](development/m21.md)を根拠にする。
+
+「手書きのアクセサclosureが動く」と「Class::Accessor::Lite原本が動く」は分ける。原本の版・hash・ホスト参照実行・Z80での失敗・個別機能の到達点を[差分報告](m21-cpan-gap.md)に残した。未実装を発表時の実績として先取りしない。
+
+fresh checkoutでの再構築の証拠と、SV/heap最大使用量が反復数で増え続けない測定は、仕組みが継続して動く説明に使う。原本実行を目指す後続計画は別資料。発表最後のオチは引き続き `die 'hello'`。
+
+### 定数畳み込みの追加題材（M21後の修正）
+
+`sub BAR {43}`と`sub BAR (){1+6*7}`の木を並べ、呼び出し・演算がCONSTへ変わる様子を示せる。`substr("ab"."cd",...)`のreadonlyと、引数として渡す時のコピーを組み合わせると、単なる高速化だけではないPerlの値の扱いを説明できる。[契約](constant-folding.md)・[Z80での実装と検証](development/constant-folding.md)。採否は発表構成の調整時に決め、最後の`die 'hello'`の順序は維持する。

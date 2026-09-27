@@ -63,7 +63,7 @@ export function heapInvariant(r){
 const metadata={stage:'M20',symbols:abi,origin:image.origin,entry:image.entry,perl:'5.44.0',binarySha256:'test-image'};
 function finish(s){while(s.status==='running')s.advance();return s.snapshot();}
 test('each OP boundary preserves immutable buffer ownership through aliasing and reclamation',()=>{
- const source='my $a="a"."b";my $b=$a;print $a,$a;$a=$a.$a;print "$b/$a";$b=1;$a=2;';
+ const source='my $a="a";$a=$a."b";my $b=$a;print $a,$a;$a=$a.$a;print "$b/$a";$b=1;$a=2;';
  const s=new ExecutionSession(metadata,image.binary,source);s.start('compile');finish(s);const snapshots=[];
  while(!s.machine.done){s.start('op');const o=finish(s);heapInvariant(s.machine.result());snapshots.push({op:o.currentOp,heap:o.heap,stack:o.valueStack,pads:o.pads});}
  assert.equal(s.snapshot().stdout,'ababab/abab');assert.equal(s.snapshot().heap.used,0);
@@ -72,7 +72,7 @@ test('each OP boundary preserves immutable buffer ownership through aliasing and
  observations.push({name:'buffer-ownership-op-steps',source,snapshots});
 });
 for(const n of [10,100,1000])test('variable-sized heap reuse: '+n,()=>{
- const source=`my $i=0;my $s;while($i<${n}){if($i/2*2==$i){$s="a"."b";}else{$s="long"."er";}my $t="$s/$s";$i++;}print $s;`;
+ const source=`my $i=0;my $s;my $empty="";while($i<${n}){if($i/2*2==$i){$s=$empty."ab";}else{$s=$empty."longer";}my $t="$s/$s";$i++;}print $s;`;
  const {r,o}=execute('heap-loop-'+n,source,{stdout:'longer',maxTstates:250_000_000,traceLimit:0});const heap=heapInvariant(r);
  assert.equal(heap.used,10);assert.equal(heap.live,1);assert.equal(heap.highWater,27);
  comparePerl('heap-loop-'+n,source,'longer',{integer:true});observations.push({name:'heap-loop-measure-'+n,source,heap,pool:o.pool,tstates:o.tstates});
@@ -94,7 +94,7 @@ for(const [name,n,code]of [['heap-exact',2046,0],['heap-too-large',2047,38]])tes
  if(!code){assert.equal(o.heap.used,4096);heapInvariant(r);comparePerl(name,source,'x'.repeat(n*2));}
 });
 test('final buffer release coalesces every free block',()=>{
- const source='my $a="a"."b";my $b="long"."string";my $c="c"."d";$b=0;$a=0;$c=0;print "done";';
+ const source='my $empty="";my $a=$empty."ab";my $b=$empty."longstring";my $c=$empty."cd";$b=0;$a=0;$c=0;print "done";';
  const {r,o}=execute('coalesce-all',source,{stdout:'done'});heapInvariant(r);
  assert.deepEqual(o.heap.blocks,[{address:abi.HEAP_BASE,payload:abi.HEAP_BASE+4,size:4096,refcount:0}]);
 });

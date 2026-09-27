@@ -67,6 +67,9 @@ m15_action_call:
     LD (ARG_FUNCTION),HL
     CALL m3_third_right
     CALL m3_load_right
+fold_call_arguments:
+    CALL fold_named_call
+    RET C
     CALL m15_prepare_arguments
     CALL m3_token_line
     LD HL,(ARG_FUNCTION)

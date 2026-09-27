@@ -1,0 +1,36 @@
+{
+  "method": "Manual in-app browser UI through cua_repl; DOM-visible observations, not Node session tests",
+  "url": "http://127.0.0.1:8080/",
+  "runtime": "M20 ABI20",
+  "binarySha256": "0aa82796019a4c61dfdfc284895144da7ac744b1e709e168e866eee684014cc4",
+  "source": "examples/m21/records.pl",
+  "sampleLabel": "統合例: レコードの抽出・整列・加工",
+  "compile": {
+    "status": "paused",
+    "opCount": 223,
+    "dynamicSVs": 0,
+    "heapUsedBytes": 16,
+    "codeBuffers": 2,
+    "stdout": ""
+  },
+  "step": {
+    "status": "paused",
+    "detail": "OP #113 の実行直前"
+  },
+  "run": {
+    "status": "normal",
+    "exitCode": 0,
+    "tstates": 6661358,
+    "stdout": "item:Perl, item:Z80, item:OP\nsum=28; count=3\nshared=13\n",
+    "stderr": "",
+    "visibleSharedHash": {
+      "id": 267,
+      "name": "Perl",
+      "score": 13
+    }
+  },
+  "consoleErrorsAndWarnings": [],
+  "limitations": [
+    "No manual browser lifetime stress test or physical Z80 test."
+  ]
+}

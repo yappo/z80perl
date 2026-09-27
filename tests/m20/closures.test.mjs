@@ -97,7 +97,7 @@ for(const n of [40,100,150])test('cascading release and CPU stack guard '+n,()=>
  assert.ok([...r.writes.keys()].every(a=>a>=abi.IMAGE_HEADER),'no writes below the image header');
 });
 for(const n of [100,103])test('code and PV compete for the shared heap '+n,()=>{
- const source=`my $f;my $i=0;while($i<${n}){my $old=$f;my $s='abcdefghij'.'klmnopqrst';$f=sub{print $s;return $old;};$i++;}print $i;`;
+ const source=`my $f;my $i=0;my $prefix='abcdefghij';while($i<${n}){my $old=$f;my $s=$prefix.'klmnopqrst';$f=sub{print $s;return $old;};$i++;}print $i;`;
  const {o}=execute('shared-heap-'+n,source,{...(n===100?{stdout:'100'}:{code:38,message:'Z80 string heap capacity error'}),maxTstates:100_000_000,traceLimit:0});
  assert.equal(o.heap.used,n===100?4000:4080);assert.ok(o.heap.highWater<=4096);
 });

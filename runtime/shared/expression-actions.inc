@@ -145,8 +145,8 @@ m3_binary:
     CALL m2_link_next
     JP m3_expression_result
 m3_action_positive:
-    LD A,OP_POSITIVE
-    JP m3_unary
+    ; Perl unary + is identity, including lvalue and string identity.
+    JP m3_action_second
 m3_action_negate:
     LD A,OP_NEGATE
 m3_unary:
@@ -171,7 +171,7 @@ m3_expression_result:
     LD (SEM_SPARE),HL
     LD HL,1
     LD (SEM_COUNT),HL
-    RET
+    JP fold_fragment
 m3_action_print:
     CALL m3_action_second
     CALL m3_token_line

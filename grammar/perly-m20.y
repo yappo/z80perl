@@ -1,3 +1,4 @@
+%token CONSTSUB
 %token MAP GREP SORT
 %token LENGTH LENGTHP INDEX INDEXP SUBSTR SUBSTRP JOIN JOINP
 %token REF REFP REFGEN CODEREF DOLLAR ATD HASHD ANONHASH
@@ -51,7 +52,9 @@ alternative : /* empty */
 block : '{' scope_enter sequence '}' { /* z80: m4_action_block */ } ;
 scope_enter : /* empty */ { /* z80: m4_action_scope_enter */ } ;
 condition : expression { /* z80: m13_action_condition */ } ;
-sub_definition : SUB IDENT sub_begin block { /* z80: m11_action_sub */ } ;
+sub_definition : SUB IDENT sub_begin block { /* z80: m11_action_sub */ }
+               | SUB IDENT sub_begin empty_prototype block { /* z80: fold_action_sub */ } ;
+empty_prototype : '(' ')' { /* z80: fold_prototype */ } ;
 anon_definition : SUB anon_begin block { /* z80: m12_action_anon */ } ;
 anon_begin : /* empty */ { /* z80: m12_action_anon_begin */ } ;
 sub_begin : /* empty */ { /* z80: m11_action_sub_begin */ } ;
@@ -159,7 +162,8 @@ array_call : POP %prec EMPTY_PRINT { /* z80: m15_action_pop */ }
            | SHIFT array_target { /* z80: m14_action_shift */ }
            | POP '(' array_target ')' { /* z80: m14_action_pop_call */ }
            | SHIFT '(' array_target ')' { /* z80: m14_action_shift_call */ } ;
-sub_call : IDENT '(' print_optional ')' { /* z80: m15_action_call */ } ;
+sub_call : IDENT '(' print_optional ')' { /* z80: m15_action_call */ }
+         | CONSTSUB { /* z80: fold_bare_call */ } ;
 atom_call : atom ARROW '(' print_optional ')' { /* z80: m15_action_refcall */ }
           | IDENT ARROW '(' print_optional ')' { /* z80: m15_action_callback */ } ;
 defined_prefix : DEFINEDP '(' { /* z80: m3_action_first */ } ;

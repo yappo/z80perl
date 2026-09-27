@@ -1,5 +1,11 @@
 # このプロジェクトで維持する決定
 
+- 2026-09-27 の最新承認: ユーザーが M21 と定数畳み込み修正の通常コミットを承認した。その後、全開発記録・Z80活用・技術選定・計画・現実装の総点検と詳細レポートを依頼した。次のフェーズは開始しない。監査で発見した実装の変更と push は今回の指示に含めない。以下の未コミット・確認待ちは当時の履歴。
+
+- 2026-09-27のユーザー指定: M19からの定数式readonly差を修正し、定数subの畳み込みも同時に扱う。useは今回も未実装。Perl5.44.0では通常の `sub BAR {43}` と空プロトタイプ付き `sub BAR (){43}` を区別する。修正の契約は `docs/constant-folding.md`、記録は `docs/development/constant-folding.md`、理由はD070・D071。1913試験・固定Perl1248比較（集中比較58）・実ブラウザ確認を完了し、元のreadonly差を解消した。過去のM19〜M21の数値・保存成果を上書きせず、修正後を `docs/development/results/constant-folding/` に保存した。新しいcheckoutの再構築は今回は未実施。M21の未コミット成果を維持し、commit・push・M22を自動実施しない。以下のreadonly差の記述は修正前の履歴。
+
+- 最新の承認: ユーザーの「おけ、コミットして次に進んで」によりM20をmainの `cf69518` に新規コミットし、M21（統合受け入れとClass::Accessor::Liteとの差分確認）を実施・検証した。1849試験・固定Perl1189一致比較・実ブラウザ確認、新しいcheckoutで1849試験と31成果物の一致を確認した。既知readonly差1件は一致数に含めない。処理系はM20 ABI20のまま。契約は `docs/m21-acceptance.md`、記録は `docs/development/m21.md`、CPANとの差分は `docs/m21-cpan-gap.md`、理由はD068・D069。原本はまだZ80で動かない。次の計画案は `docs/post-m21-implementation-plan.md`、strict/warningsは引き続き後段。M21は確認待ち・未コミット。M21のcommit・M22以降の実装・pushは未承認。以下のM20未承認は当時の履歴。
+
 - 最新の承認: ユーザーの「おけ、コミットして次に進んで」によりM19をmainの `4a0d12d` に新規コミットし、M20（map・grep・sort）を実装・検証した。1839試験・固定Perl1175一致比較・実ブラウザ確認を完了。既知差1件は一致数に含めない。契約は `docs/m20-list-operators.md`、記録は `docs/development/m20.md`、理由はD065〜D067。M20はユーザー確認待ち・未コミット。M20のコミット・M21開始・pushは未承認。以下のM19未コミットは当時の履歴。
 
 - 最新の承認: ユーザーの「Dan the git commit and M19」によりM18をmainの `7d123c9` に新規コミットし、M19（length・index・substr・join）を実装・検証した。1632試験・固定Perlとの990一致比較・実ブラウザ確認が完了。定数畳み込みされた一時値のreadonly差1件は一致数に含めず記録した。契約は `docs/m19-string-builtins.md`、記録は `docs/development/m19.md`、選定理由はD062〜D064。M19はユーザー確認待ち・未コミット。M20とpushは未承認。以下の確認待ち・未承認は当時の履歴。

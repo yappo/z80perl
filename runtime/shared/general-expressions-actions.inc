@@ -160,6 +160,8 @@ m13_short:
     LD HL,34
     LD DE,THEN_SEM
     CALL m4_rhs_copy
+    CALL fold_selection
+    RET C
     CALL m13_branch_nodes
     LD HL,(CONDITION_SEM+2)
     LD DE,(BRANCH_ID)
@@ -187,6 +189,8 @@ m13_action_select:
     LD HL,66
     LD DE,ELSE_SEM
     CALL m4_rhs_copy
+    CALL fold_selection
+    RET C
     CALL m13_branch_nodes
     LD HL,(CONDITION_SEM+2)
     LD DE,(BRANCH_ID)

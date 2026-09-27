@@ -33,9 +33,11 @@ INCLUDE "shared/argument-actions.inc"
 INCLUDE "shared/string-builtins-actions.inc"
 INCLUDE "shared/list-operators-actions.inc"
 INCLUDE "../build/m20/parser-actions.inc"
+INCLUDE "shared/constant-selection.inc"
 m20_compile_extension_end:
 ORG 0xD000
 INCLUDE "../build/m20/parser-tables.inc"
+INCLUDE "shared/constant-subroutines.inc"
 m14_table_region_end:
 ORG 0x5000
 m20_loop_code_start:
@@ -45,6 +47,7 @@ INCLUDE "shared/hash-lexer.inc"
 INCLUDE "shared/reference-runtime.inc"
 INCLUDE "shared/string-builtins-runtime.inc"
 INCLUDE "shared/list-operators-unwind.inc"
+INCLUDE "shared/constant-folding.inc"
 m20_loop_code_end:
 ORG 0x00C0
     DW 0x505A,ABI_VERSION,0,0,0,0

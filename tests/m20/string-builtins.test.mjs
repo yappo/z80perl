@@ -32,7 +32,7 @@ test('join uses checked string capacity, including its exact maximum',()=>{
  execute('join-one-byte-over',source,{code:38,message:'Z80 string heap capacity error'});
 });
 test('replacement failure protects heap when old/new strings coexist',()=>{
- const source=`my $s="${'a'.repeat(2044)}"."";my $old=substr($s,0,2044,"x");`;
+ const source=`my $s="${'a'.repeat(2044)}";$s=$s."";my $old=substr($s,0,2044,"x");`;
  execute('substr-peak-capacity',source,{code:38,message:'Z80 string heap capacity error'});
 });
 for(const source of ['print index("abc","b","1");','print substr("abc","1",2);','my $s="abc";print substr($s,0,"1","X");'])test('string offsets retain the no string-to-number contract: '+source,()=>{
@@ -42,9 +42,9 @@ for(const source of ['print index("abc");','print index("a","b",0,1);','print su
  const {o}=execute('string-unsupported',source,{code:source.startsWith('substr(')?23:22,message:source.startsWith('substr(')?'Z80 unsupported assignment target':'Z80 syntax error',compileError:true});assert.equal(o.traceCount,0);
 });
 
-test('record the constant-folded temporary readonly difference explicitly',()=>{
+test('constant-folded substr target is readonly in both runtimes',()=>{
  const source='print substr("ab"."cd",1,2,"X");';
- execute('substr-constant-fold-difference',source,{stdout:'bc'});
- comparePerl('substr-constant-fold-difference',source,'',{abnormal:true,stderr:'Modification of a read-only value attempted at case.pl line 1.\n'});
- const reference=observations.at(-1);reference.kind='Perl 5.44.0 known difference';reference.reason='Perl folds the constant concatenation into a read-only constant; this interpreter constructs a writable temporary at runtime.';
+ const stderr='Modification of a read-only value attempted at case.pl line 1.\n';
+ execute('substr-constant-fold-readonly',source,{code:abi.E_READONLY,stderr});
+ comparePerl('substr-constant-fold-readonly',source,'',{abnormal:true,stderr});
 });

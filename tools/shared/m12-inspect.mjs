@@ -2,7 +2,7 @@ import {inspectResult as inspectM11} from './m11-inspect.mjs';
 export function inspectResult(r){
  const o=inspectM11(r),s=r.symbols,m=r.memory,w=a=>m[a]|m[a+1]<<8;
  const units=Array.from({length:Math.min(w(s.UNIT_COUNT),s.UNIT_CAPACITY)},(_,i)=>{
-  const a=s.UNIT_BASE+i*8;return{id:i+1,parent:m[a],anonymous:!!m[a+1],entry:w(a+2),root:w(a+4),code:w(a+6),name:o.functions.find(f=>f.unit===i+1)?.name};
+  const a=s.UNIT_BASE+i*8;return{id:i+1,parent:m[a],anonymous:!!(m[a+1]&1),emptyPrototype:!!(m[a+1]&2),constantBody:!!(m[a+1]&4),constantSV:!r.phases.some(p=>p.phase===2)&&(m[a+1]&4)?w(a+6):null,entry:w(a+2),root:w(a+4),code:r.phases.some(p=>p.phase===2)?w(a+6):0,name:o.functions.find(f=>f.unit===i+1)?.name};
  });
  const templates=Array.from({length:Math.min(w(s.CAPTURE_COUNT),s.CAPTURE_CAPACITY)},(_,i)=>({unit:w(s.CAPTURE_BASE+i*4),bindingId:w(s.CAPTURE_BASE+i*4+2)}));
  const seeds=Array.from({length:o.pads.length},(_,i)=>({bindingId:257+i,svId:w(s.SEED_BASE+i*2)})).filter(p=>p.svId);

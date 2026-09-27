@@ -9,7 +9,7 @@ m11_word_token:
     CP 45
     JP Z,m11_word_ready
     CP 40
-    JP NZ,m2_error_unsupported
+    JP NZ,fold_bare_token
 m11_word_ready:
     XOR A
     LD (SUB_EXPECT_NAME),A
@@ -80,12 +80,14 @@ m11_action_sub_begin:
     LD (NAME_ID),DE
     CALL m11_intern_function
     LD (SEM_FIRST),HL
+    CALL fold_save_previous
     LD HL,(COMPILE_UNIT)
     LD (SEM_ROOT),HL
     XOR A
     JP m12_new_unit
 m11_action_sub:
     LD HL,50
+fold_sub_body_copy:
     LD DE,SUB_BODY_SEM
     CALL m4_rhs_copy
     LD IX,(RHS_PTR)
@@ -96,6 +98,8 @@ m11_action_sub:
     LD H,(IX+39)
     LD (SUB_PREVIOUS_UNIT),HL
 m12_sub_finish:
+    CALL fold_sub_body
+    CALL fold_warn_redefinition
     ; Only calls whose scalar result may be the sub result inherit context.
     LD HL,(SUB_BODY_SEM+4)
     CALL m11_mark_tail_block

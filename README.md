@@ -2,11 +2,13 @@
 
 最小の Perl 構文を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M19はmainの `4a0d12d` にコミット済み。M20のmap・grep・sortを実装・検証済み、ユーザー確認待ち。** [M20契約](docs/m20-list-operators.md)と[実施記録](docs/development/m20.md)。
+**M20はmainの `cf69518` にコミット済み。M21の統合受け入れを検証済み、ユーザー確認待ち。** 実行処理系はM20 ABI20。[M21契約](docs/m21-acceptance.md)・[実施記録](docs/development/m21.md)・[CPANとの差分](docs/m21-cpan-gap.md)。
+
+M21後の修正として、[定数式と空プロトタイプ付き定数sub](docs/constant-folding.md)に対応した。`sub BAR () {1+6*7}`は定数へ置換し、`sub BAR {43}`は通常の呼び出しとして扱う。`use constant`は未対応。[修正の検証記録](docs/development/constant-folding.md)。
 
 [式の仕様](docs/m8-expressions.md)・[SV所有権](docs/m9-ownership.md)・[文字列とprint](docs/m10-strings.md)・[sub](docs/m11-subroutines.md)・[クロージャ](docs/m12-closures.md)・[一般式](docs/m13-expressions.md)・[配列](docs/m14-arrays.md)・[引数と戻り値](docs/m15-arguments.md)・[ループ](docs/m16-loops.md)・[ハッシュ](docs/m17-hashes.md)・[実施記録](docs/development/m17.md)。メモリバンクは今回のユーザー指定により検討・実装しない。
 
-[M12後の計画](docs/post-m12-implementation-plan.md)は、引数・配列・ハッシュを中心に言語を広げ、将来の **Class::Accessor::Lite 0.08** の実行へつなぐもの。M20以降とCPAN原本の実行は未着手。strict/warningsはユーザー指定により後段とし、今回の計画に含めない。
+[M12後の計画](docs/post-m12-implementation-plan.md)は、引数・配列・ハッシュを中心に言語を広げ、将来の **Class::Accessor::Lite 0.08** の実行へつなぐもの。M13〜M20を実装し、M21で統合検証する。CPAN原本はまだ実行できない。[次の計画案](docs/post-m21-implementation-plan.md)は未着手。strict/warningsはユーザー指定により後段とし、今回の計画に含めない。
 
 ## Web console で試す
 
@@ -18,7 +20,7 @@ npm ci
 npm start
 ```
 
-[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。`npm start` と `npm run start:m20` はM20を起動する。初期表示は[リストの加工と整列の例](examples/m20/list-operators.pl)。「変数と一時値」でRVから参照先SVへの接続、共有するAV/HV、所有数を確認できる。OP treeとステップ実行、stdout/stderr、引数・ループ・クロージャの観測も利用できる。
+[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。`npm start` と `npm run start:m20` はM20を起動する。初期表示は[リストの加工と整列の例](examples/m20/list-operators.pl)。サンプルから「統合例: レコードの抽出・整列・加工」も選べる。「変数と一時値」でRVから参照先SVへの接続、共有するAV/HV、所有数を確認できる。OP treeとステップ実行、stdout/stderr、引数・ループ・クロージャの観測も利用できる。
 
 「解析まで」で Z80 が作った OP tree を表示し、「次の OP」で実行を追う。stdout/stderr、分岐先、実行履歴、レジスタとスタックを確認できる。「変数と一時値」では binding、SV ID・参照数、プールと文字列ヒープの使用量・回収を観測できる。「関数と呼び出しフレーム」では各subの木・復帰先OP・文脈・退避したpadの値を表示する。「実行記録」から入力と測定値を JSON で取得できる。
 
@@ -54,17 +56,19 @@ python3 tools/m0/build_reference.py
 npm test
 ```
 
-`npm test` はCPU・ASMと現在のM20処理系を検証する。1839試験が成功し、固定Perlとの1175比較が一致した。既知のreadonly差1件は一致数に含めず記録する。結果は[M20記録](docs/development/m20.md)に記載した。M20だけなら `npm run test:m20`。M19の1632試験・990一致比較は当時の記録として残す。
+`npm test` はCPU・ASMと現在の処理系・M21統合例を検証する。`npm run record:m21`で1849試験が成功し、CPAN向けの機能別入力も含めて固定Perlとの1189比較が一致した。その時点のreadonly差1件は一致数に含めていない。定数畳み込み修正後は1913試験・固定Perl1248比較が成功し、このreadonly差は解消した。[M21記録](docs/development/m21.md)。M20の1839試験・1175一致比較は当時の記録として残す。
 
 ```sh
 node tools/m20/record.mjs
 ```
 
+今回の修正の証拠を保存するときは`node tools/constant-folding/record.mjs --save`を使う。修正前のM19〜M21の保存成果を上書きしない。
+
 現在のビルド・試験・OP tree・実行経路・使用量・T-state・ハッシュを `build/m20/` へ生成する。`npm run record:m20` は同じ処理に `--save` を付け、`docs/development/results/m20/` へ保存する。M0〜M19の保存先は更新しない。
 
-M12では新しいローカルcheckoutで依存・参照Perlから作り直し、880件と19成果物の一致を確認した。[当時の再現結果と条件](docs/development/results/m12/reproduction.json)。M13〜M20でこの独立checkoutの試験は実施していない。
+M12では新しいローカルcheckoutで依存・参照Perlから作り直し、880件と19成果物の一致を確認した。[当時の再現結果と条件](docs/development/results/m12/reproduction.json)。その後M21では現在の全1849試験を新しいcheckoutで再実行し、31成果物のhash一致を確認した。[M21の再現結果](docs/development/results/m21/reproduction.json)。
 
-CPUとアセンブラは `z80emuweb` サブモジュールを利用する。利用する版はGitのサブモジュール参照で管理し、依存更新時に回帰試験を行って参照を更新する。READMEに特定の依存コミットを恒久的な要件として重複記載しない。検証に用いたコミットと変更経緯は[CPU・ASM更新の記録](docs/development/dependency-refresh-2026-09-25.md)、現在の版はM20のbuild-report.jsonに記録する。
+CPUとアセンブラは `z80emuweb` サブモジュールを利用する。利用する版はGitのサブモジュール参照で管理し、依存更新時に回帰試験を行って参照を更新する。READMEに特定の依存コミットを恒久的な要件として重複記載しない。検証に用いたコミットと変更経緯は[CPU・ASM更新の記録](docs/development/dependency-refresh-2026-09-25.md)、修正後の検証版は[定数畳み込み修正のbuild report](docs/development/results/constant-folding/build-report.json)に記録する。
 
 循環GC・弱参照・シンボリックsub呼び出しは未対応。M15ではコード配置のためCPUスタックを2046B、pad退避を1024Bへ変更した。深いコード連鎖の解放や多数のpadを伴う再帰は容量診断になる。[対応範囲と限界](docs/m15-arguments.md)を参照。
 
@@ -97,7 +101,8 @@ M18では解析表を実行時のSVプール・呼び出し等と、解析専用
 | M17 | `45ce2cc` | [ハッシュ](docs/development/m17.md) |
 | M18 | `7d123c9` | [データ参照と入れ子](docs/development/m18.md) |
 | M19 | `4a0d12d` | [文字列の検査と切り出し](docs/development/m19.md) |
-| M20 | 現在の作業ツリー（確認待ち・未コミット） | [リストの加工と整列](docs/development/m20.md) |
+| M20 | `cf69518` | [リストの加工と整列](docs/development/m20.md) |
+| M21 | 現在の作業ツリー（統合受け入れ・未コミット） | [統合検証とCPANへの接続](docs/development/m21.md) |
 
 現在の試験件数は旧段階の全試験の合計ではない。今も必要な契約・入力はM20で検証し、解除済みの制限を拒否する試験や過去バイナリ一致の試験は通常の試験から外している。当時の試験と数値は各記録に残す。
 
@@ -110,3 +115,15 @@ M18では解析表を実行時のSVプール・呼び出し等と、解析専用
 - [z80emuweb 再点検の対応状況](docs/reviews/z80emuweb-2026-09-25/report.md)
 
 各 M の完了後にユーザーが確認し、OK を受けてから次の M に進む。参照 Perl を自動的に更新しない。
+
+## M21の統合受け入れ
+
+`npm test`はCPU/ASMと現在の処理系・統合例を検証する。固定Perl5.44.0の構築が必要。CPAN調査を含めた記録は次の順に作る。
+
+```sh
+npm run reference:m21
+npm run record:m21
+npm run reproduce:m21
+```
+
+原本は版とSHA-256を検査してbuild以下へ保存する。自作の統合例をCPANモジュールとは扱わない。

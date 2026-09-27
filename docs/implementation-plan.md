@@ -1,5 +1,9 @@
 # Z80 Perl 実装計画
 
+2026-09-27追記: ユーザーの依頼で定数式readonly差と空プロトタイプ付き定数subを実装・検証済み。1913試験・固定Perl1248比較・実ブラウザ確認を完了し、ユーザー確認待ち。[現在の契約](constant-folding.md)と[修正記録](development/constant-folding.md)を参照。useは未対応のまま。以下のM21の数値は修正前の保存結果。
+
+最新の進行: M20をmainの `cf69518` にコミット後、承認されたM21の統合受け入れを検証済み、ユーザー確認待ち。1849試験・固定Perl1189一致比較・新しいcheckoutの31成果物一致・実ブラウザ確認を完了した。処理系はM20 ABI20を継続する。[契約](m21-acceptance.md)・[記録](development/m21.md)・[CPANとの差分](m21-cpan-gap.md)・[次の計画案](post-m21-implementation-plan.md)。以下の未承認・未着手は記述時点の履歴。
+
 作成日: 2026-09-16  
 更新日: 2026-09-26
 

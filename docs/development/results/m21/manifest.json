@@ -1,0 +1,17 @@
+{
+  "command": "npm run record:m21",
+  "files": {
+    "summary.json": "1522b888171541af6f49959f2cb822891e84130887265e13fe5f86acae2bead5",
+    "integration.tap": "2fa5b0133b08ff8fac6baf80901c659118d6f1177683360baba9b288dce22231",
+    "integration.json": "f42e1765bb76d28055e2a08308dcaedffe49ac6a10ea846aab859dd5475485b0",
+    "cpan-audit.json": "331e45fa61986b522b397377774ef8c892b561a05ee4d948eb538fa3a44e2971",
+    "current-summary.json": "8873669c60cdd1b84c2896e7cb4e31ce468bd076d5d8ea553015aa9e79610cb7",
+    "current-tests.tap": "ffafe8048eae4af6d5701542df8e414c2ac3f72d58482094524584967baa111f",
+    "current-memory-map.json": "c9607addf67cf6975f1fac905701d69aa5e776e2495b5b08c9e5938713ee4ff0",
+    "current-build-report.json": "22c74fa629d5236a1daa966ef9b82b3bec39f78531d6efee5c97d988e0283fcd",
+    "current-parser-report.json": "c05fefd4ef2864b65bd30f39a6516b96be7262aadbaa00783a414436e33febdd",
+    "current-demo-result.json": "6c7bdaef53eb246172cba65a5195e1cf526e8a4e93722d5197d02423ce187b3e",
+    "web-observations.json": "8dc1a347c7173014884c3ce0d368515e008ae51b2837cdad1aaa70bc47ccf570",
+    "reproduction.json": "9d7fa8c477cfe141b1a5432202e689f1d338e6624ea5f1aa337db641adc17000"
+  }
+}
