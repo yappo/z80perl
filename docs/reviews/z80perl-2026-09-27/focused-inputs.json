@@ -1,0 +1,342 @@
+[
+  {
+    "name": "boolean argument $x==1",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f($x==1);",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr $x==1",
+    "source": "my $x=1;my %h=(x=>1);print substr($x==1,0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean argument $x!=1",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f($x!=1);",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr $x!=1",
+    "source": "my $x=1;my %h=(x=>1);print substr($x!=1,0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean argument $x<2",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f($x<2);",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr $x<2",
+    "source": "my $x=1;my %h=(x=>1);print substr($x<2,0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean argument $x>2",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f($x>2);",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr $x>2",
+    "source": "my $x=1;my %h=(x=>1);print substr($x>2,0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean argument $x<=2",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f($x<=2);",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr $x<=2",
+    "source": "my $x=1;my %h=(x=>1);print substr($x<=2,0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean argument $x>=2",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f($x>=2);",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr $x>=2",
+    "source": "my $x=1;my %h=(x=>1);print substr($x>=2,0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean argument !$x",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f(!$x);",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr !$x",
+    "source": "my $x=1;my %h=(x=>1);print substr(!$x,0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean argument defined $x",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f(defined $x);",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr defined $x",
+    "source": "my $x=1;my %h=(x=>1);print substr(defined $x,0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean argument $x eq \"1\"",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f($x eq \"1\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr $x eq \"1\"",
+    "source": "my $x=1;my %h=(x=>1);print substr($x eq \"1\",0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean argument $x ne \"1\"",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f($x ne \"1\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr $x ne \"1\"",
+    "source": "my $x=1;my %h=(x=>1);print substr($x ne \"1\",0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean argument exists $h{x}",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f(exists $h{x});",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr exists $h{x}",
+    "source": "my $x=1;my %h=(x=>1);print substr(exists $h{x},0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean argument wantarray",
+    "source": "sub f {$_[0]=9;print $_[0];} my $x=1;my %h=(x=>1);f(wantarray);",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean substr wantarray",
+    "source": "my $x=1;my %h=(x=>1);print substr(wantarray,0,1,\"X\");",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument 1<2 F()",
+    "source": "sub F (){1<2}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change(F());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument 1<2 $f->()",
+    "source": "sub F (){1<2}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change($f->());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument 1>2 F()",
+    "source": "sub F (){1>2}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change(F());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument 1>2 $f->()",
+    "source": "sub F (){1>2}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change($f->());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument !1 F()",
+    "source": "sub F (){!1}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change(F());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument !1 $f->()",
+    "source": "sub F (){!1}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change($f->());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument defined(1) F()",
+    "source": "sub F (){defined(1)}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change(F());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument defined(1) $f->()",
+    "source": "sub F (){defined(1)}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change($f->());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument \"a\" eq \"a\" F()",
+    "source": "sub F (){\"a\" eq \"a\"}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change(F());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument \"a\" eq \"a\" $f->()",
+    "source": "sub F (){\"a\" eq \"a\"}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change($f->());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument 43 F()",
+    "source": "sub F (){43}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change(F());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument 43 $f->()",
+    "source": "sub F (){43}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change($f->());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument 1+2 F()",
+    "source": "sub F (){1+2}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change(F());",
+    "category": "compatibility"
+  },
+  {
+    "name": "const sub argument 1+2 $f->()",
+    "source": "sub F (){1+2}my $f=\\&F;sub change{$_[0]=9;print $_[0]}change($f->());",
+    "category": "compatibility"
+  },
+  {
+    "name": "flat list 30",
+    "source": "my @a=(1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1);print scalar @a;",
+    "category": "resource"
+  },
+  {
+    "name": "flat list 31",
+    "source": "my @a=(1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1);print scalar @a;",
+    "category": "resource"
+  },
+  {
+    "name": "flat list 32",
+    "source": "my @a=(1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1);print scalar @a;",
+    "category": "resource"
+  },
+  {
+    "name": "flat list 40",
+    "source": "my @a=(1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1);print scalar @a;",
+    "category": "resource"
+  },
+  {
+    "name": "flat list 63",
+    "source": "my @a=(1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1);print scalar @a;",
+    "category": "resource"
+  },
+  {
+    "name": "flat list 64",
+    "source": "my @a=(1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1);print scalar @a;",
+    "category": "resource"
+  },
+  {
+    "name": "constant chain 100",
+    "source": "print 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1;",
+    "category": "resource"
+  },
+  {
+    "name": "constant chain 120",
+    "source": "print 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1;",
+    "category": "resource"
+  },
+  {
+    "name": "constant chain 128",
+    "source": "print 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1;",
+    "category": "resource"
+  },
+  {
+    "name": "constant chain 129",
+    "source": "print 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1;",
+    "category": "resource"
+  },
+  {
+    "name": "constant chain 130",
+    "source": "print 1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1;",
+    "category": "resource"
+  },
+  {
+    "name": "chained comparison",
+    "source": "print 1<2<3;",
+    "category": "unsupported"
+  },
+  {
+    "name": "regex name ambiguity",
+    "source": "sub m {43} print m();",
+    "category": "unsupported"
+  },
+  {
+    "name": "keyword fat comma",
+    "source": "my %h=(if=>1);print $h{if};",
+    "category": "compatibility"
+  },
+  {
+    "name": "sub literal false reuse",
+    "source": "sub F (){0}my $f=\\&F;sub ch{$_[0]=1;print $_[0]}ch($f->());",
+    "category": "compatibility"
+  },
+  {
+    "name": "list assignment repeated scalar",
+    "source": "my $x;($x,$x)=(1,2);print $x;",
+    "category": "compatibility"
+  },
+  {
+    "name": "scalar list assignment number",
+    "source": "my $x;print scalar (($x)=(1,2,3));",
+    "category": "compatibility"
+  },
+  {
+    "name": "list assignment lvalue return",
+    "source": "my @a=(1,2);for((@a)=(3,4)){$_++;}print join(\",\",@a);",
+    "category": "compatibility"
+  },
+  {
+    "name": "same scalar assign order",
+    "source": "my $x=1;print $x,($x=2),$x;",
+    "category": "compatibility"
+  },
+  {
+    "name": "element side effects",
+    "source": "my @a=(4,5);my $i=0;print $a[$i++],($a[0]=9);print $i;",
+    "category": "compatibility"
+  },
+  {
+    "name": "reference self reset",
+    "source": "my $x=1;my $r=\\$x;$$r=$r; print ref($x);",
+    "category": "compatibility"
+  },
+  {
+    "name": "undef reference read",
+    "source": "my $r;print $r->{x};print ref($r),exists $r->{x};",
+    "category": "compatibility"
+  },
+  {
+    "name": "lvalue substr requested copy",
+    "source": "my $x=1;sub f {$_[0]=\"new\";}f(substr(\"abc\",0,1));",
+    "category": "compatibility"
+  },
+  {
+    "name": "array list assignment empty",
+    "source": "my @a=(1,2);@a=();print scalar @a;",
+    "category": "compatibility"
+  },
+  {
+    "name": "wantarray readonly",
+    "source": "sub ch{$_[0]=3;print $_[0]}sub f {ch(wantarray)}my @x=f();",
+    "category": "compatibility"
+  },
+  {
+    "name": "empty prototype args before def",
+    "source": "print F(1);sub F (){43};",
+    "category": "compatibility"
+  },
+  {
+    "name": "redefined prototype mismatch",
+    "source": "sub F (){43}sub F{44}print F();",
+    "category": "compatibility"
+  },
+  {
+    "name": "ref constant argument",
+    "source": "sub f {my $r=\\$_[0];$$r=9;print $$r;}f(1<2);",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean through scalar sub",
+    "source": "sub f {1<2}sub ch{$_[0]=9;print $_[0]}ch(f());",
+    "category": "compatibility"
+  },
+  {
+    "name": "boolean through list sub",
+    "source": "sub f {(1<2,2>1)}sub ch{$_[0]=9;print $_[0]}ch(f());",
+    "category": "compatibility"
+  }
+]

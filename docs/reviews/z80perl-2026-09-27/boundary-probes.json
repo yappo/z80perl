@@ -1,0 +1,105 @@
+{
+  "commit": "6a298a36f9a80c60502d59bbb5a31d04b52b749f",
+  "reference": "5.44.0",
+  "referenceOptions": [],
+  "binarySha256": "d264096cf06f9ce57b8c082a60944ea0da806cf7dffae970f2d713bcabd9084d",
+  "note": "Native Perl with no pragmas. Differences require classification.",
+  "results": [
+    {
+      "name": "substr argument updates original",
+      "source": "my $s=\"abc\";sub f {$_[0]=\"X\";}f(substr($s,0,1));print $s;",
+      "category": "unsupported-boundary",
+      "perl": {
+        "stdout": "Xbc",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "abc",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 880430,
+        "opCount": 22,
+        "svCount": 5,
+        "constantBytes": 4,
+        "cpuHighWaterBytes": 42
+      },
+      "match": false
+    },
+    {
+      "name": "flat list 65",
+      "source": "my @a=(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65);print scalar @a;",
+      "category": "resource",
+      "perl": {
+        "stdout": "65",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 list mark stack error at case.pl line 1.\n",
+        "code": 49,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 9577171,
+        "opCount": 204,
+        "svCount": 65,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 398
+      },
+      "match": false
+    },
+    {
+      "name": "flat list 66",
+      "source": "my @a=(1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66);print scalar @a;",
+      "category": "resource",
+      "perl": {
+        "stdout": "66",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 list mark stack error at case.pl line 1.\n",
+        "code": 49,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 9827524,
+        "opCount": 207,
+        "svCount": 66,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 404
+      },
+      "match": false
+    },
+    {
+      "name": "hash 40 pairs",
+      "source": "my %h=(k0=>0,k1=>1,k2=>2,k3=>3,k4=>4,k5=>5,k6=>6,k7=>7,k8=>8,k9=>9,k10=>10,k11=>11,k12=>12,k13=>13,k14=>14,k15=>15,k16=>16,k17=>17,k18=>18,k19=>19,k20=>20,k21=>21,k22=>22,k23=>23,k24=>24,k25=>25,k26=>26,k27=>27,k28=>28,k29=>29,k30=>30,k31=>31,k32=>32,k33=>33,k34=>34,k35=>35,k36=>36,k37=>37,k38=>38,k39=>39);print scalar keys %h;",
+      "category": "resource",
+      "perl": {
+        "stdout": "40",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 list mark stack error at case.pl line 1.\n",
+        "code": 49,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 13789561,
+        "opCount": 249,
+        "svCount": 80,
+        "constantBytes": 110,
+        "cpuHighWaterBytes": 488
+      },
+      "match": false
+    }
+  ]
+}

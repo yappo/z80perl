@@ -1,0 +1,2147 @@
+{
+  "commit": "6a298a36f9a80c60502d59bbb5a31d04b52b749f",
+  "reference": "5.44.0",
+  "referenceOptions": [
+    "-Minteger"
+  ],
+  "note": "Integer pragma used for this exploratory set; no strict/warnings. Differences require classification.",
+  "results": [
+    {
+      "name": "expression 1+2",
+      "source": "print 1+2,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "3\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "3\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 461879,
+        "opCount": 9,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 1+2",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(1+2);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 721532,
+        "opCount": 19,
+        "svCount": 6,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression 1-2",
+      "source": "print 1-2,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "-1\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "-1\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 461904,
+        "opCount": 9,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 1-2",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(1-2);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 721574,
+        "opCount": 19,
+        "svCount": 6,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression 2*3",
+      "source": "print 2*3,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "6\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "6\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 463075,
+        "opCount": 9,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 2*3",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(2*3);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 722599,
+        "opCount": 19,
+        "svCount": 6,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression 6/2",
+      "source": "print 6/2,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "3\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "3\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 463564,
+        "opCount": 9,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 6/2",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(6/2);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 723217,
+        "opCount": 19,
+        "svCount": 6,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression -3",
+      "source": "print -3,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "-3\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "-3\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 443832,
+        "opCount": 8,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update -3",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(-3);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 703448,
+        "opCount": 18,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression +\"abc\"",
+      "source": "print +\"abc\",\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "abc\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "abc\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 456106,
+        "opCount": 7,
+        "svCount": 2,
+        "constantBytes": 4,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update +\"abc\"",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(+\"abc\");",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "code": 50,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 688901,
+        "opCount": 17,
+        "svCount": 4,
+        "constantBytes": 3,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "expression 1<2",
+      "source": "print 1<2,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "1\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 462519,
+        "opCount": 9,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 1<2",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(1<2);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "code": 50,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 695148,
+        "opCount": 19,
+        "svCount": 6,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "expression 1<=>2",
+      "source": "print 1<=>2,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "-1\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "-1\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 463535,
+        "opCount": 9,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 1<=>2",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(1<=>2);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 723205,
+        "opCount": 19,
+        "svCount": 6,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression \"a\" cmp \"b\"",
+      "source": "print \"a\" cmp \"b\",\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "-1\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "-1\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 513349,
+        "opCount": 9,
+        "svCount": 4,
+        "constantBytes": 3,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update \"a\" cmp \"b\"",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(\"a\" cmp \"b\");",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 773003,
+        "opCount": 19,
+        "svCount": 6,
+        "constantBytes": 2,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression !1",
+      "source": "print !1,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 443293,
+        "opCount": 8,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update !1",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(!1);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "code": 50,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 676736,
+        "opCount": 18,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "expression defined(1)",
+      "source": "print defined(1),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "1\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 471728,
+        "opCount": 8,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update defined(1)",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(defined(1));",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "code": 50,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 704373,
+        "opCount": 18,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "expression length(\"abcd\")",
+      "source": "print length(\"abcd\"),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "4\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "4\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 492474,
+        "opCount": 8,
+        "svCount": 3,
+        "constantBytes": 5,
+        "cpuHighWaterBytes": 28
+      },
+      "match": true
+    },
+    {
+      "name": "argument update length(\"abcd\")",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(length(\"abcd\"));",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 752100,
+        "opCount": 18,
+        "svCount": 5,
+        "constantBytes": 4,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression join(\"-\",1,2)",
+      "source": "print join(\"-\",1,2),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "1-2\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1-2\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 557878,
+        "opCount": 13,
+        "svCount": 5,
+        "constantBytes": 5,
+        "cpuHighWaterBytes": 28
+      },
+      "match": true
+    },
+    {
+      "name": "argument update join(\"-\",1,2)",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(join(\"-\",1,2));",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 818088,
+        "opCount": 23,
+        "svCount": 7,
+        "constantBytes": 4,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression 1?2:3",
+      "source": "print 1?2:3,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "2\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "2\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 470494,
+        "opCount": 9,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 1?2:3",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(1?2:3);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "code": 50,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 702978,
+        "opCount": 19,
+        "svCount": 6,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "expression 0?2:3",
+      "source": "print 0?2:3,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "3\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "3\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 470536,
+        "opCount": 9,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 0?2:3",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(0?2:3);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "code": 50,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 703047,
+        "opCount": 19,
+        "svCount": 6,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "expression 1&&2",
+      "source": "print 1&&2,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "2\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "2\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 452087,
+        "opCount": 8,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 1&&2",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(1&&2);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "code": 50,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 684297,
+        "opCount": 18,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "expression 0||2",
+      "source": "print 0||2,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "2\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "2\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 452194,
+        "opCount": 8,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 0||2",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(0||2);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "code": 50,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 684780,
+        "opCount": 18,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "expression 0//2",
+      "source": "print 0//2,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "0\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "0\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 451483,
+        "opCount": 8,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 0//2",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(0//2);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "code": 50,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 684063,
+        "opCount": 18,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "expression 1+(2*3)",
+      "source": "print 1+(2*3),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "7\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "7\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 517122,
+        "opCount": 11,
+        "svCount": 6,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 1+(2*3)",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(1+(2*3));",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 776603,
+        "opCount": 21,
+        "svCount": 8,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression 1/(2-2)",
+      "source": "print 1/(2-2),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Illegal division by zero at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Illegal division by zero at case.pl line 1.\n",
+        "code": 33,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 506482,
+        "opCount": 11,
+        "svCount": 5,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "argument update 1/(2-2)",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(1/(2-2));",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Illegal division by zero at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Illegal division by zero at case.pl line 1.\n",
+        "code": 33,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 728106,
+        "opCount": 21,
+        "svCount": 7,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "expression (1,2)+3",
+      "source": "print (1,2)+3,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "12",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "12",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 521606,
+        "opCount": 12,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update (1,2)+3",
+      "source": "sub f { $_[0]=9; print $_[0]; } f((1,2)+3);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 774868,
+        "opCount": 22,
+        "svCount": 7,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression ((),2)+3",
+      "source": "print ((),2)+3,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "2",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "2",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 525658,
+        "opCount": 13,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update ((),2)+3",
+      "source": "sub f { $_[0]=9; print $_[0]; } f(((),2)+3);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 780727,
+        "opCount": 23,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "expression (2,())+3",
+      "source": "print (2,())+3,\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "2",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "2",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 526368,
+        "opCount": 13,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "argument update (2,())+3",
+      "source": "sub f { $_[0]=9; print $_[0]; } f((2,())+3);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 781301,
+        "opCount": 23,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub 43",
+      "source": "sub F () {43} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "43\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "43\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 571549,
+        "opCount": 12,
+        "svCount": 2,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference 43",
+      "source": "sub F () {43} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 984500,
+        "opCount": 29,
+        "svCount": 4,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub 1;43",
+      "source": "sub F () {1;43} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "43\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "43\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 608031,
+        "opCount": 14,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference 1;43",
+      "source": "sub F () {1;43} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1032227,
+        "opCount": 31,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 48
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub 1+2;43",
+      "source": "sub F () {1+2;43} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "43\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "43\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 642846,
+        "opCount": 16,
+        "svCount": 5,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference 1+2;43",
+      "source": "sub F () {1+2;43} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1066994,
+        "opCount": 33,
+        "svCount": 7,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 48
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub (1,43)",
+      "source": "sub F () {(1,43)} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "143\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "143\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 679752,
+        "opCount": 19,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference (1,43)",
+      "source": "sub F () {(1,43)} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1051070,
+        "opCount": 33,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub (43)",
+      "source": "sub F () {(43)} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "43\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "43\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 590623,
+        "opCount": 12,
+        "svCount": 2,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference (43)",
+      "source": "sub F () {(43)} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1003510,
+        "opCount": 29,
+        "svCount": 4,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub return 43",
+      "source": "sub F () {return 43} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "43\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "43\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 637260,
+        "opCount": 17,
+        "svCount": 2,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference return 43",
+      "source": "sub F () {return 43} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1009549,
+        "opCount": 31,
+        "svCount": 4,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub if(1){43}",
+      "source": "sub F () {if(1){43}} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "43\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "43\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 713536,
+        "opCount": 20,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference if(1){43}",
+      "source": "sub F () {if(1){43}} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1086598,
+        "opCount": 34,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub \"abc\"",
+      "source": "sub F () {\"abc\"} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "abc\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "abc\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 590822,
+        "opCount": 12,
+        "svCount": 2,
+        "constantBytes": 4,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference \"abc\"",
+      "source": "sub F () {\"abc\"} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1004470,
+        "opCount": 29,
+        "svCount": 4,
+        "constantBytes": 3,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub 1<2",
+      "source": "sub F () {1<2} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "1\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 605861,
+        "opCount": 14,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference 1<2",
+      "source": "sub F () {1<2} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "code": 50,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 991095,
+        "opCount": 31,
+        "svCount": 6,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": false
+    },
+    {
+      "name": "constant sub 0||43",
+      "source": "sub F () {0||43} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "43\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "43\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 596706,
+        "opCount": 13,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference 0||43",
+      "source": "sub F () {0||43} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1009593,
+        "opCount": 30,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub undef",
+      "source": "sub F () {undef} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 615274,
+        "opCount": 15,
+        "svCount": 1,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference undef",
+      "source": "sub F () {undef} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 991114,
+        "opCount": 29,
+        "svCount": 3,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub ()",
+      "source": "sub F () {()} print F(),\"\\n\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 610538,
+        "opCount": 17,
+        "svCount": 1,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "constant sub reference ()",
+      "source": "sub F () {()} my $f=\\&F; sub change {$_[0]=9;print $_[0];} change($f->());",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 986116,
+        "opCount": 31,
+        "svCount": 3,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "runtime string temporary readonly",
+      "source": "my $a=\"a\"; print substr($a.\"bc\",1,1,\"X\");",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "b",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "b",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 697480,
+        "opCount": 13,
+        "svCount": 5,
+        "constantBytes": 4,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "name": "array alias deletion",
+      "source": "my @a=(1,2); sub f {shift @a; $_[0]=7;} f($a[0]); print join(\",\",@a);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "panic: attempt to copy value 7 to a freed scalar 798ac046a8 at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "2",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1032934,
+        "opCount": 33,
+        "svCount": 6,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 38
+      },
+      "match": false
+    },
+    {
+      "name": "hash alias deletion",
+      "source": "my %h=(a=>1); sub f {delete $h{a}; $_[0]=7;} f($h{a}); print exists $h{a};",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "panic: attempt to copy value 7 to a freed scalar 1017d7bc8 at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1058185,
+        "opCount": 31,
+        "svCount": 7,
+        "constantBytes": 4,
+        "cpuHighWaterBytes": 38
+      },
+      "match": false
+    },
+    {
+      "name": "map returned variable alias",
+      "source": "my @a=(1,2); my @b=map {$_} @a; $b[0]=9; print join(\",\",@a),\"/\",join(\",\",@b);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "1,2/9,2",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1,2/9,2",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1265673,
+        "opCount": 45,
+        "svCount": 7,
+        "constantBytes": 3,
+        "cpuHighWaterBytes": 40
+      },
+      "match": true
+    },
+    {
+      "name": "grep returned variable alias",
+      "source": "my @a=(1,2); for(grep {1} @a){$_++;} print join(\",\",@a);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "2,3",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "2,3",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1017513,
+        "opCount": 34,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 40
+      },
+      "match": true
+    },
+    {
+      "name": "sort returned variable alias",
+      "source": "my @a=(2,1); for(sort @a){$_++;} print join(\",\",@a);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "3,2",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "3,2",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 904951,
+        "opCount": 30,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "map closure distinct",
+      "source": "my @a=(1,2); my @f=map {my $x=$_;sub {$x++}} @a;print $f[0]->(),$f[1]->(),$f[0]->();",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "122",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "122",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1478588,
+        "opCount": 58,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 40
+      },
+      "match": true
+    },
+    {
+      "name": "argument alias return",
+      "source": "my $x=1;sub f {return $_[0]} my $a=f($x);$x=2;print $a;",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "1",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 845076,
+        "opCount": 24,
+        "svCount": 3,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "name": "argument array capture",
+      "source": "sub f {my $r=\\@_;return sub {$r->[0]++;}}my $x=1;my $f=f($x);print $f->(),\":\",$x;",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "1:2",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1:2",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1192962,
+        "opCount": 42,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "name": "named sub recursive pad",
+      "source": "sub f {my $x=$_[0];return $x<2?$x:f($x-1)+f($x-2);}print f(8);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "21",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "21",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 5584220,
+        "opCount": 33,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 40
+      },
+      "match": true
+    },
+    {
+      "name": "warn empty after die dead",
+      "source": "if(0){die \"x\";}warn \"\";print \"ok\";",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "ok",
+        "stderr": "Warning: something's wrong at case.pl line 1.\n",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "ok",
+        "stderr": "Warning: something's wrong at case.pl line 1.\n",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 619282,
+        "opCount": 15,
+        "svCount": 3,
+        "constantBytes": 3,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "sub redefinition before call",
+      "source": "sub f {1} print f(); sub f {2} print f();",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "22",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "22",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 775737,
+        "opCount": 24,
+        "svCount": 2,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "name": "constant redefinition before call",
+      "source": "sub f (){1} print f(); sub f (){2} print f();",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "12",
+        "stderr": "Constant subroutine f redefined at case.pl line 1.\n",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "12",
+        "stderr": "Constant subroutine f redefined at case.pl line 1.\n",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 729895,
+        "opCount": 18,
+        "svCount": 2,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "defined readonly argument",
+      "source": "sub f {$_[0]=3;print $_[0]} my $x=1;f(defined $x);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "3",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 788296,
+        "opCount": 21,
+        "svCount": 4,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": false
+    },
+    {
+      "name": "runtime comparison readonly argument",
+      "source": "sub f {$_[0]=3;print $_[0]} my $x=1;f($x==1);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "3",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 793148,
+        "opCount": 22,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": false
+    },
+    {
+      "name": "runtime not readonly argument",
+      "source": "sub f {$_[0]=3;print $_[0]} my $x=1;f(!$x);",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "3",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 774084,
+        "opCount": 21,
+        "svCount": 4,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": false
+    },
+    {
+      "name": "runtime boolean foreach",
+      "source": "my $x=1;for($x==1){$_=3;print $_;}",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "3",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 673537,
+        "opCount": 20,
+        "svCount": 3,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 40
+      },
+      "match": false
+    },
+    {
+      "name": "conditional uninitialized reference",
+      "source": "my $r;print defined $r; if(0){$r->{x}=2;}print defined $r;",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 761713,
+        "opCount": 24,
+        "svCount": 3,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "name": "nested reference ownership",
+      "source": "my $x=1;my $r=\\$x;my $a=[$r];$r=undef;${$a->[0]}=7;print $x;",
+      "category": "compatibility",
+      "perl": {
+        "stdout": "7",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "7",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 939263,
+        "opCount": 29,
+        "svCount": 3,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 32
+      },
+      "match": true
+    }
+  ],
+  "binarySha256": "d264096cf06f9ce57b8c082a60944ea0da806cf7dffae970f2d713bcabd9084d"
+}

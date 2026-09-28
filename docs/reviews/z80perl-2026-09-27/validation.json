@@ -1,0 +1,878 @@
+{
+  "reviewCommit": "6a298a36f9a80c60502d59bbb5a31d04b52b749f",
+  "regression": {
+    "command": "npm test",
+    "exitCode": 0,
+    "dependencyTests": 397,
+    "interpreterAndIntegrationTests": 1516,
+    "total": 1913,
+    "passed": 1913,
+    "failed": 0,
+    "note": "Executed in existing working checkout. CPAN audit is not included in this command. The absolute repository path in regression.log is replaced with <repository>."
+  },
+  "extraProbes": {
+    "total": 161,
+    "sets": [
+      {
+        "file": "probes.json",
+        "referenceOptions": [
+          "-Minteger"
+        ],
+        "total": 89,
+        "matches": 82,
+        "nonmatches": 7
+      },
+      {
+        "file": "focused-probes.json",
+        "referenceOptions": [],
+        "total": 68,
+        "matches": 28,
+        "nonmatches": 40
+      },
+      {
+        "file": "boundary-probes.json",
+        "referenceOptions": [],
+        "total": 4,
+        "matches": 0,
+        "nonmatches": 4
+      }
+    ],
+    "counts": {
+      "observed-match": 110,
+      "F02-constant-sub-boolean-attributes": 11,
+      "reference-perl-panic": 2,
+      "F01-runtime-boolean-readonly": 28,
+      "F05-constant-capacity": 2,
+      "documented-unsupported-comparison-chain": 1,
+      "F04a-unsupported-regex-accepted-as-call": 1,
+      "F04b-unsupported-substr-lvalue": 2,
+      "F03-prototype-warning": 1,
+      "F06-mark-capacity": 3
+    },
+    "classificationIsNotBugCount": true,
+    "probes": [
+      {
+        "set": "probes.json",
+        "name": "expression 1+2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 1+2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 1-2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 1-2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 2*3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 2*3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 6/2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 6/2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression -3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update -3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression +\"abc\"",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update +\"abc\"",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 1<2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 1<2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 1<=>2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 1<=>2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression \"a\" cmp \"b\"",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update \"a\" cmp \"b\"",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression !1",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update !1",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression defined(1)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update defined(1)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression length(\"abcd\")",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update length(\"abcd\")",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression join(\"-\",1,2)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update join(\"-\",1,2)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 1?2:3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 1?2:3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 0?2:3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 0?2:3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 1&&2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 1&&2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 0||2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 0||2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 0//2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 0//2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 1+(2*3)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 1+(2*3)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression 1/(2-2)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update 1/(2-2)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression (1,2)+3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update (1,2)+3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression ((),2)+3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update ((),2)+3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "expression (2,())+3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument update (2,())+3",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub 43",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference 43",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub 1;43",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference 1;43",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub 1+2;43",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference 1+2;43",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub (1,43)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference (1,43)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub (43)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference (43)",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub return 43",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference return 43",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub if(1){43}",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference if(1){43}",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub \"abc\"",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference \"abc\"",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub 1<2",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference 1<2",
+        "classification": "F02-constant-sub-boolean-attributes"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub 0||43",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference 0||43",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub undef",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference undef",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub ()",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant sub reference ()",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "runtime string temporary readonly",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "array alias deletion",
+        "classification": "reference-perl-panic"
+      },
+      {
+        "set": "probes.json",
+        "name": "hash alias deletion",
+        "classification": "reference-perl-panic"
+      },
+      {
+        "set": "probes.json",
+        "name": "map returned variable alias",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "grep returned variable alias",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "sort returned variable alias",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "map closure distinct",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument alias return",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "argument array capture",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "named sub recursive pad",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "warn empty after die dead",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "sub redefinition before call",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "constant redefinition before call",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "defined readonly argument",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "probes.json",
+        "name": "runtime comparison readonly argument",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "probes.json",
+        "name": "runtime not readonly argument",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "probes.json",
+        "name": "runtime boolean foreach",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "probes.json",
+        "name": "conditional uninitialized reference",
+        "classification": "observed-match"
+      },
+      {
+        "set": "probes.json",
+        "name": "nested reference ownership",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument $x==1",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr $x==1",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument $x!=1",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr $x!=1",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument $x<2",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr $x<2",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument $x>2",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr $x>2",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument $x<=2",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr $x<=2",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument $x>=2",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr $x>=2",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument !$x",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr !$x",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument defined $x",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr defined $x",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument $x eq \"1\"",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr $x eq \"1\"",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument $x ne \"1\"",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr $x ne \"1\"",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument exists $h{x}",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr exists $h{x}",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean argument wantarray",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean substr wantarray",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument 1<2 F()",
+        "classification": "F02-constant-sub-boolean-attributes"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument 1<2 $f->()",
+        "classification": "F02-constant-sub-boolean-attributes"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument 1>2 F()",
+        "classification": "F02-constant-sub-boolean-attributes"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument 1>2 $f->()",
+        "classification": "F02-constant-sub-boolean-attributes"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument !1 F()",
+        "classification": "F02-constant-sub-boolean-attributes"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument !1 $f->()",
+        "classification": "F02-constant-sub-boolean-attributes"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument defined(1) F()",
+        "classification": "F02-constant-sub-boolean-attributes"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument defined(1) $f->()",
+        "classification": "F02-constant-sub-boolean-attributes"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument \"a\" eq \"a\" F()",
+        "classification": "F02-constant-sub-boolean-attributes"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument \"a\" eq \"a\" $f->()",
+        "classification": "F02-constant-sub-boolean-attributes"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument 43 F()",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument 43 $f->()",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument 1+2 F()",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "const sub argument 1+2 $f->()",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "flat list 30",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "flat list 31",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "flat list 32",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "flat list 40",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "flat list 63",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "flat list 64",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "constant chain 100",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "constant chain 120",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "constant chain 128",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "constant chain 129",
+        "classification": "F05-constant-capacity"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "constant chain 130",
+        "classification": "F05-constant-capacity"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "chained comparison",
+        "classification": "documented-unsupported-comparison-chain"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "regex name ambiguity",
+        "classification": "F04a-unsupported-regex-accepted-as-call"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "keyword fat comma",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "sub literal false reuse",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "list assignment repeated scalar",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "scalar list assignment number",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "list assignment lvalue return",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "same scalar assign order",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "element side effects",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "reference self reset",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "undef reference read",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "lvalue substr requested copy",
+        "classification": "F04b-unsupported-substr-lvalue"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "array list assignment empty",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "wantarray readonly",
+        "classification": "F01-runtime-boolean-readonly"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "empty prototype args before def",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "redefined prototype mismatch",
+        "classification": "F03-prototype-warning"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "ref constant argument",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean through scalar sub",
+        "classification": "observed-match"
+      },
+      {
+        "set": "focused-probes.json",
+        "name": "boolean through list sub",
+        "classification": "observed-match"
+      },
+      {
+        "set": "boundary-probes.json",
+        "name": "substr argument updates original",
+        "classification": "F04b-unsupported-substr-lvalue"
+      },
+      {
+        "set": "boundary-probes.json",
+        "name": "flat list 65",
+        "classification": "F06-mark-capacity"
+      },
+      {
+        "set": "boundary-probes.json",
+        "name": "flat list 66",
+        "classification": "F06-mark-capacity"
+      },
+      {
+        "set": "boundary-probes.json",
+        "name": "hash 40 pairs",
+        "classification": "F06-mark-capacity"
+      }
+    ]
+  },
+  "integrity": {
+    "manifests": 24,
+    "artifacts": 516,
+    "issues": [],
+    "binarySha256": "d264096cf06f9ce57b8c082a60944ea0da806cf7dffae970f2d713bcabd9084d",
+    "executableInputFingerprint": "c38c92dbbe71c53890fc83d31761144f9399059ff1af3903398e1fad9f591573",
+    "executableInputCount": 733
+  },
+  "notPerformed": [
+    "implementation fixes",
+    "next phase",
+    "push",
+    "fresh checkout rebuild after constant folding",
+    "browser recheck",
+    "hardware or independent Z80 emulator verification",
+    "complete CPAN distribution test suite"
+  ]
+}

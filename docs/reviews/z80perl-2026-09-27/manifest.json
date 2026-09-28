@@ -1,0 +1,19 @@
+{
+  "reviewCommit": "6a298a36f9a80c60502d59bbb5a31d04b52b749f",
+  "files": {
+    "boundary-inputs.json": "f45529bf252fce53abcc40d58790533b2272d6df7520c4ad7bc1c0b9c0c21fe9",
+    "boundary-probes.json": "f7fdace23003a6a53c4f63d48bf5d8d16d9fed33103e0d8cd003cb8244bdf578",
+    "coverage.md": "eeffa68da0092ee5f6f25c5e4354e3ef470aa09b5f3d7914d0b2e9b90a6ab68e",
+    "focused-inputs.json": "6cb83899486474a6958676393cd4275af4d1d8025929b88479494dd810d5bf4b",
+    "focused-probes.json": "2a20f2d1f75a3a1aab5ef8b25d413cffb4ae63017ad6626e581bef0ca0ae32a6",
+    "inspect.mjs": "c0065cfa7ea529f46c6028c4bb983377aec4f7c790c0439e0d0f225a6d5e43ce",
+    "inspection.json": "964e9f1ff21e0272a6a5bc744f37cbe44026b76f15a521b5a662afbd7f99301e",
+    "probe.mjs": "21c815ca232fa776101d9d8f015812b13184015d69bca427cad5cc4d7a162e2c",
+    "probes.json": "98ce7f702c017bcbc7507e7a426077b88b100526712cde6ad20521cd0c0b5695",
+    "regression.log": "b32a20821d2d354f5f48039c29041c85e46e3373e55754e45cbdebfce6d27ad6",
+    "report.md": "507b13a41c5b076bffa12dd83c110576444f66cd415781584b5a9efa135d3414",
+    "summarize.mjs": "87cc249aa6c770f6e1eb81f320b10b16fd907433af0205e1e592abe841e71eb1",
+    "validation.json": "38f1133fd3427c56c85f9eca62646d4a5d734f02b69908cac9b1c49432a4b381"
+  },
+  "note": "Audit report and evidence only; implementation fixes and next phase not performed. regression.log repository path sanitized."
+}
