@@ -19,11 +19,11 @@ pv_is_dynamic:
     LD DE,HEAP_BASE
     OR A
     SBC HL,DE
-    JP C,pv_static
+    JR C,pv_static
     LD DE,HEAP_CAPACITY
     OR A
     SBC HL,DE
-    JP NC,pv_static
+    JR NC,pv_static
     POP HL
     SCF
     RET
@@ -44,7 +44,7 @@ pv_header_scan:
     OR A
     SBC HL,BC
     POP HL
-    JP Z,pv_header_found
+    JR Z,pv_header_found
     JP NC,error_string
     LD E,(HL)
     INC HL
@@ -61,7 +61,7 @@ pv_header_scan:
     SBC HL,DE
     POP HL
     JP NC,error_string
-    JP pv_header_scan
+    JR pv_header_scan
 pv_header_found:
     PUSH HL
     INC HL
@@ -81,9 +81,9 @@ pv_retain_value:
     CP SV_RV
     JP Z,m18_retain_rv
     CP SV_CODE
-    JP Z,pv_retain_payload
+    JR Z,pv_retain_payload
     CP SV_PV
-    JP NZ,pv_owner_done
+    JR NZ,pv_owner_done
 pv_retain_payload:
     INC HL
     INC HL
@@ -92,7 +92,7 @@ pv_retain_payload:
     LD D,(HL)
     EX DE,HL
     CALL pv_is_dynamic
-    JP NC,pv_owner_done
+    JR NC,pv_owner_done
     CALL pv_header
     INC HL
     INC HL
@@ -116,6 +116,8 @@ pv_release_value:
     PUSH DE
     PUSH HL
     LD A,(HL)
+    CP SV_SUBSTR
+    JP Z,m19_release_alias
     CP SV_RV
     JP Z,m18_release_rv
     CP SV_HALIAS
@@ -129,7 +131,7 @@ pv_release_value:
     CP SV_CODE
     JP Z,m12_release_code_value
     CP SV_PV
-    JP NZ,pv_owner_done
+    JR NZ,pv_owner_done
     INC HL
     INC HL
     LD E,(HL)
@@ -137,7 +139,7 @@ pv_release_value:
     LD D,(HL)
     EX DE,HL
     CALL pv_is_dynamic
-    JP NC,pv_owner_done
+    JR NC,pv_owner_done
     CALL pv_header
     LD C,(HL)
     INC HL
@@ -152,7 +154,7 @@ pv_release_value:
     LD (HL),E
     LD A,D
     OR E
-    JP NZ,pv_owner_done
+    JR NZ,pv_owner_done
     LD HL,(HEAP_USED)
     OR A
     SBC HL,BC
@@ -161,7 +163,7 @@ pv_release_value:
     DEC HL
     LD (HEAP_LIVE),HL
     CALL pv_coalesce
-    JP pv_owner_done
+    JR pv_owner_done
 ; Coalesce adjacent free blocks in physical order. No free-list links needed.
 pv_coalesce:
     LD HL,HEAP_BASE
@@ -179,11 +181,11 @@ pv_coalesce_scan:
     PUSH HL
     LD A,D
     OR E
-    JP NZ,pv_coalesce_next
+    JR NZ,pv_coalesce_next
     LD DE,HEAP_END
     OR A
     SBC HL,DE
-    JP Z,pv_coalesce_end
+    JR Z,pv_coalesce_end
     POP HL
     PUSH HL
     INC HL
@@ -191,7 +193,7 @@ pv_coalesce_scan:
     LD A,(HL)
     INC HL
     OR (HL)
-    JP NZ,pv_coalesce_next
+    JR NZ,pv_coalesce_next
     POP HL
     LD E,(HL)
     INC HL
@@ -205,7 +207,7 @@ pv_coalesce_scan:
     INC HL
     LD (HL),D
     DEC HL
-    JP pv_coalesce_scan
+    JR pv_coalesce_scan
 pv_coalesce_next:
     POP HL
     LD DE,HEAP_END
@@ -214,7 +216,7 @@ pv_coalesce_next:
     SBC HL,DE
     POP HL
     RET Z
-    JP pv_coalesce_scan
+    JR pv_coalesce_scan
 pv_coalesce_end:
     POP HL
     RET
@@ -248,20 +250,20 @@ pv_alloc_scan:
     LD A,(HL)
     INC HL
     OR (HL)
-    JP NZ,pv_alloc_next
+    JR NZ,pv_alloc_next
     LD H,B
     LD L,C
     LD DE,(HEAP_REQUEST)
     OR A
     SBC HL,DE
-    JP C,pv_alloc_next
+    JR C,pv_alloc_next
     ; HL=remainder. Split only when another useful block (header+byte) fits.
     PUSH HL
     LD DE,5
     OR A
     SBC HL,DE
     POP HL
-    JP C,pv_alloc_whole
+    JR C,pv_alloc_whole
     PUSH HL
     LD HL,(HEAP_CURSOR)
     LD DE,(HEAP_REQUEST)
@@ -294,7 +296,7 @@ pv_alloc_whole:
     OR A
     SBC HL,DE
     POP HL
-    JP C,pv_alloc_peak_done
+    JR C,pv_alloc_peak_done
     LD (HEAP_HIGH_WATER),HL
 pv_alloc_peak_done:
     LD HL,(HEAP_LIVE)
@@ -310,8 +312,8 @@ pv_alloc_next:
     OR A
     SBC HL,DE
     POP HL
-    JP NC,pv_error_capacity
-    JP pv_alloc_scan
+    JR NC,pv_error_capacity
+    JR pv_alloc_scan
 pv_alloc_empty:
     LD HL,CONST_BASE
     RET

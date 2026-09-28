@@ -1,0 +1,3131 @@
+[
+  {
+    "name": "copy-IV",
+    "source": "my $a=3;my $b=$a;$a++;$b--;print $a,\",\",$b;",
+    "stdout": "4,2",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 781681,
+    "traceCount": 20,
+    "opCount": 20,
+    "svCount": 2,
+    "parserHighWaterBytes": 128,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 20,
+      "liveOps": 20,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 4,
+          "length": 0,
+          "integer": 4,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$b",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 2,
+          "length": 0,
+          "integer": 2,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 566189
+      },
+      {
+        "phase": 2,
+        "tstates": 711272
+      },
+      {
+        "phase": 3,
+        "tstates": 781650
+      }
+    ]
+  },
+  {
+    "name": "copy-IV",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $a=3;my $b=$a;$a++;$b--;print $a,\",\",$b;",
+    "integer": false,
+    "status": 0,
+    "stdout": "4,2",
+    "stderr": ""
+  },
+  {
+    "name": "copy-IV",
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "dynamicSVs": [
+      {
+        "id": 257,
+        "tag": 1,
+        "bank": 0,
+        "address": 4,
+        "length": 0,
+        "integer": 4,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      },
+      {
+        "id": 258,
+        "tag": 1,
+        "bank": 0,
+        "address": 2,
+        "length": 0,
+        "integer": 2,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      }
+    ]
+  },
+  {
+    "name": "self-assignment",
+    "source": "my $a=3;$a=$a;$a++;print $a;",
+    "stdout": "4",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 614850,
+    "traceCount": 14,
+    "opCount": 14,
+    "svCount": 1,
+    "parserHighWaterBytes": 96,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 2,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 14,
+      "liveOps": 14,
+      "staticSVSlots": 1,
+      "liveStaticSVs": 1,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 4,
+          "length": 0,
+          "integer": 4,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 422740
+      },
+      {
+        "phase": 2,
+        "tstates": 567553
+      },
+      {
+        "phase": 3,
+        "tstates": 614819
+      }
+    ]
+  },
+  {
+    "name": "self-assignment",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $a=3;$a=$a;$a++;print $a;",
+    "integer": false,
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "self-assignment",
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 2,
+      "freeHead": 258
+    },
+    "dynamicSVs": [
+      {
+        "id": 257,
+        "tag": 1,
+        "bank": 0,
+        "address": 4,
+        "length": 0,
+        "integer": 4,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      }
+    ]
+  },
+  {
+    "name": "undef-copy",
+    "source": "my $u;my $v=$u;$u++;print $u,\"[\",$v,\"]\";",
+    "stdout": "1[]",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 741892,
+    "traceCount": 17,
+    "opCount": 17,
+    "svCount": 2,
+    "parserHighWaterBytes": 128,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 17,
+      "liveOps": 17,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 2,
+      "constantBytes": 2
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$u",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 1,
+          "length": 0,
+          "integer": 1,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$v",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 2,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 543588
+      },
+      {
+        "phase": 2,
+        "tstates": 688671
+      },
+      {
+        "phase": 3,
+        "tstates": 741861
+      }
+    ]
+  },
+  {
+    "name": "undef-copy",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $u;my $v=$u;$u++;print $u,\"[\",$v,\"]\";",
+    "integer": false,
+    "status": 0,
+    "stdout": "1[]",
+    "stderr": ""
+  },
+  {
+    "name": "undef-copy",
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "dynamicSVs": [
+      {
+        "id": 257,
+        "tag": 1,
+        "bank": 0,
+        "address": 1,
+        "length": 0,
+        "integer": 1,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      },
+      {
+        "id": 258,
+        "tag": 0,
+        "bank": 0,
+        "address": 0,
+        "length": 0,
+        "integer": 0,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      }
+    ]
+  },
+  {
+    "name": "global-copy",
+    "source": "$a=7;$b=$a;$a--;print $a,\",\",$b;",
+    "stdout": "6,7",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 707854,
+    "traceCount": 19,
+    "opCount": 19,
+    "svCount": 2,
+    "parserHighWaterBytes": 128,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 19,
+      "liveOps": 19,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [
+      {
+        "bindingId": 385,
+        "nameId": 1,
+        "name": "$a",
+        "materialized": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 6,
+          "length": 0,
+          "integer": 6,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        }
+      },
+      {
+        "bindingId": 386,
+        "nameId": 2,
+        "name": "$b",
+        "materialized": true,
+        "value": {
+          "id": 258,
+          "tag": 1,
+          "bank": 0,
+          "address": 7,
+          "length": 0,
+          "integer": 7,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        }
+      }
+    ],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 506003
+      },
+      {
+        "phase": 2,
+        "tstates": 650546
+      },
+      {
+        "phase": 3,
+        "tstates": 707823
+      }
+    ]
+  },
+  {
+    "name": "global-copy",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "$a=7;$b=$a;$a--;print $a,\",\",$b;",
+    "integer": false,
+    "status": 0,
+    "stdout": "6,7",
+    "stderr": ""
+  },
+  {
+    "name": "global-copy",
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "dynamicSVs": [
+      {
+        "id": 257,
+        "tag": 1,
+        "bank": 0,
+        "address": 6,
+        "length": 0,
+        "integer": 6,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      },
+      {
+        "id": 258,
+        "tag": 1,
+        "bank": 0,
+        "address": 7,
+        "length": 0,
+        "integer": 7,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      }
+    ]
+  },
+  {
+    "name": "copy-PV",
+    "source": "my $a='abc';my $b=$a;$a=4;print $a,$b;",
+    "stdout": "4abc",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 685157,
+    "traceCount": 17,
+    "opCount": 17,
+    "svCount": 2,
+    "parserHighWaterBytes": 96,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 17,
+      "liveOps": 17,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 3,
+      "constantBytes": 3
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 4,
+          "length": 0,
+          "integer": 4,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$b",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 2,
+          "bank": 0,
+          "address": 28672,
+          "length": 3,
+          "integer": 28672,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [
+            97,
+            98,
+            99
+          ],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 3,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 488424
+      },
+      {
+        "phase": 2,
+        "tstates": 633507
+      },
+      {
+        "phase": 3,
+        "tstates": 685126
+      }
+    ]
+  },
+  {
+    "name": "copy-PV",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $a='abc';my $b=$a;$a=4;print $a,$b;",
+    "integer": false,
+    "status": 0,
+    "stdout": "4abc",
+    "stderr": ""
+  },
+  {
+    "name": "copy-PV",
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "dynamicSVs": [
+      {
+        "id": 257,
+        "tag": 1,
+        "bank": 0,
+        "address": 4,
+        "length": 0,
+        "integer": 4,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      },
+      {
+        "id": 258,
+        "tag": 2,
+        "bank": 0,
+        "address": 28672,
+        "length": 3,
+        "integer": 28672,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [
+          97,
+          98,
+          99
+        ],
+        "booleanFalse": false
+      }
+    ]
+  },
+  {
+    "name": "PV-IV-undef",
+    "source": "my $a='abc';my $u;$a=$a;print $a;$a=9;$a++;print $a;$a=$u;print '[',$a,']';",
+    "stdout": "abc10[]",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 1073389,
+    "traceCount": 36,
+    "opCount": 36,
+    "svCount": 4,
+    "parserHighWaterBytes": 96,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 36,
+      "liveOps": 36,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 4,
+      "constantPeakBytes": 5,
+      "constantBytes": 5
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$u",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 5,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 823843
+      },
+      {
+        "phase": 2,
+        "tstates": 968926
+      },
+      {
+        "phase": 3,
+        "tstates": 1073358
+      }
+    ]
+  },
+  {
+    "name": "PV-IV-undef",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $a='abc';my $u;$a=$a;print $a;$a=9;$a++;print $a;$a=$u;print '[',$a,']';",
+    "integer": false,
+    "status": 0,
+    "stdout": "abc10[]",
+    "stderr": ""
+  },
+  {
+    "name": "PV-IV-undef",
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "dynamicSVs": [
+      {
+        "id": 257,
+        "tag": 0,
+        "bank": 0,
+        "address": 0,
+        "length": 0,
+        "integer": 0,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      },
+      {
+        "id": 258,
+        "tag": 0,
+        "bank": 0,
+        "address": 0,
+        "length": 0,
+        "integer": 0,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      }
+    ]
+  },
+  {
+    "name": "leave-and-copy",
+    "source": "my $b;if(1){my $a='abc';$b=$a;}print $b;",
+    "stdout": "abc",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 714241,
+    "traceCount": 18,
+    "opCount": 18,
+    "svCount": 2,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 2,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 18,
+      "liveOps": 18,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 3,
+      "constantBytes": 3
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$b",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 2,
+          "bank": 0,
+          "address": 28672,
+          "length": 3,
+          "integer": 28672,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [
+            97,
+            98,
+            99
+          ],
+          "booleanFalse": false
+        },
+        "unit": 0
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$a",
+        "scope": 1,
+        "visible": false,
+        "bound": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 3,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 520341
+      },
+      {
+        "phase": 2,
+        "tstates": 665424
+      },
+      {
+        "phase": 3,
+        "tstates": 714210
+      }
+    ]
+  },
+  {
+    "name": "leave-and-copy",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $b;if(1){my $a='abc';$b=$a;}print $b;",
+    "integer": false,
+    "status": 0,
+    "stdout": "abc",
+    "stderr": ""
+  },
+  {
+    "name": "leave-and-copy",
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 2,
+      "freeHead": 258
+    },
+    "dynamicSVs": [
+      {
+        "id": 257,
+        "tag": 2,
+        "bank": 0,
+        "address": 28672,
+        "length": 3,
+        "integer": 28672,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [
+          97,
+          98,
+          99
+        ],
+        "booleanFalse": false
+      }
+    ]
+  },
+  {
+    "name": "repeated-redeclare",
+    "source": "my $i=0;while($i<100){my $a='x';my $b=$a;$a=$a;$a=$i;$b=$a+1;$i++;}print $i;",
+    "stdout": "100",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 10831884,
+    "traceCount": 2913,
+    "opCount": 38,
+    "svCount": 4,
+    "parserHighWaterBytes": 224,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 4,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 38,
+      "liveOps": 38,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 4,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$i",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 100,
+          "length": 0,
+          "integer": 100,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      },
+      {
+        "bindingId": 258,
+        "nameId": 2,
+        "name": "$a",
+        "scope": 1,
+        "visible": false,
+        "bound": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      },
+      {
+        "bindingId": 259,
+        "nameId": 3,
+        "name": "$b",
+        "scope": 1,
+        "visible": false,
+        "bound": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 875318
+      },
+      {
+        "phase": 2,
+        "tstates": 1020671
+      },
+      {
+        "phase": 3,
+        "tstates": 10831853
+      }
+    ]
+  },
+  {
+    "name": "repeated-redeclare",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $i=0;while($i<100){my $a='x';my $b=$a;$a=$a;$a=$i;$b=$a+1;$i++;}print $i;",
+    "integer": false,
+    "status": 0,
+    "stdout": "100",
+    "stderr": ""
+  },
+  {
+    "name": "repeated-redeclare",
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 4,
+      "freeHead": 258
+    },
+    "dynamicSVs": [
+      {
+        "id": 257,
+        "tag": 1,
+        "bank": 0,
+        "address": 100,
+        "length": 0,
+        "integer": 100,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      }
+    ]
+  },
+  {
+    "name": "undeclared-read-no-owner",
+    "source": "print '[',$missing,']';if($missing){die 'bad';}my $x=$missing;print '[',$x,']';",
+    "stdout": "[][]",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 872137,
+    "traceCount": 22,
+    "opCount": 27,
+    "svCount": 5,
+    "parserHighWaterBytes": 176,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 2,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 27,
+      "liveOps": 27,
+      "staticSVSlots": 5,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 7,
+      "constantBytes": 7
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 2,
+        "name": "$x",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [
+      {
+        "bindingId": 385,
+        "nameId": 1,
+        "name": "$missing",
+        "materialized": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        }
+      }
+    ],
+    "constantBytes": 7,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 677416
+      },
+      {
+        "phase": 2,
+        "tstates": 822229
+      },
+      {
+        "phase": 3,
+        "tstates": 872106
+      }
+    ]
+  },
+  {
+    "name": "undeclared-read-no-owner",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print '[',$missing,']';if($missing){die 'bad';}my $x=$missing;print '[',$x,']';",
+    "integer": false,
+    "status": 0,
+    "stdout": "[][]",
+    "stderr": ""
+  },
+  {
+    "name": "undeclared-read-no-owner",
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 2,
+      "freeHead": 258
+    },
+    "dynamicSVs": [
+      {
+        "id": 257,
+        "tag": 0,
+        "bank": 0,
+        "address": 0,
+        "length": 0,
+        "integer": 0,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      }
+    ]
+  },
+  {
+    "name": "shadowing-before-init",
+    "source": "$x=7;if(1){my $x=$x;print $x;$x=9;}print $x;",
+    "stdout": "77",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 805354,
+    "traceCount": 24,
+    "opCount": 24,
+    "svCount": 3,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 3,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 24,
+      "liveOps": 24,
+      "staticSVSlots": 3,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$x",
+        "scope": 1,
+        "visible": false,
+        "bound": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [
+      {
+        "bindingId": 385,
+        "nameId": 1,
+        "name": "$x",
+        "materialized": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 7,
+          "length": 0,
+          "integer": 7,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        }
+      }
+    ],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 595589
+      },
+      {
+        "phase": 2,
+        "tstates": 740402
+      },
+      {
+        "phase": 3,
+        "tstates": 805323
+      }
+    ]
+  },
+  {
+    "name": "shadowing-before-init",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "$x=7;if(1){my $x=$x;print $x;$x=9;}print $x;",
+    "integer": false,
+    "status": 0,
+    "stdout": "77",
+    "stderr": ""
+  },
+  {
+    "name": "shadowing-before-init",
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 3,
+      "freeHead": 258
+    },
+    "dynamicSVs": [
+      {
+        "id": 257,
+        "tag": 1,
+        "bank": 0,
+        "address": 7,
+        "length": 0,
+        "integer": 7,
+        "refcount": 1,
+        "temporaryConstant": false,
+        "booleanConstant": false,
+        "bytes": [],
+        "booleanFalse": false
+      }
+    ]
+  },
+  {
+    "name": "parse-and-first-write",
+    "source": "print $u;my $x; $u++;print $u;",
+    "snapshots": [
+      {
+        "op": 2,
+        "pool": {
+          "capacity": 512,
+          "live": 0,
+          "free": 512,
+          "highWater": 0,
+          "freeHead": 257
+        },
+        "values": [],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 1,
+        "pool": {
+          "capacity": 512,
+          "live": 0,
+          "free": 512,
+          "highWater": 0,
+          "freeHead": 257
+        },
+        "values": [],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 3,
+        "pool": {
+          "capacity": 512,
+          "live": 0,
+          "free": 512,
+          "highWater": 0,
+          "freeHead": 257
+        },
+        "values": [
+          0
+        ],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 4,
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 1,
+          "freeHead": 258
+        },
+        "values": [
+          257
+        ],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 5,
+        "pool": {
+          "capacity": 512,
+          "live": 0,
+          "free": 512,
+          "highWater": 1,
+          "freeHead": 257
+        },
+        "values": [],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 6,
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 1,
+          "freeHead": 258
+        },
+        "values": [
+          257
+        ],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": true,
+            "value": {
+              "id": 257,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": 2,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 7,
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 1,
+          "freeHead": 258
+        },
+        "values": [],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": true,
+            "value": {
+              "id": 257,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": false,
+            "value": {
+              "id": 0,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": null,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 8,
+        "pool": {
+          "capacity": 512,
+          "live": 2,
+          "free": 510,
+          "highWater": 2,
+          "freeHead": 259
+        },
+        "values": [
+          258
+        ],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": true,
+            "value": {
+              "id": 257,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": true,
+            "value": {
+              "id": 258,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": 2,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 9,
+        "pool": {
+          "capacity": 512,
+          "live": 3,
+          "free": 509,
+          "highWater": 3,
+          "freeHead": 260
+        },
+        "values": [
+          259
+        ],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": true,
+            "value": {
+              "id": 257,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": true,
+            "value": {
+              "id": 258,
+              "tag": 1,
+              "bank": 0,
+              "address": 1,
+              "length": 0,
+              "integer": 1,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 11,
+        "pool": {
+          "capacity": 512,
+          "live": 2,
+          "free": 510,
+          "highWater": 3,
+          "freeHead": 259
+        },
+        "values": [],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": true,
+            "value": {
+              "id": 257,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": true,
+            "value": {
+              "id": 258,
+              "tag": 1,
+              "bank": 0,
+              "address": 1,
+              "length": 0,
+              "integer": 1,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 10,
+        "pool": {
+          "capacity": 512,
+          "live": 2,
+          "free": 510,
+          "highWater": 3,
+          "freeHead": 259
+        },
+        "values": [],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": true,
+            "value": {
+              "id": 257,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": true,
+            "value": {
+              "id": 258,
+              "tag": 1,
+              "bank": 0,
+              "address": 1,
+              "length": 0,
+              "integer": 1,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 12,
+        "pool": {
+          "capacity": 512,
+          "live": 2,
+          "free": 510,
+          "highWater": 3,
+          "freeHead": 259
+        },
+        "values": [
+          258
+        ],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": true,
+            "value": {
+              "id": 257,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": true,
+            "value": {
+              "id": 258,
+              "tag": 1,
+              "bank": 0,
+              "address": 1,
+              "length": 0,
+              "integer": 1,
+              "refcount": 2,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 13,
+        "pool": {
+          "capacity": 512,
+          "live": 3,
+          "free": 509,
+          "highWater": 3,
+          "freeHead": 260
+        },
+        "values": [
+          259
+        ],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": true,
+            "value": {
+              "id": 257,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": true,
+            "value": {
+              "id": 258,
+              "tag": 1,
+              "bank": 0,
+              "address": 1,
+              "length": 0,
+              "integer": 1,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      },
+      {
+        "op": 13,
+        "pool": {
+          "capacity": 512,
+          "live": 2,
+          "free": 510,
+          "highWater": 3,
+          "freeHead": 259
+        },
+        "values": [],
+        "pads": [
+          {
+            "bindingId": 257,
+            "nameId": 2,
+            "name": "$x",
+            "scope": 0,
+            "visible": true,
+            "bound": true,
+            "value": {
+              "id": 257,
+              "tag": 0,
+              "bank": 0,
+              "address": 0,
+              "length": 0,
+              "integer": 0,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            },
+            "unit": 0
+          }
+        ],
+        "globals": [
+          {
+            "bindingId": 385,
+            "nameId": 1,
+            "name": "$u",
+            "materialized": true,
+            "value": {
+              "id": 258,
+              "tag": 1,
+              "bank": 0,
+              "address": 1,
+              "length": 0,
+              "integer": 1,
+              "refcount": 1,
+              "temporaryConstant": false,
+              "booleanConstant": false,
+              "bytes": [],
+              "booleanFalse": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "stack-counts",
+    "source": "my $a=3;print $a,$a,$a+$a;",
+    "samples": [
+      {
+        "op": 1,
+        "stack": [],
+        "pool": {
+          "capacity": 512,
+          "live": 0,
+          "free": 512,
+          "highWater": 0,
+          "freeHead": 257
+        },
+        "refcount": null
+      },
+      {
+        "op": 2,
+        "stack": [
+          1
+        ],
+        "pool": {
+          "capacity": 512,
+          "live": 0,
+          "free": 512,
+          "highWater": 0,
+          "freeHead": 257
+        },
+        "refcount": null
+      },
+      {
+        "op": 3,
+        "stack": [
+          257
+        ],
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 1,
+          "freeHead": 258
+        },
+        "refcount": 2
+      },
+      {
+        "op": 11,
+        "stack": [],
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 1,
+          "freeHead": 258
+        },
+        "refcount": 1
+      },
+      {
+        "op": 7,
+        "stack": [],
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 1,
+          "freeHead": 258
+        },
+        "refcount": 1
+      },
+      {
+        "op": 4,
+        "stack": [],
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 1,
+          "freeHead": 258
+        },
+        "refcount": 1
+      },
+      {
+        "op": 5,
+        "stack": [
+          257
+        ],
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 1,
+          "freeHead": 258
+        },
+        "refcount": 2
+      },
+      {
+        "op": 8,
+        "stack": [
+          257,
+          257
+        ],
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 1,
+          "freeHead": 258
+        },
+        "refcount": 3
+      },
+      {
+        "op": 9,
+        "stack": [
+          257,
+          257,
+          257
+        ],
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 1,
+          "freeHead": 258
+        },
+        "refcount": 4
+      },
+      {
+        "op": 10,
+        "stack": [
+          257,
+          257,
+          257,
+          257
+        ],
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 1,
+          "freeHead": 258
+        },
+        "refcount": 5
+      },
+      {
+        "op": 6,
+        "stack": [
+          257,
+          257,
+          258
+        ],
+        "pool": {
+          "capacity": 512,
+          "live": 2,
+          "free": 510,
+          "highWater": 2,
+          "freeHead": 259
+        },
+        "refcount": 3
+      },
+      {
+        "op": 12,
+        "stack": [
+          257,
+          257,
+          258
+        ],
+        "pool": {
+          "capacity": 512,
+          "live": 2,
+          "free": 510,
+          "highWater": 2,
+          "freeHead": 259
+        },
+        "refcount": 3
+      },
+      {
+        "op": 13,
+        "stack": [
+          258
+        ],
+        "pool": {
+          "capacity": 512,
+          "live": 2,
+          "free": 510,
+          "highWater": 2,
+          "freeHead": 259
+        },
+        "refcount": 1
+      },
+      {
+        "op": 13,
+        "stack": [],
+        "pool": {
+          "capacity": 512,
+          "live": 1,
+          "free": 511,
+          "highWater": 2,
+          "freeHead": 258
+        },
+        "refcount": 1
+      }
+    ]
+  },
+  {
+    "name": "owner-survives-scope",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n\n CALL sv_alloc\n LD (PAD_BASE+4),HL\n LD (0xC000),HL\n CALL sv_retain\n CALL resolve_sv\n LD DE,42\n CALL m3_write_iv\n LD HL,1\n LD (PAD_COUNT),HL\n LD (PAD_BASE+2),HL\n LD (SCOPE_BASE),HL\n LD HL,SCOPE_BASE+2\n LD (SCOPE_SP),HL\n LD IX,NAME_BASE\n CALL pp_leave\n LD HL,(0xC000)\n CALL sv_number\n LD (0xC002),HL\n LD HL,(0xC000)\n CALL resolve_sv\n LD DE,6\n ADD HL,DE\n LD E,(HL)\n INC HL\n LD D,(HL)\n LD (0xC004),DE\n LD HL,(PAD_BASE+4)\n LD (0xC006),HL\n LD HL,(0xC000)\n CALL sv_release\n LD HL,(POOL_LIVE)\n LD (0xC008),HL\n CALL sv_alloc\n LD (0xC00A),HL\n CALL sv_release\n XOR A\n JP machine_exit\n",
+    "exitCode": 0,
+    "stderr": "",
+    "tstates": 286482,
+    "pool": {
+      "live": 0,
+      "free": 512,
+      "highWater": 1
+    },
+    "cells": [
+      257,
+      42,
+      1,
+      0,
+      0,
+      257,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "redeclaration-external-owner",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n\n LD HL,1\n LD (PAD_COUNT),HL\n LD IX,NAME_BASE\n LD (IX+10),1\n LD (IX+11),1\n CALL pp_declare\n LD HL,(PAD_BASE+4)\n LD (0xC000),HL\n CALL sv_retain\n CALL resolve_sv\n LD DE,77\n CALL m3_write_iv\n LD HL,1\n LD (PAD_BASE+2),HL\n LD (SCOPE_BASE),HL\n LD HL,SCOPE_BASE+2\n LD (SCOPE_SP),HL\n CALL pp_leave\n CALL pp_declare\n LD HL,(PAD_BASE+4)\n LD (0xC002),HL\n CALL sv_number\n LD (0xC004),HL\n LD HL,(0xC000)\n CALL sv_number\n LD (0xC006),HL\n LD HL,(0xC000)\n CALL sv_release\n XOR A\n JP machine_exit\n",
+    "exitCode": 0,
+    "stderr": "",
+    "tstates": 289046,
+    "pool": {
+      "live": 1,
+      "free": 511,
+      "highWater": 2
+    },
+    "cells": [
+      257,
+      258,
+      0,
+      77,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "pool-exhaustion",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n\n LD BC,POOL_CAPACITY\nownership_fill:\n PUSH BC\n CALL sv_alloc\n POP BC\n DEC BC\n LD A,B\n OR C\n JP NZ,ownership_fill\n CALL sv_alloc\n XOR A\n JP machine_exit\n",
+    "exitCode": 36,
+    "stderr": "Z80 SV pool capacity error at case.pl line 1.\n",
+    "tstates": 665154,
+    "pool": {
+      "live": 512,
+      "free": 0,
+      "highWater": 512
+    },
+    "cells": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "release-full-pool",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n\n LD BC,POOL_CAPACITY\nownership_fill_again:\n PUSH BC\n CALL sv_alloc\n POP BC\n DEC BC\n LD A,B\n OR C\n JP NZ,ownership_fill_again\n LD HL,257\n LD BC,POOL_CAPACITY\nownership_release_all:\n CALL sv_release\n INC HL\n DEC BC\n LD A,B\n OR C\n JP NZ,ownership_release_all\n LD HL,(POOL_LIVE)\n LD (0xC000),HL\n CALL sv_alloc\n LD (0xC002),HL\n CALL sv_release\n XOR A\n JP machine_exit\n",
+    "exitCode": 0,
+    "stderr": "",
+    "tstates": 1491325,
+    "pool": {
+      "live": 0,
+      "free": 512,
+      "highWater": 512
+    },
+    "cells": [
+      0,
+      768,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "reference-overflow",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n\n CALL sv_alloc\n LD (0xC000),HL\n LD BC,65534\nownership_retain:\n CALL sv_retain\n DEC BC\n LD A,B\n OR C\n JP NZ,ownership_retain\n CALL sv_retain\n XOR A\n JP machine_exit\n",
+    "exitCode": 37,
+    "stderr": "Z80 SV reference count overflow at case.pl line 1.\n",
+    "tstates": 42552013,
+    "pool": {
+      "live": 1,
+      "free": 511,
+      "highWater": 1
+    },
+    "cells": [
+      257,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "freed-sv_release",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n CALL sv_alloc\n CALL sv_release\n CALL sv_release\n XOR A\n JP machine_exit\n",
+    "exitCode": 4,
+    "stderr": "Z80 runtime error at case.pl line 1.\n",
+    "tstates": 283402,
+    "pool": {
+      "live": 0,
+      "free": 512,
+      "highWater": 1
+    },
+    "cells": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "freed-sv_retain",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n CALL sv_alloc\n CALL sv_release\n CALL sv_retain\n XOR A\n JP machine_exit\n",
+    "exitCode": 4,
+    "stderr": "Z80 runtime error at case.pl line 1.\n",
+    "tstates": 283394,
+    "pool": {
+      "live": 0,
+      "free": 512,
+      "highWater": 1
+    },
+    "cells": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "freed-resolve_sv",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n CALL sv_alloc\n CALL sv_release\n CALL resolve_sv\n XOR A\n JP machine_exit\n",
+    "exitCode": 4,
+    "stderr": "Z80 runtime error at case.pl line 1.\n",
+    "tstates": 283283,
+    "pool": {
+      "live": 0,
+      "free": 512,
+      "highWater": 1
+    },
+    "cells": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "invalid-769",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n LD HL,769\n CALL sv_retain\n XOR A\n JP machine_exit\n",
+    "exitCode": 4,
+    "stderr": "Z80 runtime error at case.pl line 1.\n",
+    "tstates": 280976,
+    "pool": {
+      "live": 0,
+      "free": 512,
+      "highWater": 0
+    },
+    "cells": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "invalid-65535",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n LD HL,65535\n CALL sv_retain\n XOR A\n JP machine_exit\n",
+    "exitCode": 4,
+    "stderr": "Z80 runtime error at case.pl line 1.\n",
+    "tstates": 280976,
+    "pool": {
+      "live": 0,
+      "free": 512,
+      "highWater": 0
+    },
+    "cells": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "immutable-owners",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n\n LD HL,0\n CALL sv_retain\n CALL sv_release\n LD HL,1\n LD (IMAGE_SV_COUNT),HL\n CALL sv_retain\n CALL sv_release\n XOR A\n JP machine_exit\n",
+    "exitCode": 0,
+    "stderr": "",
+    "tstates": 279380,
+    "pool": {
+      "live": 0,
+      "free": 512,
+      "highWater": 0
+    },
+    "cells": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "name": "PV-owner-survives-scope",
+    "kind": "Z80 helper test",
+    "assembly": "; M11 compiler and runtime: independent SV ownership and reusable pool.\n; m2_ helper names are retained for direct comparison with M2.\n; The source compiler owns the reset vector.\nORG 0\n    JP ownership_test_boot\nINCLUDE \"m20-runtime.asm\"\nORG 0x2000\nENTRY ownership_test_boot\nINCLUDE \"shared/source-parser.inc\"\nINCLUDE \"shared/expression-actions.inc\"\nINCLUDE \"m4-actions.inc\"\nINCLUDE \"m5-actions.inc\"\nINCLUDE \"m6-actions.inc\"\nINCLUDE \"shared/string-actions.inc\"\nINCLUDE \"shared/sub-actions.inc\"\n\nINCLUDE \"shared/general-expressions-actions.inc\"\nINCLUDE \"shared/array-actions.inc\"\nINCLUDE \"shared/string-builtins-lexer.inc\"\nINCLUDE \"shared/list-operators-tail.inc\"\nINCLUDE \"shared/substr-alias-create.inc\"\nINCLUDE \"shared/compiler-support.inc\"\n\nORG 0x4000\nm20_compile_extension_start:\nINCLUDE \"m20-table-readers.inc\"\nINCLUDE \"shared/closure-actions.inc\"\nINCLUDE \"shared/array-lexer.inc\"\nINCLUDE \"shared/reference-actions.inc\"\nINCLUDE \"shared/reference-lexer.inc\"\nINCLUDE \"shared/loop-actions.inc\"\nINCLUDE \"shared/hash-actions.inc\"\nINCLUDE \"shared/argument-actions.inc\"\nINCLUDE \"shared/string-builtins-actions.inc\"\nINCLUDE \"shared/list-operators-actions.inc\"\nINCLUDE \"../build/m20/parser-actions.inc\"\nINCLUDE \"shared/constant-selection.inc\"\nm20_compile_extension_end:\nORG 0xD000\nINCLUDE \"../build/m20/parser-tables.inc\"\nINCLUDE \"shared/constant-subroutines.inc\"\nINCLUDE \"shared/packed-table-readers.inc\"\nINCLUDE \"shared/compile-collection.inc\"\nm14_table_region_end:\nORG 0x5000\nm20_loop_code_start:\nINCLUDE \"shared/loop-runtime.inc\"\nINCLUDE \"shared/hash-runtime.inc\"\nINCLUDE \"shared/hash-lexer.inc\"\nINCLUDE \"shared/reference-runtime.inc\"\nINCLUDE \"shared/string-builtins-runtime.inc\"\nINCLUDE \"shared/list-operators-unwind.inc\"\nINCLUDE \"shared/constant-folding.inc\"\nINCLUDE \"shared/substr-alias-range.inc\"\nm20_loop_code_end:\nORG 0x00C0\n    DW 0x505A,ABI_VERSION,0,0,0,0\n\nORG 0xF000\nm20_extension_start:\nINCLUDE \"shared/argument-runtime.inc\"\nINCLUDE \"shared/array-sigil-lexer.inc\"\nINCLUDE \"shared/list-operators-runtime.inc\"\nINCLUDE \"shared/substr-alias-state.inc\"\nm20_extension_end:\n\nORG 0x6000\nownership_test_boot:\n DI\n LD SP,CPU_STACK_TOP\n CALL m3_init\n CALL sv_pool_slots_init\n CALL pv_storage_init\n LD HL,1\n LD (ERROR_LINE),HL\n LD HL,VALUE_BASE\n LD (VALUE_SP),HL\n LD (VALUE_HIGH_WATER),HL\n LD HL,SCOPE_BASE\n LD (SCOPE_SP),HL\n LD (SCOPE_HIGH_WATER),HL\n LD A,2\n OUT (PORT_PHASE),A\n\n LD BC,3\n CALL pv_alloc\n LD (HL),97\n INC HL\n LD (HL),98\n INC HL\n LD (HL),99\n DEC HL\n DEC HL\n LD (0xC010),HL\n CALL sv_alloc\n LD (PAD_BASE+4),HL\n LD (0xC000),HL\n CALL sv_retain\n CALL resolve_sv\n LD (HL),SV_PV\n INC HL\n INC HL\n LD DE,(0xC010)\n LD (HL),E\n INC HL\n LD (HL),D\n INC HL\n LD (HL),3\n LD HL,1\n LD (PAD_COUNT),HL\n LD (PAD_BASE+2),HL\n LD (SCOPE_BASE),HL\n LD HL,SCOPE_BASE+2\n LD (SCOPE_SP),HL\n LD IX,NAME_BASE\n CALL pp_leave\n LD HL,(HEAP_LIVE)\n LD (0xC002),HL\n LD HL,(0xC000)\n CALL m10_string_view\n LD A,(HL)\n LD (0xC004),A\n LD HL,(0xC000)\n CALL sv_release\n LD HL,(HEAP_LIVE)\n LD (0xC006),HL\n LD HL,(HEAP_BASE)\n LD (0xC008),HL\n LD BC,3\n CALL pv_alloc\n LD (0xC00A),HL\n XOR A\n JP machine_exit\n",
+    "exitCode": 0,
+    "stderr": "",
+    "tstates": 286894,
+    "pool": {
+      "live": 0,
+      "free": 512,
+      "highWater": 1
+    },
+    "cells": [
+      257,
+      1,
+      97,
+      0,
+      4096,
+      16388,
+      0,
+      0,
+      16388,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+]

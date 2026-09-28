@@ -4,28 +4,28 @@ pp_logic:
     PUSH HL
     LD A,(IX+0)
     CP OP_DOR
-    JP Z,m13_logic_defined
+    JR Z,m13_logic_defined
     CALL sv_truth
-    JP m13_logic_decide
+    JR m13_logic_decide
 m13_logic_defined:
     CALL resolve_sv
     LD A,(HL)
 m13_logic_decide:
     OR A
     LD A,0
-    JP Z,m13_logic_boolean
+    JR Z,m13_logic_boolean
     INC A
 m13_logic_boolean:
     LD B,A
     LD A,(IX+0)
     CP OP_AND
     LD A,B
-    JP NZ,m13_logic_or
+    JR NZ,m13_logic_or
     XOR 1
 m13_logic_or:
     OR A
     POP HL
-    JP Z,m13_logic_right
+    JR Z,m13_logic_right
     CALL push_owned_sv
     LD L,(IX+10)
     LD H,(IX+11)
@@ -75,7 +75,7 @@ m13_threeway:
     OR A
     JP Z,m3_push_number
     CP 1
-    JP NZ,m13_threeway_positive
+    JR NZ,m13_threeway_positive
     DEC HL
     JP m3_push_number
 m13_threeway_positive:
@@ -90,7 +90,7 @@ pp_string_compare:
     CALL pop_sv
     LD (EXPR_LEFT_ID),HL
     CALL m13_string_order
-    JP m13_string_result
+    JR m13_string_result
 m13_string_order:
     LD HL,(EXPR_LEFT_ID)
     CALL resolve_sv
@@ -101,10 +101,10 @@ m13_string_order:
     CALL m10_string_view
     LD (EXPR_LEFT_LEN),BC
     POP AF
-    JP Z,m13_left_view_ready
+    JR Z,m13_left_view_ready
     LD A,B
     OR C
-    JP Z,m13_left_view_ready
+    JR Z,m13_left_view_ready
     LD DE,EXPR_VIEW_BUFFER
     LDIR
     LD HL,EXPR_VIEW_BUFFER
@@ -117,7 +117,7 @@ m13_left_view_ready:
     LD HL,(EXPR_LEFT_LEN)
     OR A
     SBC HL,BC
-    JP NC,m13_min_right
+    JR NC,m13_min_right
     LD BC,(EXPR_LEFT_LEN)
 m13_min_right:
     POP DE
@@ -125,15 +125,15 @@ m13_min_right:
 m13_string_bytes:
     LD A,B
     OR C
-    JP Z,m13_string_lengths
+    JR Z,m13_string_lengths
     LD A,(DE)
     CP (HL)
-    JP C,m13_string_greater
-    JP NZ,m13_string_less
+    JR C,m13_string_greater
+    JR NZ,m13_string_less
     INC HL
     INC DE
     DEC BC
-    JP m13_string_bytes
+    JR m13_string_bytes
 m13_string_lengths:
     LD HL,(EXPR_LEFT_LEN)
     LD DE,(EXPR_RIGHT_LEN)
@@ -141,7 +141,7 @@ m13_string_lengths:
     SBC HL,DE
     LD C,0
     RET Z
-    JP C,m13_string_less
+    JR C,m13_string_less
 m13_string_greater:
     LD C,2
     RET

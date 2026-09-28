@@ -1,7 +1,7 @@
 ; Same expression/list fragment contract as PRINT. Arguments run first.
 m6_action_warn:
     LD A,OP_WARN
-    JP m6_action_diagnostic
+    JR m6_action_diagnostic
 m6_action_die:
     LD A,OP_DIE
 m6_action_diagnostic:

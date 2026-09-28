@@ -88,12 +88,11 @@ for(const n of [128,129])test('capture table capacity '+n,()=>{
  const {o}=execute('captures-'+n,source,n===128?{}:{code:47,message:'Z80 capture table capacity error',compileError:true});
  assert.equal(o.templates.length,128);
 });
-for(const n of [40,100,150])test('cascading release and CPU stack guard '+n,()=>{
+for(const n of [40,100,150])test('cascading release uses a bounded CPU stack '+n,()=>{
  const source=`my $f;my $i=0;while($i<${n}){my $old=$f;$f=sub{$old};$i++;}$f=0;print $i;`;
- const {o,r}=execute('release-chain-'+n,source,{...(n>=100?{code:8,message:'Z80 runtime error'}:{stdout:String(n)}),maxTstates:100_000_000,traceLimit:0});
- assert.ok(o.cpuHighWaterBytes<=abi.CPU_STACK_TOP-abi.CPU_STACK_MIN);
- if(n<100){assert.equal(o.heap.used,0);assert.equal(o.codePool.live,0);comparePerl('release-chain-'+n,source,String(n));}
- else assert.ok(o.heap.used>0,'fatal errors preserve the partially released state');
+ const {o,r}=execute('release-chain-'+n,source,{stdout:String(n),maxTstates:100_000_000,traceLimit:0});
+ assert.ok(o.cpuHighWaterBytes<=96,'release does not grow the CPU stack with chain depth');
+ assert.equal(o.heap.used,0);assert.equal(o.codePool.live,0);comparePerl('release-chain-'+n,source,String(n));
  assert.ok([...r.writes.keys()].every(a=>a>=abi.IMAGE_HEADER),'no writes below the image header');
 });
 for(const n of [100,103])test('code and PV compete for the shared heap '+n,()=>{

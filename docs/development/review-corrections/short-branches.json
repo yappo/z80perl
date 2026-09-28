@@ -1,0 +1,4898 @@
+[
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 50,
+    "oldAddress": 361,
+    "old": "JP Z,runops_done"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 94,
+    "oldAddress": 448,
+    "old": "JP runops"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 125,
+    "oldAddress": 500,
+    "old": "JP C,resolve_op_valid"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 141,
+    "oldAddress": 522,
+    "old": "JP NZ,m16_resolve_nonundef"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 158,
+    "oldAddress": 547,
+    "old": "JP Z,sv_resolve_undef"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 161,
+    "oldAddress": 553,
+    "old": "JP C,m3_resolve_constant"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 162,
+    "oldAddress": 556,
+    "old": "JP NZ,sv_resolve_dynamic"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 165,
+    "oldAddress": 561,
+    "old": "JP Z,m3_resolve_constant"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 188,
+    "oldAddress": 598,
+    "old": "JP C,m3_constant_valid"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 252,
+    "oldAddress": 695,
+    "old": "JP Z,m14_print_static"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 254,
+    "oldAddress": 701,
+    "old": "JP print_argument"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 306,
+    "oldAddress": 809,
+    "old": "JP Z,print_argument"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 332,
+    "oldAddress": 852,
+    "old": "JP Z,print_argument"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 337,
+    "oldAddress": 860,
+    "old": "JP print_bytes"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 346,
+    "oldAddress": 870,
+    "old": "JP C,m10_check_heap_string"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 351,
+    "oldAddress": 880,
+    "old": "JP C,error_string"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 355,
+    "oldAddress": 886,
+    "old": "JP C,error_string"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 359,
+    "oldAddress": 895,
+    "old": "JP C,string_valid"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 360,
+    "oldAddress": 898,
+    "old": "JP NZ,error_string"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 376,
+    "oldAddress": 919,
+    "old": "JP C,error_string"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 379,
+    "oldAddress": 925,
+    "old": "JP C,error_string"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 389,
+    "oldAddress": 939,
+    "old": "JP runtime_error"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 392,
+    "oldAddress": 944,
+    "old": "JP runtime_error"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 395,
+    "oldAddress": 949,
+    "old": "JP runtime_error"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 398,
+    "oldAddress": 954,
+    "old": "JP runtime_error"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 401,
+    "oldAddress": 959,
+    "old": "JP runtime_error"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 404,
+    "oldAddress": 964,
+    "old": "JP runtime_error"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 407,
+    "oldAddress": 969,
+    "old": "JP runtime_error"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 410,
+    "oldAddress": 974,
+    "old": "JP runtime_error"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 413,
+    "oldAddress": 979,
+    "old": "JP runtime_error"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 416,
+    "oldAddress": 984,
+    "old": "JP runtime_error"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 433,
+    "oldAddress": 1016,
+    "old": "JP stopped"
+  },
+  {
+    "file": "runtime/shared/sv-ownership.inc",
+    "line": 36,
+    "oldAddress": 1278,
+    "old": "JP NZ,sv_pool_init_loop"
+  },
+  {
+    "file": "runtime/shared/sv-ownership.inc",
+    "line": 60,
+    "oldAddress": 1323,
+    "old": "JP C,sv_is_static"
+  },
+  {
+    "file": "runtime/shared/sv-ownership.inc",
+    "line": 61,
+    "oldAddress": 1326,
+    "old": "JP NZ,sv_is_pool"
+  },
+  {
+    "file": "runtime/shared/sv-ownership.inc",
+    "line": 64,
+    "oldAddress": 1331,
+    "old": "JP Z,sv_is_static"
+  },
+  {
+    "file": "runtime/shared/sv-ownership.inc",
+    "line": 79,
+    "oldAddress": 1349,
+    "old": "JP NC,sv_owner_done"
+  },
+  {
+    "file": "runtime/shared/sv-ownership.inc",
+    "line": 103,
+    "oldAddress": 1381,
+    "old": "JP NC,sv_owner_done"
+  },
+  {
+    "file": "runtime/shared/sv-ownership.inc",
+    "line": 120,
+    "oldAddress": 1404,
+    "old": "JP NZ,sv_owner_done"
+  },
+  {
+    "file": "runtime/shared/sv-ownership.inc",
+    "line": 146,
+    "oldAddress": 1455,
+    "old": "JP sv_owner_done"
+  },
+  {
+    "file": "runtime/shared/sv-ownership.inc",
+    "line": 186,
+    "oldAddress": 1522,
+    "old": "JP C,sv_alloc_done"
+  },
+  {
+    "file": "runtime/shared/sv-ownership.inc",
+    "line": 206,
+    "oldAddress": 1555,
+    "old": "JP C,binding_pad"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 28,
+    "oldAddress": 1717,
+    "old": "JP Z,m3_number_undef"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 48,
+    "oldAddress": 1744,
+    "old": "JP Z,m3_truth_iv"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 50,
+    "oldAddress": 1749,
+    "old": "JP Z,m3_truth_true"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 52,
+    "oldAddress": 1754,
+    "old": "JP Z,m3_truth_true"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 75,
+    "oldAddress": 1786,
+    "old": "JP NZ,m3_truth_true"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 78,
+    "oldAddress": 1792,
+    "old": "JP Z,m3_truth_false"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 92,
+    "oldAddress": 1806,
+    "old": "JP m3_truth_true"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 107,
+    "oldAddress": 1824,
+    "old": "JP Z,m3_print_magnitude"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 132,
+    "oldAddress": 1881,
+    "old": "JP C,m3_stdout_digit_ready"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 134,
+    "oldAddress": 1885,
+    "old": "JP m3_stdout_digit_loop"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 139,
+    "oldAddress": 1892,
+    "old": "JP NZ,m3_stdout_digit_emit"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 170,
+    "oldAddress": 1931,
+    "old": "JP NZ,m9_target_existing"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 219,
+    "oldAddress": 2016,
+    "old": "JP m3_store_update"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 279,
+    "oldAddress": 2115,
+    "old": "JP m3_push_number"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 284,
+    "oldAddress": 2124,
+    "old": "JP m3_push_number"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 287,
+    "oldAddress": 2130,
+    "old": "JP m3_push_number"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 291,
+    "oldAddress": 2139,
+    "old": "JP m3_push_number"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 300,
+    "oldAddress": 2154,
+    "old": "JP Z,m3_multiply_skip"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 308,
+    "oldAddress": 2167,
+    "old": "JP NZ,m3_multiply_loop"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 336,
+    "oldAddress": 2216,
+    "old": "JP NC,m3_divide_set"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 338,
+    "oldAddress": 2220,
+    "old": "JP m3_divide_next"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 343,
+    "oldAddress": 2225,
+    "old": "JP NZ,m3_divide_loop"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 384,
+    "oldAddress": 2304,
+    "old": "JP Z,m3_error_scope"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 385,
+    "oldAddress": 2307,
+    "old": "JP C,m3_error_scope"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 411,
+    "oldAddress": 2349,
+    "old": "JP NZ,m3_leave_next"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 427,
+    "oldAddress": 2374,
+    "old": "JP m3_leave_scan"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 8,
+    "oldAddress": 2488,
+    "old": "JP NZ,m4_compare_signs"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 11,
+    "oldAddress": 2494,
+    "old": "JP Z,m4_compare_equal"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 12,
+    "oldAddress": 2497,
+    "old": "JP C,m4_compare_less"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 13,
+    "oldAddress": 2500,
+    "old": "JP m4_compare_greater"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 16,
+    "oldAddress": 2505,
+    "old": "JP NZ,m4_compare_less"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 19,
+    "oldAddress": 2510,
+    "old": "JP m4_compare_result"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 22,
+    "oldAddress": 2515,
+    "old": "JP m4_compare_result"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 32,
+    "oldAddress": 2535,
+    "old": "JP C,m13_compare_kind_ready"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 36,
+    "oldAddress": 2542,
+    "old": "JP Z,m4_equal_result"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 38,
+    "oldAddress": 2547,
+    "old": "JP Z,m4_not_equal_result"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 40,
+    "oldAddress": 2552,
+    "old": "JP Z,m4_less_result"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 42,
+    "oldAddress": 2557,
+    "old": "JP Z,m4_less_equal_result"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 44,
+    "oldAddress": 2562,
+    "old": "JP Z,m4_greater_result"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 47,
+    "oldAddress": 2568,
+    "old": "JP NZ,m4_compare_true"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 48,
+    "oldAddress": 2571,
+    "old": "JP m4_compare_false"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 52,
+    "oldAddress": 2576,
+    "old": "JP Z,m4_compare_true"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 53,
+    "oldAddress": 2579,
+    "old": "JP m4_compare_false"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 57,
+    "oldAddress": 2584,
+    "old": "JP NZ,m4_compare_true"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 58,
+    "oldAddress": 2587,
+    "old": "JP m4_compare_false"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 62,
+    "oldAddress": 2593,
+    "old": "JP Z,m4_compare_true"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 63,
+    "oldAddress": 2596,
+    "old": "JP m4_compare_false"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 67,
+    "oldAddress": 2602,
+    "old": "JP NZ,m4_compare_true"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 68,
+    "oldAddress": 2605,
+    "old": "JP m4_compare_false"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 72,
+    "oldAddress": 2611,
+    "old": "JP Z,m4_compare_true"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 90,
+    "oldAddress": 2650,
+    "old": "JP Z,m16_condition_ready"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 94,
+    "oldAddress": 2656,
+    "old": "JP Z,m4_branch_false"
+  },
+  {
+    "file": "runtime/m4-values.inc",
+    "line": 97,
+    "oldAddress": 2665,
+    "old": "JP m4_branch_cleanup"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 5,
+    "oldAddress": 2698,
+    "old": "JP m6_diagnostic"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 13,
+    "oldAddress": 2714,
+    "old": "JP Z,m14_diag_static"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 15,
+    "oldAddress": 2720,
+    "old": "JP m6_argument"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 66,
+    "oldAddress": 2828,
+    "old": "JP Z,m6_argument"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 68,
+    "oldAddress": 2833,
+    "old": "JP Z,m6_integer"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 92,
+    "oldAddress": 2871,
+    "old": "JP Z,m6_argument"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 98,
+    "oldAddress": 2882,
+    "old": "JP m6_bytes"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 114,
+    "oldAddress": 2905,
+    "old": "JP Z,m6_magnitude"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 140,
+    "oldAddress": 2965,
+    "old": "JP Z,m6_finish"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 142,
+    "oldAddress": 2969,
+    "old": "JP NZ,m6_location"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 147,
+    "oldAddress": 2979,
+    "old": "JP Z,m6_default_message"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 161,
+    "oldAddress": 3010,
+    "old": "JP Z,m11_warn_result"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 22,
+    "oldAddress": 3105,
+    "old": "JP C,pv_static"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 26,
+    "oldAddress": 3114,
+    "old": "JP NC,pv_static"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 47,
+    "oldAddress": 3139,
+    "old": "JP Z,pv_header_found"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 64,
+    "oldAddress": 3169,
+    "old": "JP pv_header_scan"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 84,
+    "oldAddress": 3194,
+    "old": "JP Z,pv_retain_payload"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 86,
+    "oldAddress": 3199,
+    "old": "JP NZ,pv_owner_done"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 95,
+    "oldAddress": 3211,
+    "old": "JP NC,pv_owner_done"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 132,
+    "oldAddress": 3271,
+    "old": "JP NZ,pv_owner_done"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 140,
+    "oldAddress": 3283,
+    "old": "JP NC,pv_owner_done"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 155,
+    "oldAddress": 3302,
+    "old": "JP NZ,pv_owner_done"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 164,
+    "oldAddress": 3324,
+    "old": "JP pv_owner_done"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 182,
+    "oldAddress": 3347,
+    "old": "JP NZ,pv_coalesce_next"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 186,
+    "oldAddress": 3356,
+    "old": "JP Z,pv_coalesce_end"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 194,
+    "oldAddress": 3366,
+    "old": "JP NZ,pv_coalesce_next"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 208,
+    "oldAddress": 3384,
+    "old": "JP pv_coalesce_scan"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 217,
+    "oldAddress": 3397,
+    "old": "JP pv_coalesce_scan"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 251,
+    "oldAddress": 3447,
+    "old": "JP NZ,pv_alloc_next"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 257,
+    "oldAddress": 3459,
+    "old": "JP C,pv_alloc_next"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 264,
+    "oldAddress": 3470,
+    "old": "JP C,pv_alloc_whole"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 297,
+    "oldAddress": 3526,
+    "old": "JP C,pv_alloc_peak_done"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 313,
+    "oldAddress": 3553,
+    "old": "JP NC,pv_error_capacity"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 3,
+    "oldAddress": 3605,
+    "old": "JP m10_join"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 33,
+    "oldAddress": 3664,
+    "old": "JP C,m10_measured"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 42,
+    "oldAddress": 3686,
+    "old": "JP m10_measure"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 52,
+    "oldAddress": 3711,
+    "old": "JP C,m10_copied"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 55,
+    "oldAddress": 3716,
+    "old": "JP Z,m10_copy"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 59,
+    "oldAddress": 3729,
+    "old": "JP m10_copy"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 82,
+    "oldAddress": 3772,
+    "old": "JP Z,m10_join_ready"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 85,
+    "oldAddress": 3781,
+    "old": "JP m10_join_release"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 95,
+    "oldAddress": 3803,
+    "old": "JP Z,m10_views_end"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 114,
+    "oldAddress": 3830,
+    "old": "JP Z,m10_iv_view"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 120,
+    "oldAddress": 3844,
+    "old": "JP Z,m10_empty_view"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 144,
+    "oldAddress": 3880,
+    "old": "JP NZ,m10_empty_view"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 155,
+    "oldAddress": 3899,
+    "old": "JP Z,m10_iv_magnitude"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 187,
+    "oldAddress": 3967,
+    "old": "JP C,m10_iv_digit_ready"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 189,
+    "oldAddress": 3971,
+    "old": "JP m10_iv_digit_loop"
+  },
+  {
+    "file": "runtime/shared/string-values.inc",
+    "line": 194,
+    "oldAddress": 3978,
+    "old": "JP NZ,m10_iv_digit_emit"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 41,
+    "oldAddress": 4114,
+    "old": "JP Z,m11_wants_no"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 47,
+    "oldAddress": 4126,
+    "old": "JP Z,m11_wants_no"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 60,
+    "oldAddress": 4140,
+    "old": "JP Z,m11_clone_undef"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 84,
+    "oldAddress": 4176,
+    "old": "JP NC,m11_record_done"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 141,
+    "oldAddress": 4272,
+    "old": "JP Z,m11_assignment_result"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 154,
+    "oldAddress": 4299,
+    "old": "JP NZ,m11_before_copy"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 157,
+    "oldAddress": 4307,
+    "old": "JP NZ,m11_before_copy"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 186,
+    "oldAddress": 4362,
+    "old": "JP C,m11_function_valid"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 223,
+    "oldAddress": 4429,
+    "old": "JP m12_enter_code"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 281,
+    "oldAddress": 4562,
+    "old": "JP C,m11_call_peak_ready"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 293,
+    "oldAddress": 4589,
+    "old": "JP Z,m11_call_saved"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 300,
+    "oldAddress": 4602,
+    "old": "JP NZ,m11_call_save_next"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 331,
+    "oldAddress": 4651,
+    "old": "JP m11_call_save_loop"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 352,
+    "oldAddress": 4683,
+    "old": "JP Z,m11_return_empty"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 356,
+    "oldAddress": 4693,
+    "old": "JP NC,m11_return_discard"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 361,
+    "oldAddress": 4706,
+    "old": "JP m11_return_finish"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 368,
+    "oldAddress": 4719,
+    "old": "JP m11_return_finish"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 390,
+    "oldAddress": 4757,
+    "old": "JP Z,m11_return_restore"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 394,
+    "oldAddress": 4769,
+    "old": "JP m11_return_finish"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 432,
+    "oldAddress": 4835,
+    "old": "JP Z,m11_return_restored"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 451,
+    "oldAddress": 4862,
+    "old": "JP m11_restore_pad_loop"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 490,
+    "oldAddress": 4923,
+    "old": "JP NZ,m11_undefined_name"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 10,
+    "oldAddress": 5189,
+    "old": "JP C,m12_unit_valid"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 39,
+    "oldAddress": 5242,
+    "old": "JP Z,m12_prepare_main"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 49,
+    "oldAddress": 5256,
+    "old": "JP Z,m12_prepare_next"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 67,
+    "oldAddress": 5293,
+    "old": "JP m12_prepare_loop"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 83,
+    "oldAddress": 5318,
+    "old": "JP NZ,m12_main_seed_next"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 107,
+    "oldAddress": 5347,
+    "old": "JP m12_main_seed_loop"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 119,
+    "oldAddress": 5368,
+    "old": "JP Z,m12_scan_end"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 135,
+    "oldAddress": 5395,
+    "old": "JP NZ,m12_scan_next"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 149,
+    "oldAddress": 5416,
+    "old": "JP C,m12_captures_counted"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 153,
+    "oldAddress": 5426,
+    "old": "JP m12_count_captures"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 172,
+    "oldAddress": 5469,
+    "old": "JP C,m12_code_ready"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 182,
+    "oldAddress": 5496,
+    "old": "JP m12_capture_values"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 192,
+    "oldAddress": 5515,
+    "old": "JP C,m12_code_peak_ready"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 202,
+    "oldAddress": 5529,
+    "old": "JP Z,m12_capture_current"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 208,
+    "oldAddress": 5541,
+    "old": "JP Z,m12_capture_seed"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 232,
+    "oldAddress": 5578,
+    "old": "JP NZ,m12_seed_exists"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 319,
+    "oldAddress": 5732,
+    "old": "JP C,m12_save_done"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 363,
+    "oldAddress": 5785,
+    "old": "JP m12_install_loop"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 443,
+    "oldAddress": 5895,
+    "old": "JP Z,m12_release_finished"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 457,
+    "oldAddress": 5913,
+    "old": "JP m12_release_capture_loop"
+  },
+  {
+    "file": "runtime/shared/closure-runtime.inc",
+    "line": 510,
+    "oldAddress": 6102,
+    "old": "JP C,m12_hex_store"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 7,
+    "oldAddress": 6131,
+    "old": "JP Z,m13_logic_defined"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 9,
+    "oldAddress": 6137,
+    "old": "JP m13_logic_decide"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 16,
+    "oldAddress": 6147,
+    "old": "JP Z,m13_logic_boolean"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 23,
+    "oldAddress": 6158,
+    "old": "JP NZ,m13_logic_or"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 28,
+    "oldAddress": 6165,
+    "old": "JP Z,m13_logic_right"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 78,
+    "oldAddress": 6259,
+    "old": "JP NZ,m13_threeway_positive"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 104,
+    "oldAddress": 6309,
+    "old": "JP Z,m13_left_view_ready"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 107,
+    "oldAddress": 6314,
+    "old": "JP Z,m13_left_view_ready"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 120,
+    "oldAddress": 6345,
+    "old": "JP NC,m13_min_right"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 128,
+    "oldAddress": 6358,
+    "old": "JP Z,m13_string_lengths"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 131,
+    "oldAddress": 6363,
+    "old": "JP C,m13_string_greater"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 132,
+    "oldAddress": 6366,
+    "old": "JP NZ,m13_string_less"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 136,
+    "oldAddress": 6372,
+    "old": "JP m13_string_bytes"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 144,
+    "oldAddress": 6388,
+    "old": "JP C,m13_string_less"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 16,
+    "oldAddress": 6486,
+    "old": "JP NC,m14_mark_peak"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 53,
+    "oldAddress": 6552,
+    "old": "JP Z,m14_list_result"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 62,
+    "oldAddress": 6571,
+    "old": "JP Z,m14_list_done"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 65,
+    "oldAddress": 6580,
+    "old": "JP m14_list_release"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 77,
+    "oldAddress": 6608,
+    "old": "JP Z,m14_avref_ready"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 104,
+    "oldAddress": 6662,
+    "old": "JP Z,m14_av_empty"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 106,
+    "oldAddress": 6667,
+    "old": "JP Z,m17_vector_read"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 137,
+    "oldAddress": 6723,
+    "old": "JP m14_av_read"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 141,
+    "oldAddress": 6732,
+    "old": "JP NZ,m14_av_list"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 172,
+    "oldAddress": 6789,
+    "old": "JP m14_av_list_loop"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 211,
+    "oldAddress": 6839,
+    "old": "JP Z,m14_release_vector"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 221,
+    "oldAddress": 6853,
+    "old": "JP m14_release_elements"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 237,
+    "oldAddress": 6883,
+    "old": "JP Z,m14_capacity_known"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 258,
+    "oldAddress": 6912,
+    "old": "JP NZ,m14_capacity_grow"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 266,
+    "oldAddress": 6927,
+    "old": "JP NC,m14_capacity_ready"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 268,
+    "oldAddress": 6931,
+    "old": "JP m14_capacity_grow"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 275,
+    "oldAddress": 6942,
+    "old": "JP C,m14_capacity_allocate"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 294,
+    "oldAddress": 6978,
+    "old": "JP Z,m14_capacity_replace"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 335,
+    "oldAddress": 7052,
+    "old": "JP Z,m14_element_read"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 337,
+    "oldAddress": 7058,
+    "old": "JP m14_element_index"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 343,
+    "oldAddress": 7069,
+    "old": "JP Z,m14_element_positive"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 347,
+    "oldAddress": 7079,
+    "old": "JP NZ,m14_element_negative"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 353,
+    "oldAddress": 7092,
+    "old": "JP C,m14_element_exists"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 355,
+    "oldAddress": 7099,
+    "old": "JP Z,m14_element_undef"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 369,
+    "oldAddress": 7124,
+    "old": "JP NZ,m14_element_value"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 371,
+    "oldAddress": 7131,
+    "old": "JP Z,m14_element_undef"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 408,
+    "oldAddress": 7203,
+    "old": "JP Z,m14_store_ordered"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 478,
+    "oldAddress": 7324,
+    "old": "JP m14_freeze_loop"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 515,
+    "oldAddress": 7404,
+    "old": "JP Z,m14_assign_array"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 519,
+    "oldAddress": 7417,
+    "old": "JP m14_assign_target_loop"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 581,
+    "oldAddress": 7541,
+    "old": "JP m14_assign_array_loop"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 591,
+    "oldAddress": 7560,
+    "old": "JP Z,m14_assign_return_targets"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 594,
+    "oldAddress": 7569,
+    "old": "JP m14_assign_release_rhs"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 603,
+    "oldAddress": 7588,
+    "old": "JP Z,m14_assign_return_done"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 613,
+    "oldAddress": 7606,
+    "old": "JP Z,m14_assign_return_release"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 617,
+    "oldAddress": 7615,
+    "old": "JP Z,m17_assign_return_hv"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 619,
+    "oldAddress": 7620,
+    "old": "JP Z,m14_assign_return_av"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 622,
+    "oldAddress": 7627,
+    "old": "JP m14_assign_return_loop"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 630,
+    "oldAddress": 7642,
+    "old": "JP m14_assign_return_release"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 640,
+    "oldAddress": 7657,
+    "old": "JP m14_assign_return_loop"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 643,
+    "oldAddress": 7663,
+    "old": "JP Z,m14_assign_scalar_done"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 654,
+    "oldAddress": 7687,
+    "old": "JP Z,m14_assign_move_done"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 686,
+    "oldAddress": 7764,
+    "old": "JP Z,m14_push_at_end"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 693,
+    "oldAddress": 7775,
+    "old": "JP Z,m14_push_front_ready"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 706,
+    "oldAddress": 7797,
+    "old": "JP m14_push_index"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 720,
+    "oldAddress": 7827,
+    "old": "JP Z,m14_push_done"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 741,
+    "oldAddress": 7864,
+    "old": "JP m14_push_loop"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 757,
+    "oldAddress": 7902,
+    "old": "JP Z,m14_pop_done"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 763,
+    "oldAddress": 7919,
+    "old": "JP Z,m14_pop_index"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 775,
+    "oldAddress": 7943,
+    "old": "JP Z,m14_pop_ready"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 782,
+    "oldAddress": 7954,
+    "old": "JP Z,m14_pop_ready"
+  },
+  {
+    "file": "runtime/shared/array-runtime.inc",
+    "line": 834,
+    "oldAddress": 8109,
+    "old": "JP Z,m14_update_push"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 33,
+    "oldAddress": 8266,
+    "old": "JP C,m2_validate_done"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 35,
+    "oldAddress": 8271,
+    "old": "JP Z,m2_validate"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 37,
+    "oldAddress": 8276,
+    "old": "JP Z,m2_validate"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 39,
+    "oldAddress": 8281,
+    "old": "JP Z,m2_validate"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 44,
+    "oldAddress": 8294,
+    "old": "JP m2_validate"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 77,
+    "oldAddress": 8371,
+    "old": "JP NC,m2_eof"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 93,
+    "oldAddress": 8394,
+    "old": "JP NZ,m2_take_done"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 111,
+    "oldAddress": 8424,
+    "old": "JP C,m2_token_start"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 113,
+    "oldAddress": 8429,
+    "old": "JP Z,m2_skip"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 115,
+    "oldAddress": 8434,
+    "old": "JP Z,m2_skip"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 117,
+    "oldAddress": 8439,
+    "old": "JP Z,m2_skip"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 119,
+    "oldAddress": 8444,
+    "old": "JP Z,m2_skip"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 121,
+    "oldAddress": 8449,
+    "old": "JP NZ,m2_token_start"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 124,
+    "oldAddress": 8455,
+    "old": "JP C,m2_token_start"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 126,
+    "oldAddress": 8460,
+    "old": "JP NZ,m2_comment"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 127,
+    "oldAddress": 8463,
+    "old": "JP m2_lex"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 130,
+    "oldAddress": 8469,
+    "old": "JP m2_lex"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 169,
+    "oldAddress": 8566,
+    "old": "JP C,m3_lex_operator"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 211,
+    "oldAddress": 8668,
+    "old": "JP m2_emit_token"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 215,
+    "oldAddress": 8676,
+    "old": "JP m2_emit_token"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 219,
+    "oldAddress": 8684,
+    "old": "JP m2_emit_token"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 223,
+    "oldAddress": 8692,
+    "old": "JP m2_emit_token"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 273,
+    "oldAddress": 8798,
+    "old": "JP Z,m2_word_yes"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 275,
+    "oldAddress": 8803,
+    "old": "JP C,m2_word_no"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 279,
+    "oldAddress": 8811,
+    "old": "JP C,m2_word_no"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 283,
+    "oldAddress": 8819,
+    "old": "JP C,m2_word_no"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 300,
+    "oldAddress": 8847,
+    "old": "JP C,m2_word_loop"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 362,
+    "oldAddress": 10118,
+    "old": "JP NZ,m2_have_token"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 372,
+    "oldAddress": 10141,
+    "old": "JP Z,m2_default_action"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 377,
+    "oldAddress": 10153,
+    "old": "JP NC,m2_default_action"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 388,
+    "oldAddress": 10174,
+    "old": "JP Z,m2_shift"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 393,
+    "oldAddress": 10184,
+    "old": "JP m2_reduce"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 400,
+    "oldAddress": 10198,
+    "old": "JP m2_reduce"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 452,
+    "oldAddress": 10314,
+    "old": "JP C,m2_goto_ready"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 472,
+    "oldAddress": 10342,
+    "old": "JP NZ,m2_table_miss"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 485,
+    "oldAddress": 10366,
+    "old": "JP NZ,m2_table_miss"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 525,
+    "oldAddress": 10442,
+    "old": "JP C,m2_frame_done"
+  },
+  {
+    "file": "runtime/shared/keyword-scan.inc",
+    "line": 20,
+    "oldAddress": 8886,
+    "old": "JP NZ,m4_keyword_skip"
+  },
+  {
+    "file": "runtime/shared/keyword-scan.inc",
+    "line": 31,
+    "oldAddress": 8902,
+    "old": "JP NZ,m4_keyword_skip"
+  },
+  {
+    "file": "runtime/shared/keyword-scan.inc",
+    "line": 37,
+    "oldAddress": 8910,
+    "old": "JP NZ,m4_keyword_bytes"
+  },
+  {
+    "file": "runtime/shared/keyword-scan.inc",
+    "line": 46,
+    "oldAddress": 8928,
+    "old": "JP m4_keyword_next"
+  },
+  {
+    "file": "runtime/shared/branch-operators.inc",
+    "line": 15,
+    "oldAddress": 9265,
+    "old": "JP C,m4_assign_token"
+  },
+  {
+    "file": "runtime/shared/branch-operators.inc",
+    "line": 19,
+    "oldAddress": 9275,
+    "old": "JP NZ,m4_assign_token"
+  },
+  {
+    "file": "runtime/shared/branch-operators.inc",
+    "line": 38,
+    "oldAddress": 9319,
+    "old": "JP C,m4_lt_token"
+  },
+  {
+    "file": "runtime/shared/branch-operators.inc",
+    "line": 40,
+    "oldAddress": 9324,
+    "old": "JP NZ,m4_lt_token"
+  },
+  {
+    "file": "runtime/shared/branch-operators.inc",
+    "line": 53,
+    "oldAddress": 9354,
+    "old": "JP C,m4_gt_token"
+  },
+  {
+    "file": "runtime/shared/branch-operators.inc",
+    "line": 55,
+    "oldAddress": 9359,
+    "old": "JP NZ,m4_gt_token"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 12,
+    "oldAddress": 9395,
+    "old": "JP NZ,m10_quote_open"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 25,
+    "oldAddress": 9423,
+    "old": "JP Z,m10_q_mode"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 43,
+    "oldAddress": 9466,
+    "old": "JP m10_quote_open"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 49,
+    "oldAddress": 9475,
+    "old": "JP Z,m10_skip_one"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 51,
+    "oldAddress": 9480,
+    "old": "JP Z,m10_skip_one"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 53,
+    "oldAddress": 9485,
+    "old": "JP Z,m10_skip_one"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 58,
+    "oldAddress": 9494,
+    "old": "JP m10_skip_space"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 62,
+    "oldAddress": 9502,
+    "old": "JP NZ,m10_print_looked"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 65,
+    "oldAddress": 9508,
+    "old": "JP C,m10_print_looked"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 67,
+    "oldAddress": 9513,
+    "old": "JP NZ,m10_print_comment"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 68,
+    "oldAddress": 9516,
+    "old": "JP m10_print_token"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 95,
+    "oldAddress": 9577,
+    "old": "JP NZ,m10_quote_take"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 105,
+    "oldAddress": 9597,
+    "old": "JP Z,m10_quote_escape"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 108,
+    "oldAddress": 9604,
+    "old": "JP Z,m10_quote_simple_end"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 111,
+    "oldAddress": 9610,
+    "old": "JP Z,m10_quote_open_brace"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 113,
+    "oldAddress": 9615,
+    "old": "JP NZ,m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 121,
+    "oldAddress": 9631,
+    "old": "JP m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 127,
+    "oldAddress": 9642,
+    "old": "JP m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 135,
+    "oldAddress": 9656,
+    "old": "JP m10_quote_scan"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 142,
+    "oldAddress": 9671,
+    "old": "JP Z,m10_quote_double_escape"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 145,
+    "oldAddress": 9677,
+    "old": "JP Z,m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 149,
+    "oldAddress": 9685,
+    "old": "JP Z,m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 153,
+    "oldAddress": 9693,
+    "old": "JP Z,m10_quote_preserve_escape"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 155,
+    "oldAddress": 9698,
+    "old": "JP Z,m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 161,
+    "oldAddress": 9708,
+    "old": "JP m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 165,
+    "oldAddress": 9714,
+    "old": "JP Z,m10_quote_lf"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 167,
+    "oldAddress": 9719,
+    "old": "JP Z,m10_quote_cr"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 169,
+    "oldAddress": 9724,
+    "old": "JP Z,m10_quote_tab"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 171,
+    "oldAddress": 9729,
+    "old": "JP Z,m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 173,
+    "oldAddress": 9734,
+    "old": "JP Z,m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 175,
+    "oldAddress": 9739,
+    "old": "JP Z,m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 177,
+    "oldAddress": 9744,
+    "old": "JP Z,m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 199,
+    "oldAddress": 9788,
+    "old": "JP Z,m10_quote_single_closed"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 203,
+    "oldAddress": 9799,
+    "old": "JP Z,m10_quote_end_token"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 230,
+    "oldAddress": 9856,
+    "old": "JP NZ,m10_interp_first"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 238,
+    "oldAddress": 9875,
+    "old": "JP C,m10_interp_word"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 251,
+    "oldAddress": 9907,
+    "old": "JP C,m10_interp_scan"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 259,
+    "oldAddress": 9927,
+    "old": "JP Z,m10_interp_unbraced"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 263,
+    "oldAddress": 9938,
+    "old": "JP m10_interp_ready"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 271,
+    "oldAddress": 9956,
+    "old": "JP Z,m13_interp_colon"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 275,
+    "oldAddress": 9966,
+    "old": "JP NZ,m10_interp_ready"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 302,
+    "oldAddress": 10020,
+    "old": "JP m10_interp_ready"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 7,
+    "oldAddress": 10461,
+    "old": "JP m3_copy_sem"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 25,
+    "oldAddress": 10495,
+    "old": "JP m3_copy_sem"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 44,
+    "oldAddress": 10533,
+    "old": "JP m3_copy_sem"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 91,
+    "oldAddress": 10646,
+    "old": "JP m3_leaf"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 104,
+    "oldAddress": 10680,
+    "old": "JP m3_leaf"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 115,
+    "oldAddress": 10697,
+    "old": "JP m3_binary"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 118,
+    "oldAddress": 10702,
+    "old": "JP m3_binary"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 121,
+    "oldAddress": 10707,
+    "old": "JP m3_binary"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 146,
+    "oldAddress": 10773,
+    "old": "JP m3_expression_result"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 184,
+    "oldAddress": 10864,
+    "old": "JP m3_statement_node"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 198,
+    "oldAddress": 10898,
+    "old": "JP Z,m3_my_flags"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 204,
+    "oldAddress": 10910,
+    "old": "JP m3_statement_node"
+  },
+  {
+    "file": "runtime/shared/expression-actions.inc",
+    "line": 213,
+    "oldAddress": 10931,
+    "old": "JP NZ,m3_statement_expression"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 14,
+    "oldAddress": 10983,
+    "old": "JP m4_set_lines"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 35,
+    "oldAddress": 11013,
+    "old": "JP m4_set_lines"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 111,
+    "oldAddress": 11187,
+    "old": "JP Z,m4_empty_block"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 122,
+    "oldAddress": 11223,
+    "old": "JP m4_block_child"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 147,
+    "oldAddress": 11276,
+    "old": "JP m4_comparison_kind"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 150,
+    "oldAddress": 11282,
+    "old": "JP m4_comparison_kind"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 153,
+    "oldAddress": 11288,
+    "old": "JP m4_comparison_kind"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 156,
+    "oldAddress": 11294,
+    "old": "JP m4_comparison_kind"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 159,
+    "oldAddress": 11300,
+    "old": "JP m4_comparison_kind"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 171,
+    "oldAddress": 11321,
+    "old": "JP m4_signed_constant"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 182,
+    "oldAddress": 11345,
+    "old": "JP Z,m4_signed_ready"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 244,
+    "oldAddress": 11506,
+    "old": "JP Z,m4_no_alternative"
+  },
+  {
+    "file": "runtime/m4-actions.inc",
+    "line": 255,
+    "oldAddress": 11542,
+    "old": "JP m4_false_edge"
+  },
+  {
+    "file": "runtime/m6-actions.inc",
+    "line": 4,
+    "oldAddress": 11738,
+    "old": "JP m6_action_diagnostic"
+  },
+  {
+    "file": "runtime/shared/string-actions.inc",
+    "line": 16,
+    "oldAddress": 11798,
+    "old": "JP m10_print_build"
+  },
+  {
+    "file": "runtime/shared/string-actions.inc",
+    "line": 22,
+    "oldAddress": 11811,
+    "old": "JP m10_print_build"
+  },
+  {
+    "file": "runtime/shared/string-actions.inc",
+    "line": 32,
+    "oldAddress": 11827,
+    "old": "JP NZ,m10_print_arguments_ready"
+  },
+  {
+    "file": "runtime/shared/string-actions.inc",
+    "line": 65,
+    "oldAddress": 11900,
+    "old": "JP NZ,m10_quoted_build"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 7,
+    "oldAddress": 11998,
+    "old": "JP NZ,m11_word_ready"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 10,
+    "oldAddress": 12006,
+    "old": "JP Z,m11_word_ready"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 31,
+    "oldAddress": 12045,
+    "old": "JP NZ,m11_skip_comment"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 32,
+    "oldAddress": 12048,
+    "old": "JP m11_skip_trivia"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 45,
+    "oldAddress": 12067,
+    "old": "JP NZ,m11_function_existing"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 134,
+    "oldAddress": 12261,
+    "old": "JP Z,m12_anon_finish"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 186,
+    "oldAddress": 12391,
+    "old": "JP m11_return_build"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 220,
+    "oldAddress": 12451,
+    "old": "JP Z,m11_tail_last"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 225,
+    "oldAddress": 12461,
+    "old": "JP Z,m11_tail_skip_leave"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 236,
+    "oldAddress": 12475,
+    "old": "JP m11_tail_siblings"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 247,
+    "oldAddress": 12489,
+    "old": "JP Z,m11_tail_expression"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 251,
+    "oldAddress": 12499,
+    "old": "JP Z,m11_tail_enter_address"
+  },
+  {
+    "file": "runtime/shared/sub-actions.inc",
+    "line": 280,
+    "oldAddress": 12540,
+    "old": "JP m11_mark_tail"
+  },
+  {
+    "file": "runtime/shared/general-expressions-actions.inc",
+    "line": 149,
+    "oldAddress": 12951,
+    "old": "JP m13_short"
+  },
+  {
+    "file": "runtime/shared/general-expressions-actions.inc",
+    "line": 152,
+    "oldAddress": 12956,
+    "old": "JP m13_short"
+  },
+  {
+    "file": "runtime/shared/general-expressions-actions.inc",
+    "line": 260,
+    "oldAddress": 13244,
+    "old": "JP m13_check_condition_tree"
+  },
+  {
+    "file": "runtime/shared/general-expressions-actions.inc",
+    "line": 270,
+    "oldAddress": 13261,
+    "old": "JP NZ,m14_condition_children"
+  },
+  {
+    "file": "runtime/shared/general-expressions-actions.inc",
+    "line": 291,
+    "oldAddress": 13292,
+    "old": "JP m13_check_condition_tree"
+  },
+  {
+    "file": "runtime/shared/general-expressions-actions.inc",
+    "line": 327,
+    "oldAddress": 13381,
+    "old": "JP NZ,m13_intro_next"
+  },
+  {
+    "file": "runtime/shared/general-expressions-actions.inc",
+    "line": 332,
+    "oldAddress": 13390,
+    "old": "JP NZ,m13_intro_next"
+  },
+  {
+    "file": "runtime/shared/general-expressions-actions.inc",
+    "line": 338,
+    "oldAddress": 13400,
+    "old": "JP m13_intro_scan"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 32,
+    "oldAddress": 13509,
+    "old": "JP m14_combine_list"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 65,
+    "oldAddress": 13592,
+    "old": "JP m14_array_leaf"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 73,
+    "oldAddress": 13605,
+    "old": "JP m14_rekind"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 127,
+    "oldAddress": 13704,
+    "old": "JP Z,m14_lvalue_scalar"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 129,
+    "oldAddress": 13709,
+    "old": "JP Z,m14_lvalue_scalar"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 133,
+    "oldAddress": 13719,
+    "old": "JP Z,m14_lvalue_done"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 135,
+    "oldAddress": 13724,
+    "old": "JP Z,m14_lvalue_element"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 137,
+    "oldAddress": 13729,
+    "old": "JP Z,m14_lvalue_array"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 139,
+    "oldAddress": 13734,
+    "old": "JP Z,m14_lvalue_done"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 141,
+    "oldAddress": 13739,
+    "old": "JP Z,m14_lvalue_done"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 143,
+    "oldAddress": 13744,
+    "old": "JP Z,m14_lvalue_element"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 157,
+    "oldAddress": 13765,
+    "old": "JP Z,m14_lvalue_done"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 160,
+    "oldAddress": 13774,
+    "old": "JP m14_lvalue_children"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 169,
+    "oldAddress": 13786,
+    "old": "JP m14_lvalue_done"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 175,
+    "oldAddress": 13796,
+    "old": "JP m14_lvalue_done"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 179,
+    "oldAddress": 13802,
+    "old": "JP m14_lvalue_done"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 198,
+    "oldAddress": 13841,
+    "old": "JP Z,m14_action_list_assign"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 200,
+    "oldAddress": 13846,
+    "old": "JP Z,m14_action_list_assign"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 202,
+    "oldAddress": 13851,
+    "old": "JP Z,m14_action_list_assign"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 204,
+    "oldAddress": 13856,
+    "old": "JP Z,m14_action_list_assign"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 206,
+    "oldAddress": 13861,
+    "old": "JP Z,m14_action_list_assign"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 208,
+    "oldAddress": 13866,
+    "old": "JP Z,m14_action_list_assign"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 210,
+    "oldAddress": 13871,
+    "old": "JP Z,m14_action_list_assign"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 235,
+    "oldAddress": 13939,
+    "old": "JP m14_build_list_assign"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 305,
+    "oldAddress": 14117,
+    "old": "JP m14_my_item"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 341,
+    "oldAddress": 14204,
+    "old": "JP m14_compound"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 344,
+    "oldAddress": 14209,
+    "old": "JP m14_compound"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 347,
+    "oldAddress": 14214,
+    "old": "JP m14_compound"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 350,
+    "oldAddress": 14219,
+    "old": "JP m14_compound"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 390,
+    "oldAddress": 14321,
+    "old": "JP Z,m14_scalar_lvalue_ok"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 392,
+    "oldAddress": 14326,
+    "old": "JP Z,m14_scalar_lvalue_ok"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 394,
+    "oldAddress": 14331,
+    "old": "JP Z,m14_scalar_lvalue_ok"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 396,
+    "oldAddress": 14336,
+    "old": "JP Z,m14_scalar_lvalue_ok"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 398,
+    "oldAddress": 14341,
+    "old": "JP Z,m14_scalar_lvalue_ok"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 400,
+    "oldAddress": 14346,
+    "old": "JP Z,m14_scalar_lvalue_ok"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 408,
+    "oldAddress": 14362,
+    "old": "JP m14_preupdate"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 415,
+    "oldAddress": 14375,
+    "old": "JP m14_update"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 418,
+    "oldAddress": 14380,
+    "old": "JP m14_postupdate"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 434,
+    "oldAddress": 14409,
+    "old": "JP m14_push_bare"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 445,
+    "oldAddress": 14435,
+    "old": "JP m14_push_build"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 448,
+    "oldAddress": 14439,
+    "old": "JP m14_push_call"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 459,
+    "oldAddress": 14465,
+    "old": "JP m14_push_build"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 462,
+    "oldAddress": 14471,
+    "old": "JP m14_push_empty"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 495,
+    "oldAddress": 14554,
+    "old": "JP m14_pop_bare"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 501,
+    "oldAddress": 14565,
+    "old": "JP m14_pop_build"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 504,
+    "oldAddress": 14569,
+    "old": "JP m14_pop_call"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 566,
+    "oldAddress": 14673,
+    "old": "JP m14_mark_call_item"
+  },
+  {
+    "file": "runtime/shared/list-operators-tail.inc",
+    "line": 16,
+    "oldAddress": 14738,
+    "old": "JP Z,m20_tail_last"
+  },
+  {
+    "file": "runtime/shared/list-operators-tail.inc",
+    "line": 21,
+    "oldAddress": 14748,
+    "old": "JP Z,m20_tail_skip_leave"
+  },
+  {
+    "file": "runtime/shared/list-operators-tail.inc",
+    "line": 32,
+    "oldAddress": 14762,
+    "old": "JP m20_tail_siblings"
+  },
+  {
+    "file": "runtime/shared/list-operators-tail.inc",
+    "line": 45,
+    "oldAddress": 14781,
+    "old": "JP Z,m20_tail_expression"
+  },
+  {
+    "file": "runtime/shared/list-operators-tail.inc",
+    "line": 49,
+    "oldAddress": 14791,
+    "old": "JP Z,m20_tail_enter_address"
+  },
+  {
+    "file": "runtime/shared/list-operators-tail.inc",
+    "line": 79,
+    "oldAddress": 14834,
+    "old": "JP m20_mark_tail"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 12,
+    "oldAddress": 14927,
+    "old": "JP NC,m2_error_op_capacity"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 29,
+    "oldAddress": 14953,
+    "old": "JP m2_link"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 47,
+    "oldAddress": 14976,
+    "old": "JP m2_fail"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 51,
+    "oldAddress": 14984,
+    "old": "JP m2_fail"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 55,
+    "oldAddress": 14992,
+    "old": "JP m2_fail"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 59,
+    "oldAddress": 15000,
+    "old": "JP m2_fail"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 63,
+    "oldAddress": 15008,
+    "old": "JP m2_fail"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 67,
+    "oldAddress": 15016,
+    "old": "JP m2_fail"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 71,
+    "oldAddress": 15024,
+    "old": "JP m2_fail"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 106,
+    "oldAddress": 15107,
+    "old": "JP m2_write_message"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 112,
+    "oldAddress": 15115,
+    "old": "JP C,m2_decimal_ready"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 114,
+    "oldAddress": 15119,
+    "old": "JP m2_decimal_loop"
+  },
+  {
+    "file": "runtime/shared/compiler-support.inc",
+    "line": 119,
+    "oldAddress": 15126,
+    "old": "JP NZ,m2_decimal_emit"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 17,
+    "oldAddress": 15387,
+    "old": "JP C,m3_single_plus"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 21,
+    "oldAddress": 15397,
+    "old": "JP NZ,m3_single_plus"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 31,
+    "oldAddress": 15419,
+    "old": "JP C,m3_single_minus"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 35,
+    "oldAddress": 15429,
+    "old": "JP Z,m12_arrow_token"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 37,
+    "oldAddress": 15434,
+    "old": "JP NZ,m3_single_minus"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 91,
+    "oldAddress": 15546,
+    "old": "JP C,m3_integer_end"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 93,
+    "oldAddress": 15551,
+    "old": "JP C,m3_integer_end"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 95,
+    "oldAddress": 15556,
+    "old": "JP C,m3_integer_loop"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 102,
+    "oldAddress": 15565,
+    "old": "JP Z,m3_integer_suffix"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 108,
+    "oldAddress": 15579,
+    "old": "JP C,m3_integer_ready"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 137,
+    "oldAddress": 15644,
+    "old": "JP C,m3_variable_first"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 148,
+    "oldAddress": 15670,
+    "old": "JP C,m3_variable_end"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 150,
+    "oldAddress": 15676,
+    "old": "JP C,m3_variable_loop"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 175,
+    "oldAddress": 15729,
+    "old": "JP C,m3_name_compare"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 176,
+    "oldAddress": 15732,
+    "old": "JP Z,m3_name_compare"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 177,
+    "oldAddress": 15735,
+    "old": "JP m3_name_new"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 184,
+    "oldAddress": 15749,
+    "old": "JP NZ,m3_name_next"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 194,
+    "oldAddress": 15766,
+    "old": "JP NZ,m3_name_next"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 204,
+    "oldAddress": 15784,
+    "old": "JP NZ,m3_name_next"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 210,
+    "oldAddress": 15792,
+    "old": "JP NZ,m3_name_bytes"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 267,
+    "oldAddress": 15889,
+    "old": "JP Z,m3_resolve_global"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 274,
+    "oldAddress": 15901,
+    "old": "JP NZ,m3_pad_next"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 284,
+    "oldAddress": 15916,
+    "old": "JP NZ,m3_pad_next"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 303,
+    "oldAddress": 15949,
+    "old": "JP m3_pad_scan"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 314,
+    "oldAddress": 15967,
+    "old": "JP Z,m3_new_global"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 359,
+    "oldAddress": 16046,
+    "old": "JP NZ,m3_declare_allocate"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 363,
+    "oldAddress": 16052,
+    "old": "JP NZ,m3_declare_allocate"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 440,
+    "oldAddress": 16186,
+    "old": "JP Z,m3_hide_done"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 452,
+    "oldAddress": 16203,
+    "old": "JP NZ,m3_hide_next"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 461,
+    "oldAddress": 16218,
+    "old": "JP m3_hide_scan"
+  },
+  {
+    "file": "runtime/shared/closure-actions.inc",
+    "line": 28,
+    "oldAddress": 16587,
+    "old": "JP m12_new_unit"
+  },
+  {
+    "file": "runtime/shared/closure-actions.inc",
+    "line": 42,
+    "oldAddress": 16624,
+    "old": "JP m12_build_refcall"
+  },
+  {
+    "file": "runtime/shared/closure-actions.inc",
+    "line": 78,
+    "oldAddress": 16694,
+    "old": "JP Z,m12_capture_append"
+  },
+  {
+    "file": "runtime/shared/closure-actions.inc",
+    "line": 90,
+    "oldAddress": 16711,
+    "old": "JP NZ,m12_capture_next"
+  },
+  {
+    "file": "runtime/shared/closure-actions.inc",
+    "line": 97,
+    "oldAddress": 16723,
+    "old": "JP Z,m12_capture_found"
+  },
+  {
+    "file": "runtime/shared/closure-actions.inc",
+    "line": 104,
+    "oldAddress": 16733,
+    "old": "JP m12_capture_find"
+  },
+  {
+    "file": "runtime/shared/closure-actions.inc",
+    "line": 108,
+    "oldAddress": 16738,
+    "old": "JP m12_capture_outer"
+  },
+  {
+    "file": "runtime/shared/closure-actions.inc",
+    "line": 115,
+    "oldAddress": 16751,
+    "old": "JP NC,m12_error_captures"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 25,
+    "oldAddress": 16881,
+    "old": "JP m14_paren_keyword"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 28,
+    "oldAddress": 16887,
+    "old": "JP m14_paren_keyword"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 44,
+    "oldAddress": 16915,
+    "old": "JP Z,m14_qw_opened"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 67,
+    "oldAddress": 16966,
+    "old": "JP NZ,m14_qw_not_closed"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 75,
+    "oldAddress": 16981,
+    "old": "JP Z,m14_qw_word"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 90,
+    "oldAddress": 17013,
+    "old": "JP Z,m14_qw_word_end"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 92,
+    "oldAddress": 17018,
+    "old": "JP Z,m14_qw_word_end"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 94,
+    "oldAddress": 17023,
+    "old": "JP Z,m14_qw_word_end"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 97,
+    "oldAddress": 17030,
+    "old": "JP Z,m14_qw_close_inner"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 100,
+    "oldAddress": 17037,
+    "old": "JP NZ,m14_qw_take"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 107,
+    "oldAddress": 17052,
+    "old": "JP NZ,m14_qw_append"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 112,
+    "oldAddress": 17064,
+    "old": "JP Z,m14_qw_escaped"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 115,
+    "oldAddress": 17071,
+    "old": "JP Z,m14_qw_escaped"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 118,
+    "oldAddress": 17078,
+    "old": "JP Z,m14_qw_escaped"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 120,
+    "oldAddress": 17083,
+    "old": "JP m14_qw_append"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 125,
+    "oldAddress": 17092,
+    "old": "JP m14_qw_scan"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 130,
+    "oldAddress": 17100,
+    "old": "JP Z,m14_qw_word_end"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 133,
+    "oldAddress": 17107,
+    "old": "JP m14_qw_take"
+  },
+  {
+    "file": "runtime/shared/reference-actions.inc",
+    "line": 7,
+    "oldAddress": 17141,
+    "old": "JP m18_unary"
+  },
+  {
+    "file": "runtime/shared/reference-actions.inc",
+    "line": 11,
+    "oldAddress": 17149,
+    "old": "JP m18_unary"
+  },
+  {
+    "file": "runtime/shared/reference-actions.inc",
+    "line": 15,
+    "oldAddress": 17157,
+    "old": "JP m18_deref"
+  },
+  {
+    "file": "runtime/shared/reference-actions.inc",
+    "line": 19,
+    "oldAddress": 17165,
+    "old": "JP m18_deref"
+  },
+  {
+    "file": "runtime/shared/reference-actions.inc",
+    "line": 56,
+    "oldAddress": 17240,
+    "old": "JP m18_raw_root"
+  },
+  {
+    "file": "runtime/shared/reference-actions.inc",
+    "line": 69,
+    "oldAddress": 17263,
+    "old": "JP m18_index"
+  },
+  {
+    "file": "runtime/shared/reference-actions.inc",
+    "line": 94,
+    "oldAddress": 17320,
+    "old": "JP m18_anon"
+  },
+  {
+    "file": "runtime/shared/reference-lexer.inc",
+    "line": 33,
+    "oldAddress": 17456,
+    "old": "JP Z,m18_emit_deref"
+  },
+  {
+    "file": "runtime/shared/reference-lexer.inc",
+    "line": 62,
+    "oldAddress": 17509,
+    "old": "JP Z,m18_anon_hash_token"
+  },
+  {
+    "file": "runtime/shared/loop-actions.inc",
+    "line": 5,
+    "oldAddress": 17540,
+    "old": "JP m16_control_leaf"
+  },
+  {
+    "file": "runtime/shared/loop-actions.inc",
+    "line": 8,
+    "oldAddress": 17545,
+    "old": "JP m16_control_leaf"
+  },
+  {
+    "file": "runtime/shared/loop-actions.inc",
+    "line": 21,
+    "oldAddress": 17573,
+    "old": "JP m16_invert_condition"
+  },
+  {
+    "file": "runtime/shared/loop-actions.inc",
+    "line": 32,
+    "oldAddress": 17593,
+    "old": "JP m16_wrap_while"
+  },
+  {
+    "file": "runtime/shared/loop-actions.inc",
+    "line": 56,
+    "oldAddress": 17659,
+    "old": "JP m16_set_exit"
+  },
+  {
+    "file": "runtime/shared/loop-actions.inc",
+    "line": 113,
+    "oldAddress": 17788,
+    "old": "JP m16_header_ready"
+  },
+  {
+    "file": "runtime/shared/loop-actions.inc",
+    "line": 126,
+    "oldAddress": 17825,
+    "old": "JP m16_header_ready"
+  },
+  {
+    "file": "runtime/shared/loop-actions.inc",
+    "line": 163,
+    "oldAddress": 17918,
+    "old": "JP m16_build_for"
+  },
+  {
+    "file": "runtime/shared/hash-actions.inc",
+    "line": 39,
+    "oldAddress": 18321,
+    "old": "JP m17_builtin"
+  },
+  {
+    "file": "runtime/shared/hash-actions.inc",
+    "line": 52,
+    "oldAddress": 18341,
+    "old": "JP NZ,m18_hash_rekind"
+  },
+  {
+    "file": "runtime/shared/hash-actions.inc",
+    "line": 66,
+    "oldAddress": 18364,
+    "old": "JP m17_builtin_call"
+  },
+  {
+    "file": "runtime/shared/hash-actions.inc",
+    "line": 74,
+    "oldAddress": 18377,
+    "old": "JP m17_rekind_root"
+  },
+  {
+    "file": "runtime/shared/hash-actions.inc",
+    "line": 77,
+    "oldAddress": 18382,
+    "old": "JP m17_element_builtin"
+  },
+  {
+    "file": "runtime/shared/hash-actions.inc",
+    "line": 87,
+    "oldAddress": 18400,
+    "old": "JP NZ,m18_named_element_builtin"
+  },
+  {
+    "file": "runtime/shared/hash-actions.inc",
+    "line": 90,
+    "oldAddress": 18406,
+    "old": "JP m17_rekind_root"
+  },
+  {
+    "file": "runtime/shared/hash-actions.inc",
+    "line": 95,
+    "oldAddress": 18415,
+    "old": "JP m17_rekind_root"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 11,
+    "oldAddress": 18432,
+    "old": "JP NZ,m15_not_argument"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 18,
+    "oldAddress": 18441,
+    "old": "JP NZ,m15_not_argument"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 22,
+    "oldAddress": 18447,
+    "old": "JP NZ,m15_not_argument"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 25,
+    "oldAddress": 18453,
+    "old": "JP NZ,m15_not_argument"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 44,
+    "oldAddress": 18488,
+    "old": "JP m15_default_pop"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 99,
+    "oldAddress": 18609,
+    "old": "JP m15_build_refcall"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 135,
+    "oldAddress": 18691,
+    "old": "JP Z,m15_argument_scalar"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 137,
+    "oldAddress": 18696,
+    "old": "JP Z,m15_argument_scalar"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 139,
+    "oldAddress": 18701,
+    "old": "JP Z,m15_argument_done"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 141,
+    "oldAddress": 18706,
+    "old": "JP Z,m15_argument_array"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 143,
+    "oldAddress": 18711,
+    "old": "JP Z,m15_argument_array"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 145,
+    "oldAddress": 18716,
+    "old": "JP Z,m15_argument_array"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 147,
+    "oldAddress": 18721,
+    "old": "JP Z,m15_argument_array"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 149,
+    "oldAddress": 18726,
+    "old": "JP Z,m15_argument_array"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 151,
+    "oldAddress": 18731,
+    "old": "JP Z,m15_argument_array"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 153,
+    "oldAddress": 18736,
+    "old": "JP Z,m15_argument_array"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 155,
+    "oldAddress": 18741,
+    "old": "JP Z,m15_argument_array"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 157,
+    "oldAddress": 18746,
+    "old": "JP Z,m15_argument_array"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 159,
+    "oldAddress": 18751,
+    "old": "JP Z,m15_argument_children"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 161,
+    "oldAddress": 18756,
+    "old": "JP Z,m15_argument_right"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 163,
+    "oldAddress": 18761,
+    "old": "JP Z,m15_argument_right"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 165,
+    "oldAddress": 18766,
+    "old": "JP Z,m15_argument_right"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 167,
+    "oldAddress": 18771,
+    "old": "JP Z,m15_argument_branches"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 176,
+    "oldAddress": 18783,
+    "old": "JP m15_argument_done"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 180,
+    "oldAddress": 18790,
+    "old": "JP Z,m16_argument_deferred"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 183,
+    "oldAddress": 18796,
+    "old": "JP Z,m17_argument_element"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 185,
+    "oldAddress": 18801,
+    "old": "JP Z,m17_argument_element"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 187,
+    "oldAddress": 18806,
+    "old": "JP Z,m17_argument_element"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 189,
+    "oldAddress": 18811,
+    "old": "JP NZ,m16_argument_deferred"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 194,
+    "oldAddress": 18819,
+    "old": "JP m15_argument_done"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 198,
+    "oldAddress": 18825,
+    "old": "JP m15_argument_done"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 209,
+    "oldAddress": 18838,
+    "old": "JP Z,m15_argument_done"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 212,
+    "oldAddress": 18847,
+    "old": "JP m15_argument_walk"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 216,
+    "oldAddress": 18856,
+    "old": "JP m15_argument_done"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 219,
+    "oldAddress": 18862,
+    "old": "JP m15_argument_walk"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 228,
+    "oldAddress": 18870,
+    "old": "JP Z,m15_context_done"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 232,
+    "oldAddress": 18879,
+    "old": "JP Z,m15_context_call"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 234,
+    "oldAddress": 18884,
+    "old": "JP Z,m15_context_call"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 240,
+    "oldAddress": 18899,
+    "old": "JP Z,m15_context_flag"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 242,
+    "oldAddress": 18904,
+    "old": "JP Z,m15_context_flag"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 244,
+    "oldAddress": 18909,
+    "old": "JP Z,m15_context_flag"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 246,
+    "oldAddress": 18914,
+    "old": "JP Z,m15_context_flag"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 248,
+    "oldAddress": 18919,
+    "old": "JP Z,m15_context_flag"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 250,
+    "oldAddress": 18924,
+    "old": "JP Z,m15_context_flag"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 252,
+    "oldAddress": 18929,
+    "old": "JP Z,m15_context_flag"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 268,
+    "oldAddress": 18957,
+    "old": "JP m15_context_done"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 277,
+    "oldAddress": 18970,
+    "old": "JP Z,m15_set_flag"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 281,
+    "oldAddress": 18978,
+    "old": "JP Z,m15_set_flag"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 285,
+    "oldAddress": 18986,
+    "old": "JP Z,m15_set_flag"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 294,
+    "oldAddress": 18997,
+    "old": "JP m15_context_done"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 306,
+    "oldAddress": 19013,
+    "old": "JP Z,m15_context_done"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 313,
+    "oldAddress": 19024,
+    "old": "JP Z,m15_context_item"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 315,
+    "oldAddress": 19029,
+    "old": "JP Z,m15_context_item"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 318,
+    "oldAddress": 19036,
+    "old": "JP Z,m15_context_item"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 321,
+    "oldAddress": 19042,
+    "old": "JP Z,m15_context_item"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 326,
+    "oldAddress": 19053,
+    "old": "JP m15_context_items"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 341,
+    "oldAddress": 19081,
+    "old": "JP m15_context_branch_loop"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 372,
+    "oldAddress": 19121,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 374,
+    "oldAddress": 19126,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 376,
+    "oldAddress": 19131,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 378,
+    "oldAddress": 19136,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 380,
+    "oldAddress": 19141,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 382,
+    "oldAddress": 19146,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 384,
+    "oldAddress": 19151,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 386,
+    "oldAddress": 19156,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 388,
+    "oldAddress": 19161,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 390,
+    "oldAddress": 19166,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 392,
+    "oldAddress": 19171,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 394,
+    "oldAddress": 19176,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 396,
+    "oldAddress": 19181,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 398,
+    "oldAddress": 19186,
+    "old": "JP Z,m15_mark_discard"
+  },
+  {
+    "file": "runtime/shared/string-builtins-actions.inc",
+    "line": 17,
+    "oldAddress": 19241,
+    "old": "JP m19_action_args_append"
+  },
+  {
+    "file": "runtime/shared/string-builtins-actions.inc",
+    "line": 43,
+    "oldAddress": 19304,
+    "old": "JP m19_append_args"
+  },
+  {
+    "file": "runtime/shared/string-builtins-actions.inc",
+    "line": 79,
+    "oldAddress": 19390,
+    "old": "JP m19_index_build"
+  },
+  {
+    "file": "runtime/shared/string-builtins-actions.inc",
+    "line": 89,
+    "oldAddress": 19410,
+    "old": "JP m19_fixed_build"
+  },
+  {
+    "file": "runtime/shared/string-builtins-actions.inc",
+    "line": 93,
+    "oldAddress": 19419,
+    "old": "JP m19_substr_build"
+  },
+  {
+    "file": "runtime/shared/string-builtins-actions.inc",
+    "line": 105,
+    "oldAddress": 19440,
+    "old": "JP NZ,m19_substr_read"
+  },
+  {
+    "file": "runtime/shared/string-builtins-actions.inc",
+    "line": 120,
+    "oldAddress": 19470,
+    "old": "JP m19_join_build"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 4,
+    "oldAddress": 19485,
+    "old": "JP m20_block_action"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 7,
+    "oldAddress": 19490,
+    "old": "JP m20_block_action"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 18,
+    "oldAddress": 19516,
+    "old": "JP m20_build"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 32,
+    "oldAddress": 19549,
+    "old": "JP NZ,m20_build"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 43,
+    "oldAddress": 19570,
+    "old": "JP NZ,m20_body_ready"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 47,
+    "oldAddress": 19578,
+    "old": "JP Z,m20_body_ready"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 58,
+    "oldAddress": 19598,
+    "old": "JP NZ,m20_body_ready"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 66,
+    "oldAddress": 19616,
+    "old": "JP NZ,m20_tail_scalar"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 77,
+    "oldAddress": 19640,
+    "old": "JP NZ,m20_name_a_ready"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 85,
+    "oldAddress": 19660,
+    "old": "JP NZ,m20_name_b_ready"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 115,
+    "oldAddress": 19741,
+    "old": "JP Z,m20_no_body_link"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 151,
+    "oldAddress": 19819,
+    "old": "JP NZ,m20_context_not_void"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 168,
+    "oldAddress": 19838,
+    "old": "JP Z,m20_check_brace"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 170,
+    "oldAddress": 19843,
+    "old": "JP Z,m20_check_brace"
+  },
+  {
+    "file": "runtime/shared/list-operators-actions.inc",
+    "line": 172,
+    "oldAddress": 19848,
+    "old": "JP NZ,m20_brace_done"
+  },
+  {
+    "file": "runtime/shared/constant-selection.inc",
+    "line": 9,
+    "oldAddress": 20307,
+    "old": "JP NZ,fold_selection_condition"
+  },
+  {
+    "file": "runtime/shared/constant-selection.inc",
+    "line": 19,
+    "oldAddress": 20329,
+    "old": "JP Z,fold_selection_left"
+  },
+  {
+    "file": "runtime/shared/constant-selection.inc",
+    "line": 24,
+    "oldAddress": 20341,
+    "old": "JP Z,fold_selection_ternary"
+  },
+  {
+    "file": "runtime/shared/constant-selection.inc",
+    "line": 27,
+    "oldAddress": 20347,
+    "old": "JP Z,fold_selection_and"
+  },
+  {
+    "file": "runtime/shared/constant-selection.inc",
+    "line": 31,
+    "oldAddress": 20353,
+    "old": "JP Z,fold_selection_left"
+  },
+  {
+    "file": "runtime/shared/constant-selection.inc",
+    "line": 33,
+    "oldAddress": 20359,
+    "old": "JP fold_selection_copy"
+  },
+  {
+    "file": "runtime/shared/constant-selection.inc",
+    "line": 38,
+    "oldAddress": 20367,
+    "old": "JP NZ,fold_selection_copy"
+  },
+  {
+    "file": "runtime/shared/constant-selection.inc",
+    "line": 40,
+    "oldAddress": 20373,
+    "old": "JP fold_selection_copy"
+  },
+  {
+    "file": "runtime/shared/constant-selection.inc",
+    "line": 58,
+    "oldAddress": 20402,
+    "old": "JP NZ,fold_const_ready"
+  },
+  {
+    "file": "runtime/shared/constant-subroutines.inc",
+    "line": 45,
+    "oldAddress": 59065,
+    "old": "JP NZ,fold_sub_not_constant"
+  },
+  {
+    "file": "runtime/shared/constant-subroutines.inc",
+    "line": 50,
+    "oldAddress": 59076,
+    "old": "JP Z,fold_sub_not_constant"
+  },
+  {
+    "file": "runtime/shared/constant-subroutines.inc",
+    "line": 59,
+    "oldAddress": 59099,
+    "old": "JP NZ,fold_sub_not_constant"
+  },
+  {
+    "file": "runtime/shared/constant-subroutines.inc",
+    "line": 67,
+    "oldAddress": 59116,
+    "old": "JP NZ,fold_sub_scan"
+  },
+  {
+    "file": "runtime/shared/constant-subroutines.inc",
+    "line": 74,
+    "oldAddress": 59131,
+    "old": "JP NZ,fold_sub_value_ready"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 52,
+    "oldAddress": 20581,
+    "old": "JP NZ,m16_enter_for"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 64,
+    "oldAddress": 20618,
+    "old": "JP NZ,m16_enter_body"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 160,
+    "oldAddress": 20825,
+    "old": "JP Z,m16_literal_undef"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 162,
+    "oldAddress": 20831,
+    "old": "JP m16_install_iterator"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 195,
+    "oldAddress": 20886,
+    "old": "JP Z,m16_unwind_scopes"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 199,
+    "oldAddress": 20898,
+    "old": "JP m16_unwind"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 211,
+    "oldAddress": 20926,
+    "old": "JP m16_unwind_scopes"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 218,
+    "oldAddress": 20943,
+    "old": "JP Z,m16_pop_done"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 265,
+    "oldAddress": 21044,
+    "old": "JP m16_return_loops"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 282,
+    "oldAddress": 21081,
+    "old": "JP Z,m16_control_in_call"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 293,
+    "oldAddress": 21105,
+    "old": "JP m16_control_find"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 299,
+    "oldAddress": 21119,
+    "old": "JP Z,m16_control_reached"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 302,
+    "oldAddress": 21128,
+    "old": "JP m16_control_find"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 308,
+    "oldAddress": 21141,
+    "old": "JP Z,m16_control_last"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 310,
+    "oldAddress": 21146,
+    "old": "JP Z,m16_control_next"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 326,
+    "oldAddress": 21177,
+    "old": "JP Z,m16_outside_selected"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 329,
+    "oldAddress": 21185,
+    "old": "JP Z,m16_outside_selected"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 349,
+    "oldAddress": 21345,
+    "old": "JP Z,m16_store_top"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 5,
+    "oldAddress": 21361,
+    "old": "JP Z,m17_hvref_ready"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 28,
+    "oldAddress": 21409,
+    "old": "JP m17_enumerate"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 31,
+    "oldAddress": 21414,
+    "old": "JP m17_enumerate"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 38,
+    "oldAddress": 21428,
+    "old": "JP NZ,m17_hash_list"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 58,
+    "oldAddress": 21464,
+    "old": "JP Z,m17_enum_value"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 73,
+    "oldAddress": 21487,
+    "old": "JP Z,m17_enum_next"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 81,
+    "oldAddress": 21498,
+    "old": "JP m17_enum_loop"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 99,
+    "oldAddress": 21540,
+    "old": "JP Z,m17_not_found"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 111,
+    "oldAddress": 21561,
+    "old": "JP NZ,m17_find_next"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 116,
+    "oldAddress": 21570,
+    "old": "JP Z,m17_found"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 119,
+    "oldAddress": 21575,
+    "old": "JP NZ,m17_find_next"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 123,
+    "oldAddress": 21581,
+    "old": "JP m17_compare_bytes"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 137,
+    "oldAddress": 21610,
+    "old": "JP m17_find_loop"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 187,
+    "oldAddress": 21691,
+    "old": "JP Z,m17_helem_read"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 189,
+    "oldAddress": 21697,
+    "old": "JP m17_helem_find"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 199,
+    "oldAddress": 21719,
+    "old": "JP NZ,m17_helem_value"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 203,
+    "oldAddress": 21732,
+    "old": "JP m17_key_result"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 228,
+    "oldAddress": 21775,
+    "old": "JP m17_exists_boolean"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 235,
+    "oldAddress": 21789,
+    "old": "JP Z,m17_key_result"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 262,
+    "oldAddress": 21837,
+    "old": "JP Z,m17_delete_moved"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 318,
+    "oldAddress": 21938,
+    "old": "JP m17_assign_pair"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 356,
+    "oldAddress": 22010,
+    "old": "JP Z,m15_read_alias_missing_direct"
+  },
+  {
+    "file": "runtime/shared/hash-lexer.inc",
+    "line": 32,
+    "oldAddress": 22115,
+    "old": "JP Z,m17_word_arrow"
+  },
+  {
+    "file": "runtime/shared/hash-lexer.inc",
+    "line": 38,
+    "oldAddress": 22131,
+    "old": "JP m17_word_string"
+  },
+  {
+    "file": "runtime/shared/hash-lexer.inc",
+    "line": 61,
+    "oldAddress": 22169,
+    "old": "JP NZ,m17_word_copy"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 58,
+    "oldAddress": 22278,
+    "old": "JP NZ,m18_container_done"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 61,
+    "oldAddress": 22287,
+    "old": "JP m18_container_done"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 76,
+    "oldAddress": 22327,
+    "old": "JP NZ,m18_container_done"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 94,
+    "oldAddress": 22359,
+    "old": "JP NZ,m18_deref_present"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 126,
+    "oldAddress": 22411,
+    "old": "JP Z,m18_deref_typed"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 144,
+    "oldAddress": 22438,
+    "old": "JP m18_index_runtime"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 147,
+    "oldAddress": 22444,
+    "old": "JP m18_index_runtime"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 150,
+    "oldAddress": 22450,
+    "old": "JP m18_index_runtime"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 173,
+    "oldAddress": 22490,
+    "old": "JP m18_anon_runtime"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 251,
+    "oldAddress": 22614,
+    "old": "JP Z,m18_ref_text_copied"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 275,
+    "oldAddress": 22657,
+    "old": "JP Z,m18_name_code"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 277,
+    "oldAddress": 22662,
+    "old": "JP Z,m18_name_referent"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 288,
+    "oldAddress": 22687,
+    "old": "JP Z,m18_name_done"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 292,
+    "oldAddress": 22698,
+    "old": "JP Z,m18_name_done"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 294,
+    "oldAddress": 22703,
+    "old": "JP Z,m18_name_ref"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 296,
+    "oldAddress": 22708,
+    "old": "JP Z,m18_name_ref"
+  },
+  {
+    "file": "runtime/shared/reference-runtime.inc",
+    "line": 299,
+    "oldAddress": 22717,
+    "old": "JP m18_name_done"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 24,
+    "oldAddress": 22903,
+    "old": "JP NZ,m19_index_offset"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 29,
+    "oldAddress": 22916,
+    "old": "JP Z,m19_index_save_offset"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 44,
+    "oldAddress": 22953,
+    "old": "JP C,m19_index_limit"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 51,
+    "oldAddress": 22970,
+    "old": "JP C,m19_index_missing"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 58,
+    "oldAddress": 22986,
+    "old": "JP C,m19_index_missing"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 66,
+    "oldAddress": 23003,
+    "old": "JP Z,m19_index_found"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 69,
+    "oldAddress": 23008,
+    "old": "JP NZ,m19_index_advance"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 73,
+    "oldAddress": 23014,
+    "old": "JP m19_index_compare"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 78,
+    "oldAddress": 23024,
+    "old": "JP m19_index_next"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 94,
+    "oldAddress": 23058,
+    "old": "JP C,m19_substr_source"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 105,
+    "oldAddress": 23084,
+    "old": "JP Z,m19_substr_positive"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 109,
+    "oldAddress": 23093,
+    "old": "JP NZ,m19_substr_end"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 113,
+    "oldAddress": 23099,
+    "old": "JP Z,m19_substr_end"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 119,
+    "oldAddress": 23113,
+    "old": "JP C,m19_substr_end_ready"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 122,
+    "oldAddress": 23122,
+    "old": "JP NZ,m19_substr_end_negative"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 125,
+    "oldAddress": 23130,
+    "old": "JP NZ,m19_substr_end_add"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 134,
+    "oldAddress": 23149,
+    "old": "JP C,m19_substr_end_ready"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 136,
+    "oldAddress": 23155,
+    "old": "JP m19_substr_end_add"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 143,
+    "oldAddress": 23164,
+    "old": "JP NZ,m19_substr_clipped_end"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 148,
+    "oldAddress": 23175,
+    "old": "JP C,m19_substr_clipped_end"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 154,
+    "oldAddress": 23185,
+    "old": "JP Z,m19_substr_start_clip"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 160,
+    "oldAddress": 23198,
+    "old": "JP Z,m19_substr_length"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 166,
+    "oldAddress": 23211,
+    "old": "JP NC,m19_substr_length_ready"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 252,
+    "oldAddress": 23430,
+    "old": "JP C,m19_join_measured"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 257,
+    "oldAddress": 23443,
+    "old": "JP m19_join_measure"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 266,
+    "oldAddress": 23465,
+    "old": "JP C,m19_join_done"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 270,
+    "oldAddress": 23479,
+    "old": "JP m19_join_copy"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 290,
+    "oldAddress": 23518,
+    "old": "JP Z,m19_join_item"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 317,
+    "oldAddress": 23565,
+    "old": "JP Z,m19_source_ready"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 320,
+    "oldAddress": 23570,
+    "old": "JP Z,m19_source_ready"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 377,
+    "oldAddress": 23672,
+    "old": "JP m19_release_args"
+  },
+  {
+    "file": "runtime/shared/list-operators-unwind.inc",
+    "line": 19,
+    "oldAddress": 23764,
+    "old": "JP Z,m20_found_sort"
+  },
+  {
+    "file": "runtime/shared/list-operators-unwind.inc",
+    "line": 22,
+    "oldAddress": 23770,
+    "old": "JP m20_sort_find_loop"
+  },
+  {
+    "file": "runtime/shared/list-operators-unwind.inc",
+    "line": 33,
+    "oldAddress": 23785,
+    "old": "JP C,m20_expression_ready"
+  },
+  {
+    "file": "runtime/shared/list-operators-unwind.inc",
+    "line": 69,
+    "oldAddress": 23862,
+    "old": "JP Z,m20_return_ready"
+  },
+  {
+    "file": "runtime/shared/list-operators-unwind.inc",
+    "line": 71,
+    "oldAddress": 23868,
+    "old": "JP m20_return_unwind"
+  },
+  {
+    "file": "runtime/shared/list-operators-unwind.inc",
+    "line": 97,
+    "oldAddress": 23920,
+    "old": "JP m20_empty_capture"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 12,
+    "oldAddress": 24037,
+    "old": "JP C,fold_kind_ready"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 16,
+    "oldAddress": 24045,
+    "old": "JP C,fold_kind_ready"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 18,
+    "oldAddress": 24050,
+    "old": "JP Z,fold_kind_ready"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 21,
+    "oldAddress": 24057,
+    "old": "JP Z,fold_kind_ready"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 23,
+    "oldAddress": 24062,
+    "old": "JP Z,fold_kind_ready"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 25,
+    "oldAddress": 24067,
+    "old": "JP Z,fold_kind_ready"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 38,
+    "oldAddress": 24090,
+    "old": "JP Z,fold_checked"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 45,
+    "oldAddress": 24103,
+    "old": "JP Z,fold_check_next"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 47,
+    "oldAddress": 24108,
+    "old": "JP Z,fold_check_list"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 58,
+    "oldAddress": 24130,
+    "old": "JP Z,fold_check_value"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 72,
+    "oldAddress": 24152,
+    "old": "JP fold_check"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 76,
+    "oldAddress": 24159,
+    "old": "JP Z,fold_check_next"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 82,
+    "oldAddress": 24169,
+    "old": "JP fold_check_next"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 86,
+    "oldAddress": 24177,
+    "old": "JP NZ,fold_evaluate"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 106,
+    "oldAddress": 24217,
+    "old": "JP NZ,fold_run"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 176,
+    "oldAddress": 24334,
+    "old": "JP Z,fold_boolean"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 178,
+    "oldAddress": 24339,
+    "old": "JP Z,fold_boolean"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 180,
+    "oldAddress": 24344,
+    "old": "JP C,fold_numeric_boolean"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 183,
+    "oldAddress": 24350,
+    "old": "JP fold_boolean"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 200,
+    "oldAddress": 24373,
+    "old": "JP C,fold_argument_same"
+  },
+  {
+    "file": "runtime/shared/constant-folding.inc",
+    "line": 257,
+    "oldAddress": 24455,
+    "old": "JP NZ,fold_warning_name"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 13,
+    "oldAddress": 61457,
+    "old": "JP Z,m15_current_done"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 24,
+    "oldAddress": 61472,
+    "old": "JP Z,m15_context_scalar"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 26,
+    "oldAddress": 61477,
+    "old": "JP Z,m15_context_void"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 28,
+    "oldAddress": 61482,
+    "old": "JP Z,m15_context_list_value"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 30,
+    "oldAddress": 61487,
+    "old": "JP Z,m15_context_optional"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 48,
+    "oldAddress": 61511,
+    "old": "JP Z,m15_static_list"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 51,
+    "oldAddress": 61519,
+    "old": "JP Z,m15_dynamic_list"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 64,
+    "oldAddress": 61537,
+    "old": "JP Z,m15_want_void"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 110,
+    "oldAddress": 61623,
+    "old": "JP NZ,m15_args_stack_ready"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 144,
+    "oldAddress": 61694,
+    "old": "JP Z,m15_pack_done"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 165,
+    "oldAddress": 61729,
+    "old": "JP m15_pack_loop"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 196,
+    "oldAddress": 61792,
+    "old": "JP Z,m15_collect_release"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 198,
+    "oldAddress": 61797,
+    "old": "JP Z,m15_collect_list"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 204,
+    "oldAddress": 61813,
+    "old": "JP Z,m15_collect_store"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 212,
+    "oldAddress": 61827,
+    "old": "JP m15_collect_store"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 226,
+    "oldAddress": 61855,
+    "old": "JP m15_collect_release"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 280,
+    "oldAddress": 61938,
+    "old": "JP Z,m15_read_alias_positive"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 283,
+    "oldAddress": 61944,
+    "old": "JP NZ,m15_read_alias_missing"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 289,
+    "oldAddress": 61952,
+    "old": "JP NC,m15_read_alias_missing"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 336,
+    "oldAddress": 62015,
+    "old": "JP NZ,m15_writable_pool"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 351,
+    "oldAddress": 62042,
+    "old": "JP Z,m15_write_alias"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 369,
+    "oldAddress": 62069,
+    "old": "JP Z,m15_alias_positive"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 379,
+    "oldAddress": 62092,
+    "old": "JP C,m15_alias_cell"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 393,
+    "oldAddress": 62115,
+    "old": "JP NZ,m15_alias_ready"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 7,
+    "oldAddress": 62340,
+    "old": "JP NZ,m20_enter_context_ready"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 47,
+    "oldAddress": 62430,
+    "old": "JP NZ,m20_enter_not_list"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 51,
+    "oldAddress": 62438,
+    "old": "JP NZ,m20_enter_scalar"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 79,
+    "oldAddress": 62516,
+    "old": "JP NZ,m20_allocate_output"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 87,
+    "oldAddress": 62542,
+    "old": "JP m20_frame_ready"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 138,
+    "oldAddress": 62636,
+    "old": "JP Z,m20_find_same_call"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 143,
+    "oldAddress": 62645,
+    "old": "JP Z,m20_find_loop"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 179,
+    "oldAddress": 62732,
+    "old": "JP Z,m20_map_collect"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 184,
+    "oldAddress": 62743,
+    "old": "JP Z,m20_collected"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 189,
+    "oldAddress": 62754,
+    "old": "JP Z,m20_collected"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 198,
+    "oldAddress": 62779,
+    "old": "JP m20_collected"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 206,
+    "oldAddress": 62794,
+    "old": "JP Z,m20_collected"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 218,
+    "oldAddress": 62810,
+    "old": "JP m20_map_copy"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 234,
+    "oldAddress": 62852,
+    "old": "JP NC,m20_finish"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 287,
+    "oldAddress": 62942,
+    "old": "JP NZ,m20_finish_value"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 298,
+    "oldAddress": 62967,
+    "old": "JP Z,m20_finish_count"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 304,
+    "oldAddress": 62979,
+    "old": "JP Z,m20_finish_done"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 316,
+    "oldAddress": 62995,
+    "old": "JP m20_finish_push"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 337,
+    "oldAddress": 63042,
+    "old": "JP NZ,m20_pop_output"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 342,
+    "oldAddress": 63057,
+    "old": "JP m20_pop_input"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 394,
+    "oldAddress": 63193,
+    "old": "JP Z,m20_sort_zero"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 407,
+    "oldAddress": 63224,
+    "old": "JP NZ,m20_sort_advance"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 410,
+    "oldAddress": 63229,
+    "old": "JP Z,m20_sort_advance"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 439,
+    "oldAddress": 63280,
+    "old": "JP NZ,m20_sort_compare"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 469,
+    "oldAddress": 63354,
+    "old": "JP NZ,m20_sort_block"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 474,
+    "oldAddress": 63366,
+    "old": "JP m20_sort_advance"
+  }
+]

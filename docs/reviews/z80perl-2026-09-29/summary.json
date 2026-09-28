@@ -1,0 +1,102 @@
+{
+  "commit": "42d1a4e2388e597cdc80a775de05bdde3d754eea",
+  "reference": "5.44.0",
+  "referenceOptions": [],
+  "binarySha256": "d264096cf06f9ce57b8c082a60944ea0da806cf7dffae970f2d713bcabd9084d",
+  "domains": {
+    "names-and-lifetime": {
+      "total": 8,
+      "matches": 8,
+      "documentedExclusions": 0,
+      "referencePanic": 0,
+      "incorrectMeaning": 0
+    },
+    "expressions-and-order": {
+      "total": 8,
+      "matches": 7,
+      "documentedExclusions": 1,
+      "referencePanic": 0,
+      "incorrectMeaning": 0
+    },
+    "calls-and-aliases": {
+      "total": 8,
+      "matches": 7,
+      "documentedExclusions": 0,
+      "referencePanic": 1,
+      "incorrectMeaning": 0
+    },
+    "containers": {
+      "total": 8,
+      "matches": 8,
+      "documentedExclusions": 0,
+      "referencePanic": 0,
+      "incorrectMeaning": 0
+    },
+    "references-and-ownership": {
+      "total": 8,
+      "matches": 8,
+      "documentedExclusions": 0,
+      "referencePanic": 0,
+      "incorrectMeaning": 0
+    },
+    "control-and-list-operators": {
+      "total": 8,
+      "matches": 8,
+      "documentedExclusions": 0,
+      "referencePanic": 0,
+      "incorrectMeaning": 0
+    },
+    "strings": {
+      "total": 8,
+      "matches": 6,
+      "documentedExclusions": 2,
+      "referencePanic": 0,
+      "incorrectMeaning": 0
+    },
+    "lexer-and-diagnostics": {
+      "total": 8,
+      "matches": 5,
+      "documentedExclusions": 0,
+      "referencePanic": 0,
+      "incorrectMeaning": 3
+    }
+  },
+  "differences": {
+    "ternary-target": {
+      "classification": "documented-exclusion",
+      "basis": "docs/m13-expressions.md:64"
+    },
+    "argument-container-replaced": {
+      "classification": "reference-perl-panic",
+      "basis": "Perl 5.44.0 reports an internal panic; not an expected result to reproduce"
+    },
+    "quote-delimiters": {
+      "classification": "documented-exclusion",
+      "basis": "docs/m10-strings.md:9-10; q/qq delimiters other than braces"
+    },
+    "interpolation-scalar-array": {
+      "classification": "documented-exclusion",
+      "basis": "docs/m10-strings.md:10; array interpolation"
+    },
+    "quote-operator-s-call": {
+      "classification": "incorrect-lexical-meaning",
+      "finding": "F04a"
+    },
+    "quote-operator-tr-call": {
+      "classification": "incorrect-lexical-meaning",
+      "finding": "F04a"
+    },
+    "quote-operator-qr-call": {
+      "classification": "incorrect-lexical-meaning",
+      "finding": "F04a"
+    }
+  },
+  "ownership": {
+    "normalCases": 59,
+    "failed": [],
+    "steppedCases": 14,
+    "boundaries": 630,
+    "stepFailures": []
+  },
+  "note": "A finite stratified sample, not exhaustive equivalence. Normal Z80 cases include inputs with Perl differences. Tests were run against unchanged runtime at the recorded commit."
+}

@@ -30,4 +30,5 @@ INCLUDE "shared/sub-runtime.inc"
 INCLUDE "shared/closure-runtime.inc"
 INCLUDE "shared/general-expressions-runtime.inc"
 INCLUDE "shared/array-runtime.inc"
+INCLUDE "shared/substr-alias-runtime.inc"
 runtime_end:

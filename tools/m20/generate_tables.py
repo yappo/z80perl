@@ -53,6 +53,7 @@ for name, values in arrays.items():
     word_blocks=[tuple(values[i:i+2]+[0]*(2-len(values[i:i+2]))) for i in range(0,len(values),2)]
     unique_words=list(dict.fromkeys(word_blocks))
     options = [(len(values)*raw_width, 'raw')]
+    if min(values)>=0 and max(values)<=15: options.append(((len(values)+1)//2+28, 'nibbles'))
     if len(unique_words)<=256: options.append((len(word_blocks)+4*len(unique_words),'wordblocks'))
     if len(dictionary)<=256:
         options.append((len(values)+2*len(dictionary),'dict'))
@@ -62,11 +63,19 @@ for name, values in arrays.items():
         vals=[(v >> shift)&255 for v in values]
         bs=[tuple(vals[i:i+4]+[0]*(4-len(vals[i:i+4]))) for i in range(0,len(vals),4)]
         us=list(dict.fromkeys(bs)); use=len(us)<=256 and len(bs)+4*len(us)<len(vals)
-        planes.append((vals,bs,us,use))
-    plane_size=sum(len(bs)+4*len(us) if use else len(vals) for vals,bs,us,use in planes)
+        packed = None
+        if shift==8 and set(vals)<={0,1,255}:
+            encoded=[3 if v==255 else v for v in vals]
+            packed_vals=[sum(v<<(2*j) for j,v in enumerate(encoded[i:i+4])) for i in range(0,len(encoded),4)]
+            packed_bs=[tuple(packed_vals[i:i+4]+[0]*(4-len(packed_vals[i:i+4]))) for i in range(0,len(packed_vals),4)]
+            packed_us=list(dict.fromkeys(packed_bs))
+            if len(packed_us)<=256 and len(packed_bs)+4*len(packed_us)+40 < (len(bs)+4*len(us) if use else len(vals)):
+                packed=(packed_vals,packed_bs,packed_us)
+        planes.append((vals,bs,us,use,packed))
+    plane_size=sum(len(packed[1])+4*len(packed[2])+40 if packed else len(bs)+4*len(us) if use else len(vals) for vals,bs,us,use,packed in planes)
     if raw_width==2: options.append((plane_size+24,'planes'))
     _, mode = min(options)
-    encodings[name] = dict(mode=mode, rawWidth=raw_width, bytes=min(options)[0]-(24 if mode=='planes' else 0), readerCostAllowance=24 if mode=='planes' else 0, distinctValues=len(dictionary), distinctBlocks=len(unique_blocks) if mode=='blocks' else None)
+    encodings[name] = dict(mode=mode, rawWidth=raw_width, bytes=min(options)[0]-(24+sum(40 for *_,pk in planes if pk) if mode=='planes' else 28 if mode=='nibbles' else 0), readerCostAllowance=24+sum(40 for *_,pk in planes if pk) if mode=='planes' else 28 if mode=='nibbles' else 0, distinctValues=len(dictionary), distinctBlocks=len(unique_blocks) if mode=='blocks' else None)
     readers += [f'm14_read_{name}:',f'    LD DE,{name}']
     def emit(label, vals, width):
         lines.append(label+':')
@@ -75,10 +84,21 @@ for name, values in arrays.items():
     if mode=='planes':
         readers.pop()
         readers += ['    PUSH HL',f'    CALL m18_{name}_low','    POP DE','    PUSH HL','    EX DE,HL',f'    CALL m18_{name}_high','    LD A,L','    POP HL','    LD H,A','    RET']
-        for label,(vals,bs,us,use) in zip(('low','high'),planes):
+        for label,(vals,bs,us,use,packed) in zip(('low','high'),planes):
             symbol=name+'_'+label
             readers += [f'm18_{symbol}:',f'    LD DE,{symbol}']
-            if use:
+            if packed:
+                pv,pb,pu=packed
+                emit(symbol,[pu.index(b) for b in pb],1)
+                emit(symbol+'_blocks',[v for b in pu for v in b],1)
+                readers += [f'    LD BC,{symbol}_blocks','    JP m20_table_high2']
+                restored=[]
+                for i in range(len(vals)):
+                    b=pu[pu.index(pb[(i//4)//4])][(i//4)%4]
+                    part=(b>>(2*(i%4)))&3
+                    restored.append(255 if part==3 else part)
+                assert restored==vals, symbol+' packed decode'
+            elif use:
                 emit(symbol,[us.index(b) for b in bs],1)
                 emit(symbol+'_blocks',[v for b in us for v in b],1)
                 readers += [f'    LD BC,{symbol}_blocks','    JP m18_table_block']
@@ -86,6 +106,11 @@ for name, values in arrays.items():
                 emit(symbol,vals,1)
                 readers += ['    ADD HL,DE','    LD L,(HL)','    LD H,0','    RET']
         decoded=[((planes[0][0][i]|planes[1][0][i]<<8)+32768)%65536-32768 for i in range(len(values))]
+    elif mode=='nibbles':
+        packed=[sum(v<<(4*j) for j,v in enumerate(values[i:i+2])) for i in range(0,len(values),2)]
+        emit(name,packed,1)
+        readers += ['    JP m20_table_nibble']
+        decoded=[(packed[i//2]>>(4*(i%2)))&15 for i in range(len(values))]
     elif mode=='wordblocks':
         emit(name,[unique_words.index(c) for c in word_blocks],1)
         emit(name+'_words',[v for c in unique_words for v in c],2)

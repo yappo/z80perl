@@ -13,12 +13,12 @@ m20_mark_tail_block:
 m20_tail_siblings:
     LD A,H
     OR L
-    JP Z,m20_tail_last
+    JR Z,m20_tail_last
     PUSH HL
     CALL resolve_op
     LD A,(HL)
     CP OP_LEAVE
-    JP Z,m20_tail_skip_leave
+    JR Z,m20_tail_skip_leave
     POP BC
     PUSH BC
 m20_tail_skip_leave:
@@ -29,7 +29,7 @@ m20_tail_skip_leave:
     LD D,(HL)
     POP HL
     EX DE,HL
-    JP m20_tail_siblings
+    JR m20_tail_siblings
 m20_tail_last:
     LD H,B
     LD L,C
@@ -42,11 +42,11 @@ m20_mark_tail:
     CP OP_WARN
     JP Z,m20_tail_warn
     CP OP_DISCARD
-    JP Z,m20_tail_expression
+    JR Z,m20_tail_expression
     CP OP_LOOP_ENTER
-    JP Z,m20_tail_loop
+    JR Z,m20_tail_loop
     CP OP_ENTER
-    JP Z,m20_tail_enter_address
+    JR Z,m20_tail_enter_address
     CP OP_COND_EXPR
     RET NZ
     INC HL
@@ -76,7 +76,7 @@ m20_mark_tail:
     CALL m20_mark_tail_block
     POP HL
     POP DE
-    JP m20_mark_tail
+    JR m20_mark_tail
 m20_tail_enter_address:
     ; Convert ENTER address back to ID to reuse block traversal.
     LD DE,OP_BASE

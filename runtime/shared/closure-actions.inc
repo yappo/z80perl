@@ -25,7 +25,7 @@ m12_action_anon_begin:
     LD HL,(COMPILE_UNIT)
     LD (SEM_ROOT),HL
     LD A,1
-    JP m12_new_unit
+    JR m12_new_unit
 m12_action_anon:
     LD HL,34
     LD DE,SUB_BODY_SEM
@@ -39,7 +39,7 @@ m12_action_anon:
     JP m12_sub_finish
 m12_action_refcall:
     CALL m3_action_first
-    JP m12_build_refcall
+    JR m12_build_refcall
 m12_action_callback:
     CALL m11_action_call
 m12_build_refcall:
@@ -67,7 +67,7 @@ m12_capture_parent:
     LD A,(CAP_UNIT)
     LD HL,CAP_OWNER
     CP (HL)
-    JP Z,m12_capture_complete
+    JR Z,m12_capture_complete
     OR A
     JP Z,error_op
     LD HL,CAPTURE_BASE
@@ -75,7 +75,7 @@ m12_capture_parent:
 m12_capture_find:
     LD A,B
     OR C
-    JP Z,m12_capture_append
+    JR Z,m12_capture_append
     PUSH BC
     PUSH HL
     LD E,(HL)
@@ -87,32 +87,32 @@ m12_capture_find:
     OR A
     SBC HL,DE
     POP HL
-    JP NZ,m12_capture_next
+    JR NZ,m12_capture_next
     LD E,(HL)
     INC HL
     LD D,(HL)
     LD HL,(CAP_BIND)
     OR A
     SBC HL,DE
-    JP Z,m12_capture_found
+    JR Z,m12_capture_found
 m12_capture_next:
     POP HL
     LD DE,4
     ADD HL,DE
     POP BC
     DEC BC
-    JP m12_capture_find
+    JR m12_capture_find
 m12_capture_found:
     POP HL
     POP BC
-    JP m12_capture_outer
+    JR m12_capture_outer
 m12_capture_append:
     PUSH HL
     LD HL,(CAPTURE_COUNT)
     LD DE,CAPTURE_CAPACITY
     OR A
     SBC HL,DE
-    JP NC,m12_error_captures
+    JR NC,m12_error_captures
     ADD HL,DE
     INC HL
     LD (CAPTURE_COUNT),HL
@@ -127,7 +127,7 @@ m12_capture_outer:
     LD L,(HL)
     LD H,0
     LD (CAP_UNIT),HL
-    JP m12_capture_parent
+    JR m12_capture_parent
 m12_capture_complete:
     LD HL,(BIND_ID)
     RET

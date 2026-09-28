@@ -29,13 +29,13 @@ m17_delete_keyword:
 m17_word_end:
     CALL m11_skip_trivia
     CP 61
-    JP Z,m17_word_arrow
+    JR Z,m17_word_arrow
     CP 125
     JP NZ,m17_keyword_scan
     LD A,(TOKEN_KIND)
     CP TOK_HOPEN
     JP NZ,m17_keyword_scan
-    JP m17_word_string
+    JR m17_word_string
 m17_word_arrow:
     LD HL,(LEX_PTR)
     INC HL
@@ -58,5 +58,5 @@ m17_word_copy:
     DEC BC
     LD A,B
     OR C
-    JP NZ,m17_word_copy
+    JR NZ,m17_word_copy
     JP m2_string_end

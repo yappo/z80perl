@@ -9,20 +9,20 @@ m2_string:
     LD A,(QUOTE_CHAR)
     CP 34
     LD A,2
-    JP NZ,m10_quote_open
+    JR NZ,m10_quote_open
     LD A,1
 m10_quote_open:
     LD (QUOTE_ACTIVE),A
     LD HL,(TOKEN_LINE)
     LD (QUOTE_LINE),HL
     CP 2
-    JP Z,m10_quote_next
+    JR Z,m10_quote_next
     LD A,TOK_QSTART
     JP m2_emit_raw
 m10_q_open:
     LD B,2
     CP TOK_Q
-    JP Z,m10_q_mode
+    JR Z,m10_q_mode
     LD B,1
 m10_q_mode:
     LD A,B
@@ -40,32 +40,32 @@ m10_q_mode:
     XOR A
     LD (QUOTE_PENDING),A
     LD A,(QUOTE_ACTIVE)
-    JP m10_quote_open
+    JR m10_quote_open
 ; Also used after print: next token '(' selects Perl's function-like form.
 m10_skip_space:
     CALL m2_peek
     RET C
     CP 32
-    JP Z,m10_skip_one
+    JR Z,m10_skip_one
     CP 9
-    JP Z,m10_skip_one
+    JR Z,m10_skip_one
     CP 10
-    JP Z,m10_skip_one
+    JR Z,m10_skip_one
     CP 13
     RET NZ
 m10_skip_one:
     CALL m2_take
-    JP m10_skip_space
+    JR m10_skip_space
 m10_print_token:
     CALL m10_skip_space
     CP 35
-    JP NZ,m10_print_looked
+    JR NZ,m10_print_looked
 m10_print_comment:
     CALL m2_take
-    JP C,m10_print_looked
+    JR C,m10_print_looked
     CP 10
-    JP NZ,m10_print_comment
-    JP m10_print_token
+    JR NZ,m10_print_comment
+    JR m10_print_token
 m10_print_looked:
     CP 40
     LD A,TOK_PRINT
@@ -92,7 +92,7 @@ m10_quote_scan:
     LD B,A
     LD A,(QUOTE_ACTIVE)
     CP 1
-    JP NZ,m10_quote_take
+    JR NZ,m10_quote_take
     LD A,B
     CP 64
     JP Z,m2_error_unsupported
@@ -102,15 +102,15 @@ m10_quote_take:
     CALL m2_take
     LD B,A
     CP 92
-    JP Z,m10_quote_escape
+    JR Z,m10_quote_escape
     LD A,(QUOTE_BRACED)
     OR A
-    JP Z,m10_quote_simple_end
+    JR Z,m10_quote_simple_end
     LD A,B
     CP 123
-    JP Z,m10_quote_open_brace
+    JR Z,m10_quote_open_brace
     CP 125
-    JP NZ,m10_quote_append
+    JR NZ,m10_quote_append
     LD HL,(QUOTE_DEPTH)
     DEC HL
     LD (QUOTE_DEPTH),HL
@@ -118,89 +118,89 @@ m10_quote_take:
     OR L
     JP Z,m10_quote_closed
     LD A,B
-    JP m10_quote_append
+    JR m10_quote_append
 m10_quote_open_brace:
     LD HL,(QUOTE_DEPTH)
     INC HL
     LD (QUOTE_DEPTH),HL
     LD A,B
-    JP m10_quote_append
+    JR m10_quote_append
 m10_quote_simple_end:
     LD A,(QUOTE_CHAR)
     CP B
-    JP Z,m10_quote_closed
+    JR Z,m10_quote_closed
     LD A,B
 m10_quote_append:
     CALL m2_append_byte
-    JP m10_quote_scan
+    JR m10_quote_scan
 m10_quote_escape:
     CALL m2_take
     JP C,m2_error_lexical
     LD B,A
     LD A,(QUOTE_ACTIVE)
     CP 1
-    JP Z,m10_quote_double_escape
+    JR Z,m10_quote_double_escape
     LD A,B
     CP 92
-    JP Z,m10_quote_append
+    JR Z,m10_quote_append
     LD A,(QUOTE_CHAR)
     CP B
     LD A,B
-    JP Z,m10_quote_append
+    JR Z,m10_quote_append
     LD A,(QUOTE_BRACED)
     OR A
     LD A,B
-    JP Z,m10_quote_preserve_escape
+    JR Z,m10_quote_preserve_escape
     CP 123
-    JP Z,m10_quote_append
+    JR Z,m10_quote_append
 m10_quote_preserve_escape:
     PUSH AF
     LD A,92
     CALL m2_append_byte
     POP AF
-    JP m10_quote_append
+    JR m10_quote_append
 m10_quote_double_escape:
     LD A,B
     CP 110
-    JP Z,m10_quote_lf
+    JR Z,m10_quote_lf
     CP 114
-    JP Z,m10_quote_cr
+    JR Z,m10_quote_cr
     CP 116
-    JP Z,m10_quote_tab
+    JR Z,m10_quote_tab
     CP 92
-    JP Z,m10_quote_append
+    JR Z,m10_quote_append
     CP 34
-    JP Z,m10_quote_append
+    JR Z,m10_quote_append
     CP 36
-    JP Z,m10_quote_append
+    JR Z,m10_quote_append
     CP 64
-    JP Z,m10_quote_append
+    JR Z,m10_quote_append
     LD A,(QUOTE_BRACED)
     OR A
     JP Z,m2_error_lexical
     LD A,B
     CP 123
-    JP Z,m10_quote_append
+    JR Z,m10_quote_append
     CP 125
-    JP Z,m10_quote_append
+    JR Z,m10_quote_append
     JP m2_error_lexical
 m10_quote_lf:
     LD A,10
-    JP m10_quote_append
+    JR m10_quote_append
 m10_quote_cr:
     LD A,13
-    JP m10_quote_append
+    JR m10_quote_append
 m10_quote_tab:
     LD A,9
-    JP m10_quote_append
+    JR m10_quote_append
 m10_quote_closed:
     LD A,(QUOTE_ACTIVE)
     CP 2
-    JP Z,m10_quote_single_closed
+    JR Z,m10_quote_single_closed
     LD A,1
     LD (QUOTE_PENDING),A
     CALL m10_quote_has_bytes
-    JP Z,m10_quote_end_token
+    JR Z,m10_quote_end_token
     JP m2_string_end
 m10_quote_single_closed:
     XOR A
@@ -227,7 +227,7 @@ m10_quote_variable_boundary:
     CALL m2_peek
     JP C,m2_error_unsupported
     CP 123
-    JP NZ,m10_interp_first
+    JR NZ,m10_interp_first
     CALL m2_take
     LD A,1
     LD (INTERP_BRACED),A
@@ -235,7 +235,7 @@ m10_quote_variable_boundary:
     JP C,m2_error_unsupported
 m10_interp_first:
     CP 48
-    JP C,m10_interp_word
+    JR C,m10_interp_word
     CP 58
     JP C,m2_error_unsupported
 m10_interp_word:
@@ -248,7 +248,7 @@ m10_interp_scan:
     CALL m2_peek
     JP C,m2_error_lexical
     CALL m2_is_word
-    JP C,m10_interp_scan
+    JR C,m10_interp_scan
     LD HL,(LEX_PTR)
     LD DE,(WORD_START)
     OR A
@@ -256,11 +256,11 @@ m10_interp_scan:
     LD (NAME_LENGTH),HL
     LD A,(INTERP_BRACED)
     OR A
-    JP Z,m10_interp_unbraced
+    JR Z,m10_interp_unbraced
     CALL m2_take
     CP 125
     JP NZ,m2_error_unsupported
-    JP m10_interp_ready
+    JR m10_interp_ready
 m10_interp_unbraced:
     CALL m2_peek
     CP 91
@@ -268,11 +268,11 @@ m10_interp_unbraced:
     CP 123
     JP Z,m2_error_unsupported
     CP 58
-    JP Z,m13_interp_colon
+    JR Z,m13_interp_colon
     CP 39
     JP Z,m2_error_unsupported
     CP 45
-    JP NZ,m10_interp_ready
+    JR NZ,m10_interp_ready
     LD HL,(LEX_PTR)
     INC HL
     LD A,(HL)
@@ -299,4 +299,4 @@ m13_interp_colon:
     LD A,(HL)
     CP 58
     JP Z,m2_error_unsupported
-    JP m10_interp_ready
+    JR m10_interp_ready

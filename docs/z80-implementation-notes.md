@@ -1,5 +1,7 @@
 # Perl を実現する Z80 の使い方：制作中の記録
 
+**現在の変更:** ABI21の総点検修正では解放のCPU再帰を反復へ変え、substrの一時退避にEXX/EX AF,AF'を追加した。末尾の「総点検修正」節を参照。以下の各M節の命令・容量・制限は当時の記録。
+
 作成日: 2026-09-25。開発終盤に、Z80 の命令・レジスタ・割り込み・I/O をどう使って Perl の処理を実現したかを説明する文書へまとめる。現時点では、そのための根拠と題材を失わないための記録である。
 
 ## M17で追加した題材：ハッシュのキーと値をZ80で管理する
@@ -222,3 +224,21 @@ Z80 の命令・フラグ・タイミングの意味は Zilog [Z80 CPU User Manu
 定数subはunitフラグのBIT/SETで識別する。unit+6は解析中の定数IDから実行時のCV所有ポインタへ用途を変えるため、DJNZで全unitの該当欄をクリアする。静的SV+6の属性を使い、引数・反復の入力で必要なときだけSVをコピーする。動的SVの参照数と混同しない。
 
 実演候補は`sub BAR {43}`と`sub BAR (){1+6*7}`のOP tree、`substr("ab"."cd",...)`のreadonly診断、引数として渡す場合の可変コピー。追加の割り込み・I/O・バンクは使っていない。[契約](constant-folding.md)、[理由D070・D071](design-decisions.md)、[実測と制限](development/constant-folding.md)からたどれる。
+
+## 総点検修正で変えた使い方（ABI21、2026-09-29）
+
+[契約](review-corrections.md)、[D072〜D078](design-decisions.md)、[実測](development/review-corrections.md)に対応する。命令の仕様は上記Zilog一次資料、値・名前の意味は固定Perl5.44.0を参照する。
+
+| 工夫 | 実際の命令・状態 | 根拠と代償 |
+|---|---|---|
+| 近い分岐を短くする | 同条件のJPをJRへ置換。無条件/Z/NZ/C/NCだけを対象にし、assemblerが最終相対距離を検査する | JRは2 B、JPは3 B。値・flagsは変えないがT-stateは変わる。P/M/PE/POや間接JPを同様には置換しない |
+| 平坦listへ追記する | IX/IYでLISTの末尾子と実行末尾を読み、nextとsiblingを別々に接続する | MARK消費が平坦要素数に比例しなくなる。文脈境界は残す |
+| 解放をループで進める | DEC後の0を判定し、SV+6を待ちリストの次IDへ転用する。外側が取り出すまでpayloadを残す | 150段のAV/RVはCPU最大40 B。Perlの参照数による解放を維持し、循環検出を追加したわけではない |
+| 入れ子substrでscratchを保護する | `substr-alias-state.inc`でEXXとEX AF,AF'を使い、46 BをPUSH/POPする | 主BC/DE/HLとIX/IYを保持し、戻りアドレスを別AFへ一時退避。別レジスタ使用中は他helperを呼ばない。DIの現行契約が前提。入れ子に応じCPU領域が必要 |
+| 静的PVを前へ詰める | 元のアドレスの小さい順にHL=source、DE=destination、BC=lengthでLDIR | 未コピー領域を壊さない方向で移す。ゼロ長はLDIRへ渡さない。SV ID順では再利用後のバッファ順が逆になるため不適切 |
+| 表をbit単位で保持する | yyr2のnibbleとyytable高位の2 bitをshift/rotate・maskで復号し、16ビットの表値へ戻す | 表の値の上限を狭めず、実際の値域を生成時に検証する。全表値をZ80 readerで再照合。読み出しの命令数は増える |
+| 解析と実行で状態欄を使い替える | C976/C978は解析時の空き枠接続、実行開始時に初期化して解放待ちへ転用 | 同時に使わないという段階契約が前提。将来requireの再解析ではそのまま共有できない |
+
+IXは現在のOP、SV、コンパイラ中間レコードのindexed accessに引き続き使う。IYは制御フレームや走査対象に使う。CPUのSP、Perlの値スタック、parser、MARK、call/loop/pad退避は別々の構造で、CPUのPUSH一つをPerl変数宣言と同一視しない。
+
+I/Oはstdout/stderr/終了/観測のOUT、停止はDI/HALTを継続する。IN・EI・割り込みハンドラ・メモリバンクは今回追加していない。以前の「EXX未使用」は総点検前のlistingの記録であり、ABI21には適用しない。実機と別CPU実装での照合は未実施。

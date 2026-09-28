@@ -146,10 +146,10 @@ m13_action_my:
 ; A branch and a no-stack-effect join delimit each result-producing fragment.
 m13_action_and:
     LD A,OP_AND
-    JP m13_short
+    JR m13_short
 m13_action_or:
     LD A,OP_OR
-    JP m13_short
+    JR m13_short
 m13_action_dor:
     LD A,OP_DOR
 m13_short:
@@ -176,7 +176,7 @@ m13_short:
     LD DE,(THEN_SEM+4)
     CALL m2_link_sibling
     LD DE,(JOIN_ID)
-    JP m13_branch_finish
+    JR m13_branch_finish
 m13_action_select:
     LD A,OP_SELECT
     LD (EXPR_KIND),A
@@ -257,7 +257,7 @@ m13_branch_nodes:
 m13_action_condition:
     CALL m3_action_first
     LD HL,(SEM_ROOT)
-    JP m13_check_condition_tree
+    JR m13_check_condition_tree
 m13_check_condition_tree:
     LD A,H
     OR L
@@ -267,7 +267,7 @@ m13_check_condition_tree:
     CP OP_DECLARE
     JP Z,m2_error_unsupported
     CP OP_AVREF
-    JP NZ,m14_condition_children
+    JR NZ,m14_condition_children
     INC HL
     BIT 2,(HL)
     JP NZ,m2_error_unsupported
@@ -288,7 +288,7 @@ m14_condition_children:
     INC HL
     LD D,(HL)
     EX DE,HL
-    JP m13_check_condition_tree
+    JR m13_check_condition_tree
 m13_error_lvalue:
     LD A,E_UNSUPPORTED
     LD HL,m13_msg_lvalue
@@ -324,18 +324,18 @@ m13_intro_scan:
     RET Z
     LD A,(HL)
     CP 2
-    JP NZ,m13_intro_next
+    JR NZ,m13_intro_next
     INC HL
     LD A,(COMPILE_UNIT)
     CP (HL)
     DEC HL
-    JP NZ,m13_intro_next
+    JR NZ,m13_intro_next
     LD (HL),1
 m13_intro_next:
     LD DE,8
     ADD HL,DE
     DEC BC
-    JP m13_intro_scan
+    JR m13_intro_scan
 
 ; m11_mark_call_context pushed AF; HL is the branch OP address.
 ; Conditions always need scalar; only selected result expressions inherit.

@@ -7,7 +7,7 @@ m12_unit_address:
     LD DE,(UNIT_COUNT)
     OR A
     SBC HL,DE
-    JP C,m12_unit_valid
+    JR C,m12_unit_valid
     JP NZ,error_op
 m12_unit_valid:
     POP HL
@@ -36,7 +36,7 @@ m12_prepare_named:
 m12_prepare_loop:
     LD A,B
     OR C
-    JP Z,m12_prepare_main
+    JR Z,m12_prepare_main
     PUSH BC
     PUSH HL
     LD DE,6
@@ -46,7 +46,7 @@ m12_prepare_loop:
     LD D,(HL)
     LD A,D
     OR E
-    JP Z,m12_prepare_next
+    JR Z,m12_prepare_next
     LD (CODE_UNIT),DE
     LD A,1
     LD (CODE_MODE),A
@@ -64,7 +64,7 @@ m12_prepare_next:
     ADD HL,DE
     POP BC
     DEC BC
-    JP m12_prepare_loop
+    JR m12_prepare_loop
 m12_prepare_main:
     LD HL,PAD_BASE
     LD DE,SEED_BASE
@@ -80,7 +80,7 @@ m12_main_seed_loop:
     ADD HL,BC
     LD A,(HL)
     OR A
-    JP NZ,m12_main_seed_next
+    JR NZ,m12_main_seed_next
     POP HL
     PUSH HL
     LD BC,4
@@ -104,7 +104,7 @@ m12_main_seed_next:
     INC DE
     POP BC
     DEC BC
-    JP m12_main_seed_loop
+    JR m12_main_seed_loop
 ; Shared capture table iterator. Carry=end, otherwise HL=binding ID.
 m12_scan_init:
     LD HL,CAPTURE_BASE
@@ -116,7 +116,7 @@ m12_scan_next:
     LD HL,(CAP_REMAIN)
     LD A,H
     OR L
-    JP Z,m12_scan_end
+    JR Z,m12_scan_end
     DEC HL
     LD (CAP_REMAIN),HL
     LD HL,(CAP_CURSOR)
@@ -132,7 +132,7 @@ m12_scan_next:
     LD HL,(CODE_UNIT)
     OR A
     SBC HL,DE
-    JP NZ,m12_scan_next
+    JR NZ,m12_scan_next
     LD H,B
     LD L,C
     OR A
@@ -146,11 +146,11 @@ m12_new_code:
     LD (CODE_COUNT),HL
 m12_count_captures:
     CALL m12_scan_next
-    JP C,m12_captures_counted
+    JR C,m12_captures_counted
     LD HL,(CODE_COUNT)
     INC HL
     LD (CODE_COUNT),HL
-    JP m12_count_captures
+    JR m12_count_captures
 m12_captures_counted:
     LD HL,(CODE_COUNT)
     ADD HL,HL
@@ -169,7 +169,7 @@ m12_captures_counted:
     CALL m12_scan_init
 m12_capture_values:
     CALL m12_scan_next
-    JP C,m12_code_ready
+    JR C,m12_code_ready
     LD (CAP_BIND),HL
     CALL m12_capture_value
     PUSH HL
@@ -179,7 +179,7 @@ m12_capture_values:
     POP DE
     CALL m11_write_word
     LD (CODE_DEST),HL
-    JP m12_capture_values
+    JR m12_capture_values
 m12_code_ready:
     LD HL,(CODE_LIVE)
     INC HL
@@ -189,7 +189,7 @@ m12_code_ready:
     OR A
     SBC HL,DE
     POP HL
-    JP C,m12_code_peak_ready
+    JR C,m12_code_peak_ready
     LD (CODE_HIGH_WATER),HL
 m12_code_peak_ready:
     LD HL,(CODE_PTR)
@@ -199,13 +199,13 @@ m12_code_peak_ready:
 m12_capture_value:
     LD A,(CODE_MODE)
     OR A
-    JP Z,m12_capture_current
+    JR Z,m12_capture_current
     CALL binding_slot
     LD DE,3
     ADD HL,DE
     LD A,(HL)
     OR A
-    JP Z,m12_capture_seed
+    JR Z,m12_capture_seed
     LD L,A
     LD H,0
     CALL m12_unit_address
@@ -229,7 +229,7 @@ m12_capture_seed:
     LD D,(HL)
     LD A,D
     OR E
-    JP NZ,m12_seed_exists
+    JR NZ,m12_seed_exists
     CALL sv_alloc
     EX DE,HL
 m12_seed_exists:
@@ -316,7 +316,7 @@ m12_save_pad:
     OR A
     SBC HL,DE
     POP HL
-    JP C,m12_save_done
+    JR C,m12_save_done
     LD (PAD_SAVE_HIGH_WATER),HL
 m12_save_done:
     POP HL
@@ -360,7 +360,7 @@ m12_install_loop:
     POP HL
     POP BC
     DEC BC
-    JP m12_install_loop
+    JR m12_install_loop
 ; Direct code ownership operations preserve BC,DE,HL,IX.
 m12_cv_retain:
     PUSH BC
@@ -440,7 +440,7 @@ m12_cv_release:
 m12_release_capture_loop:
     LD A,B
     OR C
-    JP Z,m12_release_finished
+    JR Z,m12_release_finished
     INC HL
     INC HL
     LD E,(HL)
@@ -454,7 +454,7 @@ m12_release_capture_loop:
     POP BC
     POP HL
     DEC BC
-    JP m12_release_capture_loop
+    JR m12_release_capture_loop
 m12_release_finished:
     CALL pv_coalesce
     JP pv_owner_done
@@ -507,7 +507,7 @@ m12_hex_digit:
     AND 15
     ADD A,48
     CP 58
-    JP C,m12_hex_store
+    JR C,m12_hex_store
     ADD A,39
 m12_hex_store:
     LD (HL),A

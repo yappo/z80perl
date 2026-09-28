@@ -42,12 +42,12 @@ fold_sub_scan:
     POP IX
     LD A,(IX+0)
     CP OP_CONST
-    JP NZ,fold_sub_not_constant
+    JR NZ,fold_sub_not_constant
     LD L,(IX+10)
     LD H,(IX+11)
     LD A,H
     OR L
-    JP Z,fold_sub_not_constant
+    JR Z,fold_sub_not_constant
     LD (FOLD_LAST),HL
     LD L,(IX+4)
     LD H,(IX+5)
@@ -56,7 +56,7 @@ fold_sub_scan:
     POP IX
     LD A,(IX+0)
     CP OP_DISCARD
-    JP NZ,fold_sub_not_constant
+    JR NZ,fold_sub_not_constant
     LD L,(IX+4)
     LD H,(IX+5)
     PUSH HL
@@ -64,14 +64,12 @@ fold_sub_scan:
     LD A,(HL)
     CP OP_LEAVE
     POP HL
-    JP NZ,fold_sub_scan
+    JR NZ,fold_sub_scan
     LD HL,(FOLD_LAST)
     CALL resolve_sv
     LD DE,6
     ADD HL,DE
-    LD A,(HL)
-    OR A
-    JP NZ,fold_sub_value_ready
+    ; A constant CV supplies a PADTMP-like value even for a boolean body.
     LD (HL),1
 fold_sub_value_ready:
     POP HL
@@ -159,6 +157,7 @@ fold_warn_redefinition:
     LD A,H
     OR L
     RET Z
+    CALL fold_prototype_warning
     CALL fold_unit_constant
     RET Z
     LD (EXPR_LEFT_ID),DE

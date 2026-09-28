@@ -55,10 +55,10 @@ pp_rv2av:
     CALL m15_list_context
     CALL NZ,m14_av_list
     CALL m15_list_context
-    JP NZ,m18_container_done
+    JR NZ,m18_container_done
     LD HL,(AV_LENGTH)
     CALL m3_push_number
-    JP m18_container_done
+    JR m18_container_done
 pp_rv2hv:
     LD A,SV_HV
     CALL m18_deref_value
@@ -73,7 +73,7 @@ pp_rv2hv:
     CALL m15_list_context
     CALL NZ,m17_hash_list
     CALL m15_list_context
-    JP NZ,m18_container_done
+    JR NZ,m18_container_done
     LD HL,(AV_LENGTH)
     SRL H
     RR L
@@ -91,7 +91,7 @@ m18_deref_value:
     CALL resolve_sv
     LD A,(HL)
     OR A
-    JP NZ,m18_deref_present
+    JR NZ,m18_deref_present
     POP HL
     PUSH HL
     CALL m15_writable
@@ -123,7 +123,7 @@ m18_deref_present:
     CALL resolve_sv
     LD A,(REF_TYPE)
     OR A
-    JP Z,m18_deref_typed
+    JR Z,m18_deref_typed
     CP (HL)
     JP NZ,m18_error_reference
 m18_deref_typed:
@@ -141,13 +141,13 @@ m18_deref_typed:
     RET
 pp_aindex:
     LD BC,pp_element
-    JP m18_index_runtime
+    JR m18_index_runtime
 pp_hindex:
     LD BC,pp_helem
-    JP m18_index_runtime
+    JR m18_index_runtime
 pp_rexists:
     LD BC,pp_exists
-    JP m18_index_runtime
+    JR m18_index_runtime
 pp_rdelete:
     LD BC,pp_delete
 m18_index_runtime:
@@ -170,7 +170,7 @@ m18_indirect_container:
     JP m14_av_read
 pp_anonav:
     LD A,SV_AV
-    JP m18_anon_runtime
+    JR m18_anon_runtime
 pp_anonhv:
     LD A,SV_HV
 m18_anon_runtime:
@@ -248,7 +248,7 @@ pp_ref:
     EX DE,HL
     LD A,B
     OR C
-    JP Z,m18_ref_text_copied
+    JR Z,m18_ref_text_copied
     LDIR
 m18_ref_text_copied:
     CALL sv_alloc
@@ -272,31 +272,36 @@ m18_ref_name:
     LD A,(HL)
     CP SV_CODE
     LD BC,4
-    JP Z,m18_name_code
+    JR Z,m18_name_code
     CP SV_RV
-    JP Z,m18_name_referent
+    JR Z,m18_name_referent
     LD BC,0
     LD HL,m18_name_scalar_text
     RET
 m18_name_referent:
     CALL m18_payload
-    CALL resolve_sv
+    CALL resolve_sv_raw
+    LD A,(HL)
+    LD BC,6
+    LD DE,m19_name_lvalue
+    CP SV_SUBSTR
+    JR Z,m18_name_done
     LD A,(HL)
     CP SV_AV
     LD BC,5
     LD DE,m18_name_array_text
-    JP Z,m18_name_done
+    JR Z,m18_name_done
     CP SV_HV
     LD BC,4
     LD DE,m18_name_hash_text
-    JP Z,m18_name_done
+    JR Z,m18_name_done
     CP SV_RV
-    JP Z,m18_name_ref
+    JR Z,m18_name_ref
     CP SV_CODE
-    JP Z,m18_name_ref
+    JR Z,m18_name_ref
     LD BC,6
     LD DE,m18_name_scalar_text
-    JP m18_name_done
+    JR m18_name_done
 m18_name_ref:
     LD BC,3
     LD DE,m18_name_ref_text
@@ -354,3 +359,5 @@ m18_error_reference:
     LD HL,m18_msg_reference
     JP m2_fail
 m18_msg_reference: DB "Z80 reference type error",0
+
+m19_name_lvalue: DB "LVALUE"

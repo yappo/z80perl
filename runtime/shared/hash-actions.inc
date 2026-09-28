@@ -36,7 +36,7 @@ m17_action_my_hash:
     JP m14_build_list_assign
 m17_action_keys:
     LD A,OP_KEYS
-    JP m17_builtin
+    JR m17_builtin
 m17_action_values:
     LD A,OP_VALUES
 m17_builtin:
@@ -49,7 +49,7 @@ m17_rekind_root:
     CALL resolve_op
     LD A,(HL)
     CP OP_RV2HV
-    JP NZ,m18_hash_rekind
+    JR NZ,m18_hash_rekind
     LD DE,10
     ADD HL,DE
     POP AF
@@ -63,7 +63,7 @@ m18_hash_rekind:
     JP m14_rekind
 m17_action_keys_call:
     LD A,OP_KEYS
-    JP m17_builtin_call
+    JR m17_builtin_call
 m17_action_values_call:
     LD A,OP_VALUES
 m17_builtin_call:
@@ -71,10 +71,10 @@ m17_builtin_call:
     CALL m3_third_right
     CALL m3_load_right
     POP AF
-    JP m17_rekind_root
+    JR m17_rekind_root
 m17_action_exists:
     LD A,OP_EXISTS
-    JP m17_element_builtin
+    JR m17_element_builtin
 m17_action_delete:
     LD A,OP_DELETE
 m17_element_builtin:
@@ -84,12 +84,12 @@ m17_element_builtin:
     CALL resolve_op
     LD A,(HL)
     CP OP_HINDEX
-    JP NZ,m18_named_element_builtin
+    JR NZ,m18_named_element_builtin
     POP AF
     ADD A,OP_REXISTS-OP_EXISTS
-    JP m17_rekind_root
+    JR m17_rekind_root
 m18_named_element_builtin:
     CP OP_HELEM
     JP NZ,m13_error_lvalue
     POP AF
-    JP m17_rekind_root
+    JR m17_rekind_root

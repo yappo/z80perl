@@ -4,19 +4,19 @@ m18_action_refgen:
     LD HL,(SEM_ROOT)
     CALL m14_lvalue
     LD A,OP_REFGEN
-    JP m18_unary
+    JR m18_unary
 m18_action_ref:
     CALL m3_action_second
     LD A,OP_REF
-    JP m18_unary
+    JR m18_unary
 m18_action_deref_sv:
     CALL m3_action_second
     LD A,OP_RV2SV
-    JP m18_deref
+    JR m18_deref
 m18_action_deref_av:
     CALL m3_action_second
     LD A,OP_RV2AV
-    JP m18_deref
+    JR m18_deref
 m18_action_deref_hv:
     CALL m3_action_second
     LD A,OP_RV2HV
@@ -36,6 +36,8 @@ m18_vivify_target:
     LD HL,(SEM_ROOT)
     CALL resolve_op
     LD A,(HL)
+    CP OP_SUBSTR
+    JP Z,m14_scalar_lvalue
     CP OP_PADSV
     JP Z,m14_scalar_lvalue
     CP OP_GVSV
@@ -53,7 +55,7 @@ m18_action_array_base:
     CALL m3_action_first
     LD A,OP_RV2AV
     CALL m18_deref
-    JP m18_raw_root
+    JR m18_raw_root
 m18_action_hash_base:
     CALL m3_action_first
     LD A,OP_RV2HV
@@ -66,7 +68,7 @@ m18_raw_root:
     RET
 m18_action_aindex:
     LD A,OP_AINDEX
-    JP m18_index
+    JR m18_index
 m18_action_hindex:
     LD A,OP_HINDEX
 m18_index:
@@ -91,7 +93,7 @@ m18_index:
     RET
 m18_action_anon_av:
     LD A,OP_ANONAV
-    JP m18_anon
+    JR m18_anon
 m18_action_anon_hv:
     LD A,OP_ANONHV
 m18_anon:

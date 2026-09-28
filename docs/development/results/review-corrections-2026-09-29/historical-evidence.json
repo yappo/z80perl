@@ -1,0 +1,126 @@
+{
+  "allMatch": true,
+  "manifests": [
+    {
+      "manifest": "docs/development/results/constant-folding/manifest.json",
+      "count": 14,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/dependency-refresh-2026-09-25/manifest.json",
+      "count": 12,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m1/manifest.json",
+      "count": 11,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m10/manifest.json",
+      "count": 21,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m11/manifest.json",
+      "count": 23,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m12/manifest.json",
+      "count": 25,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m13/manifest.json",
+      "count": 25,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m14/manifest.json",
+      "count": 27,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m15/manifest.json",
+      "count": 28,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m16/manifest.json",
+      "count": 29,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m17/manifest.json",
+      "count": 32,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m18/manifest.json",
+      "count": 32,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m19/manifest.json",
+      "count": 32,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m2/manifest.json",
+      "count": 15,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m20/manifest.json",
+      "count": 34,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m21/manifest.json",
+      "count": 12,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m3/manifest.json",
+      "count": 18,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m4/manifest.json",
+      "count": 19,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m5/manifest.json",
+      "count": 20,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m6/manifest.json",
+      "count": 20,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m7/manifest.json",
+      "count": 22,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m8/manifest.json",
+      "count": 19,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/m9/manifest.json",
+      "count": 20,
+      "failures": []
+    },
+    {
+      "manifest": "docs/development/results/web-console/manifest.json",
+      "count": 6,
+      "failures": []
+    }
+  ],
+  "trackedHistoricalFilesUnchanged": 546
+}

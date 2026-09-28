@@ -2,7 +2,7 @@
 ; string allocation is needed for the current undef/IV/immutable-PV subset.
 pp_warn:
     XOR A
-    JP m6_diagnostic
+    JR m6_diagnostic
 pp_die:
     LD A,1
 m6_diagnostic:
@@ -10,9 +10,9 @@ m6_diagnostic:
     XOR A
     LD (DIAG_LAST),A
     BIT 4,(IX+1)
-    JP Z,m14_diag_static
+    JR Z,m14_diag_static
     CALL m14_output_range
-    JP m6_argument
+    JR m6_argument
 m14_diag_static:
     LD L,(IX+10)
     LD H,(IX+11)
@@ -63,9 +63,9 @@ m6_argument:
     CALL resolve_sv
     LD A,(HL)
     CP SV_UNDEF
-    JP Z,m6_argument
+    JR Z,m6_argument
     CP SV_IV
-    JP Z,m6_integer
+    JR Z,m6_integer
     CP SV_RV
     JP Z,m18_warn_rv
     CP SV_CODE
@@ -89,17 +89,17 @@ m6_argument:
 m6_bytes:
     LD A,B
     OR C
-    JP Z,m6_argument
+    JR Z,m6_argument
     LD A,(HL)
     OUT (PORT_STDERR),A
     LD (DIAG_LAST),A
     INC HL
     DEC BC
-    JP m6_bytes
+    JR m6_bytes
 m6_integer:
     INC HL
     BIT 0,(HL)
-    JP NZ,m6_argument
+    JR NZ,m6_argument
     DEC HL
     INC HL
     INC HL
@@ -111,7 +111,7 @@ m6_integer:
     LD A,48
     LD (DIAG_LAST),A
     BIT 7,H
-    JP Z,m6_magnitude
+    JR Z,m6_magnitude
     LD A,45
     OUT (PORT_STDERR),A
     CALL m3_neg_hl
@@ -137,14 +137,14 @@ m6_unsigned:
 m6_message_end:
     LD A,(DIAG_LAST)
     CP 10
-    JP Z,m6_finish
+    JR Z,m6_finish
     OR A
-    JP NZ,m6_location
+    JR NZ,m6_location
     ; NUL cannot occur in accepted source strings, so LAST=0 means empty.
     LD A,(DIAG_FATAL)
     OR A
     LD HL,m6_msg_warn
-    JP Z,m6_default_message
+    JR Z,m6_default_message
     LD HL,m6_msg_die
 m6_default_message:
     CALL m2_write_message
@@ -158,7 +158,7 @@ m6_location:
 m6_finish:
     LD A,(DIAG_FATAL)
     OR A
-    JP Z,m11_warn_result
+    JR Z,m11_warn_result
     ; Terminal language failure: keep pad/scope for inspection, clear consumed
     ; temporaries and discard handler call frames. No next OP or unwind/resume.
     LD SP,CPU_STACK_TOP

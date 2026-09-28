@@ -9,6 +9,9 @@ sv_pool_init:
     LDIR
     JP pv_heap_init
 sv_pool_slots_init:
+    LD HL,0
+    LD (RELEASE_HEAD),HL
+    LD (RELEASE_ACTIVE),HL
     LD HL,POOL_BASE
     LD DE,POOL_BASE+1
     LD BC,POOL_END-POOL_BASE-1
@@ -33,7 +36,7 @@ sv_pool_init_loop:
     DEC BC
     LD A,B
     OR C
-    JP NZ,sv_pool_init_loop
+    JR NZ,sv_pool_init_loop
     LD HL,0
     LD (POOL_END-6),HL
     LD HL,257
@@ -57,11 +60,11 @@ sv_pool_address:
 sv_is_dynamic:
     LD A,H
     CP 1
-    JP C,sv_is_static
-    JP NZ,sv_is_pool
+    JR C,sv_is_static
+    JR NZ,sv_is_pool
     LD A,L
     OR A
-    JP Z,sv_is_static
+    JR Z,sv_is_static
 sv_is_pool:
     SCF
     RET
@@ -76,7 +79,7 @@ sv_retain:
     PUSH DE
     PUSH HL
     CALL sv_is_dynamic
-    JP NC,sv_owner_done
+    JR NC,sv_owner_done
     CALL resolve_sv_raw
     LD DE,6
     ADD HL,DE
@@ -100,7 +103,7 @@ sv_release:
     PUSH DE
     PUSH HL
     CALL sv_is_dynamic
-    JP NC,sv_owner_done
+    JR NC,sv_owner_done
     LD B,H
     LD C,L
     CALL resolve_sv_raw
@@ -117,14 +120,42 @@ sv_release:
     LD A,D
     OR E
     POP HL
-    JP NZ,sv_owner_done
+    JR NZ,sv_owner_done
+    ; The released SV has no remaining owners. Reuse +6 for a pending link.
     PUSH HL
-    LD HL,0
-    ADD HL,SP
-    LD DE,CPU_STACK_MIN+128
+    LD DE,6
+    ADD HL,DE
+    LD DE,(RELEASE_HEAD)
+    LD (HL),E
+    INC HL
+    LD (HL),D
+    LD (RELEASE_HEAD),BC
+    POP HL
+    LD A,(RELEASE_ACTIVE)
     OR A
-    SBC HL,DE
-    JP C,error_cpu_stack
+    JR NZ,sv_owner_done
+    INC A
+    LD (RELEASE_ACTIVE),A
+sv_release_pending:
+    LD HL,(RELEASE_HEAD)
+    LD A,H
+    OR L
+    JR Z,sv_release_finished
+    LD B,H
+    LD C,L
+    ; Pending entries intentionally have no reference count; use the checked
+    ; pool address, not the resolver for live/owned values.
+    CALL sv_pool_address
+    PUSH HL
+    LD DE,6
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    LD (RELEASE_HEAD),DE
+    LD (HL),0
+    DEC HL
+    LD (HL),0
     POP HL
     CALL pv_release_value
     LD (HL),255
@@ -143,6 +174,9 @@ sv_release:
     LD HL,(POOL_LIVE)
     DEC HL
     LD (POOL_LIVE),HL
+    JR sv_release_pending
+sv_release_finished:
+    LD (RELEASE_ACTIVE),A
     JP sv_owner_done
 ; Return HL=id with one owner, initialized to undef. Clobber AF,BC,DE.
 sv_alloc:
@@ -183,7 +217,7 @@ sv_alloc_zero:
     OR A
     SBC HL,DE
     POP HL
-    JP C,sv_alloc_done
+    JR C,sv_alloc_done
     LD (POOL_HIGH_WATER),HL
 sv_alloc_done:
     POP HL
@@ -203,7 +237,7 @@ binding_slot:
     LD DE,128
     OR A
     SBC HL,DE
-    JP C,binding_pad
+    JR C,binding_pad
     PUSH HL
     LD DE,(GLOBAL_COUNT)
     OR A
@@ -232,3 +266,22 @@ sv_error_refcount:
     JP m2_fail
 sv_msg_pool: DB "Z80 SV pool capacity error",0
 sv_msg_refcount: DB "Z80 SV reference count overflow",0
+
+; Copy a value into an ordinary mutable destination, never its ownership.
+; HL=source address, DE=destination address; clobbers AF, BC, DE, HL.
+sv_copy_payload:
+    LD BC,6
+    LDIR
+    EX DE,HL
+    LD DE,-5
+    ADD HL,DE
+    RES 7,(HL)
+    RET
+sv_alloc_readonly_undef:
+    CALL sv_alloc
+    PUSH HL
+    CALL resolve_sv_raw
+    INC HL
+    LD (HL),128
+    POP HL
+    RET

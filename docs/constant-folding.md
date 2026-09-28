@@ -1,6 +1,6 @@
 # 定数式と定数subの契約
 
-M21後のユーザー依頼による修正。参照はPerl **5.44.0**、処理系は現在のABI20。`use`、`use constant`、`use strict`、`use warnings`は今回追加しない。標準の定数pragmaの名前は`constant`である。[実施記録](development/constant-folding.md)、[採用理由D070・D071](design-decisions.md)。
+M21後のユーザー依頼による修正。参照はPerl **5.44.0**、処理系は現在のABI21（総点検修正後）。`use`、`use constant`、`use strict`、`use warnings`は今回追加しない。標準の定数pragmaの名前は`constant`である。[実施記録](development/constant-folding.md)、[採用理由D070・D071](design-decisions.md)。
 
 ## 定数式
 
@@ -23,6 +23,8 @@ Z80のparser reductionで、子の実行列が定数とリスト構築だけか�
 
 Perlの`SvPADTMP`の使い方に合わせ、通常の畳み込み結果と、直接のリテラル・不変な真偽値を区別する。引数・foreach・map/grepの入力で前者を可変のSVへコピーする。定数SVそのものは書き換えない。`substr`の直接の対象にした場合に、このコピー処理は行わない。
 
+実行時の比較・defined等もreadonlyを保つ。通常の変数コピーは可変。定数subの真偽値を引数へ渡す場合は可変コピーとなる。生成元の違いと検証範囲は[ABI21の契約](review-corrections.md)に記載する。
+
 ## 定数sub
 
 ```perl
@@ -38,6 +40,8 @@ print $r->();             # 43
 - 定義より前の明示的呼び出しは呼び出しOPのまま残す。コード参照経由の呼び出しも残し、定数subの戻り値のreadonlyと引数時のコピーを維持する。
 - 定数subの再定義は、既に畳み込んだ呼び出しを書き換えない。異なる値や通常のsubへの再定義では、固定Perlと同じ`Constant subroutine NAME redefined ...`の警告を定義行に出す。同じ値ならこの警告を出さない。
 
+ABI21では通常subと空プロトタイプの再定義でprototype mismatchも通知する。警告順序と行番号は[修正契約](review-corrections.md)を参照。
+
 これはPerl全体の定数sub検出器の完全移植ではない。定数条件のifブロックを取り除いた後の定数sub化や、BEGIN・シンボル表・捕捉した値からの定数sub生成などは未対応。`use constant`が生成する定数は直接のリテラルに近いreadonly属性も持つため、将来のpragma実装で今回の空プロトタイプの属性を無条件に流用しない。
 
 ## データ配置と観測
@@ -45,5 +49,5 @@ print $r->();             # 43
 - 定数SVは既存の256枠、定数バイト列は既存の4096 Bを使う。畳み込み結果も容量へ加算する。
 - 定数SVの+6は参照数ではなく属性になる。0=リテラル、1=引数時のコピー対象、2=不変の真偽値。動的SVの+6は従来どおり参照数。コピーする値本体は先頭6 Bなので、この属性を変数へコピーしない。
 - unitの+1はbit0=匿名、bit1=空プロトタイプ、bit2=定数本文。+6は解析中だけ定数SV IDを保持し、実行準備で全unit分をクリアしてから、従来の名前付きCV所有ポインタにする。再定義で使われなくなったunitも消去対象。
-- 畳み込みで実行列から外れた子OPと元の定数は、解析用arena内に残る。OP数は確保済み総数であり、実際に到達するOP数とは異なる。今回、arenaの圧縮・回収は追加しない。
+- ABI21では成功した畳み込みの子OP・不要な静的SVを再利用し、PVを詰め直す。OP/SV数は最大確保枠数で、現在の生存数や到達するOP数とは異なる。保持対象と保守的markの制限は[修正契約](review-corrections.md)を参照。
 - Webから取得する実行記録JSONの観測結果にも`emptyPrototype`・`constantBody`・`constantSV`、`temporaryConstant`・`booleanConstant`を出す。ホストはZ80の状態を読むだけで、畳み込みの判定をしない。

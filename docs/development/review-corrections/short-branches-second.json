@@ -1,0 +1,266 @@
+[
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 316,
+    "oldAddress": 822,
+    "old": "JP NZ,error_type"
+  },
+  {
+    "file": "runtime/shared/scalar-runtime.inc",
+    "line": 320,
+    "oldAddress": 828,
+    "old": "JP NZ,error_bank"
+  },
+  {
+    "file": "runtime/shared/sv-ownership.inc",
+    "line": 136,
+    "oldAddress": 1403,
+    "old": "JP NZ,sv_owner_done"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 297,
+    "oldAddress": 2182,
+    "old": "JP m3_push_number"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 347,
+    "oldAddress": 2264,
+    "old": "JP NC,m3_error_scope"
+  },
+  {
+    "file": "runtime/m3-values.inc",
+    "line": 353,
+    "oldAddress": 2276,
+    "old": "JP Z,m3_error_scope"
+  },
+  {
+    "file": "runtime/m6-values.inc",
+    "line": 102,
+    "oldAddress": 2861,
+    "old": "JP NZ,m6_argument"
+  },
+  {
+    "file": "runtime/shared/string-heap.inc",
+    "line": 316,
+    "oldAddress": 3508,
+    "old": "JP pv_alloc_scan"
+  },
+  {
+    "file": "runtime/shared/sub-runtime.inc",
+    "line": 158,
+    "oldAddress": 4240,
+    "old": "JP m11_record_iv"
+  },
+  {
+    "file": "runtime/shared/general-expressions-runtime.inc",
+    "line": 93,
+    "oldAddress": 6177,
+    "old": "JP m13_string_result"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 19,
+    "oldAddress": 9373,
+    "old": "JP Z,m10_quote_next"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 131,
+    "oldAddress": 9594,
+    "old": "JP Z,m10_quote_closed"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 183,
+    "oldAddress": 9688,
+    "old": "JP Z,m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 185,
+    "oldAddress": 9693,
+    "old": "JP Z,m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 189,
+    "oldAddress": 9701,
+    "old": "JP m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 192,
+    "oldAddress": 9706,
+    "old": "JP m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/string-lexer.inc",
+    "line": 195,
+    "oldAddress": 9711,
+    "old": "JP m10_quote_append"
+  },
+  {
+    "file": "runtime/shared/source-parser.inc",
+    "line": 412,
+    "oldAddress": 10140,
+    "old": "JP m2_parse"
+  },
+  {
+    "file": "runtime/shared/general-expressions-actions.inc",
+    "line": 179,
+    "oldAddress": 12898,
+    "old": "JP m13_branch_finish"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 173,
+    "oldAddress": 13658,
+    "old": "JP Z,m14_lvalue_element"
+  },
+  {
+    "file": "runtime/shared/array-actions.inc",
+    "line": 175,
+    "oldAddress": 13663,
+    "old": "JP Z,m14_lvalue_element"
+  },
+  {
+    "file": "runtime/shared/list-operators-tail.inc",
+    "line": 47,
+    "oldAddress": 14709,
+    "old": "JP Z,m20_tail_loop"
+  },
+  {
+    "file": "runtime/m3-compiler.inc",
+    "line": 221,
+    "oldAddress": 15786,
+    "old": "JP m3_name_scan"
+  },
+  {
+    "file": "runtime/shared/closure-actions.inc",
+    "line": 70,
+    "oldAddress": 16676,
+    "old": "JP Z,m12_capture_complete"
+  },
+  {
+    "file": "runtime/shared/closure-actions.inc",
+    "line": 130,
+    "oldAddress": 16778,
+    "old": "JP m12_capture_parent"
+  },
+  {
+    "file": "runtime/shared/array-lexer.inc",
+    "line": 88,
+    "oldAddress": 16995,
+    "old": "JP Z,m14_qw_word_end"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 125,
+    "oldAddress": 18626,
+    "old": "JP m15_call_node"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 240,
+    "oldAddress": 18815,
+    "old": "JP Z,m15_context_list"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 256,
+    "oldAddress": 18848,
+    "old": "JP Z,m15_context_right"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 258,
+    "oldAddress": 18853,
+    "old": "JP Z,m15_context_right"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 260,
+    "oldAddress": 18858,
+    "old": "JP Z,m15_context_right"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 262,
+    "oldAddress": 18863,
+    "old": "JP Z,m15_context_branches"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 333,
+    "oldAddress": 18966,
+    "old": "JP m15_context_done"
+  },
+  {
+    "file": "runtime/shared/argument-actions.inc",
+    "line": 339,
+    "oldAddress": 18974,
+    "old": "JP Z,m15_context_done"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 75,
+    "oldAddress": 20636,
+    "old": "JP m16_enter_ready"
+  },
+  {
+    "file": "runtime/shared/loop-runtime.inc",
+    "line": 269,
+    "oldAddress": 21045,
+    "old": "JP Z,m16_outside_error"
+  },
+  {
+    "file": "runtime/shared/hash-runtime.inc",
+    "line": 274,
+    "oldAddress": 21805,
+    "old": "JP m17_key_owned_result"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 136,
+    "oldAddress": 23101,
+    "old": "JP NC,m19_range_outside"
+  },
+  {
+    "file": "runtime/shared/string-builtins-runtime.inc",
+    "line": 178,
+    "oldAddress": 23181,
+    "old": "JP NZ,m19_range_outside"
+  },
+  {
+    "file": "runtime/shared/list-operators-unwind.inc",
+    "line": 78,
+    "oldAddress": 23826,
+    "old": "JP NZ,m20_expression_context"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 404,
+    "oldAddress": 62103,
+    "old": "JP m15_writable"
+  },
+  {
+    "file": "runtime/shared/argument-runtime.inc",
+    "line": 433,
+    "oldAddress": 62208,
+    "old": "JP NZ,m15_new_alias"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 176,
+    "oldAddress": 62690,
+    "old": "JP Z,m20_map_next"
+  },
+  {
+    "file": "runtime/shared/list-operators-runtime.inc",
+    "line": 389,
+    "oldAddress": 63135,
+    "old": "JP Z,m20_sort_compare"
+  }
+]

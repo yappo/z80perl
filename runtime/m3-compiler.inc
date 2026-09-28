@@ -14,11 +14,11 @@ m3_init:
 m3_plus_token:
     CALL m2_take
     CALL m2_peek
-    JP C,m3_single_plus
+    JR C,m3_single_plus
     CP 61
     JP Z,m13_aadd_token
     CP 43
-    JP NZ,m3_single_plus
+    JR NZ,m3_single_plus
     CALL m2_take
     LD A,TOK_INC
     JP m2_emit_token
@@ -28,13 +28,13 @@ m3_single_plus:
 m3_minus_token:
     CALL m2_take
     CALL m2_peek
-    JP C,m3_single_minus
+    JR C,m3_single_minus
     CP 61
     JP Z,m13_asub_token
     CP 62
-    JP Z,m12_arrow_token
+    JR Z,m12_arrow_token
     CP 45
-    JP NZ,m3_single_minus
+    JR NZ,m3_single_minus
     CALL m2_take
     LD A,TOK_DEC
     JP m2_emit_token
@@ -88,24 +88,24 @@ m3_integer_loop:
     INC HL
     LD (NAME_LENGTH),HL
     CALL m2_peek
-    JP C,m3_integer_end
+    JR C,m3_integer_end
     CP 48
-    JP C,m3_integer_end
+    JR C,m3_integer_end
     CP 58
-    JP C,m3_integer_loop
+    JR C,m3_integer_loop
 m3_integer_end:
     ; Leading zero, suffixes and nondecimal forms are never silently read as decimal.
     LD HL,(NAME_LENGTH)
     DEC HL
     LD A,H
     OR L
-    JP Z,m3_integer_suffix
+    JR Z,m3_integer_suffix
     LD A,(NUMBER_FIRST)
     CP 48
     JP Z,m2_error_unsupported
 m3_integer_suffix:
     CALL m2_peek
-    JP C,m3_integer_ready
+    JR C,m3_integer_ready
     CP 46
     JP Z,m2_error_unsupported
     CALL m2_is_word
@@ -119,22 +119,13 @@ m3_integer_ready:
     LD A,TOK_INT
     JP m2_emit_token
 m3_new_constant:
-    LD HL,(IMAGE_SV_COUNT)
-    INC HL
-    LD DE,SV_CAPACITY+1
-    OR A
-    SBC HL,DE
-    JP NC,m2_error_sv_capacity
-    ADD HL,DE
-    LD (IMAGE_SV_COUNT),HL
-    LD (TOKEN_VALUE),HL
-    JP resolve_sv
+    JP gc_new_constant
 m3_variable_token:
     CALL m2_take
     CALL m2_peek
     JP C,m2_error_lexical
     CP 48
-    JP C,m3_variable_first
+    JR C,m3_variable_first
     CP 58
     JP C,m2_error_unsupported
 m3_variable_first:
@@ -145,9 +136,9 @@ m3_variable_first:
 m3_variable_loop:
     CALL m2_take
     CALL m2_peek
-    JP C,m3_variable_end
+    JR C,m3_variable_end
     CALL m2_is_word
-    JP C,m3_variable_loop
+    JR C,m3_variable_loop
 m3_variable_end:
     LD HL,(LEX_PTR)
     LD DE,(WORD_START)
@@ -172,16 +163,16 @@ m3_name_scan:
     LD DE,(NAME_COUNT)
     OR A
     SBC HL,DE
-    JP C,m3_name_compare
-    JP Z,m3_name_compare
-    JP m3_name_new
+    JR C,m3_name_compare
+    JR Z,m3_name_compare
+    JR m3_name_new
 m3_name_compare:
     LD HL,(NAME_CURSOR)
     LD DE,7
     ADD HL,DE
     LD A,(NAME_SIGIL)
     CP (HL)
-    JP NZ,m3_name_next
+    JR NZ,m3_name_next
     LD HL,(NAME_CURSOR)
     INC HL
     INC HL
@@ -191,7 +182,7 @@ m3_name_compare:
     LD HL,(NAME_LENGTH)
     OR A
     SBC HL,DE
-    JP NZ,m3_name_next
+    JR NZ,m3_name_next
     LD HL,(NAME_CURSOR)
     LD E,(HL)
     INC HL
@@ -201,13 +192,13 @@ m3_name_compare:
 m3_name_bytes:
     LD A,(DE)
     CP (HL)
-    JP NZ,m3_name_next
+    JR NZ,m3_name_next
     INC HL
     INC DE
     DEC BC
     LD A,B
     OR C
-    JP NZ,m3_name_bytes
+    JR NZ,m3_name_bytes
     LD HL,(NAME_ID)
     RET
 m3_name_next:
@@ -218,7 +209,7 @@ m3_name_next:
     LD HL,(NAME_ID)
     INC HL
     LD (NAME_ID),HL
-    JP m3_name_scan
+    JR m3_name_scan
 m3_name_new:
     LD HL,(NAME_COUNT)
     LD DE,NAME_CAPACITY
@@ -264,14 +255,14 @@ m3_resolve_name:
 m3_pad_scan:
     LD A,B
     OR C
-    JP Z,m3_resolve_global
+    JR Z,m3_resolve_global
     PUSH HL
     LD DE,6
     ADD HL,DE
     LD A,(HL)
     POP HL
     CP 1
-    JP NZ,m3_pad_next
+    JR NZ,m3_pad_next
     LD E,(HL)
     INC HL
     LD D,(HL)
@@ -281,7 +272,7 @@ m3_pad_scan:
     OR A
     SBC HL,DE
     POP HL
-    JP NZ,m3_pad_next
+    JR NZ,m3_pad_next
     PUSH HL
     LD DE,7
     ADD HL,DE
@@ -300,7 +291,7 @@ m3_pad_next:
     OR A
     SBC HL,DE
     DEC BC
-    JP m3_pad_scan
+    JR m3_pad_scan
 m3_resolve_global:
     LD HL,(NAME_ID)
     CALL m3_name_address
@@ -311,7 +302,7 @@ m3_resolve_global:
     LD D,(HL)
     LD A,D
     OR E
-    JP Z,m3_new_global
+    JR Z,m3_new_global
     EX DE,HL
     LD (BIND_ID),HL
     RET
@@ -356,11 +347,11 @@ m3_declare_name:
     INC HL
     LD A,(HL)
     CP 1
-    JP NZ,m3_declare_allocate
+    JR NZ,m3_declare_allocate
     INC HL
     LD A,(HL)
     OR A
-    JP NZ,m3_declare_allocate
+    JR NZ,m3_declare_allocate
     LD A,(DE)
     CP 95
     JP Z,m2_error_unsupported
@@ -437,7 +428,7 @@ m3_compile_leave:
 m3_hide_scan:
     LD A,B
     OR C
-    JP Z,m3_hide_done
+    JR Z,m3_hide_done
     PUSH HL
     INC HL
     INC HL
@@ -449,7 +440,7 @@ m3_hide_scan:
     SBC HL,DE
     POP HL
     PUSH HL
-    JP NZ,m3_hide_next
+    JR NZ,m3_hide_next
     LD DE,6
     ADD HL,DE
     LD (HL),0
@@ -458,7 +449,7 @@ m3_hide_next:
     LD DE,8
     ADD HL,DE
     DEC BC
-    JP m3_hide_scan
+    JR m3_hide_scan
 m3_hide_done:
     LD HL,(COMPILE_DEPTH)
     DEC HL

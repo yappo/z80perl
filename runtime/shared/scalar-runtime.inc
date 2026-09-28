@@ -47,7 +47,7 @@ boot:
 runops:
     LD A,H
     OR L
-    JP Z,runops_done
+    JR Z,runops_done
     LD (CURRENT_OP),HL
     ; Reserve 128 bytes for the bounded M3 helper call chains.
     LD HL,0
@@ -91,7 +91,7 @@ dispatch_checked:
     JP NZ,error_op
     POP HL
     CALL call_handler
-    JP runops
+    JR runops
 call_handler:
     JP (HL)
 
@@ -122,7 +122,7 @@ resolve_op:
     LD DE,(IMAGE_OP_COUNT)
     OR A
     SBC HL,DE
-    JP C,resolve_op_valid
+    JR C,resolve_op_valid
     JP NZ,error_op
 resolve_op_valid:
     POP HL
@@ -138,7 +138,7 @@ resolve_sv:
     CALL resolve_sv_raw
     LD A,(HL)
     OR A
-    JP NZ,m16_resolve_nonundef
+    JR NZ,m16_resolve_nonundef
     ; Readonly belongs to the source slot, not to a copied undef value.
     INC HL
     BIT 7,(HL)
@@ -147,6 +147,8 @@ resolve_sv:
     LD HL,SHARED_UNDEF
     RET
 m16_resolve_nonundef:
+    CP SV_SUBSTR
+    JP Z,m19_read_alias
     CP SV_HALIAS
     JP Z,m17_read_alias
     CP SV_ALIAS
@@ -155,14 +157,14 @@ m16_resolve_nonundef:
 resolve_sv_raw:
     LD A,H
     OR L
-    JP Z,sv_resolve_undef
+    JR Z,sv_resolve_undef
     LD A,H
     CP 1
-    JP C,m3_resolve_constant
-    JP NZ,sv_resolve_dynamic
+    JR C,m3_resolve_constant
+    JR NZ,sv_resolve_dynamic
     LD A,L
     OR A
-    JP Z,m3_resolve_constant
+    JR Z,m3_resolve_constant
 sv_resolve_dynamic:
     CALL sv_pool_address
     LD A,(HL)
@@ -185,7 +187,7 @@ m3_resolve_constant:
     LD DE,(IMAGE_SV_COUNT)
     OR A
     SBC HL,DE
-    JP C,m3_constant_valid
+    JR C,m3_constant_valid
     JP NZ,error_sv
 m3_constant_valid:
     POP HL
@@ -249,9 +251,9 @@ pp_const:
 ; Consume that many IDs from the stack in original left-to-right order.
 pp_print:
     BIT 4,(IX+1)
-    JP Z,m14_print_static
+    JR Z,m14_print_static
     CALL m14_output_range
-    JP print_argument
+    JR print_argument
 m14_print_static:
     LD L,(IX+10)
     LD H,(IX+11)
@@ -303,7 +305,7 @@ print_argument:
     CALL resolve_sv
     LD A,(HL)
     CP SV_UNDEF
-    JP Z,print_argument
+    JR Z,print_argument
     CP SV_IV
     JP Z,m3_print_iv
     CP SV_RV
@@ -311,11 +313,11 @@ print_argument:
     CP SV_CODE
     JP Z,m12_print_code
     CP SV_PV
-    JP NZ,error_type
+    JR NZ,error_type
     INC HL
     LD A,(HL)
     OR A
-    JP NZ,error_bank
+    JR NZ,error_bank
     INC HL
     LD E,(HL)
     INC HL
@@ -329,12 +331,12 @@ print_argument:
 print_bytes:
     LD A,B
     OR C
-    JP Z,print_argument
+    JR Z,print_argument
     LD A,(HL)
     OUT (PORT_STDOUT),A
     INC HL
     DEC BC
-    JP print_bytes
+    JR print_bytes
 
 ; HL=start, BC=length. Reject wraparound and reads outside constant storage.
 check_string:
@@ -343,21 +345,21 @@ check_string:
     CALL pv_is_dynamic
     POP HL
     POP BC
-    JP C,m10_check_heap_string
+    JR C,m10_check_heap_string
     PUSH HL
     LD DE,CONST_BASE
     OR A
     SBC HL,DE
-    JP C,error_string
+    JR C,error_string
     POP HL
     PUSH HL
     ADD HL,BC
-    JP C,error_string
+    JR C,error_string
     LD DE,CONST_END
     OR A
     SBC HL,DE
-    JP C,string_valid
-    JP NZ,error_string
+    JR C,string_valid
+    JR NZ,error_string
 string_valid:
     POP HL
     RET
@@ -373,10 +375,10 @@ m10_check_heap_string:
     OR A
     SBC HL,DE
     POP BC
-    JP C,error_string
+    JR C,error_string
     OR A
     SBC HL,BC
-    JP C,error_string
+    JR C,error_string
     POP HL
     RET
 op_next:
@@ -386,34 +388,34 @@ op_next:
 
 error_underflow:
     LD A,E_UNDERFLOW
-    JP runtime_error
+    JR runtime_error
 error_overflow:
     LD A,E_OVERFLOW
-    JP runtime_error
+    JR runtime_error
 error_op:
     LD A,E_OP
-    JP runtime_error
+    JR runtime_error
 error_sv:
     LD A,E_SV
-    JP runtime_error
+    JR runtime_error
 error_type:
     LD A,E_TYPE
-    JP runtime_error
+    JR runtime_error
 error_bank:
     LD A,E_BANK
-    JP runtime_error
+    JR runtime_error
 error_string:
     LD A,E_STRING
-    JP runtime_error
+    JR runtime_error
 error_cpu_stack:
     LD A,E_CPU_STACK
-    JP runtime_error
+    JR runtime_error
 error_stack_remains:
     LD A,E_STACK_REMAINS
-    JP runtime_error
+    JR runtime_error
 error_arguments:
     LD A,E_ARGUMENTS
-    JP runtime_error
+    JR runtime_error
 error_image:
     LD A,E_IMAGE
 runtime_error:
@@ -430,7 +432,7 @@ machine_exit:
     OUT (PORT_EXIT),A
 stopped:
     HALT
-    JP stopped
+    JR stopped
 error_message:
     DB "M1 runtime error",10
 error_message_end:

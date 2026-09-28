@@ -17,7 +17,7 @@
   <main>
     <section class="intro">
       <div><div class="eyebrow">RUNTIME WORKBENCH</div><h1>Perl が動く、その中を見る。</h1><p>ソースを Z80 で解析し、生成した OP を一つずつ実行できます。</p></div>
-      <div class="machine-status"><span id="status-dot" class="status-dot"></span><div><span class="micro">MACHINE STATUS</span><strong id="status" aria-live="polite">読み込み中</strong><span id="status-detail">M2 ランタイムを準備しています</span></div></div>
+      <div class="machine-status"><span id="status-dot" class="status-dot"></span><div><span class="micro">MACHINE STATUS</span><strong id="status" aria-live="polite">読み込み中</strong><span id="status-detail">ランタイムを準備しています</span></div></div>
     </section>
     <div id="error" class="error-banner" role="alert" hidden></div>
     <section class="workspace" aria-label="実行環境">
@@ -27,6 +27,7 @@
           <div class="file-bar"><span class="file-dot"></span><span>case.pl</span><span id="source-position">ASCII / Perl subset</span></div>
           <div class="editor"><div id="line-numbers" class="line-numbers" aria-hidden="true"></div><textarea id="source" aria-label="Perl ソース" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>
           <div class="editor-footer"><span id="source-size">0 / 4,096 bytes</span><span>⌘ / Ctrl + Enter で実行</span></div>
+          <label class="budget-control">実行上限（T-state）<input id="max-tstates" type="number" min="1" max="9007199254740991" step="1" value="20000000" aria-label="実行上限 T-state"></label>
           <div class="controls" aria-label="実行操作"><button id="run" class="primary" disabled>▶ 実行</button><button id="compile" disabled>解析まで</button><button id="step" disabled>次の OP →</button><button id="pause" disabled>一時停止</button><button id="stop" disabled>停止</button><button id="reset" class="subtle" disabled>リセット</button></div>
           <p class="control-note" id="control-note">「解析まで」で木を作り、「次の OP」で実行を追えます。</p>
         </section>

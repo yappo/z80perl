@@ -6,7 +6,7 @@ fold_selection:
     RET NZ
     LD A,(EXPR_KIND)
     CP OP_SELECT
-    JP NZ,fold_selection_condition
+    JR NZ,fold_selection_condition
     LD HL,(ELSE_SEM+4)
     CALL fold_const_operand
     RET NZ
@@ -16,28 +16,28 @@ fold_selection_condition:
     RET NZ
     LD A,(EXPR_KIND)
     CP OP_DOR
-    JP Z,fold_selection_left
+    JR Z,fold_selection_left
     CALL sv_truth
     LD C,A
     LD A,(EXPR_KIND)
     CP OP_SELECT
-    JP Z,fold_selection_ternary
+    JR Z,fold_selection_ternary
     CP OP_AND
     LD A,C
-    JP Z,fold_selection_and
+    JR Z,fold_selection_and
     XOR 1
 fold_selection_and:
     OR A
-    JP Z,fold_selection_left
+    JR Z,fold_selection_left
     LD HL,THEN_SEM
-    JP fold_selection_copy
+    JR fold_selection_copy
 fold_selection_ternary:
     LD A,C
     OR A
     LD HL,THEN_SEM
-    JP NZ,fold_selection_copy
+    JR NZ,fold_selection_copy
     LD HL,ELSE_SEM
-    JP fold_selection_copy
+    JR fold_selection_copy
 fold_selection_left:
     LD HL,CONDITION_SEM
 fold_selection_copy:
@@ -55,7 +55,7 @@ fold_const_operand:
     LD H,(IX+11)
     LD A,H
     OR L
-    JP NZ,fold_const_ready
+    JR NZ,fold_const_ready
     INC A
     RET
 fold_const_ready:
@@ -71,3 +71,37 @@ fold_save_previous:
     LD D,(HL)
     LD (SEM_SPARE),DE
     RET
+
+; Old unit ID in HL; emit prototype warning before constant redefinition.
+fold_prototype_warning:
+    PUSH HL
+    CALL m12_unit_address
+    INC HL
+    LD C,(HL)
+    LD HL,(COMPILE_UNIT)
+    CALL m12_unit_address
+    INC HL
+    LD A,(HL)
+    XOR C
+    AND 2
+    JR Z,fold_prototype_done
+    LD A,C
+    PUSH AF
+    LD HL,fold_msg_prototype
+    CALL m2_write_message
+    CALL fold_print_name
+    POP AF
+    BIT 1,A
+    LD HL,fold_msg_proto_to_none
+    JR NZ,fold_prototype_tail
+    LD HL,fold_msg_proto_to_empty
+fold_prototype_tail:
+    CALL m2_write_message
+    LD HL,(BLOCK_END_LINE)
+    CALL fold_warning_location
+fold_prototype_done:
+    POP HL
+    RET
+fold_msg_prototype: DB "Prototype mismatch: sub main::",0
+fold_msg_proto_to_none: DB " () vs none",0
+fold_msg_proto_to_empty: DB ": none vs ()",0

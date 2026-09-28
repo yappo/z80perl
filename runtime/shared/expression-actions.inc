@@ -4,7 +4,7 @@ m3_action_first:
     LD HL,(RHS_PTR)
     INC HL
     INC HL
-    JP m3_copy_sem
+    JR m3_copy_sem
 m3_action_second:
     LD HL,(RHS_PTR)
     LD DE,PARSER_FRAME+2
@@ -22,7 +22,7 @@ m3_save_left:
     RET
 m3_restore_left:
     LD HL,LEFT_SEM
-    JP m3_copy_sem
+    JR m3_copy_sem
 m3_third_right:
     LD HL,(RHS_PTR)
     LD DE,PARSER_FRAME*2+2
@@ -41,7 +41,7 @@ m3_second_right:
     RET
 m3_load_right:
     LD HL,RIGHT_SEM
-    JP m3_copy_sem
+    JR m3_copy_sem
 m3_token_line:
     LD IX,(RHS_PTR)
     LD L,(IX+10)
@@ -88,7 +88,7 @@ m3_action_const:
     LD (NODE_FLAGS),A
     LD A,OP_CONST
     LD (NODE_KIND),A
-    JP m3_leaf
+    JR m3_leaf
 m3_action_variable:
     CALL m3_token_line
     LD L,(IX+2)
@@ -101,7 +101,7 @@ m3_action_variable:
     LD (NODE_KIND),A
     XOR A
     LD (NODE_FLAGS),A
-    JP m3_leaf
+    JR m3_leaf
 m3_variable_kind:
     LD DE,385
     OR A
@@ -112,13 +112,13 @@ m3_variable_kind:
     RET
 m3_action_add:
     LD A,OP_ADD
-    JP m3_binary
+    JR m3_binary
 m3_action_subtract:
     LD A,OP_SUBTRACT
-    JP m3_binary
+    JR m3_binary
 m3_action_multiply:
     LD A,OP_MULTIPLY
-    JP m3_binary
+    JR m3_binary
 m3_action_divide:
     LD A,OP_DIVIDE
 m3_binary:
@@ -143,7 +143,7 @@ m3_binary:
     LD HL,(RIGHT_SEM+2)
     LD DE,(NEW_NODE)
     CALL m2_link_next
-    JP m3_expression_result
+    JR m3_expression_result
 m3_action_positive:
     ; Perl unary + is identity, including lvalue and string identity.
     JP m3_action_second
@@ -181,7 +181,7 @@ m3_action_print:
     LD (NODE_KIND),A
     XOR A
     LD (NODE_FLAGS),A
-    JP m3_statement_node
+    JR m3_statement_node
 m3_action_my:
     CALL m3_third_right
     CALL m3_load_right
@@ -195,13 +195,13 @@ m3_action_my:
     LD A,H
     OR L
     LD A,0
-    JP Z,m3_my_flags
+    JR Z,m3_my_flags
     INC A
 m3_my_flags:
     LD (NODE_FLAGS),A
     LD A,OP_DECLARE
     LD (NODE_KIND),A
-    JP m3_statement_node
+    JR m3_statement_node
 m3_statement_node:
     CALL m3_make_node
     LD DE,(SEM_ROOT)
@@ -210,7 +210,7 @@ m3_statement_node:
     LD HL,(SEM_FIRST)
     LD A,H
     OR L
-    JP NZ,m3_statement_expression
+    JR NZ,m3_statement_expression
     LD HL,(NEW_NODE)
     LD (SEM_FIRST),HL
     JP m3_statement_chain

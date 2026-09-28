@@ -1,0 +1,8483 @@
+[
+  {
+    "name": "fold-arithmetic",
+    "source": "print 1+2*3,\":\",-9/2,\":\",+(3+4);",
+    "stdout": "7:-4:7",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 897831,
+    "traceCount": 10,
+    "opCount": 10,
+    "svCount": 10,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 10,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 10,
+      "liveOps": 10,
+      "staticSVSlots": 10,
+      "liveStaticSVs": 7,
+      "constantPeakBytes": 2,
+      "constantBytes": 2
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 2,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 727477
+      },
+      {
+        "phase": 2,
+        "tstates": 872020
+      },
+      {
+        "phase": 3,
+        "tstates": 897800
+      }
+    ]
+  },
+  {
+    "name": "fold-arithmetic",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print 1+2*3,\":\",-9/2,\":\",+(3+4);",
+    "integer": true,
+    "status": 0,
+    "stdout": "7:-4:7",
+    "stderr": ""
+  },
+  {
+    "name": "fold-strings",
+    "source": "print \"ab\".\"cd\",length(\"hello\"),join(\"-\",\"a\",1,\"b\");",
+    "stdout": "abcd5a-1-b",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 932594,
+    "traceCount": 8,
+    "opCount": 12,
+    "svCount": 9,
+    "parserHighWaterBytes": 224,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 28,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 12,
+      "liveOps": 8,
+      "staticSVSlots": 9,
+      "liveStaticSVs": 6,
+      "constantPeakBytes": 16,
+      "constantBytes": 13
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 13,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 769145
+      },
+      {
+        "phase": 2,
+        "tstates": 913688
+      },
+      {
+        "phase": 3,
+        "tstates": 932563
+      }
+    ]
+  },
+  {
+    "name": "fold-strings",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print \"ab\".\"cd\",length(\"hello\"),join(\"-\",\"a\",1,\"b\");",
+    "integer": false,
+    "status": 0,
+    "stdout": "abcd5a-1-b",
+    "stderr": ""
+  },
+  {
+    "name": "fold-boolean",
+    "source": "print \"[\",!1,\"]\",!0,defined(1),\"a\" eq \"b\",2<3;",
+    "stdout": "[]111",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 983230,
+    "traceCount": 12,
+    "opCount": 12,
+    "svCount": 10,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 14,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 12,
+      "liveOps": 12,
+      "staticSVSlots": 10,
+      "liveStaticSVs": 7,
+      "constantPeakBytes": 4,
+      "constantBytes": 2
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 2,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 808382
+      },
+      {
+        "phase": 2,
+        "tstates": 952925
+      },
+      {
+        "phase": 3,
+        "tstates": 983199
+      }
+    ]
+  },
+  {
+    "name": "fold-boolean",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print \"[\",!1,\"]\",!0,defined(1),\"a\" eq \"b\",2<3;",
+    "integer": false,
+    "status": 0,
+    "stdout": "[]111",
+    "stderr": ""
+  },
+  {
+    "name": "fold-selection",
+    "source": "print 0&&2,1&&2,0||2,1||2,0?3:4,1?3:4,0//3,undef//3;",
+    "stdout": "02214303",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 895590,
+    "traceCount": 16,
+    "opCount": 25,
+    "svCount": 17,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 16,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 30,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 25,
+      "liveOps": 25,
+      "staticSVSlots": 17,
+      "liveStaticSVs": 17,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 711472
+      },
+      {
+        "phase": 2,
+        "tstates": 856015
+      },
+      {
+        "phase": 3,
+        "tstates": 895559
+      }
+    ]
+  },
+  {
+    "name": "fold-selection",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print 0&&2,1&&2,0||2,1||2,0?3:4,1?3:4,0//3,undef//3;",
+    "integer": false,
+    "status": 0,
+    "stdout": "02214303",
+    "stderr": ""
+  },
+  {
+    "name": "fold-normal-sub",
+    "source": "sub BAR {43}print BAR();",
+    "stdout": "43",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 553977,
+    "traceCount": 12,
+    "opCount": 12,
+    "svCount": 1,
+    "parserHighWaterBytes": 144,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 3,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 14,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 36,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 12,
+      "liveOps": 12,
+      "staticSVSlots": 1,
+      "liveStaticSVs": 1,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 367003
+      },
+      {
+        "phase": 2,
+        "tstates": 513557
+      },
+      {
+        "phase": 3,
+        "tstates": 553946
+      }
+    ]
+  },
+  {
+    "name": "fold-normal-sub",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR {43}print BAR();",
+    "integer": false,
+    "status": 0,
+    "stdout": "43",
+    "stderr": ""
+  },
+  {
+    "name": "fold-constant-sub",
+    "source": "sub BAR () {43}print BAR(),BAR;",
+    "stdout": "4343",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 584866,
+    "traceCount": 7,
+    "opCount": 12,
+    "svCount": 1,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 12,
+      "liveOps": 12,
+      "staticSVSlots": 1,
+      "liveStaticSVs": 1,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 422230
+      },
+      {
+        "phase": 2,
+        "tstates": 568784
+      },
+      {
+        "phase": 3,
+        "tstates": 584835
+      }
+    ]
+  },
+  {
+    "name": "fold-constant-sub",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {43}print BAR(),BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "4343",
+    "stderr": ""
+  },
+  {
+    "name": "fold-constant-expression-sub",
+    "source": "sub BAR () {1+6*7}print BAR+BAR();",
+    "stdout": "86",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 740600,
+    "traceCount": 4,
+    "opCount": 9,
+    "svCount": 5,
+    "parserHighWaterBytes": 224,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 1,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 1,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 1,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 9,
+      "liveOps": 9,
+      "staticSVSlots": 5,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 583192
+      },
+      {
+        "phase": 2,
+        "tstates": 729746
+      },
+      {
+        "phase": 3,
+        "tstates": 740569
+      }
+    ]
+  },
+  {
+    "name": "fold-constant-expression-sub",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {1+6*7}print BAR+BAR();",
+    "integer": false,
+    "status": 0,
+    "stdout": "86",
+    "stderr": ""
+  },
+  {
+    "name": "fold-constant-conditional-sub",
+    "source": "sub BAR () {1?43:44}print BAR;",
+    "stdout": "43",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 563493,
+    "traceCount": 4,
+    "opCount": 11,
+    "svCount": 3,
+    "parserHighWaterBytes": 224,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 5,
+        "root": 7,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 5,
+        "root": 7,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 5,
+        "root": 7,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 11,
+      "liveOps": 11,
+      "staticSVSlots": 3,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 406379
+      },
+      {
+        "phase": 2,
+        "tstates": 552933
+      },
+      {
+        "phase": 3,
+        "tstates": 563462
+      }
+    ]
+  },
+  {
+    "name": "fold-constant-conditional-sub",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {1?43:44}print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "43",
+    "stderr": ""
+  },
+  {
+    "name": "fold-constant-string-sub",
+    "source": "sub BAR () {\"ab\".\"cd\"}print BAR;",
+    "stdout": "abcd",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 634192,
+    "traceCount": 4,
+    "opCount": 9,
+    "svCount": 3,
+    "parserHighWaterBytes": 224,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 1,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 1,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 1,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 9,
+      "liveOps": 9,
+      "staticSVSlots": 3,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 8,
+      "constantBytes": 6
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 6,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 477425
+      },
+      {
+        "phase": 2,
+        "tstates": 623979
+      },
+      {
+        "phase": 3,
+        "tstates": 634161
+      }
+    ]
+  },
+  {
+    "name": "fold-constant-string-sub",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {\"ab\".\"cd\"}print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "abcd",
+    "stderr": ""
+  },
+  {
+    "name": "fold-constant-length-sub",
+    "source": "sub BAR () {length(\"abcd\")}print BAR;",
+    "stdout": "4",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 611305,
+    "traceCount": 4,
+    "opCount": 9,
+    "svCount": 2,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 28,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 9,
+      "liveOps": 9,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 4,
+      "constantBytes": 4
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 4,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 454319
+      },
+      {
+        "phase": 2,
+        "tstates": 600873
+      },
+      {
+        "phase": 3,
+        "tstates": 611274
+      }
+    ]
+  },
+  {
+    "name": "fold-constant-length-sub",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {length(\"abcd\")}print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "fold-constant-join-sub",
+    "source": "sub BAR () {join(\"-\",\"a\",\"b\")}print BAR;",
+    "stdout": "a-b",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 733364,
+    "traceCount": 4,
+    "opCount": 9,
+    "svCount": 4,
+    "parserHighWaterBytes": 288,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 28,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 9,
+      "liveOps": 9,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 6,
+      "constantBytes": 4
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 4,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 576666
+      },
+      {
+        "phase": 2,
+        "tstates": 723220
+      },
+      {
+        "phase": 3,
+        "tstates": 733333
+      }
+    ]
+  },
+  {
+    "name": "fold-constant-join-sub",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {join(\"-\",\"a\",\"b\")}print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "a-b",
+    "stderr": ""
+  },
+  {
+    "name": "fold-constant-leading-void",
+    "source": "sub BAR () {1;43}print BAR;",
+    "stdout": "43",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 553825,
+    "traceCount": 4,
+    "opCount": 11,
+    "svCount": 2,
+    "parserHighWaterBytes": 176,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 5,
+        "root": 7,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 5,
+        "root": 7,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 5,
+        "root": 7,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 11,
+      "liveOps": 11,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 396691
+      },
+      {
+        "phase": 2,
+        "tstates": 543245
+      },
+      {
+        "phase": 3,
+        "tstates": 553794
+      }
+    ]
+  },
+  {
+    "name": "fold-constant-leading-void",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {1;43}print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "43",
+    "stderr": ""
+  },
+  {
+    "name": "fold-explicit-return",
+    "source": "sub BAR () {return 43}print BAR;",
+    "stdout": "43",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 582364,
+    "traceCount": 11,
+    "opCount": 14,
+    "svCount": 1,
+    "parserHighWaterBytes": 176,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 20,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 5,
+        "root": 7,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 5,
+        "root": 7,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 5,
+        "root": 7,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 36,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 14,
+      "liveOps": 14,
+      "staticSVSlots": 1,
+      "liveStaticSVs": 1,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 394627
+      },
+      {
+        "phase": 2,
+        "tstates": 541181
+      },
+      {
+        "phase": 3,
+        "tstates": 582333
+      }
+    ]
+  },
+  {
+    "name": "fold-explicit-return",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {return 43}print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "43",
+    "stderr": ""
+  },
+  {
+    "name": "fold-side-effect",
+    "source": "sub BAR () {print \"side:\";43}print BAR();",
+    "stdout": "side:43",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 676536,
+    "traceCount": 16,
+    "opCount": 16,
+    "svCount": 2,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 5,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 20,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 7,
+        "root": 9,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 7,
+        "root": 9,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 7,
+        "root": 9,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 46,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 16,
+      "liveOps": 16,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 5,
+      "constantBytes": 5
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 5,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 468840
+      },
+      {
+        "phase": 2,
+        "tstates": 615394
+      },
+      {
+        "phase": 3,
+        "tstates": 676505
+      }
+    ]
+  },
+  {
+    "name": "fold-side-effect",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {print \"side:\";43}print BAR();",
+    "integer": false,
+    "status": 0,
+    "stdout": "side:43",
+    "stderr": ""
+  },
+  {
+    "name": "fold-variable-body",
+    "source": "my $x=43;sub BAR () {$x}print BAR; $x++;print BAR;",
+    "stdout": "4344",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 846220,
+    "traceCount": 30,
+    "opCount": 25,
+    "svCount": 1,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 4,
+      "freeHead": 260
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 12,
+      "highWater": 18,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 12,
+          "refcount": 1
+        },
+        {
+          "address": 16396,
+          "payload": 16400,
+          "size": 4084,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 4,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 2,
+        "name": "BAR",
+        "entry": 6,
+        "root": 8,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 6,
+        "root": 8,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 6,
+        "root": 8,
+        "refcount": 1,
+        "size": 12,
+        "captures": [
+          {
+            "bindingId": 257,
+            "svId": 257
+          }
+        ]
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 36,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 25,
+      "liveOps": 25,
+      "staticSVSlots": 1,
+      "liveStaticSVs": 1,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$x",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 1,
+          "bank": 0,
+          "address": 44,
+          "length": 0,
+          "integer": 44,
+          "refcount": 2,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 585366
+      },
+      {
+        "phase": 2,
+        "tstates": 734764
+      },
+      {
+        "phase": 3,
+        "tstates": 846189
+      }
+    ]
+  },
+  {
+    "name": "fold-variable-body",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $x=43;sub BAR () {$x}print BAR; $x++;print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "4344",
+    "stderr": ""
+  },
+  {
+    "name": "fold-code-reference",
+    "source": "sub BAR () {43}my $r=\\&BAR;print $r->();",
+    "stdout": "43",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 664878,
+    "traceCount": 16,
+    "opCount": 16,
+    "svCount": 1,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 3,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 14,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 2
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 2,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 38,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 16,
+      "liveOps": 16,
+      "staticSVSlots": 1,
+      "liveStaticSVs": 1,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 2,
+        "name": "$r",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 3,
+          "bank": 0,
+          "address": 16388,
+          "length": 0,
+          "integer": 16388,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 462444
+      },
+      {
+        "phase": 2,
+        "tstates": 609268
+      },
+      {
+        "phase": 3,
+        "tstates": 664847
+      }
+    ]
+  },
+  {
+    "name": "fold-code-reference",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {43}my $r=\\&BAR;print $r->();",
+    "integer": false,
+    "status": 0,
+    "stdout": "43",
+    "stderr": ""
+  },
+  {
+    "name": "fold-definition-point",
+    "source": "print BAR();sub BAR () {43}print BAR();",
+    "stdout": "4343",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 666265,
+    "traceCount": 16,
+    "opCount": 16,
+    "svCount": 1,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 2,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 14,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 10,
+        "root": 12,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 10,
+        "root": 12,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 10,
+        "root": 12,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 38,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 16,
+      "liveOps": 16,
+      "staticSVSlots": 1,
+      "liveStaticSVs": 1,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 472390
+      },
+      {
+        "phase": 2,
+        "tstates": 618944
+      },
+      {
+        "phase": 3,
+        "tstates": 666234
+      }
+    ]
+  },
+  {
+    "name": "fold-definition-point",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print BAR();sub BAR () {43}print BAR();",
+    "integer": false,
+    "status": 0,
+    "stdout": "4343",
+    "stderr": ""
+  },
+  {
+    "name": "fold-redefinition",
+    "source": "sub BAR () {1}print BAR;sub BAR () {2}print BAR;",
+    "stdout": "12",
+    "stderr": "Constant subroutine BAR redefined at case.pl line 1.\n",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 725739,
+    "traceCount": 8,
+    "opCount": 18,
+    "svCount": 2,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 12,
+        "root": 14,
+        "unit": 2
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 0
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 12,
+        "root": 14,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 2,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 12,
+        "root": 14,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 18,
+      "liveOps": 18,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 558817
+      },
+      {
+        "phase": 2,
+        "tstates": 705371
+      },
+      {
+        "phase": 3,
+        "tstates": 725708
+      }
+    ]
+  },
+  {
+    "name": "fold-redefinition",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {1}print BAR;sub BAR () {2}print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "12",
+    "stderr": "Constant subroutine BAR redefined at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-same-redefinition",
+    "source": "sub BAR (){43}sub BAR (){43}print BAR;",
+    "stdout": "43",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 634703,
+    "traceCount": 4,
+    "opCount": 14,
+    "svCount": 2,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 8,
+        "root": 10,
+        "unit": 2
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 0
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 8,
+        "root": 10,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 2,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 8,
+        "root": 10,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 14,
+      "liveOps": 14,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 477569
+      },
+      {
+        "phase": 2,
+        "tstates": 624123
+      },
+      {
+        "phase": 3,
+        "tstates": 634672
+      }
+    ]
+  },
+  {
+    "name": "fold-same-redefinition",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR (){43}sub BAR (){43}print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "43",
+    "stderr": ""
+  },
+  {
+    "name": "fold-variable-copy",
+    "source": "my $s=\"ab\".\"cd\";print substr($s,1,2,\"X\"),\"/\",$s;",
+    "stdout": "bc/aXd",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 858354,
+    "traceCount": 15,
+    "opCount": 15,
+    "svCount": 7,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 3,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 7,
+      "highWater": 13,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 6,
+          "refcount": 0
+        },
+        {
+          "address": 16390,
+          "payload": 16394,
+          "size": 7,
+          "refcount": 1
+        },
+        {
+          "address": 16397,
+          "payload": 16401,
+          "size": 4083,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 15,
+      "liveOps": 15,
+      "staticSVSlots": 7,
+      "liveStaticSVs": 6,
+      "constantPeakBytes": 10,
+      "constantBytes": 8
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$s",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 2,
+          "bank": 0,
+          "address": 16394,
+          "length": 3,
+          "integer": 16394,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [
+            97,
+            88,
+            100
+          ],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 8,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 654944
+      },
+      {
+        "phase": 2,
+        "tstates": 799757
+      },
+      {
+        "phase": 3,
+        "tstates": 858323
+      }
+    ]
+  },
+  {
+    "name": "fold-variable-copy",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $s=\"ab\".\"cd\";print substr($s,1,2,\"X\"),\"/\",$s;",
+    "integer": false,
+    "status": 0,
+    "stdout": "bc/aXd",
+    "stderr": ""
+  },
+  {
+    "name": "fold-dynamic-temporary",
+    "source": "my $s=\"ab\";print substr($s.\"cd\",1,2,\"X\"),\"/\",$s;",
+    "stdout": "bc/ab",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 834033,
+    "traceCount": 17,
+    "opCount": 17,
+    "svCount": 6,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 4,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 21,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 17,
+      "liveOps": 17,
+      "staticSVSlots": 6,
+      "liveStaticSVs": 6,
+      "constantPeakBytes": 6,
+      "constantBytes": 6
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$s",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 2,
+          "bank": 0,
+          "address": 28672,
+          "length": 2,
+          "integer": 28672,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [
+            97,
+            98
+          ],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 6,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 614611
+      },
+      {
+        "phase": 2,
+        "tstates": 759424
+      },
+      {
+        "phase": 3,
+        "tstates": 834002
+      }
+    ]
+  },
+  {
+    "name": "fold-dynamic-temporary",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $s=\"ab\";print substr($s.\"cd\",1,2,\"X\"),\"/\",$s;",
+    "integer": false,
+    "status": 0,
+    "stdout": "bc/ab",
+    "stderr": ""
+  },
+  {
+    "name": "fold-ordinary-sub-temporary",
+    "source": "sub BAR {43}print substr(BAR(),0,1,\"x\");",
+    "stdout": "4",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 724903,
+    "traceCount": 16,
+    "opCount": 16,
+    "svCount": 4,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 3,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 19,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 16,
+      "liveOps": 16,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 4,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 516063
+      },
+      {
+        "phase": 2,
+        "tstates": 662617
+      },
+      {
+        "phase": 3,
+        "tstates": 724872
+      }
+    ]
+  },
+  {
+    "name": "fold-ordinary-sub-temporary",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR {43}print substr(BAR(),0,1,\"x\");",
+    "integer": false,
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "fold-explicit-return-temporary",
+    "source": "sub BAR () {return \"abcd\"}print substr(BAR(),1,2,\"X\");",
+    "stdout": "bc",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 787001,
+    "traceCount": 15,
+    "opCount": 18,
+    "svCount": 4,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 3,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 21,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 5,
+        "root": 7,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 5,
+        "root": 7,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 5,
+        "root": 7,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 18,
+      "liveOps": 18,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 4,
+      "constantPeakBytes": 5,
+      "constantBytes": 5
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 5,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 579506
+      },
+      {
+        "phase": 2,
+        "tstates": 726060
+      },
+      {
+        "phase": 3,
+        "tstates": 786970
+      }
+    ]
+  },
+  {
+    "name": "fold-explicit-return-temporary",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {return \"abcd\"}print substr(BAR(),1,2,\"X\");",
+    "integer": false,
+    "status": 0,
+    "stdout": "bc",
+    "stderr": ""
+  },
+  {
+    "name": "fold-folded-argument",
+    "source": "sub f {$_[0]++;print $_[0]}f(1+2);",
+    "stdout": "4",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 737193,
+    "traceCount": 16,
+    "opCount": 16,
+    "svCount": 5,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 3,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 20,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "f",
+        "entry": 10,
+        "root": 12,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 10,
+        "root": 12,
+        "code": 16388,
+        "name": "f"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "f",
+        "entry": 10,
+        "root": 12,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 36,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 16,
+      "liveOps": 16,
+      "staticSVSlots": 5,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 534984
+      },
+      {
+        "phase": 2,
+        "tstates": 681538
+      },
+      {
+        "phase": 3,
+        "tstates": 737162
+      }
+    ]
+  },
+  {
+    "name": "fold-folded-argument",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub f {$_[0]++;print $_[0]}f(1+2);",
+    "integer": false,
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "fold-folded-string-argument",
+    "source": "sub f {$_[0].=\"x\";print $_[0]}f(\"a\".\"b\");",
+    "stdout": "abx",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 851410,
+    "traceCount": 19,
+    "opCount": 19,
+    "svCount": 6,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 3,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 27,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "f",
+        "entry": 13,
+        "root": 15,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 13,
+        "root": 15,
+        "code": 16388,
+        "name": "f"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "f",
+        "entry": 13,
+        "root": 15,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 36,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 19,
+      "liveOps": 19,
+      "staticSVSlots": 6,
+      "liveStaticSVs": 4,
+      "constantPeakBytes": 5,
+      "constantBytes": 3
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 3,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 633983
+      },
+      {
+        "phase": 2,
+        "tstates": 780537
+      },
+      {
+        "phase": 3,
+        "tstates": 851379
+      }
+    ]
+  },
+  {
+    "name": "fold-folded-string-argument",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub f {$_[0].=\"x\";print $_[0]}f(\"a\".\"b\");",
+    "integer": false,
+    "status": 0,
+    "stdout": "abx",
+    "stderr": ""
+  },
+  {
+    "name": "fold-constant-sub-argument",
+    "source": "sub BAR (){43}sub f {$_[0]++;print $_[0]}f(BAR());print BAR;",
+    "stdout": "4443",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 915947,
+    "traceCount": 20,
+    "opCount": 25,
+    "svCount": 3,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 3,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 16,
+      "highWater": 28,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16400,
+          "payload": 16404,
+          "size": 4080,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      },
+      {
+        "id": 2,
+        "nameId": 2,
+        "name": "f",
+        "entry": 15,
+        "root": 17,
+        "unit": 2
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 15,
+        "root": 17,
+        "code": 16396,
+        "name": "f"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      },
+      {
+        "address": 16396,
+        "unit": 2,
+        "anonymous": false,
+        "name": "f",
+        "entry": 15,
+        "root": 17,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 2,
+      "highWater": 2
+    },
+    "cpuHighWaterBytes": 36,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 25,
+      "liveOps": 25,
+      "staticSVSlots": 3,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 700145
+      },
+      {
+        "phase": 2,
+        "tstates": 848875
+      },
+      {
+        "phase": 3,
+        "tstates": 915916
+      }
+    ]
+  },
+  {
+    "name": "fold-constant-sub-argument",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR (){43}sub f {$_[0]++;print $_[0]}f(BAR());print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "4443",
+    "stderr": ""
+  },
+  {
+    "name": "fold-constant-ref-argument",
+    "source": "sub BAR (){43}my $r=\\&BAR;sub f {$_[0]++;print $_[0]}f($r->());print BAR;",
+    "stdout": "4443",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 1055264,
+    "traceCount": 32,
+    "opCount": 32,
+    "svCount": 3,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 4,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 16,
+      "highWater": 28,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 2
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16400,
+          "payload": 16404,
+          "size": 4080,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      },
+      {
+        "id": 2,
+        "nameId": 3,
+        "name": "f",
+        "entry": 18,
+        "root": 20,
+        "unit": 2
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 18,
+        "root": 20,
+        "code": 16396,
+        "name": "f"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 2,
+        "size": 8,
+        "captures": []
+      },
+      {
+        "address": 16396,
+        "unit": 2,
+        "anonymous": false,
+        "name": "f",
+        "entry": 18,
+        "root": 20,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 2,
+      "highWater": 2
+    },
+    "cpuHighWaterBytes": 38,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 32,
+      "liveOps": 32,
+      "staticSVSlots": 3,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 2,
+        "name": "$r",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 3,
+          "bank": 0,
+          "address": 16388,
+          "length": 0,
+          "integer": 16388,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 793293
+      },
+      {
+        "phase": 2,
+        "tstates": 942293
+      },
+      {
+        "phase": 3,
+        "tstates": 1055233
+      }
+    ]
+  },
+  {
+    "name": "fold-constant-ref-argument",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR (){43}my $r=\\&BAR;sub f {$_[0]++;print $_[0]}f($r->());print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "4443",
+    "stderr": ""
+  },
+  {
+    "name": "fold-folded-loop",
+    "source": "for(1+2){$_++;print $_;}",
+    "stdout": "4",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 620428,
+    "traceCount": 15,
+    "opCount": 14,
+    "svCount": 3,
+    "parserHighWaterBytes": 128,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 3,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 12,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 38,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 14,
+      "liveOps": 14,
+      "staticSVSlots": 3,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [
+      {
+        "bindingId": 385,
+        "nameId": 1,
+        "name": "$_",
+        "materialized": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        }
+      }
+    ],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 425960
+      },
+      {
+        "phase": 2,
+        "tstates": 570503
+      },
+      {
+        "phase": 3,
+        "tstates": 620397
+      }
+    ]
+  },
+  {
+    "name": "fold-folded-loop",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "for(1+2){$_++;print $_;}",
+    "integer": false,
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "fold-folded-map",
+    "source": "my @a=map {$_++;$_} (1+2,2+3);print @a;",
+    "stdout": "46",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 964995,
+    "traceCount": 33,
+    "opCount": 24,
+    "svCount": 5,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 3,
+      "free": 509,
+      "highWater": 8,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 12,
+      "highWater": 36,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 12,
+          "refcount": 1
+        },
+        {
+          "address": 16396,
+          "payload": 16400,
+          "size": 4084,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 40,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 24,
+      "liveOps": 24,
+      "staticSVSlots": 5,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "@a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 264,
+          "tag": 4,
+          "bank": 0,
+          "address": 16388,
+          "length": 2,
+          "integer": 16388,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [
+      {
+        "bindingId": 385,
+        "nameId": 2,
+        "name": "$_",
+        "materialized": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        }
+      }
+    ],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 654668
+      },
+      {
+        "phase": 2,
+        "tstates": 799481
+      },
+      {
+        "phase": 3,
+        "tstates": 964964
+      }
+    ]
+  },
+  {
+    "name": "fold-folded-map",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my @a=map {$_++;$_} (1+2,2+3);print @a;",
+    "integer": false,
+    "status": 0,
+    "stdout": "46",
+    "stderr": ""
+  },
+  {
+    "name": "fold-folded-grep",
+    "source": "my @a=grep {$_++;1} (1+2,2+3);print @a;",
+    "stdout": "46",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 969497,
+    "traceCount": 33,
+    "opCount": 24,
+    "svCount": 6,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 3,
+      "free": 509,
+      "highWater": 7,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 12,
+      "highWater": 36,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 12,
+          "refcount": 1
+        },
+        {
+          "address": 16396,
+          "payload": 16400,
+          "size": 4084,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 40,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 24,
+      "liveOps": 24,
+      "staticSVSlots": 6,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "@a",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 259,
+          "tag": 4,
+          "bank": 0,
+          "address": 16388,
+          "length": 2,
+          "integer": 16388,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [
+      {
+        "bindingId": 385,
+        "nameId": 2,
+        "name": "$_",
+        "materialized": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        }
+      }
+    ],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 657772
+      },
+      {
+        "phase": 2,
+        "tstates": 802585
+      },
+      {
+        "phase": 3,
+        "tstates": 969466
+      }
+    ]
+  },
+  {
+    "name": "fold-folded-grep",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my @a=grep {$_++;1} (1+2,2+3);print @a;",
+    "integer": false,
+    "status": 0,
+    "stdout": "46",
+    "stderr": ""
+  },
+  {
+    "name": "fold-empty-list-dead-branch",
+    "source": "if(0){print 1/();}print \"ok\";",
+    "stdout": "ok",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 596996,
+    "traceCount": 7,
+    "opCount": 16,
+    "svCount": 3,
+    "parserHighWaterBytes": 224,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 16,
+      "liveOps": 16,
+      "staticSVSlots": 3,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 2,
+      "constantBytes": 2
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 2,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 437802
+      },
+      {
+        "phase": 2,
+        "tstates": 582345
+      },
+      {
+        "phase": 3,
+        "tstates": 596965
+      }
+    ]
+  },
+  {
+    "name": "fold-empty-list-dead-branch",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "if(0){print 1/();}print \"ok\";",
+    "integer": false,
+    "status": 0,
+    "stdout": "ok",
+    "stderr": ""
+  },
+  {
+    "name": "fold-empty-join",
+    "source": "print \"[\",join(\"x\",()),\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 621772,
+    "traceCount": 8,
+    "opCount": 8,
+    "svCount": 4,
+    "parserHighWaterBytes": 176,
+    "valueHighWaterBytes": 6,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 28,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 8,
+      "liveOps": 8,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 3,
+      "constantBytes": 2
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 2,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 459211
+      },
+      {
+        "phase": 2,
+        "tstates": 603754
+      },
+      {
+        "phase": 3,
+        "tstates": 621741
+      }
+    ]
+  },
+  {
+    "name": "fold-empty-join",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print \"[\",join(\"x\",()),\"]\";",
+    "integer": false,
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "fold-skip-zero",
+    "source": "if(0){print 1/(1-1);}print \"ok\";",
+    "stdout": "ok",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 692659,
+    "traceCount": 7,
+    "opCount": 15,
+    "svCount": 6,
+    "parserHighWaterBytes": 256,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 15,
+      "liveOps": 15,
+      "staticSVSlots": 6,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 2,
+      "constantBytes": 2
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 2,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 533465
+      },
+      {
+        "phase": 2,
+        "tstates": 678008
+      },
+      {
+        "phase": 3,
+        "tstates": 692628
+      }
+    ]
+  },
+  {
+    "name": "fold-skip-zero",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "if(0){print 1/(1-1);}print \"ok\";",
+    "integer": false,
+    "status": 0,
+    "stdout": "ok",
+    "stderr": ""
+  },
+  {
+    "name": "fold-short-skip",
+    "source": "print 0 && (1/0),1 || (1/0);",
+    "stdout": "01",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 604558,
+    "traceCount": 11,
+    "opCount": 17,
+    "svCount": 6,
+    "parserHighWaterBytes": 176,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 30,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 17,
+      "liveOps": 17,
+      "staticSVSlots": 6,
+      "liveStaticSVs": 6,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 439836
+      },
+      {
+        "phase": 2,
+        "tstates": 584379
+      },
+      {
+        "phase": 3,
+        "tstates": 604527
+      }
+    ]
+  },
+  {
+    "name": "fold-short-skip",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print 0 && (1/0),1 || (1/0);",
+    "integer": false,
+    "status": 0,
+    "stdout": "01",
+    "stderr": ""
+  },
+  {
+    "name": "fold-unary-plus-string",
+    "source": "print +\"abc\";",
+    "stdout": "abc",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 412772,
+    "traceCount": 4,
+    "opCount": 4,
+    "svCount": 1,
+    "parserHighWaterBytes": 112,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 4,
+      "liveOps": 4,
+      "staticSVSlots": 1,
+      "liveStaticSVs": 1,
+      "constantPeakBytes": 3,
+      "constantBytes": 3
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 3,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 258073
+      },
+      {
+        "phase": 2,
+        "tstates": 402616
+      },
+      {
+        "phase": 3,
+        "tstates": 412741
+      }
+    ]
+  },
+  {
+    "name": "fold-unary-plus-string",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print +\"abc\";",
+    "integer": false,
+    "status": 0,
+    "stdout": "abc",
+    "stderr": ""
+  },
+  {
+    "name": "fold-unary-plus-lvalue",
+    "source": "my $s=\"abcd\";print substr(+$s,1,2,\"X\"),$s;",
+    "stdout": "bcaXd",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 722522,
+    "traceCount": 14,
+    "opCount": 14,
+    "svCount": 4,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 3,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 7,
+      "highWater": 13,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 6,
+          "refcount": 0
+        },
+        {
+          "address": 16390,
+          "payload": 16394,
+          "size": 7,
+          "refcount": 1
+        },
+        {
+          "address": 16397,
+          "payload": 16401,
+          "size": 4083,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 14,
+      "liveOps": 14,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 4,
+      "constantPeakBytes": 5,
+      "constantBytes": 5
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 1,
+        "name": "$s",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 257,
+          "tag": 2,
+          "bank": 0,
+          "address": 16394,
+          "length": 3,
+          "integer": 16394,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [
+            97,
+            88,
+            100
+          ],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 5,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 522205
+      },
+      {
+        "phase": 2,
+        "tstates": 667018
+      },
+      {
+        "phase": 3,
+        "tstates": 722491
+      }
+    ]
+  },
+  {
+    "name": "fold-unary-plus-lvalue",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "my $s=\"abcd\";print substr(+$s,1,2,\"X\"),$s;",
+    "integer": false,
+    "status": 0,
+    "stdout": "bcaXd",
+    "stderr": ""
+  },
+  {
+    "name": "fold-prototype-capture",
+    "source": "sub A () {my $x=3;sub B {$x} $x}print A();print B();",
+    "stdout": "33",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 917200,
+    "traceCount": 27,
+    "opCount": 27,
+    "svCount": 1,
+    "parserHighWaterBytes": 256,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 6,
+      "freeHead": 262
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 20,
+      "highWater": 32,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 12,
+          "refcount": 1
+        },
+        {
+          "address": 16404,
+          "payload": 16408,
+          "size": 4076,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 4,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "A",
+        "entry": 11,
+        "root": 13,
+        "unit": 1
+      },
+      {
+        "id": 2,
+        "nameId": 3,
+        "name": "B",
+        "entry": 6,
+        "root": 8,
+        "unit": 2
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 11,
+        "root": 13,
+        "code": 16388,
+        "name": "A"
+      },
+      {
+        "id": 2,
+        "parent": 1,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 6,
+        "root": 8,
+        "code": 16396,
+        "name": "B"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "A",
+        "entry": 11,
+        "root": 13,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      },
+      {
+        "address": 16396,
+        "unit": 2,
+        "anonymous": false,
+        "name": "B",
+        "entry": 6,
+        "root": 8,
+        "refcount": 1,
+        "size": 12,
+        "captures": [
+          {
+            "bindingId": 257,
+            "svId": 257
+          }
+        ]
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 2,
+      "highWater": 2
+    },
+    "cpuHighWaterBytes": 46,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 27,
+      "liveOps": 27,
+      "staticSVSlots": 1,
+      "liveStaticSVs": 1,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 2,
+        "name": "$x",
+        "scope": 1,
+        "visible": false,
+        "bound": false,
+        "value": {
+          "id": 0,
+          "tag": 0,
+          "bank": 0,
+          "address": 0,
+          "length": 0,
+          "integer": 0,
+          "refcount": null,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 1
+      }
+    ],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 655317
+      },
+      {
+        "phase": 2,
+        "tstates": 807387
+      },
+      {
+        "phase": 3,
+        "tstates": 917169
+      }
+    ]
+  },
+  {
+    "name": "fold-prototype-capture",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub A () {my $x=3;sub B {$x} $x}print A();print B();",
+    "integer": false,
+    "status": 0,
+    "stdout": "33",
+    "stderr": ""
+  },
+  {
+    "name": "fold-readonly-concat",
+    "source": "print substr(\"ab\".\"cd\",0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 654563,
+    "traceCount": 6,
+    "opCount": 8,
+    "svCount": 6,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 13,
+      "highWater": 13,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16389,
+          "payload": 16393,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16397,
+          "payload": 16401,
+          "size": 4083,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 8,
+      "liveOps": 8,
+      "staticSVSlots": 6,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 9,
+      "constantBytes": 7
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 7,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 488474
+      },
+      {
+        "phase": 2,
+        "tstates": 633017
+      },
+      {
+        "phase": 3,
+        "tstates": 654532
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-concat",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print substr(\"ab\".\"cd\",0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-nested-concat",
+    "source": "print substr(\"a\".\"b\".\"cd\",0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 745012,
+    "traceCount": 6,
+    "opCount": 8,
+    "svCount": 7,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 13,
+      "highWater": 13,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16389,
+          "payload": 16393,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16397,
+          "payload": 16401,
+          "size": 4083,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 8,
+      "liveOps": 8,
+      "staticSVSlots": 7,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 10,
+      "constantBytes": 6
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 6,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 578923
+      },
+      {
+        "phase": 2,
+        "tstates": 723466
+      },
+      {
+        "phase": 3,
+        "tstates": 744981
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-nested-concat",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print substr(\"a\".\"b\".\"cd\",0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-add",
+    "source": "print substr(20+23,0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 602859,
+    "traceCount": 6,
+    "opCount": 8,
+    "svCount": 6,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 11,
+      "highWater": 11,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16389,
+          "payload": 16393,
+          "size": 6,
+          "refcount": 1
+        },
+        {
+          "address": 16395,
+          "payload": 16399,
+          "size": 4085,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 8,
+      "liveOps": 8,
+      "staticSVSlots": 6,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 435941
+      },
+      {
+        "phase": 2,
+        "tstates": 580484
+      },
+      {
+        "phase": 3,
+        "tstates": 602828
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-add",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print substr(20+23,0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-negate",
+    "source": "print substr(-43,0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 577646,
+    "traceCount": 6,
+    "opCount": 8,
+    "svCount": 5,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 12,
+      "highWater": 12,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16389,
+          "payload": 16393,
+          "size": 7,
+          "refcount": 1
+        },
+        {
+          "address": 16396,
+          "payload": 16400,
+          "size": 4084,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 8,
+      "liveOps": 8,
+      "staticSVSlots": 5,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 410540
+      },
+      {
+        "phase": 2,
+        "tstates": 555083
+      },
+      {
+        "phase": 3,
+        "tstates": 577615
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-negate",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print substr(-43,0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-division",
+    "source": "print substr(9/2,0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 602493,
+    "traceCount": 6,
+    "opCount": 8,
+    "svCount": 6,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 10,
+      "highWater": 10,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16389,
+          "payload": 16393,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16394,
+          "payload": 16398,
+          "size": 4086,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 8,
+      "liveOps": 8,
+      "staticSVSlots": 6,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 435820
+      },
+      {
+        "phase": 2,
+        "tstates": 580363
+      },
+      {
+        "phase": 3,
+        "tstates": 602462
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-division",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print substr(9/2,0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-length",
+    "source": "print substr(length(\"abc\"),0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 630779,
+    "traceCount": 6,
+    "opCount": 8,
+    "svCount": 5,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 10,
+      "highWater": 10,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16389,
+          "payload": 16393,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16394,
+          "payload": 16398,
+          "size": 4086,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 28,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 8,
+      "liveOps": 8,
+      "staticSVSlots": 5,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 4,
+      "constantBytes": 4
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 4,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 464148
+      },
+      {
+        "phase": 2,
+        "tstates": 608691
+      },
+      {
+        "phase": 3,
+        "tstates": 630748
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-length",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print substr(length(\"abc\"),0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-join",
+    "source": "print substr(join(\"-\",\"ab\",\"cd\"),0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 756175,
+    "traceCount": 6,
+    "opCount": 8,
+    "svCount": 7,
+    "parserHighWaterBytes": 224,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 14,
+      "highWater": 14,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16389,
+          "payload": 16393,
+          "size": 9,
+          "refcount": 1
+        },
+        {
+          "address": 16398,
+          "payload": 16402,
+          "size": 4082,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 28,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 8,
+      "liveOps": 8,
+      "staticSVSlots": 7,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 11,
+      "constantBytes": 7
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 7,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 590077
+      },
+      {
+        "phase": 2,
+        "tstates": 734620
+      },
+      {
+        "phase": 3,
+        "tstates": 756144
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-join",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print substr(join(\"-\",\"ab\",\"cd\"),0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-comparison",
+    "source": "print substr(1<2,0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 601466,
+    "traceCount": 6,
+    "opCount": 8,
+    "svCount": 6,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 10,
+      "highWater": 10,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16389,
+          "payload": 16393,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16394,
+          "payload": 16398,
+          "size": 4086,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 8,
+      "liveOps": 8,
+      "staticSVSlots": 6,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 434919
+      },
+      {
+        "phase": 2,
+        "tstates": 579462
+      },
+      {
+        "phase": 3,
+        "tstates": 601435
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-comparison",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print substr(1<2,0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-not",
+    "source": "print substr(!0,0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 576603,
+    "traceCount": 6,
+    "opCount": 8,
+    "svCount": 5,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 10,
+      "highWater": 10,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16389,
+          "payload": 16393,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16394,
+          "payload": 16398,
+          "size": 4086,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 8,
+      "liveOps": 8,
+      "staticSVSlots": 5,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 410056
+      },
+      {
+        "phase": 2,
+        "tstates": 554599
+      },
+      {
+        "phase": 3,
+        "tstates": 576572
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-not",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print substr(!0,0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-defined",
+    "source": "print substr(defined(1),0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 607313,
+    "traceCount": 6,
+    "opCount": 8,
+    "svCount": 5,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 10,
+      "highWater": 10,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16389,
+          "payload": 16393,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16394,
+          "payload": 16398,
+          "size": 4086,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 8,
+      "liveOps": 8,
+      "staticSVSlots": 5,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 440766
+      },
+      {
+        "phase": 2,
+        "tstates": 585309
+      },
+      {
+        "phase": 3,
+        "tstates": 607282
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-defined",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "print substr(defined(1),0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-sub",
+    "source": "sub BAR () {43}print substr(BAR(),0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 688013,
+    "traceCount": 6,
+    "opCount": 13,
+    "svCount": 4,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 19,
+      "highWater": 19,
+      "live": 3,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16397,
+          "payload": 16401,
+          "size": 6,
+          "refcount": 1
+        },
+        {
+          "address": 16403,
+          "payload": 16407,
+          "size": 4077,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 13,
+      "liveOps": 13,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 4,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 518744
+      },
+      {
+        "phase": 2,
+        "tstates": 665298
+      },
+      {
+        "phase": 3,
+        "tstates": 687982
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-sub",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {43}print substr(BAR(),0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-sub-bare",
+    "source": "sub BAR () {43}print substr(BAR,0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 675404,
+    "traceCount": 6,
+    "opCount": 13,
+    "svCount": 4,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 19,
+      "highWater": 19,
+      "live": 3,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16397,
+          "payload": 16401,
+          "size": 6,
+          "refcount": 1
+        },
+        {
+          "address": 16403,
+          "payload": 16407,
+          "size": 4077,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 13,
+      "liveOps": 13,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 4,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 506135
+      },
+      {
+        "phase": 2,
+        "tstates": 652689
+      },
+      {
+        "phase": 3,
+        "tstates": 675373
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-sub-bare",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {43}print substr(BAR,0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-sub-code-ref",
+    "source": "sub BAR () {43}my $r=\\&BAR;print substr($r->(),0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 819217,
+    "traceCount": 18,
+    "opCount": 20,
+    "svCount": 4,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 3,
+      "free": 509,
+      "highWater": 3,
+      "freeHead": 260
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 19,
+      "highWater": 19,
+      "live": 3,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 2
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16397,
+          "payload": 16401,
+          "size": 6,
+          "refcount": 1
+        },
+        {
+          "address": 16403,
+          "payload": 16407,
+          "size": 4077,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 32,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 2,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 30,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 20,
+      "liveOps": 20,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 4,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [
+      {
+        "bindingId": 257,
+        "nameId": 2,
+        "name": "$r",
+        "scope": 0,
+        "visible": true,
+        "bound": true,
+        "value": {
+          "id": 258,
+          "tag": 3,
+          "bank": 0,
+          "address": 16388,
+          "length": 0,
+          "integer": 16388,
+          "refcount": 1,
+          "temporaryConstant": false,
+          "booleanConstant": false,
+          "bytes": [],
+          "booleanFalse": false
+        },
+        "unit": 0
+      }
+    ],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 611828
+      },
+      {
+        "phase": 2,
+        "tstates": 758652
+      },
+      {
+        "phase": 3,
+        "tstates": 819186
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-sub-code-ref",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {43}my $r=\\&BAR;print substr($r->(),0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-readonly-sub-expression",
+    "source": "sub BAR (){42}print substr(BAR()+1,0,1,\"X\");",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 744793,
+    "traceCount": 6,
+    "opCount": 13,
+    "svCount": 5,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 8,
+    "pool": {
+      "capacity": 512,
+      "live": 2,
+      "free": 510,
+      "highWater": 2,
+      "freeHead": 259
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 19,
+      "highWater": 19,
+      "live": 3,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 5,
+          "refcount": 1
+        },
+        {
+          "address": 16397,
+          "payload": 16401,
+          "size": 6,
+          "refcount": 1
+        },
+        {
+          "address": 16403,
+          "payload": 16407,
+          "size": 4077,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "BAR"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "BAR",
+        "entry": 3,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 13,
+      "liveOps": 13,
+      "staticSVSlots": 5,
+      "liveStaticSVs": 5,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 575524
+      },
+      {
+        "phase": 2,
+        "tstates": 722078
+      },
+      {
+        "phase": 3,
+        "tstates": 744762
+      }
+    ]
+  },
+  {
+    "name": "fold-readonly-sub-expression",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR (){42}print substr(BAR()+1,0,1,\"X\");",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-immutable-argument",
+    "source": "sub f {$_[0]++} f(43);",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 556996,
+    "traceCount": 7,
+    "opCount": 11,
+    "svCount": 2,
+    "parserHighWaterBytes": 192,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 1,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 20,
+      "highWater": 20,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 2
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 12,
+          "refcount": 1
+        },
+        {
+          "address": 16404,
+          "payload": 16408,
+          "size": 4076,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 1,
+      "highWaterBytes": 32,
+      "frames": [
+        {
+          "address": 57344,
+          "functionId": 1,
+          "name": "f",
+          "returnOp": 11,
+          "callerValueFloor": 49152,
+          "savedScope": 60672,
+          "savedPads": 58368,
+          "lastValue": 0,
+          "context": "void",
+          "unspecified": false,
+          "callOp": 10,
+          "code": 16388,
+          "unit": 1,
+          "savedArguments": 0
+        }
+      ],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "f",
+        "entry": 5,
+        "root": 7,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 5,
+        "root": 7,
+        "code": 16388,
+        "name": "f"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "f",
+        "entry": 5,
+        "root": 7,
+        "refcount": 2,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 22,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 11,
+      "liveOps": 11,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 2,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 387326
+      },
+      {
+        "phase": 2,
+        "tstates": 533880
+      },
+      {
+        "phase": 3,
+        "tstates": 556965
+      }
+    ]
+  },
+  {
+    "name": "fold-immutable-argument",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub f {$_[0]++} f(43);",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-immutable-argument",
+    "source": "sub f {$_[0]++} f(!1);",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 590318,
+    "traceCount": 7,
+    "opCount": 11,
+    "svCount": 3,
+    "parserHighWaterBytes": 192,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 1,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 20,
+      "highWater": 20,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 2
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 12,
+          "refcount": 1
+        },
+        {
+          "address": 16404,
+          "payload": 16408,
+          "size": 4076,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 1,
+      "highWaterBytes": 32,
+      "frames": [
+        {
+          "address": 57344,
+          "functionId": 1,
+          "name": "f",
+          "returnOp": 11,
+          "callerValueFloor": 49152,
+          "savedScope": 60672,
+          "savedPads": 58368,
+          "lastValue": 0,
+          "context": "void",
+          "unspecified": false,
+          "callOp": 10,
+          "code": 16388,
+          "unit": 1,
+          "savedArguments": 0
+        }
+      ],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "f",
+        "entry": 5,
+        "root": 7,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 5,
+        "root": 7,
+        "code": 16388,
+        "name": "f"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "f",
+        "entry": 5,
+        "root": 7,
+        "refcount": 2,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 11,
+      "liveOps": 11,
+      "staticSVSlots": 3,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 2,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 420648
+      },
+      {
+        "phase": 2,
+        "tstates": 567202
+      },
+      {
+        "phase": 3,
+        "tstates": 590287
+      }
+    ]
+  },
+  {
+    "name": "fold-immutable-argument",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub f {$_[0]++} f(!1);",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-immutable-argument",
+    "source": "sub f {$_[0]++} f(1<2);",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 613895,
+    "traceCount": 7,
+    "opCount": 11,
+    "svCount": 4,
+    "parserHighWaterBytes": 192,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 1,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 20,
+      "highWater": 20,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 2
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 12,
+          "refcount": 1
+        },
+        {
+          "address": 16404,
+          "payload": 16408,
+          "size": 4076,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 1,
+      "highWaterBytes": 32,
+      "frames": [
+        {
+          "address": 57344,
+          "functionId": 1,
+          "name": "f",
+          "returnOp": 11,
+          "callerValueFloor": 49152,
+          "savedScope": 60672,
+          "savedPads": 58368,
+          "lastValue": 0,
+          "context": "void",
+          "unspecified": false,
+          "callOp": 8,
+          "code": 16388,
+          "unit": 1,
+          "savedArguments": 0
+        }
+      ],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "f",
+        "entry": 5,
+        "root": 7,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 5,
+        "root": 7,
+        "code": 16388,
+        "name": "f"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "f",
+        "entry": 5,
+        "root": 7,
+        "refcount": 2,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 11,
+      "liveOps": 11,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 2,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 444225
+      },
+      {
+        "phase": 2,
+        "tstates": 590779
+      },
+      {
+        "phase": 3,
+        "tstates": 613864
+      }
+    ]
+  },
+  {
+    "name": "fold-immutable-argument",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub f {$_[0]++} f(1<2);",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-immutable-argument",
+    "source": "sub f {$_[0]++} f(defined(1));",
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+    "code": 50,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 620984,
+    "traceCount": 7,
+    "opCount": 11,
+    "svCount": 3,
+    "parserHighWaterBytes": 192,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 1,
+      "free": 511,
+      "highWater": 1,
+      "freeHead": 258
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 20,
+      "highWater": 20,
+      "live": 2,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 2
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 12,
+          "refcount": 1
+        },
+        {
+          "address": 16404,
+          "payload": 16408,
+          "size": 4076,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 1,
+      "highWaterBytes": 32,
+      "frames": [
+        {
+          "address": 57344,
+          "functionId": 1,
+          "name": "f",
+          "returnOp": 11,
+          "callerValueFloor": 49152,
+          "savedScope": 60672,
+          "savedPads": 58368,
+          "lastValue": 0,
+          "context": "void",
+          "unspecified": false,
+          "callOp": 10,
+          "code": 16388,
+          "unit": 1,
+          "savedArguments": 0
+        }
+      ],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "f",
+        "entry": 5,
+        "root": 7,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 5,
+        "root": 7,
+        "code": 16388,
+        "name": "f"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "f",
+        "entry": 5,
+        "root": 7,
+        "refcount": 2,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 2,
+    "compileAllocation": {
+      "opSlots": 11,
+      "liveOps": 11,
+      "staticSVSlots": 3,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 2,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 451314
+      },
+      {
+        "phase": 2,
+        "tstates": 597868
+      },
+      {
+        "phase": 3,
+        "tstates": 620953
+      }
+    ]
+  },
+  {
+    "name": "fold-immutable-argument",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub f {$_[0]++} f(defined(1));",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "fold-reject",
+    "source": "sub F (){43} F(1);",
+    "stdout": "",
+    "stderr": "Z80 syntax error at case.pl line 1.\n",
+    "code": 22,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 305453,
+    "traceCount": 0,
+    "opCount": 6,
+    "svCount": 2,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": null,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 0,
+      "freeHead": 0
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "F",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": 1,
+        "entry": 3,
+        "root": 5,
+        "code": 0,
+        "name": "F"
+      }
+    ],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 16,
+    "scopeHighWaterBytes": null,
+    "compileAllocation": {
+      "opSlots": 6,
+      "liveOps": 6,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": null,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 3,
+        "tstates": 305422
+      }
+    ]
+  },
+  {
+    "name": "fold-reject",
+    "source": "sub F (){F(1)}",
+    "stdout": "",
+    "stderr": "Z80 syntax error at case.pl line 1.\n",
+    "code": 22,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 238845,
+    "traceCount": 0,
+    "opCount": 1,
+    "svCount": 1,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": null,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 0,
+      "freeHead": 0
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "F",
+        "entry": 0,
+        "root": 0,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 0,
+        "root": 0,
+        "code": 0,
+        "name": "F"
+      }
+    ],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 16,
+    "scopeHighWaterBytes": null,
+    "compileAllocation": {
+      "opSlots": 1,
+      "liveOps": 1,
+      "staticSVSlots": 1,
+      "liveStaticSVs": 1,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": null,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 3,
+        "tstates": 238814
+      }
+    ]
+  },
+  {
+    "name": "fold-reject",
+    "source": "use constant FOO=>1;",
+    "stdout": "",
+    "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+    "code": 23,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 165295,
+    "traceCount": 0,
+    "opCount": 0,
+    "svCount": 0,
+    "parserHighWaterBytes": 16,
+    "valueHighWaterBytes": null,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 0,
+      "freeHead": 0
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "use",
+        "entry": 0,
+        "root": 0,
+        "unit": 0
+      }
+    ],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 12,
+    "scopeHighWaterBytes": null,
+    "compileAllocation": {
+      "opSlots": 0,
+      "liveOps": 0,
+      "staticSVSlots": 0,
+      "liveStaticSVs": 0,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": null,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 3,
+        "tstates": 165264
+      }
+    ]
+  },
+  {
+    "name": "fold-reject",
+    "source": "sub F ($) {43}",
+    "stdout": "",
+    "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+    "code": 23,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 177548,
+    "traceCount": 0,
+    "opCount": 0,
+    "svCount": 0,
+    "parserHighWaterBytes": 96,
+    "valueHighWaterBytes": null,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 0,
+      "freeHead": 0
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "F",
+        "entry": 0,
+        "root": 0,
+        "unit": 0
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": false,
+        "constantBody": false,
+        "constantSV": null,
+        "entry": 0,
+        "root": 0,
+        "code": 0
+      }
+    ],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 16,
+    "scopeHighWaterBytes": null,
+    "compileAllocation": {
+      "opSlots": 0,
+      "liveOps": 0,
+      "staticSVSlots": 0,
+      "liveStaticSVs": 0,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": null,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 3,
+        "tstates": 177517
+      }
+    ]
+  },
+  {
+    "name": "fold-redefinition-line",
+    "source": "sub F (){1}\nsub F (){\n2\n}\nprint F;",
+    "stdout": "2",
+    "stderr": "Constant subroutine F redefined at case.pl line 2.\n",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 632588,
+    "traceCount": 4,
+    "opCount": 14,
+    "svCount": 2,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "F",
+        "entry": 8,
+        "root": 10,
+        "unit": 2
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 0
+      },
+      {
+        "id": 2,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 8,
+        "root": 10,
+        "code": 16388,
+        "name": "F"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 2,
+        "anonymous": false,
+        "name": "F",
+        "entry": 8,
+        "root": 10,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 14,
+      "liveOps": 14,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 475686
+      },
+      {
+        "phase": 2,
+        "tstates": 622240
+      },
+      {
+        "phase": 3,
+        "tstates": 632557
+      }
+    ]
+  },
+  {
+    "name": "fold-redefinition-line",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub F (){1}\nsub F (){\n2\n}\nprint F;",
+    "integer": false,
+    "status": 0,
+    "stdout": "2",
+    "stderr": "Constant subroutine F redefined at case.pl line 2.\n"
+  },
+  {
+    "name": "fold-skip-type",
+    "source": "if(0){print \"x\"+1;} print \"ok\";",
+    "stdout": "ok",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 612896,
+    "traceCount": 7,
+    "opCount": 15,
+    "svCount": 4,
+    "parserHighWaterBytes": 208,
+    "valueHighWaterBytes": 2,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 15,
+      "liveOps": 15,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 4,
+      "constantPeakBytes": 3,
+      "constantBytes": 3
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 3,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 453702
+      },
+      {
+        "phase": 2,
+        "tstates": 598245
+      },
+      {
+        "phase": 3,
+        "tstates": 612865
+      }
+    ]
+  },
+  {
+    "name": "fold-zero",
+    "source": "print 1/(1-1);",
+    "stdout": "",
+    "stderr": "Illegal division by zero at case.pl line 1.\n",
+    "code": 33,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 496932,
+    "traceCount": 4,
+    "opCount": 6,
+    "svCount": 4,
+    "parserHighWaterBytes": 144,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 0,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 6,
+      "liveOps": 6,
+      "staticSVSlots": 4,
+      "liveStaticSVs": 3,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 342462
+      },
+      {
+        "phase": 2,
+        "tstates": 487005
+      },
+      {
+        "phase": 3,
+        "tstates": 496901
+      }
+    ]
+  },
+  {
+    "name": "fold-type",
+    "source": "print \"1\"+2;",
+    "stdout": "",
+    "stderr": "Z80 numeric type error at case.pl line 1.\n",
+    "code": 5,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 431164,
+    "traceCount": 4,
+    "opCount": 6,
+    "svCount": 2,
+    "parserHighWaterBytes": 96,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 0,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 24,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 6,
+      "liveOps": 6,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 277241
+      },
+      {
+        "phase": 2,
+        "tstates": 421784
+      },
+      {
+        "phase": 3,
+        "tstates": 431133
+      }
+    ]
+  },
+  {
+    "name": "fold-call-line",
+    "source": "sub F () {1}\nF()/0;",
+    "stdout": "",
+    "stderr": "Illegal division by zero at case.pl line 2.\n",
+    "code": 33,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 526214,
+    "traceCount": 3,
+    "opCount": 9,
+    "svCount": 2,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 0,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "F",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "F"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "F",
+        "entry": 3,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 22,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 9,
+      "liveOps": 9,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 0,
+      "constantBytes": 0
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 0,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 370609
+      },
+      {
+        "phase": 2,
+        "tstates": 517163
+      },
+      {
+        "phase": 3,
+        "tstates": 526183
+      }
+    ]
+  },
+  {
+    "name": "fold-call-line",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub F () {1}\nF()/0;",
+    "integer": false,
+    "status": 255,
+    "stdout": "",
+    "stderr": "Illegal division by zero at case.pl line 2.\n"
+  },
+  {
+    "name": "fold-call-type-line",
+    "source": "sub F (){1}\nF()+\"x\";",
+    "stdout": "",
+    "stderr": "Z80 numeric type error at case.pl line 2.\n",
+    "code": 5,
+    "termination": "abnormal",
+    "fault": null,
+    "tstates": 544258,
+    "traceCount": 3,
+    "opCount": 9,
+    "svCount": 2,
+    "parserHighWaterBytes": 160,
+    "valueHighWaterBytes": 4,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 0,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 8,
+      "highWater": 8,
+      "live": 1,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 8,
+          "refcount": 1
+        },
+        {
+          "address": 16392,
+          "payload": 16396,
+          "size": 4088,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [
+      {
+        "id": 1,
+        "nameId": 1,
+        "name": "F",
+        "entry": 3,
+        "root": 5,
+        "unit": 1
+      }
+    ],
+    "units": [
+      {
+        "id": 1,
+        "parent": 0,
+        "anonymous": false,
+        "emptyPrototype": true,
+        "constantBody": true,
+        "constantSV": null,
+        "entry": 3,
+        "root": 5,
+        "code": 16388,
+        "name": "F"
+      }
+    ],
+    "codes": [
+      {
+        "address": 16388,
+        "unit": 1,
+        "anonymous": false,
+        "name": "F",
+        "entry": 3,
+        "root": 5,
+        "refcount": 1,
+        "size": 8,
+        "captures": []
+      }
+    ],
+    "seeds": [],
+    "codePool": {
+      "live": 1,
+      "highWater": 1
+    },
+    "cpuHighWaterBytes": 20,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 9,
+      "liveOps": 9,
+      "staticSVSlots": 2,
+      "liveStaticSVs": 2,
+      "constantPeakBytes": 1,
+      "constantBytes": 1
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 1,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 390197
+      },
+      {
+        "phase": 2,
+        "tstates": 536751
+      },
+      {
+        "phase": 3,
+        "tstates": 544227
+      }
+    ]
+  },
+  {
+    "name": "fold-wrap",
+    "source": "print +(32767+1)/2,\":\",300*300/2,\":\",-32768/-1;",
+    "stdout": "-16384:12232:-32768",
+    "stderr": "",
+    "code": 0,
+    "termination": "normal",
+    "fault": null,
+    "tstates": 1031804,
+    "traceCount": 10,
+    "opCount": 10,
+    "svCount": 10,
+    "parserHighWaterBytes": 144,
+    "valueHighWaterBytes": 10,
+    "pool": {
+      "capacity": 512,
+      "live": 0,
+      "free": 512,
+      "highWater": 1,
+      "freeHead": 257
+    },
+    "heap": {
+      "capacity": 4096,
+      "used": 0,
+      "highWater": 0,
+      "live": 0,
+      "blocks": [
+        {
+          "address": 16384,
+          "payload": 16388,
+          "size": 4096,
+          "refcount": 0
+        }
+      ],
+      "initialized": true
+    },
+    "calls": {
+      "capacity": 32,
+      "depth": 0,
+      "highWaterBytes": 0,
+      "frames": [],
+      "valueFloor": 49152,
+      "padBytes": 0,
+      "padHighWaterBytes": 0,
+      "savedPads": []
+    },
+    "functions": [],
+    "units": [],
+    "codes": [],
+    "seeds": [],
+    "codePool": {
+      "live": 0,
+      "highWater": 0
+    },
+    "cpuHighWaterBytes": 26,
+    "scopeHighWaterBytes": 0,
+    "compileAllocation": {
+      "opSlots": 10,
+      "liveOps": 10,
+      "staticSVSlots": 10,
+      "liveStaticSVs": 6,
+      "constantPeakBytes": 2,
+      "constantBytes": 2
+    },
+    "substrAliases": [],
+    "scopeBytes": 0,
+    "pads": [],
+    "globals": [],
+    "constantBytes": 2,
+    "traceTruncated": false,
+    "phases": [
+      {
+        "phase": 4,
+        "tstates": 140133
+      },
+      {
+        "phase": 1,
+        "tstates": 859462
+      },
+      {
+        "phase": 2,
+        "tstates": 1004005
+      },
+      {
+        "phase": 3,
+        "tstates": 1031773
+      }
+    ]
+  },
+  {
+    "name": "fold-code-owner",
+    "kind": "Perl 5.44.0 comparison",
+    "source": "sub BAR () {\"a\".\"b\"}my $r=\\&BAR;sub f{$_[0].=\"x\";print $_[0]}f($r->());print BAR;",
+    "integer": false,
+    "status": 0,
+    "stdout": "abxab",
+    "stderr": ""
+  }
+]

@@ -32,8 +32,8 @@ for(const source of ['my %h; each %h;','my %h; print @h{qw(a b)};','my %h; keys 
  const r=runSource(source,{image});assert.equal(r.termination,'abnormal');assert.equal(r.traceCount,0);assert.equal(r.fault,null);
 });
 
-test('long hash initializer reports the existing mark stack boundary',()=>{
+test('long flat hash initializer avoids nested marks',()=>{
  const entries=Array.from({length:40},(_,i)=>`'key${i}'=>${i+1}`).join(',');
- const r=runSource(`my %h=(${entries});`,{image,maxTstates:30000000});assert.equal(r.fault,null);assert.equal(r.exitCode,abi.E_MARK);
+ const r=runSource(`my %h=(${entries});print scalar keys %h;`,{image,maxTstates:30000000});assert.equal(r.fault,null);assert.equal(r.exitCode,0);assert.equal(r.stdout.toString(),"40");
  observations.push({kind:'hash initializer mark capacity',pairs:40,exitCode:r.exitCode,stderr:r.stderr.toString()});
 });

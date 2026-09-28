@@ -29,9 +29,20 @@ m14_prepend_mark:
 m14_action_comma:
     CALL m3_action_first
     CALL m3_third_right
-    JP m14_combine_list
+    JR m14_combine_list
 m14_combine_list:
     CALL m3_save_left
+    LD HL,(SEM_ROOT)
+    CALL resolve_op
+    PUSH HL
+    POP IX
+    LD A,(HL)
+    CP OP_LIST
+    JR NZ,m14_combine_new
+    LD A,(IX+10)
+    OR (IX+11)
+    JR NZ,m14_append_list
+m14_combine_new:
     LD HL,(SEM_LAST)
     LD DE,(RIGHT_SEM)
     CALL m2_link_next
@@ -43,7 +54,44 @@ m14_combine_list:
     LD HL,(SEM_ROOT)
     LD A,1
     CALL m11_mark_call_context
-    JP m14_wrap_list
+    CALL m14_wrap_list
+    JR m14_list_tail
+; A comma-generated LIST caches its final child and execution tail. Extend
+; that list in place: one MARK for the flat list, regardless of item count.
+m14_append_list:
+    LD L,(IX+14)
+    LD H,(IX+15)
+    LD DE,(RIGHT_SEM)
+    CALL m2_link_next
+    LD HL,(RIGHT_SEM+2)
+    LD DE,(SEM_ROOT)
+    CALL m2_link_next
+    LD HL,(SEM_ROOT)
+    CALL resolve_op
+    LD DE,10
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    PUSH HL
+    LD A,1
+    CALL m11_mark_call_context
+    POP HL
+    LD DE,(RIGHT_SEM+4)
+    CALL m2_link_sibling
+m14_list_tail:
+    LD HL,(SEM_ROOT)
+    CALL resolve_op
+    PUSH HL
+    POP IX
+    LD HL,(RIGHT_SEM+4)
+    LD (IX+10),L
+    LD (IX+11),H
+    LD HL,(RIGHT_SEM+2)
+    LD (IX+14),L
+    LD (IX+15),H
+    RET
 m14_action_empty:
     CALL m2_clear_sem
     CALL m3_token_line
@@ -62,7 +110,7 @@ m14_action_scalar:
     JP m3_statement_node
 m14_action_array:
     LD A,OP_AV
-    JP m14_array_leaf
+    JR m14_array_leaf
 m14_action_last:
     LD A,OP_ALAST
 m14_array_leaf:
@@ -70,7 +118,7 @@ m14_array_leaf:
     CALL m3_action_variable
     POP AF
     LD HL,(SEM_ROOT)
-    JP m14_rekind
+    JR m14_rekind
 ; HL OP id, A kind. Preserve flags, operand and tree edges.
 m14_rekind:
     PUSH AF
@@ -113,6 +161,8 @@ m14_lvalue:
     PUSH HL
     CALL resolve_op
     LD A,(HL)
+    CP OP_SUBSTR
+    JP Z,m19_lvalue_substr
     CP OP_RV2SV
     JP Z,m18_lvalue_deref
     CP OP_RV2AV
@@ -120,27 +170,27 @@ m14_lvalue:
     CP OP_RV2HV
     JP Z,m18_lvalue_deref
     CP OP_AINDEX
-    JP Z,m14_lvalue_element
+    JR Z,m14_lvalue_element
     CP OP_HINDEX
-    JP Z,m14_lvalue_element
+    JR Z,m14_lvalue_element
     CP OP_PADSV
-    JP Z,m14_lvalue_scalar
+    JR Z,m14_lvalue_scalar
     CP OP_GVSV
-    JP Z,m14_lvalue_scalar
+    JR Z,m14_lvalue_scalar
     CP OP_HV
     JP Z,m17_lvalue_hash
     CP OP_HVREF
-    JP Z,m14_lvalue_done
+    JR Z,m14_lvalue_done
     CP OP_HELEM
-    JP Z,m14_lvalue_element
+    JR Z,m14_lvalue_element
     CP OP_AV
-    JP Z,m14_lvalue_array
+    JR Z,m14_lvalue_array
     CP OP_AVREF
-    JP Z,m14_lvalue_done
+    JR Z,m14_lvalue_done
     CP OP_DECLARE
-    JP Z,m14_lvalue_done
+    JR Z,m14_lvalue_done
     CP OP_AELEM
-    JP Z,m14_lvalue_element
+    JR Z,m14_lvalue_element
     CP OP_LIST
     JP NZ,m13_error_lvalue
     INC HL
@@ -154,10 +204,10 @@ m14_lvalue:
 m14_lvalue_children:
     LD A,H
     OR L
-    JP Z,m14_lvalue_done
+    JR Z,m14_lvalue_done
     CALL m14_lvalue
     CALL m11_sibling_id
-    JP m14_lvalue_children
+    JR m14_lvalue_children
 m14_lvalue_done:
     POP HL
     RET
@@ -166,17 +216,17 @@ m14_lvalue_scalar:
     PUSH HL
     LD A,OP_LVALUE
     CALL m14_rekind
-    JP m14_lvalue_done
+    JR m14_lvalue_done
 m14_lvalue_array:
     POP HL
     PUSH HL
     LD A,OP_AVREF
     CALL m14_rekind
-    JP m14_lvalue_done
+    JR m14_lvalue_done
 m14_lvalue_element:
     INC HL
     SET 0,(HL)
-    JP m14_lvalue_done
+    JR m14_lvalue_done
 m14_save_left:
     LD HL,SEM_FIRST
     LD DE,LIST_LEFT
@@ -195,20 +245,21 @@ m14_action_assign:
     CALL resolve_op
     LD A,(HL)
     CP OP_RV2AV
-    JP Z,m14_action_list_assign
+    JR Z,m14_action_list_assign
     CP OP_RV2HV
-    JP Z,m14_action_list_assign
+    JR Z,m14_action_list_assign
     CP OP_HV
-    JP Z,m14_action_list_assign
+    JR Z,m14_action_list_assign
     CP OP_HVREF
-    JP Z,m14_action_list_assign
+    JR Z,m14_action_list_assign
     CP OP_LIST
-    JP Z,m14_action_list_assign
+    JR Z,m14_action_list_assign
     CP OP_AV
-    JP Z,m14_action_list_assign
+    JR Z,m14_action_list_assign
     CP OP_AVREF
-    JP Z,m14_action_list_assign
+    JR Z,m14_action_list_assign
     LD HL,(SEM_ROOT)
+    CALL m19_check_assignment
     CALL m14_lvalue
     CALL m14_save_left
     CALL m3_third_right
@@ -232,7 +283,7 @@ m14_action_list_assign:
     CALL m14_save_left
     CALL m3_third_right
     CALL m3_load_right
-    JP m14_build_list_assign
+    JR m14_build_list_assign
 ; LIST_LEFT=targets, SEM=RHS. Snapshot values before evaluating targets.
 m14_build_list_assign:
     LD HL,(SEM_ROOT)
@@ -302,7 +353,7 @@ m14_action_my_item:
     LD L,(IX+2)
     LD H,(IX+3)
     LD (NAME_ID),HL
-    JP m14_my_item
+    JR m14_my_item
 m14_my_item:
     CALL m3_declare_name
     LD (NODE_OPERAND),HL
@@ -338,16 +389,16 @@ m14_action_my_list:
     JP m14_wrap_list
 m14_action_aadd:
     LD A,OP_ADD
-    JP m14_compound
+    JR m14_compound
 m14_action_asub:
     LD A,OP_SUBTRACT
-    JP m14_compound
+    JR m14_compound
 m14_action_amul:
     LD A,OP_MULTIPLY
-    JP m14_compound
+    JR m14_compound
 m14_action_adiv:
     LD A,OP_DIVIDE
-    JP m14_compound
+    JR m14_compound
 m14_action_acat:
     LD A,OP_CONCAT
 m14_compound:
@@ -386,18 +437,20 @@ m14_scalar_lvalue:
     LD HL,(SEM_ROOT)
     CALL resolve_op
     LD A,(HL)
+    CP OP_SUBSTR
+    JR Z,m14_scalar_lvalue_ok
     CP OP_RV2SV
-    JP Z,m14_scalar_lvalue_ok
+    JR Z,m14_scalar_lvalue_ok
     CP OP_AINDEX
-    JP Z,m14_scalar_lvalue_ok
+    JR Z,m14_scalar_lvalue_ok
     CP OP_HINDEX
-    JP Z,m14_scalar_lvalue_ok
+    JR Z,m14_scalar_lvalue_ok
     CP OP_PADSV
-    JP Z,m14_scalar_lvalue_ok
+    JR Z,m14_scalar_lvalue_ok
     CP OP_GVSV
-    JP Z,m14_scalar_lvalue_ok
+    JR Z,m14_scalar_lvalue_ok
     CP OP_HELEM
-    JP Z,m14_scalar_lvalue_ok
+    JR Z,m14_scalar_lvalue_ok
     CP OP_AELEM
     JP NZ,m13_error_lvalue
 m14_scalar_lvalue_ok:
@@ -405,17 +458,17 @@ m14_scalar_lvalue_ok:
     JP m14_lvalue
 m14_action_preinc:
     LD A,OP_INC
-    JP m14_preupdate
+    JR m14_preupdate
 m14_action_predec:
     LD A,OP_DEC
 m14_preupdate:
     LD (EXPR_KIND),A
     CALL m3_action_second
     LD A,12
-    JP m14_update
+    JR m14_update
 m14_action_postinc:
     LD A,OP_INC
-    JP m14_postupdate
+    JR m14_postupdate
 m14_action_postdec:
     LD A,OP_DEC
 m14_postupdate:
@@ -431,7 +484,7 @@ m14_update:
 ; push/unshift: RHS in list context; evaluate array target after its values.
 m14_action_push:
     XOR A
-    JP m14_push_bare
+    JR m14_push_bare
 m14_action_unshift:
     LD A,1
 m14_push_bare:
@@ -442,10 +495,10 @@ m14_push_bare:
     LD HL,50
     LD DE,SEM_FIRST
     CALL m4_rhs_copy
-    JP m14_push_build
+    JR m14_push_build
 m14_action_push_call:
     XOR A
-    JP m14_push_call
+    JR m14_push_call
 m14_action_unshift_call:
     LD A,1
 m14_push_call:
@@ -456,10 +509,10 @@ m14_push_call:
     LD HL,66
     LD DE,SEM_FIRST
     CALL m4_rhs_copy
-    JP m14_push_build
+    JR m14_push_build
 m14_action_push_empty:
     CALL m3_action_second
-    JP m14_push_empty
+    JR m14_push_empty
 m14_action_push_empty_call:
     CALL m3_third_right
     CALL m3_load_right
@@ -492,16 +545,16 @@ m14_push_build:
     JP m3_statement_node
 m14_action_pop:
     XOR A
-    JP m14_pop_bare
+    JR m14_pop_bare
 m14_action_shift:
     LD A,1
 m14_pop_bare:
     LD (LIST_MODE),A
     CALL m3_action_second
-    JP m14_pop_build
+    JR m14_pop_build
 m14_action_pop_call:
     XOR A
-    JP m14_pop_call
+    JR m14_pop_call
 m14_action_shift_call:
     LD A,1
 m14_pop_call:
@@ -563,7 +616,7 @@ m14_mark_call_item:
     POP HL
     CALL m11_sibling_id
     POP AF
-    JP m14_mark_call_item
+    JR m14_mark_call_item
 m14_action_parent_assign:
     CALL m3_action_first
     LD HL,(SEM_ROOT)

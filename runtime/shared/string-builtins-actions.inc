@@ -14,7 +14,7 @@ m19_action_args_two:
     LD (SEM_COUNT),HL
     LD HL,(SEM_ROOT)
     LD (SEM_SPARE),HL
-    JP m19_action_args_append
+    JR m19_action_args_append
 m19_action_args_more:
     CALL m3_action_first
 m19_action_args_append:
@@ -40,7 +40,7 @@ m19_action_join_args:
     LD HL,(RIGHT_SEM+4)
     LD B,64
     CALL m14_context
-    JP m19_append_args
+    JR m19_append_args
 m19_action_length:
     CALL m3_action_second
     LD HL,(SEM_ROOT)
@@ -76,7 +76,7 @@ m19_action_length_default:
 m19_action_index_call:
     CALL m3_third_right
     CALL m3_load_right
-    JP m19_index_build
+    JR m19_index_build
 m19_action_index:
     CALL m3_action_second
 m19_index_build:
@@ -86,11 +86,11 @@ m19_index_build:
     SBC HL,DE
     JP NC,m2_error_syntax
     LD A,OP_INDEX
-    JP m19_fixed_build
+    JR m19_fixed_build
 m19_action_substr_call:
     CALL m3_third_right
     CALL m3_load_right
-    JP m19_substr_build
+    JR m19_substr_build
 m19_action_substr:
     CALL m3_action_second
 m19_substr_build:
@@ -102,7 +102,7 @@ m19_substr_build:
     INC HL
     LD A,H
     OR L
-    JP NZ,m19_substr_read
+    JR NZ,m19_substr_read
     ; Only the first argument of the four-argument form is writable.
     CALL m18_vivify_target
 m19_substr_read:
@@ -117,10 +117,60 @@ m19_fixed_build:
 m19_action_join_call:
     CALL m3_third_right
     CALL m3_load_right
-    JP m19_join_build
+    JR m19_join_build
 m19_action_join:
     CALL m3_action_second
 m19_join_build:
     CALL m14_prepend_mark
     LD A,OP_STRING_JOIN
     JP m18_unary
+
+; Both explicit lvalues and argument aliases preserve the first scalar target.
+m19_lvalue_substr:
+    CALL m19_mark_substr
+    JP Z,m13_error_lvalue
+    JP m14_lvalue_done
+m19_argument_substr:
+    CALL m19_mark_substr
+    JP m15_argument_done
+m19_mark_substr:
+    PUSH HL
+    LD DE,10
+    ADD HL,DE
+    LD A,(HL)
+    CP 4
+    POP HL
+    RET Z
+    INC HL
+    SET 0,(HL)
+    LD DE,5
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    CALL m15_argument_tree
+    OR 1
+    RET
+
+; Perl rejects a constant source at compile time for direct substr assignment.
+; References and argument/iterator aliases instead check readonly at the write.
+m19_check_assignment:
+    PUSH HL
+    CALL resolve_op
+    LD A,(HL)
+    CP OP_SUBSTR
+    JR NZ,m19_check_done
+    LD DE,6
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    CALL resolve_op
+    LD A,(HL)
+    CP OP_CONST
+    JP Z,m13_error_lvalue
+m19_check_done:
+    POP HL
+    RET
