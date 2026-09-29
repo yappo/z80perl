@@ -7,7 +7,7 @@
   },
   "scripts": {
     "test:dependencies": "vitest run --config tools/m1/vitest.config.mjs",
-    "test": "npm run test:dependencies && npm run test:m21",
+    "test": "npm run test:dependencies && npm run test:m21 && npm run test:bank-b0",
     "build:web": "node tools/web/build.mjs",
     "start": "npm run build:web && node tools/web/serve.mjs",
     "test:web": "npm run build:m20 && node --test tests/m20/session.test.mjs",
@@ -20,7 +20,10 @@
     "test:m21": "npm run build:m20 && node --test tests/m20/*.test.mjs tests/m21/*.test.mjs",
     "record:m21": "node tools/m21/record.mjs --save",
     "reproduce:m21": "node tools/m21/reproduce.mjs",
-    "reference:m21": "python3 tools/m21/fetch-reference.py"
+    "reference:m21": "python3 tools/m21/fetch-reference.py",
+    "build:bank-b0": "node tools/bank-b0/build.mjs",
+    "test:bank-b0": "npm run build:bank-b0 && node --test tests/bank-b0/*.test.mjs",
+    "record:bank-b0": "npm run build:m20 && npm run build:bank-b0 && node tools/bank-b0/record.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

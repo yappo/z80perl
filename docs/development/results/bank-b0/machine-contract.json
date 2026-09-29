@@ -1,0 +1,124 @@
+{
+  "format": "perl-computer-memory",
+  "version": 1,
+  "status": "B0-proposal-with-probes",
+  "cpuAddressBits": 16,
+  "pageBytes": 4096,
+  "pageNumberBits": 16,
+  "windows": 16,
+  "selectorPorts": {
+    "first": 128,
+    "last": 159,
+    "decodeBits": 8,
+    "bytesPerWindow": 2,
+    "order": "little-endian",
+    "write": "Each byte immediately changes the mapping; no transaction or rollback.",
+    "read": "Current byte; no side effect."
+  },
+  "profile": {
+    "ram": {
+      "firstPage": 0,
+      "pages": 256
+    },
+    "rom": {
+      "firstPage": 32768,
+      "pages": 64
+    }
+  },
+  "resetMapping": [
+    32768,
+    32769,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "uninstalledRead": 255,
+  "uninstalledWrite": "ignored",
+  "romWrite": "ignored",
+  "resetRam": "preserved",
+  "cpuWindows": [
+    [
+      0,
+      2,
+      "resident-code"
+    ],
+    [
+      2,
+      2,
+      "code"
+    ],
+    [
+      4,
+      1,
+      "table"
+    ],
+    [
+      5,
+      1,
+      "directory"
+    ],
+    [
+      6,
+      1,
+      "source-A"
+    ],
+    [
+      7,
+      1,
+      "source-B"
+    ],
+    [
+      8,
+      1,
+      "output"
+    ],
+    [
+      9,
+      1,
+      "OP"
+    ],
+    [
+      10,
+      1,
+      "SV"
+    ],
+    [
+      11,
+      1,
+      "working-data"
+    ],
+    [
+      12,
+      1,
+      "context"
+    ],
+    [
+      13,
+      1,
+      "language-stack"
+    ],
+    [
+      14,
+      1,
+      "resident-roots"
+    ],
+    [
+      15,
+      1,
+      "CPU-stack"
+    ]
+  ],
+  "hardwareProtection": false,
+  "interrupts": "No external interrupt input in B0 probes; CPU code begins with DI."
+}

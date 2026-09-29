@@ -1,0 +1,620 @@
+{
+  "format": "perl-computer-record-layout",
+  "version": "B0-draft-1",
+  "implementedPerlAbi": 21,
+  "endian": "little",
+  "idBits": 32,
+  "idNull": 0,
+  "idAllocation": "monotonic; do not wrap or reuse live identity",
+  "physicalPointer": {
+    "pageBits": 16,
+    "offsetBits": 16,
+    "offsetMaximum": 4095,
+    "absentPage": 65535
+  },
+  "directory": {
+    "digitBits": 8,
+    "levels": 4,
+    "entryBytes": 4,
+    "blockBytes": 1024,
+    "residentRootBytes": 4,
+    "absent": "page=FFFF; no CPU pointer is a persistent ID",
+    "lifetime": "Lazy blocks. Free empty blocks and physical object storage; ID exhaustion is an explicit error."
+  },
+  "arithmetic": "Language IV remains signed 16-bit; internal sizes, counters and IDs never silently wrap.",
+  "records": {
+    "sv": {
+      "fields": [
+        {
+          "name": "tag",
+          "offset": 0,
+          "bytes": 1,
+          "meaning": "value kind"
+        },
+        {
+          "name": "flags",
+          "offset": 1,
+          "bytes": 1,
+          "meaning": "readonly and value attributes"
+        },
+        {
+          "name": "reserved",
+          "offset": 2,
+          "bytes": 2,
+          "meaning": "zero"
+        },
+        {
+          "name": "refcount",
+          "offset": 4,
+          "bytes": 4,
+          "meaning": "checked owner count"
+        },
+        {
+          "name": "payload",
+          "offset": 8,
+          "bytes": 4,
+          "meaning": "IV low word, buffer ID, referent ID or descriptor ID"
+        },
+        {
+          "name": "position",
+          "offset": 12,
+          "bytes": 4,
+          "meaning": "buffer byte offset or type-specific metadata"
+        },
+        {
+          "name": "length",
+          "offset": 16,
+          "bytes": 4,
+          "meaning": "byte length"
+        },
+        {
+          "name": "aux",
+          "offset": 20,
+          "bytes": 4,
+          "meaning": "type-specific descriptor ID"
+        }
+      ],
+      "bytes": 24
+    },
+    "op": {
+      "fields": [
+        {
+          "name": "kind",
+          "offset": 0,
+          "bytes": 2,
+          "meaning": "handler table index"
+        },
+        {
+          "name": "flags",
+          "offset": 2,
+          "bytes": 2,
+          "meaning": "context and OP flags"
+        },
+        {
+          "name": "next",
+          "offset": 4,
+          "bytes": 4,
+          "meaning": "OP ID"
+        },
+        {
+          "name": "child",
+          "offset": 8,
+          "bytes": 4,
+          "meaning": "OP ID"
+        },
+        {
+          "name": "sibling",
+          "offset": 12,
+          "bytes": 4,
+          "meaning": "OP ID"
+        },
+        {
+          "name": "operand",
+          "offset": 16,
+          "bytes": 4,
+          "meaning": "typed operand ID"
+        },
+        {
+          "name": "location",
+          "offset": 20,
+          "bytes": 4,
+          "meaning": "source-location ID"
+        },
+        {
+          "name": "aux",
+          "offset": 24,
+          "bytes": 4,
+          "meaning": "typed extra operand"
+        },
+        {
+          "name": "reserved",
+          "offset": 28,
+          "bytes": 4,
+          "meaning": "zero"
+        }
+      ],
+      "bytes": 32
+    },
+    "location": {
+      "fields": [
+        {
+          "name": "unit",
+          "offset": 0,
+          "bytes": 4,
+          "meaning": "compilation-unit ID"
+        },
+        {
+          "name": "line",
+          "offset": 4,
+          "bytes": 4,
+          "meaning": "line number"
+        },
+        {
+          "name": "byte",
+          "offset": 8,
+          "bytes": 4,
+          "meaning": "source byte position"
+        },
+        {
+          "name": "column",
+          "offset": 12,
+          "bytes": 4,
+          "meaning": "byte column, not UTF-8 character count"
+        }
+      ],
+      "bytes": 16
+    },
+    "binding": {
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "bytes": 4,
+          "meaning": "persistent name ID"
+        },
+        {
+          "name": "value",
+          "offset": 4,
+          "bytes": 4,
+          "meaning": "owned SV ID"
+        },
+        {
+          "name": "scope",
+          "offset": 8,
+          "bytes": 4,
+          "meaning": "scope ID"
+        },
+        {
+          "name": "flags",
+          "offset": 12,
+          "bytes": 4,
+          "meaning": "binding attributes"
+        }
+      ],
+      "bytes": 16
+    },
+    "name": {
+      "fields": [
+        {
+          "name": "buffer",
+          "offset": 0,
+          "bytes": 4,
+          "meaning": "owned immutable byte buffer ID"
+        },
+        {
+          "name": "start",
+          "offset": 4,
+          "bytes": 4,
+          "meaning": "byte offset"
+        },
+        {
+          "name": "length",
+          "offset": 8,
+          "bytes": 4,
+          "meaning": "byte length"
+        },
+        {
+          "name": "hash",
+          "offset": 12,
+          "bytes": 4,
+          "meaning": "optional cached hash; zero if unused"
+        }
+      ],
+      "bytes": 16
+    },
+    "parserFrame": {
+      "fields": [
+        {
+          "name": "state",
+          "offset": 0,
+          "bytes": 2,
+          "meaning": "LALR state"
+        },
+        {
+          "name": "flags",
+          "offset": 2,
+          "bytes": 2,
+          "meaning": "semantic flags"
+        },
+        {
+          "name": "first",
+          "offset": 4,
+          "bytes": 4,
+          "meaning": "OP ID"
+        },
+        {
+          "name": "last",
+          "offset": 8,
+          "bytes": 4,
+          "meaning": "OP ID"
+        },
+        {
+          "name": "root",
+          "offset": 12,
+          "bytes": 4,
+          "meaning": "OP ID"
+        },
+        {
+          "name": "count",
+          "offset": 16,
+          "bytes": 4,
+          "meaning": "checked count"
+        },
+        {
+          "name": "location",
+          "offset": 20,
+          "bytes": 4,
+          "meaning": "location ID"
+        },
+        {
+          "name": "binding",
+          "offset": 24,
+          "bytes": 4,
+          "meaning": "binding ID"
+        },
+        {
+          "name": "spare",
+          "offset": 28,
+          "bytes": 4,
+          "meaning": "semantic descriptor ID"
+        }
+      ],
+      "bytes": 32
+    },
+    "callFrame": {
+      "fields": [
+        {
+          "name": "returnOp",
+          "offset": 0,
+          "bytes": 4,
+          "meaning": "OP ID"
+        },
+        {
+          "name": "cv",
+          "offset": 4,
+          "bytes": 4,
+          "meaning": "owned CODE ID"
+        },
+        {
+          "name": "parent",
+          "offset": 8,
+          "bytes": 4,
+          "meaning": "call-frame ID"
+        },
+        {
+          "name": "arguments",
+          "offset": 12,
+          "bytes": 4,
+          "meaning": "AV ID"
+        },
+        {
+          "name": "pad",
+          "offset": 16,
+          "bytes": 4,
+          "meaning": "pad ID"
+        },
+        {
+          "name": "scope",
+          "offset": 20,
+          "bytes": 4,
+          "meaning": "scope-stack position"
+        },
+        {
+          "name": "valueBase",
+          "offset": 24,
+          "bytes": 4,
+          "meaning": "value-stack position"
+        },
+        {
+          "name": "markBase",
+          "offset": 28,
+          "bytes": 4,
+          "meaning": "MARK position"
+        },
+        {
+          "name": "context",
+          "offset": 32,
+          "bytes": 4,
+          "meaning": "scalar/list/void"
+        },
+        {
+          "name": "savedDefault",
+          "offset": 36,
+          "bytes": 4,
+          "meaning": "SV ID"
+        },
+        {
+          "name": "savedLoop",
+          "offset": 40,
+          "bytes": 4,
+          "meaning": "loop-frame ID"
+        },
+        {
+          "name": "unit",
+          "offset": 44,
+          "bytes": 4,
+          "meaning": "unit ID"
+        },
+        {
+          "name": "location",
+          "offset": 48,
+          "bytes": 4,
+          "meaning": "location ID"
+        },
+        {
+          "name": "savedPad",
+          "offset": 52,
+          "bytes": 4,
+          "meaning": "saved-pad stack position"
+        },
+        {
+          "name": "flags",
+          "offset": 56,
+          "bytes": 4,
+          "meaning": "control flags"
+        },
+        {
+          "name": "aux",
+          "offset": 60,
+          "bytes": 4,
+          "meaning": "control descriptor ID"
+        }
+      ],
+      "bytes": 64
+    },
+    "buffer": {
+      "fields": [
+        {
+          "name": "refcount",
+          "offset": 0,
+          "bytes": 4,
+          "meaning": "checked owner count"
+        },
+        {
+          "name": "length",
+          "offset": 4,
+          "bytes": 4,
+          "meaning": "byte length"
+        },
+        {
+          "name": "capacity",
+          "offset": 8,
+          "bytes": 4,
+          "meaning": "allocated bytes"
+        },
+        {
+          "name": "pageIndexRoot",
+          "offset": 12,
+          "bytes": 4,
+          "meaning": "physical directory pointer"
+        },
+        {
+          "name": "pageCount",
+          "offset": 16,
+          "bytes": 4,
+          "meaning": "checked count"
+        },
+        {
+          "name": "flags",
+          "offset": 20,
+          "bytes": 4,
+          "meaning": "buffer flags"
+        },
+        {
+          "name": "owner",
+          "offset": 24,
+          "bytes": 4,
+          "meaning": "optional owner ID"
+        },
+        {
+          "name": "reserved",
+          "offset": 28,
+          "bytes": 4,
+          "meaning": "zero"
+        }
+      ],
+      "bytes": 32
+    },
+    "unit": {
+      "fields": [
+        {
+          "name": "headerAndRoots",
+          "offset": 0,
+          "bytes": 64,
+          "meaning": "refcount, source/name/OP/constant roots and flags; B5 assigns subfields"
+        }
+      ],
+      "bytes": 64
+    },
+    "loopFrame": {
+      "fields": [
+        {
+          "name": "controlAndOwners",
+          "offset": 0,
+          "bytes": 64,
+          "meaning": "B4 widens the existing 32-byte loop record without dropping fields"
+        }
+      ],
+      "bytes": 64
+    },
+    "compileContext": {
+      "fields": [
+        {
+          "name": "header",
+          "offset": 0,
+          "bytes": 64,
+          "meaning": "unit, parent, state and roots"
+        },
+        {
+          "name": "lexer",
+          "offset": 64,
+          "bytes": 128,
+          "meaning": "input cursor, token, quote state"
+        },
+        {
+          "name": "parser",
+          "offset": 192,
+          "bytes": 64,
+          "meaning": "parser stack descriptors"
+        },
+        {
+          "name": "fold",
+          "offset": 256,
+          "bytes": 128,
+          "meaning": "constant-evaluation state"
+        },
+        {
+          "name": "symbols",
+          "offset": 384,
+          "bytes": 128,
+          "meaning": "name/pad/scope roots"
+        },
+        {
+          "name": "compilerScratch",
+          "offset": 512,
+          "bytes": 1536,
+          "meaning": "compiler scratch by B5 field audit"
+        },
+        {
+          "name": "runtimeScratch",
+          "offset": 2048,
+          "bytes": 1024,
+          "meaning": "nested evaluation working state"
+        },
+        {
+          "name": "reserve",
+          "offset": 3072,
+          "bytes": 1024,
+          "meaning": "must remain within page"
+        }
+      ],
+      "bytes": 4096
+    }
+  },
+  "residentRamBudget": {
+    "gate": 64,
+    "rootsAndCounters": 256,
+    "bootProfile": 256,
+    "diagnostics": 128,
+    "scratch": 512,
+    "resolvedViews": 128
+  },
+  "initialReservations": [
+    [
+      "source-bytes",
+      8192
+    ],
+    [
+      "constant-bytes",
+      4096
+    ],
+    [
+      "SV-768",
+      18432
+    ],
+    [
+      "OP-512",
+      16384
+    ],
+    [
+      "locations-512",
+      8192
+    ],
+    [
+      "names-256",
+      4096
+    ],
+    [
+      "pads-128",
+      2048
+    ],
+    [
+      "globals-128",
+      2048
+    ],
+    [
+      "parser-128",
+      4096
+    ],
+    [
+      "values-1024",
+      4096
+    ],
+    [
+      "calls-32",
+      2048
+    ],
+    [
+      "saved-pads-512",
+      2048
+    ],
+    [
+      "units-64",
+      4096
+    ],
+    [
+      "functions-64",
+      1024
+    ],
+    [
+      "captures-128",
+      1024
+    ],
+    [
+      "seeds",
+      1024
+    ],
+    [
+      "scope",
+      1024
+    ],
+    [
+      "compile-scope",
+      1024
+    ],
+    [
+      "MARK-64",
+      256
+    ],
+    [
+      "loops-14",
+      896
+    ],
+    [
+      "compile-context",
+      4096
+    ],
+    [
+      "PV-AV-HV-payload",
+      65536
+    ],
+    [
+      "ID-directories",
+      65536
+    ],
+    [
+      "allocator-metadata",
+      8192
+    ]
+  ]
+}

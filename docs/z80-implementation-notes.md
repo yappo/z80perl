@@ -242,3 +242,18 @@ Z80 の命令・フラグ・タイミングの意味は Zilog [Z80 CPU User Manu
 IXは現在のOP、SV、コンパイラ中間レコードのindexed accessに引き続き使う。IYは制御フレームや走査対象に使う。CPUのSP、Perlの値スタック、parser、MARK、call/loop/pad退避は別々の構造で、CPUのPUSH一つをPerl変数宣言と同一視しない。
 
 I/Oはstdout/stderr/終了/観測のOUT、停止はDI/HALTを継続する。IN・EI・割り込みハンドラ・メモリバンクは今回追加していない。以前の「EXX未使用」は総点検前のlistingの記録であり、ABI21には適用しない。実機と別CPU実装での照合は未実施。
+
+## B0：メモリバンク試作（2026-09-29）
+
+[B0契約](memory-bank-b0.md)、[実施記録](development/bank-b0.md)、D085/D086に対応する。以下はZ80試作での利用。現行Perlのlexer/parser/runopsの移行はこれから行う。
+
+| 命令・レジスタ | 試作で行う処理 | 実測・制約 |
+|---|---|---|
+| IN/OUT | 現在のページ選択を読み、下位/上位byteを順に書く | 各OUTの中間状態が実際に見える。ホストのatomic更新はない |
+| EXX / EX AF,AF' | 行先の記述を読む間は引数を、復帰中は戻り値を主レジスタから退避 | 全256通りのflagsで照合。別レジスタは呼出をまたぐ保持先にしない |
+| PUSH / RET | 常駐復帰先と行先を積み、主レジスタを保ったままRETで別bankへ入る | 通常のCALL直後に4 Bの記述を置く。汎用2窓の空RET往復は743 T-state |
+| IX/IYとCPU SP | 比較用入口ではIXでフレームを読み、ID表引きではIYでIDの桁を読む。CPUスタックは常駐RAMに置く | 既存substrの退避helperはスタック残量を変えてRETするので、bank入口では包まず常駐させる |
+| LDI / LDIR | 両側の境界と残量をZ80で比較し、ページ内のまとまりを転送 | 4097 BはLDI方式348734 T、LDIR方式88179 T。0長をLDIRへ渡さない |
+| ADD HL / DJNZ | IDの1byteを4倍して表の項目へ進み、4段を引く | 32 bitは1196 T、16 bitの比較案は680 T。allocatorや表の異常検査はB3 |
+
+I/Oの実アドレスは上位byteも記録し、装置の下位8ビットの選択とは区別する。試作はDI、割り込み入力なし。NMIをDIで止めたとは説明しない。永続snapshotは検証した命令境界だけを対象とし、getState/loadStateで命令途中が復元できるという前提を置かない。
