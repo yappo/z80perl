@@ -1,10 +1,10 @@
 ; List operators own a block fragment and a separately evaluated list.
 m20_action_map:
     XOR A
-    JP m20_block_action
+    JR m20_block_action
 m20_action_grep:
     LD A,1
-    JP m20_block_action
+    JR m20_block_action
 m20_action_sort_block:
     LD A,2
 m20_block_action:
@@ -15,7 +15,7 @@ m20_block_action:
     LD HL,34
     LD DE,SEM_FIRST
     CALL m4_rhs_copy
-    JP m20_build
+    JR m20_build
 m20_action_sort:
     LD A,2
     LD (LIST_BUILD_MODE),A
@@ -29,7 +29,7 @@ m20_action_sort:
     CALL resolve_op
     LD A,(HL)
     CP OP_LIST
-    JP NZ,m20_build
+    JR NZ,m20_build
     LD DE,6
     ADD HL,DE
     LD A,(HL)
@@ -40,11 +40,11 @@ m20_build:
     CALL m16_prepare_arguments
     LD A,(LIST_BUILD_MODE)
     CP 2
-    JP NZ,m20_body_ready
+    JR NZ,m20_body_ready
     LD HL,(LIST_BODY_SEM)
     LD A,H
     OR L
-    JP Z,m20_body_ready
+    JR Z,m20_body_ready
     CALL resolve_op
     LD DE,6
     ADD HL,DE
@@ -55,7 +55,7 @@ m20_build:
     CALL resolve_op
     LD A,(HL)
     CP OP_LEAVE
-    JP NZ,m20_body_ready
+    JR NZ,m20_body_ready
     LD HL,0
     LD (LIST_BODY_SEM),HL
     LD (LIST_BODY_SEM+2),HL
@@ -63,7 +63,7 @@ m20_body_ready:
     LD A,(LIST_BUILD_MODE)
     OR A
     LD A,0
-    JP NZ,m20_tail_scalar
+    JR NZ,m20_tail_scalar
     LD A,3
 m20_tail_scalar:
     LD (LIST_TAIL_CONTEXT),A
@@ -74,7 +74,7 @@ m20_tail_scalar:
     LD HL,m10_default_name
     LD A,(LIST_BUILD_MODE)
     CP 2
-    JP NZ,m20_name_a_ready
+    JR NZ,m20_name_a_ready
     LD HL,m20_name_a
 m20_name_a_ready:
     CALL m20_global_name
@@ -82,7 +82,7 @@ m20_name_a_ready:
     LD HL,0
     LD A,(LIST_BUILD_MODE)
     CP 2
-    JP NZ,m20_name_b_ready
+    JR NZ,m20_name_b_ready
     LD HL,m20_name_b
     CALL m20_global_name
 m20_name_b_ready:
@@ -112,7 +112,7 @@ m20_name_b_ready:
     LD HL,(LIST_BODY_SEM+2)
     LD A,H
     OR L
-    JP Z,m20_no_body_link
+    JR Z,m20_no_body_link
     LD DE,(LOOP_BUILD_ITER)
     CALL m2_link_next
 m20_no_body_link:
@@ -148,7 +148,7 @@ m20_context_flag:
     RES 4,(HL)
     LD A,C
     CP 1
-    JP NZ,m20_context_not_void
+    JR NZ,m20_context_not_void
     SET 4,(HL)
 m20_context_not_void:
     DEC HL
@@ -165,11 +165,11 @@ m20_tail_unspecified:
 m20_check_block_brace:
     PUSH AF
     CP TOK_MAP
-    JP Z,m20_check_brace
+    JR Z,m20_check_brace
     CP TOK_GREP
-    JP Z,m20_check_brace
+    JR Z,m20_check_brace
     CP TOK_SORT
-    JP NZ,m20_brace_done
+    JR NZ,m20_brace_done
 m20_check_brace:
     LD HL,(LEX_LINE)
     PUSH HL

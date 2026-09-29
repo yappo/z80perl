@@ -52,5 +52,5 @@ test('warning and die retain terminal diagnostic state in nested execution',()=>
 });
 after(()=>{
  if(lifetime.length===3)for(const row of lifetime.slice(1)){assert.equal(row.poolPeak,lifetime[0].poolPeak);assert.equal(row.heapPeak,lifetime[0].heapPeak);}
- fs.writeFileSync('build/m21/integration.json',JSON.stringify({runtime:'M20 ABI20',observations,comparisons,steps,lifetime},null,2)+'\n');
+ fs.writeFileSync('build/m21/integration.json',JSON.stringify({runtime:'ABI '+abi.ABI_VERSION,observations,comparisons,steps,lifetime},null,2)+'\n');
 });

@@ -5,6 +5,9 @@ m2_word_end:
     OR A
     SBC HL,DE
     LD (NAME_LENGTH),HL
+    LD A,(SUB_EXPECT_NAME)
+    OR A
+    JP NZ,m11_word_token
     JP m17_word_end
 m17_keyword_scan:
     LD IX,m4_keywords
@@ -17,7 +20,7 @@ m4_keyword_next:
     LD HL,(NAME_LENGTH)
     OR A
     SBC HL,DE
-    JP NZ,m4_keyword_skip
+    JR NZ,m4_keyword_skip
     LD C,E
     LD B,0
     PUSH IX
@@ -28,13 +31,13 @@ m4_keyword_next:
 m4_keyword_bytes:
     LD A,(DE)
     CP (HL)
-    JP NZ,m4_keyword_skip
+    JR NZ,m4_keyword_skip
     INC DE
     INC HL
     DEC BC
     LD A,B
     OR C
-    JP NZ,m4_keyword_bytes
+    JR NZ,m4_keyword_bytes
     LD A,(IX+1)
     JP m2_emit_token
 m4_keyword_skip:
@@ -43,4 +46,4 @@ m4_keyword_skip:
     INC DE
     INC DE
     ADD IX,DE
-    JP m4_keyword_next
+    JR m4_keyword_next

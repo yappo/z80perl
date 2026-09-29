@@ -30,7 +30,7 @@ m18_deref_token:
     INC HL
     LD A,(HL)
     CP 36
-    JP Z,m18_emit_deref
+    JR Z,m18_emit_deref
     CP 123
     RET NZ
 m18_emit_deref:
@@ -59,7 +59,7 @@ m18_lbrace:
     LD B,m18_hash_contexts_end-m18_hash_contexts
 m18_hash_context_loop:
     CP (HL)
-    JP Z,m18_anon_hash_token
+    JR Z,m18_anon_hash_token
     INC HL
     DJNZ m18_hash_context_loop
     JP m4_lbrace

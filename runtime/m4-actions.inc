@@ -11,7 +11,7 @@ m3_statement_chain:
     LD (SEM_VAR),HL
     CALL fold_fragment
     LD HL,(SEM_FIRST)
-    JP m4_set_lines
+    JR m4_set_lines
 ; HL is a not-yet-linked execution chain. Preserve statement start lines.
 m4_set_lines:
     LD A,H
@@ -32,7 +32,7 @@ m4_set_lines:
     INC HL
     LD D,(HL)
     EX DE,HL
-    JP m4_set_lines
+    JR m4_set_lines
 m4_action_program:
     CALL m3_action_first
     LD HL,(SEM_FIRST)
@@ -89,6 +89,9 @@ m4_action_block:
     LD L,(IX+18)
     LD H,(IX+19)
     LD (BLOCK_SCOPE),HL
+    LD L,(IX+58)
+    LD H,(IX+59)
+    LD (BLOCK_END_LINE),HL
     CALL m3_token_line
     CALL m3_compile_leave
     XOR A
@@ -108,7 +111,7 @@ m4_action_block:
     LD HL,(LEFT_SEM)
     LD A,H
     OR L
-    JP Z,m4_empty_block
+    JR Z,m4_empty_block
     LD HL,(LEFT_SEM+2)
     LD DE,(BLOCK_LEAVE)
     CALL m2_link_next
@@ -119,7 +122,7 @@ m4_action_block:
     LD DE,(LEFT_SEM)
     CALL m2_link_next
     LD HL,(LEFT_SEM+4)
-    JP m4_block_child
+    JR m4_block_child
 m4_empty_block:
     LD HL,(BLOCK_ENTER)
     LD DE,(BLOCK_LEAVE)
@@ -144,19 +147,19 @@ m4_block_child:
     RET
 m4_action_eq:
     LD HL,OP_EQ
-    JP m4_comparison_kind
+    JR m4_comparison_kind
 m4_action_ne:
     LD HL,OP_NE
-    JP m4_comparison_kind
+    JR m4_comparison_kind
 m4_action_lt:
     LD HL,OP_LT
-    JP m4_comparison_kind
+    JR m4_comparison_kind
 m4_action_le:
     LD HL,OP_LE
-    JP m4_comparison_kind
+    JR m4_comparison_kind
 m4_action_gt:
     LD HL,OP_GT
-    JP m4_comparison_kind
+    JR m4_comparison_kind
 m4_action_ge:
     LD HL,OP_GE
 m4_comparison_kind:
@@ -168,7 +171,7 @@ m4_action_compare:
     JP m3_binary
 m4_action_signed_plus:
     XOR A
-    JP m4_signed_constant
+    JR m4_signed_constant
 m4_action_signed_minus:
     LD A,1
 m4_signed_constant:
@@ -179,7 +182,7 @@ m4_signed_constant:
     LD (NODE_OPERAND),HL
     LD A,(NODE_FLAGS)
     OR A
-    JP Z,m4_signed_ready
+    JR Z,m4_signed_ready
     CALL sv_number
     CALL m3_neg_hl
     PUSH HL
@@ -241,7 +244,7 @@ m4_build_if:
     LD HL,(ELSE_SEM)
     LD A,H
     OR L
-    JP Z,m4_no_alternative
+    JR Z,m4_no_alternative
     LD HL,(ELSE_SEM+2)
     LD DE,(JOIN_ID)
     CALL m2_link_next
@@ -252,7 +255,7 @@ m4_build_if:
     LD DE,(JOIN_ID)
     CALL m2_link_sibling
     LD HL,(ELSE_SEM)
-    JP m4_false_edge
+    JR m4_false_edge
 m4_no_alternative:
     LD HL,(THEN_SEM+4)
     LD DE,(JOIN_ID)

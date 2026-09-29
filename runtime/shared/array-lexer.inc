@@ -22,10 +22,10 @@ m14_rbracket:
     JP m2_emit_raw
 m14_scalar_keyword:
     LD BC,TOK_SCALAR*256+TOK_SCALARP
-    JP m14_paren_keyword
+    JR m14_paren_keyword
 m14_push_keyword:
     LD BC,TOK_PUSH*256+TOK_PUSHP
-    JP m14_paren_keyword
+    JR m14_paren_keyword
 m14_unshift_keyword:
     LD BC,TOK_UNSHIFT*256+TOK_UNSHIFTP
 m14_paren_keyword:
@@ -41,7 +41,7 @@ m14_qw_open:
     CALL m10_skip_space
     LD B,41
     CP 40
-    JP Z,m14_qw_opened
+    JR Z,m14_qw_opened
     LD B,125
     CP 123
     JP NZ,m2_error_unsupported
@@ -64,7 +64,7 @@ m14_qw_next:
     LD B,A
     LD A,(QW_CLOSE)
     CP B
-    JP NZ,m14_qw_not_closed
+    JR NZ,m14_qw_not_closed
     LD HL,(QW_DEPTH)
     LD A,H
     OR L
@@ -72,7 +72,7 @@ m14_qw_next:
 m14_qw_not_closed:
     LD A,(QW_COMMA)
     OR A
-    JP Z,m14_qw_word
+    JR Z,m14_qw_word
     XOR A
     LD (QW_COMMA),A
     LD A,TOK_COMMA
@@ -85,52 +85,52 @@ m14_qw_scan:
     JP C,m2_error_lexical
     LD B,A
     CP 32
-    JP Z,m14_qw_word_end
+    JR Z,m14_qw_word_end
     CP 9
-    JP Z,m14_qw_word_end
+    JR Z,m14_qw_word_end
     CP 10
-    JP Z,m14_qw_word_end
+    JR Z,m14_qw_word_end
     CP 13
-    JP Z,m14_qw_word_end
+    JR Z,m14_qw_word_end
     LD A,(QW_CLOSE)
     CP B
-    JP Z,m14_qw_close_inner
+    JR Z,m14_qw_close_inner
     LD A,(QW_OPEN)
     CP B
-    JP NZ,m14_qw_take
+    JR NZ,m14_qw_take
     LD HL,(QW_DEPTH)
     INC HL
     LD (QW_DEPTH),HL
 m14_qw_take:
     CALL m2_take
     CP 92
-    JP NZ,m14_qw_append
+    JR NZ,m14_qw_append
     CALL m2_peek
     JP C,m2_error_lexical
     LD B,A
     CP 92
-    JP Z,m14_qw_escaped
+    JR Z,m14_qw_escaped
     LD A,(QW_CLOSE)
     CP B
-    JP Z,m14_qw_escaped
+    JR Z,m14_qw_escaped
     LD A,(QW_OPEN)
     CP B
-    JP Z,m14_qw_escaped
+    JR Z,m14_qw_escaped
     LD A,92
-    JP m14_qw_append
+    JR m14_qw_append
 m14_qw_escaped:
     CALL m2_take
 m14_qw_append:
     CALL m2_append_byte
-    JP m14_qw_scan
+    JR m14_qw_scan
 m14_qw_close_inner:
     LD HL,(QW_DEPTH)
     LD A,H
     OR L
-    JP Z,m14_qw_word_end
+    JR Z,m14_qw_word_end
     DEC HL
     LD (QW_DEPTH),HL
-    JP m14_qw_take
+    JR m14_qw_take
 m14_qw_word_end:
     LD A,1
     LD (QW_COMMA),A

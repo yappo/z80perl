@@ -4,10 +4,10 @@ m11_word_token:
     LD (TOKEN_VALUE),HL
     LD A,(SUB_EXPECT_NAME)
     OR A
-    JP NZ,m11_word_ready
+    JR NZ,m11_word_ready
     CALL m11_skip_trivia
     CP 45
-    JP Z,m11_word_ready
+    JR Z,m11_word_ready
     CP 40
     JP NZ,fold_bare_token
 m11_word_ready:
@@ -28,8 +28,8 @@ m11_skip_comment:
     CALL m2_take
     RET C
     CP 10
-    JP NZ,m11_skip_comment
-    JP m11_skip_trivia
+    JR NZ,m11_skip_comment
+    JR m11_skip_trivia
 ; NAME_ID -> function ID. Cached independently of global variables at name+6.
 m11_intern_function:
     LD HL,(NAME_ID)
@@ -42,7 +42,7 @@ m11_intern_function:
     DEC HL
     LD A,D
     OR E
-    JP NZ,m11_function_existing
+    JR NZ,m11_function_existing
     PUSH HL
     LD HL,(FUNC_COUNT)
     LD DE,FUNC_CAPACITY
@@ -131,7 +131,7 @@ m12_sub_finish:
     LD HL,(SUB_DEF_ID)
     LD A,H
     OR L
-    JP Z,m12_anon_finish
+    JR Z,m12_anon_finish
     CALL m11_function_address
     INC HL
     INC HL
@@ -183,7 +183,7 @@ m11_action_return:
     CALL m11_mark_call_context
     CALL m14_prepend_mark
     LD A,1
-    JP m11_return_build
+    JR m11_return_build
 m11_action_return_empty:
     CALL m2_clear_sem
     CALL m14_wrap_list
@@ -217,12 +217,12 @@ m11_mark_tail_block:
 m11_tail_siblings:
     LD A,H
     OR L
-    JP Z,m11_tail_last
+    JR Z,m11_tail_last
     PUSH HL
     CALL resolve_op
     LD A,(HL)
     CP OP_LEAVE
-    JP Z,m11_tail_skip_leave
+    JR Z,m11_tail_skip_leave
     POP BC
     PUSH BC
 m11_tail_skip_leave:
@@ -233,7 +233,7 @@ m11_tail_skip_leave:
     LD D,(HL)
     POP HL
     EX DE,HL
-    JP m11_tail_siblings
+    JR m11_tail_siblings
 m11_tail_last:
     LD H,B
     LD L,C
@@ -244,11 +244,11 @@ m11_mark_tail:
     CALL resolve_op
     LD A,(HL)
     CP OP_DISCARD
-    JP Z,m11_tail_expression
+    JR Z,m11_tail_expression
     CP OP_LOOP_ENTER
     JP Z,m16_tail_loop
     CP OP_ENTER
-    JP Z,m11_tail_enter_address
+    JR Z,m11_tail_enter_address
     CP OP_COND_EXPR
     RET NZ
     INC HL
@@ -277,7 +277,7 @@ m11_mark_tail:
     CALL m11_mark_tail_block
     POP HL
     POP DE
-    JP m11_mark_tail
+    JR m11_mark_tail
 m11_tail_enter_address:
     ; Convert ENTER address back to ID to reuse block traversal.
     LD DE,OP_BASE

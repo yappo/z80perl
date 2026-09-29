@@ -8,21 +8,21 @@ m15_argument_name:
     LD A,(HL)
     DEC A
     POP HL
-    JP NZ,m15_not_argument
+    JR NZ,m15_not_argument
     LD E,(HL)
     INC HL
     LD D,(HL)
     INC HL
     LD A,(HL)
     DEC A
-    JP NZ,m15_not_argument
+    JR NZ,m15_not_argument
     INC HL
     LD A,(HL)
     OR A
-    JP NZ,m15_not_argument
+    JR NZ,m15_not_argument
     LD A,(DE)
     CP 95
-    JP NZ,m15_not_argument
+    JR NZ,m15_not_argument
     LD HL,ARG_BINDING
     LD (BIND_ID),HL
     SCF
@@ -41,7 +41,7 @@ m15_action_wantarray:
     JP m3_leaf
 m15_action_pop:
     XOR A
-    JP m15_default_pop
+    JR m15_default_pop
 m15_action_shift:
     LD A,1
 m15_default_pop:
@@ -96,7 +96,7 @@ m16_prepare_arguments_common:
     JP m14_prepend_mark
 m15_action_refcall:
     CALL m3_action_first
-    JP m15_build_refcall
+    JR m15_build_refcall
 m15_action_callback:
     CALL m11_action_call
     ; callback->(...) first calls callback() in scalar context.
@@ -122,7 +122,7 @@ m15_build_refcall:
     LD (SEM_ROOT),HL
     CALL m3_token_line
     LD A,OP_CALLREF
-    JP m15_call_node
+    JR m15_call_node
 ; Only returned lvalues alias: arithmetic operands remain ordinary rvalues.
 m15_argument_tree:
     LD A,H
@@ -131,40 +131,42 @@ m15_argument_tree:
     PUSH HL
     CALL resolve_op
     LD A,(HL)
+    CP OP_SUBSTR
+    JP Z,m19_argument_substr
     CP OP_PADSV
-    JP Z,m15_argument_scalar
+    JR Z,m15_argument_scalar
     CP OP_GVSV
-    JP Z,m15_argument_scalar
+    JR Z,m15_argument_scalar
     CP OP_RV2SV
-    JP Z,m15_argument_done
+    JR Z,m15_argument_done
     CP OP_RV2AV
-    JP Z,m15_argument_array
+    JR Z,m15_argument_array
     CP OP_RV2HV
-    JP Z,m15_argument_array
+    JR Z,m15_argument_array
     CP OP_AINDEX
-    JP Z,m15_argument_array
+    JR Z,m15_argument_array
     CP OP_HINDEX
-    JP Z,m15_argument_array
+    JR Z,m15_argument_array
     CP OP_HV
-    JP Z,m15_argument_array
+    JR Z,m15_argument_array
     CP OP_VALUES
-    JP Z,m15_argument_array
+    JR Z,m15_argument_array
     CP OP_HELEM
-    JP Z,m15_argument_array
+    JR Z,m15_argument_array
     CP OP_AV
-    JP Z,m15_argument_array
+    JR Z,m15_argument_array
     CP OP_AELEM
-    JP Z,m15_argument_array
+    JR Z,m15_argument_array
     CP OP_LIST
-    JP Z,m15_argument_children
+    JR Z,m15_argument_children
     CP OP_AND
-    JP Z,m15_argument_right
+    JR Z,m15_argument_right
     CP OP_OR
-    JP Z,m15_argument_right
+    JR Z,m15_argument_right
     CP OP_DOR
-    JP Z,m15_argument_right
+    JR Z,m15_argument_right
     CP OP_SELECT
-    JP Z,m15_argument_branches
+    JR Z,m15_argument_branches
 m15_argument_done:
     POP HL
     RET
@@ -173,29 +175,29 @@ m15_argument_scalar:
     PUSH HL
     LD A,OP_LVALUE
     CALL m14_rekind
-    JP m15_argument_done
+    JR m15_argument_done
 m15_argument_array:
     LD A,(LOOP_BUILD_KIND)
     OR A
-    JP Z,m16_argument_deferred
+    JR Z,m16_argument_deferred
     LD A,(HL)
     CP OP_AINDEX
-    JP Z,m17_argument_element
+    JR Z,m17_argument_element
     CP OP_HINDEX
-    JP Z,m17_argument_element
+    JR Z,m17_argument_element
     CP OP_HELEM
-    JP Z,m17_argument_element
+    JR Z,m17_argument_element
     CP OP_AELEM
-    JP NZ,m16_argument_deferred
+    JR NZ,m16_argument_deferred
 m17_argument_element:
     INC HL
     SET 0,(HL)
     RES 1,(HL)
-    JP m15_argument_done
+    JR m15_argument_done
 m16_argument_deferred:
     INC HL
     SET 1,(HL)
-    JP m15_argument_done
+    JR m15_argument_done
 m15_argument_children:
     LD DE,6
     ADD HL,DE
@@ -206,17 +208,17 @@ m15_argument_children:
 m15_argument_walk:
     LD A,H
     OR L
-    JP Z,m15_argument_done
+    JR Z,m15_argument_done
     CALL m15_argument_tree
     CALL m11_sibling_id
-    JP m15_argument_walk
+    JR m15_argument_walk
 m15_argument_right:
     CALL m14_context_right
     CALL m15_argument_tree
-    JP m15_argument_done
+    JR m15_argument_done
 m15_argument_branches:
     CALL m14_context_right
-    JP m15_argument_walk
+    JR m15_argument_walk
 ; A=scalar(0), void(1), inherited(2), list(3), inherited-list-or-void(4).
 ; Arrays/LIST carry bit5 for dynamic context, bit6 for static list.
 m15_context:
@@ -225,39 +227,39 @@ m15_context:
     LD C,A
     LD A,H
     OR L
-    JP Z,m15_context_done
+    JR Z,m15_context_done
     CALL resolve_op
     LD A,(HL)
     CP OP_ENTERSUB
-    JP Z,m15_context_call
+    JR Z,m15_context_call
     CP OP_CALLREF
-    JP Z,m15_context_call
+    JR Z,m15_context_call
     CP OP_LIST_ENTER
     JP Z,m20_context_flag
     CP OP_LIST
-    JP Z,m15_context_list
+    JR Z,m15_context_list
     CP OP_RV2AV
-    JP Z,m15_context_flag
+    JR Z,m15_context_flag
     CP OP_RV2HV
-    JP Z,m15_context_flag
+    JR Z,m15_context_flag
     CP OP_HV
-    JP Z,m15_context_flag
+    JR Z,m15_context_flag
     CP OP_KEYS
-    JP Z,m15_context_flag
+    JR Z,m15_context_flag
     CP OP_VALUES
-    JP Z,m15_context_flag
+    JR Z,m15_context_flag
     CP OP_AV
-    JP Z,m15_context_flag
+    JR Z,m15_context_flag
     CP OP_LASSIGN
-    JP Z,m15_context_flag
+    JR Z,m15_context_flag
     CP OP_AND
-    JP Z,m15_context_right
+    JR Z,m15_context_right
     CP OP_OR
-    JP Z,m15_context_right
+    JR Z,m15_context_right
     CP OP_DOR
-    JP Z,m15_context_right
+    JR Z,m15_context_right
     CP OP_SELECT
-    JP Z,m15_context_branches
+    JR Z,m15_context_branches
 m15_context_done:
     POP HL
     POP BC
@@ -265,7 +267,7 @@ m15_context_done:
 m15_context_call:
     INC HL
     LD (HL),C
-    JP m15_context_done
+    JR m15_context_done
 m15_set_context_flag:
     INC HL
     LD A,(HL)
@@ -274,15 +276,15 @@ m15_set_context_flag:
     LD A,C
     CP 3
     LD A,64
-    JP Z,m15_set_flag
+    JR Z,m15_set_flag
     LD A,C
     CP 2
     LD A,32
-    JP Z,m15_set_flag
+    JR Z,m15_set_flag
     LD A,C
     CP 4
     LD A,32
-    JP Z,m15_set_flag
+    JR Z,m15_set_flag
     XOR A
 m15_set_flag:
     OR B
@@ -291,7 +293,7 @@ m15_set_flag:
     RET
 m15_context_flag:
     CALL m15_set_context_flag
-    JP m15_context_done
+    JR m15_context_done
 m15_context_list:
     CALL m15_set_context_flag
     LD DE,6
@@ -303,42 +305,42 @@ m15_context_list:
 m15_context_items:
     LD A,H
     OR L
-    JP Z,m15_context_done
+    JR Z,m15_context_done
     PUSH HL
     CALL m11_sibling_id
     LD A,H
     OR L
     POP HL
     LD A,C
-    JP Z,m15_context_item
+    JR Z,m15_context_item
     CP 3
-    JP Z,m15_context_item
+    JR Z,m15_context_item
     CP 2
     LD A,2
-    JP Z,m15_context_item
+    JR Z,m15_context_item
     LD A,C
     CP 4
-    JP Z,m15_context_item
+    JR Z,m15_context_item
     LD A,1
 m15_context_item:
     CALL m15_context
     CALL m11_sibling_id
-    JP m15_context_items
+    JR m15_context_items
 m15_context_right:
     CALL m14_context_right
     LD A,C
     CALL m15_context
-    JP m15_context_done
+    JR m15_context_done
 m15_context_branches:
     CALL m14_context_right
 m15_context_branch_loop:
     LD A,H
     OR L
-    JP Z,m15_context_done
+    JR Z,m15_context_done
     LD A,C
     CALL m15_context
     CALL m11_sibling_id
-    JP m15_context_branch_loop
+    JR m15_context_branch_loop
 m14_context_right:
     LD DE,6
     ADD HL,DE
@@ -369,33 +371,33 @@ m15_build_discard:
     CALL resolve_op
     LD A,(HL)
     CP OP_LIST_ENTER
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_RV2AV
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_RV2HV
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_HV
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_KEYS
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_VALUES
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_AV
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_LIST
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_LASSIGN
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_ENTERSUB
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_CALLREF
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_SELECT
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_AND
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_OR
-    JP Z,m15_mark_discard
+    JR Z,m15_mark_discard
     CP OP_DOR
     JP NZ,m10_action_discard
 m15_mark_discard:

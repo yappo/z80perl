@@ -1,0 +1,1545 @@
+{
+  "commit": "42d1a4e2388e597cdc80a775de05bdde3d754eea",
+  "reference": "5.44.0",
+  "referenceOptions": [],
+  "binarySha256": "9fb238830e3763e9c8c8bb94adf2a8572e55d942b406f185432c8790cd03de92",
+  "note": "Native Perl with no pragmas. Differences require classification.",
+  "results": [
+    {
+      "category": "names-and-lifetime",
+      "name": "global-read-before-write",
+      "source": "print defined $x; $x++; print $x;",
+      "perl": {
+        "stdout": "1",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 552685,
+        "opCount": 12,
+        "svCount": 0,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "names-and-lifetime",
+      "name": "my-initializer-outer",
+      "source": "$x=3;{my $x=$x+1;print $x;}print $x;",
+      "perl": {
+        "stdout": "43",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "43",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 711356,
+        "opCount": 21,
+        "svCount": 2,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "names-and-lifetime",
+      "name": "redeclaration-capture",
+      "source": "my $x=1;my $f=sub{$x++};my $x=8;print $f->(),$x,$f->();",
+      "perl": {
+        "stdout": "182",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "182",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 989617,
+        "opCount": 31,
+        "svCount": 2,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "category": "names-and-lifetime",
+      "name": "loop-capture-distinct",
+      "source": "my @f;for my $n (1,2,3){my $x=$n;push @f,sub{++$x};}print $f[0]->(),$f[1]->(),$f[0]->();",
+      "perl": {
+        "stdout": "233",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "233",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1479527,
+        "opCount": 56,
+        "svCount": 6,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 40
+      },
+      "match": true
+    },
+    {
+      "category": "names-and-lifetime",
+      "name": "named-sub-shares-pad",
+      "source": "{my $n=0;sub count{++$n}}print count(),count();",
+      "perl": {
+        "stdout": "12",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "12",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 837572,
+        "opCount": 26,
+        "svCount": 1,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "category": "names-and-lifetime",
+      "name": "shadowing-in-conditional",
+      "source": "my $n=3;if($n){my $n=7;print $n;}else{my $n=8;print $n;}print $n;",
+      "perl": {
+        "stdout": "73",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "73",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 915827,
+        "opCount": 28,
+        "svCount": 3,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "names-and-lifetime",
+      "name": "foreach-captured-existing",
+      "source": "my $x=9;my @f;for $x (1,2){push @f,sub{$x}}print $x,$f[0]->(),$f[1]->();",
+      "perl": {
+        "stdout": "912",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "912",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1224025,
+        "opCount": 49,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 40
+      },
+      "match": true
+    },
+    {
+      "category": "names-and-lifetime",
+      "name": "same-name-scalar-array",
+      "source": "my $x=7;my @x=(1,2);my %x=(a=>3);print $x,scalar @x,$x{a};",
+      "perl": {
+        "stdout": "723",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "723",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1002449,
+        "opCount": 33,
+        "svCount": 6,
+        "constantBytes": 2,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "expressions-and-order",
+      "name": "short-circuit-side-effects",
+      "source": "my $n=0;my $a=0&&++$n;my $b=1||++$n;my $c=0//++$n;my $d=undef//++$n;print $n,$a,$b,$c,$d;",
+      "perl": {
+        "stdout": "10101",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "10101",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1186811,
+        "opCount": 41,
+        "svCount": 4,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "expressions-and-order",
+      "name": "ternary-target",
+      "source": "my $a=1;my $b=2;my $c=0;($c?$a:$b)=9;print $a,$b;",
+      "perl": {
+        "stdout": "19",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported assignment target at case.pl line 1.\n",
+        "code": 23,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 489917,
+        "opCount": 19,
+        "svCount": 4,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 20
+      },
+      "match": false
+    },
+    {
+      "category": "expressions-and-order",
+      "name": "assignment-evaluation",
+      "source": "my $x=1;my $y=2;$x=($y+=3)+($x++);print $x,$y;",
+      "perl": {
+        "stdout": "65",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "65",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 839781,
+        "opCount": 24,
+        "svCount": 3,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "expressions-and-order",
+      "name": "arithmetic-signed-small",
+      "source": "my $x=-6;my $y=2;print $x/$y,\":\",$x*$y,\":\",$x-$y;",
+      "perl": {
+        "stdout": "-3:-12:-8",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "-3:-12:-8",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 894663,
+        "opCount": 22,
+        "svCount": 5,
+        "constantBytes": 2,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "expressions-and-order",
+      "name": "comma-context-side-effects",
+      "source": "my $x=0;my $y=(++$x,++$x);print $x,$y;",
+      "perl": {
+        "stdout": "22",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "22",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 700101,
+        "opCount": 18,
+        "svCount": 1,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "expressions-and-order",
+      "name": "false-string-and-undef",
+      "source": "my $x=\"0\";my $y=\"00\";my $z;print $x?1:2,$y?3:4,$z?5:6;",
+      "perl": {
+        "stdout": "236",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "236",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 925430,
+        "opCount": 28,
+        "svCount": 8,
+        "constantBytes": 3,
+        "cpuHighWaterBytes": 30
+      },
+      "match": true
+    },
+    {
+      "category": "expressions-and-order",
+      "name": "numeric-print-preserves-type",
+      "source": "my $x=12;print $x;my $y=$x+3;print $y;",
+      "perl": {
+        "stdout": "1215",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1215",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 669699,
+        "opCount": 16,
+        "svCount": 2,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "expressions-and-order",
+      "name": "skipped-type-failure",
+      "source": "my $x=1;if($x){print \"ok\";}else{print \"text\"+1;}",
+      "perl": {
+        "stdout": "ok",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "ok",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 751913,
+        "opCount": 20,
+        "svCount": 4,
+        "constantBytes": 6,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "calls-and-aliases",
+      "name": "repeated-argument-alias",
+      "source": "my $x=2;sub f{$_[0]++;$_[1]+=3;}f($x,$x);print $x;",
+      "perl": {
+        "stdout": "6",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "6",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 914080,
+        "opCount": 28,
+        "svCount": 4,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "category": "calls-and-aliases",
+      "name": "restore-arguments-recursive",
+      "source": "sub f{my $n=$_[0];if($n){f($n-1);}print $_[0];}f(3);",
+      "perl": {
+        "stdout": "0123",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "0123",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1135288,
+        "opCount": 28,
+        "svCount": 4,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "category": "calls-and-aliases",
+      "name": "arguments-reference-escapes",
+      "source": "sub f{my $a=\\@_;return sub{$a->[0]++}}my $x=1;my $f=f($x);print $f->(),$x,$f->(),$x;",
+      "perl": {
+        "stdout": "1323",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1323",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1327331,
+        "opCount": 45,
+        "svCount": 2,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "category": "calls-and-aliases",
+      "name": "return-context",
+      "source": "sub f{return wantarray?(1,2,3):7;}my @a=f();my $b=f();print join(\",\",@a),\"/\",$b;",
+      "perl": {
+        "stdout": "1,2,3/7",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1,2,3/7",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1255832,
+        "opCount": 42,
+        "svCount": 6,
+        "constantBytes": 2,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "category": "calls-and-aliases",
+      "name": "missing-argument-lazy",
+      "source": "my @a;sub f{print scalar @a;$_[0]=9;}f($a[3]);print scalar @a,$a[3];",
+      "perl": {
+        "stdout": "049",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "049",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1018347,
+        "opCount": 35,
+        "svCount": 4,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "category": "calls-and-aliases",
+      "name": "return-copies-lvalue",
+      "source": "my $x=1;sub f{return $x}sub g{$_[0]=8}g(f());print $x;",
+      "perl": {
+        "stdout": "1",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 952748,
+        "opCount": 29,
+        "svCount": 3,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "category": "calls-and-aliases",
+      "name": "closure-via-list",
+      "source": "sub f{my $x=$_[0];return(sub{++$x},sub{--$x});}my @f=f(4);print $f[0]->(),$f[1]->();",
+      "perl": {
+        "stdout": "54",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "54",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1404101,
+        "opCount": 52,
+        "svCount": 4,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "category": "calls-and-aliases",
+      "name": "argument-container-replaced",
+      "source": "my @a=(1,2);sub f{@a=(3,4);$_[0]=8;print $_[0];}f($a[0]);print join(\",\",@a);",
+      "perl": {
+        "stdout": "",
+        "stderr": "panic: attempt to copy value 8 to a freed scalar 77ed0046a8 at case.pl line 1.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "83,4",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1286651,
+        "opCount": 46,
+        "svCount": 9,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 36
+      },
+      "match": false
+    },
+    {
+      "category": "containers",
+      "name": "array-self-assignment",
+      "source": "my @a=(1,2,3);@a=(@a,4);print join(\",\",@a);",
+      "perl": {
+        "stdout": "1,2,3,4",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1,2,3,4",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 921405,
+        "opCount": 28,
+        "svCount": 5,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 30
+      },
+      "match": true
+    },
+    {
+      "category": "containers",
+      "name": "array-shift-reference",
+      "source": "my @a=(1,2);my $r=\\$a[0];shift @a;$$r=8;print $$r,join(\",\",@a);",
+      "perl": {
+        "stdout": "82",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "82",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1029437,
+        "opCount": 34,
+        "svCount": 5,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 32
+      },
+      "match": true
+    },
+    {
+      "category": "containers",
+      "name": "array-negative-existing",
+      "source": "my @a=(1,2,3);$a[-1]=8;print $a[-3],join(\",\",@a);",
+      "perl": {
+        "stdout": "11,2,8",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "11,2,8",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 981887,
+        "opCount": 27,
+        "svCount": 7,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "containers",
+      "name": "array-missing-read-no-growth",
+      "source": "my @a=(1);print defined $a[6],scalar @a;",
+      "perl": {
+        "stdout": "1",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 651527,
+        "opCount": 17,
+        "svCount": 2,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "containers",
+      "name": "array-copy-rv-sharing",
+      "source": "my @a=([1]);my @b=@a;$b[0]->[0]=9;print $a[0]->[0];",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 950912,
+        "opCount": 33,
+        "svCount": 6,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 32
+      },
+      "match": true
+    },
+    {
+      "category": "containers",
+      "name": "hash-delete-reference",
+      "source": "my %h=(x=>1);my $r=\\$h{x};delete $h{x};$$r=7;print exists $h{x},$$r;",
+      "perl": {
+        "stdout": "7",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "7",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1060609,
+        "opCount": 32,
+        "svCount": 6,
+        "constantBytes": 4,
+        "cpuHighWaterBytes": 32
+      },
+      "match": true
+    },
+    {
+      "category": "containers",
+      "name": "hash-duplicate-keys",
+      "source": "my %h=(x=>1,x=>2,y=>3);print scalar keys %h,$h{x},$h{y};",
+      "perl": {
+        "stdout": "223",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "223",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 988178,
+        "opCount": 25,
+        "svCount": 8,
+        "constantBytes": 5,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "containers",
+      "name": "hash-self-reassignment",
+      "source": "my %h=(x=>1,y=>2);%h=(%h,z=>3);print $h{x},$h{y},$h{z},scalar keys %h;",
+      "perl": {
+        "stdout": "1233",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1233",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1299884,
+        "opCount": 36,
+        "svCount": 9,
+        "constantBytes": 6,
+        "cpuHighWaterBytes": 34
+      },
+      "match": true
+    },
+    {
+      "category": "references-and-ownership",
+      "name": "read-autovivifies-intermediate",
+      "source": "my $r;print defined $r->{x}->[2];print ref($r),ref($r->{x}),scalar @{$r->{x}};",
+      "perl": {
+        "stdout": "HASHARRAY0",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "HASHARRAY0",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1061601,
+        "opCount": 31,
+        "svCount": 4,
+        "constantBytes": 3,
+        "cpuHighWaterBytes": 28
+      },
+      "match": true
+    },
+    {
+      "category": "references-and-ownership",
+      "name": "rv-shared-after-scope",
+      "source": "my $r;{my $x=1;$r=\\$x;}$$r=9;print $$r;",
+      "perl": {
+        "stdout": "9",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "9",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 786544,
+        "opCount": 24,
+        "svCount": 2,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 32
+      },
+      "match": true
+    },
+    {
+      "category": "references-and-ownership",
+      "name": "ref-type-follows-value",
+      "source": "my $x=1;my $r=\\$x;print ref($r);$x=[];print ref($r);",
+      "perl": {
+        "stdout": "SCALARREF",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "SCALARREF",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 844513,
+        "opCount": 25,
+        "svCount": 1,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 32
+      },
+      "match": true
+    },
+    {
+      "category": "references-and-ownership",
+      "name": "nested-detach",
+      "source": "my $r={x=>[1,2]};my $s=$r->{x};delete $r->{x};$s->[0]=8;print join(\",\",@{$s});",
+      "perl": {
+        "stdout": "8,2",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "8,2",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1291164,
+        "opCount": 41,
+        "svCount": 8,
+        "constantBytes": 4,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "category": "references-and-ownership",
+      "name": "reference-chain-write",
+      "source": "my $x=1;my $r=\\$x;my $s=\\$r;${$$s}=8;print $x;",
+      "perl": {
+        "stdout": "8",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "8",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 804384,
+        "opCount": 21,
+        "svCount": 2,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 32
+      },
+      "match": true
+    },
+    {
+      "category": "references-and-ownership",
+      "name": "explicit-cycle-break",
+      "source": "my $r=[];$r->[0]=$r;$r->[0]=undef;$r=undef;print \"ok\";",
+      "perl": {
+        "stdout": "ok",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "ok",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 911262,
+        "opCount": 29,
+        "svCount": 3,
+        "constantBytes": 2,
+        "cpuHighWaterBytes": 50
+      },
+      "match": true
+    },
+    {
+      "category": "references-and-ownership",
+      "name": "missing-element-reference",
+      "source": "my %h;my $r=\\$h{x};print exists $h{x};$$r=7;print $h{x};",
+      "perl": {
+        "stdout": "17",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "17",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 908082,
+        "opCount": 28,
+        "svCount": 4,
+        "constantBytes": 3,
+        "cpuHighWaterBytes": 32
+      },
+      "match": true
+    },
+    {
+      "category": "references-and-ownership",
+      "name": "container-replaced-rv-survives",
+      "source": "my $r={x=>1};my $s=\\$r->{x};$r={x=>2};$$s=9;print $r->{x},$$s;",
+      "perl": {
+        "stdout": "29",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "29",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1207511,
+        "opCount": 42,
+        "svCount": 7,
+        "constantBytes": 4,
+        "cpuHighWaterBytes": 50
+      },
+      "match": true
+    },
+    {
+      "category": "control-and-list-operators",
+      "name": "foreach-restores-on-return",
+      "source": "my $x=9;sub f{for $x (1,2){return $x}}print f(),$x;",
+      "perl": {
+        "stdout": "19",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "19",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 871896,
+        "opCount": 30,
+        "svCount": 3,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 42
+      },
+      "match": true
+    },
+    {
+      "category": "control-and-list-operators",
+      "name": "last-through-call",
+      "source": "sub stop{last}my $i=0;while($i<3){$i++;stop();$i++;}print $i;",
+      "perl": {
+        "stdout": "1",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 920468,
+        "opCount": 31,
+        "svCount": 2,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "control-and-list-operators",
+      "name": "redo-with-fresh-my",
+      "source": "my $n=0;while($n<1){my $x;$x++;print $x;$n++;redo if $n<3;}print $n;",
+      "perl": {
+        "stdout": "1113",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1113",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1124434,
+        "opCount": 34,
+        "svCount": 3,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "category": "control-and-list-operators",
+      "name": "next-restores-inner-scope",
+      "source": "my $x=9;for my $n (1,2,3){my $x=$n;next if $n==2;print $x;}print $x;",
+      "perl": {
+        "stdout": "139",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "139",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1031490,
+        "opCount": 32,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 40
+      },
+      "match": true
+    },
+    {
+      "category": "control-and-list-operators",
+      "name": "map-restores-topic",
+      "source": "$_=9;my @a=map {$_+1} (1,2);print $_,join(\",\",@a);",
+      "perl": {
+        "stdout": "92,3",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "92,3",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1021297,
+        "opCount": 33,
+        "svCount": 5,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 42
+      },
+      "match": true
+    },
+    {
+      "category": "control-and-list-operators",
+      "name": "grep-alias-update",
+      "source": "my @a=(1,2,3);for(grep {$_>1} @a){$_+=4;}print join(\",\",@a);",
+      "perl": {
+        "stdout": "1,6,7",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1,6,7",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1221012,
+        "opCount": 40,
+        "svCount": 6,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 40
+      },
+      "match": true
+    },
+    {
+      "category": "control-and-list-operators",
+      "name": "sort-local-lexical-compare",
+      "source": "my @a=(3,1,2);my @b=sort {$a<=>$b} @a;print join(\",\",@b);",
+      "perl": {
+        "stdout": "1,2,3",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "1,2,3",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1125317,
+        "opCount": 34,
+        "svCount": 4,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 38
+      },
+      "match": true
+    },
+    {
+      "category": "control-and-list-operators",
+      "name": "map-return-outer-sub",
+      "source": "sub f{my @a=map {return $_ if $_==2;$_} (1,2,3);return 9;}print f();",
+      "perl": {
+        "stdout": "2",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "2",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1109528,
+        "opCount": 42,
+        "svCount": 5,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 42
+      },
+      "match": true
+    },
+    {
+      "category": "strings",
+      "name": "quote-delimiters",
+      "source": "print q{a{b}c},q#xy#,qq[a\\tb];",
+      "perl": {
+        "stdout": "a{b}cxya\tb",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "code": 23,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 213639,
+        "opCount": 1,
+        "svCount": 1,
+        "constantBytes": 5,
+        "cpuHighWaterBytes": 16
+      },
+      "match": false
+    },
+    {
+      "category": "strings",
+      "name": "interpolation-scalar-array",
+      "source": "my $x=3;my @a=(1,2);print \"x=$x a=@a\";",
+      "perl": {
+        "stdout": "x=3 a=1 2",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "code": 23,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 408103,
+        "opCount": 14,
+        "svCount": 4,
+        "constantBytes": 5,
+        "cpuHighWaterBytes": 20
+      },
+      "match": false
+    },
+    {
+      "category": "strings",
+      "name": "literal-backslashes",
+      "source": "print 'a\\nb',\"/\",\"a\\\\b\\n\";",
+      "perl": {
+        "stdout": "a\\nb/a\\b\n",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "a\\nb/a\\b\n",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 507055,
+        "opCount": 8,
+        "svCount": 3,
+        "constantBytes": 9,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "strings",
+      "name": "index-boundary",
+      "source": "my $s=\"abcabc\";print index($s,\"bc\",2),\",\",index($s,\"\",9),\",\",index($s,\"a\",-1);",
+      "perl": {
+        "stdout": "4,6,0",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "4,6,0",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1128971,
+        "opCount": 22,
+        "svCount": 9,
+        "constantBytes": 11,
+        "cpuHighWaterBytes": 26
+      },
+      "match": true
+    },
+    {
+      "category": "strings",
+      "name": "substr-negative-replacement",
+      "source": "my $s=\"abcdef\";my $v=substr($s,-4,-1,\"X\");print $s,\"/\",$v;",
+      "perl": {
+        "stdout": "abXf/cde",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "abXf/cde",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 954987,
+        "opCount": 18,
+        "svCount": 7,
+        "constantBytes": 8,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "strings",
+      "name": "substr-shared-buffer",
+      "source": "my $a=\"abcd\";my $b=$a;substr($a,1,2,\"X\");print $a,\"/\",$b;",
+      "perl": {
+        "stdout": "aXd/abcd",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "aXd/abcd",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 894442,
+        "opCount": 20,
+        "svCount": 5,
+        "constantBytes": 6,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "strings",
+      "name": "join-call-result",
+      "source": "sub f{return(1,2)}print join(\"-\",0,f(),3);",
+      "perl": {
+        "stdout": "0-1-2-3",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "0-1-2-3",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 837672,
+        "opCount": 24,
+        "svCount": 5,
+        "constantBytes": 1,
+        "cpuHighWaterBytes": 36
+      },
+      "match": true
+    },
+    {
+      "category": "strings",
+      "name": "length-undef-default",
+      "source": "$_=\"abcd\";my $x;print length(),\":\",defined length($x);",
+      "perl": {
+        "stdout": "4:",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "4:",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 743581,
+        "opCount": 17,
+        "svCount": 2,
+        "constantBytes": 5,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "lexer-and-diagnostics",
+      "name": "warn-continues",
+      "source": "warn \"x\\n\";print \"ok\";",
+      "perl": {
+        "stdout": "ok",
+        "stderr": "x\n",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "ok",
+        "stderr": "x\n",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 486933,
+        "opCount": 7,
+        "svCount": 2,
+        "constantBytes": 4,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "lexer-and-diagnostics",
+      "name": "die-stops",
+      "source": "print \"before\";die \"stop\\n\";print \"after\";",
+      "perl": {
+        "stdout": "before",
+        "stderr": "stop\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "before",
+        "stderr": "stop\n",
+        "code": 35,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 582173,
+        "opCount": 11,
+        "svCount": 3,
+        "constantBytes": 16,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "lexer-and-diagnostics",
+      "name": "warn-empty",
+      "source": "warn \"\";print \"ok\";",
+      "perl": {
+        "stdout": "ok",
+        "stderr": "Warning: something's wrong at case.pl line 1.\n",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "ok",
+        "stderr": "Warning: something's wrong at case.pl line 1.\n",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 477549,
+        "opCount": 7,
+        "svCount": 1,
+        "constantBytes": 2,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "lexer-and-diagnostics",
+      "name": "multiline-runtime-error",
+      "source": "my $x=0;\nprint 1/$x;\n",
+      "perl": {
+        "stdout": "",
+        "stderr": "Illegal division by zero at case.pl line 2.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Illegal division by zero at case.pl line 2.\n",
+        "code": 33,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 500078,
+        "opCount": 9,
+        "svCount": 2,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "lexer-and-diagnostics",
+      "name": "fat-comma-keyword",
+      "source": "my %h=(if=>1,while=>2,print=>3);print $h{if},$h{while},$h{print};",
+      "perl": {
+        "stdout": "123",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "123",
+        "stderr": "",
+        "code": 0,
+        "termination": "normal",
+        "fault": null,
+        "tstates": 1019446,
+        "opCount": 25,
+        "svCount": 9,
+        "constantBytes": 24,
+        "cpuHighWaterBytes": 24
+      },
+      "match": true
+    },
+    {
+      "category": "lexer-and-diagnostics",
+      "name": "quote-operator-s-call",
+      "source": "sub s{43}print s();",
+      "perl": {
+        "stdout": "",
+        "stderr": "syntax error at case.pl line 1, at EOF\nExecution of case.pl aborted due to compilation errors.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "code": 23,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 263894,
+        "opCount": 5,
+        "svCount": 1,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 16
+      },
+      "match": false
+    },
+    {
+      "category": "lexer-and-diagnostics",
+      "name": "quote-operator-tr-call",
+      "source": "sub tr{43}print tr();",
+      "perl": {
+        "stdout": "",
+        "stderr": "syntax error at case.pl line 1, at EOF\nExecution of case.pl aborted due to compilation errors.\n",
+        "status": 255,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "code": 23,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 265674,
+        "opCount": 5,
+        "svCount": 1,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 16
+      },
+      "match": false
+    },
+    {
+      "category": "lexer-and-diagnostics",
+      "name": "quote-operator-qr-call",
+      "source": "sub qr{43}print ref(qr());",
+      "perl": {
+        "stdout": "Regexp",
+        "stderr": "",
+        "status": 0,
+        "signal": null
+      },
+      "z80": {
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at case.pl line 1.\n",
+        "code": 23,
+        "termination": "abnormal",
+        "fault": null,
+        "tstates": 280061,
+        "opCount": 5,
+        "svCount": 1,
+        "constantBytes": 0,
+        "cpuHighWaterBytes": 16
+      },
+      "match": false
+    }
+  ]
+}

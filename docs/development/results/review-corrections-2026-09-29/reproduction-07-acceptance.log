@@ -1,0 +1,115 @@
+Class::Accessor::Lite 0.08: pinned original verified
+still running
+hello at case.pl line 1.
+M20 parser: 407 states, 5246 table bytes, no conflicts
+M20 assembled: runtime 7921, frontend 8166, tables 5654 bytes
+JSON report written to /private<fresh-checkout>/build/m20/dependency-tests.json
+list-operators:
+map:  6, 2, 8, 4
+grep: 3, 4
+sort: 1, 2, 3, 4
+shared: 13, 1, 14, 2
+item=1, item=2, item=3, item=4
+restored: outside
+normal; exit 0; 5038607 T-states
+string-builtins:
+before: Z80 Perl
+after:  Z80 Computer
+removed: Perl
+length: 12; index: 4
+Z80 / Perl / 19
+normal; exit 0; 2541975 T-states
+references:
+Z80 Perl: 92
+HASH -> ARRAY
+retained: 3; current: 7
+cycle: ARRAY
+normal; exit 0; 3490253 T-states
+hashes:
+Perl=3; Z80=4
+present=1; defined=1
+new=1; entries=4
+after delete: exists=[]; captured=3
+normal; exit 0; 4016385 T-states
+loops:
+updated: 1121314
+restored: 99
+captured: 11,13
+12
+Z80Perl
+normal; exit 0; 3642538 T-states
+arguments:
+alias: 4
+list: 79; scalar: 16
+recursive list: 4321
+argument: Z80
+normal; exit 0; 4401641 T-states
+arrays:
+values: 12357
+sum: 18
+copy: 12359
+first two: 1,2
+Z80Perlarrays
+captured array: 1,2
+normal; exit 0; 4379986 T-states
+expressions:
+short circuit: 0, fallback, 0
+update: 0 -> 5
+positive: 1
+1
+2
+last
+callback
+normal; exit 0; 3666489 T-states
+counters:
+1,2,1
+3
+normal; exit 0; 2353630 T-states
+closure-lifetime:
+count: 1
+count: 2
+count: 3
+hoge
+normal; exit 0; 1788758 T-states
+subroutines:
+answer: 42
+5! = 120
+normal; exit 0; 2564632 T-states
+fibonacci:
+0
+1
+1
+2
+3
+5
+8
+13
+21
+34
+normal; exit 0; 2313209 T-states
+strings:
+count: 1
+now: 2
+q keeps $n
+default / return=1
+step 0
+step 1
+step 2
+normal; exit 0; 2568009 T-states
+core:
+unset=[]
+fresh=[], zero: 0
+fresh=[], one: 2
+fresh=[], two: 6
+inner=4
+outer=3, total=3
+done
+normal; exit 0; 3522002 T-states
+finale:
+abnormal; exit 35; 369394 T-states
+M20 parser: 407 states, 5246 table bytes, no conflicts
+M20 assembled: runtime 7921, frontend 8166, tables 5654 bytes
+Web console built in build/web (M20 machine code).
+M20: 1701 passed; dependencies 397; fixed Perl 1403 comparisons; evidence in build/m20
+CPAN: 6 native cases; 7/22 isolated probes match on Z80; original exit 20
+M21: 2108/2108; comparisons {"regression":1403,"integration":7,"isolatedCpanFeatures":7}; known differences 0

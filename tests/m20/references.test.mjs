@@ -18,9 +18,9 @@ for(const n of [10,100,1000])test('nested references release on every iteration:
 });
 for(const n of [10,50,100,150])test('deep acyclic reference release: '+n,()=>{
  const source=`{my $r=1;my $n=0;while($n<${n}){$r=[$r];$n++;}}`;
- const {o}=execute('reference-depth-'+n,source,{traceLimit:0,maxTstates:100000000,...(n>=100?{code:8,message:'Z80 runtime error'}:{})});
- if(n<100){assert.equal(o.pool.live,0);assert.equal(o.heap.used,0);comparePerl('reference-depth-'+n,source,'');}
- assert.ok(o.cpuHighWaterBytes<2046);
+ const {o}=execute('reference-depth-'+n,source,{traceLimit:0,maxTstates:100000000});
+ assert.equal(o.pool.live,0);assert.equal(o.heap.used,0);comparePerl('reference-depth-'+n,source,'');
+ assert.ok(o.cpuHighWaterBytes<=64,'release does not grow the CPU stack with chain depth');
 });
 for(const [name,source,live]of [
  ['uncut-array-cycle','{my $r=[];$r->[0]=$r;}',2],

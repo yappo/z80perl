@@ -1,6 +1,6 @@
 pp_concat:
     LD HL,2
-    JP m10_join
+    JR m10_join
 pp_interpolate:
     LD L,(IX+10)
     LD H,(IX+11)
@@ -30,7 +30,7 @@ m10_join:
     LD (STR_LENGTH),HL
 m10_measure:
     CALL m10_next_view
-    JP C,m10_measured
+    JR C,m10_measured
     LD HL,(STR_LENGTH)
     ADD HL,BC
     JP C,pv_error_capacity
@@ -39,7 +39,7 @@ m10_measure:
     OR A
     SBC HL,DE
     JP NC,pv_error_capacity
-    JP m10_measure
+    JR m10_measure
 m10_measured:
     LD BC,(STR_LENGTH)
     CALL pv_alloc
@@ -49,14 +49,14 @@ m10_measured:
     LD (STR_CURSOR),HL
 m10_copy:
     CALL m10_next_view
-    JP C,m10_copied
+    JR C,m10_copied
     LD A,B
     OR C
-    JP Z,m10_copy
+    JR Z,m10_copy
     LD DE,(STR_DEST)
     LDIR
     LD (STR_DEST),DE
-    JP m10_copy
+    JR m10_copy
 m10_copied:
     CALL sv_alloc
     LD (STR_RESULT),HL
@@ -79,10 +79,10 @@ m10_join_release:
     LD DE,(STR_START)
     OR A
     SBC HL,DE
-    JP Z,m10_join_ready
+    JR Z,m10_join_ready
     CALL pop_sv
     CALL sv_release
-    JP m10_join_release
+    JR m10_join_release
 m10_join_ready:
     LD HL,(STR_RESULT)
     CALL push_owned_sv
@@ -92,7 +92,7 @@ m10_next_view:
     LD DE,(STR_END)
     OR A
     SBC HL,DE
-    JP Z,m10_views_end
+    JR Z,m10_views_end
     LD HL,(STR_CURSOR)
     LD E,(HL)
     INC HL
@@ -111,13 +111,13 @@ m10_string_view:
     CALL resolve_sv
     LD A,(HL)
     CP SV_IV
-    JP Z,m10_iv_view
+    JR Z,m10_iv_view
     CP SV_RV
     JP Z,m18_rv_view
     CP SV_CODE
     JP Z,m12_code_view
     OR A
-    JP Z,m10_empty_view
+    JR Z,m10_empty_view
     CP SV_PV
     JP NZ,error_type
     INC HL
@@ -141,7 +141,7 @@ m10_empty_view:
 m10_iv_view:
     INC HL
     BIT 0,(HL)
-    JP NZ,m10_empty_view
+    JR NZ,m10_empty_view
     DEC HL
     INC HL
     INC HL
@@ -152,7 +152,7 @@ m10_iv_view:
     LD DE,IV_BUFFER
     LD (IV_DEST),DE
     BIT 7,H
-    JP Z,m10_iv_magnitude
+    JR Z,m10_iv_magnitude
     LD A,45
     CALL m10_iv_byte
     CALL m3_neg_hl
@@ -184,14 +184,14 @@ m10_iv_digit:
 m10_iv_digit_loop:
     OR A
     SBC HL,DE
-    JP C,m10_iv_digit_ready
+    JR C,m10_iv_digit_ready
     INC C
-    JP m10_iv_digit_loop
+    JR m10_iv_digit_loop
 m10_iv_digit_ready:
     ADD HL,DE
     LD A,C
     CP 48
-    JP NZ,m10_iv_digit_emit
+    JR NZ,m10_iv_digit_emit
     LD A,(DECIMAL_STARTED)
     OR A
     RET Z

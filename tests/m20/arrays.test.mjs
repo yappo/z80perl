@@ -52,10 +52,10 @@ test('all array and closure owners balance at every OP boundary',()=>{
  let steps=0;while(!s.machine.done){s.start('op');while(s.status==='running')s.advance();const o=s.snapshot();ownershipInvariant(o,o.valueStack);steps++;}
  assert.equal(s.snapshot().status,'normal');assert.equal(s.snapshot().stdout,'2');observations.push({name:'array-owner-steps',source,steps});
 });
-for(const n of [64,65])test('list mark depth boundary: '+n,()=>{
+for(const n of [64,65,128])test('flat list uses bounded mark depth: '+n,()=>{
  const source='my @a=('+Array(n).fill('1').join(',')+');print scalar @a;';
- const {o}=execute('mark-depth-'+n,source,n===64?{stdout:'64'}:{code:abi.E_MARK,message:'Z80 list mark stack error'});
- assert.equal(o.marks.highWater,64);
+ const {o}=execute('mark-depth-'+n,source,{stdout:String(n)});
+ assert.ok(o.marks.highWater<=4);
 });
 for(const n of [2045,2046])test('array vector heap boundary: '+n,()=>{
  execute('array-vector-'+n,`$a[${n}]=7;print scalar @a;`,n===2045?{stdout:'2046'}:{code:abi.E_HEAP,message:'Z80 string heap capacity error'});

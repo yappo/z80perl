@@ -13,13 +13,13 @@ m10_action_print:
     CALL m3_action_second
     LD A,2
     LD (PRINT_FORM),A
-    JP m10_print_build
+    JR m10_print_build
 m10_action_print_call:
     CALL m3_third_right
     CALL m3_load_right
     XOR A
     LD (PRINT_FORM),A
-    JP m10_print_build
+    JR m10_print_build
 m10_action_print_empty:
     ; Empty RHS semantics were initialized by the parser.
     LD A,2
@@ -29,7 +29,7 @@ m10_print_build:
     LD HL,(SEM_COUNT)
     LD A,H
     OR L
-    JP NZ,m10_print_arguments_ready
+    JR NZ,m10_print_arguments_ready
     ; $_ is a normal fallback global in this subset. Intern compiler bytes.
     LD HL,m10_default_name
     LD (WORD_START),HL
@@ -62,7 +62,7 @@ m10_action_quoted:
     DEC HL
     LD A,H
     OR L
-    JP NZ,m10_quoted_build
+    JR NZ,m10_quoted_build
     LD HL,(SEM_ROOT)
     CALL resolve_op
     LD A,(HL)

@@ -21,12 +21,12 @@ pp_index:
     LD (STR_OFFSET),HL
     LD A,(STR_ARG_COUNT)
     CP 3
-    JP NZ,m19_index_offset
+    JR NZ,m19_index_offset
     LD A,2
     CALL m19_arg
     CALL sv_number
     BIT 7,H
-    JP Z,m19_index_save_offset
+    JR Z,m19_index_save_offset
     LD HL,0
 m19_index_save_offset:
     LD (STR_OFFSET),HL
@@ -41,21 +41,21 @@ m19_index_offset:
     LD DE,(STR_SOURCE_LEN)
     OR A
     SBC HL,DE
-    JP C,m19_index_limit
+    JR C,m19_index_limit
     LD (STR_OFFSET),DE
 m19_index_limit:
     LD HL,(STR_SOURCE_LEN)
     LD DE,(STR_REPL_LEN)
     OR A
     SBC HL,DE
-    JP C,m19_index_missing
+    JR C,m19_index_missing
     LD (STR_LIMIT),HL
 m19_index_next:
     LD HL,(STR_LIMIT)
     LD DE,(STR_OFFSET)
     OR A
     SBC HL,DE
-    JP C,m19_index_missing
+    JR C,m19_index_missing
     LD HL,(STR_SOURCE_PTR)
     ADD HL,DE
     LD DE,(STR_REPL_PTR)
@@ -63,19 +63,19 @@ m19_index_next:
 m19_index_compare:
     LD A,B
     OR C
-    JP Z,m19_index_found
+    JR Z,m19_index_found
     LD A,(DE)
     CP (HL)
-    JP NZ,m19_index_advance
+    JR NZ,m19_index_advance
     INC DE
     INC HL
     DEC BC
-    JP m19_index_compare
+    JR m19_index_compare
 m19_index_advance:
     LD HL,(STR_OFFSET)
     INC HL
     LD (STR_OFFSET),HL
-    JP m19_index_next
+    JR m19_index_next
 m19_index_found:
     LD HL,(STR_OFFSET)
     JP m19_return_number
@@ -91,38 +91,60 @@ pp_substr:
     LD (STR_OFFSET),HL
     LD A,(STR_ARG_COUNT)
     CP 3
-    JP C,m19_substr_source
+    JR C,m19_substr_source
     LD A,2
     CALL m19_arg
     CALL sv_number
     LD (STR_LIMIT),HL
 m19_substr_source:
+    BIT 0,(IX+1)
+    JP NZ,m19_new_alias
     CALL m19_source_view
+    CALL m19_slice_range
+    JP C,m19_substr_outside
+    LD BC,(STR_SLICE_LEN)
+    LD HL,(STR_SOURCE_PTR)
+    LD DE,(STR_OFFSET)
+    ADD HL,DE
+    CALL m19_new_pv
+    LD (STR_OLD_RESULT),HL
+    LD A,(STR_ARG_COUNT)
+    CP 4
+    JP NZ,m19_return_owned
+    LD A,3
+    CALL m19_arg
+    CALL m10_string_view
+    LD (STR_REPL_PTR),HL
+    LD (STR_REPL_LEN),BC
+    CALL m19_replace_slice
+    LD HL,(STR_OLD_RESULT)
+    JP m19_return_owned
+m19_slice_range:
     ; Negative position is relative to the end, without 16-bit overflow.
     LD HL,(STR_OFFSET)
     LD DE,(STR_SOURCE_LEN)
     BIT 7,H
-    JP Z,m19_substr_positive
+    JR Z,m19_substr_positive
     ADD HL,DE
     LD (STR_OFFSET),HL
     BIT 7,H
-    JP NZ,m19_substr_end
+    JR NZ,m19_substr_end
 m19_substr_positive:
     OR A
     SBC HL,DE
-    JP Z,m19_substr_end
-    JP NC,m19_substr_outside
+    JR Z,m19_substr_end
+    JR NC,m19_range_outside
 m19_substr_end:
     LD A,(STR_ARG_COUNT)
     CP 3
     LD HL,(STR_SOURCE_LEN)
-    JP C,m19_substr_end_ready
+    JR C,m19_substr_end_ready
     LD DE,(STR_LIMIT)
     BIT 7,D
-    JP NZ,m19_substr_end_negative
+    JR NZ,m19_substr_end_negative
     LD HL,(STR_OFFSET)
     BIT 7,H
-    JP NZ,m19_substr_end_add
+    JR NZ,m19_substr_end_add
     ; Clamp positive length before addition, avoiding signed overflow.
     LD HL,(STR_SOURCE_LEN)
     LD BC,(STR_OFFSET)
@@ -131,58 +153,49 @@ m19_substr_end:
     OR A
     SBC HL,DE
     LD HL,(STR_SOURCE_LEN)
-    JP C,m19_substr_end_ready
+    JR C,m19_substr_end_ready
     LD HL,(STR_OFFSET)
-    JP m19_substr_end_add
+    JR m19_substr_end_add
 m19_substr_end_negative:
     LD HL,(STR_SOURCE_LEN)
 m19_substr_end_add:
     ADD HL,DE
 m19_substr_end_ready:
     BIT 7,H
-    JP NZ,m19_substr_clipped_end
+    JR NZ,m19_substr_clipped_end
     LD DE,(STR_SOURCE_LEN)
     OR A
     SBC HL,DE
     ADD HL,DE
-    JP C,m19_substr_clipped_end
+    JR C,m19_substr_clipped_end
     EX DE,HL
 m19_substr_clipped_end:
     ; HL=end, DE=start. Clip the intersection or report wholly outside.
     LD DE,(STR_OFFSET)
     BIT 7,H
-    JP Z,m19_substr_start_clip
+    JR Z,m19_substr_start_clip
     BIT 7,D
-    JP NZ,m19_substr_outside
+    JR NZ,m19_range_outside
     LD HL,0
 m19_substr_start_clip:
     BIT 7,D
-    JP Z,m19_substr_length
+    JR Z,m19_substr_length
     LD DE,0
     LD (STR_OFFSET),DE
 m19_substr_length:
     OR A
     SBC HL,DE
-    JP NC,m19_substr_length_ready
+    JR NC,m19_substr_length_ready
     LD HL,0
 m19_substr_length_ready:
     LD (STR_SLICE_LEN),HL
-    LD B,H
-    LD C,L
-    LD HL,(STR_SOURCE_PTR)
-    ADD HL,DE
-    CALL m19_new_pv
-    LD (STR_OLD_RESULT),HL
-    LD A,(STR_ARG_COUNT)
-    CP 4
-    JP NZ,m19_return_owned
-    ; Materialize replacement only after saving the removed slice; first
-    ; view is stable even when either argument is a converted IV or RV.
-    LD A,3
-    CALL m19_arg
-    CALL m10_string_view
-    LD (STR_REPL_PTR),HL
-    LD (STR_REPL_LEN),BC
+    OR A
+    RET
+m19_range_outside:
+    SCF
+    RET
+m19_replace_slice:
+    LD BC,(STR_REPL_LEN)
     LD HL,(STR_SOURCE_LEN)
     LD DE,(STR_SLICE_LEN)
     OR A
@@ -222,12 +235,12 @@ m19_substr_length_ready:
     LD DE,(STR_SOURCE_ID)
     CALL m14_copy_value
     CALL sv_release
-    LD HL,(STR_OLD_RESULT)
-    JP m19_return_owned
+    RET
 m19_substr_outside:
     LD A,(STR_ARG_COUNT)
     CP 4
     JP NZ,m19_return_undef
+m19_substr_error:
     LD A,E_SUBSTR
     LD HL,m19_substr_message
     JP m2_fail
@@ -249,12 +262,12 @@ pp_string_join:
     CALL m19_join_reset
 m19_join_measure:
     CALL m19_join_next
-    JP C,m19_join_measured
+    JR C,m19_join_measured
     LD HL,(STR_LENGTH)
     ADD HL,BC
     JP C,pv_error_capacity
     LD (STR_LENGTH),HL
-    JP m19_join_measure
+    JR m19_join_measure
 m19_join_measured:
     LD BC,(STR_LENGTH)
     CALL pv_alloc
@@ -263,11 +276,11 @@ m19_join_measured:
     CALL m19_join_reset
 m19_join_copy:
     CALL m19_join_next
-    JP C,m19_join_done
+    JR C,m19_join_done
     LD DE,(STR_DEST)
     CALL m19_copy_bytes
     LD (STR_DEST),DE
-    JP m19_join_copy
+    JR m19_join_copy
 m19_join_done:
     CALL m19_buffer_sv
     JP m19_return_owned
@@ -287,7 +300,7 @@ m19_join_next:
     JP Z,m10_views_end
     LD A,(STR_PIECE)
     OR A
-    JP Z,m19_join_item
+    JR Z,m19_join_item
     XOR A
     LD (STR_PIECE),A
     LD HL,(STR_SEP_ID)
@@ -304,6 +317,7 @@ m19_join_item:
 m19_source_view:
     XOR A
     CALL m19_arg
+m19_source_id_view:
     LD (STR_SOURCE_ID),HL
     PUSH HL
     CALL resolve_sv
@@ -314,10 +328,10 @@ m19_source_view:
     LD (STR_SOURCE_LEN),BC
     POP AF
     CP SV_PV
-    JP Z,m19_source_ready
+    JR Z,m19_source_ready
     LD A,B
     OR C
-    JP Z,m19_source_ready
+    JR Z,m19_source_ready
     LD DE,EXPR_VIEW_BUFFER
     LDIR
     LD HL,EXPR_VIEW_BUFFER
@@ -374,7 +388,7 @@ m19_release_args:
     RET Z
     CALL pop_sv
     CALL sv_release
-    JP m19_release_args
+    JR m19_release_args
 ; HL=bytes, BC=count -> one owned new PV SV. The source survives allocation.
 m19_new_pv:
     PUSH HL

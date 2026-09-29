@@ -1,0 +1,61 @@
+{
+  "method": "After full acceptance and fresh reproduction, remove only extra blank lines at EOF in three assembly includes; reassemble and verify every deterministic artifact from the reproduction. No semantic source changes.",
+  "testedFingerprint": "ee31bf729a579cb5c1035e3abb8e8d92e24c76c9dd8c4bf8e3d24ac7f7523be4",
+  "finalFingerprint": "c9103bb013c9c2cdafa4b16fc7397966f96a209fc1cf79660e6c50b1fa5ed447",
+  "changes": [
+    {
+      "file": "runtime/shared/substr-alias-create.inc",
+      "beforeSha256": "824e88fa02b24f692ac9cc11874093461ba94f4999596d09a742682084917478",
+      "afterSha256": "fea644034fda644dbf200411e6111c0ad5526ec882d0ebc51799b461dbcbb85f",
+      "change": "remove extra blank line at EOF only"
+    },
+    {
+      "file": "runtime/shared/substr-alias-range.inc",
+      "beforeSha256": "fe31e6ad6b43c098b712739d620aa9dfb008e9dcb4fd20b56f36bcad1ef654d4",
+      "afterSha256": "d23ec88ae9d6aef1c517f2b62342bed13ec26d201a4dd819596cf5dc32cd520d",
+      "change": "remove extra blank line at EOF only"
+    },
+    {
+      "file": "runtime/shared/substr-alias-runtime.inc",
+      "beforeSha256": "a2e567a699ae4501fc788753b5903cca07356de8628d990125f556423c84957a",
+      "afterSha256": "c8988fd2d39b19bf97eb6857a7f210511dfe3f130d99242c6191ee5c6aadfcdc",
+      "change": "remove extra blank line at EOF only"
+    }
+  ],
+  "unchangedArtifacts": {
+    "m20/review-corrections-observations.json": "1a5ce2973a5e023e5bb398b223c4c69b1abba30cefe5c82554b8b811d024bab2",
+    "m20/substr-alias-observations.json": "40c192d9c7188ad86cd0eccbd8dd63fd4a588630648bdf618aa138221e6c21ca",
+    "m20/constant-folding-observations.json": "e0f95cfb2a23cb2b5a90dd6affa711bc0e00a76f60712d0367b1ce329762a84d",
+    "m20/list-operators-observations.json": "ff990a0146fdbd2840540858e6d61c30e47ba29f4d1c1bf38f3d32ca229727e9",
+    "m20/string-builtins-observations.json": "119fba02fcd03309e31d8e84a89a15ff2c7d872a585b601a5cd7d9e9ada36fe6",
+    "m20/references-observations.json": "4675ffd671c2c5088afd94a8eaf6d9cbc69866a1c17fa06dd829b114a2431ad4",
+    "m20/hashes-observations.json": "92ee2014e736109ecd297a6bf455775252358e41654acd72c3a08c2664d63c8f",
+    "m20/arguments-observations.json": "9e898d4d256c8db1052e8237cd25f376e850088409174776f926c642a4f9cf95",
+    "m20/loops-observations.json": "f375d913744b2528fc720af33f351b4362faa5a9dc8471513842cf358092c5d8",
+    "m20/arrays-observations.json": "3d9d3db2ab4fddad6d50774cd8f091fc62c00a1a09b231e28eaada0918743b25",
+    "m20/parser-readers.inc": "a5fb108379ec9661f8b8d02666c4f7d05831c61bd56fcb791e8457f85c63534c",
+    "m20/parser-actions.inc": "61977ea3b024d397a3877b674c65bfb31c5e24cf7ee8cf4c21acc1522444e639",
+    "m20/general-expressions-observations.json": "2f1d29cdd74cf479951bdf7d80ea964eedb81ccc70995123f5a7feeb68a87e91",
+    "m20/closures-observations.json": "9884fdddb37efc1e5dbb7cb81644682193f1bc363431b6c7189f295602a13eb9",
+    "m20/subroutines-observations.json": "574749ea4b078e2821268c2113e0fccb0294b1c2f3cf8bfa3b902d1d95a8d7bb",
+    "m20/strings-observations.json": "1f8ac87dfc56efd5874c5101508e76f1449abffe795c81144b46892f90fb8055",
+    "m20/ownership-observations.json": "035bebdbe39432b234766f412f2cd0b8971aeb86c1866fa0367ffdf3e5e01a6c",
+    "m20/reference-probes.json": "02e1d14a8ecc10f860ad42bc1f2c24df82589471a058dc05b82f95ca37e0f31c",
+    "m20/resources-observations.json": "e801c0ae5ab1d319fc8c72e6743fd70ae4388b02d986e6180e9641370a6f08f6",
+    "m20/session-observations.json": "d7e9d4304706f76471234a0de17de80f5d9d6b166789ef02105e17bf742f5bb3",
+    "m20/expressions-observations.json": "2a0a118d65f3718d7480b681228b2d6cd6f3e5f021820d936847841fbd00d2f9",
+    "m20/diagnostics-observations.json": "5b8b53d518c271a49e3610726681442a637a658ec9d3146ec0459506a69d227d",
+    "m20/interpreter.bin": "9fb238830e3763e9c8c8bb94adf2a8572e55d942b406f185432c8790cd03de92",
+    "m20/interpreter.lst": "f8f8e4d0aea91362d02280727b269e31c9f99c1048dcc18941c4254cc38314d6",
+    "m20/interpreter.sym": "c1dc302158a2029e07bf2350c1ddf802cde99bac6a46550de8eaaef69e46173e",
+    "m20/parser-report.json": "f8dfa3158922e6b3f051c85f1eabd28c716a82adf75f49e0fa645321957016ec",
+    "m20/parser-tables.bin": "c63f8288121b50243c46d48e2b3280b214c0fe3ecdd337be63d96a2292de48da",
+    "m20/parser-tables.inc": "da33541efd74c2e550099333ca1c3768cf83e1e17ae9de3d0efcfa87428e1ccc",
+    "m20/parser.output": "c2fc8873ea5a3d7bd232ae1524ae0061a06e44f826a7b647e2bcfec12182e6d3",
+    "m20/acceptance.json": "7609933163b389735858fc7abede40931dc5a8c38cf7c0c4fb6512e0257ebec7",
+    "m20/memory-map.json": "bdbdfba9ed828aeadae2c6315c167a403a2e18bbbdf8e53cd48bbd50d9741dcd",
+    "m20/demo-result.json": "847773db0d82ba8ab4f559bb68c1ba963b4a78cedb3d3f531184c170634f5fdb",
+    "m21/integration.json": "33b1c5490f68beb2741851c2417a3995be905f30676669c24acdf931e571a811",
+    "m21/cpan-audit.json": "46fb7452d3681dc6807cd5784856b0218b4e564c12fe57f4c42be1615270143f"
+  }
+}

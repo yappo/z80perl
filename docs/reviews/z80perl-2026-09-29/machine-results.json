@@ -1,0 +1,1579 @@
+{
+  "commit": "42d1a4e2388e597cdc80a775de05bdde3d754eea",
+  "binarySha256": "d264096cf06f9ce57b8c082a60944ea0da806cf7dffae970f2d713bcabd9084d",
+  "finalOwnership": [
+    {
+      "name": "global-read-before-write",
+      "category": "names-and-lifetime",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 536987,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 2,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 24
+    },
+    {
+      "name": "my-initializer-outer",
+      "category": "names-and-lifetime",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "43",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 684524,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 3,
+        "freeHead": 259
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 24
+    },
+    {
+      "name": "redeclaration-capture",
+      "category": "names-and-lifetime",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "182",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 963423,
+      "pool": {
+        "capacity": 512,
+        "live": 3,
+        "free": 509,
+        "highWater": 8,
+        "freeHead": 261
+      },
+      "heap": {
+        "used": 12,
+        "highWater": 18
+      },
+      "cpuHighWaterBytes": 36
+    },
+    {
+      "name": "loop-capture-distinct",
+      "category": "names-and-lifetime",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "233",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1447601,
+      "pool": {
+        "capacity": 512,
+        "live": 7,
+        "free": 505,
+        "highWater": 12,
+        "freeHead": 266
+      },
+      "heap": {
+        "used": 48,
+        "highWater": 60
+      },
+      "cpuHighWaterBytes": 40
+    },
+    {
+      "name": "named-sub-shares-pad",
+      "category": "names-and-lifetime",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "12",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 816390,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 5,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 12,
+        "highWater": 18
+      },
+      "cpuHighWaterBytes": 36
+    },
+    {
+      "name": "shadowing-in-conditional",
+      "category": "names-and-lifetime",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "73",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 876968,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 3,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 24
+    },
+    {
+      "name": "foreach-captured-existing",
+      "category": "names-and-lifetime",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "912",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1189598,
+      "pool": {
+        "capacity": 512,
+        "live": 4,
+        "free": 508,
+        "highWater": 8,
+        "freeHead": 259
+      },
+      "heap": {
+        "used": 36,
+        "highWater": 48
+      },
+      "cpuHighWaterBytes": 40
+    },
+    {
+      "name": "same-name-scalar-array",
+      "category": "names-and-lifetime",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "723",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 968256,
+      "pool": {
+        "capacity": 512,
+        "live": 7,
+        "free": 505,
+        "highWater": 9,
+        "freeHead": 262
+      },
+      "heap": {
+        "used": 29,
+        "highWater": 34
+      },
+      "cpuHighWaterBytes": 30
+    },
+    {
+      "name": "short-circuit-side-effects",
+      "category": "expressions-and-order",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "10101",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1179894,
+      "pool": {
+        "capacity": 512,
+        "live": 5,
+        "free": 507,
+        "highWater": 6,
+        "freeHead": 262
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 42
+    },
+    {
+      "name": "assignment-evaluation",
+      "category": "expressions-and-order",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "65",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 805226,
+      "pool": {
+        "capacity": 512,
+        "live": 2,
+        "free": 510,
+        "highWater": 3,
+        "freeHead": 259
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 24
+    },
+    {
+      "name": "arithmetic-signed-small",
+      "category": "expressions-and-order",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "-3:-12:-8",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 886234,
+      "pool": {
+        "capacity": 512,
+        "live": 2,
+        "free": 510,
+        "highWater": 5,
+        "freeHead": 261
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 42
+    },
+    {
+      "name": "comma-context-side-effects",
+      "category": "expressions-and-order",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "22",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 673540,
+      "pool": {
+        "capacity": 512,
+        "live": 2,
+        "free": 510,
+        "highWater": 3,
+        "freeHead": 259
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 24
+    },
+    {
+      "name": "false-string-and-undef",
+      "category": "expressions-and-order",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "236",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 896072,
+      "pool": {
+        "capacity": 512,
+        "live": 3,
+        "free": 509,
+        "highWater": 4,
+        "freeHead": 260
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 36
+    },
+    {
+      "name": "numeric-print-preserves-type",
+      "category": "expressions-and-order",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1215",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 642931,
+      "pool": {
+        "capacity": 512,
+        "live": 2,
+        "free": 510,
+        "highWater": 3,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 24
+    },
+    {
+      "name": "skipped-type-failure",
+      "category": "expressions-and-order",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "ok",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 716653,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 2,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 24
+    },
+    {
+      "name": "repeated-argument-alias",
+      "category": "calls-and-aliases",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "6",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 886096,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 3,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 8,
+        "highWater": 20
+      },
+      "cpuHighWaterBytes": 36
+    },
+    {
+      "name": "restore-arguments-recursive",
+      "category": "calls-and-aliases",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "0123",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1095740,
+      "pool": {
+        "capacity": 512,
+        "live": 0,
+        "free": 512,
+        "highWater": 12,
+        "freeHead": 257
+      },
+      "heap": {
+        "used": 8,
+        "highWater": 56
+      },
+      "cpuHighWaterBytes": 38
+    },
+    {
+      "name": "arguments-reference-escapes",
+      "category": "calls-and-aliases",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1323",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1315464,
+      "pool": {
+        "capacity": 512,
+        "live": 4,
+        "free": 508,
+        "highWater": 9,
+        "freeHead": 259
+      },
+      "heap": {
+        "used": 32,
+        "highWater": 38
+      },
+      "cpuHighWaterBytes": 38
+    },
+    {
+      "name": "return-context",
+      "category": "calls-and-aliases",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1,2,3/7",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1231021,
+      "pool": {
+        "capacity": 512,
+        "live": 5,
+        "free": 507,
+        "highWater": 6,
+        "freeHead": 262
+      },
+      "heap": {
+        "used": 20,
+        "highWater": 29
+      },
+      "cpuHighWaterBytes": 36
+    },
+    {
+      "name": "missing-argument-lazy",
+      "category": "calls-and-aliases",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "049",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 987306,
+      "pool": {
+        "capacity": 512,
+        "live": 2,
+        "free": 510,
+        "highWater": 4,
+        "freeHead": 259
+      },
+      "heap": {
+        "used": 24,
+        "highWater": 36
+      },
+      "cpuHighWaterBytes": 52
+    },
+    {
+      "name": "return-copies-lvalue",
+      "category": "calls-and-aliases",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 930829,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 4,
+        "freeHead": 259
+      },
+      "heap": {
+        "used": 20,
+        "highWater": 32
+      },
+      "cpuHighWaterBytes": 38
+    },
+    {
+      "name": "closure-via-list",
+      "category": "calls-and-aliases",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "54",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1357120,
+      "pool": {
+        "capacity": 512,
+        "live": 4,
+        "free": 508,
+        "highWater": 9,
+        "freeHead": 257
+      },
+      "heap": {
+        "used": 44,
+        "highWater": 62
+      },
+      "cpuHighWaterBytes": 40
+    },
+    {
+      "name": "argument-container-replaced",
+      "category": "calls-and-aliases",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "83,4",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1240100,
+      "pool": {
+        "capacity": 512,
+        "live": 3,
+        "free": 509,
+        "highWater": 6,
+        "freeHead": 260
+      },
+      "heap": {
+        "used": 24,
+        "highWater": 36
+      },
+      "cpuHighWaterBytes": 38
+    },
+    {
+      "name": "array-self-assignment",
+      "category": "containers",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1,2,3,4",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 897400,
+      "pool": {
+        "capacity": 512,
+        "live": 5,
+        "free": 507,
+        "highWater": 8,
+        "freeHead": 259
+      },
+      "heap": {
+        "used": 12,
+        "highWater": 23
+      },
+      "cpuHighWaterBytes": 30
+    },
+    {
+      "name": "array-shift-reference",
+      "category": "containers",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "82",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 987482,
+      "pool": {
+        "capacity": 512,
+        "live": 4,
+        "free": 508,
+        "highWater": 5,
+        "freeHead": 260
+      },
+      "heap": {
+        "used": 12,
+        "highWater": 17
+      },
+      "cpuHighWaterBytes": 32
+    },
+    {
+      "name": "array-negative-existing",
+      "category": "containers",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "11,2,8",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 911583,
+      "pool": {
+        "capacity": 512,
+        "live": 4,
+        "free": 508,
+        "highWater": 5,
+        "freeHead": 261
+      },
+      "heap": {
+        "used": 12,
+        "highWater": 21
+      },
+      "cpuHighWaterBytes": 26
+    },
+    {
+      "name": "array-missing-read-no-growth",
+      "category": "containers",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 627939,
+      "pool": {
+        "capacity": 512,
+        "live": 2,
+        "free": 510,
+        "highWater": 4,
+        "freeHead": 260
+      },
+      "heap": {
+        "used": 12,
+        "highWater": 12
+      },
+      "cpuHighWaterBytes": 24
+    },
+    {
+      "name": "array-copy-rv-sharing",
+      "category": "containers",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "9",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 915225,
+      "pool": {
+        "capacity": 512,
+        "live": 6,
+        "free": 506,
+        "highWater": 7,
+        "freeHead": 263
+      },
+      "heap": {
+        "used": 36,
+        "highWater": 36
+      },
+      "cpuHighWaterBytes": 32
+    },
+    {
+      "name": "hash-delete-reference",
+      "category": "containers",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "7",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1007823,
+      "pool": {
+        "capacity": 512,
+        "live": 3,
+        "free": 509,
+        "highWater": 5,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 12,
+        "highWater": 22
+      },
+      "cpuHighWaterBytes": 32
+    },
+    {
+      "name": "hash-duplicate-keys",
+      "category": "containers",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "223",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1014108,
+      "pool": {
+        "capacity": 512,
+        "live": 5,
+        "free": 507,
+        "highWater": 11,
+        "freeHead": 262
+      },
+      "heap": {
+        "used": 22,
+        "highWater": 27
+      },
+      "cpuHighWaterBytes": 44
+    },
+    {
+      "name": "hash-self-reassignment",
+      "category": "containers",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1233",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1295724,
+      "pool": {
+        "capacity": 512,
+        "live": 7,
+        "free": 505,
+        "highWater": 13,
+        "freeHead": 267
+      },
+      "heap": {
+        "used": 37,
+        "highWater": 59
+      },
+      "cpuHighWaterBytes": 36
+    },
+    {
+      "name": "read-autovivifies-intermediate",
+      "category": "references-and-ownership",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "HASHARRAY0",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1032782,
+      "pool": {
+        "capacity": 512,
+        "live": 5,
+        "free": 507,
+        "highWater": 8,
+        "freeHead": 264
+      },
+      "heap": {
+        "used": 17,
+        "highWater": 39
+      },
+      "cpuHighWaterBytes": 30
+    },
+    {
+      "name": "rv-shared-after-scope",
+      "category": "references-and-ownership",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "9",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 757603,
+      "pool": {
+        "capacity": 512,
+        "live": 2,
+        "free": 510,
+        "highWater": 3,
+        "freeHead": 259
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 32
+    },
+    {
+      "name": "ref-type-follows-value",
+      "category": "references-and-ownership",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "SCALARREF",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 810923,
+      "pool": {
+        "capacity": 512,
+        "live": 3,
+        "free": 509,
+        "highWater": 4,
+        "freeHead": 260
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 10
+      },
+      "cpuHighWaterBytes": 32
+    },
+    {
+      "name": "nested-detach",
+      "category": "references-and-ownership",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "8,2",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1228197,
+      "pool": {
+        "capacity": 512,
+        "live": 6,
+        "free": 506,
+        "highWater": 9,
+        "freeHead": 264
+      },
+      "heap": {
+        "used": 24,
+        "highWater": 34
+      },
+      "cpuHighWaterBytes": 36
+    },
+    {
+      "name": "reference-chain-write",
+      "category": "references-and-ownership",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "8",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 771783,
+      "pool": {
+        "capacity": 512,
+        "live": 3,
+        "free": 509,
+        "highWater": 4,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 32
+    },
+    {
+      "name": "explicit-cycle-break",
+      "category": "references-and-ownership",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "ok",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 875050,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 3,
+        "freeHead": 257
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 12
+      },
+      "cpuHighWaterBytes": 52
+    },
+    {
+      "name": "missing-element-reference",
+      "category": "references-and-ownership",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "17",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 867596,
+      "pool": {
+        "capacity": 512,
+        "live": 4,
+        "free": 508,
+        "highWater": 5,
+        "freeHead": 260
+      },
+      "heap": {
+        "used": 17,
+        "highWater": 22
+      },
+      "cpuHighWaterBytes": 32
+    },
+    {
+      "name": "container-replaced-rv-survives",
+      "category": "references-and-ownership",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "29",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1146951,
+      "pool": {
+        "capacity": 512,
+        "live": 6,
+        "free": 506,
+        "highWater": 10,
+        "freeHead": 263
+      },
+      "heap": {
+        "used": 17,
+        "highWater": 34
+      },
+      "cpuHighWaterBytes": 56
+    },
+    {
+      "name": "foreach-restores-on-return",
+      "category": "control-and-list-operators",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "19",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 844066,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 5,
+        "freeHead": 261
+      },
+      "heap": {
+        "used": 12,
+        "highWater": 36
+      },
+      "cpuHighWaterBytes": 42
+    },
+    {
+      "name": "last-through-call",
+      "category": "control-and-list-operators",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 895227,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 2,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 8,
+        "highWater": 8
+      },
+      "cpuHighWaterBytes": 24
+    },
+    {
+      "name": "redo-with-fresh-my",
+      "category": "control-and-list-operators",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1113",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1080476,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 3,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 26
+    },
+    {
+      "name": "next-restores-inner-scope",
+      "category": "control-and-list-operators",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "139",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 994586,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 4,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 12
+      },
+      "cpuHighWaterBytes": 40
+    },
+    {
+      "name": "map-restores-topic",
+      "category": "control-and-list-operators",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "92,3",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 978625,
+      "pool": {
+        "capacity": 512,
+        "live": 4,
+        "free": 508,
+        "highWater": 8,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 12,
+        "highWater": 36
+      },
+      "cpuHighWaterBytes": 42
+    },
+    {
+      "name": "grep-alias-update",
+      "category": "control-and-list-operators",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1,6,7",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1184182,
+      "pool": {
+        "capacity": 512,
+        "live": 4,
+        "free": 508,
+        "highWater": 10,
+        "freeHead": 262
+      },
+      "heap": {
+        "used": 12,
+        "highWater": 48
+      },
+      "cpuHighWaterBytes": 40
+    },
+    {
+      "name": "sort-local-lexical-compare",
+      "category": "control-and-list-operators",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "1,2,3",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1094524,
+      "pool": {
+        "capacity": 512,
+        "live": 8,
+        "free": 504,
+        "highWater": 9,
+        "freeHead": 263
+      },
+      "heap": {
+        "used": 24,
+        "highWater": 36
+      },
+      "cpuHighWaterBytes": 40
+    },
+    {
+      "name": "map-return-outer-sub",
+      "category": "control-and-list-operators",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "2",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1084330,
+      "pool": {
+        "capacity": 512,
+        "live": 0,
+        "free": 512,
+        "highWater": 9,
+        "freeHead": 265
+      },
+      "heap": {
+        "used": 8,
+        "highWater": 50
+      },
+      "cpuHighWaterBytes": 42
+    },
+    {
+      "name": "literal-backslashes",
+      "category": "strings",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "a\\nb/a\\b\n",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 495225,
+      "pool": {
+        "capacity": 512,
+        "live": 0,
+        "free": 512,
+        "highWater": 1,
+        "freeHead": 257
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 30
+    },
+    {
+      "name": "index-boundary",
+      "category": "strings",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "4,6,0",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1071163,
+      "pool": {
+        "capacity": 512,
+        "live": 1,
+        "free": 511,
+        "highWater": 4,
+        "freeHead": 260
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 42
+    },
+    {
+      "name": "substr-negative-replacement",
+      "category": "strings",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "abXf/cde",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 857796,
+      "pool": {
+        "capacity": 512,
+        "live": 2,
+        "free": 510,
+        "highWater": 3,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 15,
+        "highWater": 15
+      },
+      "cpuHighWaterBytes": 30
+    },
+    {
+      "name": "substr-shared-buffer",
+      "category": "strings",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "aXd/abcd",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 861881,
+      "pool": {
+        "capacity": 512,
+        "live": 2,
+        "free": 510,
+        "highWater": 4,
+        "freeHead": 259
+      },
+      "heap": {
+        "used": 7,
+        "highWater": 13
+      },
+      "cpuHighWaterBytes": 30
+    },
+    {
+      "name": "join-call-result",
+      "category": "strings",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "0-1-2-3",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 822517,
+      "pool": {
+        "capacity": 512,
+        "live": 0,
+        "free": 512,
+        "highWater": 4,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 8,
+        "highWater": 20
+      },
+      "cpuHighWaterBytes": 36
+    },
+    {
+      "name": "length-undef-default",
+      "category": "strings",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "4:",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 726012,
+      "pool": {
+        "capacity": 512,
+        "live": 2,
+        "free": 510,
+        "highWater": 4,
+        "freeHead": 260
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 30
+    },
+    {
+      "name": "warn-continues",
+      "category": "lexer-and-diagnostics",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "ok",
+      "stderr": "x\n",
+      "code": 0,
+      "fault": null,
+      "tstates": 467167,
+      "pool": {
+        "capacity": 512,
+        "live": 0,
+        "free": 512,
+        "highWater": 1,
+        "freeHead": 257
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 24
+    },
+    {
+      "name": "warn-empty",
+      "category": "lexer-and-diagnostics",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "ok",
+      "stderr": "Warning: something's wrong at case.pl line 1.\n",
+      "code": 0,
+      "fault": null,
+      "tstates": 460798,
+      "pool": {
+        "capacity": 512,
+        "live": 0,
+        "free": 512,
+        "highWater": 1,
+        "freeHead": 257
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 0
+      },
+      "cpuHighWaterBytes": 24
+    },
+    {
+      "name": "fat-comma-keyword",
+      "category": "lexer-and-diagnostics",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "123",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 1042047,
+      "pool": {
+        "capacity": 512,
+        "live": 7,
+        "free": 505,
+        "highWater": 13,
+        "freeHead": 262
+      },
+      "heap": {
+        "used": 44,
+        "highWater": 56
+      },
+      "cpuHighWaterBytes": 44
+    },
+    {
+      "name": "quote-operator-s-call",
+      "category": "lexer-and-diagnostics",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "43",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 538339,
+      "pool": {
+        "capacity": 512,
+        "live": 0,
+        "free": 512,
+        "highWater": 3,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 8,
+        "highWater": 14
+      },
+      "cpuHighWaterBytes": 36
+    },
+    {
+      "name": "quote-operator-tr-call",
+      "category": "lexer-and-diagnostics",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "43",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 541859,
+      "pool": {
+        "capacity": 512,
+        "live": 0,
+        "free": 512,
+        "highWater": 3,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 8,
+        "highWater": 14
+      },
+      "cpuHighWaterBytes": 36
+    },
+    {
+      "name": "quote-operator-qr-call",
+      "category": "lexer-and-diagnostics",
+      "problem": null,
+      "termination": "normal",
+      "stdout": "",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 570225,
+      "pool": {
+        "capacity": 512,
+        "live": 0,
+        "free": 512,
+        "highWater": 2,
+        "freeHead": 257
+      },
+      "heap": {
+        "used": 8,
+        "highWater": 8
+      },
+      "cpuHighWaterBytes": 26
+    }
+  ],
+  "steps": [
+    {
+      "name": "redeclaration-capture",
+      "boundaries": 40,
+      "problems": [],
+      "stdout": "182",
+      "tstates": 963423
+    },
+    {
+      "name": "loop-capture-distinct",
+      "boundaries": 96,
+      "problems": [],
+      "stdout": "233",
+      "tstates": 1447601
+    },
+    {
+      "name": "assignment-evaluation",
+      "boundaries": 25,
+      "problems": [],
+      "stdout": "65",
+      "tstates": 805226
+    },
+    {
+      "name": "short-circuit-side-effects",
+      "boundaries": 42,
+      "problems": [],
+      "stdout": "10101",
+      "tstates": 1179894
+    },
+    {
+      "name": "restore-arguments-recursive",
+      "boundaries": 92,
+      "problems": [],
+      "stdout": "0123",
+      "tstates": 1095740
+    },
+    {
+      "name": "arguments-reference-escapes",
+      "boundaries": 56,
+      "problems": [],
+      "stdout": "1323",
+      "tstates": 1315464
+    },
+    {
+      "name": "array-shift-reference",
+      "boundaries": 35,
+      "problems": [],
+      "stdout": "82",
+      "tstates": 987482
+    },
+    {
+      "name": "hash-delete-reference",
+      "boundaries": 33,
+      "problems": [],
+      "stdout": "7",
+      "tstates": 1007823
+    },
+    {
+      "name": "explicit-cycle-break",
+      "boundaries": 30,
+      "problems": [],
+      "stdout": "ok",
+      "tstates": 875050
+    },
+    {
+      "name": "nested-detach",
+      "boundaries": 42,
+      "problems": [],
+      "stdout": "8,2",
+      "tstates": 1228197
+    },
+    {
+      "name": "last-through-call",
+      "boundaries": 24,
+      "problems": [],
+      "stdout": "1",
+      "tstates": 895227
+    },
+    {
+      "name": "grep-alias-update",
+      "boundaries": 68,
+      "problems": [],
+      "stdout": "1,6,7",
+      "tstates": 1184182
+    },
+    {
+      "name": "substr-shared-buffer",
+      "boundaries": 23,
+      "problems": [],
+      "stdout": "aXd/abcd",
+      "tstates": 861881
+    },
+    {
+      "name": "join-call-result",
+      "boundaries": 24,
+      "problems": [],
+      "stdout": "0-1-2-3",
+      "tstates": 822517
+    }
+  ],
+  "resources": [
+    {
+      "name": "acyclic-release-50",
+      "source": "{my $r=1;my $n=0;while($n<50){$r=[$r];$n++;}}",
+      "termination": "normal",
+      "stdout": "",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 4502571,
+      "pool": {
+        "capacity": 512,
+        "live": 0,
+        "free": 512,
+        "highWater": 103,
+        "freeHead": 258
+      },
+      "heap": {
+        "used": 0,
+        "highWater": 600
+      },
+      "cpuHighWaterBytes": 1822
+    },
+    {
+      "name": "acyclic-release-100",
+      "source": "{my $r=1;my $n=0;while($n<100){$r=[$r];$n++;}}",
+      "termination": "abnormal",
+      "stdout": "",
+      "stderr": "Z80 runtime error at case.pl line 1.\n",
+      "code": 8,
+      "fault": null,
+      "tstates": 7887154,
+      "pool": {
+        "capacity": 512,
+        "live": 202,
+        "free": 310,
+        "highWater": 203,
+        "freeHead": 459
+      },
+      "heap": {
+        "used": 1200,
+        "highWater": 1200
+      },
+      "cpuHighWaterBytes": 1928
+    },
+    {
+      "name": "sort64-budget-20000000",
+      "source": "my @a;my $n=64;while($n){push @a,$n;$n--;}print join(\",\",sort {$a<=>$b} @a);",
+      "maxTstates": 20000000,
+      "termination": "timeout",
+      "stdout": "",
+      "stderr": "",
+      "code": null,
+      "fault": null,
+      "tstates": 20000000,
+      "pool": {
+        "capacity": 512,
+        "live": 68,
+        "free": 444,
+        "highWater": 71,
+        "freeHead": 326
+      },
+      "heap": {
+        "used": 268,
+        "highWater": 280
+      },
+      "cpuHighWaterBytes": 40
+    },
+    {
+      "name": "sort64-budget-150000000",
+      "source": "my @a;my $n=64;while($n){push @a,$n;$n--;}print join(\",\",sort {$a<=>$b} @a);",
+      "maxTstates": 150000000,
+      "termination": "normal",
+      "stdout": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64",
+      "stderr": "",
+      "code": 0,
+      "fault": null,
+      "tstates": 81481406,
+      "pool": {
+        "capacity": 512,
+        "live": 66,
+        "free": 446,
+        "highWater": 71,
+        "freeHead": 323
+      },
+      "heap": {
+        "used": 132,
+        "highWater": 318
+      },
+      "cpuHighWaterBytes": 40
+    }
+  ],
+  "host": [
+    {
+      "name": "trace-0",
+      "source": "my @f;for my $n (1,2,3){my $x=$n;push @f,sub{++$x};}print $f[0]->(),$f[1]->(),$f[0]->();",
+      "tstates": 1447601,
+      "stdout": "233",
+      "stderr": "",
+      "exitCode": 0,
+      "termination": "normal",
+      "traceCount": 95,
+      "memorySha256": "efa91272d172a4318b0dd3d6fe324fc7a94b11c890953b12e3c1f8639e1accab"
+    },
+    {
+      "name": "trace-4096",
+      "source": "my @f;for my $n (1,2,3){my $x=$n;push @f,sub{++$x};}print $f[0]->(),$f[1]->(),$f[0]->();",
+      "tstates": 1447601,
+      "stdout": "233",
+      "stderr": "",
+      "exitCode": 0,
+      "termination": "normal",
+      "traceCount": 95,
+      "memorySha256": "efa91272d172a4318b0dd3d6fe324fc7a94b11c890953b12e3c1f8639e1accab"
+    }
+  ]
+}

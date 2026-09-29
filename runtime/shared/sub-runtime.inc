@@ -38,13 +38,13 @@ m11_wants_result:
     LD DE,CALL_BASE
     OR A
     SBC HL,DE
-    JP Z,m11_wants_no
+    JR Z,m11_wants_no
     CALL m11_frame
     LD DE,12
     ADD HL,DE
     LD A,(HL)
     OR A
-    JP Z,m11_wants_no
+    JR Z,m11_wants_no
     POP HL
     SCF
     RET
@@ -57,7 +57,7 @@ m11_clone:
     CALL resolve_sv
     LD A,(HL)
     OR A
-    JP Z,m11_clone_undef
+    JR Z,m11_clone_undef
     PUSH HL
     CALL sv_alloc
     PUSH HL
@@ -67,8 +67,7 @@ m11_clone:
     POP HL
     PUSH BC
     CALL pv_retain_value
-    LD BC,6
-    LDIR
+    CALL sv_copy_payload
     POP HL
     RET
 m11_clone_undef:
@@ -81,7 +80,7 @@ m11_record_result:
     PUSH DE
     PUSH HL
     CALL m11_wants_result
-    JP NC,m11_record_done
+    JR NC,m11_record_done
     CALL m15_record_value
     CALL m11_store_result
 m11_record_done:
@@ -138,7 +137,7 @@ m11_assignment_result:
 m11_update_result:
     CALL m14_update_result
     BIT 1,(IX+1)
-    JP Z,m11_assignment_result
+    JR Z,m11_assignment_result
     BIT 2,(IX+1)
     JP NZ,m13_update_result
     JP m3_statement_done
@@ -151,12 +150,12 @@ m11_before_update:
     JP NZ,m13_before_update
     LD A,(HL)
     OR A
-    JP NZ,m11_before_copy
+    JR NZ,m11_before_copy
     LD A,(IX+0)
     CP OP_INC
-    JP NZ,m11_before_copy
+    JR NZ,m11_before_copy
     LD HL,0
-    JP m11_record_iv
+    JR m11_record_iv
 m11_before_copy:
     LD HL,(ASSIGN_TARGET)
     JP m11_record_result
@@ -183,7 +182,7 @@ m11_function_address:
     LD DE,(FUNC_COUNT)
     OR A
     SBC HL,DE
-    JP C,m11_function_valid
+    JR C,m11_function_valid
     JP NZ,error_op
 m11_function_valid:
     POP HL
@@ -220,7 +219,7 @@ pp_entersub:
     EX DE,HL
     CALL m12_cv_retain
     LD (CALL_CODE),HL
-    JP m12_enter_code
+    JR m12_enter_code
 m12_enter_code:
     LD HL,(CALL_CODE)
     LD E,(HL)
@@ -278,7 +277,7 @@ m12_enter_code:
     OR A
     SBC HL,DE
     POP HL
-    JP C,m11_call_peak_ready
+    JR C,m11_call_peak_ready
     LD (CALL_HIGH_WATER),HL
 m11_call_peak_ready:
     LD HL,(VALUE_SP)
@@ -290,14 +289,14 @@ m11_call_peak_ready:
 m11_call_save_loop:
     LD A,B
     OR C
-    JP Z,m11_call_saved
+    JR Z,m11_call_saved
     PUSH BC
     PUSH HL
     LD DE,7
     ADD HL,DE
     LD A,(FUNC_UNIT)
     CP (HL)
-    JP NZ,m11_call_save_next
+    JR NZ,m11_call_save_next
     POP HL
     PUSH HL
     LD DE,4
@@ -328,7 +327,7 @@ m11_call_save_next:
     ADD HL,DE
     POP BC
     DEC BC
-    JP m11_call_save_loop
+    JR m11_call_save_loop
 m11_call_saved:
     CALL m12_install_captures
     POP HL
@@ -349,23 +348,23 @@ m15_old_return:
     SBC HL,DE
     JP Z,m11_error_return
     BIT 0,(IX+1)
-    JP Z,m11_return_empty
+    JR Z,m11_return_empty
     CALL pop_sv
     PUSH HL
     CALL m11_wants_result
-    JP NC,m11_return_discard
+    JR NC,m11_return_discard
     CALL m11_clone
     LD (RETURN_VALUE),HL
     POP HL
     CALL sv_release
-    JP m11_return_finish
+    JR m11_return_finish
 m11_return_discard:
     POP HL
     CALL sv_release
 m11_return_empty:
     LD HL,0
     LD (RETURN_VALUE),HL
-    JP m11_return_finish
+    JR m11_return_finish
 pp_leavesub:
     CALL m11_frame
     LD DE,13
@@ -387,11 +386,11 @@ m11_return_finish:
     LD DE,(VALUE_FLOOR)
     OR A
     SBC HL,DE
-    JP Z,m11_return_restore
+    JR Z,m11_return_restore
     JP C,error_underflow
     CALL pop_sv
     CALL sv_release
-    JP m11_return_finish
+    JR m11_return_finish
 m11_return_restore:
     CALL m16_return_loops
     CALL m14_restore_marks
@@ -429,7 +428,7 @@ m11_restore_pad_loop:
     LD DE,(SAVED_PAD_FLOOR)
     OR A
     SBC HL,DE
-    JP Z,m11_return_restored
+    JR Z,m11_return_restored
     LD HL,(PAD_SAVE_SP)
     DEC HL
     LD B,(HL)
@@ -448,7 +447,7 @@ m11_restore_pad_loop:
     LD (HL),B
     EX DE,HL
     CALL sv_release
-    JP m11_restore_pad_loop
+    JR m11_restore_pad_loop
 m11_return_restored:
     LD HL,(CALL_CURSOR)
     LD (CALL_SP),HL
@@ -487,7 +486,7 @@ m11_undefined_name:
     DEC BC
     LD A,B
     OR C
-    JP NZ,m11_undefined_name
+    JR NZ,m11_undefined_name
     LD A,E_UNDEFINED_SUB
     LD HL,m11_msg_called
     JP m2_fail
@@ -516,15 +515,23 @@ m11_msg_unspecified: DB "Z80 unspecified loop return value; use explicit return"
 ; Perl's false comparison value has numeric 0 and textual empty. Keep IV as
 ; numeric payload; bit0 of IV's second byte marks this boolean string form.
 m11_push_false:
-    CALL sv_alloc
-    PUSH HL
-    CALL resolve_sv
     LD DE,0
+    LD C,129
+m11_push_boolean:
+    PUSH BC
+    PUSH DE
+    CALL sv_alloc
+    POP DE
+    POP BC
+    PUSH HL
+    PUSH DE
+    CALL resolve_sv
+    POP DE
     PUSH HL
     CALL m3_write_iv
     POP HL
     INC HL
-    LD (HL),1
+    LD (HL),C
     POP HL
     CALL push_owned_sv
     JP op_next

@@ -12,6 +12,8 @@ function currentSnapshot(){
  s.fingerprint=createHash('sha256').update(JSON.stringify({files:s.files,submodule:s.submodule})).digest('hex');
  s.note='Exact executable inputs including uncommitted M20 changes.';return s;
 }
+import {evidenceDestination,publishEvidence} from '../shared/evidence.mjs';
+const destination=evidenceDestination(process.argv.slice(2),'reproduction');
 const root=process.cwd(),snapshot=currentSnapshot();
 const summary=JSON.parse(fs.readFileSync('build/m20/summary.json'));
 assert.equal(snapshot.fingerprint,summary.source.fingerprint,'Run record:m20 after changing executable inputs');
@@ -53,7 +55,7 @@ try{
  const freshSummary=JSON.parse(fs.readFileSync(path.join(checkout,'build/m20/summary.json')));
  assert.equal(freshSummary.source.fingerprint,snapshot.fingerprint);
  assert.deepEqual(freshSummary.suites,summary.suites);
- const files=['constant-folding-observations.json','list-operators-observations.json','string-builtins-observations.json','references-observations.json','hashes-observations.json','arguments-observations.json','loops-observations.json','arrays-observations.json','parser-readers.inc','parser-actions.inc','general-expressions-observations.json','closures-observations.json','subroutines-observations.json','strings-observations.json','ownership-observations.json','reference-probes.json','resources-observations.json','session-observations.json','expressions-observations.json','diagnostics-observations.json','interpreter.bin','interpreter.lst','interpreter.sym','parser-report.json','parser-tables.bin','parser-tables.inc','parser.output','acceptance.json','memory-map.json','demo-result.json'];
+ const files=['review-corrections-observations.json','substr-alias-observations.json','constant-folding-observations.json','list-operators-observations.json','string-builtins-observations.json','references-observations.json','hashes-observations.json','arguments-observations.json','loops-observations.json','arrays-observations.json','parser-readers.inc','parser-actions.inc','general-expressions-observations.json','closures-observations.json','subroutines-observations.json','strings-observations.json','ownership-observations.json','reference-probes.json','resources-observations.json','session-observations.json','expressions-observations.json','diagnostics-observations.json','interpreter.bin','interpreter.lst','interpreter.sym','parser-report.json','parser-tables.bin','parser-tables.inc','parser.output','acceptance.json','memory-map.json','demo-result.json'];
  const artifacts=Object.fromEntries(files.map(file=>{
   const original=hash('build/m20/'+file),fresh=hash(path.join(checkout,'build/m20',file));
   assert.equal(fresh,original,'Reproduction mismatch: '+file);return [file,{sha256:original,identical:true}];
@@ -69,9 +71,5 @@ try{
 }
 assert.equal(currentSnapshot().fingerprint,snapshot.fingerprint,'Source changed during reproduction');
 fs.writeFileSync('build/m20/reproduction.json',JSON.stringify(report,null,2)+'\n');
-const out='docs/development/results/m20';
-fs.copyFileSync('build/m20/reproduction.json',out+'/reproduction.json');
-const manifest=JSON.parse(fs.readFileSync(out+'/manifest.json'));
-manifest.files['reproduction.json']=hash(out+'/reproduction.json');
-fs.writeFileSync(out+'/manifest.json',JSON.stringify(manifest,null,2)+'\n');
+publishEvidence(destination,{'reproduction.json':'build/m20/reproduction.json'},{command:'node tools/m20/reproduce.mjs',source:snapshot});
 console.log(`Fresh checkout reproduced ${report.passedTests} tests and ${Object.keys(report.artifacts).length} identical artifacts.`);

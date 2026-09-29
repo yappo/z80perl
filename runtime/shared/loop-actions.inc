@@ -2,10 +2,10 @@
 ; one global nesting slot. Temporary build scratch is used only in reductions.
 m16_last:
     XOR A
-    JP m16_control_leaf
+    JR m16_control_leaf
 m16_next:
     LD A,1
-    JP m16_control_leaf
+    JR m16_control_leaf
 m16_redo:
     LD A,2
 m16_control_leaf:
@@ -18,7 +18,7 @@ m16_control_leaf:
     JP m3_leaf
 m16_action_unless:
     CALL m4_action_if
-    JP m16_invert_condition
+    JR m16_invert_condition
 m16_invert_condition:
     LD HL,(SEM_ROOT)
     CALL resolve_op
@@ -29,7 +29,7 @@ m16_action_until:
     CALL m5_action_while
     CALL m16_invert_condition
     XOR A
-    JP m16_wrap_while
+    JR m16_wrap_while
 m16_action_while:
     CALL m5_action_while
     XOR A
@@ -53,7 +53,7 @@ m16_wrap_while:
     LD (SEM_ROOT),HL
     LD (SEM_SPARE),HL
     LD HL,(SEM_LAST)
-    JP m16_set_exit
+    JR m16_set_exit
 m16_set_exit:
     CALL resolve_op
     LD (HL),OP_LOOP_EXIT
@@ -110,7 +110,7 @@ m16_header_my:
     LD H,(IX+35)
     LD (NAME_ID),HL
     CALL m3_declare_name
-    JP m16_header_ready
+    JR m16_header_ready
 m16_header_var:
     LD HL,50
     LD DE,SEM_FIRST
@@ -123,7 +123,7 @@ m16_header_var:
     LD H,(IX+19)
     LD (NAME_ID),HL
     CALL m3_resolve_name
-    JP m16_header_ready
+    JR m16_header_ready
 m16_header_default:
     LD HL,34
     LD DE,SEM_FIRST
@@ -160,7 +160,7 @@ m16_action_for:
     LD HL,18
     LD DE,THEN_SEM
     CALL m4_rhs_copy
-    JP m16_build_for
+    JR m16_build_for
 m16_post_for:
     LD HL,2
     LD DE,THEN_SEM

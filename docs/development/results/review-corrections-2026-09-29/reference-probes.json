@@ -1,0 +1,2284 @@
+[
+  {
+    "name": "general-compare-==",
+    "source": "my $a=2;my $b=10;my $r=$a == $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[]:0",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare-!=",
+    "source": "my $a=2;my $b=10;my $r=$a != $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[1]:1",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare-<",
+    "source": "my $a=2;my $b=10;my $r=$a < $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[1]:1",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare-<=",
+    "source": "my $a=2;my $b=10;my $r=$a <= $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[1]:1",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare->",
+    "source": "my $a=2;my $b=10;my $r=$a > $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[]:0",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare->=",
+    "source": "my $a=2;my $b=10;my $r=$a >= $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[]:0",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare-<=>",
+    "source": "my $a=2;my $b=10;my $r=$a <=> $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[-1]:-1",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare-eq",
+    "source": "my $a=2;my $b=10;my $r=$a eq $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[]:0",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare-ne",
+    "source": "my $a=2;my $b=10;my $r=$a ne $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[1]:1",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare-lt",
+    "source": "my $a=2;my $b=10;my $r=$a lt $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[]:0",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare-le",
+    "source": "my $a=2;my $b=10;my $r=$a le $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[]:0",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare-gt",
+    "source": "my $a=2;my $b=10;my $r=$a gt $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[1]:1",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare-ge",
+    "source": "my $a=2;my $b=10;my $r=$a ge $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[1]:1",
+    "stderr": ""
+  },
+  {
+    "name": "general-compare-cmp",
+    "source": "my $a=2;my $b=10;my $r=$a cmp $b;print \"[\",$r,\"]:\", $r+0;",
+    "status": 0,
+    "stdout": "[1]:1",
+    "stderr": ""
+  },
+  {
+    "name": "expression-0 && 1/0",
+    "source": "my $r=(0 && 1/0); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[0]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-1 || 1/0",
+    "source": "my $r=(1 || 1/0); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-0 // 1/0",
+    "source": "my $r=(0 // 1/0); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[0]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-undef // 9",
+    "source": "my $r=(undef // 9); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[9]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-'' || 'fallback'",
+    "source": "my $r=('' || 'fallback'); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[fallback]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-'' // 'fallback'",
+    "source": "my $r=('' // 'fallback'); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-!undef",
+    "source": "my $r=(!undef); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-!0",
+    "source": "my $r=(!0); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-!!3",
+    "source": "my $r=(!!3); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-not 0",
+    "source": "my $r=(not 0); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-defined undef",
+    "source": "my $r=(defined undef); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-defined(0)",
+    "source": "my $r=(defined(0)); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-defined('')",
+    "source": "my $r=(defined('')); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-defined($unknown)",
+    "source": "my $r=(defined($unknown)); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-0 ? 1/0 : 3",
+    "source": "my $r=(0 ? 1/0 : 3); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[3]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-1 ? 3 : 1/0",
+    "source": "my $r=(1 ? 3 : 1/0); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[3]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-0 ? 1 : 0 ? 2 : 3",
+    "source": "my $r=(0 ? 1 : 0 ? 2 : 3); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[3]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-1 ? 0 ? 2 : 3 : 4",
+    "source": "my $r=(1 ? 0 ? 2 : 3 : 4); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[3]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-1 && 0 || 3",
+    "source": "my $r=(1 && 0 || 3); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[3]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-0 // 1 || 2",
+    "source": "my $r=(0 // 1 || 2); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[2]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-1 || 0 // 2",
+    "source": "my $r=(1 || 0 // 2); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-not 1 == 1",
+    "source": "my $r=(not 1 == 1); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "expression-defined 0 + 1",
+    "source": "my $r=(defined 0 + 1); print \"[\",$r,\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-37",
+    "source": "my $n=1;my $before=$n++;$n+=3;print \"$before:$n\";",
+    "status": 0,
+    "stdout": "1:5",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-38",
+    "source": "my $n;print $n++,\":\",$n;",
+    "status": 0,
+    "stdout": "0:1",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-39",
+    "source": "my $n;print $n--,\":\",$n;",
+    "status": 0,
+    "stdout": ":-1",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-40",
+    "source": "my $n=1;print ++$n,++$n;",
+    "status": 0,
+    "stdout": "33",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-41",
+    "source": "my $n=1;print $n++,$n++;",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-42",
+    "source": "my $n=0;my $x=0 && ++$n;my $y=1 || ++$n;my $z=0 // ++$n;print $n,\":\",$x,$y,$z;",
+    "status": 0,
+    "stdout": "0:010",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-43",
+    "source": "my $x=0 or $x=7;print $x;",
+    "status": 0,
+    "stdout": "0",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-44",
+    "source": "my $x=0 and $x=7;print $x;",
+    "status": 0,
+    "stdout": "0",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-45",
+    "source": "my $x=1;my $r=($x+=($x=4));print $x,\":\",$r;",
+    "status": 0,
+    "stdout": "8:8",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-46",
+    "source": "my $x=1;($x)=7;($x)++;++($x);print $x;",
+    "status": 0,
+    "stdout": "9",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-47",
+    "source": "my $a;my $b;$a=$b=5;print $a,$b;",
+    "status": 0,
+    "stdout": "55",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-48",
+    "source": "my $a=3;print $a+($a=5);",
+    "status": 0,
+    "stdout": "10",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-49",
+    "source": "my $a=3;print(($a=1),($a=2));",
+    "status": 0,
+    "stdout": "22",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-50",
+    "source": "my $a=8;my $r=($a/=2);$a*=3;$a-=1;print $r,\":\",$a;",
+    "status": 0,
+    "stdout": "4:11",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-51",
+    "source": "my $a=\"a\";my $r=($a.=\"b\");$a.=\"c\";print $r,\":\",$a;",
+    "status": 0,
+    "stdout": "ab:abc",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-52",
+    "source": "my $s=\"a\";my $t=$s.\"b\";print $t eq \"ab\", \":\", \"ab\" cmp $t;",
+    "status": 0,
+    "stdout": "1:0",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-53",
+    "source": "my $n=1;print \"[$n]\" eq \"[1]\";",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-54",
+    "source": "my $n=0;while(($n+=1)<4){print $n;}print \":\",$n;",
+    "status": 0,
+    "stdout": "123:4",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-55",
+    "source": "my $n=3;while($n--){print $n;}print \":\",$n;",
+    "status": 0,
+    "stdout": "210:-1",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-56",
+    "source": "print 2<1;print \":\";print 2>1;",
+    "status": 0,
+    "stdout": ":1",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-57",
+    "source": "print \"a\" and print \"b\";",
+    "status": 0,
+    "stdout": "ab",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-58",
+    "source": "print \"a\" or print \"b\";",
+    "status": 0,
+    "stdout": "a",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-59",
+    "source": "print(0)||print(1);",
+    "status": 0,
+    "stdout": "0",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-60",
+    "source": "print 0||1;",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-61",
+    "source": "my $x=0;my $r=(1 ? ($x=2) : ($x=3));print $r,\":\",$x;",
+    "status": 0,
+    "stdout": "2:2",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-62",
+    "source": "my $r=(0 ? \"bad\" : \"a\".\"b\");print $r;",
+    "status": 0,
+    "stdout": "ab",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-63",
+    "source": "my $f=sub{return 7;};my $g=undef // $f;print $g->();",
+    "status": 0,
+    "stdout": "7",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-64",
+    "source": "sub choose { return 0 ? 3 : 7; } print choose();",
+    "status": 0,
+    "stdout": "7",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-65",
+    "source": "sub choose { 0 || 7 } print choose();",
+    "status": 0,
+    "stdout": "7",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-66",
+    "source": "sub choose { 0 ? 3 : 7 } print choose();",
+    "status": 0,
+    "stdout": "7",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-67",
+    "source": "sub inc { $n++; } my $r=0||inc(); print $r,\":\",$n;",
+    "status": 0,
+    "stdout": "0:1",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-68",
+    "source": "sub emptyloop { while(0){} } 1&&emptyloop();print \"ok\";",
+    "status": 0,
+    "stdout": "ok",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-69",
+    "source": "sub emptyloop { while(0){} } 0?3:emptyloop();print \"ok\";",
+    "status": 0,
+    "stdout": "ok",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-70",
+    "source": "sub wrapper { 1 && inner() } sub inner { 1 ? 7 : 8 } print wrapper();",
+    "status": 0,
+    "stdout": "7",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-case-71",
+    "source": "my $a=1;{my $a=$a+1;my $ok=$a==2;print $ok;}print $a;",
+    "status": 0,
+    "stdout": "11",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-72",
+    "source": "print \"[\",('' cmp ''),\"]\";",
+    "status": 0,
+    "stdout": "[0]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-73",
+    "source": "print \"[\",('' eq ''),\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-74",
+    "source": "print \"[\",('' lt ''),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-75",
+    "source": "print \"[\",('a' cmp ''),\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-76",
+    "source": "print \"[\",('a' eq ''),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-77",
+    "source": "print \"[\",('a' lt ''),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-78",
+    "source": "print \"[\",('' cmp 'a'),\"]\";",
+    "status": 0,
+    "stdout": "[-1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-79",
+    "source": "print \"[\",('' eq 'a'),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-80",
+    "source": "print \"[\",('' lt 'a'),\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-81",
+    "source": "print \"[\",('a' cmp 'aa'),\"]\";",
+    "status": 0,
+    "stdout": "[-1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-82",
+    "source": "print \"[\",('a' eq 'aa'),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-83",
+    "source": "print \"[\",('a' lt 'aa'),\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-84",
+    "source": "print \"[\",('aaa' cmp 'aa'),\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-85",
+    "source": "print \"[\",('aaa' eq 'aa'),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-86",
+    "source": "print \"[\",('aaa' lt 'aa'),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-87",
+    "source": "print \"[\",('Z' cmp 'a'),\"]\";",
+    "status": 0,
+    "stdout": "[-1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-88",
+    "source": "print \"[\",('Z' eq 'a'),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-89",
+    "source": "print \"[\",('Z' lt 'a'),\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-90",
+    "source": "print \"[\",(undef cmp ''),\"]\";",
+    "status": 0,
+    "stdout": "[0]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-91",
+    "source": "print \"[\",(undef eq ''),\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-92",
+    "source": "print \"[\",(undef lt ''),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-93",
+    "source": "print \"[\",(0 cmp '0'),\"]\";",
+    "status": 0,
+    "stdout": "[0]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-94",
+    "source": "print \"[\",(0 eq '0'),\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-95",
+    "source": "print \"[\",(0 lt '0'),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-96",
+    "source": "print \"[\",(-32768 cmp 32767),\"]\";",
+    "status": 0,
+    "stdout": "[-1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-97",
+    "source": "print \"[\",(-32768 eq 32767),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-98",
+    "source": "print \"[\",(-32768 lt 32767),\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-99",
+    "source": "print \"[\",(32767 cmp -32768),\"]\";",
+    "status": 0,
+    "stdout": "[1]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-100",
+    "source": "print \"[\",(32767 eq -32768),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "string-boundary-101",
+    "source": "print \"[\",(32767 lt -32768),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "defined-call-precedence",
+    "source": "print defined(0)+1;",
+    "status": 0,
+    "stdout": "2",
+    "stderr": ""
+  },
+  {
+    "name": "print-comparison-condition",
+    "source": "if(print 2<1){print \"x\";}",
+    "status": 0,
+    "stdout": "x",
+    "stderr": ""
+  },
+  {
+    "name": "print-right-comparison",
+    "source": "if(2<print 1){print \"x\";}",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "parenthesized-bare-print-comparison",
+    "source": "if((print 2)<1){print \"x\";}",
+    "status": 0,
+    "stdout": "2",
+    "stderr": ""
+  },
+  {
+    "name": "delayed-my-outer",
+    "source": "my $x=8;{my $x=0 or $x=7;print $x,\":\";}print $x;",
+    "status": 0,
+    "stdout": "0:7",
+    "stderr": ""
+  },
+  {
+    "name": "delayed-my-inner-expression",
+    "source": "my $x=1;my $y=(my $x=2)+$x;print $x,\":\",$y;",
+    "status": 0,
+    "stdout": "2:3",
+    "stderr": ""
+  },
+  {
+    "name": "delayed-my-nested-unit",
+    "source": "$x=9;my $y=(my $x=2)+(sub {my $a=1;return $x;})->();print $x,\":\",$y;",
+    "status": 0,
+    "stdout": "2:11",
+    "stderr": ""
+  },
+  {
+    "name": "compound-callback",
+    "source": "my $x=2;my $f=sub{$x=5;return 2;};$x+=$f->();print $x;",
+    "status": 0,
+    "stdout": "7",
+    "stderr": ""
+  },
+  {
+    "name": "compound-expression-selection",
+    "source": "my $x=2;my $r=($x+=1) ? ($x*=2) : ($x-=1);print $x,\":\",$r;",
+    "status": 0,
+    "stdout": "6:6",
+    "stderr": ""
+  },
+  {
+    "name": "ascii-concat-precedence",
+    "source": "print 1+2 . 3;",
+    "status": 0,
+    "stdout": "33",
+    "stderr": ""
+  },
+  {
+    "name": "selected-call-context",
+    "source": "sub foo {1 || 1/0}sub bar {0 ? 1/0 : foo()}print bar();",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "assigned-callback-selected",
+    "source": "my $f=undef;my $g=sub {return \"ok\";};my $r=$f//$g;print $r->();",
+    "status": 0,
+    "stdout": "ok",
+    "stderr": ""
+  },
+  {
+    "name": "interpolation-single-colon",
+    "source": "my $x=4;print \"$x:$x\";",
+    "status": 0,
+    "stdout": "4:4",
+    "stderr": ""
+  },
+  {
+    "name": "return-before-or",
+    "source": "sub f {return 0 or 7;}print f();",
+    "status": 0,
+    "stdout": "0",
+    "stderr": ""
+  },
+  {
+    "name": "return-before-and",
+    "source": "sub f {return 1 and print \"never\";}print f();",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "return-parenthesized-or",
+    "source": "sub f {return (0 or 7);}print f();",
+    "status": 0,
+    "stdout": "7",
+    "stderr": ""
+  },
+  {
+    "name": "return-shortcut",
+    "source": "sub f {0 || return 7;return 9;}print f();",
+    "status": 0,
+    "stdout": "7",
+    "stderr": ""
+  },
+  {
+    "name": "return-selected",
+    "source": "sub f {my $x=1?return \"yes\":return \"no\";}print f();",
+    "status": 0,
+    "stdout": "yes",
+    "stderr": ""
+  },
+  {
+    "name": "return-intermediate-ownership",
+    "source": "sub f {my $x=(\"a\".\"b\").(return \"ok\");}print f();",
+    "status": 0,
+    "stdout": "ok",
+    "stderr": ""
+  },
+  {
+    "name": "adjacent-undef-or",
+    "source": "print undef||7;",
+    "status": 0,
+    "stdout": "7",
+    "stderr": ""
+  },
+  {
+    "name": "adjacent-undef-and",
+    "source": "print undef&&7;",
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "adjacent-undef-ternary",
+    "source": "print undef?1:2;",
+    "status": 0,
+    "stdout": "2",
+    "stderr": ""
+  },
+  {
+    "name": "adjacent-not-ternary",
+    "source": "print !undef?1:2;",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "adjacent-ternary-undef",
+    "source": "print (1?undef:7)//9;",
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "contexts",
+    "source": "my @a=(4,5,6);my $n=@a;my $x=(4,5,6);print $n,':',$x,':',@a;",
+    "status": 0,
+    "stdout": "3:6:456",
+    "stderr": ""
+  },
+  {
+    "name": "empty",
+    "source": "my @a;print scalar(@a),':',$#a,':',(defined $a[0] ? 1:0);",
+    "status": 0,
+    "stdout": "0:-1:0",
+    "stderr": ""
+  },
+  {
+    "name": "names",
+    "source": "my $a=7;my @a=(1,2);print $a,':',@a,':',$a[1];",
+    "status": 0,
+    "stdout": "7:12:2",
+    "stderr": ""
+  },
+  {
+    "name": "global",
+    "source": "print scalar @a; $a[2]=8;print ':',scalar(@a),':',@a;",
+    "status": 0,
+    "stdout": "0:3:8",
+    "stderr": ""
+  },
+  {
+    "name": "holes",
+    "source": "my @a;$a[3]=7;print scalar(@a),':',defined($a[0]),':',$a[3];",
+    "status": 0,
+    "stdout": "4::7",
+    "stderr": ""
+  },
+  {
+    "name": "read-no-grow",
+    "source": "my @a=(1);my $x=$a[8];print scalar(@a),':',defined($x);",
+    "status": 0,
+    "stdout": "1:",
+    "stderr": ""
+  },
+  {
+    "name": "negative",
+    "source": "my @a=(1,2,3);$a[-1]=8;print $a[-3],':',$a[-1],':',defined($a[-4]);",
+    "status": 0,
+    "stdout": "1:8:",
+    "stderr": ""
+  },
+  {
+    "name": "element-expression",
+    "source": "my @a=(1,2);my $i=0;my $old=$a[$i++]++;print $old,':',$i,':',$a[0];",
+    "status": 0,
+    "stdout": "1:1:2",
+    "stderr": ""
+  },
+  {
+    "name": "element-compound",
+    "source": "my @a=(2);my $i=0;my $x=($a[$i++]+=3);print $x,':',$i,':',@a;",
+    "status": 0,
+    "stdout": "5:1:5",
+    "stderr": ""
+  },
+  {
+    "name": "copy",
+    "source": "my @a=(1,2);my @b=@a;$a[0]=9;print @a,':',@b;",
+    "status": 0,
+    "stdout": "92:12",
+    "stderr": ""
+  },
+  {
+    "name": "self",
+    "source": "my @a=(1,2,3);@a=@a;print @a;",
+    "status": 0,
+    "stdout": "123",
+    "stderr": ""
+  },
+  {
+    "name": "truncate",
+    "source": "my @a=(1,2,3);@a=(8);print scalar(@a),':',@a,':',defined($a[2]);",
+    "status": 0,
+    "stdout": "1:8:",
+    "stderr": ""
+  },
+  {
+    "name": "clear",
+    "source": "my @a=(1,2);@a=();print scalar(@a),':',$#a;",
+    "status": 0,
+    "stdout": "0:-1",
+    "stderr": ""
+  },
+  {
+    "name": "swap",
+    "source": "my $x=1;my $y=2;($x,$y)=($y,$x);print $x,$y;",
+    "status": 0,
+    "stdout": "21",
+    "stderr": ""
+  },
+  {
+    "name": "my-list",
+    "source": "my ($x,$y)=(1,2);print $x,$y;",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "short-list",
+    "source": "my ($x,$y)=(7);print $x,':',defined($y);",
+    "status": 0,
+    "stdout": "7:",
+    "stderr": ""
+  },
+  {
+    "name": "long-list",
+    "source": "my ($x,$y)=(1,2,3);print $x,$y;",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "assignment-count",
+    "source": "my @a;my $n=(@a=(4,5));print $n,':',@a;",
+    "status": 0,
+    "stdout": "2:45",
+    "stderr": ""
+  },
+  {
+    "name": "assignment-result",
+    "source": "my $x;my $y;print (($x,$y)=(1,2,3)),':',$x,$y;",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "assignment-array-result",
+    "source": "my @a;print (@a=(1,2));",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "flatten",
+    "source": "my @a=(1,2);my @b=(0,@a,(3,4));print @b;",
+    "status": 0,
+    "stdout": "01234",
+    "stderr": ""
+  },
+  {
+    "name": "array-logical",
+    "source": "my @a=(1,2);my @b=0||@a;print @b,':',scalar(@b);",
+    "status": 0,
+    "stdout": "12:2",
+    "stderr": ""
+  },
+  {
+    "name": "array-select",
+    "source": "my @a=(1,2);my @b=1?@a:(3,4,5);print @b,':',scalar @b;",
+    "status": 0,
+    "stdout": "12:2",
+    "stderr": ""
+  },
+  {
+    "name": "push",
+    "source": "my @a=(1,2);my $n=push @a,3,4;print $n,':',@a;",
+    "status": 0,
+    "stdout": "4:1234",
+    "stderr": ""
+  },
+  {
+    "name": "push-self",
+    "source": "my @a=(1,2);push @a,@a;print @a;",
+    "status": 0,
+    "stdout": "1212",
+    "stderr": ""
+  },
+  {
+    "name": "push-parens",
+    "source": "my @a;print push(@a,1,2),':',@a;",
+    "status": 0,
+    "stdout": "2:12",
+    "stderr": ""
+  },
+  {
+    "name": "push-empty",
+    "source": "my @a=(1);print push(@a),':',push @a;",
+    "status": 0,
+    "stdout": "1:1",
+    "stderr": ""
+  },
+  {
+    "name": "pop",
+    "source": "my @a=(1,2);my $x=pop @a;print $x,':',@a;",
+    "status": 0,
+    "stdout": "2:1",
+    "stderr": ""
+  },
+  {
+    "name": "shift",
+    "source": "my @a=(1,2,3);my $x=shift(@a);print $x,':',@a;",
+    "status": 0,
+    "stdout": "1:23",
+    "stderr": ""
+  },
+  {
+    "name": "unshift",
+    "source": "my @a=(3);my $n=unshift @a,1,2;print $n,':',@a;",
+    "status": 0,
+    "stdout": "3:123",
+    "stderr": ""
+  },
+  {
+    "name": "unshift-self",
+    "source": "my @a=(1,2);unshift(@a,@a);print @a;",
+    "status": 0,
+    "stdout": "1212",
+    "stderr": ""
+  },
+  {
+    "name": "empty-pop-shift",
+    "source": "my @a;print defined(pop @a),':',defined(shift @a),':',scalar @a;",
+    "status": 0,
+    "stdout": "::0",
+    "stderr": ""
+  },
+  {
+    "name": "qw",
+    "source": "my @a=qw(one two three);print scalar(@a),':',@a;",
+    "status": 0,
+    "stdout": "3:onetwothree",
+    "stderr": ""
+  },
+  {
+    "name": "qw-braces",
+    "source": "my @a=qw{ a b };print @a;",
+    "status": 0,
+    "stdout": "ab",
+    "stderr": ""
+  },
+  {
+    "name": "qw-empty",
+    "source": "my @a=qw();print scalar(@a);",
+    "status": 0,
+    "stdout": "0",
+    "stderr": ""
+  },
+  {
+    "name": "qw-scalar",
+    "source": "my $x=qw(a b c);print $x;",
+    "status": 0,
+    "stdout": "c",
+    "stderr": ""
+  },
+  {
+    "name": "closure",
+    "source": "sub make {my @a=(1,2);return sub {$a[0]++;return $a[0];};}my $f=make();print $f->(),$f->();",
+    "status": 0,
+    "stdout": "23",
+    "stderr": ""
+  },
+  {
+    "name": "closure-independent",
+    "source": "sub make {my @a=(0);return sub {return ++$a[0];};}my $a=make();my $b=make();print $a->(),$a->(),$b->();",
+    "status": 0,
+    "stdout": "121",
+    "stderr": ""
+  },
+  {
+    "name": "array-scope",
+    "source": "my @a=(1);{my @a=(2);print @a;}print @a;",
+    "status": 0,
+    "stdout": "21",
+    "stderr": ""
+  },
+  {
+    "name": "list-warning",
+    "source": "my @a=('a','b',\"\\n\");warn @a;print 'ok';",
+    "status": 0,
+    "stdout": "ok",
+    "stderr": "ab\n"
+  },
+  {
+    "name": "rhs-before-index",
+    "source": "$i=0;my @a=(7);$a[$i++]=($i=2);print $i,':',@a;",
+    "status": 0,
+    "stdout": "3:73",
+    "stderr": ""
+  },
+  {
+    "name": "compound-retains-target",
+    "source": "my @a=(1,2);$a[0]+=shift @a;print @a;",
+    "status": 0,
+    "stdout": "2",
+    "stderr": ""
+  },
+  {
+    "name": "empty-list-value",
+    "source": "my $x=();print defined($x);",
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "name": "list-my-visibility",
+    "source": "$x=8;my ($x,$y)=($x,2);print $x,$y;",
+    "status": 0,
+    "stdout": "82",
+    "stderr": ""
+  },
+  {
+    "name": "last-index",
+    "source": "my @a=(1,2);print $#a;pop @a;print $#a;pop @a;print $#a;",
+    "status": 0,
+    "stdout": "10-1",
+    "stderr": ""
+  },
+  {
+    "name": "list-output-semantics",
+    "source": "my $a=0;print($a=1),($a=2);print ':',$a;",
+    "status": 0,
+    "stdout": "1:2",
+    "stderr": ""
+  },
+  {
+    "name": "list-scalar-elements",
+    "source": "my @a=(1,2);my $x=(@a,3);print $x;",
+    "status": 0,
+    "stdout": "3",
+    "stderr": ""
+  },
+  {
+    "name": "lists-in-while",
+    "source": "my @a;my $i=0;while($i<5){push @a,$i++;}while(scalar @a){print shift @a;}",
+    "status": 0,
+    "stdout": "01234",
+    "stderr": ""
+  },
+  {
+    "name": "array-strings",
+    "source": "my @a=('a'.'b',qq{c});my @b=@a;@a=();print @b;",
+    "status": 0,
+    "stdout": "abc",
+    "stderr": ""
+  },
+  {
+    "name": "list-with-array-target",
+    "source": "my $x;my @a;($x,@a)=(1,2,3);print $x,':',@a;",
+    "status": 0,
+    "stdout": "1:23",
+    "stderr": ""
+  },
+  {
+    "name": "assigned-list-alias",
+    "source": "my $x=0;my $y=0;my @a=(($x,$y)=(1,2));$x=8;print @a,':',$x;",
+    "status": 0,
+    "stdout": "12:8",
+    "stderr": ""
+  },
+  {
+    "name": "read-before-push",
+    "source": "my @a=(1,2);print @a,push(@a,3),':',@a;",
+    "status": 0,
+    "stdout": "123:123",
+    "stderr": ""
+  },
+  {
+    "name": "list-return-scalar",
+    "source": "sub f {my @a=(1,2);return scalar @a;}print f();",
+    "status": 0,
+    "stdout": "2",
+    "stderr": ""
+  },
+  {
+    "name": "alias",
+    "source": "sub f { $_[0]++; } my $n=3; f($n); print $n;",
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "constant",
+    "source": "sub f { $_[0]++; } f(3);",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "temporary",
+    "source": "sub f { $_[0]++; print $_[0]; } f(1+2);",
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "missing-read",
+    "source": "sub f { print defined $_[0] ? 1 : 0; } my @a; f($a[4]); print scalar @a;",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "missing-write",
+    "source": "sub f { $_[0]=7; } my @a; f($a[4]); print scalar @a, $a[4];",
+    "status": 0,
+    "stdout": "57",
+    "stderr": ""
+  },
+  {
+    "name": "missing-repeat",
+    "source": "sub f { $_[0]=7; print $_[1]; $_[1]++; } my @a; f($a[4],$a[4]); print scalar @a,$a[4];",
+    "status": 0,
+    "stdout": "758",
+    "stderr": ""
+  },
+  {
+    "name": "closure-args",
+    "source": "sub f { sub { $_[0] } } my $f=f(3); print $f->(9);",
+    "status": 0,
+    "stdout": "9",
+    "stderr": ""
+  },
+  {
+    "name": "reassign",
+    "source": "sub f { @_=(7,8); $_[0]++; } my $n=3; f($n); print $n;",
+    "status": 0,
+    "stdout": "3",
+    "stderr": ""
+  },
+  {
+    "name": "wantarray",
+    "source": "sub f { print defined wantarray ? (wantarray ? \"L\" : \"S\") : \"V\"; return (3,4); } f(); my $n=f(); my @a=f(); print $n,@a;",
+    "status": 0,
+    "stdout": "VSL434",
+    "stderr": ""
+  },
+  {
+    "name": "return-local",
+    "source": "sub f { my @a=(3,4); @a; } my @a=f(); print @a,scalar f();",
+    "status": 0,
+    "stdout": "342",
+    "stderr": ""
+  },
+  {
+    "name": "shift-alias",
+    "source": "sub f { my $n=shift; $n++; $_[0]++; } my $n=3; my $m=5; f($n,$m); print $n,$m;",
+    "status": 0,
+    "stdout": "36",
+    "stderr": ""
+  },
+  {
+    "name": "arg-evaluation",
+    "source": "sub f { print @_; } my $n=1; f($n,$n++,$n);",
+    "status": 0,
+    "stdout": "212",
+    "stderr": ""
+  },
+  {
+    "name": "void-element",
+    "source": "sub f { print defined wantarray ? \"D\":\"V\"; return 7; } my $n=(f(),3); print $n;",
+    "status": 0,
+    "stdout": "V3",
+    "stderr": ""
+  },
+  {
+    "name": "copy",
+    "source": "sub f { my ($a,$b)=@_; $a++; $b++; print $a,$b; } my $n=3; my $m=5; f($n,$m); print $n,$m;",
+    "status": 0,
+    "stdout": "4635",
+    "stderr": ""
+  },
+  {
+    "name": "array-alias",
+    "source": "sub f { $_[1]++; } my @a=(1,2,3); f(@a); print @a;",
+    "status": 0,
+    "stdout": "133",
+    "stderr": ""
+  },
+  {
+    "name": "array-hole",
+    "source": "sub f { $_[0]=7; } my @a; $a[2]=9; f(@a); print @a;",
+    "status": 0,
+    "stdout": "79",
+    "stderr": ""
+  },
+  {
+    "name": "array-hole-read",
+    "source": "sub f { print defined $_[1] ? 1 : 0; } my @a; $a[2]=9; f(@a); print scalar @a;",
+    "status": 0,
+    "stdout": "03",
+    "stderr": ""
+  },
+  {
+    "name": "nested",
+    "source": "sub g { $_[0]++; } sub f { print @_; g($_[0]); print @_; } my $n=3; f($n); print $n;",
+    "status": 0,
+    "stdout": "344",
+    "stderr": ""
+  },
+  {
+    "name": "recursive",
+    "source": "sub f { my $n=shift; if($n>0){return ($n,f($n-1));} return (); } print f(4);",
+    "status": 0,
+    "stdout": "4321",
+    "stderr": ""
+  },
+  {
+    "name": "recursive-scalar",
+    "source": "sub f { my $n=shift; if($n>0){return $n*f($n-1);} return 1; } print f(5);",
+    "status": 0,
+    "stdout": "120",
+    "stderr": ""
+  },
+  {
+    "name": "empty-list",
+    "source": "sub f { return (); } my @a=f(); print scalar @a, defined scalar f() ? 1 : 0;",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "empty-return",
+    "source": "sub f { return; } my @a=f(); print scalar @a, defined scalar f() ? 1 : 0;",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "empty-sub",
+    "source": "sub f {} my @a=f(); print scalar @a, defined scalar f() ? 1 : 0;",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "implicit-list",
+    "source": "sub f { (1,2,3); } print f(); print scalar f();",
+    "status": 0,
+    "stdout": "1233",
+    "stderr": ""
+  },
+  {
+    "name": "tail-branch",
+    "source": "sub f { if($_[0]){(1,2)}else{(3,4)} } print f(1),f(0),scalar f(1);",
+    "status": 0,
+    "stdout": "12342",
+    "stderr": ""
+  },
+  {
+    "name": "tail-nested-block",
+    "source": "sub f {{my @a=(7,8); @a;}} print f(),scalar f();",
+    "status": 0,
+    "stdout": "782",
+    "stderr": ""
+  },
+  {
+    "name": "void",
+    "source": "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; } f(); scalar f(); my @a=f();",
+    "status": 0,
+    "stdout": "VSL",
+    "stderr": ""
+  },
+  {
+    "name": "nested-context",
+    "source": "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; (1,2) } sub g { f() } g(); my $x=g(); my @x=g(); print $x,@x;",
+    "status": 0,
+    "stdout": "VSL212",
+    "stderr": ""
+  },
+  {
+    "name": "comma-context",
+    "source": "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; (1,2) } sub g { (f(), f()); } g(); my $x=g(); my @x=g(); print $x,@x;",
+    "status": 0,
+    "stdout": "VVSSLL21212",
+    "stderr": ""
+  },
+  {
+    "name": "return-context",
+    "source": "sub f { print defined wantarray ? (wantarray ? \"L\":\"S\") : \"V\"; (1,2) } sub g { return f(); } g(); my $x=g(); my @x=g(); print $x,@x;",
+    "status": 0,
+    "stdout": "VSL212",
+    "stderr": ""
+  },
+  {
+    "name": "scalar-barrier",
+    "source": "sub f { print wantarray ? \"L\":\"S\"; return (1,2); } sub g { scalar f() } print g();",
+    "status": 0,
+    "stdout": "S2",
+    "stderr": ""
+  },
+  {
+    "name": "conditional-list",
+    "source": "sub f { $_[0] ? (1,2) : (3,4) } print f(1),f(0),scalar f(1);",
+    "status": 0,
+    "stdout": "12342",
+    "stderr": ""
+  },
+  {
+    "name": "logic-list",
+    "source": "sub f { $_[0] && (3,4) } print f(1),f(0),scalar f(1);",
+    "status": 0,
+    "stdout": "3404",
+    "stderr": ""
+  },
+  {
+    "name": "callback-args",
+    "source": "sub f { sub { print @_; } } f->(3,4);",
+    "status": 0,
+    "stdout": "34",
+    "stderr": ""
+  },
+  {
+    "name": "callback-order",
+    "source": "my $n=1; my $f=sub { print @_; }; $f->($n++,$n); print $n;",
+    "status": 0,
+    "stdout": "122",
+    "stderr": ""
+  },
+  {
+    "name": "callback-factory-order",
+    "source": "my $n=1; sub f { $n++; sub { print @_; } } f->($n);",
+    "status": 0,
+    "stdout": "2",
+    "stderr": ""
+  },
+  {
+    "name": "returns-owned-values",
+    "source": "sub f { my @a=(1,2); @a; } my @a=f(); my @b=f(); $a[0]++; print @a,@b;",
+    "status": 0,
+    "stdout": "2212",
+    "stderr": ""
+  },
+  {
+    "name": "copy-arguments-return",
+    "source": "sub f { @_ } my $x=3; my @a=f($x); $a[0]++; print $x,@a;",
+    "status": 0,
+    "stdout": "34",
+    "stderr": ""
+  },
+  {
+    "name": "shift-pop",
+    "source": "sub f { print shift, pop, scalar @_; } f(1,2,3,4);",
+    "status": 0,
+    "stdout": "142",
+    "stderr": ""
+  },
+  {
+    "name": "shift-empty",
+    "source": "sub f { print defined shift ? 1:0,defined pop ? 1:0; } f();",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "shift-parens",
+    "source": "sub f { print shift(),pop(); } f(1,2);",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "argument-replace",
+    "source": "sub f { @_=(7,8); $_[0]++; print @_; } my @a=(1,2); f(@a); print @a;",
+    "status": 0,
+    "stdout": "8812",
+    "stderr": ""
+  },
+  {
+    "name": "missing-compound",
+    "source": "sub f { $_[0]+=3; $_[1].=\"b\"; } my @a; my $x=\"a\"; f($a[4],$x); print scalar @a,@a,$x;",
+    "status": 0,
+    "stdout": "53ab",
+    "stderr": ""
+  },
+  {
+    "name": "missing-listassign",
+    "source": "sub f { ($_[0],$_[1])=(7,8); } my @a; f($a[2],$a[4]); print scalar @a,@a;",
+    "status": 0,
+    "stdout": "578",
+    "stderr": ""
+  },
+  {
+    "name": "missing-negative",
+    "source": "sub f { $_[0]=1; } my @a; f($a[-1]);",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of non-creatable array value attempted, subscript -1 at case.pl line 1.\n"
+  },
+  {
+    "name": "constant-assign",
+    "source": "sub f { $_[0]=4; } f(3);",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "constant-listassign",
+    "source": "sub f { ($_[0])=(4); } f(3);",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "constant-pv",
+    "source": "sub f { $_[0].=\"x\"; } f(\"a\");",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "temporary-pv",
+    "source": "sub f { $_[0].=\"x\"; print $_[0]; } f(\"a\".\"b\");",
+    "status": 0,
+    "stdout": "abx",
+    "stderr": ""
+  },
+  {
+    "name": "global-arguments",
+    "source": "@_=(7,8); sub f { print @_; } f(3); print @_;",
+    "status": 0,
+    "stdout": "378",
+    "stderr": ""
+  },
+  {
+    "name": "closure-copy",
+    "source": "sub f { my ($x)=@_; sub { $x++; $x; } } my $f=f(3); print $f->(),$f->();",
+    "status": 0,
+    "stdout": "45",
+    "stderr": ""
+  },
+  {
+    "name": "saved-outer-arguments",
+    "source": "sub g { print @_; } sub f { g(8,9); print @_; } f(3,4);",
+    "status": 0,
+    "stdout": "8934",
+    "stderr": ""
+  },
+  {
+    "name": "last-false-if",
+    "source": "sub f { if(0){1;} } my @a=f(); print scalar @a,@a;",
+    "status": 0,
+    "stdout": "10",
+    "stderr": ""
+  },
+  {
+    "name": "early-nested-return",
+    "source": "sub f { my @a=(1,2); if(1){{return @a;}} } print f();",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "argument-undef",
+    "source": "sub f { $_[0]++; } my $x; f($x); print $x;",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "argument-global-unset",
+    "source": "sub f { $_[0]++; } f($x); print $x;",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "argument-same-variable",
+    "source": "sub f { $_[0]++; $_[1]++; } my $x=3; f($x,$x); print $x;",
+    "status": 0,
+    "stdout": "5",
+    "stderr": ""
+  },
+  {
+    "name": "argument-array-unshift",
+    "source": "sub f { unshift @_,7; $_[1]++; print @_; } my $x=3; f($x); print $x;",
+    "status": 0,
+    "stdout": "744",
+    "stderr": ""
+  },
+  {
+    "name": "argument-array-pop-replace",
+    "source": "sub f { pop @_; push @_,7; $_[0]++; } my $x=3; f($x); print $x;",
+    "status": 0,
+    "stdout": "3",
+    "stderr": ""
+  },
+  {
+    "name": "return-undef-write",
+    "source": "sub f { return undef; } sub g { $_[0]++; print $_[0]; } g(f());",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "return-constant-write",
+    "source": "sub f { return 3; } sub g { $_[0]++; print $_[0]; } g(f());",
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "return-missing-read",
+    "source": "sub f { return $_[0]; } my @a; my $x=f($a[4]); print scalar @a,defined $x ? 1:0;",
+    "status": 0,
+    "stdout": "00",
+    "stderr": ""
+  },
+  {
+    "name": "list-return-undef-write",
+    "source": "sub f { return (undef,3); } sub g { $_[0]++; print @_; } g(f());",
+    "status": 0,
+    "stdout": "13",
+    "stderr": ""
+  },
+  {
+    "name": "shift-readonly",
+    "source": "sub f { my $x=shift; $x++; print $x; } f(3);",
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "empty-computed-write",
+    "source": "sub f { return (); } sub g { $_[0]++; print $_[0]; } g(scalar f());",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "copy-hole-write",
+    "source": "sub f { my @a=@_; $a[0]++; print @a; } my @a; f($a[4]); print scalar @a;",
+    "status": 0,
+    "stdout": "10",
+    "stderr": ""
+  },
+  {
+    "name": "my-arg-array",
+    "source": "sub f { my @_; }",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Can't use global @_ in \"my\" at case.pl line 1, near \"my @_\"\nExecution of case.pl aborted due to compilation errors.\n"
+  },
+  {
+    "name": "missing-stable-negative",
+    "source": "sub f { push @a,9; $_[0]=7; } @a=(1,2); f($a[-1]); print @a;",
+    "status": 0,
+    "stdout": "179",
+    "stderr": ""
+  },
+  {
+    "name": "for-alias",
+    "source": "my @a=(1,2,3); for my $x (@a) { $x+=10; } print @a;",
+    "status": 0,
+    "stdout": "111213",
+    "stderr": ""
+  },
+  {
+    "name": "foreach-global-restore",
+    "source": "$x=9; my @a=(1,2); foreach $x (@a) { $x++; print $x; } print $x,@a;",
+    "status": 0,
+    "stdout": "23923",
+    "stderr": ""
+  },
+  {
+    "name": "foreach-lexical-restore",
+    "source": "my $x=9; my @a=(1,2); foreach $x (@a) { $x++; print $x; } print $x,@a;",
+    "status": 0,
+    "stdout": "23923",
+    "stderr": ""
+  },
+  {
+    "name": "for-my-shadow",
+    "source": "my $x=9; for my $x ($x,2) { print $x; } print $x;",
+    "status": 0,
+    "stdout": "929",
+    "stderr": ""
+  },
+  {
+    "name": "for-global-unset",
+    "source": "for $x (1,2) { print $x; } print defined $x ? \"bad\" : \"undef\";",
+    "status": 0,
+    "stdout": "12undef",
+    "stderr": ""
+  },
+  {
+    "name": "for-default",
+    "source": "$_=\"saved\"; foreach (qw(a b)) { print; } print $_;",
+    "status": 0,
+    "stdout": "absaved",
+    "stderr": ""
+  },
+  {
+    "name": "for-empty-list",
+    "source": "$_=\"saved\"; foreach (()) { print \"bad\"; } print $_;",
+    "status": 0,
+    "stdout": "saved",
+    "stderr": ""
+  },
+  {
+    "name": "for-empty-array",
+    "source": "my @a; foreach my $x (@a) { print \"bad\"; } print \"done\";",
+    "status": 0,
+    "stdout": "done",
+    "stderr": ""
+  },
+  {
+    "name": "for-nested",
+    "source": "my @a=(1,2); my @b=(3,4); for my $x (@a) { for my $x (@b) { print $x; } print $x; } print @a,@b;",
+    "status": 0,
+    "stdout": "3413421234",
+    "stderr": ""
+  },
+  {
+    "name": "for-same-existing",
+    "source": "my $x=9; for $x (1,2) { for $x (3,4) { print $x; } print $x; } print $x;",
+    "status": 0,
+    "stdout": "3413429",
+    "stderr": ""
+  },
+  {
+    "name": "for-body-my",
+    "source": "for (1,2,3) { my $x; print defined $x ? \"D\" : \"U\"; $x=7; }",
+    "status": 0,
+    "stdout": "UUU",
+    "stderr": ""
+  },
+  {
+    "name": "for-captured-elements",
+    "source": "my @a=(1,2); my @f; for my $x (@a) { push @f,sub { $x++; return $x; }; } print $f[0]->(),$f[1]->(),@a;",
+    "status": 0,
+    "stdout": "2323",
+    "stderr": ""
+  },
+  {
+    "name": "for-captured-existing",
+    "source": "my $x=9; my @f; for $x (1,2) { push @f,sub { $x }; } print $x,$f[0]->(),$f[1]->();",
+    "status": 0,
+    "stdout": "912",
+    "stderr": ""
+  },
+  {
+    "name": "for-captured-body",
+    "source": "my @f; for (1,2) { my $x=$_; push @f,sub { $x }; } print $f[0]->(),$f[1]->();",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "for-capture-after-last",
+    "source": "my $f; my @a=(3); for my $x (@a) { $f=sub { $x++;return $x; }; last; } print $f->(),@a;",
+    "status": 0,
+    "stdout": "44",
+    "stderr": ""
+  },
+  {
+    "name": "for-temp-write",
+    "source": "for (1+2) { $_++; print $_; }",
+    "status": 0,
+    "stdout": "4",
+    "stderr": ""
+  },
+  {
+    "name": "for-constant-write",
+    "source": "for (1) { $_++; }",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "for-constant-assign",
+    "source": "for (\"x\") { $_=\"y\"; }",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "for-undef-write",
+    "source": "for (undef) { $_++; }",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Modification of a read-only value attempted at case.pl line 1.\n"
+  },
+  {
+    "name": "for-array-hole",
+    "source": "my @a; $a[2]=3; for (@a) { $_++; } print @a;",
+    "status": 0,
+    "stdout": "114",
+    "stderr": ""
+  },
+  {
+    "name": "for-missing-element",
+    "source": "my @a; for ($a[3]) { print scalar @a; $_=8; } print scalar @a,@a;",
+    "status": 0,
+    "stdout": "448",
+    "stderr": ""
+  },
+  {
+    "name": "for-self-alias",
+    "source": "my $x=5; for $x ($x,2) { print $x; $x++ if $x==5; } print $x;",
+    "status": 0,
+    "stdout": "526",
+    "stderr": ""
+  },
+  {
+    "name": "for-list-call",
+    "source": "sub f { return (3,4); } for (f()) { print $_; }",
+    "status": 0,
+    "stdout": "34",
+    "stderr": ""
+  },
+  {
+    "name": "for-list-context",
+    "source": "sub f { print wantarray ? \"L\" : \"S\"; return (3,4); } foreach (f()) { print $_; }",
+    "status": 0,
+    "stdout": "L34",
+    "stderr": ""
+  },
+  {
+    "name": "for-list-evaluate-once",
+    "source": "my $n=0; sub f { $n++; return (1,2); } for (f()) { print $_; } print $n;",
+    "status": 0,
+    "stdout": "121",
+    "stderr": ""
+  },
+  {
+    "name": "for-next",
+    "source": "for (1,2,3) { next if $_==2; print $_; }",
+    "status": 0,
+    "stdout": "13",
+    "stderr": ""
+  },
+  {
+    "name": "for-last",
+    "source": "for (1,2,3) { last if $_==2; print $_; } print \"end\";",
+    "status": 0,
+    "stdout": "1end",
+    "stderr": ""
+  },
+  {
+    "name": "for-redo",
+    "source": "my $r=0; for (1,2) { print $_; if ($r==0) { $r=1; redo; } }",
+    "status": 0,
+    "stdout": "112",
+    "stderr": ""
+  },
+  {
+    "name": "for-redo-my",
+    "source": "my $r=0; for (1,2) { my $x; print defined $x ? \"D\" : \"U\"; $x=7; if ($r==0) { $r=1; redo; } }",
+    "status": 0,
+    "stdout": "UUU",
+    "stderr": ""
+  },
+  {
+    "name": "while-next",
+    "source": "my $i=0; while ($i<4) { $i++; next if $i==2; print $i; }",
+    "status": 0,
+    "stdout": "134",
+    "stderr": ""
+  },
+  {
+    "name": "while-last",
+    "source": "my $i=0; while (1) { $i++; last if $i==3; print $i; }",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "while-redo-condition",
+    "source": "my $c=0; my $r=0; while (++$c<3) { print $c; if ($r==0) { $r=1; redo; } } print $c;",
+    "status": 0,
+    "stdout": "1123",
+    "stderr": ""
+  },
+  {
+    "name": "while-redo-my",
+    "source": "my $i=0; while ($i<3) { my $n; print defined $n ? \"D\" : \"U\"; $n=9; $i++; redo if $i<3; }",
+    "status": 0,
+    "stdout": "UUU",
+    "stderr": ""
+  },
+  {
+    "name": "next-unwinds-scopes",
+    "source": "my $i=0; while ($i<3) { my $x=\"temp\"; $i++; if ($i==2) { my $y=\"inner\"; next; } print $x; } print $i;",
+    "status": 0,
+    "stdout": "temptemp3",
+    "stderr": ""
+  },
+  {
+    "name": "last-unwinds-scopes",
+    "source": "my $x=9; while (1) { my $x=2; if (1) { my $y=3; last; } } print $x;",
+    "status": 0,
+    "stdout": "9",
+    "stderr": ""
+  },
+  {
+    "name": "bare-last",
+    "source": "{ print 1; last; print 2; } print 3;",
+    "status": 0,
+    "stdout": "13",
+    "stderr": ""
+  },
+  {
+    "name": "bare-next",
+    "source": "{ print 1; next; print 2; } print 3;",
+    "status": 0,
+    "stdout": "13",
+    "stderr": ""
+  },
+  {
+    "name": "bare-redo",
+    "source": "my $i=0; { my $x; print defined $x ? \"D\" : \"U\"; $x=8; $i++; redo if $i<3; }",
+    "status": 0,
+    "stdout": "UUU",
+    "stderr": ""
+  },
+  {
+    "name": "bare-target-inner",
+    "source": "for (1,2) { { last; print \"bad\"; } print $_; }",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "return-restores-global",
+    "source": "$x=9; sub f { for $x (1,2) { return $x; } } print f(),$x;",
+    "status": 0,
+    "stdout": "19",
+    "stderr": ""
+  },
+  {
+    "name": "return-restores-lexical",
+    "source": "my $x=9; sub f { for $x (1,2) { return $x; } } print f(),$x;",
+    "status": 0,
+    "stdout": "19",
+    "stderr": ""
+  },
+  {
+    "name": "return-list-from-loop",
+    "source": "sub f { for (1,2) { return (3,4); } } my @a=f(); print @a;",
+    "status": 0,
+    "stdout": "34",
+    "stderr": ""
+  },
+  {
+    "name": "return-captured-iterator",
+    "source": "sub f { for my $x (3,4) { return sub { return $x; }; } } my $g=f(); print $g->();",
+    "status": 0,
+    "stdout": "3",
+    "stderr": ""
+  },
+  {
+    "name": "recursive-iterator",
+    "source": "sub f { for my $x (1,2) { print $_[0],$x; if ($_[0]>0) { f($_[0]-1); } } return 0; } f(2);",
+    "status": 0,
+    "stdout": "2111010212010222110102120102",
+    "stderr": ""
+  },
+  {
+    "name": "outer-iterator-after-call",
+    "source": "my $x=9; sub f { for $x (3,4) { print $x; return 0; } } for $x (1,2) { f(); print $x; } print $x;",
+    "status": 0,
+    "stdout": "31329",
+    "stderr": ""
+  },
+  {
+    "name": "sub-next",
+    "source": "sub f { next; } for (1,2) { print $_; f(); print \"bad\"; } print \"done\";",
+    "status": 0,
+    "stdout": "12done",
+    "stderr": ""
+  },
+  {
+    "name": "sub-last",
+    "source": "sub f { last; } for (1,2) { print $_; f(); print \"bad\"; } print \"done\";",
+    "status": 0,
+    "stdout": "1done",
+    "stderr": ""
+  },
+  {
+    "name": "sub-redo",
+    "source": "my $r=0; sub f { if (!$r) { $r=1; redo; } } for (1,2) { print $_; f(); }",
+    "status": 0,
+    "stdout": "112",
+    "stderr": ""
+  },
+  {
+    "name": "nested-sub-next",
+    "source": "sub f { g(); } sub g { next; } for (1,2) { print $_; f(); print \"bad\"; } print \"done\";",
+    "status": 0,
+    "stdout": "12done",
+    "stderr": ""
+  },
+  {
+    "name": "unless-else",
+    "source": "unless (0) { print 1; } else { print 2; } unless (1) { print 3; } else { print 4; }",
+    "status": 0,
+    "stdout": "14",
+    "stderr": ""
+  },
+  {
+    "name": "unless-elsif",
+    "source": "unless (1) { print 1; } elsif (1) { print 2; } else { print 3; }",
+    "status": 0,
+    "stdout": "2",
+    "stderr": ""
+  },
+  {
+    "name": "until",
+    "source": "my $x=0; until ($x==3) { print $x++; }",
+    "status": 0,
+    "stdout": "012",
+    "stderr": ""
+  },
+  {
+    "name": "until-next-last",
+    "source": "my $x=0; until ($x==9) { $x++; next if $x==2; last if $x==4; print $x; }",
+    "status": 0,
+    "stdout": "13",
+    "stderr": ""
+  },
+  {
+    "name": "post-if",
+    "source": "print \"a\" if 1; print \"b\" if 0; print \"c\" unless 0; print \"d\" unless 1;",
+    "status": 0,
+    "stdout": "ac",
+    "stderr": ""
+  },
+  {
+    "name": "post-while",
+    "source": "my $i=0; print $i++ while $i<3;",
+    "status": 0,
+    "stdout": "012",
+    "stderr": ""
+  },
+  {
+    "name": "post-until",
+    "source": "my $i=0; print $i++ until $i==3;",
+    "status": 0,
+    "stdout": "012",
+    "stderr": ""
+  },
+  {
+    "name": "post-for-alias",
+    "source": "my @a=(1,2); $_++ for @a; print @a;",
+    "status": 0,
+    "stdout": "23",
+    "stderr": ""
+  },
+  {
+    "name": "post-for-next",
+    "source": "next for (1,2); print \"done\";",
+    "status": 0,
+    "stdout": "done",
+    "stderr": ""
+  },
+  {
+    "name": "post-for-last",
+    "source": "last for (1,2); print \"done\";",
+    "status": 0,
+    "stdout": "done",
+    "stderr": ""
+  },
+  {
+    "name": "post-for-return",
+    "source": "sub f { return $_ for (3,4); return 9; } print f();",
+    "status": 0,
+    "stdout": "3",
+    "stderr": ""
+  },
+  {
+    "name": "post-while-next-outer",
+    "source": "my $i=0; while (++$i<4) { next while $i==2; print $i; }",
+    "status": 0,
+    "stdout": "13",
+    "stderr": ""
+  },
+  {
+    "name": "post-while-last-outer",
+    "source": "while (1) { print \"a\"; last while 1; print \"bad\"; } print \"b\";",
+    "status": 0,
+    "stdout": "ab",
+    "stderr": ""
+  },
+  {
+    "name": "post-while-outside",
+    "source": "last while 1;",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Can't \"last\" outside a loop block at case.pl line 1.\n"
+  },
+  {
+    "name": "outside-last",
+    "source": "last;",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Can't \"last\" outside a loop block at case.pl line 1.\n"
+  },
+  {
+    "name": "outside-next",
+    "source": "next;",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Can't \"next\" outside a loop block at case.pl line 1.\n"
+  },
+  {
+    "name": "outside-redo",
+    "source": "redo;",
+    "status": 255,
+    "stdout": "",
+    "stderr": "Can't \"redo\" outside a loop block at case.pl line 1.\n"
+  },
+  {
+    "name": "for-argument-alias",
+    "source": "sub f { for (@_) { $_++; } } my @a=(1,2); f(@a); print @a;",
+    "status": 0,
+    "stdout": "23",
+    "stderr": ""
+  },
+  {
+    "name": "tail-bare-list",
+    "source": "sub f { { (1,2); } } my @a=f(); print @a;",
+    "status": 0,
+    "stdout": "12",
+    "stderr": ""
+  },
+  {
+    "name": "tail-bare-call-context",
+    "source": "sub f { print wantarray ? \"L\" : \"S\"; return (1,2); } sub g { { f(); } } my @a=g(); print @a;",
+    "status": 0,
+    "stdout": "L12",
+    "stderr": ""
+  },
+  {
+    "name": "warn-modifier",
+    "source": "warn \"x\n\" if 1; print \"ok\";",
+    "status": 0,
+    "stdout": "ok",
+    "stderr": "x\n"
+  },
+  {
+    "name": "die-modifier",
+    "source": "die \"hello\" if 0; print \"ok\";",
+    "status": 0,
+    "stdout": "ok",
+    "stderr": ""
+  },
+  {
+    "name": "bare-last-value",
+    "source": "sub f { { 1; last; } } print \"[\",f(),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "bare-next-value",
+    "source": "sub f { { 1; next; } } print \"[\",f(),\"]\";",
+    "status": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "name": "sub-next-pending-value",
+    "source": "my $i=0; sub f { next; } while (++$i<3) { my $n=2+f(); print \"bad\"; } print $i;",
+    "status": 0,
+    "stdout": "3",
+    "stderr": ""
+  },
+  {
+    "name": "sub-next-postwhile",
+    "source": "my $i=0; my $g; sub f { my $x=7; $g=sub { $x }; next; } while (++$i<3) { my $y=8; f() while 1; print \"bad\"; } print $i,$g->();",
+    "status": 0,
+    "stdout": "37",
+    "stderr": ""
+  },
+  {
+    "name": "for-my-list-outer-lvalue",
+    "source": "my $x=9; for my $x ($x) { $x++; } print $x;",
+    "status": 0,
+    "stdout": "10",
+    "stderr": ""
+  },
+  {
+    "name": "for-redo-postinc",
+    "source": "my $n=0; for (1,2) { print $_; redo if $n++==0; }",
+    "status": 0,
+    "stdout": "112",
+    "stderr": ""
+  },
+  {
+    "name": "copy-readonly-undef-my",
+    "source": "for (undef) { my $x=$_; $x++; print $x; }",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  },
+  {
+    "name": "copy-readonly-undef-assign",
+    "source": "my $x; for (undef) { $x=$_; } $x++; print $x;",
+    "status": 0,
+    "stdout": "1",
+    "stderr": ""
+  }
+]

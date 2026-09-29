@@ -2,7 +2,7 @@
 ; Keys and values are distinct owners. Enumeration order is not a language promise.
 pp_hvref:
     BIT 2,(IX+1)
-    JP Z,m17_hvref_ready
+    JR Z,m17_hvref_ready
     CALL m3_target
     CALL pv_release_value
     LD B,6
@@ -25,17 +25,17 @@ m17_hash_target:
     JP m14_av_read
 pp_hash:
     LD A,0
-    JP m17_enumerate
+    JR m17_enumerate
 pp_keys:
     LD A,1
-    JP m17_enumerate
+    JR m17_enumerate
 pp_values:
     LD A,2
 m17_enumerate:
     LD (HASH_MODE),A
     CALL m14_av_binding
     CALL m15_list_context
-    JP NZ,m17_hash_list
+    JR NZ,m17_hash_list
     LD HL,(AV_LENGTH)
     SRL H
     RR L
@@ -55,7 +55,7 @@ m17_enum_loop:
     PUSH BC
     LD A,(HASH_MODE)
     CP 2
-    JP Z,m17_enum_value
+    JR Z,m17_enum_value
     EX DE,HL
     CALL m11_clone
     CALL push_owned_sv
@@ -70,7 +70,7 @@ m17_enum_value:
     PUSH BC
     LD A,(HASH_MODE)
     CP 1
-    JP Z,m17_enum_next
+    JR Z,m17_enum_next
     EX DE,HL
     CALL push_sv
 m17_enum_next:
@@ -78,7 +78,7 @@ m17_enum_next:
     POP HL
     DEC BC
     DEC BC
-    JP m17_enum_loop
+    JR m17_enum_loop
 ; HASH_KEY is a borrowed immutable PV ID. AV_* is current HV. Returns HL value
 ; cell or 0. No insertion. AV_INDEX is the vector offset of the key ID.
 m17_find:
@@ -96,7 +96,7 @@ m17_find_loop:
     LD BC,(HASH_SCAN_LEFT)
     LD A,B
     OR C
-    JP Z,m17_not_found
+    JR Z,m17_not_found
     LD HL,(HASH_CURSOR)
     LD E,(HL)
     INC HL
@@ -108,19 +108,19 @@ m17_find_loop:
     OR A
     SBC HL,BC
     POP HL
-    JP NZ,m17_find_next
+    JR NZ,m17_find_next
     LD DE,(HASH_QUERY)
 m17_compare_bytes:
     LD A,B
     OR C
-    JP Z,m17_found
+    JR Z,m17_found
     LD A,(DE)
     CP (HL)
-    JP NZ,m17_find_next
+    JR NZ,m17_find_next
     INC HL
     INC DE
     DEC BC
-    JP m17_compare_bytes
+    JR m17_compare_bytes
 m17_find_next:
     LD HL,(HASH_CURSOR)
     LD DE,4
@@ -134,7 +134,7 @@ m17_find_next:
     DEC HL
     DEC HL
     LD (HASH_SCAN_LEFT),HL
-    JP m17_find_loop
+    JR m17_find_loop
 m17_found:
     LD HL,(HASH_CURSOR)
     INC HL
@@ -184,9 +184,9 @@ pp_helem:
     CALL m17_key_from_stack
     LD A,(IX+1)
     AND 3
-    JP Z,m17_helem_read
+    JR Z,m17_helem_read
     CALL m17_hash_target
-    JP m17_helem_find
+    JR m17_helem_find
 m17_helem_read:
     CALL m14_av_binding
 m17_helem_find:
@@ -196,11 +196,11 @@ m17_helem_find:
     CALL Z,m17_find
     LD A,H
     OR L
-    JP NZ,m17_helem_value
+    JR NZ,m17_helem_value
     BIT 1,(IX+1)
     JP NZ,m17_new_alias
     LD HL,0
-    JP m17_key_result
+    JR m17_key_result
 m17_helem_value:
     LD E,(HL)
     INC HL
@@ -225,14 +225,14 @@ pp_exists:
     CALL pop_sv
     CALL sv_release
     POP AF
-    JP m17_exists_boolean
+    JR m17_exists_boolean
 pp_delete:
     CALL m17_key_from_stack
     CALL m14_av_binding
     CALL m17_find
     LD A,H
     OR L
-    JP Z,m17_key_result
+    JR Z,m17_key_result
     LD E,(HL)
     INC HL
     LD D,(HL)
@@ -259,7 +259,7 @@ pp_delete:
     ADD HL,DE
     LD A,B
     OR C
-    JP Z,m17_delete_moved
+    JR Z,m17_delete_moved
     LDIR
 m17_delete_moved:
     XOR A
@@ -271,7 +271,7 @@ m17_delete_moved:
     INC DE
     LD (DE),A
     POP HL
-    JP m17_key_owned_result
+    JR m17_key_owned_result
 ; A nonzero / Z flag from exists -> Perl's canonical boolean.
 m17_exists_boolean:
     JP Z,m4_compare_false
@@ -315,7 +315,7 @@ m17_assign_pair:
     CALL m14_copy_value
     CALL pop_sv
     CALL sv_release
-    JP m17_assign_pair
+    JR m17_assign_pair
 ; Deferred hash alias owns the HV and a snapshot of its key, not an entry address.
 m17_new_alias:
     LD HL,(AV_ID)
@@ -353,7 +353,7 @@ m17_read_alias:
     CALL m17_find
     LD A,H
     OR L
-    JP Z,m15_read_alias_missing_direct
+    JR Z,m15_read_alias_missing_direct
     LD E,(HL)
     INC HL
     LD D,(HL)

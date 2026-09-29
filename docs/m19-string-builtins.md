@@ -1,5 +1,7 @@
 # M19：文字列の検査と切り出しの契約
 
+**これはM19時点の契約。** 現在は[ABI21](review-corrections.md)で2/3引数substrの代入先・引数・foreach・参照経由の更新にも対応する。末尾の対象外・未検証の記述はM19当時のもの。
+
 参照版はPerl 5.44.0、ABIは19。[M18](m18-references.md)へlength・index・substr・joinを追加する。lexer、parser、OP生成、実行処理はZ80命令。ホストはビルド・試験・観測を担う。[実施記録](development/m19.md)、[計画](post-m12-implementation-plan.md)。
 
 ## 対応する構文

@@ -30,18 +30,18 @@ m2_validate:
     LD HL,(LEX_LINE)
     LD (ERROR_LINE),HL
     CALL m2_take
-    JP C,m2_validate_done
+    JR C,m2_validate_done
     CP 9
-    JP Z,m2_validate
+    JR Z,m2_validate
     CP 10
-    JP Z,m2_validate
+    JR Z,m2_validate
     CP 13
-    JP Z,m2_validate
+    JR Z,m2_validate
     CP 32
     JP C,m2_error_lexical
     CP 127
     JP NC,m2_error_lexical
-    JP m2_validate
+    JR m2_validate
 m2_validate_done:
     LD HL,SOURCE_BASE
     LD (LEX_PTR),HL
@@ -65,6 +65,7 @@ m2_validate_done:
     LD (PARSER_SP),HL
     LD (PARSER_HIGH_WATER),HL
     CALL m2_parse
+    CALL gc_collect
     ; The complete parse succeeded. Only now enter the M3 runops runtime.
     JP boot
 
@@ -74,7 +75,7 @@ m2_peek:
     LD DE,(SRC_LIMIT)
     OR A
     SBC HL,DE
-    JP NC,m2_eof
+    JR NC,m2_eof
     ADD HL,DE
     LD A,(HL)
     OR A
@@ -90,7 +91,7 @@ m2_take:
     INC HL
     LD (LEX_PTR),HL
     CP 10
-    JP NZ,m2_take_done
+    JR NZ,m2_take_done
     LD HL,(LEX_LINE)
     INC HL
     LD (LEX_LINE),HL
@@ -108,26 +109,26 @@ m2_lex:
     OR A
     JP NZ,m10_quote_next
     CALL m2_peek
-    JP C,m2_token_start
+    JR C,m2_token_start
     CP 32
-    JP Z,m2_skip
+    JR Z,m2_skip
     CP 9
-    JP Z,m2_skip
+    JR Z,m2_skip
     CP 10
-    JP Z,m2_skip
+    JR Z,m2_skip
     CP 13
-    JP Z,m2_skip
+    JR Z,m2_skip
     CP 35
-    JP NZ,m2_token_start
+    JR NZ,m2_token_start
 m2_comment:
     CALL m2_take
-    JP C,m2_token_start
+    JR C,m2_token_start
     CP 10
-    JP NZ,m2_comment
-    JP m2_lex
+    JR NZ,m2_comment
+    JR m2_lex
 m2_skip:
     CALL m2_take
-    JP m2_lex
+    JR m2_lex
 m2_token_start:
     XOR A
     LD (NAME_SIGIL),A
@@ -166,7 +167,7 @@ m2_token_start:
     CP 36
     JP Z,m18_scalar_token
     CP 48
-    JP C,m3_lex_operator
+    JR C,m3_lex_operator
     CP 58
     JP C,m3_integer_token
 m3_lex_operator:
@@ -208,22 +209,24 @@ m3_lex_operator:
 m2_semicolon:
     CALL m2_take
     LD A,TOK_SEMI
-    JP m2_emit_token
+    JR m2_emit_token
 m2_comma:
     CALL m2_take
     LD A,TOK_COMMA
-    JP m2_emit_token
+    JR m2_emit_token
 m2_lparen:
     CALL m2_take
     LD A,TOK_LPAREN
-    JP m2_emit_token
+    JR m2_emit_token
 m2_rparen:
     CALL m2_take
     LD A,TOK_RPAREN
-    JP m2_emit_token
+    JR m2_emit_token
 m2_token_eof:
     LD A,TOK_EOF
 m2_emit_token:
+    CP 255
+    JP Z,m2_error_unsupported
     CP TOK_LENGTH
     JP Z,m19_length_keyword
     CP TOK_INDEX
@@ -270,17 +273,17 @@ m2_emit_raw:
 ; Carry iff A is ASCII [a-zA-Z0-9_]. A itself is preserved.
 m2_is_word:
     CP 95
-    JP Z,m2_word_yes
+    JR Z,m2_word_yes
     CP 48
-    JP C,m2_word_no
+    JR C,m2_word_no
     CP 58
     RET C
     CP 65
-    JP C,m2_word_no
+    JR C,m2_word_no
     CP 91
     RET C
     CP 97
-    JP C,m2_word_no
+    JR C,m2_word_no
     CP 123
     RET C
 m2_word_no:
@@ -297,7 +300,7 @@ m2_word_loop:
     CALL m2_peek
     JP C,m2_word_end
     CALL m2_is_word
-    JP C,m2_word_loop
+    JR C,m2_word_loop
 INCLUDE "../m6-lexer.inc"
 INCLUDE "string-lexer.inc"
 m2_append_byte:
@@ -314,16 +317,7 @@ m2_append_byte:
     LD (CONST_PTR),HL
     RET
 m2_string_end:
-    LD HL,(IMAGE_SV_COUNT)
-    INC HL
-    LD DE,SV_CAPACITY+1
-    OR A
-    SBC HL,DE
-    JP NC,m2_error_sv_capacity
-    ADD HL,DE
-    LD (IMAGE_SV_COUNT),HL
-    LD (TOKEN_VALUE),HL
-    CALL resolve_sv
+    CALL m3_new_constant
     LD (HL),SV_PV
     INC HL
     LD (HL),0
@@ -359,7 +353,7 @@ m2_parse:
     RET Z
     LD A,(HAVE_TOKEN)
     OR A
-    JP NZ,m2_have_token
+    JR NZ,m2_have_token
     CALL m2_lex
     LD A,1
     LD (HAVE_TOKEN),A
@@ -369,12 +363,12 @@ m2_have_token:
     LD DE,YYPACT_NINF
     OR A
     SBC HL,DE
-    JP Z,m2_default_action
+    JR Z,m2_default_action
     ADD HL,DE
     LD DE,(TOKEN_KIND)
     ADD HL,DE
     CALL m2_checked_table
-    JP NC,m2_default_action
+    JR NC,m2_default_action
     LD A,H
     OR L
     JP Z,m2_error_syntax
@@ -385,19 +379,19 @@ m2_have_token:
     POP HL
     JP Z,m2_error_syntax
     BIT 7,H
-    JP Z,m2_shift
+    JR Z,m2_shift
     EX DE,HL
     LD HL,0
     OR A
     SBC HL,DE
-    JP m2_reduce
+    JR m2_reduce
 m2_default_action:
     LD HL,(PARSE_STATE)
     CALL m14_read_yydefact
     LD A,H
     OR L
     JP Z,m2_error_syntax
-    JP m2_reduce
+    JR m2_reduce
 m2_shift:
     PUSH HL
     CALL m2_clear_sem
@@ -409,7 +403,7 @@ m2_shift:
     CALL m2_push_frame
     XOR A
     LD (HAVE_TOKEN),A
-    JP m2_parse
+    JR m2_parse
 m2_reduce:
     LD (REDUCE_RULE),HL
     LD A,L
@@ -449,7 +443,7 @@ m2_reduce:
     LD DE,(PARSE_STATE)
     ADD HL,DE
     CALL m2_checked_table
-    JP C,m2_goto_ready
+    JR C,m2_goto_ready
     LD HL,(RULE_LHS)
     CALL m14_read_yydefgoto
 m2_goto_ready:
@@ -469,7 +463,7 @@ m2_table_word:
 m2_checked_table:
     LD (CHECK_EXPECTED),DE
     BIT 7,H
-    JP NZ,m2_table_miss
+    JR NZ,m2_table_miss
     PUSH HL
     LD DE,YYLAST+1
     OR A
@@ -482,7 +476,7 @@ m2_checked_table:
     OR A
     SBC HL,DE
     POP HL
-    JP NZ,m2_table_miss
+    JR NZ,m2_table_miss
     CALL m14_read_yytable
     SCF
     RET
@@ -522,7 +516,7 @@ m2_push_frame:
     OR A
     SBC HL,DE
     POP HL
-    JP C,m2_frame_done
+    JR C,m2_frame_done
     LD (PARSER_HIGH_WATER),HL
 m2_frame_done:
     LD HL,(NEW_STATE)

@@ -9,20 +9,20 @@ fold_fragment:
     CP OP_ADD
     RET C
     CP OP_NEGATE+1
-    JP C,fold_kind_ready
+    JR C,fold_kind_ready
     CP OP_EQ
     RET C
     CP OP_GE+1
-    JP C,fold_kind_ready
+    JR C,fold_kind_ready
     CP OP_NCMP
-    JP Z,fold_kind_ready
+    JR Z,fold_kind_ready
     LD C,0
     CP OP_CONCAT
-    JP Z,fold_kind_ready
+    JR Z,fold_kind_ready
     CP OP_LENGTH
-    JP Z,fold_kind_ready
+    JR Z,fold_kind_ready
     CP OP_STRING_JOIN
-    JP Z,fold_kind_ready
+    JR Z,fold_kind_ready
     CP OP_NOT
     RET C
     CP OP_SCMP+1
@@ -35,16 +35,16 @@ fold_check:
     LD DE,(SEM_ROOT)
     OR A
     SBC HL,DE
-    JP Z,fold_checked
+    JR Z,fold_checked
     ADD HL,DE
     CALL resolve_op
     PUSH HL
     POP IX
     LD A,(HL)
     CP OP_MARK
-    JP Z,fold_check_next
+    JR Z,fold_check_next
     CP OP_LIST
-    JP Z,fold_check_list
+    JR Z,fold_check_list
     CP OP_CONST
     RET NZ
     LD L,(IX+10)
@@ -55,7 +55,7 @@ fold_check:
     CALL resolve_sv
     LD A,(FOLD_NUMERIC)
     OR A
-    JP Z,fold_check_value
+    JR Z,fold_check_value
     LD A,(HL)
     CP SV_IV
     RET NZ
@@ -69,21 +69,21 @@ fold_check_value:
 fold_check_next:
     LD L,(IX+4)
     LD H,(IX+5)
-    JP fold_check
+    JR fold_check
 fold_check_list:
     LD A,(FOLD_NUMERIC)
     OR A
-    JP Z,fold_check_next
+    JR Z,fold_check_next
     ; An empty scalar list produces undef, not a numeric constant. In
     ; particular, never execute 1/() during compilation of a dead branch.
     LD A,(IX+6)
     OR (IX+7)
     RET Z
-    JP fold_check_next
+    JR fold_check_next
 fold_checked:
     LD A,(NODE_KIND)
     CP OP_DIVIDE
-    JP NZ,fold_evaluate
+    JR NZ,fold_evaluate
     LD HL,(FOLD_LAST)
     LD A,H
     OR L
@@ -103,12 +103,13 @@ fold_run:
     CALL call_handler
     LD A,H
     OR L
-    JP NZ,fold_run
+    JR NZ,fold_run
     XOR A
     LD (FOLD_ACTIVE),A
     CALL pop_sv
     PUSH HL
     CALL fold_result_flags
+    CALL gc_free_fragment
     LD HL,(SEM_ROOT)
     LD A,OP_CONST
     CALL m14_rekind
@@ -123,7 +124,7 @@ fold_run:
     LD (IX+7),A
     LD HL,(SEM_ROOT)
     LD (SEM_FIRST),HL
-    RET
+    JP gc_collect
 fold_sv_alloc:
     LD HL,(TOKEN_VALUE)
     PUSH HL
@@ -139,7 +140,7 @@ fold_sv_zero:
     LD (HL),1
     POP HL
     LD (TOKEN_VALUE),HL
-    LD HL,(IMAGE_SV_COUNT)
+    LD HL,(GC_ALLOC_ID)
     RET
 fold_pv_alloc:
     LD HL,(CONST_PTR)
@@ -173,14 +174,14 @@ fold_clear_unit:
 fold_result_flags:
     LD A,(NODE_KIND)
     CP OP_NOT
-    JP Z,fold_boolean
+    JR Z,fold_boolean
     CP OP_DEFINED
-    JP Z,fold_boolean
+    JR Z,fold_boolean
     CP OP_SEQ
-    JP C,fold_numeric_boolean
+    JR C,fold_numeric_boolean
     CP OP_SCMP
     RET NC
-    JP fold_boolean
+    JR fold_boolean
 fold_numeric_boolean:
     CP OP_EQ
     RET C
@@ -197,7 +198,7 @@ fold_boolean:
 fold_argument_copy:
     PUSH HL
     CALL sv_is_dynamic
-    JP C,fold_argument_same
+    JR C,fold_argument_same
     CALL resolve_sv
     LD DE,6
     ADD HL,DE
@@ -232,6 +233,24 @@ fold_return_copy:
 fold_redefined_warning:
     LD HL,fold_msg_redefined
     CALL m2_write_message
+    CALL fold_print_name
+    LD HL,fold_msg_redefined_end
+    CALL m2_write_message
+    LD IX,(RHS_PTR)
+    LD L,(IX+10)
+    LD H,(IX+11)
+fold_warning_location:
+    PUSH HL
+    LD HL,m2_msg_location
+    CALL m2_write_message
+    POP HL
+    CALL m6_unsigned
+    LD HL,m2_msg_end
+    JP m2_write_message
+fold_msg_redefined: DB "Constant subroutine ",0
+fold_msg_redefined_end: DB " redefined",0
+
+fold_print_name:
     LD HL,(SUB_DEF_ID)
     CALL m11_function_address
     LD E,(HL)
@@ -254,16 +273,5 @@ fold_warning_name:
     DEC BC
     LD A,B
     OR C
-    JP NZ,fold_warning_name
-    LD HL,fold_msg_redefined_end
-    CALL m2_write_message
-    LD HL,m2_msg_location
-    CALL m2_write_message
-    LD IX,(RHS_PTR)
-    LD L,(IX+10)
-    LD H,(IX+11)
-    CALL m6_unsigned
-    LD HL,m2_msg_end
-    JP m2_write_message
-fold_msg_redefined: DB "Constant subroutine ",0
-fold_msg_redefined_end: DB " redefined",0
+    JR NZ,fold_warning_name
+    RET

@@ -16,10 +16,10 @@ m20_sort_find_loop:
     LD A,(IY+7)
     AND 3
     CP 2
-    JP Z,m20_found_sort
+    JR Z,m20_found_sort
     PUSH IY
     POP HL
-    JP m20_sort_find_loop
+    JR m20_sort_find_loop
 m20_found_sort:
     SCF
     RET
@@ -30,7 +30,7 @@ m20_expression_context:
     PUSH IY
     CALL m20_find_sort
     LD A,1
-    JP C,m20_expression_ready
+    JR C,m20_expression_ready
     CALL m15_current_context
 m20_expression_ready:
     POP IY
@@ -66,16 +66,16 @@ m20_return_unwind:
     LD DE,(LIST_SORT_B)
     OR A
     SBC HL,DE
-    JP Z,m20_return_ready
+    JR Z,m20_return_ready
     CALL m16_pop_loop
-    JP m20_return_unwind
+    JR m20_return_unwind
 m20_return_ready:
     LD L,(IY+20)
     LD H,(IY+21)
     RET
 m20_enter_context:
     BIT 5,(IX+1)
-    JP NZ,m20_expression_context
+    JR NZ,m20_expression_context
     BIT 6,(IX+1)
     LD A,2
     RET NZ
@@ -94,7 +94,7 @@ m20_block_start:
     RET Z
     CALL m20_find_frame
     JP NC,error_op
-    JP m20_empty_capture
+    JR m20_empty_capture
 m20_empty_capture:
     LD L,(IY+28)
     LD H,(IY+29)

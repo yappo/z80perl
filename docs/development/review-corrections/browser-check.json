@@ -1,0 +1,53 @@
+{
+  "date": "2026-09-29",
+  "method": "Manual UI operations through Codex in-app browser; DOM and exported execution JSON inspected. The rendered page was also visually inspected. Screenshots were viewed in the session but are not archived in this file.",
+  "url": "http://127.0.0.1:8080/",
+  "abi": 21,
+  "binarySha256": "9fb238830e3763e9c8c8bb94adf2a8572e55d942b406f185432c8790cd03de92",
+  "checks": [
+    {
+      "name": "sort with configurable execution budget",
+      "source": "my @a;my $n=64;while($n){push @a,$n;$n--;}print sort {$a<=>$b} @a;",
+      "smallBudget": {"maxTstates": 20000000, "status": "timeout", "exitCode": null},
+      "largeBudget": {"maxTstates": 150000000, "status": "normal", "tstates": 85180326, "traceCount": 14902, "traceTruncated": true, "poolHighWater": 71, "heapHighWaterBytes": 280},
+      "verified": "Displayed actual configured limit; larger limit completed with numbers 1 through 64 concatenated in order. This input differs from the pre-repair join-based resource probe."
+    },
+    {
+      "name": "parse, OP step, substring alias and output channels",
+      "source": "my $s=\"abc\";sub f{$_[0]=\"X\"}f(substr($s,0,1));my $r=\\substr($s,1,1);$$r=\"YZ\";print $s;warn \"check\\n\";",
+      "verified": "Parsed without executing an OP, stepped OP 1, continued to normal completion; expanded variable/temporary view showed the substring target, descriptor, reference and last-read value.",
+      "stdout": "XYZc",
+      "stderr": "check\n",
+      "tstates": 1407433,
+      "opCount": 37,
+      "alias": {"id": 258, "target": 257, "offset": 1, "length": 2, "cachedValue": "b", "cacheMeaning": "last read; not necessarily the current target contents"},
+      "poolLive": 4,
+      "poolHighWater": 6,
+      "heapUsedBytes": 33,
+      "heapHighWaterBytes": 47
+    },
+    {
+      "name": "manual pause and stop",
+      "source": "while(1){}",
+      "maxTstates": 150000000,
+      "verified": "Run, pause and stop controls produced paused and stopped UI states."
+    },
+    {
+      "name": "invalid budget",
+      "value": 0,
+      "message": "実行上限には1以上の整数を入力してください。"
+    },
+    {
+      "name": "readonly boolean through argument",
+      "source": "my $n=1;sub f{$_[0]=2}f($n==1);",
+      "maxTstates": 20000000,
+      "status": "abnormal",
+      "exitCode": 50,
+      "stdout": "",
+      "stderr": "Modification of a read-only value attempted at case.pl line 1.\n",
+      "tstates": 700367,
+      "verified": "Runtime error banner, stderr, STORE as current OP and execution JSON agreed."
+    }
+  ],
+  "limitations": ["One desktop browser environment; other browsers and mobile layouts were not tested.", "Execution record was inspected through the JSON modal; it is not a browser download."]
+}

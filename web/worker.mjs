@@ -26,7 +26,7 @@ onmessage = async ({ data }) => {
     if (!metadata || !binary) throw new Error('Runtime is not ready');
     if (data.type === 'new') {
       cancelTimer(); job = data.job; session = null;
-      session = new ExecutionSession(metadata, binary, data.source);
+      session = new ExecutionSession(metadata, binary, data.source, {maxTstates:data.maxTstates});
       session.start(data.mode); snapshot(); timer = setTimeout(pump, 0); return;
     }
     if (data.type === 'reset') { cancelTimer(); job = data.job; session = null; send('reset'); return; }

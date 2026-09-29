@@ -4,6 +4,8 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {hash} from '../m7/snapshot.mjs';
+import {evidenceDestination,publishEvidence} from '../shared/evidence.mjs';
+const destination=evidenceDestination(process.argv.slice(2),'constant-folding');
 const out='build/constant-folding';fs.mkdirSync(out,{recursive:true});
 const fd=fs.openSync(out+'/validation.log','w');
 const result=spawnSync(process.execPath,['tools/m21/record.mjs'],{stdio:['ignore',fd,fd],env:{...process.env,NO_COLOR:'1'}});
@@ -45,9 +47,7 @@ const files={
  'dependency-tests.json':'build/m20/dependency-tests.json',
  ...Object.fromEntries(['interpreter.bin','interpreter.sym','build-report.json','parser-report.json','memory-map.json'].map(n=>[n,'build/m20/'+n])),
 };
-if(process.argv.includes('--save')){
- const dest='docs/development/results/constant-folding';fs.mkdirSync(dest,{recursive:true});
- for(const [name,file]of Object.entries(files))fs.copyFileSync(file,dest+'/'+name);
- fs.writeFileSync(dest+'/manifest.json',JSON.stringify({command:'node tools/constant-folding/record.mjs --save',files:Object.fromEntries(Object.keys(files).map(n=>[n,hash(dest+'/'+n)]))},null,2)+'\n');
+if(destination){
+ publishEvidence(destination,files,{command:'node tools/constant-folding/record.mjs --save',source:summary.source});
 }
 console.log(JSON.stringify({passed:summary.passed,total:summary.total,comparisons:summary.referenceComparisons,focused:summary.focusedComparisons,knownDifferences:summary.referenceKnownDifferences,binary:summary.binarySha256}));

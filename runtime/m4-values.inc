@@ -5,21 +5,21 @@ pp_compare:
     LD A,H
     XOR D
     BIT 7,A
-    JP NZ,m4_compare_signs
+    JR NZ,m4_compare_signs
     OR A
     SBC HL,DE
-    JP Z,m4_compare_equal
-    JP C,m4_compare_less
-    JP m4_compare_greater
+    JR Z,m4_compare_equal
+    JR C,m4_compare_less
+    JR m4_compare_greater
 m4_compare_signs:
     BIT 7,H
-    JP NZ,m4_compare_less
+    JR NZ,m4_compare_less
 m4_compare_greater:
     LD C,2
-    JP m4_compare_result
+    JR m4_compare_result
 m4_compare_less:
     LD C,1
-    JP m4_compare_result
+    JR m4_compare_result
 m4_compare_equal:
     LD C,0
 m4_compare_result:
@@ -29,52 +29,53 @@ m4_compare_result:
     CP OP_SCMP
     JP Z,m13_threeway
     CP OP_SEQ
-    JP C,m13_compare_kind_ready
+    JR C,m13_compare_kind_ready
     SUB OP_SEQ-OP_EQ
 m13_compare_kind_ready:
     CP OP_EQ
-    JP Z,m4_equal_result
+    JR Z,m4_equal_result
     CP OP_NE
-    JP Z,m4_not_equal_result
+    JR Z,m4_not_equal_result
     CP OP_LT
-    JP Z,m4_less_result
+    JR Z,m4_less_result
     CP OP_LE
-    JP Z,m4_less_equal_result
+    JR Z,m4_less_equal_result
     CP OP_GT
-    JP Z,m4_greater_result
+    JR Z,m4_greater_result
     LD A,C
     CP 1
-    JP NZ,m4_compare_true
-    JP m4_compare_false
+    JR NZ,m4_compare_true
+    JR m4_compare_false
 m4_equal_result:
     LD A,C
     OR A
-    JP Z,m4_compare_true
-    JP m4_compare_false
+    JR Z,m4_compare_true
+    JR m4_compare_false
 m4_not_equal_result:
     LD A,C
     OR A
-    JP NZ,m4_compare_true
-    JP m4_compare_false
+    JR NZ,m4_compare_true
+    JR m4_compare_false
 m4_less_result:
     LD A,C
     CP 1
-    JP Z,m4_compare_true
-    JP m4_compare_false
+    JR Z,m4_compare_true
+    JR m4_compare_false
 m4_less_equal_result:
     LD A,C
     CP 2
-    JP NZ,m4_compare_true
-    JP m4_compare_false
+    JR NZ,m4_compare_true
+    JR m4_compare_false
 m4_greater_result:
     LD A,C
     CP 2
-    JP Z,m4_compare_true
+    JR Z,m4_compare_true
 m4_compare_false:
     JP m11_push_false
 m4_compare_true:
-    LD HL,1
-    JP m3_push_number
+    LD DE,1
+    LD C,128
+    JP m11_push_boolean
 pp_cond_expr:
     CALL pop_sv
     BIT 4,(IX+1)
@@ -87,14 +88,14 @@ pp_cond_expr:
     CALL sv_release
     POP AF
     BIT 3,(IX+1)
-    JP Z,m16_condition_ready
+    JR Z,m16_condition_ready
     XOR 1
 m16_condition_ready:
     OR A
-    JP Z,m4_branch_false
+    JR Z,m4_branch_false
     LD L,(IX+4)
     LD H,(IX+5)
-    JP m4_branch_cleanup
+    JR m4_branch_cleanup
 m4_branch_false:
     BIT 2,(IX+1)
     CALL NZ,m11_unspecified_result

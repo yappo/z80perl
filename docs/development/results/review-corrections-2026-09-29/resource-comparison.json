@@ -1,0 +1,276 @@
+{
+  "binarySha256": "9fb238830e3763e9c8c8bb94adf2a8572e55d942b406f185432c8790cd03de92",
+  "traceLimit": 0,
+  "resources": [
+    {
+      "name": "acyclic-release-50",
+      "source": "{my $r=1;my $n=0;while($n<50){$r=[$r];$n++;}}",
+      "maxTstates": 100000000,
+      "before": {
+        "termination": "normal",
+        "code": 0,
+        "tstates": 4502571,
+        "cpuHighWaterBytes": 1822
+      },
+      "after": {
+        "termination": "normal",
+        "code": 0,
+        "stdout": "",
+        "stderr": "",
+        "tstates": 4898382,
+        "phases": [
+          {
+            "phase": 4,
+            "tstates": 140133
+          },
+          {
+            "phase": 1,
+            "tstates": 628460
+          },
+          {
+            "phase": 2,
+            "tstates": 773543
+          },
+          {
+            "phase": 3,
+            "tstates": 4898351
+          }
+        ],
+        "cpuHighWaterBytes": 40,
+        "pool": {
+          "capacity": 512,
+          "live": 0,
+          "free": 512,
+          "highWater": 103,
+          "freeHead": 258
+        },
+        "heap": {
+          "capacity": 4096,
+          "used": 0,
+          "highWater": 600,
+          "live": 0,
+          "blocks": [
+            {
+              "address": 16384,
+              "payload": 16388,
+              "size": 4096,
+              "refcount": 0
+            }
+          ],
+          "initialized": true
+        },
+        "traceCount": 816,
+        "traceTruncated": true
+      }
+    },
+    {
+      "name": "acyclic-release-100",
+      "source": "{my $r=1;my $n=0;while($n<100){$r=[$r];$n++;}}",
+      "maxTstates": 100000000,
+      "before": {
+        "termination": "abnormal",
+        "code": 8,
+        "tstates": 7887154,
+        "cpuHighWaterBytes": 1928
+      },
+      "after": {
+        "termination": "normal",
+        "code": 0,
+        "stdout": "",
+        "stderr": "",
+        "tstates": 10379836,
+        "phases": [
+          {
+            "phase": 4,
+            "tstates": 140133
+          },
+          {
+            "phase": 1,
+            "tstates": 629339
+          },
+          {
+            "phase": 2,
+            "tstates": 774422
+          },
+          {
+            "phase": 3,
+            "tstates": 10379805
+          }
+        ],
+        "cpuHighWaterBytes": 40,
+        "pool": {
+          "capacity": 512,
+          "live": 0,
+          "free": 512,
+          "highWater": 203,
+          "freeHead": 258
+        },
+        "heap": {
+          "capacity": 4096,
+          "used": 0,
+          "highWater": 1200,
+          "live": 0,
+          "blocks": [
+            {
+              "address": 16384,
+              "payload": 16388,
+              "size": 4096,
+              "refcount": 0
+            }
+          ],
+          "initialized": true
+        },
+        "traceCount": 1616,
+        "traceTruncated": true
+      }
+    },
+    {
+      "name": "sort64-budget-20000000",
+      "source": "my @a;my $n=64;while($n){push @a,$n;$n--;}print join(\",\",sort {$a<=>$b} @a);",
+      "maxTstates": 20000000,
+      "before": {
+        "termination": "timeout",
+        "code": null,
+        "tstates": 20000000,
+        "cpuHighWaterBytes": 40
+      },
+      "after": {
+        "termination": "timeout",
+        "code": null,
+        "stdout": "",
+        "stderr": "",
+        "tstates": 20000000,
+        "phases": [
+          {
+            "phase": 4,
+            "tstates": 140133
+          },
+          {
+            "phase": 1,
+            "tstates": 821760
+          },
+          {
+            "phase": 2,
+            "tstates": 966843
+          }
+        ],
+        "cpuHighWaterBytes": 38,
+        "pool": {
+          "capacity": 512,
+          "live": 69,
+          "free": 443,
+          "highWater": 71,
+          "freeHead": 326
+        },
+        "heap": {
+          "capacity": 4096,
+          "used": 280,
+          "highWater": 280,
+          "live": 3,
+          "blocks": [
+            {
+              "address": 16384,
+              "payload": 16388,
+              "size": 136,
+              "refcount": 1
+            },
+            {
+              "address": 16520,
+              "payload": 16524,
+              "size": 132,
+              "refcount": 1
+            },
+            {
+              "address": 16652,
+              "payload": 16656,
+              "size": 12,
+              "refcount": 1
+            },
+            {
+              "address": 16664,
+              "payload": 16668,
+              "size": 3816,
+              "refcount": 0
+            }
+          ],
+          "initialized": true
+        },
+        "traceCount": 3644,
+        "traceTruncated": true
+      }
+    },
+    {
+      "name": "sort64-budget-150000000",
+      "source": "my @a;my $n=64;while($n){push @a,$n;$n--;}print join(\",\",sort {$a<=>$b} @a);",
+      "maxTstates": 150000000,
+      "before": {
+        "termination": "normal",
+        "code": 0,
+        "tstates": 81481406,
+        "cpuHighWaterBytes": 40
+      },
+      "after": {
+        "termination": "normal",
+        "code": 0,
+        "stdout": "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64",
+        "stderr": "",
+        "tstates": 85602745,
+        "phases": [
+          {
+            "phase": 4,
+            "tstates": 140133
+          },
+          {
+            "phase": 1,
+            "tstates": 821760
+          },
+          {
+            "phase": 2,
+            "tstates": 966843
+          },
+          {
+            "phase": 3,
+            "tstates": 85602714
+          }
+        ],
+        "cpuHighWaterBytes": 38,
+        "pool": {
+          "capacity": 512,
+          "live": 66,
+          "free": 446,
+          "highWater": 71,
+          "freeHead": 323
+        },
+        "heap": {
+          "capacity": 4096,
+          "used": 132,
+          "highWater": 318,
+          "live": 1,
+          "blocks": [
+            {
+              "address": 16384,
+              "payload": 16388,
+              "size": 136,
+              "refcount": 0
+            },
+            {
+              "address": 16520,
+              "payload": 16524,
+              "size": 132,
+              "refcount": 1
+            },
+            {
+              "address": 16652,
+              "payload": 16656,
+              "size": 3828,
+              "refcount": 0
+            }
+          ],
+          "initialized": true
+        },
+        "traceCount": 14905,
+        "traceTruncated": true
+      }
+    }
+  ]
+}

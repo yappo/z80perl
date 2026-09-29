@@ -4,7 +4,7 @@
 pp_list_enter:
     CALL m20_enter_context
     CP 1
-    JP NZ,m20_enter_context_ready
+    JR NZ,m20_enter_context_ready
     LD A,(IX+1)
     AND 3
     CP 2
@@ -44,11 +44,11 @@ m20_clear_frame:
     LD (IY+7),A
     LD A,B
     CP 2
-    JP NZ,m20_enter_not_list
+    JR NZ,m20_enter_not_list
     SET 6,(IY+7)
 m20_enter_not_list:
     OR A
-    JP NZ,m20_enter_scalar
+    JR NZ,m20_enter_scalar
     SET 4,(IY+7)
 m20_enter_scalar:
     LD HL,(VALUE_SP)
@@ -76,7 +76,7 @@ m20_enter_scalar:
     LD A,(IY+7)
     AND 3
     CP 2
-    JP NZ,m20_allocate_output
+    JR NZ,m20_allocate_output
     LD L,(IX+14)
     LD H,(IX+15)
     CALL m20_take_binding
@@ -84,7 +84,7 @@ m20_enter_scalar:
     LD (IY+25),D
     LD (IY+14),1
     LD (IY+30),1
-    JP m20_frame_ready
+    JR m20_frame_ready
 m20_allocate_output:
     CALL sv_alloc
     LD (IY+24),L
@@ -135,12 +135,12 @@ m20_find_loop:
     OR A
     SBC HL,DE
     POP HL
-    JP Z,m20_find_same_call
+    JR Z,m20_find_same_call
     OR A
     RET
 m20_find_same_call:
     BIT 3,(IY+7)
-    JP Z,m20_find_loop
+    JR Z,m20_find_loop
     SCF
     RET
 pp_list_capture:
@@ -173,20 +173,20 @@ pp_list_step:
     LD H,(IY+29)
     LD A,H
     OR L
-    JP Z,m20_map_next
+    JR Z,m20_map_next
     LD A,(IY+7)
     AND 3
-    JP Z,m20_map_collect
+    JR Z,m20_map_collect
     CALL m14_av_read
     LD HL,(AV_LENGTH)
     LD A,H
     OR L
-    JP Z,m20_collected
+    JR Z,m20_collected
     DEC HL
     CALL m20_vector_value
     CALL sv_truth
     OR A
-    JP Z,m20_collected
+    JR Z,m20_collected
     LD L,(IY+12)
     LD H,(IY+13)
     CALL m14_av_read
@@ -195,7 +195,7 @@ pp_list_step:
     DEC HL
     CALL m20_vector_value
     CALL m20_append
-    JP m20_collected
+    JR m20_collected
 m20_map_collect:
     CALL m14_av_read
     LD HL,(AV_VECTOR)
@@ -203,7 +203,7 @@ m20_map_collect:
 m20_map_copy:
     LD A,B
     OR C
-    JP Z,m20_collected
+    JR Z,m20_collected
     LD E,(HL)
     INC HL
     LD D,(HL)
@@ -215,7 +215,7 @@ m20_map_copy:
     POP BC
     POP HL
     DEC BC
-    JP m20_map_copy
+    JR m20_map_copy
 m20_collected:
     LD L,(IY+28)
     LD H,(IY+29)
@@ -231,7 +231,7 @@ m20_map_next:
     LD DE,(AV_LENGTH)
     OR A
     SBC HL,DE
-    JP NC,m20_finish
+    JR NC,m20_finish
     ADD HL,DE
     PUSH HL
     INC HL
@@ -284,7 +284,7 @@ m20_finish:
     LD A,(IY+7)
     AND 3
     CP 2
-    JP NZ,m20_finish_value
+    JR NZ,m20_finish_value
     LD L,(IY+12)
     LD H,(IY+13)
 m20_finish_value:
@@ -295,13 +295,13 @@ m20_finish_value:
     PUSH HL
     CALL m14_av_read
     BIT 6,(IY+7)
-    JP Z,m20_finish_count
+    JR Z,m20_finish_count
     LD HL,(AV_VECTOR)
     LD BC,(AV_LENGTH)
 m20_finish_push:
     LD A,B
     OR C
-    JP Z,m20_finish_done
+    JR Z,m20_finish_done
     LD E,(HL)
     INC HL
     LD D,(HL)
@@ -313,7 +313,7 @@ m20_finish_push:
     POP BC
     POP HL
     DEC BC
-    JP m20_finish_push
+    JR m20_finish_push
 m20_finish_count:
     LD HL,(AV_LENGTH)
     CALL m3_push_number
@@ -334,12 +334,12 @@ m20_pop_frame:
     LD A,(IY+7)
     AND 3
     CP 2
-    JP NZ,m20_pop_output
+    JR NZ,m20_pop_output
     CALL m20_sort_b_binding
     LD C,(IY+24)
     LD B,(IY+25)
     CALL m20_restore_binding
-    JP m20_pop_input
+    JR m20_pop_input
 m20_pop_output:
     LD L,(IY+24)
     LD H,(IY+25)
@@ -386,12 +386,12 @@ m20_sort_step:
     LD H,(IY+29)
     LD A,H
     OR L
-    JP Z,m20_sort_compare
+    JR Z,m20_sort_compare
     CALL m14_av_read
     LD HL,(AV_LENGTH)
     LD A,H
     OR L
-    JP Z,m20_sort_zero
+    JR Z,m20_sort_zero
     DEC HL
     CALL m20_vector_value
     CALL sv_number
@@ -404,10 +404,10 @@ m20_sort_zero:
     CALL sv_release
     POP HL
     BIT 7,H
-    JP NZ,m20_sort_advance
+    JR NZ,m20_sort_advance
     LD A,H
     OR L
-    JP Z,m20_sort_advance
+    JR Z,m20_sort_advance
 m20_sort_swap:
     LD L,(IY+12)
     LD H,(IY+13)
@@ -436,7 +436,7 @@ m20_sort_swap:
     LD (HL),E
     LD A,(IY+30)
     OR (IY+31)
-    JP NZ,m20_sort_compare
+    JR NZ,m20_sort_compare
 m20_sort_advance:
     LD L,(IY+14)
     LD H,(IY+15)
@@ -466,12 +466,12 @@ m20_sort_compare:
     LD (EXPR_LEFT_ID),HL
     LD A,(IY+18)
     OR (IY+19)
-    JP NZ,m20_sort_block
+    JR NZ,m20_sort_block
     CALL m13_string_order
     LD A,C
     CP 2
     JP Z,m20_sort_swap
-    JP m20_sort_advance
+    JR m20_sort_advance
 m20_sort_block:
     CALL sv_alloc
     LD (IY+28),L

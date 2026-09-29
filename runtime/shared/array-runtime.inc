@@ -13,7 +13,7 @@ m14_mark_push:
     LD B,A
     LD A,(MARK_HIGH_WATER)
     CP B
-    JP NC,m14_mark_peak
+    JR NC,m14_mark_peak
     LD A,B
     LD (MARK_HIGH_WATER),A
 m14_mark_peak:
@@ -50,7 +50,7 @@ pp_list:
     OR A
     SBC HL,DE
     LD HL,0
-    JP Z,m14_list_result
+    JR Z,m14_list_result
     CALL pop_sv
 m14_list_result:
     LD (LIST_RESULT),HL
@@ -59,10 +59,10 @@ m14_list_release:
     LD DE,(LIST_BEGIN)
     OR A
     SBC HL,DE
-    JP Z,m14_list_done
+    JR Z,m14_list_done
     CALL pop_sv
     CALL sv_release
-    JP m14_list_release
+    JR m14_list_release
 m14_list_done:
     LD HL,(LIST_RESULT)
     CALL push_owned_sv
@@ -74,7 +74,7 @@ pp_lvalue:
     JP op_next
 pp_avref:
     BIT 2,(IX+1)
-    JP Z,m14_avref_ready
+    JR Z,m14_avref_ready
     CALL m3_target
     CALL pv_release_value
     LD B,6
@@ -101,9 +101,9 @@ m14_av_read:
     LD (AV_ADDR),HL
     LD A,(HL)
     OR A
-    JP Z,m14_av_empty
+    JR Z,m14_av_empty
     CP SV_HV
-    JP Z,m17_vector_read
+    JR Z,m17_vector_read
     CP SV_AV
     JP NZ,error_type
 m17_vector_read:
@@ -134,11 +134,11 @@ m14_av_binding:
     INC HL
     LD D,(HL)
     EX DE,HL
-    JP m14_av_read
+    JR m14_av_read
 pp_array:
     CALL m14_av_binding
     CALL m15_list_context
-    JP NZ,m14_av_list
+    JR NZ,m14_av_list
     LD HL,(AV_LENGTH)
     JP m3_push_number
 pp_alast:
@@ -169,7 +169,7 @@ m14_av_list_loop:
     POP BC
     POP HL
     DEC BC
-    JP m14_av_list_loop
+    JR m14_av_list_loop
 ; Release a sole-owned heap block, preserving no registers.
 m14_free_vector:
     LD A,H
@@ -208,7 +208,7 @@ m14_release_array:
 m14_release_elements:
     LD A,B
     OR C
-    JP Z,m14_release_vector
+    JR Z,m14_release_vector
     LD E,(HL)
     INC HL
     LD D,(HL)
@@ -218,7 +218,7 @@ m14_release_elements:
     CALL sv_release
     POP HL
     DEC BC
-    JP m14_release_elements
+    JR m14_release_elements
 m14_release_vector:
     POP HL
     CALL m14_free_vector
@@ -234,7 +234,7 @@ m14_av_reserve:
     LD A,H
     OR L
     LD BC,0
-    JP Z,m14_capacity_known
+    JR Z,m14_capacity_known
     CALL pv_header
     LD C,(HL)
     INC HL
@@ -255,7 +255,7 @@ m14_capacity_known:
     LD L,C
     LD A,H
     OR L
-    JP NZ,m14_capacity_grow
+    JR NZ,m14_capacity_grow
     LD HL,4
 m14_capacity_grow:
     LD DE,(AV_REQUEST)
@@ -263,16 +263,16 @@ m14_capacity_grow:
     OR A
     SBC HL,DE
     POP HL
-    JP NC,m14_capacity_ready
+    JR NC,m14_capacity_ready
     ADD HL,HL
-    JP m14_capacity_grow
+    JR m14_capacity_grow
 m14_capacity_ready:
     LD DE,2047
     PUSH HL
     OR A
     SBC HL,DE
     POP HL
-    JP C,m14_capacity_allocate
+    JR C,m14_capacity_allocate
     LD HL,2046
 m14_capacity_allocate:
     ADD HL,HL
@@ -291,7 +291,7 @@ m14_capacity_allocate:
     LD BC,(AV_LENGTH)
     LD A,B
     OR C
-    JP Z,m14_capacity_replace
+    JR Z,m14_capacity_replace
     SLA C
     RL B
     LD HL,(AV_VECTOR)
@@ -332,27 +332,27 @@ pp_element:
     LD (AV_INDEX),HL
     LD A,(IX+1)
     AND 3
-    JP Z,m14_element_read
+    JR Z,m14_element_read
     CALL m14_array_target
-    JP m14_element_index
+    JR m14_element_index
 m14_element_read:
     CALL m14_av_binding
 m14_element_index:
     LD HL,(AV_INDEX)
     BIT 7,H
-    JP Z,m14_element_positive
+    JR Z,m14_element_positive
     LD DE,(AV_LENGTH)
     ADD HL,DE
     BIT 7,H
-    JP NZ,m14_element_negative
+    JR NZ,m14_element_negative
     LD (AV_INDEX),HL
 m14_element_positive:
     LD DE,(AV_LENGTH)
     OR A
     SBC HL,DE
-    JP C,m14_element_exists
+    JR C,m14_element_exists
     BIT 0,(IX+1)
-    JP Z,m14_element_undef
+    JR Z,m14_element_undef
     LD HL,(AV_INDEX)
     INC HL
     CALL m14_av_reserve
@@ -366,9 +366,9 @@ m14_element_exists:
     LD D,(HL)
     LD A,D
     OR E
-    JP NZ,m14_element_value
+    JR NZ,m14_element_value
     BIT 0,(IX+1)
-    JP Z,m14_element_undef
+    JR Z,m14_element_undef
     DEC HL
     PUSH HL
     CALL sv_alloc
@@ -405,7 +405,7 @@ pp_store:
     CALL pop_sv
     POP DE
     BIT 0,(IX+1)
-    JP Z,m14_store_ordered
+    JR Z,m14_store_ordered
     EX DE,HL
 m14_store_ordered:
     LD (TARGET_ID),DE
@@ -419,7 +419,12 @@ m14_copy_value:
     PUSH HL
     EX DE,HL
     CALL m15_writable
-    EX DE,HL
+    PUSH HL
+    CALL resolve_sv_raw
+    LD A,(HL)
+    CP SV_SUBSTR
+    JP Z,m19_copy_alias
+    POP DE
     POP HL
     PUSH HL
     PUSH DE
@@ -432,8 +437,7 @@ m14_copy_value:
     CALL pv_release_value
     EX DE,HL
     POP HL
-    LD BC,6
-    LDIR
+    CALL sv_copy_payload
     POP HL
     RET
 ; Freeze the most recent marked RHS before any LHS side effects.
@@ -475,7 +479,7 @@ m14_freeze_loop:
     LD (LIST_CURSOR),HL
     POP HL
     CALL sv_release
-    JP m14_freeze_loop
+    JR m14_freeze_loop
 ; LASSIGN: mark(RHS), RHS snapshots, mark(LHS), writable target IDs.
 pp_lassign:
     LD HL,(VALUE_SP)
@@ -512,11 +516,11 @@ m14_assign_target_loop:
     CP SV_HV
     JP Z,m17_assign_hash
     CP SV_AV
-    JP Z,m14_assign_array
+    JR Z,m14_assign_array
     CALL m14_rhs_next
     LD DE,(TARGET_ID)
     CALL m14_copy_value
-    JP m14_assign_target_loop
+    JR m14_assign_target_loop
 m14_rhs_next:
     LD HL,(LIST_RHS)
     LD DE,(LIST_LHS)
@@ -578,7 +582,7 @@ m14_assign_array_loop:
     LD HL,(AV_INDEX)
     INC HL
     LD (AV_INDEX),HL
-    JP m14_assign_array_loop
+    JR m14_assign_array_loop
 m14_assign_complete:
     ; RHS owns the snapshots. List result borrows assigned targets and flattens AVs.
     LD HL,(LIST_BEGIN)
@@ -588,10 +592,10 @@ m14_assign_release_rhs:
     LD DE,(LIST_LHS)
     OR A
     SBC HL,DE
-    JP Z,m14_assign_return_targets
+    JR Z,m14_assign_return_targets
     CALL m14_rhs_next
     CALL sv_release
-    JP m14_assign_release_rhs
+    JR m14_assign_release_rhs
 m14_assign_return_targets:
     LD HL,(LIST_LHS)
     LD (LIST_CURSOR),HL
@@ -600,7 +604,7 @@ m14_assign_return_loop:
     LD DE,(LIST_END)
     OR A
     SBC HL,DE
-    JP Z,m14_assign_return_done
+    JR Z,m14_assign_return_done
     LD HL,(LIST_CURSOR)
     LD E,(HL)
     INC HL
@@ -610,16 +614,16 @@ m14_assign_return_loop:
     EX DE,HL
     PUSH HL
     CALL m15_list_context
-    JP Z,m14_assign_return_release
+    JR Z,m14_assign_return_release
     CALL resolve_sv
     LD A,(HL)
     CP SV_HV
-    JP Z,m17_assign_return_hv
+    JR Z,m17_assign_return_hv
     CP SV_AV
-    JP Z,m14_assign_return_av
+    JR Z,m14_assign_return_av
     POP HL
     CALL push_owned_sv
-    JP m14_assign_return_loop
+    JR m14_assign_return_loop
 m17_assign_return_hv:
     POP HL
     PUSH HL
@@ -627,7 +631,7 @@ m17_assign_return_hv:
     XOR A
     LD (HASH_MODE),A
     CALL m17_hash_list
-    JP m14_assign_return_release
+    JR m14_assign_return_release
 m14_assign_return_av:
     POP HL
     PUSH HL
@@ -637,10 +641,10 @@ m14_assign_return_av:
 m14_assign_return_release:
     POP HL
     CALL sv_release
-    JP m14_assign_return_loop
+    JR m14_assign_return_loop
 m14_assign_return_done:
     CALL m15_list_context
-    JP Z,m14_assign_scalar_done
+    JR Z,m14_assign_scalar_done
     LD HL,(VALUE_SP)
     LD DE,(LIST_END)
     OR A
@@ -651,7 +655,7 @@ m14_assign_return_done:
     LD DE,(LIST_BEGIN)
     LD A,B
     OR C
-    JP Z,m14_assign_move_done
+    JR Z,m14_assign_move_done
     LDIR
 m14_assign_move_done:
     LD (VALUE_SP),DE
@@ -683,14 +687,14 @@ pp_apush:
     JP C,pv_error_capacity
     CALL m14_av_reserve
     BIT 0,(IX+1)
-    JP Z,m14_push_at_end
+    JR Z,m14_push_at_end
     LD HL,(AV_LENGTH)
     ADD HL,HL
     LD B,H
     LD C,L
     LD A,B
     OR C
-    JP Z,m14_push_front_ready
+    JR Z,m14_push_front_ready
     LD DE,(AV_VECTOR)
     ADD HL,DE
     DEC HL
@@ -703,7 +707,7 @@ pp_apush:
     LDDR
 m14_push_front_ready:
     LD HL,0
-    JP m14_push_index
+    JR m14_push_index
 m14_push_at_end:
     LD HL,(AV_LENGTH)
 m14_push_index:
@@ -717,7 +721,7 @@ m14_push_loop:
     LD DE,(LIST_END)
     OR A
     SBC HL,DE
-    JP Z,m14_push_done
+    JR Z,m14_push_done
     LD HL,(LIST_CURSOR)
     LD E,(HL)
     INC HL
@@ -738,7 +742,7 @@ m14_push_loop:
     LD HL,(AV_INDEX)
     INC HL
     LD (AV_INDEX),HL
-    JP m14_push_loop
+    JR m14_push_loop
 m14_push_done:
     LD HL,(LIST_BEGIN)
     LD (VALUE_SP),HL
@@ -754,13 +758,13 @@ pp_apop:
     LD A,H
     OR L
     LD HL,0
-    JP Z,m14_pop_done
+    JR Z,m14_pop_done
     LD HL,(AV_LENGTH)
     DEC HL
     CALL m14_av_set_length
     LD HL,(AV_LENGTH)
     BIT 0,(IX+1)
-    JP Z,m14_pop_index
+    JR Z,m14_pop_index
     LD HL,0
 m14_pop_index:
     LD (AV_INDEX),HL
@@ -772,14 +776,14 @@ m14_pop_index:
     LD (HL),0
     PUSH DE
     BIT 0,(IX+1)
-    JP Z,m14_pop_ready
+    JR Z,m14_pop_ready
     LD HL,(AV_LENGTH)
     ADD HL,HL
     LD B,H
     LD C,L
     LD A,B
     OR C
-    JP Z,m14_pop_ready
+    JR Z,m14_pop_ready
     LD HL,(AV_VECTOR)
     LD D,H
     LD E,L
@@ -831,7 +835,7 @@ m14_update_result:
     RET Z
     BIT 1,(IX+1)
     LD HL,(ASSIGN_TARGET)
-    JP Z,m14_update_push
+    JR Z,m14_update_push
     CALL sv_release
     LD HL,(UPDATE_OLD)
 m14_update_push:
@@ -869,4 +873,12 @@ m14_restore_frame_shift:
     ADD HL,DE
     LD A,(HL)
     LD (MARK_COUNT),A
+    RET
+
+m19_copy_alias:
+    POP DE
+    POP DE
+    PUSH DE
+    CALL m19_write_alias
+    POP HL
     RET

@@ -25,7 +25,7 @@ sv_number:
     CALL resolve_sv
     LD A,(HL)
     OR A
-    JP Z,m3_number_undef
+    JR Z,m3_number_undef
     CP SV_IV
     JP NZ,error_type
     INC HL
@@ -45,11 +45,11 @@ sv_truth:
     OR A
     RET Z
     CP SV_IV
-    JP Z,m3_truth_iv
+    JR Z,m3_truth_iv
     CP SV_RV
-    JP Z,m3_truth_true
+    JR Z,m3_truth_true
     CP SV_CODE
-    JP Z,m3_truth_true
+    JR Z,m3_truth_true
     CP SV_PV
     JP NZ,error_type
     INC HL
@@ -72,10 +72,10 @@ sv_truth:
     DEC BC
     LD A,B
     OR C
-    JP NZ,m3_truth_true
+    JR NZ,m3_truth_true
     LD A,(HL)
     CP 48
-    JP Z,m3_truth_false
+    JR Z,m3_truth_false
 m3_truth_true:
     LD A,1
     RET
@@ -89,7 +89,7 @@ m3_truth_iv:
     INC HL
     OR (HL)
     RET Z
-    JP m3_truth_true
+    JR m3_truth_true
 
 ; Decimal conversion uses registers only; no string is stored in the SV.
 m3_print_iv:
@@ -104,7 +104,7 @@ m3_print_iv:
     LD H,(HL)
     LD L,E
     BIT 7,H
-    JP Z,m3_print_magnitude
+    JR Z,m3_print_magnitude
     LD A,45
     OUT (PORT_STDOUT),A
     CALL m3_neg_hl
@@ -129,14 +129,14 @@ m3_stdout_digit:
 m3_stdout_digit_loop:
     OR A
     SBC HL,DE
-    JP C,m3_stdout_digit_ready
+    JR C,m3_stdout_digit_ready
     INC C
-    JP m3_stdout_digit_loop
+    JR m3_stdout_digit_loop
 m3_stdout_digit_ready:
     ADD HL,DE
     LD A,C
     CP 48
-    JP NZ,m3_stdout_digit_emit
+    JR NZ,m3_stdout_digit_emit
     LD A,(DECIMAL_STARTED)
     OR A
     RET Z
@@ -167,7 +167,7 @@ m3_target_id:
     LD D,(HL)
     LD A,D
     OR E
-    JP NZ,m9_target_existing
+    JR NZ,m9_target_existing
     CALL sv_alloc
     EX DE,HL
 m9_target_existing:
@@ -192,21 +192,9 @@ m12_declare_clear:
     JP Z,m11_assignment_result
 pp_sassign:
     CALL m3_target
-    PUSH HL
     CALL pop_sv
-    PUSH HL
-    CALL resolve_sv
-    CALL pv_retain_value
-    POP BC
-    POP DE
-    PUSH BC
-    EX DE,HL
-    CALL pv_release_value
-    EX DE,HL
-    ; Copy the six value bytes only. Never copy the reference count.
-    LD BC,6
-    LDIR
-    POP HL
+    LD DE,(ASSIGN_TARGET)
+    CALL m14_copy_value
     CALL sv_release
     JP m11_assignment_result
 
@@ -216,7 +204,7 @@ pp_inc:
     LD HL,(ASSIGN_TARGET)
     CALL sv_number
     INC HL
-    JP m3_store_update
+    JR m3_store_update
 pp_dec:
     CALL m14_update_target
     CALL m11_before_update
@@ -276,19 +264,19 @@ m3_binary_numbers:
 pp_add:
     CALL m3_binary_numbers
     ADD HL,DE
-    JP m3_push_number
+    JR m3_push_number
 pp_subtract:
     CALL m3_binary_numbers
     OR A
     SBC HL,DE
-    JP m3_push_number
+    JR m3_push_number
 pp_positive:
     CALL m9_pop_number
-    JP m3_push_number
+    JR m3_push_number
 pp_negate:
     CALL m9_pop_number
     CALL m3_neg_hl
-    JP m3_push_number
+    JR m3_push_number
 pp_multiply:
     CALL m3_binary_numbers
     LD B,H
@@ -297,7 +285,7 @@ pp_multiply:
     LD A,16
 m3_multiply_loop:
     BIT 0,E
-    JP Z,m3_multiply_skip
+    JR Z,m3_multiply_skip
     ADD HL,BC
 m3_multiply_skip:
     SLA C
@@ -305,8 +293,8 @@ m3_multiply_skip:
     SRL D
     RR E
     DEC A
-    JP NZ,m3_multiply_loop
-    JP m3_push_number
+    JR NZ,m3_multiply_loop
+    JR m3_push_number
 pp_divide:
     CALL m3_binary_numbers
     LD A,D
@@ -333,14 +321,14 @@ m3_divide_loop:
     ADC HL,HL
     OR A
     SBC HL,DE
-    JP NC,m3_divide_set
+    JR NC,m3_divide_set
     ADD HL,DE
-    JP m3_divide_next
+    JR m3_divide_next
 m3_divide_set:
     INC C
 m3_divide_next:
     DEC A
-    JP NZ,m3_divide_loop
+    JR NZ,m3_divide_loop
     LD H,B
     LD L,C
     LD A,(ARITH_SIGN)
@@ -356,13 +344,13 @@ pp_enter:
     LD DE,SCOPE_END
     OR A
     SBC HL,DE
-    JP NC,m3_error_scope
+    JR NC,m3_error_scope
     ADD HL,DE
     LD E,(IX+10)
     LD D,(IX+11)
     LD A,D
     OR E
-    JP Z,m3_error_scope
+    JR Z,m3_error_scope
     LD (HL),E
     INC HL
     LD (HL),D
@@ -381,8 +369,8 @@ pp_leave:
     LD DE,SCOPE_BASE
     OR A
     SBC HL,DE
-    JP Z,m3_error_scope
-    JP C,m3_error_scope
+    JR Z,m3_error_scope
+    JR C,m3_error_scope
     ADD HL,DE
     DEC HL
     LD D,(HL)
@@ -408,7 +396,7 @@ m3_leave_scan:
     SBC HL,DE
     POP HL
     PUSH HL
-    JP NZ,m3_leave_next
+    JR NZ,m3_leave_next
     LD DE,4
     ADD HL,DE
     LD E,(HL)
@@ -424,7 +412,7 @@ m3_leave_next:
     ADD HL,DE
     POP BC
     DEC BC
-    JP m3_leave_scan
+    JR m3_leave_scan
 m3_error_scope:
     LD A,E_SCOPE
     LD HL,m3_msg_scope

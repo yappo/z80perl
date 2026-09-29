@@ -38,7 +38,7 @@ test('replacement failure protects heap when old/new strings coexist',()=>{
 for(const source of ['print index("abc","b","1");','print substr("abc","1",2);','my $s="abc";print substr($s,0,"1","X");'])test('string offsets retain the no string-to-number contract: '+source,()=>{
  execute('string-numeric-type',source,{code:5,message:'Z80 numeric type error'});
 });
-for(const source of ['print index("abc");','print index("a","b",0,1);','print substr("abc");','print substr("a",0,1,"b",2);','print length(1,2);','print length((1,2));','substr($x,0,1)="X";'])test('reject unsupported string builtin form: '+source,()=>{
+for(const source of ['print index("abc");','print index("a","b",0,1);','print substr("abc");','print substr("a",0,1,"b",2);','print length(1,2);','print length((1,2));'])test('reject unsupported string builtin form: '+source,()=>{
  const {o}=execute('string-unsupported',source,{code:source.startsWith('substr(')?23:22,message:source.startsWith('substr(')?'Z80 unsupported assignment target':'Z80 syntax error',compileError:true});assert.equal(o.traceCount,0);
 });
 

@@ -18,6 +18,7 @@ INCLUDE "shared/general-expressions-actions.inc"
 INCLUDE "shared/array-actions.inc"
 INCLUDE "shared/string-builtins-lexer.inc"
 INCLUDE "shared/list-operators-tail.inc"
+INCLUDE "shared/substr-alias-create.inc"
 INCLUDE "shared/compiler-support.inc"
 
 ORG 0x4000
@@ -38,6 +39,8 @@ m20_compile_extension_end:
 ORG 0xD000
 INCLUDE "../build/m20/parser-tables.inc"
 INCLUDE "shared/constant-subroutines.inc"
+INCLUDE "shared/packed-table-readers.inc"
+INCLUDE "shared/compile-collection.inc"
 m14_table_region_end:
 ORG 0x5000
 m20_loop_code_start:
@@ -48,6 +51,7 @@ INCLUDE "shared/reference-runtime.inc"
 INCLUDE "shared/string-builtins-runtime.inc"
 INCLUDE "shared/list-operators-unwind.inc"
 INCLUDE "shared/constant-folding.inc"
+INCLUDE "shared/substr-alias-range.inc"
 m20_loop_code_end:
 ORG 0x00C0
     DW 0x505A,ABI_VERSION,0,0,0,0
@@ -57,4 +61,5 @@ m20_extension_start:
 INCLUDE "shared/argument-runtime.inc"
 INCLUDE "shared/array-sigil-lexer.inc"
 INCLUDE "shared/list-operators-runtime.inc"
+INCLUDE "shared/substr-alias-state.inc"
 m20_extension_end:

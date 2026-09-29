@@ -10,7 +10,7 @@ m15_current_context:
     OR A
     SBC HL,DE
     LD A,0
-    JP Z,m15_current_done
+    JR Z,m15_current_done
     CALL m11_frame
     LD DE,12
     ADD HL,DE
@@ -21,13 +21,13 @@ m15_current_done:
     RET
 m15_call_context:
     OR A
-    JP Z,m15_context_scalar
+    JR Z,m15_context_scalar
     CP 1
-    JP Z,m15_context_void
+    JR Z,m15_context_void
     CP 3
-    JP Z,m15_context_list_value
+    JR Z,m15_context_list_value
     CP 4
-    JP Z,m15_context_optional
+    JR Z,m15_context_optional
     JP m20_expression_context
 m15_context_optional:
     CALL m20_expression_context
@@ -45,10 +45,10 @@ m15_context_list_value:
 ; Return NZ for list execution. Other flags are preserved.
 m15_list_context:
     BIT 5,(IX+1)
-    JP Z,m15_static_list
+    JR Z,m15_static_list
     CALL m20_expression_context
     CP 2
-    JP Z,m15_dynamic_list
+    JR Z,m15_dynamic_list
     XOR A
     RET
 m15_dynamic_list:
@@ -61,14 +61,13 @@ m15_static_list:
 pp_wantarray:
     CALL m20_want_context
     OR A
-    JP Z,m15_want_void
+    JR Z,m15_want_void
     CP 1
     JP Z,m11_push_false
-    LD HL,1
-    JP m3_push_number
+    JP m4_compare_true
 m15_want_void:
-    LD HL,0
-    CALL push_sv
+    CALL sv_alloc_readonly_undef
+    CALL push_owned_sv
     JP op_next
 ; Code reference precedes the argument mark and is evaluated before arguments.
 m15_code_argument:
@@ -107,7 +106,7 @@ m15_enter_arguments:
     LD HL,(ARG_BEGIN)
     LD A,(IX+0)
     CP OP_CALLREF
-    JP NZ,m15_args_stack_ready
+    JR NZ,m15_args_stack_ready
     DEC HL
     DEC HL
 m15_args_stack_ready:
@@ -141,7 +140,7 @@ m15_pack_loop:
     LD DE,(ARG_END)
     OR A
     SBC HL,DE
-    JP Z,m15_pack_done
+    JR Z,m15_pack_done
     LD HL,(ARG_INDEX)
     LD E,(HL)
     INC HL
@@ -162,7 +161,7 @@ m15_pack_loop:
     LD (HL),D
     INC HL
     PUSH HL
-    JP m15_pack_loop
+    JR m15_pack_loop
 m15_pack_done:
     POP HL
     LD HL,(ARG_NEW)
@@ -193,15 +192,15 @@ m20_normal_return:
 m15_collect_result:
     CALL m15_current_context
     OR A
-    JP Z,m15_collect_release
+    JR Z,m15_collect_release
     CP 2
-    JP Z,m15_collect_list
+    JR Z,m15_collect_list
     LD HL,(ARG_END)
     LD DE,(ARG_BEGIN)
     OR A
     SBC HL,DE
     LD HL,0
-    JP Z,m15_collect_store
+    JR Z,m15_collect_store
     LD HL,(ARG_END)
     DEC HL
     LD D,(HL)
@@ -209,7 +208,7 @@ m15_collect_result:
     LD E,(HL)
     EX DE,HL
     CALL m11_clone
-    JP m15_collect_store
+    JR m15_collect_store
 m15_collect_list:
     LD A,1
     CALL m15_pack_range
@@ -223,7 +222,7 @@ m15_collect_release:
     RET Z
     CALL pop_sv
     CALL sv_release
-    JP m15_collect_release
+    JR m15_collect_release
 ; CALL_SP already points at the frame being removed; preserve its result context.
 m15_return_arguments:
     LD HL,(CALL_CURSOR)
@@ -277,16 +276,16 @@ m15_read_alias:
     LD H,B
     LD L,C
     BIT 7,H
-    JP Z,m15_read_alias_positive
+    JR Z,m15_read_alias_positive
     ADD HL,DE
     BIT 7,H
-    JP NZ,m15_read_alias_missing
+    JR NZ,m15_read_alias_missing
 m15_read_alias_positive:
     PUSH HL
     OR A
     SBC HL,DE
     POP BC
-    JP NC,m15_read_alias_missing
+    JR NC,m15_read_alias_missing
     POP HL
     DEC HL
     DEC HL
@@ -333,7 +332,7 @@ m15_writable:
     LD A,H
     CP 1
     JP C,m15_readonly
-    JP NZ,m15_writable_pool
+    JR NZ,m15_writable_pool
     LD A,L
     OR A
     JP Z,m15_readonly
@@ -348,7 +347,7 @@ m15_writable_pool:
     CP SV_HALIAS
     JP Z,m17_write_alias
     CP SV_ALIAS
-    JP Z,m15_write_alias
+    JR Z,m15_write_alias
     POP HL
     RET
 m15_write_alias:
@@ -366,7 +365,7 @@ m15_write_alias:
     CALL m14_av_read
     LD HL,(ALIAS_INDEX)
     BIT 7,H
-    JP Z,m15_alias_positive
+    JR Z,m15_alias_positive
     LD DE,(AV_LENGTH)
     ADD HL,DE
     BIT 7,H
@@ -376,7 +375,7 @@ m15_alias_positive:
     LD DE,(AV_LENGTH)
     OR A
     SBC HL,DE
-    JP C,m15_alias_cell
+    JR C,m15_alias_cell
     LD HL,(AV_INDEX)
     INC HL
     PUSH HL
@@ -390,7 +389,7 @@ m15_alias_cell:
     LD D,(HL)
     LD A,D
     OR E
-    JP NZ,m15_alias_ready
+    JR NZ,m15_alias_ready
     DEC HL
     PUSH HL
     CALL sv_alloc
@@ -402,7 +401,7 @@ m15_alias_cell:
 m15_alias_ready:
     POP HL
     EX DE,HL
-    JP m15_writable
+    JR m15_writable
 m15_new_alias:
     LD HL,(AV_ID)
     LD (ALIAS_ARRAY),HL
@@ -431,7 +430,7 @@ m15_push_argument_element:
     OR L
     JP NZ,push_sv
     BIT 1,(IX+1)
-    JP NZ,m15_new_alias
+    JR NZ,m15_new_alias
     JP push_sv
 
 ; A branch condition or warn result is one value even in list context.

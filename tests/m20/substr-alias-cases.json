@@ -1,0 +1,415 @@
+[
+  {
+    "name": "direct",
+    "source": "my $s=\"abc\";substr($s,1,1)=\"XYZ\";print $s;",
+    "stdout": "aXYZc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "argument",
+    "source": "my $s=\"abc\";sub f{$_[0]=\"X\"}f(substr($s,0,1));print $s;",
+    "stdout": "Xbc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "repeat",
+    "source": "my $s=\"1234\";for(substr($s,1,2)){$_=\"a\";print $s,\";\";$_=\"xyz\";print $s,\";\";$s=\"56789\";$_=\"pq\";print $s;}",
+    "stdout": "1a4;1xyz4;5pq9",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "negative",
+    "source": "my $s=\"1234\";for(substr($s,-3,2)){$_=\"a\";print $s,\";\";$s=\"abcdefg\";print $_;}",
+    "stdout": "1a4;f",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "negative-zero",
+    "source": "my $s=\"abc\";for(substr($s,-1,1)){$_=\"\";print $s,\";\";$_=\"XY\";print $s,\";\";$_=\"Z\";print $s;}",
+    "stdout": "ab;XYab;XYZ",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "omitted",
+    "source": "my $s=\"1234\";for(substr($s,1)){$_=\"a\";$s=\"12345\";$_=\"X\";print $s;}",
+    "stdout": "1X",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "negative-length",
+    "source": "my $s=\"12345\";for(substr($s,1,-1)){$_=\"X\";print $s,\";\";$s=\"abcdef\";$_=\"YZ\";print $s;}",
+    "stdout": "1X5;aYZf",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "reference",
+    "source": "my $s=\"abc\";my $r=\\substr($s,1,1);$$r=\"XY\";print $s,\"/\",$$r,\"/\",ref $r;",
+    "stdout": "aXYc/XY/LVALUE",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "exit",
+    "source": "my $r;{my $s=\"abc\";$r=\\substr($s,1,1);}$$r=\"Z\";print $$r;",
+    "stdout": "Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "copy-independent",
+    "source": "my $s=\"abc\";my $copy=$s;substr($s,0,1)=\"X\";print $s,\";\",$copy;",
+    "stdout": "Xbc;abc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "value-copy",
+    "source": "my $s=\"abc\";my $v=substr($s,0,1);$v=\"X\";print $s,\";\",$v;",
+    "stdout": "abc;X",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "array",
+    "source": "my @a=(\"abc\");substr($a[0],1,1)=\"X\";print @a;",
+    "stdout": "aXc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "hash",
+    "source": "my %h=(x=>\"abc\");substr($h{x},1,1)=\"X\";print $h{x};",
+    "stdout": "aXc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "missing-array",
+    "source": "my @a;sub f{$_[0]=\"abc\"}f(substr($a[2],0,0));print scalar @a,$a[2];",
+    "stdout": "3abc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "missing-hash",
+    "source": "my %h;sub f{$_[0]=\"abc\"}f(substr($h{x},0,0));print exists $h{x},$h{x};",
+    "stdout": "1abc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "deref",
+    "source": "my $s=\"abc\";my $r=\\$s;substr($$r,0,1)=\"X\";print $s;",
+    "stdout": "Xbc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "nested",
+    "source": "my $s=\"abcdef\";substr(substr($s,1,4),1,2)=\"XYZ\";print $s;",
+    "stdout": "abXYZef",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "nested-four",
+    "source": "my $s=\"abcdef\";print substr(substr($s,1,4),1,2,\"XYZ\"),\";\",$s;",
+    "stdout": "cd;abXYZef",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "self-replacement",
+    "source": "my $s=\"abc\";for(substr($s,0,1)){$_=$_.$_;print $s;$_=$_;print $s;}",
+    "stdout": "aabcaabc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "two-aliases",
+    "source": "my $s=\"abcdef\";sub f{$_[0]=\"XY\";print $_[1];$_[1]=\"Z\";}f(substr($s,0,2),substr($s,-2));print $s;",
+    "stdout": "efXYcdZ",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "return-copy",
+    "source": "my $s=\"abc\";sub f{substr($s,0,1)}sub g{$_[0]=\"Z\";print $_[0]}g(f());print $s;",
+    "stdout": "Zabc",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "join",
+    "source": "my $s=\"abc\";for(substr($s,0,2)){print join(\"-\",$_,3,$_);$_=\"X\";print \"!\".$_.$_;}",
+    "stdout": "ab-3-ab!XX",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "undef",
+    "source": "my $s;substr($s,0,0)=\"X\";print $s;",
+    "stdout": "X",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "integer",
+    "source": "my $s=123;substr($s,1,1)=45;print $s;",
+    "stdout": "1453",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "release",
+    "source": "{my $s=\"abc\";my $r=\\substr($s,0,1);my $copy=$r;$$r=\"X\";print $$copy;}",
+    "stdout": "X",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "readonly",
+    "source": "substr(\"abc\",0,1)=\"X\";",
+    "stdout": "",
+    "stderr": "Can't modify constant item in substr at case.pl line 1, near \"\"X\";\"\nExecution of case.pl aborted due to compilation errors.\n",
+    "status": 255
+  },
+  {
+    "name": "outside",
+    "source": "my $s=\"abc\";substr($s,5,1)=\"X\";",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "outside-read",
+    "source": "my $s=\"abc\";my $r=\\substr($s,5,1);print \"[\",$$r,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "read-after-empty",
+    "source": "my $s=\"abc\";my $r=\\substr($s,1,1);$s=\"\";print \"[\",$$r,\"]\";",
+    "stdout": "[]",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range--6--5",
+    "source": "my $s=\"abc\";for(substr($s,-6,-5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "range--6--1",
+    "source": "my $s=\"abc\";for(substr($s,-6,-1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XYc;Zc;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range--6-0",
+    "source": "my $s=\"abc\";for(substr($s,-6,0)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "range--6-1",
+    "source": "my $s=\"abc\";for(substr($s,-6,1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "range--6-5",
+    "source": "my $s=\"abc\";for(substr($s,-6,5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XYc;",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "range--3--5",
+    "source": "my $s=\"abc\";for(substr($s,-3,-5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XYabc;ZXYabc;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range--3--1",
+    "source": "my $s=\"abc\";for(substr($s,-3,-1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XYc;Zc;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range--3-0",
+    "source": "my $s=\"abc\";for(substr($s,-3,0)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XYabc;Zabc;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range--3-1",
+    "source": "my $s=\"abc\";for(substr($s,-3,1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XYbc;Zbc;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range--3-5",
+    "source": "my $s=\"abc\";for(substr($s,-3,5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XY;Z;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range--1--5",
+    "source": "my $s=\"abc\";for(substr($s,-1,-5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "abXYc;abZXYc;",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range--1--1",
+    "source": "my $s=\"abc\";for(substr($s,-1,-1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "abXYc;abZc;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range--1-0",
+    "source": "my $s=\"abc\";for(substr($s,-1,0)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "abXYc;abZc;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range--1-1",
+    "source": "my $s=\"abc\";for(substr($s,-1,1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "abXY;abZ;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range--1-5",
+    "source": "my $s=\"abc\";for(substr($s,-1,5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "abXY;abZ;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range-0--5",
+    "source": "my $s=\"abc\";for(substr($s,0,-5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XYabc;ZXYabc;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range-0--1",
+    "source": "my $s=\"abc\";for(substr($s,0,-1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XYc;Zc;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range-0-0",
+    "source": "my $s=\"abc\";for(substr($s,0,0)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XYabc;Zabc;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range-0-1",
+    "source": "my $s=\"abc\";for(substr($s,0,1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XYbc;Zbc;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range-0-5",
+    "source": "my $s=\"abc\";for(substr($s,0,5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "XY;Z;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range-3--5",
+    "source": "my $s=\"abc\";for(substr($s,3,-5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "abcXY;abcZXY;",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range-3--1",
+    "source": "my $s=\"abc\";for(substr($s,3,-1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "abcXY;abcZY;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range-3-0",
+    "source": "my $s=\"abc\";for(substr($s,3,0)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "abcXY;abcZ;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range-3-1",
+    "source": "my $s=\"abc\";for(substr($s,3,1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "abcXY;abcZ;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range-3-5",
+    "source": "my $s=\"abc\";for(substr($s,3,5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "abcXY;abcZ;Z",
+    "stderr": "",
+    "status": 0
+  },
+  {
+    "name": "range-6--5",
+    "source": "my $s=\"abc\";for(substr($s,6,-5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "range-6--1",
+    "source": "my $s=\"abc\";for(substr($s,6,-1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "range-6-0",
+    "source": "my $s=\"abc\";for(substr($s,6,0)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "range-6-1",
+    "source": "my $s=\"abc\";for(substr($s,6,1)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  },
+  {
+    "name": "range-6-5",
+    "source": "my $s=\"abc\";for(substr($s,6,5)){$_=\"XY\";print $s,\";\";$_=\"Z\";print $s,\";\",$_;}",
+    "stdout": "",
+    "stderr": "substr outside of string at case.pl line 1.\n",
+    "status": 255
+  }
+]

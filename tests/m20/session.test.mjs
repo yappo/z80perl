@@ -63,3 +63,20 @@ test('foreach literal bindings remain observable at fatal stops',()=>{
   observations.push({source,loops:r.loops,binding,status:r.status});
  }
 });
+
+for(const maxTstates of [20_000_000,150_000_000])test('configurable session budget for reverse sort '+maxTstates,()=>{
+ const source='my @a;my $n=64;while($n){push @a,$n;$n--;}print sort {$a<=>$b} @a;';
+ const s=new ExecutionSession(metadata,image.binary,source,{maxTstates});s.start();const o=finish(s);
+ assert.equal(o.maxTstates,maxTstates);assert.equal(o.status,maxTstates===20_000_000?'timeout':'normal');
+ if(o.status==='normal')assert.equal(o.stdout,Array.from({length:64},(_,i)=>i+1).join(''));
+ else assert.equal(o.exitCode,null);
+ observations.push({name:'configured-budget',maxTstates,status:o.status,tstates:o.tstates,phases:o.phases,pool:o.pool,heap:o.heap,traceCount:o.traceCount,traceTruncated:o.traceTruncated});
+});
+for(const maxTstates of [0,-1,1.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1])test('reject invalid session budget '+maxTstates,()=>{
+ assert.throws(()=>new ExecutionSession(metadata,image.binary,'print 1;',{maxTstates}),/Invalid T-state budget/);
+});
+test('pause and stop remain available with a larger execution budget',()=>{
+ const s=new ExecutionSession(metadata,image.binary,'while(1){}',{maxTstates:150_000_000});s.start('compile');finish(s);
+ s.start();s.advance();s.pause();const paused=s.snapshot();assert.equal(paused.status,'paused');
+ s.advance();assert.equal(s.snapshot().tstates,paused.tstates);s.start('op');finish(s);assert.equal(s.status,'paused');s.stop();assert.equal(s.status,'stopped');
+});

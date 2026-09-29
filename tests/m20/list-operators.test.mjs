@@ -46,8 +46,8 @@ test('list operator nesting has an explicit capacity failure',()=>{
 for(const source of ['my @r=map {while(0){1}} (1);','my @r=grep {while(0){1}} (1);'])test('unspecified terminal loop result is rejected',()=>{
  execute('list-tail-loop-rejected',source,{code:44,message:'Z80 unspecified loop return value; use explicit return'});
 });
-test('long comma input reports existing mark capacity',()=>{
- const source='print sort ('+Array.from({length:64},(_,i)=>i).join(',')+');';execute('sort-comma-capacity',source,{code:49,message:'Z80 list mark stack error'});
+test('long flat comma input sorts without consuming nested marks',()=>{
+ const source='print sort ('+Array.from({length:64},(_,i)=>i).join(',')+');';const stdout=Array.from({length:64},(_,i)=>String(i)).sort().join('');execute('sort-flat-list',source,{stdout,maxTstates:150000000});comparePerl('sort-flat-list',source,stdout);
 });
 for(const [source,code,message] of [
  ['print sort ();',22,'Z80 syntax error'],

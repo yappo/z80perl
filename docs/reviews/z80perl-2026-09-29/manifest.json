@@ -1,0 +1,21 @@
+{
+  "reviewCommit": "42d1a4e2388e597cdc80a775de05bdde3d754eea",
+  "submodule": "5555ce695c44b7c66ee4031f27ace641b07b0567",
+  "executableFingerprint": "c38c92dbbe71c53890fc83d31761144f9399059ff1af3903398e1fad9f591573",
+  "binarySha256": "d264096cf06f9ce57b8c082a60944ea0da806cf7dffae970f2d713bcabd9084d",
+  "referencePerl": "5.44.0",
+  "files": {
+    "assessment.md": "28f2fec6a5d75c52e92f59447e390826e091b6876c057469643032c3a15c5d40",
+    "broad-inputs.json": "6e076937c0b4ae0be6ce1a9ccfa66fcf2d2a531553f7c38fa02567f140eee59a",
+    "broad-results.json": "a7f612121497448128535f540d4d9b9a0332a6889f55593375186d7a0ac4f294",
+    "machine-probes.mjs": "2f14db162f497fe24fdd1b6c88e725d6359bf483ee4248c84ea76f59da0c32e2",
+    "machine-results.json": "89c254d049d6d5dbea9693f95eb95f64744c047b0f44cb2bf1729ad4bcb2a374",
+    "repair-plan.md": "152d5f5a45a755c233063134650cb6e8c9583bdde78944e5d2c778f59a61a46c",
+    "summary.json": "631ffd803202e2fa078edfb4fdf21c1b9d42624cfde1ae978670ef7cbe512649"
+  },
+  "commands": [
+    "node docs/reviews/z80perl-2026-09-27/probe.mjs docs/reviews/z80perl-2026-09-29/broad-inputs.json docs/reviews/z80perl-2026-09-29/broad-results.json --native",
+    "node docs/reviews/z80perl-2026-09-29/machine-probes.mjs"
+  ],
+  "note": "Broad results recorded at the review commit. Machine runner output destination was changed after its first run to preserve saved evidence; the final runner was re-executed and its default build output matched machine-results.json exactly. Runtime executable inputs (733 files) and all 13 previous review artifacts were verified unchanged. Repair implementation and browser operations were not performed."
+}

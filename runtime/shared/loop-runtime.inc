@@ -49,7 +49,7 @@ m16_clear_frame:
     CALL m11_write_word
     ; +18 body, +20 next, +22 exit.
     BIT 0,(IX+1)
-    JP NZ,m16_enter_for
+    JR NZ,m16_enter_for
     LD E,(IX+10)
     LD D,(IX+11)
     LD (IY+20),E
@@ -61,7 +61,7 @@ m16_clear_frame:
     LD L,(IX+6)
     LD H,(IX+7)
     BIT 2,(IX+1)
-    JP NZ,m16_enter_body
+    JR NZ,m16_enter_body
     CALL resolve_op
     LD DE,4
     ADD HL,DE
@@ -72,7 +72,7 @@ m16_clear_frame:
 m16_enter_body:
     LD (IY+18),L
     LD (IY+19),H
-    JP m16_enter_ready
+    JR m16_enter_ready
 m16_enter_for:
     LD HL,(VALUE_SP)
     LD (ARG_END),HL
@@ -157,16 +157,11 @@ pp_iter:
     EX DE,HL
     LD A,H
     OR L
-    JP Z,m16_literal_undef
+    JR Z,m16_literal_undef
     CALL sv_retain
-    JP m16_install_iterator
+    JR m16_install_iterator
 m16_literal_undef:
-    CALL sv_alloc
-    PUSH HL
-    CALL resolve_sv_raw
-    INC HL
-    LD (HL),128
-    POP HL
+    CALL sv_alloc_readonly_undef
 m16_install_iterator:
     PUSH HL
     LD L,(IY+8)
@@ -192,11 +187,11 @@ m16_unwind:
     LD D,(IY+5)
     OR A
     SBC HL,DE
-    JP Z,m16_unwind_scopes
+    JR Z,m16_unwind_scopes
     JP C,error_underflow
     CALL pop_sv
     CALL sv_release
-    JP m16_unwind
+    JR m16_unwind
 m16_unwind_scopes:
     LD A,(IY+6)
     LD (MARK_COUNT),A
@@ -208,14 +203,14 @@ m16_unwind_scopes:
     RET Z
     JP C,m3_error_scope
     CALL pp_leave
-    JP m16_unwind_scopes
+    JR m16_unwind_scopes
 ; Detach the alias before restoring the caller's original binding.
 m16_pop_loop:
     CALL m16_frame
     BIT 3,(IY+7)
     JP NZ,m20_pop_frame
     BIT 0,(IY+7)
-    JP Z,m16_pop_done
+    JR Z,m16_pop_done
     LD L,(IY+8)
     LD H,(IY+9)
     CALL binding_slot
@@ -262,7 +257,7 @@ m16_return_loops:
     SBC HL,DE
     RET NZ
     CALL m16_pop_loop
-    JP m16_return_loops
+    JR m16_return_loops
 pp_loop_control:
     LD A,(IX+1)
     LD (LOOP_CONTROL),A
@@ -271,7 +266,7 @@ m16_control_find:
     LD DE,LOOP_BASE
     OR A
     SBC HL,DE
-    JP Z,m16_outside_error
+    JR Z,m16_outside_error
     CALL m16_frame
 m16_control_target:
     LD L,(IY+16)
@@ -279,7 +274,7 @@ m16_control_target:
     LD DE,(CALL_SP)
     OR A
     SBC HL,DE
-    JP Z,m16_control_in_call
+    JR Z,m16_control_in_call
     ; Perl permits an unlabelled control to unwind intervening sub calls.
     CALL m11_frame
     LD DE,12
@@ -290,24 +285,24 @@ m16_control_target:
     CALL pp_leavesub
     CALL pop_sv
     CALL sv_release
-    JP m16_control_find
+    JR m16_control_find
 m16_control_in_call:
     BIT 3,(IY+7)
     JP NZ,m20_control_frame
     ; Unwind calls before touching a caller's modifier frame or scopes.
     BIT 1,(IY+7)
-    JP Z,m16_control_reached
+    JR Z,m16_control_reached
     CALL m16_unwind
     CALL m16_pop_loop
-    JP m16_control_find
+    JR m16_control_find
 m16_control_reached:
     CALL m16_unwind
     CALL m11_block_result
     LD A,(LOOP_CONTROL)
     OR A
-    JP Z,m16_control_last
+    JR Z,m16_control_last
     CP 1
-    JP Z,m16_control_next
+    JR Z,m16_control_next
     LD L,(IY+18)
     LD H,(IY+19)
     RET
@@ -323,10 +318,10 @@ m16_outside_error:
     LD A,(LOOP_CONTROL)
     LD HL,m16_msg_last
     OR A
-    JP Z,m16_outside_selected
+    JR Z,m16_outside_selected
     LD HL,m16_msg_next
     CP 1
-    JP Z,m16_outside_selected
+    JR Z,m16_outside_selected
     LD HL,m16_msg_redo
 m16_outside_selected:
     LD A,E_LOOP_OUTSIDE
@@ -346,7 +341,7 @@ m16_validate_store:
     DEC HL
     DEC HL
     BIT 0,(IX+1)
-    JP Z,m16_store_top
+    JR Z,m16_store_top
     DEC HL
     DEC HL
 m16_store_top:
