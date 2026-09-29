@@ -894,3 +894,14 @@ Perl 5.44.0 の [perly.y](https://github.com/Perl/perl5/blob/v5.44.0/perly.y) �
 - **成果物・承認:** [B0契約](memory-bank-b0.md)と[記録](development/bank-b0.md)。CPU命令での試作は完了、Perlへの適用はB3〜B5の作業。B0確認待ち。
 
 参照一覧はJSONとし、assemblerの出力1行をJSONの1行にまとめる。全件を省略せず機械的に再照合でき、入れ子をすべて展開する整形よりGitの差分を追いやすい。これは保存形式上の選定であり、Z80が読む形式ではない。内容の同一性をJSONとしての比較と再生成hashで検査した。
+
+## D087: 単純なメモリ装置と共通CPUバスを分ける
+
+- **日付・段階:** 2026-09-29、B1。機械契約version 1、固定CPU/ASMは依存の5555ce6。
+- **目的:** CLIとブラウザで異なるバンク動作を作らず、装置にPerlの意味やZ80側の切替手順を持ち込まない。
+- **選定:** MemoryControllerがページとbyte選択レジスタを持ち、PerlComputerがCPUピンの各バス取引を接続する。Nodeとブラウザは同じソースからbundleする。ROMを書き込むimage loaderとCPUの書込みを別入口にする。
+- **代案と理由:** CLI/Webで別実装にすると、途中停止・入力消費・バンク設定の差を生む。既存のflat Uint8ArrayをProxyで偽装すると、物理ページとCPU表示の区別やsnapshotの欠落を見落としやすい。装置で設定を検査・復旧する方式は採らず、Z80が出すbyteをそのまま接続する。
+- **根拠:** [B1の実Z80試験](../tests/bank/machine.test.mjs)、[固定CPUのgetState/loadState](../z80emuweb/packages/core-z80/src/z80-cpu.ts)、[Zilog UM008011-0816](https://www.zilog.com/docs/z80/um0080.pdf)のIN/OUTとバス周期。全16窓、途中の選択値、1 T-stateごとのpause、命令境界の保存・復元を検証した。
+- **代償・制限:** 全物理ページのsnapshotは搭載RAM/ROMに比例する。外部の消費型入力装置、割り込み、命令途中の永続復元は未対応。ブラウザ向けbundleの同一性はNodeで検証し、実ブラウザの起動・観測はB6で行う。
+- **見直し条件:** 新たな装置にWAITや割り込みが必要な時、永続snapshotに入力装置状態が必要な時、全メモリのコピーが観測負荷になる時。部分snapshotを導入する場合も物理ページの同一性を保持する。
+- **成果物:** `tools/shared/memory-controller.mjs`、`tools/shared/perl-computer.mjs`、[B1記録](development/bank-b1.md)。

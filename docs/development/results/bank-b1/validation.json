@@ -1,0 +1,16 @@
+{
+  "phase": "B1",
+  "tests": {
+    "dependencies": 397,
+    "bankB0": 88,
+    "bankB1": 27
+  },
+  "browserBundleExecutedIn": "Node; UI not connected yet",
+  "sourceSha256": {
+    "tools/shared/memory-controller.mjs": "19d2bc341c57e9c943aa05807a10b5f5c81f935135377162f49213d66646b565",
+    "tools/shared/perl-computer.mjs": "8dc672258f8ae8cff6c03271cc8d051a619bc82c87529957d7278df63f86315c",
+    "tools/bank/index.mjs": "495e7db0a211badc46b3cbdc6145be37e44e4d804ee95989b3c50e1d2434f799",
+    "tools/bank/build.mjs": "15a0eff1262c301dec6b7527af33f87668c6b337731005e7425a18f9749317db",
+    "tests/bank/machine.test.mjs": "c1e086c54072b81fc3d91268bdf7fc0333107e27404156db12a112d906a70bf3"
+  }
+}

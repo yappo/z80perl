@@ -1,0 +1,18 @@
+
+> test:dependencies
+> vitest run --config tools/m1/vitest.config.mjs
+
+
+ RUN  v3.2.4 <repository>
+
+ ✓ z80emuweb/packages/assembler-z80/tests/assembler.test.ts (4 tests) 5ms
+ ✓ z80emuweb/packages/assembler-z80/tests/validation.test.ts (124 tests) 53ms
+ ✓ z80emuweb/packages/core-z80/tests/z80-cycle-accuracy.test.ts (13 tests) 95ms
+ ✓ z80emuweb/packages/core-z80/tests/z80-cpu.test.ts (50 tests) 138ms
+ ✓ z80emuweb/packages/core-z80/tests/cpu-audit-regression.test.ts (206 tests) 366ms
+
+ Test Files  5 passed (5)
+      Tests  397 passed (397)
+   Start at  23:43:42
+   Duration  648ms (transform 161ms, setup 0ms, collect 336ms, tests 657ms, environment 0ms, prepare 186ms)
+

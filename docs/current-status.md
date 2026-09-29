@@ -11,7 +11,7 @@
 | なぜこの方式にしたか | [D072〜D078](design-decisions.md#d072-命令と解析表を縮め既存データ容量を維持する) |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
 | 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。実装は未着手 |
-| Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。[B0試作・検証](development/bank-b0.md)が完了し確認待ち。現行Perlの移行はB1以降 |
+| Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。[B1共通装置](development/bank-b1.md)まで検証済み。B2以降を自律実施中 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
 ## 対応範囲
@@ -33,6 +33,8 @@
 全Perl構文を受理するという意味ではない。UTF-8・浮動小数・文字列から数値への暗黙変換・正規表現・循環GC・package/our/local・モジュール読込・strict/warningsは未対応。Class::Accessor::Lite 0.08（C::A::L）の原本はまだ動かない。原本を加工した試作を原本の実行実績と数えない。
 
 ## 現在の進行
+
+**最新の指定:** B1〜B7を完了まで自律的に実装・検証し、段階ごとに通常コミットする。PR #2へ積み上げる。以下のB0確認待ちやB1未着手は以前の経緯であり、現在の停止条件ではない。B1の共通装置27試験が成功し、B2の現行機械語・解析表移行へ進む。M22以降とPRのmergeは開始しない。
 
 ユーザーが総点検修正計画R0〜R9と完成成果を承認した。作業ブランチは `codex/review-corrections`、基点はmain `42d1a4e`、修正コミットは `0386be1`。[PR #1](https://github.com/yappo/z80perl/pull/1)をユーザーがmergeし、指示によりmain `56ccc34`へ切替済み。検証の最終状態は[対応結果](reviews/z80perl-2026-09-29/completion.md)に集約する。
 
