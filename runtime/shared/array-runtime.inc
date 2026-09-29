@@ -831,8 +831,6 @@ m14_update_target:
     LD (ASSIGN_TARGET),HL
     JP resolve_sv
 m14_update_result:
-    BIT 3,(IX+1)
-    RET Z
     BIT 1,(IX+1)
     LD HL,(ASSIGN_TARGET)
     JR Z,m14_update_push
@@ -840,7 +838,6 @@ m14_update_result:
     LD HL,(UPDATE_OLD)
 m14_update_push:
     CALL push_owned_sv
-    POP HL
     JP op_next
 ; Save mark depth outside the existing call frame (byte 13 already tracks an
 ; unspecified implicit return). Return releases marks owned by the callee only.

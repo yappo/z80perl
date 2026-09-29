@@ -1,0 +1,70 @@
+
+> test:bank
+> npm run build:bank && node --test tests/bank/*.test.mjs
+
+
+> build:bank
+> node tools/bank/build.mjs
+
+M20 parser: 407 states, 5246 table bytes, no conflicts
+Bank image: 18 physical ROM pages; resident 4614 bytes
+✔ production gate: nested calls and tail transfers preserve every AF flag and return mapping (624.794333ms)
+✔ production gate rejects {"page":32768} before mapping (0.944708ms)
+✔ production gate rejects {"page":32831} before mapping (0.920917ms)
+✔ production gate rejects {"page":32767} before mapping (0.912333ms)
+✔ production gate rejects {"target":8191} before mapping (0.898625ms)
+✔ production gate rejects {"target":16384} before mapping (0.901708ms)
+✔ production gate rejects {"depth":96} before mapping (0.887625ms)
+✔ production gate rejects {"sp":63552} before mapping (1.131375ms)
+✔ production gate recursion stops at the Z80 depth guard (12.975833ms)
+✔ all instruction and stack accesses during a partial switch stay outside the code pair (1.728292ms)
+✔ all generated Bison entries decode through banked Z80 readers (2678.86275ms)
+✔ banked current Perl: arithmetic (288.330208ms)
+✔ banked current Perl: loop (447.81375ms)
+✔ banked current Perl: recursive (850.901291ms)
+✔ banked current Perl: closure (620.717209ms)
+✔ banked current Perl: dereference lexer (598.030125ms)
+✔ banked current Perl: substr (495.4435ms)
+✔ banked current Perl: sort (343.755708ms)
+✔ banked current Perl: error (145.631916ms)
+✔ banked current Perl: die (116.042458ms)
+✔ image rejects duplicate physical pages, overlapping placement and out-of-window placement (21.400625ms)
+✔ boot ROM exposes installed capacity to Z80 reads for multiple profiles (1.857125ms)
+✔ B2 transitional input protocol rejects a length that would wrap (0.6655ms)
+✔ linker rejects a code bank directly reading data from the table bank (9.748458ms)
+✔ linker rejects discarding a return address inside a normal bank callee (274.882958ms)
+✔ window 0: both ends, independent banks and readback on the Z80 (6.240541ms)
+✔ window 1: both ends, independent banks and readback on the Z80 (1.065084ms)
+✔ window 2: both ends, independent banks and readback on the Z80 (0.9625ms)
+✔ window 3: both ends, independent banks and readback on the Z80 (0.860125ms)
+✔ window 4: both ends, independent banks and readback on the Z80 (0.924458ms)
+✔ window 5: both ends, independent banks and readback on the Z80 (0.620875ms)
+✔ window 6: both ends, independent banks and readback on the Z80 (0.62875ms)
+✔ window 7: both ends, independent banks and readback on the Z80 (0.685708ms)
+✔ window 8: both ends, independent banks and readback on the Z80 (0.553042ms)
+✔ window 9: both ends, independent banks and readback on the Z80 (0.587791ms)
+✔ window 10: both ends, independent banks and readback on the Z80 (0.501ms)
+✔ window 11: both ends, independent banks and readback on the Z80 (0.574ms)
+✔ window 12: both ends, independent banks and readback on the Z80 (0.471ms)
+✔ window 13: both ends, independent banks and readback on the Z80 (0.463583ms)
+✔ window 14: both ends, independent banks and readback on the Z80 (0.68075ms)
+✔ window 15: both ends, independent banks and readback on the Z80 (0.556667ms)
+✔ two windows alias one physical page; boundary crossing uses the next selector (0.474334ms)
+✔ 255 to 256 exposes intermediate page zero and retains full I/O addresses (0.572375ms)
+✔ ROM and missing pages ignore writes; each incomplete multiwindow update is visible (0.507875ms)
+✔ hardware permits remapping the code being executed (0.557166ms)
+✔ one-T-state slices and repeated observation do not duplicate bus side effects (1.484042ms)
+✔ snapshot at every verified instruction boundary preserves partial selectors and execution (15.92575ms)
+✔ snapshot rejects instruction interiors, EI and unknown consuming devices (0.643458ms)
+✔ reset changes selectors and CPU; power-on alone clears RAM (0.454875ms)
+✔ invalid profiles and snapshots fail before execution; observations are detached (0.7335ms)
+✔ RAM/ROM kind comes from installed profile, not the selector high bit (0.096459ms)
+✔ browser bundle executes the same CPU bus implementation as Node (6.296416ms)
+ℹ tests 52
+ℹ suites 0
+ℹ pass 52
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7629.474958

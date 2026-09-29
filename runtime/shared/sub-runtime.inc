@@ -135,7 +135,10 @@ m11_assignment_result:
     CALL m11_record_result
     JP m3_statement_done
 m11_update_result:
-    CALL m14_update_result
+    ; Select the array/argument result as a tail path. Do not discard a raw
+    ; return address inside the helper: bank calls carry a saved mapping too.
+    BIT 3,(IX+1)
+    JP NZ,m14_update_result
     BIT 1,(IX+1)
     JR Z,m11_assignment_result
     BIT 2,(IX+1)

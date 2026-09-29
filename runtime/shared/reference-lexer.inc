@@ -16,25 +16,27 @@ m18_ref_keyword:
 m18_scalar_token:
     LD B,TOK_DOLLAR
     CALL m18_deref_token
+    JP Z,m18_emit_deref
     JP m14_scalar_token
 m18_array_token:
     LD B,TOK_ATD
     CALL m18_deref_token
+    JP Z,m18_emit_deref
     JP m14_array_token
 m18_hash_token:
     LD B,TOK_HASHD
     CALL m18_deref_token
+    JP Z,m18_emit_deref
     JP m17_hash_token
 m18_deref_token:
     LD HL,(LEX_PTR)
     INC HL
     LD A,(HL)
     CP 36
-    JR Z,m18_emit_deref
+    RET Z
     CP 123
-    RET NZ
+    RET
 m18_emit_deref:
-    POP HL
     PUSH BC
     CALL m2_take
     POP BC

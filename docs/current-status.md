@@ -11,7 +11,7 @@
 | なぜこの方式にしたか | [D072〜D078](design-decisions.md#d072-命令と解析表を縮め既存データ容量を維持する) |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
 | 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。実装は未着手 |
-| Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。[B1共通装置](development/bank-b1.md)まで検証済み。B2以降を自律実施中 |
+| Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。[B2コード・表の移行](development/bank-b2.md)まで検証済み。B3以降を自律実施中 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
 ## 対応範囲
@@ -35,6 +35,8 @@
 ## 現在の進行
 
 **最新の指定:** B1〜B7を完了まで自律的に実装・検証し、段階ごとに通常コミットする。PR #2へ積み上げる。以下のB0確認待ちやB1未着手は以前の経緯であり、現在の停止条件ではない。B1の共通装置27試験が成功し、B2の現行機械語・解析表移行へ進む。M22以降とPRのmergeは開始しない。
+
+**2026-09-30の進捗:** B1は`248a34f`にコミット済み。B2で現行の全機械語と解析表を18物理ROMページへ移した。バンク52件・言語回帰1711件・875入力の移行前後比較が成功。B2用のABI22は`npm run build:bank`、`node tools/bank/run.mjs`から試せる。標準Web/CLIの切替とデータの移行は後続であり、現在の標準経路はまだABI21。B3のページ割当てに着手した。
 
 ユーザーが総点検修正計画R0〜R9と完成成果を承認した。作業ブランチは `codex/review-corrections`、基点はmain `42d1a4e`、修正コミットは `0386be1`。[PR #1](https://github.com/yappo/z80perl/pull/1)をユーザーがmergeし、指示によりmain `56ccc34`へ切替済み。検証の最終状態は[対応結果](reviews/z80perl-2026-09-29/completion.md)に集約する。
 

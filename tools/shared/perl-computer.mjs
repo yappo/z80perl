@@ -52,6 +52,7 @@ export class PerlComputer {
       }
     }
     this.previousWrite = writing;
+    if(p.mreq&&p.rd&&this.options.observeBus) this.options.observeBus({kind:'memory-read',address:p.addr,...this.memory.locate(p.addr),tstates:this.cpu.getState().tstates});
     // A consuming device read occurs once, despite multiple active bus T-states.
     const reading = p.iorq && p.rd;
     if (!reading) this.readLatch = null;
