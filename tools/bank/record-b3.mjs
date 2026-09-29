@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+const from='build/bank/b3-measurements',out=process.argv[2]??'docs/development/results/bank-b3';
+if(fs.existsSync(out))throw Error('Refusing to overwrite evidence');
+const m=JSON.parse(fs.readFileSync(from+'/measurements.json'));
+const log=fs.readFileSync('/tmp/bank-b3-final-tests.log','utf8').replaceAll(process.cwd(),'<repository>');
+if(!/ℹ tests 150\b/.test(log)||!/ℹ fail 0\b/.test(log))throw Error('Missing successful B3 test log');
+for(const r of m.results)if(r.fault||r.exitCode!==(r.ramPages===55?1:0))throw Error('Unexpected measurement outcome');
+const sha=b=>createHash('sha256').update(b).digest('hex');
+for(const [file,hash] of Object.entries(m.sourceSha256))if(sha(fs.readFileSync(file))!==hash)throw Error('Changed source '+file);
+const image=JSON.parse(fs.readFileSync('build/bank/runtime/image.json'));
+for(const p of image.pages)if(m.pages.find(q=>q.id===p.id)?.sha256!==sha(Uint8Array.from(p.bytes)))throw Error('Changed ROM page '+p.id);
+fs.mkdirSync(out,{recursive:true});
+for(const file of fs.readdirSync(from))fs.copyFileSync(from+'/'+file,out+'/'+file);
+fs.copyFileSync('build/bank/runtime/kernel.bin',out+'/kernel.bin');
+fs.copyFileSync('build/bank/runtime/kernel.sym',out+'/kernel.sym');
+fs.writeFileSync(out+'/tests.log',log);
+console.log(`Saved ${out}: 150 tests, 5 Z80 measurements, 20 page hashes`);
