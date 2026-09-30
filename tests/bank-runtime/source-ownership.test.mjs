@@ -23,7 +23,7 @@ for(const source of sources)test('every completed source OP has balanced owners:
  const boundary=m=>{const s=m.cpu.getState();return m.phase===3&&!s.queueDepth&&s.registers.pc===symbols.RUN32_NEXT&&m.memory.mapping[2]===image.kernel.symbolPages.RUN32_NEXT&&s.tstates!==last;};
  while(!m.done){m.advance(m.options.maxTstates,boundary);if(m.done)break;last=m.cpu.getState().tstates;
   const mapping=m.memory.mapping,input=m.input.position;
-  const result=checkBankOwnership(m.memory,symbols,{unitRoots:[readU32(m.memory.peekCpu(symbols.M32_UNIT,4))]});
+  const result=checkBankOwnership(m.memory,symbols,{machineRoots:true});
   assert.deepEqual(result.problems,[],`after ${checks} OPs, t=${last}`);assert.deepEqual(m.memory.mapping,mapping);assert.equal(m.input.position,input);checks++;
  }
  assert.equal(m.exitCode,0,m.fault);assert.ok(checks>0);

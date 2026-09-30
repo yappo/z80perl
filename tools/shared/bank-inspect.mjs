@@ -1,4 +1,4 @@
-// Read-only ABI 23 inspection. This follows published physical directories;
+// Read-only ABI 24 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -48,12 +48,18 @@ export function inspectBankRecords(memory,symbols){
 
 // At a completed OP boundary, count ownership from object fields, not from
 // their stored refcounts. Transient handler scratch is intentionally excluded.
-export function checkBankOwnership(memory,symbols,{unitRoots=[]}={}){
+export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],machineRoots=false}={}){
  const view=inspectBankRecords(memory,symbols),{all,get,vector,contexts,compilers}=view,u32=readU32;
  const counts={V32:new Map(),U32:new Map(),BF:new Map()},problems=[];
  const add=(type,id,owner)=>{if(!id)return;const c=counts[type];if(!all.get(type).has(id))problems.push(`${owner} holds missing ${type} ${id}`);c.set(id,(c.get(id)??0)+1);};
  const sv=(id,owner)=>add('V32',id,owner),unit=(id,owner)=>add('U32',id,owner),buf=(id,owner)=>add('BF',id,owner);
  for(const id of unitRoots)unit(id,'external root');
+ for(const id of valueRoots)sv(id,'external value root');
+ if(machineRoots){
+  unit(u32(memory.peekCpu(symbols.M32_UNIT,4)),'machine current unit');
+  sv(u32(memory.peekCpu(symbols.M32_GLOBAL,4)),'machine global map');
+  for(const row of vector(u32(memory.peekCpu(symbols.M32_FRAMES,4))))unit(u32(row),'machine saved unit');
+ }
  for(const {id,bytes:b} of all.get('VC').values())buf(u32(b,8),`vector ${id}`);
  for(const {id,bytes:b} of all.get('U32').values()){
   sv(u32(b,12),`unit ${id} constant pool`);buf(u32(b,24),`unit ${id} source`);buf(u32(b,28),`unit ${id} name`);

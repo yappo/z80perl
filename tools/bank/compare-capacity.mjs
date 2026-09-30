@@ -18,7 +18,7 @@ try{for(const c of selected){
  const m=createBankMachine(image,c.source,{name:'case.pl',ramPages,maxTstates:20_000_000_000,traceLimit:0}).run();
  const actual={stdout:Buffer.from(m.stdout).toString(),stderr:Buffer.from(m.stderr).toString(),code:m.exitCode,termination:m.termination,fault:m.fault};
  const expected={stdout:reference.stdout.toString(),stderr:reference.stderr.toString(),status:reference.status,signal:reference.signal};
- const ownership=m.exitCode===0?checkBankOwnership(m.memory,s,{unitRoots:[readU32(m.memory.peekCpu(s.M32_UNIT,4))]}).problems:[];
+ const ownership=m.exitCode===0?checkBankOwnership(m.memory,s,{machineRoots:true}).problems:[];
  const passed=m.exitCode===0&&m.termination==='normal'&&expected.status===0&&expected.stdout===actual.stdout&&expected.stderr===actual.stderr&&!ownership.length;
  const row={name:c.name,file:c.file,source:c.source,bytes:Buffer.byteLength(c.source),sha256:hash(c.source),oldCode:c.code,oldStderr:c.stderr,ramPages,passed,actual,expected,ownership,tstates:m.cpu.getState().tstates,bankWrites:m.bankWrites,memoryWrites:m.memoryWrites,cpuStack:65534-m.minSp,freePages:m.memory.read(s.MM_FREE_COUNT)|m.memory.read(s.MM_FREE_COUNT+1)<<8};
  results.push(row);fs.appendFileSync(progress,JSON.stringify(row)+'\n');console.log(JSON.stringify({name:c.name,passed,actual,expected,tstates:row.tstates,ownership}));

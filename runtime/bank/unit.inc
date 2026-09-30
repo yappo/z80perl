@@ -627,3 +627,25 @@ unit32_constant_absent:
     LD A,MM_E_ABSENT
     SCF
     RET
+
+; DE:HL unit. Remove just the unit's source owner. Active compilers retain
+; their independent source owner; names, locations and OPs remain valid.
+unit32_drop_source:
+    CALL unit32_view
+    RET C
+    LD DE,24
+    ADD HL,DE
+    LD C,(HL)
+    LD (HL),0
+    INC HL
+    LD B,(HL)
+    LD (HL),0
+    INC HL
+    LD E,(HL)
+    LD (HL),0
+    INC HL
+    LD D,(HL)
+    LD (HL),0
+    LD H,B
+    LD L,C
+    JP unit32_release_buffer

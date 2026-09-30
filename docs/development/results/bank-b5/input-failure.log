@@ -1,0 +1,65 @@
+TAP version 13
+# {"name":"Class/Accessor/Lite.pm","bytes":6801,"sha256":"75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1","status":32,"stderr":"Z80 unsupported syntax at Class/Accessor/Lite.pm line 1.\\n","line":1,"position":8,"inputPosition":6831,"inputBytes":6831,"tstates":12297554,"finalTstates":13543252}
+# Subtest: truncated additional input preserves all previous live values: 3
+ok 1 - truncated additional input preserves all previous live values: 3
+  ---
+  duration_ms: 3128.747292
+  type: 'test'
+  ...
+# Subtest: truncated additional input preserves all previous live values: 23
+ok 2 - truncated additional input preserves all previous live values: 23
+  ---
+  duration_ms: 2931.256833
+  type: 'test'
+  ...
+# Subtest: additional source allocation failure preserves existing owners with 64 RAM pages
+ok 3 - additional source allocation failure preserves existing owners with 64 RAM pages
+  ---
+  duration_ms: 2930.166542
+  type: 'test'
+  ...
+# Subtest: additional source allocation failure preserves existing owners with 128 RAM pages
+ok 4 - additional source allocation failure preserves existing owners with 128 RAM pages
+  ---
+  duration_ms: 2986.046209
+  type: 'test'
+  ...
+# Subtest: boot consumes named frames and reports the owner of the failing OP: print ++$x;
+ok 5 - boot consumes named frames and reports the owner of the failing OP: print ++$x;
+  ---
+  duration_ms: 1629.718875
+  type: 'test'
+  ...
+# Subtest: boot consumes named frames and reports the owner of the failing OP: f();
+ok 6 - boot consumes named frames and reports the owner of the failing OP: f();
+  ---
+  duration_ms: 2041.040459
+  type: 'test'
+  ...
+# Subtest: boot consumes named frames and reports the owner of the failing OP: my ;
+ok 7 - boot consumes named frames and reports the owner of the failing OP: my ;
+  ---
+  duration_ms: 926.196875
+  type: 'test'
+  ...
+# Subtest: boot consumes named frames and reports the owner of the failing OP: die "inner";
+ok 8 - boot consumes named frames and reports the owner of the failing OP: die "inner";
+  ---
+  duration_ms: 1419.704084
+  type: 'test'
+  ...
+# Subtest: the unmodified Class::Accessor::Lite source is received fully and fails on unsupported syntax
+ok 9 - the unmodified Class::Accessor::Lite source is received fully and fails on unsupported syntax
+  ---
+  duration_ms: 2492.640667
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20567.967583
