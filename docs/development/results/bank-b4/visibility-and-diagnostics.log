@@ -1,0 +1,286 @@
+TAP version 13
+# Subtest: multiline warn uses the keyword location from fixed Perl
+ok 1 - multiline warn uses the keyword location from fixed Perl
+  ---
+  duration_ms: 8724.420667
+  type: 'test'
+  ...
+# Subtest: empty-message warn uses the keyword location from fixed Perl
+ok 2 - empty-message warn uses the keyword location from fixed Perl
+  ---
+  duration_ms: 3844.118791
+  type: 'test'
+  ...
+# Subtest: subroutine warn uses the keyword location from fixed Perl
+ok 3 - subroutine warn uses the keyword location from fixed Perl
+  ---
+  duration_ms: 12470.125041
+  type: 'test'
+  ...
+# Subtest: trailing-newline warn uses the keyword location from fixed Perl
+ok 4 - trailing-newline warn uses the keyword location from fixed Perl
+  ---
+  duration_ms: 7051.164125
+  type: 'test'
+  ...
+# Subtest: multiline die uses the keyword location from fixed Perl
+ok 5 - multiline die uses the keyword location from fixed Perl
+  ---
+  duration_ms: 7984.572333
+  type: 'test'
+  ...
+# Subtest: empty-message die uses the keyword location from fixed Perl
+ok 6 - empty-message die uses the keyword location from fixed Perl
+  ---
+  duration_ms: 3877.380291
+  type: 'test'
+  ...
+# Subtest: subroutine die uses the keyword location from fixed Perl
+ok 7 - subroutine die uses the keyword location from fixed Perl
+  ---
+  duration_ms: 11291.82475
+  type: 'test'
+  ...
+# Subtest: trailing-newline die uses the keyword location from fixed Perl
+ok 8 - trailing-newline die uses the keyword location from fixed Perl
+  ---
+  duration_ms: 6254.156125
+  type: 'test'
+  ...
+# Subtest: unsupported assignment diagnostic: ++(1+2);
+ok 9 - unsupported assignment diagnostic: ++(1+2);
+  ---
+  duration_ms: 3346.005625
+  type: 'test'
+  ...
+# Subtest: unsupported assignment diagnostic: 1=2;
+ok 10 - unsupported assignment diagnostic: 1=2;
+  ---
+  duration_ms: 2201.116
+  type: 'test'
+  ...
+# Subtest: unsupported assignment diagnostic: (1?$a:$b)=3;
+ok 11 - unsupported assignment diagnostic: (1?$a:$b)=3;
+  ---
+  duration_ms: 4134.554375
+  type: 'test'
+  ...
+# Subtest: unsupported assignment diagnostic: substr("abc",0,1)="X";
+ok 12 - unsupported assignment diagnostic: substr("abc",0,1)="X";
+  ---
+  duration_ms: 4790.94375
+  type: 'test'
+  ...
+# Subtest: lexical visibility: pending my and
+ok 13 - lexical visibility: pending my and
+  ---
+  duration_ms: 9716.6905
+  type: 'test'
+  ...
+# Subtest: lexical visibility: pending my or
+ok 14 - lexical visibility: pending my or
+  ---
+  duration_ms: 9230.130875
+  type: 'test'
+  ...
+# Subtest: lexical visibility: pending my comma
+ok 15 - lexical visibility: pending my comma
+  ---
+  duration_ms: 10173.176541
+  type: 'test'
+  ...
+# Subtest: lexical visibility: global updated then lexical visible
+ok 16 - lexical visibility: global updated then lexical visible
+  ---
+  duration_ms: 13773.373667
+  type: 'test'
+  ...
+# Subtest: lexical visibility: global persists after lexical closes
+ok 17 - lexical visibility: global persists after lexical closes
+  ---
+  duration_ms: 13208.829458
+  type: 'test'
+  ...
+# Subtest: lexical visibility: repeated global lookup
+ok 18 - lexical visibility: repeated global lookup
+  ---
+  duration_ms: 14427.656083
+  type: 'test'
+  ...
+# Subtest: lexical visibility: new lexical and older visible lexical
+ok 19 - lexical visibility: new lexical and older visible lexical
+  ---
+  duration_ms: 14946.551292
+  type: 'test'
+  ...
+# Subtest: lexical visibility: captured lexical beats later global
+ok 20 - lexical visibility: captured lexical beats later global
+  ---
+  duration_ms: 20110.62325
+  type: 'test'
+  ...
+# Subtest: lexical visibility: anonymous capture
+ok 21 - lexical visibility: anonymous capture
+  ---
+  duration_ms: 16334.005125
+  type: 'test'
+  ...
+# Subtest: lexical visibility: array pending visibility
+ok 22 - lexical visibility: array pending visibility
+  ---
+  duration_ms: 14360.903375
+  type: 'test'
+  ...
+# Subtest: lexical visibility: hash pending visibility
+ok 23 - lexical visibility: hash pending visibility
+  ---
+  duration_ms: 17521.495708
+  type: 'test'
+  ...
+# Subtest: lexical visibility: sort globals
+ok 24 - lexical visibility: sort globals
+  ---
+  duration_ms: 23687.304291
+  type: 'test'
+  ...
+# Subtest: definition visibility: first self-call
+ok 25 - definition visibility: first self-call
+  ---
+  duration_ms: 7184.854833
+  type: 'test'
+  ...
+# Subtest: definition visibility: recursive execution
+ok 26 - definition visibility: recursive execution
+  ---
+  duration_ms: 18194.399833
+  type: 'test'
+  ...
+# Subtest: definition visibility: previous unprototyped definition
+ok 27 - definition visibility: previous unprototyped definition
+  ---
+  duration_ms: 11053.291667
+  type: 'test'
+  ...
+# Subtest: definition visibility: previous empty prototype
+ok 28 - definition visibility: previous empty prototype
+  ---
+  duration_ms: 5613.730875
+  type: 'test'
+  ...
+# Subtest: definition visibility: previous prototype inside ordinary replacement
+ok 29 - definition visibility: previous prototype inside ordinary replacement
+  ---
+  duration_ms: 5418.380125
+  type: 'test'
+  ...
+# Subtest: definition visibility: call after completed definition
+ok 30 - definition visibility: call after completed definition
+  ---
+  duration_ms: 5088.470167
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested ordinary same name
+ok 31 - definition visibility: nested ordinary same name
+  ---
+  duration_ms: 12354.0045
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested constant same name
+ok 32 - definition visibility: nested constant same name
+  ---
+  duration_ms: 11253.711375
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested prototype warning
+ok 33 - definition visibility: nested prototype warning
+  ---
+  duration_ms: 12396.060209
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested completed prototype
+ok 34 - definition visibility: nested completed prototype
+  ---
+  duration_ms: 5735.20875
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested different name
+ok 35 - definition visibility: nested different name
+  ---
+  duration_ms: 14568.45075
+  type: 'test'
+  ...
+# Subtest: definition visibility: bare previous constant
+ok 36 - definition visibility: bare previous constant
+  ---
+  duration_ms: 10471.102
+  type: 'test'
+  ...
+# Subtest: definition visibility: same constant through completed call
+ok 37 - definition visibility: same constant through completed call
+  ---
+  duration_ms: 10680.983083
+  type: 'test'
+  ...
+# Subtest: definition visibility: same constant after taking code reference
+ok 38 - definition visibility: same constant after taking code reference
+  ---
+  duration_ms: 12876.297167
+  type: 'test'
+  ...
+# Subtest: definition visibility: same constant after forward call
+ok 39 - definition visibility: same constant after forward call
+  ---
+  duration_ms: 13182.32275
+  type: 'test'
+  ...
+# Subtest: definition visibility: same boolean singleton
+ok 40 - definition visibility: same boolean singleton
+  ---
+  duration_ms: 12906.663708
+  type: 'test'
+  ...
+# Subtest: definition visibility: same false boolean
+ok 41 - definition visibility: same false boolean
+  ---
+  duration_ms: 15103.995875
+  type: 'test'
+  ...
+# Subtest: definition visibility: boolean after code reference
+ok 42 - definition visibility: boolean after code reference
+  ---
+  duration_ms: 14823.147083
+  type: 'test'
+  ...
+# Subtest: definition visibility: equal distinct constants
+ok 43 - definition visibility: equal distinct constants
+  ---
+  duration_ms: 10412.116167
+  type: 'test'
+  ...
+# Subtest: definition visibility: earlier constant call stays folded
+ok 44 - definition visibility: earlier constant call stays folded
+  ---
+  duration_ms: 12265.522542
+  type: 'test'
+  ...
+# Subtest: definition visibility: code reference bypasses prototype
+ok 45 - definition visibility: code reference bypasses prototype
+  ---
+  duration_ms: 12625.629916
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested definition then later replacement
+ok 46 - definition visibility: nested definition then later replacement
+  ---
+  duration_ms: 14050.462875
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 324806.576083

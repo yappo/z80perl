@@ -11,6 +11,16 @@ function fixture(source, ramPages = 256) {
 }
 const end = 'XOR A\nOUT (0xF2),A\nHALT';
 
+test('32-bit OP trace bytes survive a snapshot and keep token ports independent',()=>{
+  const f=fixture(`ORG 0\nDI\nLD SP,0xFFFE\nLD A,128\nOUT (0xF9),A\nLD A,1\nOUT (0xF8),A\npartial:\nNOP
+LD A,99\nOUT (0xF6),A\nOUT (0xF7),A\nLD A,254\nOUT (0xF3),A\nLD A,255\nOUT (0xF4),A
+XOR A\nOUT (0xF8),A\nOUT (0xF9),A\nLD A,1\nOUT (0xF3),A\nXOR A\nOUT (0xF4),A\n${end}`);
+  f.machine.advance(10000,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols.PARTIAL);
+  assert.equal(f.machine.done,false);const restored=PerlComputer.restore(f.machine.snapshot());
+  f.machine.run();restored.run();assert.equal(f.machine.termination,'normal');
+  assert.deepEqual(f.machine.trace.map(t=>t.id),[0x8001fffe,1]);assert.deepEqual(restored.result(),f.machine.result());
+});
+
 for (let w = 0; w < 16; w++) test(`window ${w}: both ends, independent banks and readback on the Z80`, () => {
   const origin = w === 0 ? 0x1000 : 0, base = w * 4096, output = w === 14 ? 0xd000 : 0xe000, port = 0x80 + w * 2;
   const f = fixture(`ORG ${origin}\nENTRY ${origin}\nDI
@@ -137,4 +147,18 @@ test('browser bundle executes the same CPU bus implementation as Node', async ()
   const browser=BrowserMachine.restore(f.machine.snapshot()).run(); f.machine.run();
   assert.deepEqual(browser.result(),f.machine.result());
   assert.deepEqual(browser.memory.snapshot(),f.memory.snapshot());
+});
+
+test('built-in input FIFO is consumed once across one-T-state slices and boundary restore',()=>{
+  const source=`ORG 0\nDI\nLD SP,0xFFFE\nIN A,(0xE1)\nOUT (0xF0),A\nIN A,(0xE0)\nOUT (0xF0),A\nIN A,(0xE0)\nOUT (0xF0),A\nIN A,(0xE1)\nOUT (0xF0),A\n${end}`;
+  // Construct the device through the same module as the bundled machine so
+  // instanceof validation cannot hide a duplicate module instance.
+  const a=fixture(source),b=fixture(source);
+  const saved=a.machine.input.snapshot();saved.bytes=Uint8Array.of(0,255);
+  a.machine.input=a.machine.input.constructor.restore(saved);b.machine.input=b.machine.input.constructor.restore(saved);
+  const snapshots=[];
+  while(!b.machine.done){const s=b.machine.cpu.getState();if(!s.queueDepth&&!s.halted)snapshots.push(b.machine.snapshot());b.machine.advance(1);b.machine.observe();}
+  a.machine.run();assert.deepEqual(a.machine.stdout,[1,0,255,0]);assert.deepEqual(a.machine.result(),b.machine.result());
+  for(const snapshot of snapshots){const restored=PerlComputer.restore(snapshot).run();assert.deepEqual(restored.result(),a.machine.result());assert.equal(restored.input.position,2);}
+  assert.ok(snapshots.some(s=>s.input.position===1));a.machine.reset();assert.equal(a.machine.input.position,0);
 });

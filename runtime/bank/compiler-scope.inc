@@ -1,0 +1,109 @@
+; Compile scopes are monotonic u32 identities. Their parent stack is a
+; managed vector. Closing a scope affects name lookup, not runtime SVs.
+CC32_CLOSING_SCOPE EQU 0xC260
+CC32_SCOPE_COUNT EQU 0xC264
+scope32_enter:
+    LD HL,(CC32_SCOPE_SERIAL)
+    LD DE,(CC32_SCOPE_SERIAL+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,scope32_allocate
+    LD HL,1
+    LD (CC32_SCOPE_SERIAL),HL
+    LD (CC32_SCOPE),HL
+scope32_allocate:
+    LD HL,CC32_SCOPE_SERIAL
+    CALL source32_increment
+    RET C
+    LD HL,CC32_SCOPE
+    LD DE,VC_ITEM
+    LD BC,4
+    LDIR
+    LD HL,(CC32_SCOPES)
+    LD DE,(CC32_SCOPES+2)
+    CALL vec_append
+    RET C
+    LD HL,CC32_SCOPE_SERIAL
+    LD DE,CC32_SCOPE
+    LD BC,4
+    LDIR
+    LD HL,(CC32_SCOPE)
+    LD DE,(CC32_SCOPE+2)
+    XOR A
+    RET
+scope32_leave:
+    LD HL,CC32_SCOPE
+    LD DE,CC32_CLOSING_SCOPE
+    LD BC,4
+    LDIR
+    LD HL,(CC32_SCOPES)
+    LD DE,(CC32_SCOPES+2)
+    CALL vec_length
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,mm_range
+    LD A,H
+    OR L
+    JR NZ,scope32_parent_index
+    DEC DE
+scope32_parent_index:
+    DEC HL
+    LD (CC32_SCOPE_COUNT),HL
+    LD (CC32_SCOPE_COUNT+2),DE
+    CALL symbol32_vector
+    RET C
+scope32_close_binding:
+    CALL symbol32_previous
+    RET C
+    OR A
+    JR Z,scope32_restore_parent
+    LD HL,(B32_CACHE+4)
+    LD DE,(CC32_CLOSING_SCOPE)
+    OR A
+    SBC HL,DE
+    JR NZ,scope32_close_binding
+    LD HL,(B32_CACHE+6)
+    LD DE,(CC32_CLOSING_SCOPE+2)
+    OR A
+    SBC HL,DE
+    JR NZ,scope32_close_binding
+    LD HL,(CC32_SYMBOL_BINDING)
+    LD DE,(CC32_SYMBOL_BINDING+2)
+    CALL binding32_view
+    RET C
+    LD DE,24
+    ADD HL,DE
+    LD (HL),3
+    JR scope32_close_binding
+scope32_restore_parent:
+    LD HL,CC32_SCOPE_COUNT
+    LD DE,VC_INDEX
+    LD BC,4
+    LDIR
+    LD HL,(CC32_SCOPES)
+    LD DE,(CC32_SCOPES+2)
+    CALL vec_read
+    RET C
+    LD HL,VC_ITEM
+    LD DE,CC32_SCOPE
+    LD BC,4
+    LDIR
+    LD HL,CC32_SCOPE_COUNT
+    LD DE,VC_COUNT
+    LD BC,4
+    LDIR
+    LD HL,(CC32_SCOPES)
+    LD DE,(CC32_SCOPES+2)
+    JP vec_resize
+semantic32_scope_enter:
+    CALL scope32_enter
+    RET C
+    LD (CC32_SEM),HL
+    LD (CC32_SEM+2),DE
+    XOR A
+    RET

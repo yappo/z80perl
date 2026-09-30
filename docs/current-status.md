@@ -1,17 +1,17 @@
 # 現在の実装と記録の入口
 
-更新: 2026-09-29。現在は **M21後の総点検修正、ABI21**。入口は `runtime/m20.asm`、文法は `grammar/perly-m20.y`。ファイル名のM20と実行形式の版は別である。
+更新: 2026-09-30。**標準CLI/WebはABI21、メモリ基盤はB4完了（ABI23）、B5へ進行。** 標準入口は `runtime/m20.asm`、文法は `grammar/perly-m20.y`。新しい経路は `runtime/bank/` と `tools/bank/` にある。標準経路の切替はB6で行う。
 
 ## 今読む文書
 
 | 知りたいこと | 入口 |
 |---|---|
-| 今回の修正・検証・残る制約 | [修正作業の記録](development/review-corrections.md) / [対応結果](reviews/z80perl-2026-09-29/completion.md) |
+| 今回の実装・検証・残る作業 | [B4契約](memory-bank-b4.md) / [B4実施記録](development/bank-b4.md) |
 | 対応する言語 | 下の対応表と[今回の契約変更](review-corrections.md) |
-| なぜこの方式にしたか | [D072〜D078](design-decisions.md#d072-命令と解析表を縮め既存データ容量を維持する) |
+| なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
 | 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。実装は未着手 |
-| Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。[B3ページ・ID・バッファ](development/bank-b3.md)まで検証済み。B4以降を自律実施中 |
+| Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。[B4の値・OP・解析の移行](development/bank-b4.md)まで検証済み。B5以降を自律実施中 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
 ## 対応範囲
@@ -34,22 +34,29 @@
 
 ## 現在の進行
 
-**最新の指定:** B1〜B7を完了まで自律的に実装・検証し、段階ごとに通常コミットする。PR #2へ積み上げる。以下のB0確認待ちやB1未着手は以前の経緯であり、現在の停止条件ではない。B1〜B3を検証し、B4のPerlデータ移行へ進む。M22以降とPRのmergeは開始しない。
+ユーザーの指定に従い、B1〜B7を検証・記録し、フェーズ全体の完了後に通常コミットして[PR #2](https://github.com/yappo/z80perl/pull/2)へ反映する。ブランチは`codex/memory-controller`。M22以降とPRのmergeは今回の範囲に含めない。
 
-**2026-09-30の進捗:** B1は`248a34f`にコミット済み。B2で現行の全機械語と解析表を18物理ROMページへ移した。バンク52件・言語回帰1711件・875入力の移行前後比較が成功。B2用のABI22は`npm run build:bank`、`node tools/bank/run.mjs`から試せる。標準Web/CLIの切替とデータの移行は後続であり、現在の標準経路はまだABI21。B2は`ab424ac`へコミット済み。B3のZ80ページ・小レコード・32ビットID・バッファを実装し、150件の試験と20物理ROMページの再構築一致を確認した。B3の[契約](memory-bank-b3.md)と[記録](development/bank-b3.md)を参照。Perlデータの移行はB4で行う。
+| 段階 | 現在の状態と証拠 |
+|---|---|
+| B0 | 試作88件・既存2108件と30成果物一致。[記録](development/bank-b0.md) |
+| B1 | 装置を実装し`248a34f`へ通常コミット・push。[記録](development/bank-b1.md) |
+| B2 | コード/表を18 ROMページへ移行。52件・言語1711件・875入力比較。`ab424ac`へ通常コミット・push。[記録](development/bank-b2.md) |
+| B3 | Z80のページ・小レコード・ID・buffer管理。150件と20 ROMページ再構築一致。`f269b26`へ通常コミット・push。[記録](development/bank-b3.md) |
+| B4 | 全94 OP入口と148種類の意味処理を管理値・管理状態へ接続し、実ソースから解析・実行。1,706原本の比較で未解決の移行差0、旧容量17件・代表性能5件・所有者検査を完了。[記録](development/bank-b4.md) |
+| B5〜B7 | 複数単位と追加解析、標準CLI/Web、基盤全体の受け入れを順に実施する。未完了 |
 
-ユーザーが総点検修正計画R0〜R9と完成成果を承認した。作業ブランチは `codex/review-corrections`、基点はmain `42d1a4e`、修正コミットは `0386be1`。[PR #1](https://github.com/yappo/z80perl/pull/1)をユーザーがmergeし、指示によりmain `56ccc34`へ切替済み。検証の最終状態は[対応結果](reviews/z80perl-2026-09-29/completion.md)に集約する。
+B4の新しい常駐入口は旧処理系を含まないABI23、33物理ROMページ。重要処理はZ80命令で行い、メモリ装置は単純な選択レジスタ、入力装置はbyte FIFOである。現在のイメージは`0ad94e9cd149c6775893aec834eebd8214b5eb8c1da8d318936d6e204e19e128`。旧イメージ8259051bの再構築一致はその時点の記録として保持する。
 
-その後、メモリバンクの必要性を調査した。ユーザーから、当面の配置への最小変更ではなく、Perl Computerの将来の言語機能・複数モジュール・仮想装置を支える設計にするよう指定された。[設計](perl-computer-memory-controller.md)と[B0〜B7計画](memory-bank-plan.md)は、メモリコントローラに加えて、Z80側の永続ID・領域管理・複数単位の寿命・装置との境界を対象とする。4 KiB×16窓等は提案値。旧8 KiB一窓案は履歴に保存した。続くユーザー指示で実装開始とPR作成が承認された。`codex/memory-controller`でB0を実施し、[成果](development/bank-b0.md)を提示する。B1以降とM22は未着手。
+検索改善前の全体1,537件は成功した。その後、ID検索を改善し、ソース比較で見つけた複数行warn/dieの行番号を修正した。検索改善版BDFの全体1,543件も成功した。最新版0adで1,706原本の移行比較を完了した。出力・終了一致1,703件、参照同一性2件、旧誤りの修正1件で、未解決の移行差は0。固定Perlは出力・正常/異常一致1,510件、同一性2件、相違/参照未完了194件であり、全互換とは扱わない。[保存成果](development/results/bank-b4/README.md)に原本と生結果を残した。代表5入力の性能測定は完了し、旧ABI21に対して総T-stateは約18.9〜42.1倍だった。旧容量条件17件はこの最新版でも固定Perlと一致し、所有者検査も成功した。8259051bの分割ROM部品233件、診断位置8件、起動・診断19件は成功。その後に見つかったレキシカルの優先順位・関数定義の公開順・警告を修正し、最新版で集中46件と、関数情報・呼出し・定数評価の回帰185件が成功した。旧イメージの成功を最新版の全体成功へ置き換えない。途中の接続順・不具合・各時点の試験件数は[B4実施記録](development/bank-b4.md)に保持する。
 
-最新の指定に従い、I/O機器は単純にし、切替の重要な処理をZ80側へ置く。装置内の複数窓一括更新・準備表・自動復旧の案を外し、各OUTが直接選択レジスタへ反映される設計へ変更した。切替途中の参照を避ける順序、検査、退避・復帰、将来の割り込み制御をZ80で扱う。経緯はD084。
-
-B0ではZ80による順次切替・呼出/復帰・転送・ID解決を試作し、追加88件と既存2108件を検証した。30成果物の再生成が一致した。4 KiB窓とレコード案の理由・費用は[B0契約](memory-bank-b0.md)とD085/D086。通常の`npm start`は引き続き現行ABI21で、新しいバンク装置のWeb接続はB6で行う。
+直前の言語仕様はPR #1からmain `56ccc34`へ統合済み。修正の最終結果は[対応結果](reviews/z80perl-2026-09-29/completion.md)。メモリ基盤の目的・範囲と完了条件は[設計](perl-computer-memory-controller.md)・[実施計画](memory-bank-plan.md)を参照する。
 
 ## 起動・測定・過去記録
 
 - `npm start`: 現行処理系のWeb console。実行上限を入力できる。
-- `npm test`: CPU/ASM、現行処理系、統合例、B0試作の回帰。
+- `npm test`: CPU/ASM、現行処理系、統合例、B0試作と新しいbank経路の回帰。
+- `npm run build:bank` / `node tools/bank/run.mjs 'print 7;'`: ABI23の構築と実ソース実行。
+- `npm run test:bank`: 新しい装置・管理部品・parser/runopsと分割ROMの試験。
 - `npm run test:bank-b0`: Z80によるメモリバンク試作の検証。
 - `node tools/m21/record.mjs`: 現行の測定を `build/` へ生成。
 - `node tools/m21/reproduce.mjs`: 上記測定と同じ入力で新checkoutを再構築。

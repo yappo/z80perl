@@ -949,3 +949,352 @@ Perl 5.44.0 の [perly.y](https://github.com/Perl/perl5/blob/v5.44.0/perly.y) �
 - **代償・制限:** 少数要素でも4段の表を持つ。32ビットIDの番号枯渇をエラーにし、無限の寿命や容量は約束しない。生のCPU/物理pointerは所有者を保持しない。管理情報の任意改変に対する完全な自己修復は提供しない。非再入の短いカーネル処理と、B5の解析状態の再入は区別する。
 - **見直す条件:** 小さいPVの管理費、ID解決時間、バッファ成長のコピー量が支配的になった場合。B4の実値・OPの所有権を接続してから具体的な入力で判断する。
 - **成果物:** [B3契約](memory-bank-b3.md)、[実施記録](development/bank-b3.md)。ホストは物理メモリ・バス・ビルド・観測を提供し、ID表やallocatorの判断を代行しない。
+
+## D092: 共通レコードの32ビットIDと短いbyte列の保存をPerl移行に使う
+
+- **日付・段階・状態:** 2026-09-30、B4作業中。部品試験まで実施し、実Perlの接続は未完了。
+- **解決する問題:** B3で実測した4段索引の固定費を、短いPVごとに負担すると小さな文字列を多数保持する用途に適さない。また、OP/SV/フレームの各実装で確保・公開失敗・解放を別々に扱うことを避ける。
+- **選定:** 常駐の16 B名前空間とsmall allocatorによる汎用レコード管理をZ80で追加する。番号は32ビット、実体を一時表示する窓は明示する。bufferの1〜1024 Bはsmall allocatorの枠へ保存し、descriptorのflagsと物理位置で区別する。長いbufferはB3のページ索引を使う。ソフトウェアkernel形式をversion 2とした。
+- **代案と理由:** 全PVをB3の専用ページ列へ置くと、短い値にもpayloadページと4段表が必要になる。全PVを同じ固定heapへ詰めると従来の連続領域制約が戻る。短いものは枠の確保・再利用、長いものはページ列として同じIDと参照数の入口を利用する。旧ABIの恒久的な互換変換層は追加しない。
+- **根拠:** [B3の実測](development/bank-b3.md)、[B4の作業記録](development/bank-b4.md)、`runtime/bank/record.inc`、`buffer.inc`、`tests/bank-b4/`。64 Bの300本を10ページで保持し、独立した内容と全回収をZ80で確認した。
+- **代償・制限・未確認:** descriptorのroot欄の意味をflagsで分ける必要がある。ページの外へ長期保存するのはIDで、一時CPU pointerの寿命の確認は各呼出し側にも必要。SV/OP等の実経路・所有者・性能はこれから検証する。
+- **見直す条件:** 実Perl入力でclassの丸めやID表・解決時間が主要費用になった時。境界値と異なるRAM量で比較し、意味の要件を変えずに配置を見直す。
+- **成果物・承認:** B1〜B7の自律実施の範囲。B4はまだ完了しておらず、段階のコミットもしていない。
+
+## D093: 増設できるレコード列とSVの所有者を分ける
+
+- **日付・段階・状態:** 2026-09-30、B4作業中。Z80の部品試験と実際の分割ROMで検証。PerlのOP・parserへの接続は未完了。
+- **目的:** AV/HVや各スタックを固定の連続CPU領域から移し、内容の転送とPerlの所有権を混同せずに扱う。
+- **選定:** vectorは32ビットの長さ・容量・buffer IDを持ち、要素幅は1〜64 Bの2の累乗にする。初回16要素、以後2倍の確保を試し、成功してから公開する。AVはSV IDを、HVは不変key buffer IDとSV IDを所有する。SVの最後の解放はSV内の待ちリンクで反復処理する。PVは不変byte列の範囲を保持し、可変SVへ新しいpayloadを代入する。
+- **代案と理由:** 全要素を常駐させる案は固定容量を戻してしまう。要素ごとの独立recordより連続した転送・反復をしやすく、幅がページを割り切るため要素自身の分断を避けられる。vector自体が内容をSVと解釈するとparser/OP等へ使えないため、子の所有権は呼出し側が管理する。解放のCPU再帰を避け、非循環の深さとCPUスタック使用量を切り離す。PVをその場で変更せず、共有されたコピーの意味を維持する。
+- **一次資料・実測:** 固定Perl 5.44.0の`sv.c:7253`（Perl_sv_clearの反復処理）、`av.c:333`（Perl_av_storeの要素と所有者）、`hv.c:473`（Perl_hv_commonのキー処理）と、現行`runtime/shared/`の所有権・要素別名・コピー処理。[B4記録](development/bank-b4.md)、`tests/bank-b4/`の65,537要素、256段AV、128段HV、1000段RV、readonly、容量不足と最後の回収。Perlの構造体をbyte単位で複製したものではない。
+- **代償・制限:** 増設時は旧/新bufferが一時共存し、使用量より大きな空きが必要。容量の2倍化とclass切上げにも費用がある。HVは現行同様の線形探索で、計算量を改善したとは扱わない。SVの解放待ちリンクで論理幅を24から32 Bへ変更したが、両方ともsmall allocatorの32 B classである。循環参照の自動回収は追加しない。
+- **見直し条件:** 実Perl入力で増設のピーク、ID解決、HV探索が主要な制約になった場合。物理保存と所有権を分けたまま測定し、成長率や索引を比較する。
+- **成果物:** `runtime/bank/vector.inc`、`value.inc`、`array.inc`、`hash.inc`、`value-copy.inc`、`string.inc`、`element-alias.inc`。全OP・CODE・substr別名・コンパイラの移行を終えるまでB4完了としない。
+
+## D094: メモリ管理と値操作を別ROMへ配置し、復帰時の裏レジスタを保つ
+
+- **日付・段階・状態:** 2026-09-30、B4、ソフトウェアカーネル形式3。
+- **目的:** 1組8 KiBを超えて値・OP・文脈の処理を追加できるようにし、切替に伴う引数・戻り値・CPUスタックの規約を維持する。
+- **選定:** 確保・buffer・recordと、vector・SV・AV/HV・文字列・別名を別のROM組へ置く。組内のCALLは直接実行し、組外のCALLはB2の常駐gateを使う。組外の末尾JPもgateによるCALLとRETへ変換する。窓5のIN/OUTだけの2関数は、同じ原本から各組へ置く。entry metadataにページを加える。
+- **代案と理由:** 1組に詰め続けると次の追加で配置の限界を再び受ける。すべての組内CALLにもgateを挟むB2の方式は可能だが、管理部品では呼出し回数が多い。末尾転送後に元の組へ復帰する列を生成すれば、局所CALLも正しい戻り先の命令を読める。窓5復帰のためにAF/主レジスタを裏へ退避している箇所では、裏レジスタをscratchにするgateを挟めないため短いIN/OUTを直接呼ぶ。
+- **根拠:** `runtime/bank/gateway.inc`の呼出規約、`buf_return`/`record_return`/`vec_load_restore`の実命令列、[リンカ](../tools/bank/link-kernel.mjs)、`tests/bank-b4/kernel-fixture.mjs`。実際の22ページimageで値操作59件を実行し、戻り値・全回収・負の添字・32ビット範囲を確認した。
+- **代償・未確認:** 組外の末尾分岐には一時的なgateフレームとRETが加わる。現時点の2組は3,538 Bと4,439 B。装置は依然としてbyteレジスタだけであり、復帰や検査はZ80が行う。全言語を新SVへ接続した状態の速度・スタック測定はB4完了前に行う。
+- **見直し条件:** 別組への呼出しや末尾分岐が実行時間・CPUスタックの主要因になった場合、関連helperの配置と通常CALLの到達先を測定して調整する。裏レジスタが生きている期間へ新しい呼出しを加える際は規約を再検査する。
+- **成果物:** `tools/bank/link-kernel.mjs`、分割されたkernelのassembly/listing/image、[B4作業記録](development/bank-b4.md)。
+
+## D095: コンパイル単位がOPと定数を所有し、CVから単位を保持する
+
+- **日付・段階・状態:** 2026-09-30、B4のOP/CODE/値スタック移行中。保存と所有権の部品を実装し、現行parser/runopsへの接続は継続中。
+- **目的:** OPを32ビットIDへ移す際に寿命を失わず、後からソースを解放したり別の単位を解析したりしても、生存するクロージャが使うOP・定数を保持する。
+- **選定:** 64 Bの単位recordがOP ID列、位置情報ID列、リテラル定数用のAV、将来接続する名前/入力/metadataを所有する。OPのnext/child/sibling/operandは借用参照で、実行文脈とCVが単位を保持する。OPの予約欄+28を単位内の所有slot番号に使い、個別解放ではslotのIDとunitを照合する。位置情報はunit/line/byte/columnの各32ビット。CVはSV subtypeであり、コード参照はCVへのRVとする。
+- **代案と理由:** OPのnextやchildごとに参照数を付けると実行用の戻り辺を含む木・鎖の所有権が複雑になる。コンパイル単位の表を所有者とすれば、OPの形と解放の順序を分けられる。単位から実行時CVを所有し返さず、CVがunitと捕捉SVを保持する。リテラル定数のpoolは現在の定数畳み込み対象であるundef/IV/PVに限定し、CVへのRVを保持して管理上の循環を作らない。捕捉したコード参照自体の循環は、Perlの参照数だけの場合と同様に自動回収しない。
+- **一次資料・実測:** 固定Perl5.44.0の`sv.c:7361`（CV subtypeの解放）、`sv.c:11460`（CVのCODE種別）、`run.c:41`（次OPを返す実行ループ）。本方式はPerlのC構造体の複製ではない。`tests/bank-b4/unit.test.mjs`で2,050 OPと上位語付きID、最後のunit所有者、別unitのOPの拒否、定数snapshotとreadonlyを検証。`code.test.mjs`でCV共有・捕捉したSVの同一性・256段のコード参照とunitの全回収を検証する。
+- **代償・制限:** 生存するCVが1個でもあると、そのコンパイル単位に属する他のOP・定数も残る。PerlのCV単位のoptree所有より保持の粒度が粗く、長寿命の小さなclosureと大きな単位では余分な保持が起こる。解放済みOP/定数の所有slotは0として単位末尾まで残る。単位の分割・管理表の圧縮を実装済みとはしない。実行時padとCVは別の所有者にし、解析用metadataに実行時の値を残して寿命を延ばさない。
+- **性能上の判断:** 2,050 OPの独立ROM試験は1億T-stateで2,024 OPまで進んだ。計測用上限を明示して完走させると確保102,138,895、全解放まで175,471,807 T-stateだった。解放時のID列をページ内でまとめて読む変更後は、確保は同じで総143,615,716 T-stateになった。容量試験の上限変更を速度改善として数えず、実際のPerl入力の比較は全接続後に行う。
+- **見直し条件:** B5の複数単位試験や後続のmoduleで、1個のCVが保持する不要なOP/定数の量、slotの空き、解決・解放時間が問題になる時。外部の参照先を変えずに、unitの所有範囲や表を分割する方法を比較する。
+- **成果物:** `runtime/bank/unit.inc`、`code.inc`、`value-stack.inc`と[B4記録](development/bank-b4.md)。値スタックは私有AVがSVを所有し、push/popの所有者の移譲と32ビットfloorを持つ。ソース読取りと追加解析の寿命の接続はB5へ続く。
+
+## D096: 実行文脈のページから管理OPを実行し、一時値の所有者を明示する
+
+- **日付・段階・状態:** 2026-09-30、B4作業中。準備済みOPから新しいrunopsを実行する経路を追加。Perlソースのparser、全handler、call/loop/scopeの移行は未完了。
+- **目的:** OPやSVの保存先が切り替わっても、現在のOP・次OP・式の値・失敗時の解放対象を失わずに実行する。後の複数の解析・実行文脈を単一の常駐scratchへ押し込まない。
+- **選定:** 16 Bの実行文脈recordが1ページの状態、コンパイル単位、私有の値AVを所有する。実行中だけ状態ページを窓Cへ写し、戻る時に元の選択値をZ80で復帰する。OPを32 Bの作業欄へコピーし、kind番号で同じROM組のhandler表を引く。handlerは文脈の次OP IDを更新し、A/carryで成功・失敗を返す。4個の一時SV所有欄をhandler終了時に解放し、式の値スタックとCPU SPを分ける。失敗した文脈の再実行では保存したエラーを返し、失敗OPの次へ無条件に進まない。
+- **代案と理由:** 窓9のOPをIXで直接保持すると、下位helperの窓変更と寿命を結び付ける必要がある。32 Bを現在の文脈へコピーすれば、次OPやoperandが表示窓のCPUアドレスに依存しない。全状態を常駐に固定する案では追加解析の退避を別途積み直す必要がある。各fieldを毎回ID解決する案との速度比較は未実施だが、現在文脈の短いfieldアクセスを通常のLDに保つため1ページを選んだ。handlerから次OPをDE:HLだけで返す代わりに文脈へ置き、エラーと一時所有者の回収を共通経路にする。OPに直接handlerのCPUアドレスを保存しない。
+- **一次資料・検証:** 固定Perl5.44.0の`run.c:41`以降の`Perl_runops_standard`、`pp.c:2698`の`pp_not`と`pp.c:3371`の`pp_length`、現行の`runtime/shared/scalar-runtime.inc`・`general-expressions-runtime.inc`・`string-builtins-runtime.inc`。`tests/bank-runtime/scalar-ops.test.mjs`はZ80命令でunit/OP/定数/文脈を作り、そのrunopsを呼ぶ。ホストがPerlをparseしてOPを生成した試験ではない。数値境界、短絡・選択、動的真偽値のreadonly、エラー時の所有者、独立した実行文脈、32ビットOP IDを検証する。
+- **文字列と観測:** PVはIDと32ビットの開始/長さを検査し、ページ内のまとまりをOUTへ出す。IVは6 B以内のASCIIへZ80で変換する。RVの表示には切替窓のCPUアドレスでなく参照先の32ビットIDを使う。Perlの実ポインタの数値を再現するものではなく、型と安定した同一性を示す。OP traceの上位byteをF8/F9、下位wordと確定通知をF3/F4へ出し、token/reduce用F6/F7と分ける。保存形式2には途中のtrace byteも含める。これは観測用出力であり、メモリ装置に複合操作を追加しない。
+- **代償・制限:** 実行文脈ごとに4 KiBを確保する。handler実行前のOP所有者検査、OPコピー、一時値の回収、文字列化には時間と管理領域が必要。call/loop等の増える列をこの1ページへ固定配列で戻さず、別の可変長管理列へ接続する。lengthの保存長は32ビットだが、言語へ返すIVは選定済みの符号付き16ビットへ折り返す。`length undef`はPerlと同じundefを維持する。全言語の速度と容量、parserからの一貫実行は未検証。
+- **見直す条件:** 全接続後、OPのID検査・値のpush/pop・文脈ごとの4 KiBが主要な時間または容量の制約となった場合。所有者と一時pointerの契約を保ったまま、ページ内のOP反復、短い実行文脈の配置、値スタックの連続処理を測定して比較する。
+- **成果物・承認:** `runtime/bank/execution-context.inc`、`runops.inc`、`scalar-access.inc`、`scalar-ops.inc`、観測バスと各試験。B1〜B7の自律実施指示の範囲で選定。B4全体の完了・コミットは全OP/parser接続と受入れ検証の後に行う。
+
+## D097: 宣言情報のIDと実行時のpadを分け、名前でglobalを共有する
+
+- **日付・段階・状態:** 2026-09-30、B4の接続作業中。`binding.inc`、`pad.inc`、`variable-ops.inc`の部品・準備済みOPを検証した。
+- **目的:** 複数unitの宣言を区別し、追加解析と実行時の寿命を切り離す。大きいbinding IDを使うだけで、その番号まで空の値配列を確保することを避ける。
+- **選定:** unitが32 Bのbinding recordを所有し、recordは名前buffer・scope ID・function ID・属性・所属unit・所有slotを保存する。名前はrecordが保持し、unitへの逆参照は借用する。実行padは内部SV subtypeとし、`binding ID, SV ID`の可変長の疎な列を所有する。globalは名前byte列をキーとする共有可能なHVへ置く。実行文脈は32 Bへ拡張し、pad・globals・scope列の所有者を持つ。
+- **Perlとの関係:** 固定Perl5.44.0の`pad.c:Perl_pad_add_name_pvn`、`pp_hot.c:pp_padsv`・`pp_gvsv`・`pp_sassign`、`pp.c:S_postincdec_common`を確認した。Perl自身のpad slot確保とsave/clearの実装を同じ配置で再現する選択ではない。名前解決用の宣言情報と、実行される宣言・代入・スコープ退出の値の寿命を分ける。ここで構文を解析している試験はまだなく、Z80が用意したOPを使う。
+- **代案と採用理由:** IDを直接添字にするAVは単純だが、単調増加IDの空き範囲のために容量を消費する。unit内の小さい番号だけにすると、捕捉や複数unitの名前を扱う全経路へunitとの組を渡す必要がある。まず全IDを保持する疎な列を選び、CPU pointerを長期保存しない。新しい辞書索引を同時に追加するより、所有者を一貫させることを優先した。
+- **実測・検証:** binding 300件は名前を共有して保持し、実行時のscalar 300個を作らない。ID `80000000`以上のpad参照、readonly定数からの可変コピー、SV IDを保つ代入、undefの増減、70段scope、二つの文脈のglobal共有とpad分離、scopeを抜けても外側のRVが保持するscalarを検証した。追加22件を含む415件と、分割ROMのB4全264件が成功した。
+- **代償・未確認:** pad/globalの検索は現在線形であり、変数が増えた時の速度評価が必要。scope退出では該当pad所有者だけを外し、次の宣言で新しいSVを作る。Perlの全sub/引数/foreachとparser経由の意味は、後続の接続後に検証する。実行文脈は引き続き1ページを使う。
+- **見直す条件:** 大きいunit・反復・capture検索の実測で線形検索が支配的になる時。IDと所有者の契約を保ち、索引の追加またはunit内slotとの対応表を比較する。
+- **成果物・承認:** `tests/bank-runtime/binding.test.mjs`、`variable-ops.test.mjs`（当初は`tests/bank-b4/`）。B1〜B7の自律実施指定の範囲。段階コミットはB4全体の接続・受入れ後に行う。
+
+## D098: list境界を文脈が所有する可変長のMARK列へ保存する
+
+- **日付・段階・状態:** 2026-09-30、B4の接続作業中。準備済みOPで検証。
+- **目的と選定:** 値スタックと別の幅4 Bのvectorへ、32ビットの値スタック位置を保存する。実行文脈が列を所有する。MARKは値の所有者を増やさず、LISTはscalarなら最後の値だけ、listなら範囲全体を残す。開始位置は現在のfloorと末尾の間か検査する。printの可変引数も同じ範囲を使う。FREEZEはLHSの副作用より先にRHSを可変scalarへコピーし、STOREは更新先のSVの同一性を保つ。
+- **根拠:** 固定Perl5.44.0 `pp_hot.c:pp_pushmark`、`pp.c:pp_list`、`pp_hot.c:pp_aassign`と現行`array-runtime.inc`のMARK/FREEZE/STORE。PerlのMARKも値の列の境界を記録する。Z80版は、切替で意味が変わるCPU pointerの代わりに管理列の添字を使う。動的文脈は実行状態の0/1/2として置き、call側の接続は後続作業とする。
+- **代案と理由:** 現行の固定MARK配列を拡大するだけでは容量と配置が再び制約となる。MARKごとに独立したlinked recordを確保する案より、同じ幅の位置をvectorへまとめる方が所有関係と末尾のpush/popを簡単にできる。値を別のlist objectへ毎回詰め直す方式は、今回の既存listの実行順を変える必要がないので選ばない。
+- **実測・代償:** 70段MARK、位置65,536、空list、入れ子、scalar/list、readonly、STOREの順序、FREEZEの副作用分離、文脈作成の最後のMARK確保失敗を24件で検証した。位置65,536へ値を追加する試験では、既存vectorと倍増後のvectorが一時共存し、512 KiB RAMは容量不足、1 MiB RAMでは完了した。失敗例でも全所有者を回収した。copyしてから公開する増設の一時容量を隠すために、小さい構成の失敗試験を削除しない。
+- **試験配置:** runops全体と長いOP driverが独立ROM fixtureの16 KiBを超えたため、`tests/bank-runtime/`は本番imageと常駐gateに統一した。狭い部品の両配置試験は継続する。連続ROMだけで合格したものを本番配置の検証と数えず、同じruntime入力を二重計数しない。
+- **未確認・見直す条件:** call/loop/引数listからの深さ・floorの退避復帰と全言語の回帰は後続。実測でvector増設の一時容量が問題になる場合は増設率やページ別の格納を比較する。既存言語の副作用順と所有権を変更して省メモリ化しない。
+- **成果物・承認:** `list-ops.inc`、`execution-context.inc`、`tests/bank-runtime/list-ops.test.mjs`。B1〜B7の自律実施指示に従う。
+
+## D099: 配列要素のIDを保持し、shiftはページ転送で所有者を移動する
+
+- **日付・段階・状態:** 2026-09-30、B4の接続作業中。新AVへ5種のOP入口を追加して21件を検証。
+- **目的と選定:** AVの実行時の読み出し・宣言・要素・末尾添字・pop/shiftを管理IDへ接続する。負の16ビット添字は符号と絶対値に分け、現在の32ビット要素数から引く。未存在要素を渡すだけではslotを作らず、必要な場合はAVと添字を保持する別名を返す。pop/shiftは配列の要素所有者を戻り値へ移す。shiftでは残るID byte列を`buf_copy`で前へ動かし、重複した末尾slotをゼロにする。
+- **一次資料と現行差:** 固定Perl5.44.0の`pp_hot.c:pp_aelem`は遅延した更新先と読み出しを区別する。`pp.c:pp_shift`と`av.c:Perl_av_shift`は先頭のSVを返し、通常のAVでは先頭pointerを進める。今回のZ80版はpointer移動による定数時間のshiftを再現していない。現行Z80実装も転送型であり、その意味を新しいページ化vectorへ移す。
+- **代案と理由:** vectorへhead offsetを追加すればshiftの転送を減らせるが、全要素参照・拡張・解放・ページ内chunkの計算へoffsetを持ち込む。今回は既存のvectorと転送入口で所有者移譲を検証し、実際のshift多用入力がある段階で比較する。参照数を要素ごとに増減して移動する案より、ID byte列そのものを移す方が不要な参照数操作を避けられる。
+- **検証・代償:** 65,537要素の末尾を`-1`で読む一方、scalar要素数と末尾添字は既定の16ビットIVとして返す。ページ境界をまたぐshift、既存要素のSV、穴の別名、未設定global、再宣言前のAVを外側のRVが保持する例、readonly時の所有者保持を確認した。shiftは残る要素数に比例する時間と転送量が必要。値のcopyではなく所有者の移動なので、転送先と重複した末尾を二重解放しない。
+- **未確認・見直す条件:** この時点ではpush/unshift、list代入、引数/foreachからの全接続が残る。shiftを繰り返す実入力の性能測定で主要な費用になった場合、head offsetまたはページ列の方式を測定して判断する。
+- **成果物・承認:** `array-ops.inc`、`array.inc:av32_shift`、`tests/bank-runtime/array-ops.test.mjs`。B1〜B7の自律実施指定の範囲。B4完了は全言語接続後とする。
+
+## D100: list代入と配列追加の一時所有者をZ80で準備してから移す
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。新しいlist代入とpush/unshiftを準備済みOPで検証。
+- **目的と選定:** RHSをFREEZEしてからLHSを評価する順序を維持する。配列・ハッシュ全体への代入は、私有の一時collectionへ新しい内容を用意し、同じ型のtargetと保存vectorを交換する。targetのSV IDは変えず、旧内容は一時collectionの解放で回収する。push/unshiftは引数のscalar snapshotを私有AVへ用意し、対象の増設成功後にID列を移し、一時AVを空にする。ID列の移動自体では要素の参照数を増減しない。
+- **一次資料:** 固定Perl5.44.0の`pp_hot.c:pp_aassign`と`S_aassign_copy_common`は左右の共通値を保護し、`pp.c:pp_push`・`pp_unshift`は追加値をコピーする。現行Z80のFREEZE/LASSIGN/APUSHも照合した。Perlが必要な場合だけ共通値を調べる最適化を同じに再現せず、既存Z80版のRHS snapshotを継続する。readonly AVへの空のpushは許され、空のunshiftは拒否される差も、`av.c:Perl_av_unshift`と固定Perlで確認して反映した。
+- **代案と理由:** 一時collectionを作らずtargetを先に消す方式では、その後の確保失敗や自己代入の処理が複雑になる。既存要素をすべて別SVへコピーする方式は、要素への参照が保持する同一性を変えてしまう。毎回配列全体を別vectorへ複製する方法より、既存capacityを利用し、増設が必要な時だけvectorを拡張する方式を選ぶ。
+- **所有権と検証:** 転送元は別のcollectionで参照数1であることを確認し、共有された元から勝手に所有者を奪わない。11件の部品試験に、共有・同一ID・readonlyの拒否、ページ境界をまたぐ後方転送、容量不足での両vector保持を含む。準備済みOPではswap、重複するLHS、空・不足・余剰RHS、自己配列のpush/unshift、旧要素への外部RV、scalar/listの戻り値を固定Perlと比較した。
+- **代償と未確認:** 引数snapshotと一時collectionの管理領域を使う。65,536要素の配列へのpushは、512 KiBでは増設失敗後に旧内容が残り、1 MiBでは65,537要素となった。言語へ返す長さは16ビットIVで1だが、実体の長さは65,537を保持する。Perlのtie/magicや循環GCを追加したものではない。すべての処理はZ80命令列であり、装置に一括反映や巻き戻しを要求しない。
+- **見直す条件:** 大きいlistや反復pushの実入力で、snapshotの数・参照数操作・vectorの増設が主要な費用になる時。共通値の検査や所有者移譲の最適化を、評価順序と同一性の回帰を維持して比較する。
+- **成果物・承認:** `collection-transfer.inc`、`list-assignment.inc`、`tests/bank-b4/collection-transfer.test.mjs`、`tests/bank-runtime/list-assignment.test.mjs`。B1〜B7の自律実施指定に従う。
+
+## D101: ハッシュのキーをPVの範囲から独立した不変byte列へ揃える
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。HELEM/HVREF、HV/keys/values、exists/delete、HVへのlist代入を接続した。
+- **目的と選定:** キーの比較に元PVの範囲外のbyteや一時窓のアドレスを混ぜない。`scalar32_key`で数値・undef・PV等を文字列化し、結果の範囲がbuffer全体なら共有、sliceなら選択された範囲だけを別bufferへコピーする。HVはこの不変buffer IDを所有する。元のscalarやsliceが変更・解放されてもキーのbyte列は保持する。
+- **一次資料:** 固定Perl5.44.0 `hv.c:Perl_hv_common`のSVまたはbyte列と長さによるキーの扱い、現行`hash-runtime.inc:m17_key_from_stack`・HELEM・exists/deleteを確認した。PerlのHEK構造、hash bucket、UTF-8キーの属性は今回のbyte列実装へそのまま持ち込まない。対応範囲は引き続きASCIIで、文字列から数値への変換は増やさない。
+- **代案と理由:** 元PVのIDだけをキーにする方法は、同じbyte列が異なるSVにある場合に一致しない。元buffer全体を比較する方法はsliceを誤って扱う。毎回全キーをコピーする方法より、範囲がbuffer全体の時は既存の不変領域を共有する方が転送を減らせる。キーの所有・比較は既存B4のHV入口に統一する。
+- **実測と検証:** 65,535から2 Bのslice、末尾の空slice、全bufferの共有、結果SVの確保失敗でconversionと新bufferを回収する入口を検証した。準備済みOPでも、65,537 Bの元文字列から切り出した2 Bだけがキーとして一致し、元sliceを変更しないことを確認した。重複キー、奇数RHSのundef、未存在global、遅延した要素更新、readonlyなexistsの真偽値、deleteの所有者移譲を確認した。
+- **代償・未確認:** HVの検索はD093の線形探索を継続する。sliceキーには長さに比例する転送が必要。列挙順は保存順だが、Perlのハッシュ列挙順と同じとは約束せず、比較ではentryの集合とkey/valueの対応を確認する。sub/foreach経由の別名とsource parserからの一貫実行は、接続後の全回帰で検証する。
+- **見直す条件:** キー数や長いキーの比較が主要な時間を占める実測が得られた時。hash indexやキー共有の拡張は、byte列の同一性と所有権を保って判断する。
+- **成果物・承認:** `scalar-access.inc:scalar32_key`、`hash-ops.inc`、scalar部品・hash runtime試験。B1〜B7の自律実施指定に従う。
+
+## D102: 参照を所有付きIDで解決し、別ROMのOP入口は局所stubから呼ぶ
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。RV2SV/AV/HV、REFGEN、ANONAV/HV、REF、間接要素とexists/deleteの11入口を接続した。名前付きCODEREFとsub呼出しの接続は未完了。
+- **目的と選定:** 元collectionが移動・置換・削除されても参照されたSVの同一性と寿命を守る。RVは32ビットのSV IDを所有し、アクセス時だけ参照先を窓Aへ表示する。既存のSVコピーはreferentを共有する。匿名collectionはscalarをコピーし、内側のRVのreferentを共有する。参照先の自動生成では、referentとwrapperを一時所有欄へ入れ、必要な確保に成功してから保存先へ代入する。
+- **一次資料:** 固定Perl5.44.0 `pp.c:pp_rv2sv`、`Perl_softref2xv`、`S_refto`、`pp_ref`、`pp_anonlist`、`pp_anonhash`、`pp_hot.c:pp_rv2av`を確認。要素への参照でdeferred elementを実体化すること、AV/HV/CVをscalar referentとして受け付けないこと、参照先の所有者とscalarコピーを区別することを照合した。Perl内部のAV/CVのpointerやmagic実装を同じ配置で再現する選択ではない。
+- **代案と理由:** collectionの要素番号だけをRVへ保存すると、削除・再代入後に別の値を参照してしまう。切替窓のCPUアドレスでは別ページに移った後の同一性を保持できない。既存の管理SV IDと解放待ちリストを用い、新しい装置機能を要求しない。`ref`の非参照結果はPerlのreadonly false、参照の型名は可変PVとして返す。
+- **分割ROM:** 新しい参照handlerを801A–801Bへ配置する。runopsの間接dispatch表は同じROM組内の短いstubを指し、stubから既存の常駐bank gateを呼ぶ。表へ他ページのCPUアドレスを直接置く方法は、現在の写像と一致しないので採らない。すべてのOP表引きを常駐化する代案は比較実装していない。既存の局所tableとgateの契約を継続する方が変更箇所を限定できる。
+- **実測と差の修正:** 準備済みOPで最初の36件が成功し、関連部品とlist/hashの81件も成功した。旧Perl経路のソース入力 `my $r;print defined scalar @$r,ref $r;` は終了0・出力`1ARRAY`だが、固定Perlは空出力。旧helperは全体の読取りでも無条件に自動生成していた。新しいRV2AV/HVは全体の読取りを空list/undefとし、要素アクセスやcollection lvalueを示すbit 0がある場合に生成する。`$$r`の自動生成は維持する。この差を後方互換の理由で残さない。
+- **代償と未確認:** handlerの分割にはgate呼出しの費用がある。匿名collectionのsnapshotには一時領域を使う。シンボリック参照・循環GCを追加せず、強い循環は切らない限り残る。CODE参照の表現はRV→CVであるが、名前付きsubの取得と実行の全接続は別作業。substrのLVALUE、parserからの全経路、実プログラムの性能は引き続きB4内で検証する。
+- **見直す条件:** 実入力で間接参照やgateの呼出しが主要な実行時間になる時。所有者の同一性・失敗時の回収・型検査を維持した上で、コード配置と必要な表引きを測定して見直す。
+- **成果物・承認:** `reference-ops.inc`、`scalar-access.inc`、`scalar-ops.inc`、`runops.inc`、`hash-ops.inc`、`tests/bank-runtime/reference-ops.test.mjs`。B1〜B7の自律実施指定に従う。
+
+## D103: 文字列展開とjoinは長さの測定後に一度の出力bufferへ転送する
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。INTERPOLATEとJOINを同じZ80製の二走査へ接続した。
+- **目的・選定内容:** 現行のIV/undef/PV/RVを文字列化し、展開された断片とseparatorをページ境界をまたいで連結する。最初の走査で32ビットの総長を検査し、bufferを一つ確保する。次の走査で各文字列のbuffer ID・開始位置・長さを`buf_copy`へ渡す。全引数は結果が完成するまで値スタックの所有下に置く。separatorと現在の変換結果と出力PVは実行文脈の一時所有欄へ置く。
+- **一次資料:** 固定Perl5.44.0 `pp_hot.c:pp_join`のMARKと引数の消費、`doop.c:Perl_do_join`の区切り・文字列化・必要容量の見積り・結果への連結を確認した。現行Z80の`string-values.inc:m10_join`と`string-builtins-runtime.inc:pp_string_join`も二走査である。Perlのmagic・taint・UTF-8を実装済みとは扱わない。
+- **代案と理由:** 断片ごとに既存の二項concatを繰り返す方法は、完成済みの先頭部分を毎回コピーし、断片数が多い場合の転送量を増やす。変換済みPVをすべて別AVへ保持する方法は、一回の変換にできるが管理領域と所有者を増やす。現在は走査中にユーザーコードが実行されず、値を保持したまま同じ文字列化を繰り返せるため、二走査を継続する。比較実装による時間差は未測定。
+- **所有権と検証:** bufferからPVを作った直後に、一時所有欄へ結果を公開してbufferの最初の所有者を外す。転送途中に変換用SVの確保が失敗しても、通常のOP終了処理が結果と一時値を回収する。準備済みOPの最初の32件で、空list・separatorだけ・falseと整数0・IV/undef・RV・外側MARK・部分PV・65,537 Bの文字列とseparator・引数不足・二つの確保失敗点を確認した。
+- **代償と未確認:** 各要素を二回文字列化するため、短いIVやRVでも変換用PVの確保・解放が発生する。Perlのmagicやoverloadで文字列化中にコードが動く機能を後に追加する際、この不変性の前提は再検討が必要。新parserからの引用構文やlist flatteningの全接続はB4の残作業である。
+- **見直す条件:** 実プログラムの断片数・変換費用が大きい場合、変換値の一時保持と二走査の時間・容量を比較する。結果の32ビット長と失敗時の回収を保持して判断する。
+- **成果物・承認:** `string-ops.inc`、`scalar-ops.inc:run32_fixed_range`、`tests/bank-runtime/string-join.test.mjs`。B1〜B7の自律実施指定に従う。
+
+## D104: indexの候補探索にCPIR、substrの境界に符号と32ビット絶対値を使う
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。INDEXとSUBSTRの値読み出し・4引数置換を接続した。更新可能なSUBSTRの別名は移植中で、まだこのhandlerのbit 0では明示エラーにする。
+- **解決する問題・選定:** 元PVの大きさが64 KiBを超えても、検索位置や末尾基準の範囲を切り詰めない。indexは候補の先頭byteを一つの物理ページ内でCPIRにより探し、候補があれば既存`buf_compare`で指定範囲全体を比較する。次候補・最終候補は32ビット、入力offsetと結果は既存の16ビットIV。substrのoffset/lengthは32ビットの絶対値と独立した符号flagで計算する。
+- **一次資料:** 固定Perl5.44.0 `pp.c:pp_index`、`Perl_translate_substr_offsets`、`pp_substr`、`mg.c:Perl_magic_getsubstr`・`Perl_magic_setsubstr`を確認した。Perlの範囲変換は正負の位置と長さを区別して文字列との交差を取る。更新可能なsubstrの保持する位置・長さは置換後に変わるため、最初の16ビット引数の幅だけでは保存できない。CPIRは既存CPU実装と実Z80命令として実行し、検索をホストへ移さない。
+- **代案と理由:** 全候補で最初から管理ID表を引いて全byte比較する単純法より、ページ内のCPIRで一致しないbyte列を連続して読み飛ばす方がページ表引きを減らせる。KMP等の検索前処理は追加表と構築費用を伴い、現段階で比較実装していない。元の平坦メモリに対する検索手順を、範囲比較とページ内走査へ分けて移す。substrに符号付き32ビットだけを使う方法は、2 GiB以上のbyte長と負の位置を同じ数値範囲で表せないため採らない。
+- **検証:** INDEXの50件で、負のoffset、空needle、数値/undefの文字列化、ページ境界と64 KiB境界の候補、候補不一致後の前進、PV slice内の位置、型/確保失敗、窓6の復帰を確認した。substr範囲は12 batchで固定Perlの1,878組と比較し、さらに内部長さ`FFFFFFFF`等の7件を、独立ROMと分割ROMの双方で検証した。これは4 GiBの実メモリ確保や巨大文字列の実行証拠ではなく、範囲計算の証拠である。
+- **所有権・代償:** substr読み出しは不変bufferの範囲を保持するPVを返す。4引数置換は新しいbufferを完成させてから元SVへ値を代入し、別のPVコピーと旧部分の返却値を保つ。CPIRはページ内だけを走査する。先頭byteが何度も一致して残りが不一致になる入力では、検索は依然として候補数×比較長の時間になり得る。CPU窓の切替回数・比較費用は実言語接続後にも測る。
+- **未確認・見直す条件:** 新parserからの文字列操作、更新可能なsubstrの直接代入/引数/foreach/参照、入れ子の全接続はB4の残作業。反復パターンの長い検索が実プログラムの主要時間を占める場合は、前処理表を使う探索法と容量・時間を比較する。
+- **成果物・承認:** `index-ops.inc`、`substr-range.inc`、`substr-ops.inc`、`tests/bank-runtime/index.test.mjs`・`substr.test.mjs`、`tests/bank-b4/substr-range.test.mjs`。B1〜B7の自律実施指定に従う。
+
+## D105: 更新可能なsubstrの入れ子を管理vectorで走査する
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。更新先を表すSV、読取り、書込み、回収をZ80で実装し、SUBSTRのbit 0とRV2SV・STOREへ接続した。これは新parser・引数・foreachまでの全言語移行の完了ではない。
+- **目的・選定内容:** tag 9の32 B SVが、対象SV、32ビットのoffset/lengthの絶対値と符号、読み出しcacheを持つ。対象とcacheは強い所有者である。読取りは対象を内側へ辿ったID列を幅4 Bの管理vectorへ保存し、逆順にPV snapshotを作る。書込みは置換値を先にsnapshotにし、内側の元値へ届くまで新しいPVを組み立てる。変更後の位置・長さは幅16 Bの管理vectorへ保存する。通常のscalarへの代入が成功した後に各別名のmetadataを反映する。
+- **一次資料:** 固定Perl5.44.0 `pp.c:pp_substr`のlvalue生成とtarget所有、`mg.c:Perl_magic_getsubstr`・`Perl_magic_setsubstr`の現在値の再取得、範囲変換、長さ/負のoffsetの更新を確認した。省略lengthは末尾基準を保ち、正の指定lengthは置換後のbyte長へ変わる。負のoffsetの履歴flagは絶対値0でも残るが、範囲変換には数値0を渡す。さらに省略lengthの連続置換では有効位置が正へ移るため、bit 3で内部符号の反転を保持する。位置の更新条件である履歴bitと、現在の範囲を計算する符号を区別する。既存Z80の契約は[総点検修正](review-corrections.md)を継続する。
+- **代案と理由:** 現行の小さなCPUスタックへ入れ子の作業状態を再帰的に積む方法は、保持できるRAMを増やしても深さがCPUスタックで制約される。明示的な管理vectorなら確保失敗を検査でき、CPUの呼出し深さを増やさない。書込みごとに直ちに内側のtargetを変更する方法は、後続の確保失敗で中間状態を残すため採らない。単なるPVコピーでは参照や引数経由の更新を実現できない。
+- **所有権と装置の責務:** 読取り中のID列は借用であり、呼出し元が持つ最外側のSVからtarget chainが生存する。走査中にユーザーコードは呼ばない。AV/HVの未存在要素はraw readで作らず、最終書込みで元の要素別名を解決して作る。SV破棄ではtarget/cacheを既存の解放待ち列へ渡す。途中の位置計算・PV構築・公開順序・回収はZ80の命令であり、メモリ装置へ一括更新機能を足していない。
+- **検証:** 準備済みOPの28件で、直接更新、LVALUE参照、元変数の変更、scope退出後の保持、入れ子、長さ省略、負の位置、未存在AV/HV要素、4引数の入れ子置換、共有元からのsnapshot、65,537 Bの置換後のmetadataを確認した。部品19件ではID枯渇の8箇所、生成失敗、型検査、8/128段の連鎖、容量別の成功/失敗、位置の符号が反転して戻る5件を確認した。8段と128段のCPUスタック使用量は、独立ROMで双方40 B、本番分割ROMで双方66 Bだった。全体776件と分割ROM部品216件の成功、T-stateの測定値はB4記録を参照。
+- **代償・未確認:** 内側のcacheを作る読取りと、各段の新PV構築に時間と一時メモリを使う。部分文字列の長さによって書込みのコピー量が増え、深さだけの計算量にはならない。cacheは読取りごとに更新し、外部からの元変数の更新を追跡する通知機構は持たない。ユーザー定義magic/overloadが走査途中に実行される将来機能は未対応であり、現在の借用IDと非再入のscratchの前提をその際に見直す。循環参照の回収は追加しない。
+- **試験配置:** SVの代入と破棄からsubstring処理を呼ぶため、独立ROMのSV fixtureにも本物の文字列変換・PV・範囲・別名実装を含める。stubは使わない。共通部分は約13 KiBで既存の16 KiB fixtureに収まり、独立ROMと本番の分割ROMの両方の検証を維持する。
+- **見直す条件:** ソース入力の統合試験で入れ子や大きなPVの費用が支配的になった場合、snapshotの再利用や一時値の保持方式を測定する。magic/overload等を追加する場合は、ユーザーコード実行・再入・target変更の順序を固定Perlと比較して設計し直す。
+- **成果物・承認:** `runtime/bank/substr-alias.inc`とSV/要素別名/参照/OP入口、`tests/bank-b4/substr-alias.test.mjs`、`tests/bank-runtime/substr-alias.test.mjs`。B1〜B7を自律実施するユーザーの指定に従う。
+
+## D106: コンパイル時の関数情報と実行中の呼出し所有者を分ける
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。関数情報、CALLREF/RETURN/LEAVESUB/WANTARRAY/ANONCODE、末尾値と引数の別名を新しい保存方式へ接続した。名前付きsubの準備・初回実行用の値、loop/map/sortとの巻戻し、新parserからの呼出しは残作業である。
+- **目的・選定:** unitが64 Bの関数情報を所有する。関数情報は名前bufferと捕捉するbinding ID列を保持し、unit・親関数・OP・位置・畳み込み定数は借用する。実行時のCVはunitと捕捉されたSVを保持する。unitからlive CVを強く持ち返さない。実行文脈の可変長vectorには64 Bの呼出しframeを積み、戻るOP、unit、pad/CV/引数AV/末尾値の所有者、値stackのfloor、scope/MARKの深さ、scalar/list/voidを保存する。
+- **一次資料:** 固定Perl5.44.0の`pp_hot.c:pp_entersub`（6316行付近のCV解決、6493行付近の文脈保存、padと`@_`の切替）、`pp_leavesub`、`pp_ctl.c:pp_return`（2963行付近のsub文脈への巻戻し）、`pad.c:Perl_pad_push`（2480行付近の呼出し深さと外側padの保持）を確認した。PerlのC構造体やpointer配置をそのまま移すものではなく、呼出し文脈・所有者・復帰順を32ビットIDで表す。引数の一時値属性は同じ`pp_entersub`と、既存の`fold_argument_copy`/`fold_return_copy`を照合した。
+- **代案・理由:** Perlの呼出しごとにZ80のCALLを残す方式では、拡張RAMがあっても常駐CPUスタックが再帰の上限になる。runopsへ次のOPを返す方式なら、言語の再帰は管理vectorの容量で扱える。関数情報を32 Bにすると、名前・親・本体・捕捉列・定数・定義位置が収まらないため64 Bを選んだ。関数のコンパイル情報とlive CVを同じ欄へ上書きする旧方式は、再解析・複数unit・古いCVの保持と競合するので分離する。代案の性能比較はまだ行っていない。
+- **引数と戻り値:** 引数AVには元SVと遅延AV/HV要素・substr別名を保持し、読出し値への一律コピーをしない。畳み込まれた可変一時値に相当するflag bit 6だけを引数化の際にコピーし、literalやimmutable booleanのreadonlyを維持する。通常の戻り値はpadを解放する前にsnapshotへし、定数CVの戻り値はreadonly属性ごと保持する。scalar文脈の空returnも可変のundef一時値にする。共有readonly undefを返した途中実装は固定Perlと一致しなかったため、calleeを解放する前に新しいSVを作る形へ修正した。トップレベルの`@_`は書込み時にAVを作り、subから戻った時に以前の`@_`を復元する。引数bindingは動的な引数AVを指し、匿名subへ暗黙捕捉しない。
+- **公開と失敗:** 新しい引数・CV・padを一時所有欄へ置いてから呼出し元の入力範囲を消費する。frameの追加に成功した時点で旧所有者をframeへ移し、それ以降の切替に確保処理を入れない。異常終了時も実行文脈の破棄がframeを順に戻し、捕捉値・引数の別名・中断されたpadを解放する。この順序と検査はZ80側で実行し、装置に一括更新機能を追加しない。
+- **検証:** 関数情報17件と準備済みOPによる呼出し52件、計69件が成功した（`/tmp/bank-b4-call-complete.log`）。32ビット関数/OP/SV ID、別unitのCV、再帰、引数の復元、readonly、substr/遅延要素の更新、独立したクロージャ、捕捉の引継ぎ、確保失敗と全解放を含む。再帰3段と40段のCPUスタック使用量は双方84 Bで、T-stateは17,086,014と121,608,606。初期化・構築・実行・全解放を含む本番分割ROMの試験であり、Perlソース解析の測定ではない。
+- **代償・未確認:** 各呼出しで管理pad/引数AVとframeを扱う費用が増える。再帰時の値・MARK・frame列の拡張には一時容量も必要。loop/map/sortをまたぐreturn、名前付きsubと初回捕捉、parserの定数属性の生成、実ソースの全比較はB4内で続ける。CPUスタック量が一定という測定だけで、処理時間や利用できる再帰深さを無制限と説明しない。
+- **見直す条件:** 実ソースで呼出しや短い関数が主要な時間・容量を占めた時に、padや引数の再利用を測定する。再入、eval、例外捕捉等を追加する時は、管理scratchと実行文脈の所有者・巻戻し順を再検査する。
+- **成果物・承認:** `runtime/bank/function.inc`、`call-ops.inc`、CV/unit/値/変数/list/runopsの接続、`tests/bank-b4/function.test.mjs`、`tests/bank-runtime/call-ops.test.mjs`。B1〜B7を自律実施する指定に従い、B4全体の完了と通常コミットは全接続後に行う。
+
+## D107: 名前付きsubの初回捕捉をCVと実行文脈のpadへ保持する
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。名前付き定義の準備、ENTERSUB/CODEREF、初回値の共有・宣言時の初期化を実装した。新parser・複数ソースunitからの追加解析は未接続である。
+- **目的・選定内容:** 名前付きsubの固定された捕捉と、匿名subの実行ごとの捕捉を区別する。unitの関数vectorを末尾から走査し、名前ごとの最終の完全な定義を一時HVへRV→CVとして保持する。すべてのCVを作った後、捕捉するbindingの初回SVを準備する。root/名前付きの親では同じbindingの初回値を一時padで共有し、匿名の親のlocalには各named CV専用の初期値を渡す。準備できた名前を共有global HVへ登録する。
+- **一次資料:** 固定Perl5.44.0 `pad.c:S_pad_findlex`の1122行付近の`CvLATE`、1230行付近の匿名prototypeからの捕捉不可と、1270行付近の実際のpad frameの取得を確認した。`S_cv_clone_pad`の1990行付近は匿名CVの外側として現在の実行を選ぶ。`Perl_pad_push`の外側padと新しいlocalの区別、現行`closure-runtime.inc:m12_prepare_named`/`m12_capture_value`も照合した。現段階では警告pragmaを追加せず、値の共有と寿命について現行の対応範囲を移す。
+- **所有者の配置:** live CVのSVレコード+28に初回用padの所有者を追加する。rootの初回用padは実行文脈が所有する。子CVのcapture vectorも初回SVを保持する。最初の親呼出しは初回SVを新しい実行padへ共有し、呼出しframeの追加成功後に初回用padをCVから実行文脈へ移す。frame+48は呼出し元の初回用padを所有する。宣言がその欄を一度消費し、以後の宣言・呼出しはfresh SVを使う。
+- **宣言時の扱い:** scalarの初期値は初回SVへ代入する。AV/HVは初回から正しいcollection型で作り、宣言時に新しい空collectionと内容を交換する。捕捉されたSVの同一性を保ち、宣言前に追加された古い要素の所有者を回収する。一時padを解放した後も、子CVと初回をまだ実行していない親CVが必要な値を保持する。
+- **代案・理由:** すべてを匿名subと同じ「呼出し時の現在値の捕捉」にすると、名前付きsubが親の二回目のlocalへ切り替わり、Perlの共有と異なる。unitからlive CVや初回値を強く保持する方法は、CVがunitを保持する向きと衝突して管理上の循環を作りやすい。全初回値を永久のglobal表に残す方法は、不要になった値を保持し続ける。CV/実行文脈への所有者移譲なら、最後のCVやframeがなくなった時に通常の参照数解放へ渡せる。
+- **名前と再定義:** 今のglobal変数キーはsigilを含み、関数名は裸のbyte列なので、同じHV内で衝突しない。CODEREFは共有global欄のscalar自体を返さず、同じCVを保持する新しいRV wrapperを返す。引数からそのwrapperへ代入しても、名前付き定義を書き換えない。親が再定義されて関数IDが変わった場合、古いbindingの初回値を新しい親へ渡さない。package/stash/typeglobを追加する時は名前の区分を再設計する。
+- **検証:** 準備済みOPの追加23件が成功した。最終定義、宣言前のnamed呼出し、兄弟の共有、初回/二回目の親、反復したroot宣言、匿名prototype内のnamed、再定義された古い親、AV/HVの初期化、未呼出しの親の破棄を含む。SV/vectorのID枯渇を準備・呼出しの8条件へ入れて全解放を確認した。call frameを作れない条件では、CVの初回padが消費されずに残ることを観測した。ログは`/tmp/bank-b4-named-tests.log`、`-seeds.log`、`-failures.log`、`-frame-failure.log`。
+- **代償・未確認:** 名前の探索は現在のHVと同じ線形走査で、一時HVとpadの容量も必要。親CVの初回padはそのCVが初めて呼ばれるか破棄されるまで残る。追加unitが既存名を上書きし、外部の古いCVが生き続ける一貫したソース試験はB5で行う。コンパイラによる関数/捕捉metadataの生成、再定義警告と定数判定、loop/map/sortとの巻戻しはB4の残作業である。
+- **見直す条件:** 多数の関数の準備・検索が主要時間になった時、現在の所有権と最終定義の意味を保って索引や準備方法を比較する。実行中の追加解析とpackage/stashを導入する時は、環境・名前・unitの寿命を再検査する。
+- **成果物・承認:** `named-ops.inc`、CV破棄、call frame/DECLARE/AVREF/HVREF/runopsへの接続、`tests/bank-runtime/call-ops.test.mjs`。B1〜B7の自律実施指定に従う。B4全体は引き続き未完了。
+
+## D108: 診断をページ上の値から出力し、停止状態を呼出し元へ返す
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。WARN/DIEを管理SVとunitの位置情報へ接続した。新parserと最終起動入口はまだ移行中である。
+- **目的・選定:** 評価済みの引数を値stack上の所有者で保持したまま、Z80からstderrポートへ順に出力する。末尾LFと「何byteか出力したか」を別々に記録する。空なら既存の既定文言、末尾がLFでなければunitの名前bufferと位置recordの行番号を付ける。行番号は管理用u32で、符号付き16ビットの言語IVとは分ける。WARNは末尾値1を記録し、DIEは実行APIの状態35で後続OPを止める。
+- **一次資料:** 固定Perl5.44.0 `pp_sys.c:PP_wrapped(pp_warn)`（537行付近）と`pp_die`（584行付近）の引数結合、空メッセージの扱い、WARNの真値返却、`util.c:Perl_mess_sv`（1598行付近）の末尾LFとCOPのファイル・行番号を確認した。既存の対応範囲は`runtime/m6-values.inc`。例外object、eval、`$@`の再送出、警告hookやファイル入力の行情報は今回追加していない。
+- **代案・採用理由:** 診断全体を連結PVへ作る方法は、容量不足時の診断にも新しい大きな領域を要求する。今の対応範囲では順序を保って直接byte出力できるため採らない。旧DIEのCPUスタック再設定は、常駐bank gateの復帰を飛ばして選択窓と退避状態を残すので使わない。APIから通常のCALL/RET経路で戻り、実行文脈のpad・call/loop所有者は明示破棄まで保持する。これは例外捕捉の実装ではない。
+- **Z80側の処理:** bufferの長さ・ページ境界の検査と窓の復元は既存のscalar出力と共用する。ファイル名のために一時SVを確保せず、借用bufferを直接読む。u32の十進化は`ADD HL,HL`・`RL`・`RLA`で32回ずつの長除算を行い、最大10桁を作る。装置には文字列化・停止文脈の保存機能を追加しない。
+- **検証:** 診断43件とsub文脈4件、リンカ1件が成功。改行/CR/空/undef/IV/内部NUL byte、固定長とMARKの引数、65,537 Bの出力、4,097 Bの名前buffer、行0〜4,294,967,295、異なるunitの位置の拒否、再実行しても重複出力しないDIE、sub内の値の保持と最終回収を含む。NULは部品経路の試験であり、ソース構文の対応追加ではない。32ビット上端の行番号もformattingの試験であり、その行数のソースを解析した証拠ではない。
+- **付随する構築時の修正:** 診断の`DB "Warning: ..."`をリンカがラベルと誤認したため、アセンブラの`unquotedPositions`と同じ引用符・escape・`AF'`の区別でコメントと記号を読むよう修正した。文字列内の`;`や別ROMのsymbol名も命令参照として解釈しない。依存アセンブラは変更していない。
+- **代償・未確認:** helper単位のbank切替とbyteごとのI/Oの費用がある。出力後に内部破損が見つかっても既に出力したbyteは取り消さない。map/grepのWARN capture flag、source経路の位置生成、CLI/Webへの終了状態の接続は後続で行う。例外捕捉やhookを追加する時は、再入と出力順・所有者を再設計する。
+- **成果物・承認:** `diagnostic-ops.inc`、scalar出力、runops、リンカ、`diagnostic-ops.test.mjs`とcall試験。自律実施の範囲内で、B4の全条件まで継続する。
+
+## D109: 繰返しの復帰先と別名の所有者を管理frameへ移す
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。LOOP_ENTER/ITER/LOOP_EXIT/LOOP_CONTROLを実装した。map/grep/sortと新parserは後続の接続である。
+- **目的・選定:** 幅64 Bの管理vectorが、scope/MARK/値stackの位置、呼出し深さ、本体/next/終了OP、binding、退避SV、入力AV、反復位置を保持する。位置とIDはu32、値の算術は引き続き16ビット。現在のiteratorのSVはpad/globalが所有し、frameは退避された以前のSVと入力AVを所有する。
+- **一次資料:** 固定Perl5.44.0 `pp_hot.c:pp_iter`（4879行以降）のリスト/配列の要素とiterator所有者の交換、`pp_ctl.c:S_unwind_loop`（3096行以降）、`pp_last`・`pp_next`・`pp_redo`、`Perl_dounwind`のsub/loop/scopeの復帰を確認した。現行契約の[M16](m16-loops.md)と`loop-runtime.inc`、入力のlvalue化を行う`argument-actions.inc:m15_argument_tree`も照合した。
+- **代案・理由:** 旧32 B×14段の固定CPU配列を大きくするだけでは、他の状態と64 KiB内の配置を再び奪い合う。管理vectorなら段数の上限を固定番号に置かず、確保失敗を検査できる。言語のループをCPUのCALLへ展開する方法は採らず、次のOP IDをrunopsへ返す。処理自体はZ80命令で、装置はbyte単位の窓選択だけを行う。
+- **別名と順序:** 入力AVは引数と同じ別名保持/畳込み一時値コピーを使う。直接指定した`$a[2]`等はコンパイラが書込み可能な要素として評価する。一方、`@a`の未設定要素は遅延別名を保ち、読むだけでは作らない。iteratorへ一律に書込み解決する途中案はreadonly literalまで拒否し、穴を早く作るため採らない。変数への代入と増減の入口で書込み先を解決する。substrは更新可能な別名を保持する。配列長の変更中の反復規則を今回広げるものではない。
+- **復帰と失敗:** `last/next/redo`は対象loopへ届くまで途中のsubを戻し、文修飾のwhile/until frameは制御対象として選ばない。RETURNや実行文脈の破棄でも、calleeのpadを消す前にそのcallのloopを外してiteratorを戻す。DIEではframeを保持して観測でき、明示破棄で回収する。frame公開前の入力AVと退避SVはrunopsの一時所有欄で保持し、vector追加が成功してから所有者を移す。
+- **検証:** 基本と別名の32件、subをまたぐ制御/RETURN/DIEの5件が成功。global/lexical iterator、readonly、空リスト、scope退出、substr、未設定要素、要素削除後の保持、ID枯渇、modifierのskipを含む。3段/80段の準備済みOPでCPUスタックはいずれも68 B、初期化・構築・実行・回収まで3,518,433 / 35,209,737 T-state。80 frameは5,120 Bとなりページをまたぐ。
+- **代償・未確認:** frameの読取り/更新ごとに管理vectorとbank gateを通る。ループ段数によらずCPUスタックが一定でも、各反復の処理時間やRAMが一定になるわけではない。map/grep/sortのframeとの相互作用、scope内に作るクロージャの実ソース比較、parserの制御辺の生成、根の最終配置はB4の残作業。実ソースで主要な費用になれば、現在の所有者と失敗順を保つcache方法を測定する。
+- **成果物・承認:** `loop-ops.inc`、call復帰・runops・変数操作への接続、`loop-ops.test.mjs`とcall試験。B1〜B7を自律完遂する指定に従い、B4全体が終わるまでは段階の完了コミットを行わない。
+
+## D110: listブロックを管理frameへ移し、sortの比較もrunopsから実行する
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。map/grep/sortの実行入口と、ENTER/COND_EXPR/WARNの返却値capture、比較内の文脈・returnを接続した。parserからの生成は後続である。
+- **目的・選定:** D109と同じ64 Bのframeに、入力AV、退避したbindingのSV、結果AV、ブロックの値snapshot、外側の値stackの底を置く。sortでは結果AV欄を退避した`$b`、末尾の4 Bを交換位置に使う。反復位置と所有するIDはu32で、Z80側の管理vectorから読み書きする。mapは値snapshotを出力へ追加し、grep/sortは元要素への別名を維持する。
+- **一次資料:** 固定Perl5.44.0の`pp_sort.c:pp_sort`（920〜990行付近）の比較用文脈と`$a`/`$b`の保存、`S_sortcv`（1175行以降）の一時的なSVの交換・runops・結果の符号を確認した。map/grepは[M20の契約](m20-list-operators.md)と、その一次資料・既存`list-operators-runtime.inc`/`list-operators-unwind.inc`を照合し、固定Perlで出力比較した。これはPerlのソート算法まで同一にする判断ではない。
+- **代案・採用理由:** 既存の安定な挿入ソートを維持する。左が右より大きい時だけ隣接要素を交換し、同値の順序を保つ。より大きな入力向けのmerge sortは候補だが、今回同時には変更・比較実装していない。移行時に所有者と制御の違いを検証できる形を優先する。ホストのsortや装置内の並べ替え機能は使わない。管理AVの既存二要素を交換する際も、両方をZ80の一時所有欄に保持してから二回の代入を行う。
+- **制御と所有者:** 比較ブロックを呼ぶ時は次のOP IDをrunopsへ返し、CPUのCALLを残さない。比較内の式はscalar文脈、wantarrayはundef。実際に呼んだsubは自身のcall文脈を持つ。比較内RETURNは途中のloop/mapを解放して比較だけを終え、map内RETURNは通常の外側subを終える。last/next/redoはsort比較を越えない。通常終了・RETURN・DIE後の明示破棄では、退避変数を戻してから入力とcaptureをreleaseする。
+- **検証:** map/grep/sortの70件とcallとの接続4件が成功した（`/tmp/bank-b4-sort-more.log`、`/tmp/bank-b4-sort-calls.log`）。標準の文字列順、数値の正逆順、安定性、空入力、文脈、readonly、元要素への別名、入れ子map、末尾条件、確保失敗、32ビットIDを含む。65,537 Bの文字列二つを最後のbyteで比較し、131,074 Bを期待順に出力した。Perlソースのparserを通った検証ではない。
+- **代償・未確認事項:** 挿入ソートの比較回数は最悪でn(n−1)/2。管理ID解決とbank gateの追加費用があり、メモリが増えたことを大きなsortの高速化とは説明しない。scalar文脈のsortは既存契約の明示エラーを維持する。比較ブロックの回数や順番そのものはPerlの実装と一致させない。新compilerのブロック文脈指定、全言語回帰、CLI/Webの観測は未完了。
+- **見直す条件・成果物:** 実ソースの測定でsortが主要な時間を占める時は、安定性・別名・比較内の制御を保つ別算法を比較する。`list-block-ops.inc`・`sort-ops.inc`・文字列順の共用helper・call/loopへの接続と試験が成果物。今回の自律実施範囲内で、B4全体の完了まで継続する。
+
+## D111: Bisonの解析状態を専用ページと可変長frameに分けて保存する
+
+- **日付・段階・状態:** 2026-09-30、B4のcompiler接続中。管理context・解析stack・表読取り・shift/reduceまで接続した。lexerと意味処理の接続は残っている。
+- **目的・選定:** コンパイル文脈がunit、状態のRAMページ、32 Bのparser frame列、scope列を所有する。frameは16ビットのBison状態番号と、7個の32ビット意味値を保持する。意味値のOP/SV/名前等はunitが所有し、frameからは借用する。表引きや他のhelperを呼ぶ時はframeを状態ページのscratchへコピーし、一時的な窓のCPUアドレスを保持しない。
+- **解析の進行:** `parser32_next`はtoken待ち、意味処理待ち、受理を返す。Z80のlexerがtokenを渡し、Z80の意味処理がRHSを読み、完了後にgotoへ進める。状態は専用ページとvectorに残る。呼出し順の誤りとsyntax errorは区別し、エラー後は同じ状態を返す。現時点の試験driverは準備済みtoken列を渡しており、Perlソース解析を完了した証拠ではない。
+- **一次資料:** 固定Bison2.3が`grammar/perly-m20.y`から生成した`build/m20/parser.c`の`yybackup`、`yydefault`、`yyreduce`、goto処理を一次実装とする。407状態・203規則・衝突0の文法を変更していない。参照Perl5.44.0の言語挙動の比較とは、parser算法自体の検証を分ける。
+- **表の選定と代案:** 新parserは符号付き16ビットlittle-endianの表11,976 Bを3物理ROMページへ配置する。既存の損失なし圧縮表5,246 Bは移行前の経路で維持するが、新経路に二重の表形式を設けない。圧縮を継続する案よりROMを6,730 B多く使う一方、長さ検査後に一回のword読取りで値を得られる。速度向上はまだ実測していないので主張しない。表の値がsigned16、要素数がu16の範囲外になった場合はbuildを拒否し、黙って切り詰めない。この保存上の境界はCPUの文法数の限界とは扱わない。
+- **装置とimage:** Z80が窓4の元の選択値をINで読み、表の物理ページをOUTで選び、読み終わってから窓を戻す。index×2と表のbyte offsetを加えるcarryもページ番号へ反映する。imageでは実行コードの2ページ組と、読取り用dataのページ列を区別して配置を検査する。ホストが行うのは生成されたBison表の抽出・ROM配置だけで、ソース解析やOP生成ではない。
+- **検証:** context/stackの23件が成功。301 frame（9,632 B）でもCPUスタックは4 frameの時と同じ74 Bで、初期化から破棄まで1,806,526 / 15,203,523 T-stateだった。表は全5,988要素をZ80で読み、Bison原値と比較した。shift/reduceのtoken列は、生成したC parserをnativeで動かす試験専用oracleとも照合した。native oracleは本番処理系から呼ばない。詳細と最新の件数は[B4記録](development/bank-b4.md)へ保存する。
+- **代償・未確認事項:** contextごとに4 KiBを持ち、vectorは初期16要素から倍増するため一時的な増設容量が必要。解析時間、実ソースの意味処理、定数回収、追加単位の解析と実行の相互作用はまだ未検証。状態ページを二つ切り替えた部品試験だけで、入れ子のソース解析を実装したとは扱わない。
+- **見直す条件・成果物:** 実ソースの測定でcontextの固定費用または表読取りが主要な負担なら、状態量・圧縮・読取りcacheを同じoracleと比較する。`compile-context.inc`、`parser-engine.inc`、`parser-table-access.inc`、表の構築ツール、`tests/bank-compiler/`が成果物。ユーザーの自律実施範囲内でB4全体の移行を続ける。
+## D112: ソースの所有者と字句解析の書込み位置をコンパイル状態へ分離する
+
+- **日付・段階・状態:** 2026-09-30、B4のfrontend接続中。ソースreader、lexer、引用構文を管理bufferへ移した。意味処理全体と標準起動入口は未接続である。
+- **目的・選定内容:** compiler自身が入力bufferを保持する。位置・行・byte列はu32、整数tokenの値だけは既存の16ビット折返しを継続する。readerは物理ページと連続範囲をcacheし、毎回現在の窓を退避してから選び直す。unitが入力の所有者を手放しても、compilerが解析中なら入力は残る。ASCII検査はコメント・引用部分を含む全byteに行い、成功後に先頭へ戻す。
+- **tokenの保存:** tokenの名前・文字列はunit所有のreadonly PV、位置はunit所有の16 B recordにする。意味処理へ渡すのは借用IDで、ソースのCPUアドレスではない。名前をbinding/functionへ保持する部分と、不要になったtoken定数の回収はこの後に接続する。字句解析だけで旧処理系の実行移行が完了したとはしない。
+- **代案・採用理由:** ソースのsliceだけを名前へ残すと、実行時に必要な名前のために入力全体を保持し続ける。固定CPU配列の文字列scratchは長い文字列と他の領域の配置を再び競合させる。可変長vectorをscratchとして所有し、token確定時に必要なbyteを不変bufferへコピーする。scratchのbufferをそのまま共有する案は、次のtokenの書込みが公開済み文字列を変えるため採らない。
+- **書込みの費用:** 最初の版は1 byteごとに汎用`vec_append`を呼んだ。長い文字列の追加試験は148秒時点で中断し、合格結果には数えない。現版は256 B単位でvectorを増やし、その範囲の物理ページ・offset・残量をコンパイル状態に保存する。byte出力は窓8の退避・選択・復元と`LD (HL),A`で行い、次の領域が必要な時にだけ管理vectorを呼ぶ。論理長と予約長を分け、確定時は論理長のbyteだけをコピーする。装置のコピーやatomic機構は使わない。
+- **根拠:** 既存の`source-parser.inc`、`string-lexer.inc`、`array-lexer.inc`、`hash-lexer.inc`、`reference-lexer.inc`、`keyword-scan.inc`とM10〜M20の契約を照合した。Bison 2.3生成物`build/m20/parser.c`の`yybackup`/`yydefault`では、先読み不要の状態はlexerを呼ぶ前にreduceする。新engineもこの順序に合わせる。これは単なるreduce列の一致より強い検証が必要なため、native Bison試験にtoken要求の位置も加えた。
+- **検証状況:** readerを含むcompiler組78件、最初のlexer71件、専用書込みへの変更後の集中15件が成功した。後者は4,097 Bの文字列と6種類のID枯渇・回収を含む。その後のlexer/reader/意味処理を含むcompiler組190件も成功した。Bisonの要求順序を含む14件も一致した。入力fixture変更後の集中21件では、source保持後のcompiler作成失敗3条件を追加した。ログと実測値はB4記録にある。
+- **代償・未確認:** token確定時にコピーがあり、同名tokenも現段階では別PVになる。compilerの意味処理での名前探索と定数回収は未接続。sourceの行・列がu32上端なら明示エラーにし、全体の解析を止める。これは言語IVの折返しとは異なる。入力全体検査と実際のlexの二走査、I/O選択の費用をB4の全体測定で確認する。
+- **見直す条件・成果物:** source読取り・tokenコピー・名前保持が実測上の主要な費用になった時、所有者と不変性を保って改善する。`source-reader.inc`、`lexer-storage.inc`、`lexer.inc`、`quote-lexer.inc`、`tests/bank-compiler/`。B1〜B7を自律実施する指示に基づく。B4完了時に他の変更と通常コミットする。
+## D113: 文法actionの対応を明示し、unit所有のOPとbindingをZ80で生成する
+
+- **日付・段階・状態:** 2026-09-30、B4の意味処理を移行中。scalarのroot文脈まで接続し、scope・関数・collection・制御・定数解析は未完了である。現在の標準処理系の対応範囲をこの部分集合へ縮める決定ではない。
+- **目的・選定:** Bison 2.3が生成した各規則のaction名と、新しいZ80入口の対応表を構築時に生成する。規則204枠、action名148種類をすべて対応済み/未移行へ分ける。未移行は明示エラーとし、暗黙の空処理にはしない。`compiler32_step`はtokenまたはreduceの処理後に戻り、`compiler32_parse`がそれを反復する。busy中の再入を拒否し、別のcompiler/実行文脈を選ぶのはstepの間に限定する。
+- **OP生成:** first/last/tree/count/location/binding hint/spareのu32からなる意味値をparser frameへ保存する。OPのdraftをコンパイル状態内で作り、確保済みrecordへ28 Bをコピーする。unitの所有slotは上書きしない。次のOP・子・兄弟はu32 IDでつなぎ、別helperが窓を変えた後に古いOP viewを再利用しない。実行入口はprogramのreduceでunitへ記録するが、呼出し側はparse成功までrunopsへ渡さない。
+- **bindingとSV:** lexerの名前PVからsigil付きbufferをZ80で作り、unitのbinding vectorを逆順に検索する。bindingは名前bufferを所有し、scope/function/flagsを保持する。+24はcompilerの可視性状態であり、runtimeの変数の値や参照数ではない。myはpendingとして作り、文全体のreduceでvisibleへ変える。未宣言のglobalもbinding metadataは作るが、実行中のreadはSVを作らずundefを返し、書込み時に初めて値を保持する。scopeを閉じる処理と別関数へのcapture登録は続けて移行する。
+- **代案・理由:** ホストのASTからOPを渡す方法は処理系をZ80で実装する要件を満たさない。旧CPUアドレスをそのまま拡張フィールドへ入れる方法はバンク選択に依存する。ここでは各意味値と辺を管理IDへ置き換える。名前のhash indexは初期の正しさを確認してから速度が必要になった時に比較する。今回は既存の逆順検索と同じ解決順を保ち、複雑な索引を同時に追加しない。
+- **根拠・検証:** `grammar/perly-m20.y`と生成action表、現行の`expression-actions.inc`、`m4-actions.inc`、`general-expressions-actions.inc:m13_action_simple_done`、固定Perl5.44.0の実行を照合した。最初の意味処理30件と、その後のscalar接続版47件が成功した。固定Perlとの実出力比較は前者17入力・追加14入力。16ビット折返しとゼロ方向の除算は別の期待値で検査し、Perl既定値との一致数へ含めない。部分的なOP確保と名前bufferの確保失敗後の回収も確認した。
+- **代償・未確認:** 現時点では不要なtoken定数や畳込み後のOPの回収をまだ接続していない。線形の名前探索とsigil付きbufferの一時コピーがある。Bison表・lexer・意味処理のROM間呼出しにも費用がかかる。148種類中43種類が接続済み、105種類は未移行で、単純なsource試験を全言語の完了と扱わない。標準入口を切り替える前に、残る意味処理・定数属性・性能・全ソース回帰を揃える。
+- **見直す条件・成果物:** 全ソース回帰で言語上の差が出た時は対応したactionを見直す。多くのbindingを持つ実入力で探索が主要時間になった時に索引を検討する。`compiler-engine.inc`、`semantic-core.inc`、`compiler-symbols.inc`、`semantic-variables.inc`、`tools/bank/semantic-actions.mjs`と`tests/bank-compiler/semantic.test.mjs`。B4全体とB5〜B7を自律実施する指示に従い、段階全体を完了してから通常コミットする。
+
+## D114: 木の構造と実行経路を分け、文脈の伝播を管理vectorで行う
+
+- **日付・段階・状態:** 2026-09-30、B4の意味処理移行中。scope・条件・loopのソース接続を検証し、短絡・list・collectionへの接続を続けている。
+- **目的・選定:** OPのchild/siblingは構造、nextとoperand/auxは実行先とする。loopの本体を外側のsiblingに格納すると、後続文の接続が本体を上書きする。LOOP_ENTER、ITER、LIST_STEPの本体参照をchildへ統一した。whileのLOOP_ENTERはchildの条件OPからnextを読み、本体へ進む。準備済みOP試験も同じ配置へ更新する。
+- **scope:** コンパイル時にはu32のscope IDと親scopeの管理vectorを使い、閉じたscopeのbindingを名前探索から外す。実行時のSV所有者はENTER/LEAVEとpadが管理する。両者を一つの変数stackとして説明しない。条件内myの未対応範囲も従来どおり拒否する。
+- **文脈の算法:** scalar/void/list/呼出元から継承する文脈を、結果を返す子に伝える。LISTではscalar文脈の末尾以外がvoid、短絡では右側、三項式では二つの選択肢へ伝播する。作業用vectorはOP IDとmodeを8 Bで持ち、CPUの再帰CALLを式の深さに比例させない。lvalueへの変換も同じ管理走査へ接続する。算術の子を無条件に代入先へ変換しない。
+- **一次資料・代案:** 既存の`general-expressions-actions.inc`、`argument-actions.inc:m15_context`、`array-actions.inc`、`loop-actions.inc`と、固定Perl5.44.0の比較実行が移行時の根拠。固定Perlの文脈処理は`op.c`の`Perl_scalar`/`Perl_list`/`Perl_scalarvoid`から確認できる。旧16ビットIDのCPU再帰をそのまま広げる代案は、管理IDを増やしてもCPUスタックが先に尽きるため採らない。ホストによる木の書換えも行わない。
+- **検証:** scope・制御のソース33件を追加し、既存の意味処理とloop・call・map/grep/sortを合わせた277件が成功した（`/tmp/bank-b4-control-tests.log`）。26件のscope・制御入力は固定Perlと出力比較した。最初のbody欄変更では、whileの条件OPからnextを読む4 Bの加算まで誤って除き、準備済みloop試験が失敗した。必要な加算を戻してから277件を確認した。短絡・文脈の最初の追加24件は22成功・2失敗で、一方は現行文法にない`scalar()`、もう一方はPerlが拒否する`my $_`を成功例にした試験の誤りだった。修正後とcollectionの検証は[B4記録](development/bank-b4.md)へ続けて記録する。
+- **代償・未確認・見直す条件:** 式の文脈を変更するごとに管理OPの解決と作業vectorの読書きがある。構文全体の性能、subや定数畳込みとの接続、全言語回帰は未完了。文脈処理が実ソースで主要費用になった場合は、最終化時の一括走査などを比較する。仕様を変えて走査を省くことはしない。
+- **成果物:** `compiler-scope.inc`、`compiler-tree.inc`、`compiler-value-context.inc`、`semantic-control.inc`、`semantic-expressions.inc`、`semantic-lists.inc`、`semantic-collections.inc`と対応するソース・準備済みOP試験。B4の途中成果であり、phaseの完了とは扱わない。
+
+## D115: 定数評価にも独立した実行状態を使い、解析完了後にunitの所有物を回収する
+
+- **日付・段階・状態:** 2026-09-30、B4移行中。定数式・定数subの65件と、回収を接続した後の警告を含む11件が成功。全compiler組は続けて検証する。
+- **目的・選定:** `compiler-folding.inc`は対象のOP列が定数・MARK・LISTだけであることを確認してから、コンパイラ専用の実行contextで通常のrunopsを使う。実行contextは必要時に一つ確保し、同じcompiler内で再使用する。ユーザーのglobalを共有せず、名前付きCVの準備も行わない。結果をunitのreadonly定数へ移し、親OPをCONSTへ書き換える。16ビット演算・文字列処理・boolean属性の算法を複製しない。
+- **一次資料:** 固定Perl5.44.0の`op.c:S_fold_constants`（5076行以降）は対象と子を検査してOPを評価する。`S_op_const_sv`（10966行以降）、prototype mismatch（10890行付近）、定数sub再定義（11769行付近）と、既存[D070/D071](#d070-定数評価で既存のz80-opハンドラを使い確保先と属性を区別する)・[契約](constant-folding.md)を照合した。対応言語の範囲を広げる変更ではない。
+- **属性・定義時点:** SVのbit 7がreadonly、bit 6が引数・foreach等で可変コピーを作る畳み込み一時値、bit 0が偽のboolean表現。通常の畳み込みと不変booleanを分ける。空プロトタイプの関数情報は本文解析前に公開し、完了した定数本文だけを直接呼出しで置換する。関数recordは定義ごとに別IDを持ち、以前に置換した呼出しを再定義で変えない。コード参照からの呼出しは通常のrunopsを通る。prototype警告は閉じ括弧の行、定数再定義警告は定義開始の行を使う。
+  - **D119による訂正:** 本文解析前のprototype公開は固定Perlと一致しなかった。現在のB4経路は定義完了時に公開する。定数の再定義診断も同一SVと完全なCVの区別、boolean由来の属性を含めて見直した。旧結果は当時の証拠として保持する。
+- **回収:** 解析完了時に専用実行contextを解放し、programと全関数のentry/rootから管理vectorでOPの到達性を調べる。実行のnextに加え、child/siblingと条件・loopの追加辺を扱う。生きたCONSTおよび定数subのSVを残し、到達しないOPとlexer由来の不要な定数をunitの所有者から外す。作業中だけOP flagsの上位byteのbit 7、定数SVのbit 5をmarkとして使い、生存recordでは消去する。言語の循環参照を回収するGCとは別の処理である。
+- **代案・採用理由:** ホストでの式評価はZ80実装要件を満たさない。別のZ80定数評価器は算術・属性を二重管理する。旧領域へ定数を圧縮する方式は、複数unitの並存と独立したbufferの所有権へ合わない。Bison frameが借りるIDを解析途中で解放する方式には、各frameの意味値の種類と寿命を別途追跡する必要がある。ここではunitを保持者とし、受理後に不要なrecordを外す。unit→実行CVの所有辺は作らない。
+- **代償・未確認:** 旧ABI21と違い、途中の定数・OPは解析完了まで存在するため、解析ピークのRAMは入力の式量に応じて増える。IDは再利用せず、unitのvectorに解放済みslotを残す。位置recordもunitの寿命まで保持する。固定の256定数枠はなくなったが、無制限の解析を保証しない。現行言語の全回帰、128/200項の使用量・回収、失敗時の回収、複数unitの同時保持を続けて検証する。
+- **検証と見直す条件:** 65件では四則演算・文字列・比較・短絡・定数sub・引数コピー・readonly・ゼロ除算の遅延を検証した。回収接続後の11件では再定義、異なるprototype、警告順序と二種類の行番号を含む。全回帰と実測で途中定数が容量の支配要因になれば、parser frameの型付きroot情報を設けた段階的回収を比較する。回収済みのIDを再利用して生きた借用先を置換する方法は採らない。
+- **成果物・承認:** `compiler-folding.inc`、`compiler-constant-sub.inc`、`compiler-collect.inc`、runops/lexer/意味処理への接続、`tests/bank-compiler/folding.test.mjs`。B1〜B7の自律実施範囲内であり、B4全体の完了条件は維持する。
+
+### D115の続報: 回収時の連続走査
+
+200項、406 Bの同一ソース（SHA-256 `549b02c12c45d2e7eb0789dafe07a919426eb8dcd48def59b2fe16d9a9f0ac27`）で、解析後の回収は96,107,280から27,781,146 T-stateへ減った。全体の受理時点は433,417,082から365,090,948 T-state。解析そのもの332,312,699 T-stateは変わっていない。所有vectorをchunkで読み、OP自身の所有slotを照合してから外す。destructorの後は保存した物理ページを窓Dへ戻し、次のslotを読む。各要素で同じunit/vectorの解決をやり直す代案に比べ、ページの借用期間と復帰の検査が必要になる。定数・prototype・128/200項の出力と全回収の13件が成功した（`/tmp/bank-b4-sweep-verified.log`）。200項の試験上限400,000,000 T-stateは変更していない。この最適化は言語の意味と、解析終了まで中間recordを保持する方針を変えない。
+
+## D116: 管理runtimeだけの常駐入口と、Z80が読む単純な入力FIFO
+
+- **日付・段階・状態:** 2026-09-30、B4接続中。新ABI23の起動と出力を確認し、全言語回帰を実施中。
+- **目的・選定:** B2の旧コードと新管理コードの同居を終える。常駐ROMにはreset、bank gate、搭載量descriptorだけを置き、管理コードを物理ROM8002以降へ配置する。管理root/scratchはE020〜E7FF、gateはF000〜F01F、CPU stackはF800〜FFFE。Z80側のbootは初回だけallocatorを初期化し、入力のbuffer/unit/compilerを作り、受理後にcompilerを解放して実行contextを作る。32ビットのIDや長さを16ビットの旧入力ABIへ戻さない。
+- **装置とソフトウェアの境界:** 入力装置はポートE0の1 byte消費とE1の残量有無だけを持つ。ソフトウェアのrecordはname長u32、source長u32、名前byte列、source byte列である。ホストは原本byte列をこの枠へ格納するだけで、装置は名前・Perl・メモリ確保を知らない。Z80が長さを読み、ページを確保し、chunkごとに窓8へ転送して復帰する。字句解析はその管理bufferを読む。追加unitと解析の中断・再開の全条件はB5で検証する。
+- **代案・採用理由:** ホストから管理recordやページ表を直接生成する方法は、処理系の重要な処理をZ80で行う要件へ反する。ソースを固定CPU番地へ置く旧方式はページ境界や64 KiB超の入力と整合しない。ファイルシステム装置の先行実装は今回の範囲を広げるため採らない。単純なbyte供給からZ80のbuffer入口へつなぎ、将来のストレージとの境界を残す。
+- **I/O・snapshotの根拠:** 固定依存のcore-z80 `enqueueReadIo`は同じI/O readを複数T-stateに渡って提示する。共有machineはreadLatchで1回だけ装置を読み、観測やsliceの境界で消費を重ねない。snapshot版3はFIFOの原本とcursorも保持する。命令境界・割り込みなしというB1の保存条件を維持し、resetはcursorを先頭へ戻す。新しいsnapshotと旧版の互換は設けない。装置を含む32件が成功した。
+- **診断:** エラーの組立てもZ80で行い、元のcompiler/実行状態を保持する。runtimeのOP位置とunitの永続ファイル名を読み、予約RAM12を書式化用scratchに使う。warn/dieの出力を重複させない。内部status番号は管理層へ統一するため変更する。これはPerlの意味を変える理由にはせず、移行比較で番号対応と本文・行の比較を分ける。
+- **代償・未確認:** 1 byteごとのINは転送のT-stateを消費する。source用bufferとlexerが保持する値は別所有者で、単に入力総容量を大きくしても解析ピークが小さくなるわけではない。FIFOへの全入力の保持は現ホストの供給方式であり、Perlのfile/IO実装ではない。入力打切り・容量不足・全ソースの診断・複数unitは検証を継続する。CLI/Webの標準経路への切替はB6。
+- **成果物・見直す条件:** `machine-entry.inc`、`machine-diagnostic.inc`、`link-resident.mjs`、`byte-input.mjs`と共有machine。新しい機器からbyte供給する時や、入力転送が実測の主因になった時に供給契約を再検討する。装置へallocator・parserを移す最適化は採らない。B1〜B7の承認範囲で実施し、B4全条件を終えてから通常コミットする。
+
+### D116の続報: 引数とは別に診断自身の位置を保持する
+
+ソース比較で、`warn`を3行目、引数を4行目に書くと新実装だけが`line 4`を出す差を検出した。Bisonの意味処理で引数を選んだ後、その位置をWARN/DIEにも流用したことが原因だった。出力命令の位置にはkeywordのparser frameを使い、子の式の位置は変更しない。固定Perl5.44.0と、移行前の保存結果が`line 3`を返すことを確認した。修正前の集中試験の失敗と、修正後の8入力の一致・所有者検査をB4記録へ保存した。行番号をホストで修正したり、実行時に原本を再解析して補ったりはしない。
+
+## D117: ID管理表の読取りでは変更用の経路を保存しない
+
+- **日付・段階・状態:** 2026-09-30、B4の性能検証中。独立した検索probeと別の全コード試作イメージで測定済み。本番sourceへの採用と全回帰は続けて行う。
+- **問題と一次証拠:** `id-directory.inc:id_dir_get`は追加・削除と同じwalkを使い、各階層の物理位置と選択slotを`ID_PATH`へ保存していた。`tools/bank/profile-runtime.mjs`で二変数加算を測定すると、実行区間の53.95%がID管理に費やされた。これは実Z80の命令fetchの区間集計であり、ホストで処理を代行した測定ではない。
+- **選定する方式:** Z80の読取り入口だけを分ける。32ビットkeyは従来どおり保存し、4段のnodeを高位byteから読む。nodeの物理page/offsetをHL/DE、keyの読取り位置を退避したIYで持ち、窓5を復帰して実体位置を返す。追加・削除・失敗回収は従来の経路保存を続ける。追加の永続cacheやhost lookupは設けない。
+- **代案と理由:** 小さなID変換cacheも候補だが、削除・再初期化・rootが置かれた窓の変更に対する無効化契約が増える。nodeの子数を保存する案は削除時の走査に効くが、今回の加算で空node走査は主因ではなかった。まず読取りで使わない記録を省く方式が、同じID・所有権・表形式を保ったまま測定上の主因へ直接作用する。
+- **実測:** 1,000検索は3,891,528から1,554,528 T-state、同じ入力の二変数加算は15,328,678から11,198,258 T-state、実行区間は2,168,635から1,442,959 T-state。後者の動的ピークは18ページのまま。生の結果と試作のhashは`build/bank/directory-cost-*.json`、`runtime-cost-lookup-expression.json`にあり、B4成果保存時に固定する。
+- **代償・未確認・見直す条件:** group 0のコードは109 B増える。読取りと変更でnode解決の命令列が二つになるため、u32 keyの境界・欠落・窓とindex register復帰を同じ試験で維持する。キャッシュを使わないため各検索の4段走査とOUTの数は変わらない。短い加算の効果から全言語の改善率を推測せず、長時間入力と全回帰で確認する。残る管理費用が実用入力を妨げる場合は、その内訳を根拠に次の方式を検討する。
+- **成果物・承認:** `tools/bank/measure-directory.mjs`、試作assembly、sourceディレクトリを選べるlinker、実行区間の測定tool。B1〜B7の自律実施範囲内である。B4完了条件を緩めず、フェーズ全体のコミットに含める。
+
+**採用の続報:** directoryの13件と、分割ROMのrecord/value stackの13件が成功した後、測定した実装を本番ソースへ採用した。前後のassemblyと実測値は[性能実験](development/planning/bank-b4-performance/README.md)に保存した。改善版全体の回帰は継続中であり、26件の成功を全言語の完了とは扱わない。
+
+## D118: 移行の生の観測と判定を分けて保存する
+
+- **日付・段階・状態:** 2026-09-30、B4受け入れ検証。全言語の比較を実行中。
+- **問題:** 旧CPUアドレスと新しい管理IDは同じ数値にならない。長時間の比較では途中で判明した差の修正・再検証もあり、途中結果と最終結果を同一の成功数へ混ぜると検証範囲を誤る。ホスト側の観測費用も、Z80の命令費用と区別する必要がある。
+- **選んだ方式:** 各ソースの原本・hash・stdout/stderr・終了・image hash・T-stateをJSONへ保存し、集計を別のtoolで行う。旧容量制限17入力は意味の回帰1,706入力と分け、固定Perlで容量増加後の値と所有者を確認する。最終集計は原本hashの集合とimage hashを照合する。中断・修正前の結果も保存する。
+- **参照表示の例外と根拠:** 固定Perl5.44.0の`pod/perlref.pod`のreference/string contextは、参照の文字列表現を型と数値アドレスと説明する。既存の参照表示2入力だけで数値アドレスを同一性の番号へ置き換えて比較する。stdoutとstderrを通した同一性、参照型、終了状態を維持し、任意の文字列を正規化しない。生の出力は変えない。比較器2試験で、別の参照や終了状態の違いを検出することを確認した。
+- **観測の費用:** 保存しないイベントにはCPU状態や窓のコピーを作らない。CPUの全T-stateと各I/Oの副作用は従来どおり実行する。変更前のホスト実装を保存し、同じZ80 probeをtrace上限0/3/4096とcallbackの有無で比較する。初回6組でCPU状態・書込み・入力cursor・ログ・書込み先RAMが一致した。全物理メモリを含む再実行用の`compare-observation.mjs`も用意する。
+- **代案と採用理由:** 全出力のアドレスを無条件に正規化する案は、文字列の誤りを隠すため採らない。時間上限到達を期待値へ変更する案も採らず、実際に終了するまでの費用を別測定する。ホストで命令列を一括代行する案は、Z80で処理する要件に反する。JSONは既存の記録方式であり、大きな生の比較結果だけgzipで無損失に保存する。
+- **代償・見直す条件:** 長時間試験のホスト所要時間と保存量が増える。壁時計時間は同時実行の影響を受けるのでZ80性能の改善率には使わない。今後の機能で観測形式が増える場合も、一般的な出力置換を増やさず、元の意味を検査する条件を追加する。
+- **成果物・承認:** `compare-corpus.mjs`、`compare-capacity.mjs`、`comparison.mjs`、`report-corpus.mjs`、`record-b4.mjs`、`compare-observation.mjs`。B1〜B7の自律実施の範囲である。これらのtoolを作ったこと自体はB4完了ではない。
+
+
+### D118の続報: 未実行入力を実測の重さで再分配する
+
+件数による8等分では、1000反復などの重い入力が同じ組の後半へ重なった。最新イメージの各実行組へ入力の完了境界で停止する通知を送り、結果JSONを閉じてから残りを割り付け直す。各原本は独立した機械で起動するため、試験の順序は言語の実行状態へ影響しない。旧観測のT-stateを大きい順に並べ、見積り合計が最小の組へ順に配る。同値は原本順、同じ合計は組番号順で決める。見積りは分配のためだけに使い、現在のCPU費用や成功を予測した結果には数えない。
+
+元の単純な等分は割付を容易に追える利点があるが、長時間入力の偏りを扱えない。共有キュー方式は処理停止時の予約状態も保存する必要があるため、今回は閉じた報告と決定的な再分配を採る。完了した行だけを同じimage hashで除外し、除外元報告のhash・割付・見積りを保存する。最終保存時には全1,706原本の完全な集合と重複なしを検査する。入力・20,000,000,000 T-stateの上限・固定Perl・実Z80の全tickは変更しない。分配の3試験で、全件保持、除外後の旧割付、決定性、空の組を確認した。B7ではこの実行で得た新しい費用を使える。試験順以外の依存が導入された場合は、独立機械という前提から見直す。
+
+## D119: 名前付き関数の作成順と定義完了順を分ける
+
+- **日付・段階・状態:** 2026-09-30、B4全言語比較で発見した既存実装との差の再検査。修正を実装し、集中試験と回帰を継続中。
+- **問題:** `sub F (){F(1)}`を旧ABI21と移行版が拒否する一方、固定Perl5.44.0は受理した。また`sub F {sub F {2}1}print F();`は両実装が`2`、Perlが`1`を出した。D071/D115で本文解析前にプロトタイプを公開するとした判断は誤りだった。これらはユーザー指定の仕様差ではない。
+- **選定:** unitの予約領域+44に最後に定義を完了した関数ID、functionの+40にその前の完了IDを置く。unitの既存vectorがレコードを所有し、この一覧は借用IDだけで構成する。Z80の`function32_define`で初回の完了時だけ連結し、解析時のプロトタイプ・定数参照と実行準備時の名前登録で同じ完了順を使う。解析途中の置換定義は、以前に完了した定義を参照する。実行時の通常呼出しは名前による検索を維持する。
+- **警告の追加条件:** Perlの定数sub再定義は、値の文字列比較だけでは決まらない。`sub F (){7}sub F (){F}print F;`は定数SVを共有して警告し、前もって`\&F`を取得した場合は警告しない。非インラインの呼出し・コード参照が完全な名前付きCVを必要としたことをfunction flagsのbit 4へ記録し、後続定義へ引き継ぐ。ここで表現するのは固定Perlの対応範囲の診断条件で、PerlのGV内部構造全体を実装したという意味ではない。
+- **一次資料・実測:** 固定Perlの`op.c:Perl_newATTRSUB_x`（本文の構築・定数抽出・prototype確認・公開の順序）、同関数の定数proxy再定義条件、および`Perl_report_redefined_cv`を参照。初回修正のfunction部品19件とソース15件は33成功/1失敗であり、失敗は同一SV再定義の警告不足だった。`tests/bank/prototype-visibility.test.mjs`に入れ子、自己呼出し、以前のprototype、bareword、参照、警告を追加した。最新結果はB4記録に追記する。
+- **booleanの同一性:** 新方式ではboolean SVも通常の所有権で個別に確保するため、管理IDの一致だけではPerlの共有true/falseの同一性を検出できない。定数評価のboolean結果にSV flagsのbit 4を残し、再定義の診断で同じbooleanを識別する。これは不死SVや新しいglobal所有者を増やす方式に比べ、既存の回収契約を維持できる。名前付きCV側のbit 4とは別レコードの属性である。
+- **代案と採用理由:** vectorの逆順を維持する案は入れ子の完了順を復元できない。ホストで定義順を補正する案はZ80解析の要件に反する。独立した所有vectorを増やす必要もないため、既存の予約領域と借用リンクを採った。
+- **代償・見直す条件:** 名前検索の際に完了一覧の走査が増える。予約領域を8 B使い、所有者検査はこのリンクを新たな所有辺として数えない。packageや追加単位のPerl互換公開時点を導入する段階で名前環境とともに見直す。今回はrequire/useの意味を追加しない。
+- **成果物・承認:** `function.inc`、`unit.inc`、`named-ops.inc`、`compiler-functions.inc`、`compiler-constant-sub.inc`、`semantic-subroutines.inc`。B1〜B7の自律実施範囲。旧成果の数値と失敗を保持し、B4全条件を終えて通常コミットする。
+
+## D120: 可視レキシカル変数をglobal候補より優先する
+
+- **日付・段階・状態:** 2026-09-30、B4コーパスで移行時の名前解決不具合を再現し修正中。
+- **問題と再現:** `my $x=0 and $x=7;print $x;`は旧ABI21と固定Perlが`0`、B4が空文字だった。`or`版でも旧/Perlの`0`に対しB4は`7`になった。文途中の右辺で作ったglobal bindingがpendingのmyより後に登録され、文末でmyを可視化した後も逆順検索が先にglobalを返していた。myを文末で可視化する規則自体は変更しない。
+- **選定:** Z80でbindingを逆順に検索し、一致したglobal IDをcompiler contextの4 Bへ一時保存する。可視レキシカルがあればそちらを返し、全体を調べてもなければglobal候補を使う。sort用の強制global入口は従来どおりglobalのみを選ぶ。別関数のレキシカルを見つけた場合は既存のcapture登録を通す。
+- **一次資料:** 固定Perl5.44.0の`toke.c:S_pending_ident`は`pad_findmy_pvn`による名前解決が成功すればPADのOPを返し、その後のglobal処理へ進まない。`pad.c:Perl_pad_findmy_pvn`と`Perl_intro_my`が可視範囲の管理を担う。前記入力のstdoutを固定実行で比較し、AV/HV・閉じたscope・capture・sortの試験も追加する。
+- **代案と理由:** lexicalとglobalを二回走査する案も正しいが、global参照で同じ名前比較を再び行う。候補を4 B保持すれば一回の走査で優先度を守れる。binding全体を並べ替える案は宣言順・capture情報へ影響するため採らない。
+- **代償・未確認・見直す条件:** globalを見つけても可視lexicalの探索を続ける費用がある。多数の変数を持つ実入力で名前検索が支配的になった場合は、正しい可視範囲を維持する索引を検討する。最新イメージの全体検証は未完了である。
+- **成果物:** `compiler-symbols.inc`と`tests/bank/lexical-visibility.test.mjs`。作成順を言語上の優先順位と取り違えた原因、修正前後の結果はB4開発記録へ保持する。

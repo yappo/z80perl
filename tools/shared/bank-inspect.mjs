@@ -1,0 +1,95 @@
+// Read-only ABI 23 inspection. This follows published physical directories;
+// it never selects a CPU window, allocates a record, or executes Perl work.
+const u16=(b,p=0)=>b[p]|b[p+1]<<8;
+export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
+const pointer=(b,p=0)=>({page:u16(b,p),offset:u16(b,p+2)});
+export function inspectBankRecords(memory,symbols){
+ const u32=readU32,all=new Map();
+ const roots=['BF','VC','V32','U32','O32','T32','B32','FN32','X32','CC32'];
+ const sizes={U32:64,FN32:64,T32:16};
+ for(const name of roots){
+  const records=new Map(),visited=new Set();
+  function walk(p,depth,key){
+   if(p.page===65535)return;
+   if(p.offset>3072)throw Error('Invalid directory position');
+   const identity=p.page*4096+p.offset;
+   if(visited.has(identity))throw Error('Directory cycle or shared node');visited.add(identity);
+   const bytes=memory.peekPhysical(p.page,p.offset,1024);
+   for(let i=0;i<256;i++){const next=pointer(bytes,i*4);if(next.page===65535)continue;const id=key+i*2**((3-depth)*8);
+    if(depth<3)walk(next,depth+1,id);
+    else records.set(id,{id,...next,bytes:memory.peekPhysical(next.page,next.offset,sizes[name]??32)});
+   }
+  }
+  walk(pointer(memory.peekCpu(symbols[name+'_NAMESPACE'],4)),0,0);all.set(name,records);
+ }
+ const get=(name,id)=>{const r=all.get(name).get(id);if(!r)throw Error(`Missing ${name} ID ${id}`);return r.bytes;};
+ function buffer(id){
+  const b=get('BF',id),length=u32(b,4),root=pointer(b,12);
+  if(length===0)return new Uint8Array();
+  if(b[20]&1)return memory.peekPhysical(root.page,root.offset,length);
+  const out=new Uint8Array(length);
+  for(let at=0;at<length;at+=4096){let p=root;const key=at/4096;
+   for(const shift of [24,16,8,0]){if(p.page===65535)throw Error('Missing buffer page');p=pointer(memory.peekPhysical(p.page,p.offset+((key>>>shift)&255)*4,4));}
+   out.set(memory.peekPhysical(p.page,p.offset,Math.min(4096,length-at)),at);
+  }return out;
+ }
+ function vector(id){
+  if(!id)return [];
+  const v=get('VC',id),length=u32(v),capacity=u32(v,4),width=u16(v,12),dataId=u32(v,8);
+  if(![1,2,4,8,16,32,64].includes(width)||length>capacity)throw Error('Invalid vector layout');
+  const data=dataId?buffer(dataId):new Uint8Array();
+  if(capacity*width>data.length)throw Error('Vector exceeds its buffer');
+  return Array.from({length},(_,i)=>data.slice(i*width,(i+1)*width));
+ }
+ const contexts=[...all.get('X32').values()].map(r=>({...r,state:memory.peekPhysical(u16(r.bytes),0,4096)}));
+ const compilers=[...all.get('CC32').values()].map(r=>({...r,state:memory.peekPhysical(u16(r.bytes),0,4096)}));
+ return {all,get,buffer,vector,contexts,compilers};
+}
+
+// At a completed OP boundary, count ownership from object fields, not from
+// their stored refcounts. Transient handler scratch is intentionally excluded.
+export function checkBankOwnership(memory,symbols,{unitRoots=[]}={}){
+ const view=inspectBankRecords(memory,symbols),{all,get,vector,contexts,compilers}=view,u32=readU32;
+ const counts={V32:new Map(),U32:new Map(),BF:new Map()},problems=[];
+ const add=(type,id,owner)=>{if(!id)return;const c=counts[type];if(!all.get(type).has(id))problems.push(`${owner} holds missing ${type} ${id}`);c.set(id,(c.get(id)??0)+1);};
+ const sv=(id,owner)=>add('V32',id,owner),unit=(id,owner)=>add('U32',id,owner),buf=(id,owner)=>add('BF',id,owner);
+ for(const id of unitRoots)unit(id,'external root');
+ for(const {id,bytes:b} of all.get('VC').values())buf(u32(b,8),`vector ${id}`);
+ for(const {id,bytes:b} of all.get('U32').values()){
+  sv(u32(b,12),`unit ${id} constant pool`);buf(u32(b,24),`unit ${id} source`);buf(u32(b,28),`unit ${id} name`);
+  for(const [offset,space] of [[4,'O32'],[8,'T32'],[16,'B32'],[20,'FN32']])for(const slot of vector(u32(b,offset))){const child=u32(slot);if(child&&!all.get(space).has(child))problems.push(`unit ${id} holds missing ${space} ${child}`);}
+ }
+ for(const {id,bytes:b} of all.get('B32').values())buf(u32(b),`binding ${id}`);
+ for(const {id,bytes:b} of all.get('FN32').values())buf(u32(b,4),`function ${id}`);
+ for(const {id,bytes:b} of all.get('V32').values()){
+  const owner=`SV ${id}`,payload=u32(b,8);
+  switch(b[0]){
+   case 0:case 1:break;
+   case 2:buf(payload,owner);break;
+   case 3:unit(u32(b,12),owner);sv(u32(b,28),owner+' first activation');for(const row of vector(payload))sv(u32(row,4),owner+' capture');break;
+   case 4:for(const row of vector(payload))sv(u32(row),owner+' element');break;
+   case 5:case 8:sv(payload,owner+' referent');break;
+   case 6:for(const row of vector(payload)){buf(u32(row),owner+' key');sv(u32(row,4),owner+' value');}break;
+   case 7:sv(payload,owner+' container');buf(u32(b,12),owner+' key');break;
+   case 9:sv(payload,owner+' target');sv(u32(b,20),owner+' cache');break;
+   case 10:for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;
+   default:problems.push(`Unknown SV tag ${b[0]}`);
+  }
+ }
+ for(const {id,bytes,state:s} of contexts){
+  unit(u32(bytes,4),`execution ${id}`);
+  for(const at of [4,0x80,0x84,0x194,0x198,0x1a0,0x280])sv(u32(s,at),`execution ${id} field ${at}`);
+  for(const frame of vector(u32(s,0x190)))for(const at of [8,12,16,36,48])sv(u32(frame,at),`execution ${id} call field ${at}`);
+  for(const frame of vector(u32(s,symbols.X32_LOOPS-0xc000))){
+   for(const at of [24,28])sv(u32(frame,at),`execution ${id} loop field ${at}`);
+   if(frame[16]&8)for(const at of [48,56])sv(u32(frame,at),`execution ${id} list field ${at}`);
+  }
+  for(const at of [0x40,0x44,0x48,0x4c])if(u32(s,at))problems.push(`execution ${id} retains transient field ${at}`);
+ }
+ for(const {id,state:s} of compilers){unit(u32(s),`compiler ${id}`);buf(u32(s,0x10),`compiler ${id} source`);}
+ for(const [type,owners] of Object.entries(counts))for(const {id,bytes} of all.get(type).values()){
+  const actual=u32(bytes,type==='V32'?4:0),expected=owners.get(id)??0;
+  if(actual!==expected)problems.push(`${type} ${id}: refcount ${actual}, counted owners ${expected}`);
+ }
+ return {...view,problems,counts};
+}

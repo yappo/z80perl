@@ -104,8 +104,67 @@ id_dir_put:
 id_dir_delete:
     LD A,2
     JR id_enter
+; Read-only lookup needs no rollback or prune path. Keep both index registers
+; and window 5. Physical page and offset remain in registers while walking.
 id_dir_get:
+    LD (ID_KEY),HL
+    LD (ID_KEY+2),DE
+    PUSH IY
+    CALL mm_get5
+    LD (ID_BLOCK),HL
+    LD IY,ID_KEY+3
+    LD L,(IX+0)
+    LD H,(IX+1)
+    LD E,(IX+2)
+    LD D,(IX+3)
+    LD B,4
+id_read_next:
+    LD A,H
+    AND L
+    CP 255
+    JR Z,id_read_absent
+    CALL mm_map5
+    PUSH BC
+    LD A,(IY+0)
+    DEC IY
+    LD L,A
+    LD H,0
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,DE
+    LD DE,MM_WINDOW
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    LD A,(HL)
+    INC HL
+    LD H,(HL)
+    LD L,A
+    EX DE,HL
+    POP BC
+    DJNZ id_read_next
+    LD A,H
+    AND L
+    CP 255
+    JR Z,id_read_absent
+    PUSH HL
+    PUSH DE
+    LD HL,(ID_BLOCK)
+    CALL mm_map5
+    POP DE
+    POP HL
+    POP IY
     XOR A
+    RET
+id_read_absent:
+    LD HL,(ID_BLOCK)
+    CALL mm_map5
+    POP IY
+    LD A,MM_E_ABSENT
+    SCF
+    RET
 id_enter:
     LD (ID_MODE),A
     LD (ID_KEY),HL

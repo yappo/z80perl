@@ -1,0 +1,413 @@
+; Constant evaluation uses the same Z80 OP handlers and ownership as normal
+; execution. A compiler owns one private execution context, never user state.
+; The eligibility scan completes before any handler runs; division by zero,
+; undef numeric operands and dynamic fragments remain runtime expressions.
+CC32_FOLD_CONTEXT EQU 0xC600
+CC32_FOLD_KIND EQU 0xC604
+CC32_FOLD_NUMERIC EQU 0xC605
+CC32_FOLD_ERROR EQU 0xC606
+CC32_FOLD_CURSOR EQU 0xC608
+CC32_FOLD_NEXT EQU 0xC60C
+CC32_FOLD_LAST EQU 0xC610
+CC32_FOLD_VALUE EQU 0xC614
+CC32_FOLD_CONSTANT EQU 0xC618
+CC32_FOLD_SELECTED EQU 0xC61C
+
+fold32_fragment:
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL op32_view
+    RET C
+    LD A,(HL)
+    LD (CC32_FOLD_KIND),A
+    LD C,1
+    CP 7
+    JR C,fold32_skip
+    CP 13
+    JR C,fold32_kind
+    CP 17
+    JR C,fold32_skip
+    CP 23
+    JR C,fold32_kind
+    CP 40
+    JR Z,fold32_kind
+    LD C,0
+    CP 27
+    JR Z,fold32_kind
+    CP 88
+    JR Z,fold32_kind
+    CP 91
+    JR Z,fold32_kind
+    CP 38
+    JR C,fold32_skip
+    CP 48
+    JR NC,fold32_skip
+fold32_kind:
+    LD A,C
+    LD (CC32_FOLD_NUMERIC),A
+    LD HL,CC32_SEM
+    LD DE,CC32_FOLD_CURSOR
+    LD BC,4
+    LDIR
+fold32_check:
+    LD HL,(CC32_FOLD_CURSOR)
+    LD DE,(CC32_SEM+8)
+    OR A
+    SBC HL,DE
+    JR NZ,fold32_check_op
+    LD HL,(CC32_FOLD_CURSOR+2)
+    LD DE,(CC32_SEM+10)
+    OR A
+    SBC HL,DE
+    JR Z,fold32_checked
+fold32_check_op:
+    LD HL,(CC32_FOLD_CURSOR)
+    LD DE,(CC32_FOLD_CURSOR+2)
+    CALL op32_view
+    RET C
+    PUSH HL
+    LD DE,4
+    ADD HL,DE
+    LD DE,CC32_FOLD_NEXT
+    LD BC,4
+    LDIR
+    POP HL
+    LD A,(HL)
+    CP 53
+    JR Z,fold32_check_next
+    CP 54
+    JR Z,fold32_check_list
+    CP 1
+    JR NZ,fold32_skip
+    LD DE,16
+    ADD HL,DE
+    CALL fold32_load_id
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,fold32_skip
+    CALL sv32_view
+    RET C
+    LD A,(CC32_FOLD_NUMERIC)
+    OR A
+    JR Z,fold32_check_value
+    LD A,(HL)
+    CP 1
+    JR NZ,fold32_skip
+fold32_check_value:
+    LD DE,8
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    LD (CC32_FOLD_LAST),DE
+fold32_check_next:
+    LD HL,CC32_FOLD_NEXT
+    LD DE,CC32_FOLD_CURSOR
+    LD BC,4
+    LDIR
+    JR fold32_check
+fold32_check_list:
+    LD A,(CC32_FOLD_NUMERIC)
+    OR A
+    JR Z,fold32_check_next
+    LD DE,8
+    ADD HL,DE
+    CALL fold32_load_id
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,fold32_check_next
+fold32_skip:
+    XOR A
+    RET
+fold32_checked:
+    LD A,(CC32_FOLD_KIND)
+    CP 10
+    JR NZ,fold32_evaluate
+    LD HL,(CC32_FOLD_LAST)
+    LD A,H
+    OR L
+    JR Z,fold32_skip
+fold32_evaluate:
+    LD HL,(CC32_FOLD_CONTEXT)
+    LD DE,(CC32_FOLD_CONTEXT+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,fold32_context_ready
+    ; Compiler folding must not inherit the caller's shared global map.
+    LD HL,(X32_GLOBAL_INPUT)
+    PUSH HL
+    LD HL,(X32_GLOBAL_INPUT+2)
+    PUSH HL
+    LD HL,0
+    LD (X32_GLOBAL_INPUT),HL
+    LD (X32_GLOBAL_INPUT+2),HL
+    LD HL,(CC32_UNIT_ID)
+    LD DE,(CC32_UNIT_ID+2)
+    CALL exec32_new
+    POP BC
+    LD (X32_GLOBAL_INPUT+2),BC
+    POP BC
+    LD (X32_GLOBAL_INPUT),BC
+    RET C
+    LD (CC32_FOLD_CONTEXT),HL
+    LD (CC32_FOLD_CONTEXT+2),DE
+fold32_context_ready:
+    CALL exec32_mapping
+    PUSH HL
+    LD HL,(CC32_SEM)
+    PUSH HL
+    LD HL,(CC32_SEM+2)
+    PUSH HL
+    LD HL,(CC32_FOLD_CONTEXT)
+    LD DE,(CC32_FOLD_CONTEXT+2)
+    CALL exec32_view
+    POP DE
+    POP HL
+    JR C,fold32_restore
+    LD (X32_NEXT),HL
+    LD (X32_NEXT+2),DE
+    LD A,1
+    LD (X32_EVALUATING),A
+    LD (X32_NAMED_BOOT),A
+    XOR A
+fold32_restore:
+    PUSH AF
+    POP BC
+    POP HL
+    CALL exec32_map
+    PUSH BC
+    POP AF
+    RET C
+    LD HL,(CC32_FOLD_CONTEXT)
+    LD DE,(CC32_FOLD_CONTEXT+2)
+    CALL exec32_run
+    RET C
+    CALL exec32_mapping
+    PUSH HL
+    LD HL,(CC32_FOLD_CONTEXT)
+    LD DE,(CC32_FOLD_CONTEXT+2)
+    CALL exec32_view
+    JR C,fold32_pop_failed
+    CALL run32_pop
+    JR C,fold32_pop_failed
+    PUSH DE
+    PUSH HL
+    CALL run32_statement
+    POP HL
+    POP DE
+    JR NC,fold32_pop_valid
+    PUSH AF
+    CALL sv32_release
+    POP AF
+    JR fold32_pop_failed
+fold32_pop_valid:
+    POP BC
+    PUSH DE
+    PUSH HL
+    LD H,B
+    LD L,C
+    CALL exec32_map
+    POP HL
+    POP DE
+    LD (CC32_FOLD_VALUE),HL
+    LD (CC32_FOLD_VALUE+2),DE
+    LD (U32_VALUE),HL
+    LD (U32_VALUE+2),DE
+    LD HL,(CC32_UNIT_ID)
+    LD DE,(CC32_UNIT_ID+2)
+    CALL unit32_constant
+    LD (CC32_FOLD_CONSTANT),HL
+    LD (CC32_FOLD_CONSTANT+2),DE
+    LD (CC32_FOLD_ERROR),A
+    PUSH AF
+    LD HL,(CC32_FOLD_VALUE)
+    LD DE,(CC32_FOLD_VALUE+2)
+    CALL sv32_release
+    POP AF
+    RET C
+    LD HL,(CC32_FOLD_CONSTANT)
+    LD DE,(CC32_FOLD_CONSTANT+2)
+    CALL sv32_view
+    RET C
+    INC HL
+    SET 6,(HL)
+    LD A,(CC32_FOLD_KIND)
+    CP 38
+    JR Z,fold32_boolean
+    CP 39
+    JR Z,fold32_boolean
+    CP 17
+    JR C,fold32_flags_done
+    CP 23
+    JR C,fold32_boolean
+    CP 41
+    JR C,fold32_flags_done
+    CP 47
+    JR NC,fold32_flags_done
+fold32_boolean:
+    RES 6,(HL)
+    ; Remember Perl's canonical boolean identity for constant-sub warnings.
+    ; Managed SVs keep ordinary independent ownership; they are not immortal.
+    SET 4,(HL)
+fold32_flags_done:
+    ; The constant pool keeps its owner; the compiler no longer needs one.
+    LD HL,(CC32_FOLD_CONSTANT)
+    LD DE,(CC32_FOLD_CONSTANT+2)
+    CALL sv32_release
+    RET C
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL op32_view
+    RET C
+    PUSH HL
+    LD (HL),1
+    INC HL
+    LD (HL),0
+    INC HL
+    LD (HL),0
+    INC HL
+    LD (HL),0
+    ; These children are now unreachable. The post-parse sweep owns them
+    ; until all Bison semantic frames have stopped borrowing their IDs.
+    LD DE,5
+    ADD HL,DE
+    LD B,12
+    XOR A
+fold32_clear_edges:
+    LD (HL),A
+    INC HL
+    DJNZ fold32_clear_edges
+    POP HL
+    LD DE,16
+    ADD HL,DE
+    EX DE,HL
+    LD HL,CC32_FOLD_CONSTANT
+    LD BC,4
+    LDIR
+    LD HL,CC32_SEM+8
+    LD DE,CC32_SEM
+    LD BC,4
+    LDIR
+    LD HL,CC32_SEM+8
+    LD DE,CC32_NEW_OP
+    LD BC,4
+    LDIR
+    JP semantic32_result
+fold32_pop_failed:
+    PUSH AF
+    POP BC
+    POP HL
+    CALL exec32_map
+    PUSH BC
+    POP AF
+    RET
+fold32_load_id:
+    LD C,(HL)
+    INC HL
+    LD B,(HL)
+    INC HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    LD H,B
+    LD L,C
+    RET
+fold32_destroy:
+    LD HL,(CC32_FOLD_CONTEXT)
+    LD DE,(CC32_FOLD_CONTEXT+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    CALL exec32_delete
+    RET C
+    LD HL,0
+    LD (CC32_FOLD_CONTEXT),HL
+    LD (CC32_FOLD_CONTEXT+2),HL
+    XOR A
+    RET
+
+; Return A=1 when selection is replaced, A=0 when dynamic, carry on failure.
+; Literal selection preserves the selected value's existing readonly class.
+fold32_selection:
+    LD HL,(CC32_THEN+8)
+    LD DE,(CC32_THEN+10)
+    CALL fold32_const_operand
+    RET C
+    OR A
+    RET Z
+    LD A,(CC32_ACTION)
+    CP 48
+    JR NZ,fold32_selector
+    LD HL,(CC32_ELSE+8)
+    LD DE,(CC32_ELSE+10)
+    CALL fold32_const_operand
+    RET C
+    OR A
+    RET Z
+fold32_selector:
+    LD HL,(CC32_CONDITION+8)
+    LD DE,(CC32_CONDITION+10)
+    CALL fold32_const_operand
+    RET C
+    OR A
+    RET Z
+    LD A,(CC32_ACTION)
+    CP 37
+    JR Z,fold32_select_left
+    CALL scalar32_truth
+    RET C
+    LD C,A
+    LD A,(CC32_ACTION)
+    CP 48
+    JR Z,fold32_select_ternary
+    CP 35
+    LD A,C
+    JR Z,fold32_select_and
+    XOR 1
+fold32_select_and:
+    OR A
+    JR Z,fold32_select_left
+    LD HL,CC32_THEN
+    JR fold32_select_copy
+fold32_select_ternary:
+    LD A,C
+    OR A
+    LD HL,CC32_THEN
+    JR NZ,fold32_select_copy
+    LD HL,CC32_ELSE
+    JR fold32_select_copy
+fold32_select_left:
+    LD HL,CC32_CONDITION
+fold32_select_copy:
+    LD DE,CC32_SEM
+    LD BC,28
+    LDIR
+    LD A,1
+    OR A
+    RET
+; DE:HL OP -> A=1 and borrowed literal ID, A=0 for a nonconstant.
+fold32_const_operand:
+    CALL op32_view
+    RET C
+    LD A,(HL)
+    CP 1
+    JP NZ,fold32_skip
+    LD DE,16
+    ADD HL,DE
+    CALL fold32_load_id
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    LD A,1
+    OR A
+    RET

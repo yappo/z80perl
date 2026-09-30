@@ -25,7 +25,8 @@
     "test:bank-b0": "npm run build:bank-b0 && node --test tests/bank-b0/*.test.mjs",
     "record:bank-b0": "npm run build:m20 && npm run build:bank-b0 && node tools/bank-b0/record.mjs",
     "build:bank": "node tools/bank/build.mjs",
-    "test:bank": "npm run build:bank && node --test tests/bank/*.test.mjs tests/bank-b3/*.test.mjs"
+    "test:bank": "npm run build:bank && node --test tests/bank/*.test.mjs tests/bank-b3/*.test.mjs tests/bank-b4/*.test.mjs tests/bank-runtime/*.test.mjs tests/bank-compiler/*.test.mjs && BANK_B4_LINKED=1 node --test tests/bank-b4/*.test.mjs",
+    "test:bank:linked": "npm run build:bank && BANK_B4_LINKED=1 node --test tests/bank-b4/*.test.mjs tests/bank-runtime/*.test.mjs tests/bank-compiler/*.test.mjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

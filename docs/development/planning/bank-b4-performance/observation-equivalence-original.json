@@ -1,0 +1,50 @@
+[
+  {
+    "traceLimit": 0,
+    "observer": false,
+    "tstates": 2740038,
+    "beforeMilliseconds": 1915.3127920000002,
+    "afterMilliseconds": 1725.8697499999998,
+    "eventSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "traceLimit": 0,
+    "observer": true,
+    "tstates": 2740038,
+    "beforeMilliseconds": 3163.8494170000004,
+    "afterMilliseconds": 3187.9650410000004,
+    "eventSha256": "fdac8f33ae08e23ea30b601de02894e23f5e392c0f5002e95a3b0c1607be2397"
+  },
+  {
+    "traceLimit": 3,
+    "observer": false,
+    "tstates": 2740038,
+    "beforeMilliseconds": 1711.3625410000004,
+    "afterMilliseconds": 1599.1351670000004,
+    "eventSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "traceLimit": 3,
+    "observer": true,
+    "tstates": 2740038,
+    "beforeMilliseconds": 3155.2514170000013,
+    "afterMilliseconds": 3160.9405420000003,
+    "eventSha256": "fdac8f33ae08e23ea30b601de02894e23f5e392c0f5002e95a3b0c1607be2397"
+  },
+  {
+    "traceLimit": 4096,
+    "observer": false,
+    "tstates": 2740038,
+    "beforeMilliseconds": 1768.9636250000003,
+    "afterMilliseconds": 1656.4915,
+    "eventSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "traceLimit": 4096,
+    "observer": true,
+    "tstates": 2740038,
+    "beforeMilliseconds": 3264.3099170000023,
+    "afterMilliseconds": 3237.6455829999977,
+    "eventSha256": "fdac8f33ae08e23ea30b601de02894e23f5e392c0f5002e95a3b0c1607be2397"
+  }
+]

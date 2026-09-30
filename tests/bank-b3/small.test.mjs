@@ -5,7 +5,7 @@ import {allocatorFixture,word} from './helpers.mjs';
 for(const size of [1,16,17,24,32,33,64,65,128,129,256,257,512,513,1024])test(`small allocator size ${size}: growth, contents, reuse, empty-page reclamation`,()=>{
   const width=2**Math.ceil(Math.log2(Math.max(size,16))),slots=Math.floor(4032/width),count=slots*2+1;
   const f=allocatorFixture(`LD HL,32\nCALL mm_init\nCALL mm_small_init
-LD IX,0xE000\nLD BC,${count}
+LD IX,0xE800\nLD BC,${count}
 allocate_next:\nPUSH BC\nLD HL,${size}\nCALL mm_small_alloc\nJP C,failed
 LD (IX+0),L\nLD (IX+1),H\nLD (IX+2),E\nLD (IX+3),D
 INC IX\nINC IX\nINC IX\nINC IX
@@ -13,7 +13,7 @@ CALL mm_map5\nLD HL,0x5000\nADD HL,DE\nLD (HL),0x5A
 LD D,H\nLD E,L\nINC DE\nLD BC,${width-1}\nLDIR
 POP BC\nDEC BC\nLD A,B\nOR C\nJP NZ,allocate_next
 LD HL,5\nCALL mm_map5
-LD IX,0xE000\nLD BC,${count}
+LD IX,0xE800\nLD BC,${count}
 free_next:\nPUSH BC\nLD L,(IX+0)\nLD H,(IX+1)\nLD E,(IX+2)\nLD D,(IX+3)
 INC IX\nINC IX\nINC IX\nINC IX
 CALL mm_small_free\nJP C,failed\nPOP BC\nDEC BC\nLD A,B\nOR C\nJR NZ,free_next
@@ -22,7 +22,7 @@ failed:\nOUT (0xF2),A`,{pages:32});
   // Inspect live contents at the machine-code transition, before any free.
   f.machine.advance(30_000_000,m=>m.cpu.getState().queueDepth===0&&m.cpu.getState().registers.pc===f.symbols.FREE_NEXT);
   assert.equal(f.machine.done,false,f.machine.fault);
-  const records=Array.from({length:count},(_,i)=>({page:word(f.memory,0xe000+i*4),offset:word(f.memory,0xe002+i*4)}));
+  const records=Array.from({length:count},(_,i)=>({page:word(f.memory,0xE800+i*4),offset:word(f.memory,0xE802+i*4)}));
   assert.equal(new Set(records.map(r=>r.page)).size,3);
   for(const r of records){assert.equal(r.offset%width,64%width);assert.ok(f.memory.peekPhysical(r.page,r.offset,width).every(b=>b===0x5a));}
   f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);assert.equal(f.memory.mapping[5],5);
@@ -31,16 +31,16 @@ failed:\nOUT (0xF2),A`,{pages:32});
 
 test('small allocation failure preserves live records; invalid and repeated free are rejected',()=>{
   const f=allocatorFixture(`LD HL,18\nCALL mm_init\nCALL mm_small_init
-LD HL,1024\nCALL mm_small_alloc\nLD (0xE000),HL\nLD (0xE002),DE
+LD HL,1024\nCALL mm_small_alloc\nLD (0xE800),HL\nLD (0xE802),DE
 LD HL,1024\nCALL mm_small_alloc\nLD HL,1024\nCALL mm_small_alloc
-LD HL,1024\nCALL mm_small_alloc\nLD (0xE004),A
-LD HL,(0xE000)\nLD DE,65\nCALL mm_small_free\nLD (0xE005),A
-LD HL,(0xE000)\nLD DE,(0xE002)\nCALL mm_small_free\nLD (0xE006),A
-LD HL,(0xE000)\nLD DE,(0xE002)\nCALL mm_small_free\nLD (0xE007),A
-LD HL,1024\nCALL mm_small_alloc\nLD (0xE008),HL\nLD (0xE00A),DE
+LD HL,1024\nCALL mm_small_alloc\nLD (0xE804),A
+LD HL,(0xE800)\nLD DE,65\nCALL mm_small_free\nLD (0xE805),A
+LD HL,(0xE800)\nLD DE,(0xE802)\nCALL mm_small_free\nLD (0xE806),A
+LD HL,(0xE800)\nLD DE,(0xE802)\nCALL mm_small_free\nLD (0xE807),A
+LD HL,1024\nCALL mm_small_alloc\nLD (0xE808),HL\nLD (0xE80A),DE
 XOR A\nOUT (0xF2),A`,{pages:18});
-  f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);assert.deepEqual(f.memory.peekCpu(0xe004,4),Uint8Array.of(1,3,0,2));
-  assert.equal(word(f.memory,0xe000),word(f.memory,0xe008));assert.equal(word(f.memory,0xe002),word(f.memory,0xe00a));
+  f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);assert.deepEqual(f.memory.peekCpu(0xE804,4),Uint8Array.of(1,3,0,2));
+  assert.equal(word(f.memory,0xE800),word(f.memory,0xE808));assert.equal(word(f.memory,0xE802),word(f.memory,0xE80A));
   assert.equal(f.memory.peekPhysical(17,4,1)[0],3);assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),0);
 });
 

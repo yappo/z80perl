@@ -1,0 +1,20 @@
+{
+  "directory": "build/bank/directory-experiment",
+  "sourceSha256": "2a57b995eefd8282956c3e379f94bf8f76710e5b47dabedfd9480f57d6d97cee",
+  "lookups": 1000,
+  "lookupTstates": 1554528,
+  "totalTstates": 2747121,
+  "bankWrites": 11298,
+  "memoryWrites": 67374,
+  "cpuStack": 18,
+  "phases": [
+    {
+      "phase": 1,
+      "tstates": 713111
+    },
+    {
+      "phase": 2,
+      "tstates": 2267639
+    }
+  ]
+}
