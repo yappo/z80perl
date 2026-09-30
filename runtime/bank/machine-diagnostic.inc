@@ -15,6 +15,8 @@ machine32_diagnostic:
     LD (M32_LINE),HL
     DEC HL
     LD (M32_LINE+2),HL
+    LD (M32_LOCATION),HL
+    LD (M32_LOCATION+2),HL
     LD (M32_FILE),HL
     LD (M32_FILE+2),HL
     LD (M32_FUNCTION_NAME),HL

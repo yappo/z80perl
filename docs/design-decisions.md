@@ -1298,3 +1298,18 @@ Perl 5.44.0 の [perly.y](https://github.com/Perl/perl5/blob/v5.44.0/perly.y) �
 - **代案と理由:** lexicalとglobalを二回走査する案も正しいが、global参照で同じ名前比較を再び行う。候補を4 B保持すれば一回の走査で優先度を守れる。binding全体を並べ替える案は宣言順・capture情報へ影響するため採らない。
 - **代償・未確認・見直す条件:** globalを見つけても可視lexicalの探索を続ける費用がある。多数の変数を持つ実入力で名前検索が支配的になった場合は、正しい可視範囲を維持する索引を検討する。最新イメージの全体検証は未完了である。
 - **成果物:** `compiler-symbols.inc`と`tests/bank/lexical-visibility.test.mjs`。作成順を言語上の優先順位と取り違えた原因、修正前後の結果はB4開発記録へ保持する。
+
+## D121：初回起動と追加単位を分け、外側の所有者を管理frameへ保存する
+
+- **日付・段階・状態:** 2026-09-30、B5の実装・検証済み。B4は`5033929`へ保存済み。
+- **問題:** 一括bootの初期化を追加ソースでも呼ぶと、既存のOP/値/closureと未完了parserを失う。sourceをunitが保持し続けるだけでは、必要な名前と不要になった原本byte列の寿命が結び付く。
+- **選んだもの:** ABI24で`machine32_initialize`を初回専用にし、Z80上の16 B管理vector frameでunit/compiler/execution・窓C・phaseを退避する。機械がglobal HVを独立に所有し、各executionはretainする。成功した逐次入力は古いrootを外し、内側の試行から戻る場合は新しいrootを外して外側を復帰する。`unit32_drop_source`はunitのsource保持だけを外す。
+- **代案と採用理由:** 毎回resetする案では追加解析にならない。全unitを永続した履歴一覧へ置く案では不要なunitも回収できない。CPU stackへ解析状態全体を積む案では、保存する状態量が固定のCPU stackを圧迫する。既存の管理vectorを使えば、長期状態をRAMページへ置き、短いZ80 helperの呼出しと区別できる。代案の比較実装はしていない。
+- **一次資料:** 固定Perl5.44.0の`toke.c`、`Perl_lex_start`（902行以降）は`old_parser`と`SAVEPARSER`で外側を保存し、`Perl_parser_free`（1000行以降）は`linestr`の参照数を下げて外側parserへ戻す。`pp_ctl.c`のrequire経路は新しいlexerを開始する。参照原本は`reference-perl.json`のarchive/hashで固定。今回のZ80 APIをrequireの意味互換と説明しない。
+- **所有者の根拠:** compilerはunitとsourceを別々にretainする。名前・OP位置はunit側に独立保存し、CVからunitを保持する。unitの管理索引はCVを所有しない。コンパイラの定数評価は既存の`X32_GLOBAL_INPUT`退避/ゼロ化/復帰を維持し、利用者のglobalを継承しない。
+- **失敗の範囲:** 内側の診断を出してから、そのcontextを破棄して外側の窓とrootを戻す。FIFOの読取り位置や、既に実行したglobalの変更は巻き戻さない。装置にCOMMIT/CANCELや所有者管理を追加しない。上位入口の`commit`という名前はZ80が古い所有者を外す内部関数であり、ハードウェアのatomic機構ではない。
+- **代償・未確認:** 機械のglobal rootとframe vectorが追加のRAM/転送を要する。初期16要素・倍増・u32上限はB4 vectorの契約を継承する。内部APIにはbusy0の呼出し境界がある。循環GC、moduleの名前公開・pragma・UTF-8/file/ioを実装したとは扱わない。長い入力と解析中断の全受け入れ・速度はまだ測定中。
+- **見直す条件:** M26等で言語として解析中のmodule実行を接続する際、名前公開・失敗時に残る定義・文脈の継承が具体化した時。実測で管理frameや入力転送が支配的な費用となった時。
+- **成果:** [B5契約](memory-bank-b5.md)、[実施記録](development/bank-b5.md)、`runtime/bank/machine-entry.inc`・`unit.inc`、`tests/bank-b5/`。B5〜B7の自律実施はユーザー承認済み、段階の完了は全条件の検証後。
+
+D121の検証結果: [B5保存成果](development/results/bank-b5/README.md)に追加51件・関連210件、原本hash、全回収とイメージ再構築の結果を保存した。長い入力と追加解析は計画の範囲で成立し、frame 3/300段でCPU stack98 Bだった。通常加算の総T-stateはB4比約1.14%増加した。長い入力の途中RAMピークと基盤全体の標準CLI/Web受け入れは、測っていないものとしてB6/B7へ分ける。

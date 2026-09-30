@@ -2,7 +2,7 @@
 
 **最新の進行指定（2026-09-29）:** ユーザーがB1〜B7の自律実施と段階ごとのコミットを指示した。以下の段階ごとの確認待ちは解除し、検証・記録・通常コミットを終えて次へ進む。PR #2へ反映する。各段階の作業・完了条件は維持する。現在の進捗は[現行状態](current-status.md)を参照。
 
-2026-09-30。**B0〜B4を実装・検証し、B5以降を自律実施中。** [B0契約](memory-bank-b0.md)、[B1記録](development/bank-b1.md)、[B2記録](development/bank-b2.md)、[B3記録](development/bank-b3.md)、[B4記録](development/bank-b4.md)を参照。設計本文は[メモリコントローラ](perl-computer-memory-controller.md)。ユーザーの指定により、コードだけを切り替える従来のB0〜B5案を、以下のB0〜B7案へ置き換えた。旧案は[当時の提案](development/planning/memory-bank-2026-09-29/initial-proposal.md)に保存した。
+2026-09-30。**B0〜B5を実装・検証し、B6以降を自律実施中。** [B0契約](memory-bank-b0.md)、[B1記録](development/bank-b1.md)、[B2記録](development/bank-b2.md)、[B3記録](development/bank-b3.md)、[B4記録](development/bank-b4.md)を参照。設計本文は[メモリコントローラ](perl-computer-memory-controller.md)。ユーザーの指定により、コードだけを切り替える従来のB0〜B5案を、以下のB0〜B7案へ置き換えた。旧案は[当時の提案](development/planning/memory-bank-2026-09-29/initial-proposal.md)に保存した。
 
 総点検修正は`0386be1`と[PR #1](https://github.com/yappo/z80perl/pull/1)に保存され、ユーザーがmergeした。基点のmainは`56ccc34`。基盤の作業ブランチは`codex/memory-controller`。
 

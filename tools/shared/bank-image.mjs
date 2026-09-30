@@ -2,7 +2,7 @@ import { MemoryController, standardMemoryProfile } from './memory-controller.mjs
 
 export const BANK_IMAGE_VERSION = 1;
 export function loadBankImage(image, { ramPages = 256 } = {}) {
-  if(image?.version!==BANK_IMAGE_VERSION||image.abi!==23||image.entry!==0||!Array.isArray(image.pages)||!Array.isArray(image.placements))throw Error('Unsupported bank image/version/ABI');
+  if(image?.version!==BANK_IMAGE_VERSION||image.abi!==24||image.entry!==0||!Array.isArray(image.pages)||!Array.isArray(image.placements))throw Error('Unsupported bank image/version/ABI');
   const profile=standardMemoryProfile(ramPages),seen=new Set(),covered=new Set();
   for(const p of image.placements) {
     const data=p.kind==='data',count=data?p.pageCount:2;

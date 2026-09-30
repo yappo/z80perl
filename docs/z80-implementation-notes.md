@@ -371,3 +371,10 @@ ABI23では、常駐ROM271 Bにreset・bank gate・搭載量descriptorを置き�
 ### B4の最終測定への参照
 
 [保存成果](development/results/bank-b4/README.md)で、33 ROMページ・全1,706原本・OP境界所有者検査の対象版を固定した。代表5入力のCPU stack最大は98〜110 B、総T-stateは旧ABI21の約18.9〜42.1倍。切替レジスタのbyte書込み回数とCPU memory-write取引数は別の値で、後者をPVのコピーbyte数とは扱わない。単純なIN/OUT装置とZ80上のID解決・所有者管理の構成が動くこと、およびその費用を一緒に説明する根拠になる。
+
+
+### B5：解析の退避と入力byte列の寿命
+
+外側のunit/compiler/executionの3個のu32 IDとC窓/phaseを、Z80のLDIRで16 Bの管理frameへ保存する。INで窓Cの選択値を読み、復帰時のOUTで戻す。compilerの4 KiB状態をCPU stackへコピーせず、保存frame 3段/300段でCPU stack98 Bを確認した。内側の失敗はZ80が所有物を片付け、保存したrootへ戻す。装置のatomic更新や自動巻戻しは使わない。
+
+65,537 Bの原本位置と65,537行目の行番号を別のu32として保持し、Z80のbyte入力とページ境界のlexerを実行した。65,537 BのPV全出力と、合計66,009 Bの3単位の共存も検証した。単位のsource参照を外してもcompilerが独立にretainしたbyte列と、unitが持つ名前は残る。根拠はD121、[B5記録](development/bank-b5.md)、[保存成果](development/results/bank-b5/README.md)。

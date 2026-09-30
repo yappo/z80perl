@@ -25,12 +25,12 @@ for(const verb of ['warn','die'])for(const [name,source] of [
  assert.equal(m.exitCode===0,p.status===0);
  assert.equal(Buffer.from(m.stdout).toString(),p.stdout.toString());
  assert.equal(Buffer.from(m.stderr).toString(),p.stderr.toString());
- assert.deepEqual(checkBankOwnership(m.memory,s,{unitRoots:[readU32(m.memory.peekCpu(s.M32_UNIT,4))]}).problems,[]);
+ assert.deepEqual(checkBankOwnership(m.memory,s,{machineRoots:true}).problems,[]);
 });
 
 for(const source of ['++(1+2);','1=2;','(1?$a:$b)=3;','substr("abc",0,1)="X";'])test('unsupported assignment diagnostic: '+source,()=>{
  const m=createBankMachine(image,source,{name:'case.pl',traceLimit:0}).run();
  assert.equal(m.fault,null);assert.equal(m.exitCode,32);
  assert.equal(Buffer.from(m.stderr).toString(),'Z80 unsupported assignment target at case.pl line 1.\n');
- assert.deepEqual(checkBankOwnership(m.memory,s,{unitRoots:[readU32(m.memory.peekCpu(s.M32_UNIT,4))]}).problems,[]);
+ assert.deepEqual(checkBankOwnership(m.memory,s,{machineRoots:true}).problems,[]);
 });

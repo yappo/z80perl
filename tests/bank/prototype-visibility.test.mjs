@@ -45,5 +45,5 @@ for(const [name,source] of cases)test('definition visibility: '+name,()=>{
  assert.equal(Buffer.from(m.stdout).toString(),p.stdout.toString());
  if(p.status===0)assert.equal(Buffer.from(m.stderr).toString(),p.stderr.toString());
  else assert.equal(m.exitCode,29);
- assert.deepEqual(checkBankOwnership(m.memory,s,{unitRoots:[readU32(m.memory.peekCpu(s.M32_UNIT,4))]}).problems,[]);
+ assert.deepEqual(checkBankOwnership(m.memory,s,{machineRoots:true}).problems,[]);
 });

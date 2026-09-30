@@ -1,0 +1,1275 @@
+TAP version 13
+# Subtest: code reference copies share a CV, its unit, OP and captured scalar identity
+ok 1 - code reference copies share a CV, its unit, OP and captured scalar identity
+  ---
+  duration_ms: 926.017125
+  type: 'test'
+  ...
+# Subtest: duplicate capture binding is rejected without replacing or retaining another value
+ok 2 - duplicate capture binding is rejected without replacing or retaining another value
+  ---
+  duration_ms: 811.72525
+  type: 'test'
+  ...
+# Subtest: 256 captured code references release through the SV queue, including the last unit owner
+ok 3 - 256 captured code references release through the SV queue, including the last unit owner
+  ---
+  duration_ms: 16927.767041
+  type: 'test'
+  ...
+# Subtest: CV construction failure returns the temporary unit owner and vector
+ok 4 - CV construction failure returns the temporary unit owner and vector
+  ---
+  duration_ms: 460.702208
+  type: 'test'
+  ...
+# Subtest: CV rejects an entry OP owned by a different unit before retaining either unit
+ok 5 - CV rejects an entry OP owned by a different unit before retaining either unit
+  ---
+  duration_ms: 658.479042
+  type: 'test'
+  ...
+# Subtest: a retained unit keeps OPs and source locations alive until its last owner leaves
+ok 6 - a retained unit keeps OPs and source locations alive until its last owner leaves
+  ---
+  duration_ms: 943.613209
+  type: 'test'
+  ...
+# Subtest: unit OP storage exceeds 64 KiB and keeps full IDs without a 512-node table limit
+ok 7 - unit OP storage exceeds 64 KiB and keeps full IDs without a 512-node table limit
+  ---
+  duration_ms: 38081.621375
+  type: 'test'
+  ...
+# {"atTstates":64265131,"publishedOps":2050}
+# {"allocatedTstates":64265131,"minSp":65500,"freePages":77}
+# {"totalTstates":100994291,"minSp":65488}
+# Subtest: individual folded OP deletion validates its unit and removes the owning slot
+ok 8 - individual folded OP deletion validates its unit and removes the owning slot
+  ---
+  duration_ms: 582.406625
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 18 RAM pages returns every partial owner
+ok 9 - unit creation rollback with 18 RAM pages returns every partial owner
+  ---
+  duration_ms: 93.445625
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 19 RAM pages returns every partial owner
+ok 10 - unit creation rollback with 19 RAM pages returns every partial owner
+  ---
+  duration_ms: 110.557459
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 20 RAM pages returns every partial owner
+ok 11 - unit creation rollback with 20 RAM pages returns every partial owner
+  ---
+  duration_ms: 175.955917
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 21 RAM pages returns every partial owner
+ok 12 - unit creation rollback with 21 RAM pages returns every partial owner
+  ---
+  duration_ms: 227.1895
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 22 RAM pages returns every partial owner
+ok 13 - unit creation rollback with 22 RAM pages returns every partial owner
+  ---
+  duration_ms: 268.191083
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 23 RAM pages returns every partial owner
+ok 14 - unit creation rollback with 23 RAM pages returns every partial owner
+  ---
+  duration_ms: 279.518708
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 24 RAM pages returns every partial owner
+ok 15 - unit creation rollback with 24 RAM pages returns every partial owner
+  ---
+  duration_ms: 282.107417
+  type: 'test'
+  ...
+# Subtest: failed OP identity publication leaves a unit empty and reclaimable
+ok 16 - failed OP identity publication leaves a unit empty and reclaimable
+  ---
+  duration_ms: 358.519667
+  type: 'test'
+  ...
+# Subtest: unit constants are readonly snapshots with explicit token and unit owners
+ok 17 - unit constants are readonly snapshots with explicit token and unit owners
+  ---
+  duration_ms: 475.923541
+  type: 'test'
+  ...
+# Subtest: unit literal pool refuses a code reference that could create a unit/CV ownership cycle
+ok 18 - unit literal pool refuses a code reference that could create a unit/CV ownership cycle
+  ---
+  duration_ms: 375.678667
+  type: 'test'
+  ...
+# Subtest: literal pool insertion failure releases the new snapshot and keeps its source
+ok 19 - literal pool insertion failure releases the new snapshot and keeps its source
+  ---
+  duration_ms: 360.9645
+  type: 'test'
+  ...
+# {"parserFrames":4,"cpuStackBytes":74,"tstates":1673504}
+# {"parserFrames":301,"cpuStackBytes":74,"tstates":10965183}
+# Subtest: compiler state retains its unit and stores full-width semantic fields independently of CPU addresses
+ok 20 - compiler state retains its unit and stores full-width semantic fields independently of CPU addresses
+  ---
+  duration_ms: 877.481083
+  type: 'test'
+  ...
+# Subtest: parser frame vector grows by 3 frames without a fixed CPU stack
+ok 21 - parser frame vector grows by 3 frames without a fixed CPU stack
+  ---
+  duration_ms: 938.128792
+  type: 'test'
+  ...
+# Subtest: parser frame vector grows by 300 frames without a fixed CPU stack
+ok 22 - parser frame vector grows by 300 frames without a fixed CPU stack
+  ---
+  duration_ms: 4625.370791
+  type: 'test'
+  ...
+# Subtest: reduction copies a RHS frame, removes it, and restores the predecessor state
+ok 23 - reduction copies a RHS frame, removes it, and restores the predecessor state
+  ---
+  duration_ms: 687.240041
+  type: 'test'
+  ...
+# Subtest: invalid parser stack access preserves state0: CALL compile32_reduce_begin
+ok 24 - invalid parser stack access preserves state0: CALL compile32_reduce_begin
+  ---
+  duration_ms: 595.057208
+  type: 'test'
+  ...
+# Subtest: invalid parser stack access preserves state0: CALL compile32_reduce_end
+ok 25 - invalid parser stack access preserves state0: CALL compile32_reduce_end
+  ---
+  duration_ms: 621.587125
+  type: 'test'
+  ...
+# Subtest: invalid parser stack access preserves state0: CALL compile32_rhs
+ok 26 - invalid parser stack access preserves state0: CALL compile32_rhs
+  ---
+  duration_ms: 616.980541
+  type: 'test'
+  ...
+# Subtest: an empty reduction retains the initial parser state
+ok 27 - an empty reduction retains the initial parser state
+  ---
+  duration_ms: 598.768041
+  type: 'test'
+  ...
+# Subtest: compiler creation rolls back after 0 available CC32_NAMESPACE identities
+ok 28 - compiler creation rolls back after 0 available CC32_NAMESPACE identities
+  ---
+  duration_ms: 468.364042
+  type: 'test'
+  ...
+# Subtest: compiler creation rolls back after 0 available VC_NAMESPACE identities
+ok 29 - compiler creation rolls back after 0 available VC_NAMESPACE identities
+  ---
+  duration_ms: 325.816833
+  type: 'test'
+  ...
+# Subtest: compiler creation rolls back after 1 available VC_NAMESPACE identities
+ok 30 - compiler creation rolls back after 1 available VC_NAMESPACE identities
+  ---
+  duration_ms: 508.894917
+  type: 'test'
+  ...
+# Subtest: compiler creation releases partial allocation with 18 physical RAM pages
+ok 31 - compiler creation releases partial allocation with 18 physical RAM pages
+  ---
+  duration_ms: 56.024625
+  type: 'test'
+  ...
+# Subtest: compiler creation releases partial allocation with 19 physical RAM pages
+ok 32 - compiler creation releases partial allocation with 19 physical RAM pages
+  ---
+  duration_ms: 75.366209
+  type: 'test'
+  ...
+# Subtest: compiler creation releases partial allocation with 20 physical RAM pages
+ok 33 - compiler creation releases partial allocation with 20 physical RAM pages
+  ---
+  duration_ms: 201.073833
+  type: 'test'
+  ...
+# Subtest: compiler creation releases partial allocation with 21 physical RAM pages
+ok 34 - compiler creation releases partial allocation with 21 physical RAM pages
+  ---
+  duration_ms: 233.629333
+  type: 'test'
+  ...
+# Subtest: compiler creation releases partial allocation with 22 physical RAM pages
+ok 35 - compiler creation releases partial allocation with 22 physical RAM pages
+  ---
+  duration_ms: 270.605
+  type: 'test'
+  ...
+# Subtest: compiler creation releases partial allocation with 23 physical RAM pages
+ok 36 - compiler creation releases partial allocation with 23 physical RAM pages
+  ---
+  duration_ms: 333.415875
+  type: 'test'
+  ...
+# Subtest: compiler creation releases partial allocation with 24 physical RAM pages
+ok 37 - compiler creation releases partial allocation with 24 physical RAM pages
+  ---
+  duration_ms: 379.259834
+  type: 'test'
+  ...
+# Subtest: compiler creation releases partial allocation with 25 physical RAM pages
+ok 38 - compiler creation releases partial allocation with 25 physical RAM pages
+  ---
+  duration_ms: 477.776166
+  type: 'test'
+  ...
+# Subtest: compiler creation releases partial allocation with 26 physical RAM pages
+ok 39 - compiler creation releases partial allocation with 26 physical RAM pages
+  ---
+  duration_ms: 513.981833
+  type: 'test'
+  ...
+# Subtest: compiler creation releases partial allocation with 28 physical RAM pages
+ok 40 - compiler creation releases partial allocation with 28 physical RAM pages
+  ---
+  duration_ms: 617.095084
+  type: 'test'
+  ...
+# Subtest: failed parser growth preserves the previously published frames and Bison state
+ok 41 - failed parser growth preserves the previously published frames and Bison state
+  ---
+  duration_ms: 843.958416
+  type: 'test'
+  ...
+# Subtest: two compiler contexts preserve their page state and parser stacks when selected alternately
+ok 42 - two compiler contexts preserve their page state and parser stacks when selected alternately
+  ---
+  duration_ms: 820.942125
+  type: 'test'
+  ...
+# Subtest: source byte reader consumes 0 bytes and retains u32 positions
+ok 43 - source byte reader consumes 0 bytes and retains u32 positions
+  ---
+  duration_ms: 934.410583
+  type: 'test'
+  ...
+# Subtest: source byte reader consumes 1 bytes and retains u32 positions
+ok 44 - source byte reader consumes 1 bytes and retains u32 positions
+  ---
+  duration_ms: 823.238542
+  type: 'test'
+  ...
+# Subtest: source byte reader consumes 4095 bytes and retains u32 positions
+ok 45 - source byte reader consumes 4095 bytes and retains u32 positions
+  ---
+  duration_ms: 4020.000708
+  type: 'test'
+  ...
+# Subtest: source byte reader consumes 4096 bytes and retains u32 positions
+ok 46 - source byte reader consumes 4096 bytes and retains u32 positions
+  ---
+  duration_ms: 3902.355792
+  type: 'test'
+  ...
+# Subtest: source byte reader consumes 4097 bytes and retains u32 positions
+ok 47 - source byte reader consumes 4097 bytes and retains u32 positions
+  ---
+  duration_ms: 4082.139792
+  type: 'test'
+  ...
+# Subtest: source byte reader consumes 65535 bytes and retains u32 positions
+ok 48 - source byte reader consumes 65535 bytes and retains u32 positions
+  ---
+  duration_ms: 43476.619875
+  type: 'test'
+  ...
+# Subtest: source byte reader consumes 65536 bytes and retains u32 positions
+ok 49 - source byte reader consumes 65536 bytes and retains u32 positions
+  ---
+  duration_ms: 32394.877542
+  type: 'test'
+  ...
+# Subtest: source byte reader consumes 65537 bytes and retains u32 positions
+ok 50 - source byte reader consumes 65537 bytes and retains u32 positions
+  ---
+  duration_ms: 22897.311917
+  type: 'test'
+  ...
+# Subtest: ASCII validation rewinds before lexing and tracks CRLF as one line break
+ok 51 - ASCII validation rewinds before lexing and tracks CRLF as one line break
+  ---
+  duration_ms: 279.011708
+  type: 'test'
+  ...
+# Subtest: ASCII validation rejects byte 0 inside a comment
+ok 52 - ASCII validation rejects byte 0 inside a comment
+  ---
+  duration_ms: 276.728083
+  type: 'test'
+  ...
+# Subtest: ASCII validation rejects byte 1 inside a comment
+ok 53 - ASCII validation rejects byte 1 inside a comment
+  ---
+  duration_ms: 276.93625
+  type: 'test'
+  ...
+# Subtest: ASCII validation rejects byte 8 inside a comment
+ok 54 - ASCII validation rejects byte 8 inside a comment
+  ---
+  duration_ms: 280.67525
+  type: 'test'
+  ...
+# Subtest: ASCII validation rejects byte 11 inside a comment
+ok 55 - ASCII validation rejects byte 11 inside a comment
+  ---
+  duration_ms: 276.48075
+  type: 'test'
+  ...
+# Subtest: ASCII validation rejects byte 12 inside a comment
+ok 56 - ASCII validation rejects byte 12 inside a comment
+  ---
+  duration_ms: 272.521917
+  type: 'test'
+  ...
+# Subtest: ASCII validation rejects byte 31 inside a comment
+ok 57 - ASCII validation rejects byte 31 inside a comment
+  ---
+  duration_ms: 271.075458
+  type: 'test'
+  ...
+# Subtest: ASCII validation rejects byte 127 inside a comment
+ok 58 - ASCII validation rejects byte 127 inside a comment
+  ---
+  duration_ms: 283.0515
+  type: 'test'
+  ...
+# Subtest: ASCII validation rejects byte 128 inside a comment
+ok 59 - ASCII validation rejects byte 128 inside a comment
+  ---
+  duration_ms: 276.948958
+  type: 'test'
+  ...
+# Subtest: ASCII validation rejects byte 255 inside a comment
+ok 60 - ASCII validation rejects byte 255 inside a comment
+  ---
+  duration_ms: 272.9995
+  type: 'test'
+  ...
+# Subtest: source cache restores a deliberately changed window and repeated peek does not consume
+ok 61 - source cache restores a deliberately changed window and repeated peek does not consume
+  ---
+  duration_ms: 276.333125
+  type: 'test'
+  ...
+# Subtest: compiler input stays alive after the unit drops its source owner
+ok 62 - compiler input stays alive after the unit drops its source owner
+  ---
+  duration_ms: 287.249375
+  type: 'test'
+  ...
+# Subtest: CC32_LINE refuses u32 wrap while preserving the failing counter
+ok 63 - CC32_LINE refuses u32 wrap while preserving the failing counter
+  ---
+  duration_ms: 269.7405
+  type: 'test'
+  ...
+# Subtest: CC32_COLUMN refuses u32 wrap while preserving the failing counter
+ok 64 - CC32_COLUMN refuses u32 wrap while preserving the failing counter
+  ---
+  duration_ms: 277.892875
+  type: 'test'
+  ...
+# Subtest: source position beyond the retained buffer is a checked fault rather than EOF
+ok 65 - source position beyond the retained buffer is a checked fault rather than EOF
+  ---
+  duration_ms: 286.22175
+  type: 'test'
+  ...
+# Subtest: failed compiler creation releases its retained source after 0 available CC32_NAMESPACE identities
+ok 66 - failed compiler creation releases its retained source after 0 available CC32_NAMESPACE identities
+  ---
+  duration_ms: 271.134125
+  type: 'test'
+  ...
+# Subtest: failed compiler creation releases its retained source after 0 available VC_NAMESPACE identities
+ok 67 - failed compiler creation releases its retained source after 0 available VC_NAMESPACE identities
+  ---
+  duration_ms: 216.648417
+  type: 'test'
+  ...
+# Subtest: failed compiler creation releases its retained source after 1 available VC_NAMESPACE identities
+ok 68 - failed compiler creation releases its retained source after 1 available VC_NAMESPACE identities
+  ---
+  duration_ms: 257.369542
+  type: 'test'
+  ...
+# Subtest: constant evaluation OP boundaries preserve owners: print 2+3*4;
+ok 69 - constant evaluation OP boundaries preserve owners: print 2+3*4;
+  ---
+  duration_ms: 4111.475375
+  type: 'test'
+  ...
+# Subtest: constant evaluation OP boundaries preserve owners: sub K(){2+3}print K();
+ok 70 - constant evaluation OP boundaries preserve owners: sub K(){2+3}print K();
+  ---
+  duration_ms: 4839.608417
+  type: 'test'
+  ...
+# Subtest: constant evaluation OP boundaries preserve owners: print join("-",1,2),length("abc");
+ok 71 - constant evaluation OP boundaries preserve owners: print join("-",1,2),length("abc");
+  ---
+  duration_ms: 6060.020916
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: my $x=1; print ++$x; print $x+3;
+ok 72 - every completed source OP has balanced owners: my $x=1; print ++$x; print $x+3;
+  ---
+  duration_ms: 5660.17825
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: my @a=(1,2);my $r=\\@a;push @$r,3;print @a;
+ok 73 - every completed source OP has balanced owners: my @a=(1,2);my $r=\\@a;push @$r,3;print @a;
+  ---
+  duration_ms: 8368.900417
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: my $r={a=>[1,2]};$r->{a}->[0]++;print $r->{a}->[0];
+ok 74 - every completed source OP has balanced owners: my $r={a=>[1,2]};$r->{a}->[0]++;print $r->{a}->[0];
+  ---
+  duration_ms: 9702.725292
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: sub f{$_[0]++}my $x=1;f($x);print $x;
+ok 75 - every completed source OP has balanced owners: sub f{$_[0]++}my $x=1;f($x);print $x;
+  ---
+  duration_ms: 6737.357916
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: sub f{my $n=shift;return $n?f($n-1)+1:0}print f(3);
+ok 76 - every completed source OP has balanced owners: sub f{my $n=shift;return $n?f($n-1)+1:0}print f(3);
+  ---
+  duration_ms: 10255.444375
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: sub f{my $n=1;return sub{++$n}}my $c=f();print $c->(),$c->();
+ok 77 - every completed source OP has balanced owners: sub f{my $n=1;return sub{++$n}}my $c=f();print $c->(),$c->();
+  ---
+  duration_ms: 9262.896375
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: sub f{$_[0]="X"}my $s="abc";f(substr($s,1,1));print $s;
+ok 78 - every completed source OP has balanced owners: sub f{$_[0]="X"}my $s="abc";f(substr($s,1,1));print $s;
+  ---
+  duration_ms: 7569.659667
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: my @a=(1,2);for my $n(@a){$n++;}print @a;
+ok 79 - every completed source OP has balanced owners: my @a=(1,2);for my $n(@a){$n++;}print @a;
+  ---
+  duration_ms: 6224.544583
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: my @a=map {my $n=$_;sub{$n}} (1,2);print $a[0]->();
+ok 80 - every completed source OP has balanced owners: my @a=map {my $n=$_;sub{$n}} (1,2);print $a[0]->();
+  ---
+  duration_ms: 8148.982792
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: my @a=grep {$_>1} (1,2,3);print @a;
+ok 81 - every completed source OP has balanced owners: my @a=grep {$_>1} (1,2,3);print @a;
+  ---
+  duration_ms: 6801.396416
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: my @a=sort {$b<=>$a} (1,3,2);print @a;
+ok 82 - every completed source OP has balanced owners: my @a=sort {$b<=>$a} (1,3,2);print @a;
+  ---
+  duration_ms: 5782.880208
+  type: 'test'
+  ...
+# Subtest: every completed source OP has balanced owners: my $r;{my $x=1;$r=\\$x;}print $$r;
+ok 83 - every completed source OP has balanced owners: my $r;{my $x=1;$r=\\$x;}print $$r;
+  ---
+  duration_ms: 3803.3015
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for print 1/0;
+ok 84 - resident boot reports a Z80 diagnostic for print 1/0;
+  ---
+  duration_ms: 2762.164209
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for print "x"+1;
+ok 85 - resident boot reports a Z80 diagnostic for print "x"+1;
+  ---
+  duration_ms: 2623.232583
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for sub f{$_[0]++} f(1);
+ok 86 - resident boot reports a Z80 diagnostic for sub f{$_[0]++} f(1);
+  ---
+  duration_ms: 4391.483125
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for last;
+ok 87 - resident boot reports a Z80 diagnostic for last;
+  ---
+  duration_ms: 1617.227166
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for next;
+ok 88 - resident boot reports a Z80 diagnostic for next;
+  ---
+  duration_ms: 1798.46575
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for redo;
+ok 89 - resident boot reports a Z80 diagnostic for redo;
+  ---
+  duration_ms: 1694.783083
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for missing();
+ok 90 - resident boot reports a Z80 diagnostic for missing();
+  ---
+  duration_ms: 2396.184959
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for return 1;
+ok 91 - resident boot reports a Z80 diagnostic for return 1;
+  ---
+  duration_ms: 1945.016834
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for my $r; $r->();
+ok 92 - resident boot reports a Z80 diagnostic for my $r; $r->();
+  ---
+  duration_ms: 2896.504625
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for my ;
+ok 93 - resident boot reports a Z80 diagnostic for my ;
+  ---
+  duration_ms: 933.950833
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for print "x";\\nprint +;
+ok 94 - resident boot reports a Z80 diagnostic for print "x";\\nprint +;
+  ---
+  duration_ms: 1595.575
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for warn "x";
+ok 95 - resident boot reports a Z80 diagnostic for warn "x";
+  ---
+  duration_ms: 1665.448083
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for die "x";
+ok 96 - resident boot reports a Z80 diagnostic for die "x";
+  ---
+  duration_ms: 1915.532041
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for my $s="abc";substr($s,9,1)="x";
+ok 97 - resident boot reports a Z80 diagnostic for my $s="abc";substr($s,9,1)="x";
+  ---
+  duration_ms: 4485.641625
+  type: 'test'
+  ...
+# Subtest: resident boot reports a Z80 diagnostic for my @a=(2,1);my $x=sort @a;
+ok 98 - resident boot reports a Z80 diagnostic for my @a=(2,1);my $x=sort @a;
+  ---
+  duration_ms: 4446.472417
+  type: 'test'
+  ...
+# Subtest: Z80 loader detects truncated software frame 0
+ok 99 - Z80 loader detects truncated software frame 0
+  ---
+  duration_ms: 232.824875
+  type: 'test'
+  ...
+# Subtest: Z80 loader detects truncated software frame 3
+ok 100 - Z80 loader detects truncated software frame 3
+  ---
+  duration_ms: 240.111875
+  type: 'test'
+  ...
+# Subtest: Z80 loader detects truncated software frame 10
+ok 101 - Z80 loader detects truncated software frame 10
+  ---
+  duration_ms: 229.574708
+  type: 'test'
+  ...
+# Subtest: insufficient installed RAM fails through a Z80 status before parsing
+ok 102 - insufficient installed RAM fails through a Z80 status before parsing
+  ---
+  duration_ms: 45.676292
+  type: 'test'
+  ...
+# Subtest: byte input availability is non-consuming and data reads consume exactly one byte
+ok 103 - byte input availability is non-consuming and data reads consume exactly one byte
+  ---
+  duration_ms: 1.62825
+  type: 'test'
+  ...
+# Subtest: byte input snapshot owns detached bytes, restores cursor, and reset rewinds
+ok 104 - byte input snapshot owns detached bytes, restores cursor, and reset rewinds
+  ---
+  duration_ms: 0.662667
+  type: 'test'
+  ...
+# Subtest: named input framing contains only byte lengths and original source bytes
+ok 105 - named input framing contains only byte lengths and original source bytes
+  ---
+  duration_ms: 0.218792
+  type: 'test'
+  ...
+# Subtest: reference display comparison keeps identity across stdout and stderr
+ok 106 - reference display comparison keeps identity across stdout and stderr
+  ---
+  duration_ms: 0.791375
+  type: 'test'
+  ...
+# Subtest: a reviewed old prototype error requires exact new output and fixed Perl agreement
+ok 107 - a reviewed old prototype error requires exact new output and fixed Perl agreement
+  ---
+  duration_ms: 0.111167
+  type: 'test'
+  ...
+# Subtest: a literal or another program receives no address normalization
+ok 108 - a literal or another program receives no address normalization
+  ---
+  duration_ms: 0.063667
+  type: 'test'
+  ...
+# Subtest: both reference display fixtures match the saved original source bytes
+ok 109 - both reference display fixtures match the saved original source bytes
+  ---
+  duration_ms: 3.30275
+  type: 'test'
+  ...
+# Subtest: balanced schedule preserves every pending original exactly once
+ok 110 - balanced schedule preserves every pending original exactly once
+  ---
+  duration_ms: 1.47125
+  type: 'test'
+  ...
+# Subtest: round-robin keeps historical shard membership after exclusion
+ok 111 - round-robin keeps historical shard membership after exclusion
+  ---
+  duration_ms: 0.089541
+  type: 'test'
+  ...
+# Subtest: equal costs use original order and missing costs receive finite work
+ok 112 - equal costs use original order and missing costs receive finite work
+  ---
+  duration_ms: 0.169084
+  type: 'test'
+  ...
+# Subtest: multiline warn uses the keyword location from fixed Perl
+ok 113 - multiline warn uses the keyword location from fixed Perl
+  ---
+  duration_ms: 3779.434875
+  type: 'test'
+  ...
+# Subtest: empty-message warn uses the keyword location from fixed Perl
+ok 114 - empty-message warn uses the keyword location from fixed Perl
+  ---
+  duration_ms: 1665.4205
+  type: 'test'
+  ...
+# Subtest: subroutine warn uses the keyword location from fixed Perl
+ok 115 - subroutine warn uses the keyword location from fixed Perl
+  ---
+  duration_ms: 5034.903791
+  type: 'test'
+  ...
+# Subtest: trailing-newline warn uses the keyword location from fixed Perl
+ok 116 - trailing-newline warn uses the keyword location from fixed Perl
+  ---
+  duration_ms: 2975.903667
+  type: 'test'
+  ...
+# Subtest: multiline die uses the keyword location from fixed Perl
+ok 117 - multiline die uses the keyword location from fixed Perl
+  ---
+  duration_ms: 3567.117
+  type: 'test'
+  ...
+# Subtest: empty-message die uses the keyword location from fixed Perl
+ok 118 - empty-message die uses the keyword location from fixed Perl
+  ---
+  duration_ms: 1783.464792
+  type: 'test'
+  ...
+# Subtest: subroutine die uses the keyword location from fixed Perl
+ok 119 - subroutine die uses the keyword location from fixed Perl
+  ---
+  duration_ms: 4486.148917
+  type: 'test'
+  ...
+# Subtest: trailing-newline die uses the keyword location from fixed Perl
+ok 120 - trailing-newline die uses the keyword location from fixed Perl
+  ---
+  duration_ms: 2601.414375
+  type: 'test'
+  ...
+# Subtest: unsupported assignment diagnostic: ++(1+2);
+ok 121 - unsupported assignment diagnostic: ++(1+2);
+  ---
+  duration_ms: 1649.06375
+  type: 'test'
+  ...
+# Subtest: unsupported assignment diagnostic: 1=2;
+ok 122 - unsupported assignment diagnostic: 1=2;
+  ---
+  duration_ms: 1103.821625
+  type: 'test'
+  ...
+# Subtest: unsupported assignment diagnostic: (1?$a:$b)=3;
+ok 123 - unsupported assignment diagnostic: (1?$a:$b)=3;
+  ---
+  duration_ms: 1922.917
+  type: 'test'
+  ...
+# Subtest: unsupported assignment diagnostic: substr("abc",0,1)="X";
+ok 124 - unsupported assignment diagnostic: substr("abc",0,1)="X";
+  ---
+  duration_ms: 2218.589084
+  type: 'test'
+  ...
+# Subtest: lexical visibility: pending my and
+ok 125 - lexical visibility: pending my and
+  ---
+  duration_ms: 4192.985167
+  type: 'test'
+  ...
+# Subtest: lexical visibility: pending my or
+ok 126 - lexical visibility: pending my or
+  ---
+  duration_ms: 3864.571708
+  type: 'test'
+  ...
+# Subtest: lexical visibility: pending my comma
+ok 127 - lexical visibility: pending my comma
+  ---
+  duration_ms: 4074.629084
+  type: 'test'
+  ...
+# Subtest: lexical visibility: global updated then lexical visible
+ok 128 - lexical visibility: global updated then lexical visible
+  ---
+  duration_ms: 5734.221959
+  type: 'test'
+  ...
+# Subtest: lexical visibility: global persists after lexical closes
+ok 129 - lexical visibility: global persists after lexical closes
+  ---
+  duration_ms: 5044.339917
+  type: 'test'
+  ...
+# Subtest: lexical visibility: repeated global lookup
+ok 130 - lexical visibility: repeated global lookup
+  ---
+  duration_ms: 5748.432
+  type: 'test'
+  ...
+# Subtest: lexical visibility: new lexical and older visible lexical
+ok 131 - lexical visibility: new lexical and older visible lexical
+  ---
+  duration_ms: 5695.446291
+  type: 'test'
+  ...
+# Subtest: lexical visibility: captured lexical beats later global
+ok 132 - lexical visibility: captured lexical beats later global
+  ---
+  duration_ms: 7072.827208
+  type: 'test'
+  ...
+# Subtest: lexical visibility: anonymous capture
+ok 133 - lexical visibility: anonymous capture
+  ---
+  duration_ms: 5405.852042
+  type: 'test'
+  ...
+# Subtest: lexical visibility: array pending visibility
+ok 134 - lexical visibility: array pending visibility
+  ---
+  duration_ms: 4858.54675
+  type: 'test'
+  ...
+# Subtest: lexical visibility: hash pending visibility
+ok 135 - lexical visibility: hash pending visibility
+  ---
+  duration_ms: 5497.760875
+  type: 'test'
+  ...
+# Subtest: lexical visibility: sort globals
+ok 136 - lexical visibility: sort globals
+  ---
+  duration_ms: 7520.104375
+  type: 'test'
+  ...
+# Subtest: production gate: nested calls and tail transfers preserve every AF flag and return mapping
+ok 137 - production gate: nested calls and tail transfers preserve every AF flag and return mapping
+  ---
+  duration_ms: 1533.162416
+  type: 'test'
+  ...
+# Subtest: production gate rejects {"page":32768} before mapping
+ok 138 - production gate rejects {"page":32768} before mapping
+  ---
+  duration_ms: 2.619334
+  type: 'test'
+  ...
+# Subtest: production gate rejects {"page":32831} before mapping
+ok 139 - production gate rejects {"page":32831} before mapping
+  ---
+  duration_ms: 2.789458
+  type: 'test'
+  ...
+# Subtest: production gate rejects {"page":32767} before mapping
+ok 140 - production gate rejects {"page":32767} before mapping
+  ---
+  duration_ms: 1.5335
+  type: 'test'
+  ...
+# Subtest: production gate rejects {"target":8191} before mapping
+ok 141 - production gate rejects {"target":8191} before mapping
+  ---
+  duration_ms: 1.492792
+  type: 'test'
+  ...
+# Subtest: production gate rejects {"target":16384} before mapping
+ok 142 - production gate rejects {"target":16384} before mapping
+  ---
+  duration_ms: 1.334792
+  type: 'test'
+  ...
+# Subtest: production gate rejects {"depth":96} before mapping
+ok 143 - production gate rejects {"depth":96} before mapping
+  ---
+  duration_ms: 1.34375
+  type: 'test'
+  ...
+# Subtest: production gate rejects {"sp":63552} before mapping
+ok 144 - production gate rejects {"sp":63552} before mapping
+  ---
+  duration_ms: 1.193625
+  type: 'test'
+  ...
+# Subtest: production gate recursion stops at the Z80 depth guard
+ok 145 - production gate recursion stops at the Z80 depth guard
+  ---
+  duration_ms: 34.354125
+  type: 'test'
+  ...
+# Subtest: all instruction and stack accesses during a partial switch stay outside the code pair
+ok 146 - all instruction and stack accesses during a partial switch stay outside the code pair
+  ---
+  duration_ms: 4.121833
+  type: 'test'
+  ...
+# Subtest: banked current Perl: arithmetic
+ok 147 - banked current Perl: arithmetic
+  ---
+  duration_ms: 4327.968459
+  type: 'test'
+  ...
+# Subtest: banked current Perl: loop
+ok 148 - banked current Perl: loop
+  ---
+  duration_ms: 6321.925
+  type: 'test'
+  ...
+# Subtest: banked current Perl: recursive
+ok 149 - banked current Perl: recursive
+  ---
+  duration_ms: 11572.561041
+  type: 'test'
+  ...
+# Subtest: banked current Perl: closure
+ok 150 - banked current Perl: closure
+  ---
+  duration_ms: 8085.396625
+  type: 'test'
+  ...
+# Subtest: banked current Perl: dereference lexer
+ok 151 - banked current Perl: dereference lexer
+  ---
+  duration_ms: 7642.334292
+  type: 'test'
+  ...
+# Subtest: banked current Perl: substr
+ok 152 - banked current Perl: substr
+  ---
+  duration_ms: 6010.744709
+  type: 'test'
+  ...
+# Subtest: banked current Perl: sort
+ok 153 - banked current Perl: sort
+  ---
+  duration_ms: 4428.053
+  type: 'test'
+  ...
+# Subtest: banked current Perl: error
+ok 154 - banked current Perl: error
+  ---
+  duration_ms: 1693.461833
+  type: 'test'
+  ...
+# Subtest: banked current Perl: die
+ok 155 - banked current Perl: die
+  ---
+  duration_ms: 1389.2385
+  type: 'test'
+  ...
+# Subtest: image rejects duplicate physical pages, overlapping placement and out-of-window placement
+ok 156 - image rejects duplicate physical pages, overlapping placement and out-of-window placement
+  ---
+  duration_ms: 38.812292
+  type: 'test'
+  ...
+# Subtest: boot ROM exposes installed capacity to Z80 reads for multiple profiles
+ok 157 - boot ROM exposes installed capacity to Z80 reads for multiple profiles
+  ---
+  duration_ms: 4.078667
+  type: 'test'
+  ...
+# Subtest: linker rejects a code bank directly reading data from the table bank
+ok 158 - linker rejects a code bank directly reading data from the table bank
+  ---
+  duration_ms: 26.828208
+  type: 'test'
+  ...
+# Subtest: linker rejects discarding a return address inside a normal bank callee
+ok 159 - linker rejects discarding a return address inside a normal bank callee
+  ---
+  duration_ms: 457.899875
+  type: 'test'
+  ...
+# Subtest: 32-bit OP trace bytes survive a snapshot and keep token ports independent
+ok 160 - 32-bit OP trace bytes survive a snapshot and keep token ports independent
+  ---
+  duration_ms: 12.228042
+  type: 'test'
+  ...
+# Subtest: window 0: both ends, independent banks and readback on the Z80
+ok 161 - window 0: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.6045
+  type: 'test'
+  ...
+# Subtest: window 1: both ends, independent banks and readback on the Z80
+ok 162 - window 1: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.191667
+  type: 'test'
+  ...
+# Subtest: window 2: both ends, independent banks and readback on the Z80
+ok 163 - window 2: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.431416
+  type: 'test'
+  ...
+# Subtest: window 3: both ends, independent banks and readback on the Z80
+ok 164 - window 3: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 0.919542
+  type: 'test'
+  ...
+# Subtest: window 4: both ends, independent banks and readback on the Z80
+ok 165 - window 4: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.293458
+  type: 'test'
+  ...
+# Subtest: window 5: both ends, independent banks and readback on the Z80
+ok 166 - window 5: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.039083
+  type: 'test'
+  ...
+# Subtest: window 6: both ends, independent banks and readback on the Z80
+ok 167 - window 6: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.75325
+  type: 'test'
+  ...
+# Subtest: window 7: both ends, independent banks and readback on the Z80
+ok 168 - window 7: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.496042
+  type: 'test'
+  ...
+# Subtest: window 8: both ends, independent banks and readback on the Z80
+ok 169 - window 8: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.412709
+  type: 'test'
+  ...
+# Subtest: window 9: both ends, independent banks and readback on the Z80
+ok 170 - window 9: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.549292
+  type: 'test'
+  ...
+# Subtest: window 10: both ends, independent banks and readback on the Z80
+ok 171 - window 10: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.249375
+  type: 'test'
+  ...
+# Subtest: window 11: both ends, independent banks and readback on the Z80
+ok 172 - window 11: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.143875
+  type: 'test'
+  ...
+# Subtest: window 12: both ends, independent banks and readback on the Z80
+ok 173 - window 12: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.129041
+  type: 'test'
+  ...
+# Subtest: window 13: both ends, independent banks and readback on the Z80
+ok 174 - window 13: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.451417
+  type: 'test'
+  ...
+# Subtest: window 14: both ends, independent banks and readback on the Z80
+ok 175 - window 14: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.149291
+  type: 'test'
+  ...
+# Subtest: window 15: both ends, independent banks and readback on the Z80
+ok 176 - window 15: both ends, independent banks and readback on the Z80
+  ---
+  duration_ms: 1.187625
+  type: 'test'
+  ...
+# Subtest: two windows alias one physical page; boundary crossing uses the next selector
+ok 177 - two windows alias one physical page; boundary crossing uses the next selector
+  ---
+  duration_ms: 1.16525
+  type: 'test'
+  ...
+# Subtest: 255 to 256 exposes intermediate page zero and retains full I/O addresses
+ok 178 - 255 to 256 exposes intermediate page zero and retains full I/O addresses
+  ---
+  duration_ms: 1.37975
+  type: 'test'
+  ...
+# Subtest: ROM and missing pages ignore writes; each incomplete multiwindow update is visible
+ok 179 - ROM and missing pages ignore writes; each incomplete multiwindow update is visible
+  ---
+  duration_ms: 1.05475
+  type: 'test'
+  ...
+# Subtest: hardware permits remapping the code being executed
+ok 180 - hardware permits remapping the code being executed
+  ---
+  duration_ms: 0.769666
+  type: 'test'
+  ...
+# Subtest: one-T-state slices and repeated observation do not duplicate bus side effects
+ok 181 - one-T-state slices and repeated observation do not duplicate bus side effects
+  ---
+  duration_ms: 3.405667
+  type: 'test'
+  ...
+# Subtest: snapshot at every verified instruction boundary preserves partial selectors and execution
+ok 182 - snapshot at every verified instruction boundary preserves partial selectors and execution
+  ---
+  duration_ms: 27.303708
+  type: 'test'
+  ...
+# Subtest: snapshot rejects instruction interiors, EI and unknown consuming devices
+ok 183 - snapshot rejects instruction interiors, EI and unknown consuming devices
+  ---
+  duration_ms: 1.770333
+  type: 'test'
+  ...
+# Subtest: reset changes selectors and CPU; power-on alone clears RAM
+ok 184 - reset changes selectors and CPU; power-on alone clears RAM
+  ---
+  duration_ms: 1.314167
+  type: 'test'
+  ...
+# Subtest: invalid profiles and snapshots fail before execution; observations are detached
+ok 185 - invalid profiles and snapshots fail before execution; observations are detached
+  ---
+  duration_ms: 2.852333
+  type: 'test'
+  ...
+# Subtest: RAM/ROM kind comes from installed profile, not the selector high bit
+ok 186 - RAM/ROM kind comes from installed profile, not the selector high bit
+  ---
+  duration_ms: 1.476125
+  type: 'test'
+  ...
+# Subtest: browser bundle executes the same CPU bus implementation as Node
+ok 187 - browser bundle executes the same CPU bus implementation as Node
+  ---
+  duration_ms: 10.621875
+  type: 'test'
+  ...
+# Subtest: built-in input FIFO is consumed once across one-T-state slices and boundary restore
+ok 188 - built-in input FIFO is consumed once across one-T-state slices and boundary restore
+  ---
+  duration_ms: 12.846375
+  type: 'test'
+  ...
+# Subtest: definition visibility: first self-call
+ok 189 - definition visibility: first self-call
+  ---
+  duration_ms: 3116.042125
+  type: 'test'
+  ...
+# Subtest: definition visibility: recursive execution
+ok 190 - definition visibility: recursive execution
+  ---
+  duration_ms: 6884.992375
+  type: 'test'
+  ...
+# Subtest: definition visibility: previous unprototyped definition
+ok 191 - definition visibility: previous unprototyped definition
+  ---
+  duration_ms: 4182.535916
+  type: 'test'
+  ...
+# Subtest: definition visibility: previous empty prototype
+ok 192 - definition visibility: previous empty prototype
+  ---
+  duration_ms: 2743.039166
+  type: 'test'
+  ...
+# Subtest: definition visibility: previous prototype inside ordinary replacement
+ok 193 - definition visibility: previous prototype inside ordinary replacement
+  ---
+  duration_ms: 2304.849333
+  type: 'test'
+  ...
+# Subtest: definition visibility: call after completed definition
+ok 194 - definition visibility: call after completed definition
+  ---
+  duration_ms: 2231.101209
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested ordinary same name
+ok 195 - definition visibility: nested ordinary same name
+  ---
+  duration_ms: 4222.401125
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested constant same name
+ok 196 - definition visibility: nested constant same name
+  ---
+  duration_ms: 3778.674875
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested prototype warning
+ok 197 - definition visibility: nested prototype warning
+  ---
+  duration_ms: 4159.611583
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested completed prototype
+ok 198 - definition visibility: nested completed prototype
+  ---
+  duration_ms: 2335.722459
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested different name
+ok 199 - definition visibility: nested different name
+  ---
+  duration_ms: 4850.46325
+  type: 'test'
+  ...
+# Subtest: definition visibility: bare previous constant
+ok 200 - definition visibility: bare previous constant
+  ---
+  duration_ms: 3576.6125
+  type: 'test'
+  ...
+# Subtest: definition visibility: same constant through completed call
+ok 201 - definition visibility: same constant through completed call
+  ---
+  duration_ms: 3599.118791
+  type: 'test'
+  ...
+# Subtest: definition visibility: same constant after taking code reference
+ok 202 - definition visibility: same constant after taking code reference
+  ---
+  duration_ms: 4210.743667
+  type: 'test'
+  ...
+# Subtest: definition visibility: same constant after forward call
+ok 203 - definition visibility: same constant after forward call
+  ---
+  duration_ms: 3982.37575
+  type: 'test'
+  ...
+# Subtest: definition visibility: same boolean singleton
+ok 204 - definition visibility: same boolean singleton
+  ---
+  duration_ms: 4488.010292
+  type: 'test'
+  ...
+# Subtest: definition visibility: same false boolean
+ok 205 - definition visibility: same false boolean
+  ---
+  duration_ms: 4191.265167
+  type: 'test'
+  ...
+# Subtest: definition visibility: boolean after code reference
+ok 206 - definition visibility: boolean after code reference
+  ---
+  duration_ms: 3867.923708
+  type: 'test'
+  ...
+# Subtest: definition visibility: equal distinct constants
+ok 207 - definition visibility: equal distinct constants
+  ---
+  duration_ms: 2689.04025
+  type: 'test'
+  ...
+# Subtest: definition visibility: earlier constant call stays folded
+ok 208 - definition visibility: earlier constant call stays folded
+  ---
+  duration_ms: 3040.27525
+  type: 'test'
+  ...
+# Subtest: definition visibility: code reference bypasses prototype
+ok 209 - definition visibility: code reference bypasses prototype
+  ---
+  duration_ms: 3051.125875
+  type: 'test'
+  ...
+# Subtest: definition visibility: nested definition then later replacement
+ok 210 - definition visibility: nested definition then later replacement
+  ---
+  duration_ms: 3290.683417
+  type: 'test'
+  ...
+1..210
+# tests 210
+# suites 0
+# pass 210
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117592.89175

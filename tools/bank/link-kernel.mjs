@@ -19,7 +19,7 @@ const groups=[
   ['compiler-collect'],
   ['machine-entry','machine-diagnostic'],
 ];
-const entryNames=['machine32_boot','input32_unit','mm_init','mm_page_alloc','mm_page_free','mm_small_init','mm_small_alloc','mm_small_free',
+const entryNames=['machine32_boot','machine32_initialize','machine32_enter','machine32_source','machine32_compile','machine32_compile_finish','machine32_execute','machine32_restore','machine32_commit','machine32_close','unit32_drop_source','input32_unit','mm_init','mm_page_alloc','mm_page_free','mm_small_init','mm_small_alloc','mm_small_free',
   'id_dir_init','id_dir_get','id_dir_put','id_dir_delete','id_namespace_init','id_new','id_get','id_remove',
   'buf_init','buf_new','buf_retain','buf_release','buf_page','buf_fill','buf_copy',
   'record_init','record_new','record_delete','record_view','sv32_init','sv32_new','sv32_view',

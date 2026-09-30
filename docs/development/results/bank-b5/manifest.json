@@ -1,0 +1,405 @@
+{
+  "phase": "B5",
+  "abi": 24,
+  "imageSha256": "dcad4b34a064eab4b749c32dc9edc373de43a503f2018f7998a49261aef93b70",
+  "gitHead": "503392942aa52411ff0eb967e161e258eb9131a5",
+  "dependencyCommit": "5555ce695c44b7c66ee4031f27ace641b07b0567",
+  "reference": {
+    "version": "5.44.0",
+    "channel": "stable",
+    "selected_on": "2026-09-20",
+    "policy": "Pinned by user request; do not change without user agreement.",
+    "release_url": "https://www.nntp.perl.org/group/perl.perl5.porters/2026/07/msg271063.html",
+    "archive_url": "https://www.cpan.org/src/5.0/perl-5.44.0.tar.gz",
+    "archive_sha256": "3b855066b92491cb40e86affb1ca57d1a388aa43e51b91c7806a32c2f65f96c3",
+    "source_tag": "v5.44.0",
+    "documentation_base": "https://perldoc.perl.org/5.44.0/",
+    "comparison": {
+      "strict": false,
+      "warnings": false,
+      "locale": "C",
+      "source_filename": "case.pl",
+      "integer_pragma": "Only for separately labelled integer-division cases"
+    }
+  },
+  "nodeVersion": "v25.5.0",
+  "tests": [
+    {
+      "name": "contexts",
+      "count": 28
+    },
+    {
+      "name": "input-failure",
+      "count": 9
+    },
+    {
+      "name": "long-inputs",
+      "count": 13
+    },
+    {
+      "name": "folding-global",
+      "count": 1
+    },
+    {
+      "name": "related-regression",
+      "count": 210
+    }
+  ],
+  "pages": [
+    {
+      "id": 32768,
+      "sha256": "feae88d9b9f5254cf746bb774ea2a4c2d23d19476bbd848c5b9e6d77280bbc12"
+    },
+    {
+      "id": 32769,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32770,
+      "sha256": "4403adbff7ac58654cfca74cd127f1ff6b9dc74da418b4a35a8faf295ac84efe"
+    },
+    {
+      "id": 32771,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32772,
+      "sha256": "ba4961d6248f30037b95eed1d9bfbb615b9be86d073e4933ab14a81a5c3e9f4e"
+    },
+    {
+      "id": 32773,
+      "sha256": "79075a8a8a51d661d634cd8dbbb3cc26acb21bf9991db8327838ad7362623cc3"
+    },
+    {
+      "id": 32774,
+      "sha256": "b8f48bde465330337ae30f4459c8096ac7d574df1548a7b254d27d06166ac888"
+    },
+    {
+      "id": 32775,
+      "sha256": "90a337e549d5eb966c459d7638c4210c5574a5d633ca53b7eb8c3ed1c16b3685"
+    },
+    {
+      "id": 32776,
+      "sha256": "e6ccadc254918f35a37dc12c31c557fbfe0931d648021649619c098b6710a6b9"
+    },
+    {
+      "id": 32777,
+      "sha256": "c672be97ead65124f21b60ee7f80a09506ae8e702c70d210673224f78b098881"
+    },
+    {
+      "id": 32778,
+      "sha256": "a0e77318ae0460981190b65b7533c936eec2bf4c76bb0886971954bde18e9ad8"
+    },
+    {
+      "id": 32779,
+      "sha256": "dbc55c5026c527a9f503a65eb7f8ed22e1a1dcab09f23434d5ea12e904aff626"
+    },
+    {
+      "id": 32780,
+      "sha256": "74b28cc34b5c04a0e40e41666c4e3e3e50127274457d4811d8b4bf75b5e25f08"
+    },
+    {
+      "id": 32781,
+      "sha256": "24a04aa75d8d3e474d68b11fb97d5eb9fb187bbb35de46952826f233f94f212f"
+    },
+    {
+      "id": 32782,
+      "sha256": "498f4245153b9a5ff236a5a17dc46a1e4c939d743433e13f1290746d18269865"
+    },
+    {
+      "id": 32783,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32784,
+      "sha256": "4dfe665a725e5185d03db59ff81bc46309caaa2d0d42c7364f8d3835abea3803"
+    },
+    {
+      "id": 32785,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32786,
+      "sha256": "d5fcaa10c8a32009f1004095a67dbc0fc3ab5403572946f9b37efd262254f6f9"
+    },
+    {
+      "id": 32787,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32788,
+      "sha256": "7bedfd2373322ad644434329eeb42611a92cb7a04574ecd8e1b535f24f22ab56"
+    },
+    {
+      "id": 32789,
+      "sha256": "351288b240fbb78e86155bd84e68420c1419c3ae348cfac11513b8717a4f6c57"
+    },
+    {
+      "id": 32790,
+      "sha256": "432f39d9c553a2a88f6511af535999c2468bcceaa89f9c1102bddca842a35346"
+    },
+    {
+      "id": 32791,
+      "sha256": "0970549a46cad394d062e838c5a45cd223fa8b239d879d7727e8c32af723f539"
+    },
+    {
+      "id": 32792,
+      "sha256": "df328dc4376302dc75e5753c9b696fd65032d8f1c8de147d2a3f08fe4ebde8e0"
+    },
+    {
+      "id": 32793,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32794,
+      "sha256": "c475cd7bd8cbc6864d2d359d8756666921f3c2f68a77c7278ea9f20f5d45c462"
+    },
+    {
+      "id": 32795,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32796,
+      "sha256": "91ecae8d5b7e69d4ba3144bd0a04ff405625847298edaaf7de67d2f190a069e5"
+    },
+    {
+      "id": 32797,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32798,
+      "sha256": "fdcf5eba2b06194c321031801643d1e57f57bfb0a146834e12043cbabad5eaa8"
+    },
+    {
+      "id": 32799,
+      "sha256": "fc4de8b1ddeac2fe658cac1c20a0fe0caf7a00c3a821ab531c3aaf43f489413c"
+    },
+    {
+      "id": 32800,
+      "sha256": "f95ea7959f237552d04a863ca633f957e02747613a6b335d1fa5c301bf67d0be"
+    }
+  ],
+  "sourceSha256": {
+    "runtime/bank/array-ops.inc": "7071f78c83bc36c4ee83447fdacd29171a9b92707d85d2c70118bab6a7486c11",
+    "runtime/bank/array.inc": "b350c4ffc95731b26fb276fb27d8985aa5b434bbf79fa8e4909e9b06bd2c7b51",
+    "runtime/bank/binding.inc": "4bddee301629bcaf76eb941ead0e8f9ff48a43fb5deca35fe76ea4b894b06301",
+    "runtime/bank/buffer.inc": "b977af25ea3853f2e377339f5da5a358a276b869cb9a21cec2211c331dd691ef",
+    "runtime/bank/call-ops.inc": "eb2f6503bc3004d58931b9ed6a3076de1d71497471c549bd72d2c5753e9882f3",
+    "runtime/bank/code.inc": "99b320c3b5f90cb3e84f9d0b12e047aea259849ada2dcabd0bed57caf4ea7bc1",
+    "runtime/bank/collection-transfer.inc": "0a173877276032e56e1661051d7b2778950b72f8f90bd9bfac53696004fa4e04",
+    "runtime/bank/compile-context.inc": "47253557361d3f7efd414279a58641abaa6557dda22b7dfbf5f6185ab3846181",
+    "runtime/bank/compiler-collect.inc": "62b8cf74f3e2a5596538c5a68474ebe47b03ffc51e0f1a10baa38255719ee8e9",
+    "runtime/bank/compiler-constant-sub.inc": "6a55b8d2e1386d72a4ec709358e8cd3fcbb0b103064f0f4f90c0cf4e4461f87a",
+    "runtime/bank/compiler-engine.inc": "d193022cdcb3973e4a3474979396f6b0c87072767faf365864ea3273545c86ed",
+    "runtime/bank/compiler-folding.inc": "f541e27cf7b2b02e9209c96b03723c54463efef740b82bbfb6d6dbfcb0f8c43b",
+    "runtime/bank/compiler-functions.inc": "4ba07dea6205c94397a770cea08ef648737f7de891aff4ce9917a8d3d9c0b294",
+    "runtime/bank/compiler-scope.inc": "707702974dc84d875777406edfe559750bb7172bb83ef60fd2832522963a4827",
+    "runtime/bank/compiler-symbols.inc": "074d3deef357125e3f432f66d18cc14a30ac9c01e4ad55a35f503dc1518d3850",
+    "runtime/bank/compiler-tree.inc": "97353d672640a2621137da37092f321547a1612e415d9f4d5a9de9ea6f0db43c",
+    "runtime/bank/compiler-value-context.inc": "9e7f00d2193029d52467e95eb8639fabb6ed60857d90ff8ed2855bb44cb8158e",
+    "runtime/bank/diagnostic-ops.inc": "b22b33b1a800dfcc478ce8f5a4ca38dac1a7c961054926ae6825d716971953e2",
+    "runtime/bank/element-alias.inc": "d2b85906b532f7b159467e53de642291c14ee3e66fe4e877adde9394a4489a7a",
+    "runtime/bank/execution-context.inc": "c0243e93ca4d6fa651818d3881b35989049e3bb7e9e40971b12dd55f8b1227ad",
+    "runtime/bank/function.inc": "bd88fa4b9cfc0096c7ea7a02e6dd91943d16d7e3daa77908493ded727f11adbc",
+    "runtime/bank/gateway.inc": "97d55eaa523c96a8f5d5b89d04b1bdcdeaee8d4e2776be080593edc89a4fb3c6",
+    "runtime/bank/hash-ops.inc": "1173969a6917f005710d0b0af4db16b96697eef1424a1776b99428a4d7803dd1",
+    "runtime/bank/hash.inc": "fb0ac4727b3b20cd1d63fba80b2555c9e36b69049505e863f83fb3c4f4d57cc9",
+    "runtime/bank/id-directory.inc": "2a57b995eefd8282956c3e379f94bf8f76710e5b47dabedfd9480f57d6d97cee",
+    "runtime/bank/index-ops.inc": "0bd26f452d84367e93fd08a8791096604873a1bfc65ecc79c7288bb4ffaa2544",
+    "runtime/bank/lexer-storage.inc": "42b744c6d2f5d1bb9a5faa05aca82ab6c48b718eca069ae6b955a2c1b53d960a",
+    "runtime/bank/lexer.inc": "1ac386ce18624fa14dc081943b28de5a21ef16675d428db6fb4b17192bd2263e",
+    "runtime/bank/list-assignment.inc": "68c21513e0d3503aa7b99b8d0794c0d4b39742e119aa6826087903b8d4fe3205",
+    "runtime/bank/list-block-ops.inc": "234a00ffecfc791b74e13b54c33915ddecf8229dfd3396dc18959ad4d4d230ab",
+    "runtime/bank/list-ops.inc": "bebacc8e1344f229e656ee4e6e915abe87b45fa22d754ca7c2e854218af5fd4b",
+    "runtime/bank/loop-ops.inc": "45a6c5f8aa9b598cf7c073d29fe4b658bd7e7a6302045f2094459ffd75a7b025",
+    "runtime/bank/machine-diagnostic.inc": "dfe44b52bd97e28d0fd7229636ce812c34b3f07434da9e6003a153c23e3da558",
+    "runtime/bank/machine-entry.inc": "ec9ab162abdce502e83a544ff4532dc2a7a9951f9ed19bf06f9995392eeddc66",
+    "runtime/bank/memory-abi.inc": "1f10320f88baef98134a4fa543c6e75a9dcddf11b156491395647a42888ec41b",
+    "runtime/bank/named-ops.inc": "d8bb74306e0b8e2e917c2ec9c5d41af2a1041f9064a4ab30de40a5de08cf5235",
+    "runtime/bank/pad.inc": "eff0177a3dbf730979ca3f5bd479a923ab74c6bd415e2895ceb5384f74510b08",
+    "runtime/bank/page-allocator.inc": "5ca57e86d1e19c68e004aa047ec519e3060e9e479e10461cc5df01e842487e92",
+    "runtime/bank/parser-engine.inc": "3050c4cba6b5ed61ff94d7294b40544150a225ccb382dbe157bcc53baa50e0c8",
+    "runtime/bank/parser-table-access.inc": "28cecc9409ce95af1758eb0f2816574a8be75a76000ee7f7968fb84ef152367d",
+    "runtime/bank/quote-lexer.inc": "b87f734e2651687867a96cad20263892016508d2ac84668d451a64593388d9a2",
+    "runtime/bank/record.inc": "19f7b40526b8be758e9be600266073c92d0037da57e5d586ba6fe93974fced29",
+    "runtime/bank/reference-ops.inc": "331909ed81f38b8f53a6fdcfe2b81269848b7a5df497febba7f4b0d78294dad6",
+    "runtime/bank/runops.inc": "a77b716ed6939193e73d7edaa7b8c0517885fd6eee39fda27c4736840f4dd15a",
+    "runtime/bank/scalar-access.inc": "c6373fdd576bc36faedeeabc45e0fabac31362f712262bde89229dd3e9fc8dcc",
+    "runtime/bank/scalar-ops.inc": "8d6a509b83da33dccacda596aac1de114e1f462ebe1054f764c09d869d716950",
+    "runtime/bank/semantic-collections.inc": "06cdb46f86ec5f3562eb266f43a9e9bc92d20dfc13303e6ed352b7f15249d475",
+    "runtime/bank/semantic-control.inc": "7ed6e6c3f296a305d29a48301e54ba2d59725ba42bf5a54366f4f4ce85663826",
+    "runtime/bank/semantic-core.inc": "04306eb8f438fa5469074a8781d09e529cf48d418477b8c3256a2a8c49ec20fb",
+    "runtime/bank/semantic-expressions.inc": "8519e875bab2ff359bd6641e7676bb3641a1bf31cf6ba1c7d2f4f44b55fc2fd5",
+    "runtime/bank/semantic-foreach.inc": "d9a8b9e189e960132f63cebefbe714507d967e8571206aac2394ee7c6fe7ef63",
+    "runtime/bank/semantic-list-operators.inc": "65353ea2af684ed7aea85e14775811757b5d6f9a7fdbd4f29f3d33c8cd4ded6d",
+    "runtime/bank/semantic-lists.inc": "46946310db200275e3b5a3418df2bd2f1796bb5fd253253806dc541701ea6a59",
+    "runtime/bank/semantic-references.inc": "ce8dd3c1138b3d863eb8d2c9140b7e361a12817e53af1d5a3b76366d6ffa2280",
+    "runtime/bank/semantic-strings.inc": "36ce7ab8f33627268806788a3e1a52d333f419abd5acfb22bc75fd72f854086f",
+    "runtime/bank/semantic-subroutines.inc": "81ae29c64422b18cf2c956760b7b8816d3ce9bdbfa26829f8917c6289873ba45",
+    "runtime/bank/semantic-variables.inc": "5bfdcaa6dbf19446223bca2a32555587e28c5777740429135ea62358cfe6ee96",
+    "runtime/bank/small-allocator.inc": "4a77ef9d70acf8c5ee19c4f56320133f74373d188bce380c50c3ab30c163eb37",
+    "runtime/bank/sort-ops.inc": "57a5450ba39360e6b02e9835ed186757f2401121e63be57370ce733865f4788c",
+    "runtime/bank/source-reader.inc": "e9b7800b335a5f17e5f0ab15dea43931b1635f3ccf0dd2bab085aecf8292f37f",
+    "runtime/bank/string-ops.inc": "ad7176fb021985aa9ed34e7c1ba5d49cc4d21d27a24e4bf0437d9420ad616d0c",
+    "runtime/bank/string.inc": "9b0d2dec9d3048076b56fc19256bc6af24cb497e9db6c0d769b474605e4da8af",
+    "runtime/bank/substr-alias.inc": "85874395a8b7968df38b7028dba6a6a5d8b057f3db2a5fac09ebe121261f9bbd",
+    "runtime/bank/substr-ops.inc": "fa5a758709a90293f6cfabd3dd60ef002c0517acf520b527e2efef62ff6c8e28",
+    "runtime/bank/substr-range.inc": "25c6218520b5c0a7bb05a8994ea4be3b22379f41bfbe7c237d916a6f76779db0",
+    "runtime/bank/unit.inc": "236d096cf10913163d2cbc94317ff9a39a4b292eb12dbc64be64f6c9b4eeb7b5",
+    "runtime/bank/value-copy.inc": "86577887c332e88c98f4584dd13ed3c2f0484e00043a38c7871847568e482284",
+    "runtime/bank/value-stack.inc": "bf0a1c874184024e99688058bcd1fc80d7ac0acf0bd07c7c7298bef15ebbe5db",
+    "runtime/bank/value.inc": "f5f1ba51b70b22f629645ae2a064f59d1c7d1d39a3e928c9192ece979e120130",
+    "runtime/bank/variable-ops.inc": "3448c98b03416c852f98b27d32dc633f6f0247df61f65c408f3d8a7a5f3560eb",
+    "runtime/bank/vector.inc": "ef21bb3e60b7f1c87c712b954694dc3cbdc8e71ae7243f33dc8672d50d226370",
+    "tools/bank/build.mjs": "89066feb20de8054094849ddd0ac18c03af6eb39cd5a5b08d7638a825710719a",
+    "tools/bank/compare-b2.mjs": "2bb5427253f1449e411c59d708e31ccbf7d034f4f554e5398f5c0142eaac34e2",
+    "tools/bank/compare-capacity.mjs": "34c726b28982af2097debd3b14267fb8030ceecd22c2012b4a5d4f86cd4c2b01",
+    "tools/bank/compare-corpus.mjs": "af8f312f80e5c14d870cbf5469f94343877cb727c74a53b71b6db28c633456bd",
+    "tools/bank/compare-observation.mjs": "d38c948b46d995fb9e910bb05df58894ac3d3922039ccf3d6ddcb0f04df035f9",
+    "tools/bank/comparison.mjs": "68e552a78f73e5c031bda0e14a4de9e3590c36ab71ed38c9e6987bb7a347b207",
+    "tools/bank/corpus-schedule.mjs": "cddc1225540e3523b2a16eff63223a15cd25ede2ab631beaf7f3bd58aa188723",
+    "tools/bank/index.mjs": "7fdfc438888f5816afd9b7eb31044c83fbfc4d6bc1ab95c062759c2aee7e167a",
+    "tools/bank/link-kernel.mjs": "d4c05361b9a1d7e70b942df8981b9c4157bb4edd7cd06e5a98e72728583407fe",
+    "tools/bank/link-resident.mjs": "cb6a7297895cf258679559420934a7276fc385dcb03db5524ed8c832a12b761c",
+    "tools/bank/link-runtime.mjs": "ff6c1dc0ff443fcdf111426e9a01f90b7016b2a83b452380d5d0a9c0a613a2c6",
+    "tools/bank/measure-b3.mjs": "0d8d400d4b3c3f5b6243f476f56b322ed9d9c2e4595902538c44405638a2a691",
+    "tools/bank/measure-compiler.mjs": "9c098dfd80cb6fd05718e79d2b31c902cdd233605985ae4b014a0dba81d45bee",
+    "tools/bank/measure-directory.mjs": "36be79a31028273e8b1dd1cf2b2e1afce752906b4b7b87f47cb76e789ee15e91",
+    "tools/bank/measure-runtime.mjs": "47879fe10a16da74564cb2206f8c94be8f0c4a622c92204f6f005f5fa3c35d25",
+    "tools/bank/parser-tables.mjs": "9ee87c69f74f0e855b408b80d4182bd14029a1e02844d8dd482a83cb8f63830a",
+    "tools/bank/profile-runtime.mjs": "21761830156abda0d91d1a11c231d16e5a0d6605c599d1dbf8a84e2f36896fe0",
+    "tools/bank/record-b2.mjs": "0362c8037f5217195d6ea475b06129008ff77d75f98823a3dd002ed6e67e4089",
+    "tools/bank/record-b3.mjs": "d07e471f19ac1339195c74cdbf1b7d9410ad9c4d9a633ff5310b82a96e99a100",
+    "tools/bank/record-b4.mjs": "7997a07af3ff2d8bf4eaa4b108042bc00dac81b756e5c00af6f1538c0aae852a",
+    "tools/bank/record-b5.mjs": "1a22be6685550dc06c620cc04689ae7f08e9dcd1cac38302585a07e9f555c739",
+    "tools/bank/report-corpus.mjs": "478970abde5810f206c15d90866f925f1ba197b90c7c4db75e3c58df5028a8ae",
+    "tools/bank/run.mjs": "8098b63b2b5068136e57c0c38740883082d28a59048166dbc495f0c7f94787f0",
+    "tools/bank/semantic-actions.mjs": "de5dbfae28fd20877c479b76b3bfd1c5b600b70dd6f2af89e755e8723bf60e2e",
+    "tools/shared/bank-image.mjs": "a7604fd2da1469b336960350b96cbf52ce3e4bde8c8a274e5d7ef429b51cab23",
+    "tools/shared/bank-inspect.mjs": "8aa76ce27996ca9828f75f7d278618efd7babf9f39ab6c4302ab292d6da6ffd3",
+    "tools/shared/byte-input.mjs": "58ef3f91ffd01b29b2676ae1fa294bfc61b5a931e28ef81f44831e44f9050955",
+    "tools/shared/current-input.mjs": "612a455f2f6bf2c9a572e44bd21ab0a4f15b03e7f2df75f9fb176a45d9ef08fe",
+    "tools/shared/current-inspect.mjs": "e63612eeaef2cb940485c91bb343a7bdb249d02f512aa72ac1bc2cee7e7e6d21",
+    "tools/shared/evidence.mjs": "b1436d71f9d10798137e332b0e3f140bce9e08e3a086fb3e5756c49089e20ef4",
+    "tools/shared/m10-input.mjs": "adecbb5c0fe33a1bc6b54de7923bd0af5051eb54f9c8487dc4ba51b9e7cda30e",
+    "tools/shared/m10-inspect.mjs": "92e0ec8bbf9beaf97fd6c27ff1390f7cd7159222e342f7939b49a50ab6024fd9",
+    "tools/shared/m11-input.mjs": "46810b84d089987278e4afb141d1b3cc737b093bc066593fbdedae16c8816862",
+    "tools/shared/m11-inspect.mjs": "279519725a87673319b96230bce1f8b6db33f7fa8a06bb5d20333ae8d5483a55",
+    "tools/shared/m12-input.mjs": "62cfb3223aaad201ddcb28f6c13db641a56d3be8a1c5772b2d6f5a42b6f1fd1a",
+    "tools/shared/m12-inspect.mjs": "825d3268bdeb58426c13e882136ff04335e451c75e1401afcb859ed7f0eabf93",
+    "tools/shared/m13-input.mjs": "cbd09c70ad3538c1ff4f1ad3bd00f4c07fd31d39f9a22be3438ba0cb68a47767",
+    "tools/shared/m13-inspect.mjs": "179efd439634bd44babfeeffdd944fc857e26c5f57045a988e53be387317eae5",
+    "tools/shared/m14-input.mjs": "7d51ecd663c7d3cb1918a015bc76fdc219ae8d955f5a5e32c69fbbb7e997136d",
+    "tools/shared/m14-inspect.mjs": "858acf59b46f2e5eb87d81eca787bb611fb08159ebc552a06d978f8def5dba16",
+    "tools/shared/m15-input.mjs": "b7095cef7aee3de73261fc52416d438517b210d3f68811787a24e1269fce3784",
+    "tools/shared/m15-inspect.mjs": "e693b3cf21267f23f6ca08f22a0bc833913a07fcd412d2e2a73186e6b60cf1a7",
+    "tools/shared/m16-input.mjs": "200590e65afb40761908c85155c6dfd550a35b4419c69de3a17191151b734ffc",
+    "tools/shared/m16-inspect.mjs": "2978103f691ce3cc2e3fefb51b4ffc0ba98b5940d3fe4dade7a9e9595b8d40d0",
+    "tools/shared/m17-input.mjs": "18162e45363b78dfc5b23aedd7b36c33ae1b6353b69be76e65ac5a17685f1eac",
+    "tools/shared/m17-inspect.mjs": "3151369fc2f84e6a70526e8ab7c1f3e42f769ba00b79849e82c2e6fd4ecd26c7",
+    "tools/shared/m18-input.mjs": "8f03942dba77fe3e92f3005b0c2f34b081185ba29ff32cb90a5580134c05a511",
+    "tools/shared/m18-inspect.mjs": "5e0cb826ac2d543c879bc0f49788f570c5705b689d0d673b5a9385506dff191e",
+    "tools/shared/m19-input.mjs": "229ee0cbf8acb1ac27dae923f3ab8b81ca4d4304c0fa5d6a10ad4af77f5e2345",
+    "tools/shared/m19-inspect.mjs": "5e0cb826ac2d543c879bc0f49788f570c5705b689d0d673b5a9385506dff191e",
+    "tools/shared/m2-input.mjs": "e4b3af31f5a3aa4a75f3cbfa472e403cdcedb43e2fcc52c95738a8fb143e181e",
+    "tools/shared/m2-inspect.mjs": "853224af7c6acb46f5ebdc1557e260319371f1306562ecef5b5121c68dc9ff5b",
+    "tools/shared/m20-input.mjs": "980d58491326211d9dd81973bc15e3dee232db2bda94e2081b71adda8065b3e0",
+    "tools/shared/m20-inspect.mjs": "6f0d51f9d2390dd5febda29da34d8cb0ed54a0b1a2769ea0047cf0e0a9301f18",
+    "tools/shared/m3-input.mjs": "4c9c54188e973e410b9223b2c599480f569fbf6a35afba0baadbcfd2a5560942",
+    "tools/shared/m3-inspect.mjs": "e630b7ffdd793b2494396d0685f65265ba3058b2d9386ca9ef28d0c848788b68",
+    "tools/shared/m4-input.mjs": "34e04bf701f4bbf670b4b0d8aad90d762e4784119d8c9571d36bfba86a0e33cc",
+    "tools/shared/m4-inspect.mjs": "a9b8d090d547ff10fd053e21db9efc5c9d0d9c73fd1bccfcacd7809dfaafbd55",
+    "tools/shared/m6-input.mjs": "75f937025f22f29d6bd92cf2d6ee88ad4ff387756d54eb5d1331df7fecfde714",
+    "tools/shared/m9-input.mjs": "9be8033f5af55ca91bfb59b5ce2c5abefa32309a71d3e7546fcdf46cf1dbf6f4",
+    "tools/shared/m9-inspect.mjs": "f1340a5bd12b4d286049be49ca9f9c45d0b90495088bb63fff42d6ce9bb5c126",
+    "tools/shared/memory-controller.mjs": "19d2bc341c57e9c943aa05807a10b5f5c81f935135377162f49213d66646b565",
+    "tools/shared/perl-computer.mjs": "915b3571748e723916372abd93b3bce9da2fa38b773806d38352f9fbca35e3b9",
+    "tools/shared/pin-machine.mjs": "f92951577f5e5e9d5fcb2c5ef9087adf51694709698bcbc8917d21bf232cb075",
+    "tests/bank-b5/fixture.mjs": "0d0999da19be0ee8858396c2aeb474d6357bbe4ac7fb0520c18f84482ffdf907",
+    "tests/bank-b5/folding-global.test.mjs": "51b01456a90be26f33a135d0e067abdda67c5ce6a7598126addc7554cac91174",
+    "tests/bank-b5/frame-growth.test.mjs": "391c64949bfb098245fc7c7663453afa355db8f7ab5eaf3d1f8f3287153dae7d",
+    "tests/bank-b5/input-failure.test.mjs": "74d3c612d5cac9a4902a299a7809789cff4b395e355cd976beb0044636b100b5",
+    "tests/bank-b5/large-units.test.mjs": "625b78c7ab5c4b8da04013f81f8aec984e1eb57982739d8921b2f03134219078",
+    "tests/bank-b5/lifecycle.test.mjs": "7d962573716cb2cd572f3ba94b71e41cc362014b625037da634a059b4cd65eb6",
+    "tests/bank-b5/long-inputs.test.mjs": "c28239716a1e44e1f118d695c3524ce0ca17f6cb6f53d8bf70eb104135ae9519",
+    "tests/bank-b5/nested-parser.test.mjs": "02f7b3b17110f986e09f5ea0360e5de163362ca53253cfe92d7401fa2d25b5f2",
+    "tests/bank/boot.test.mjs": "1e8ca801a066484d9dfbcb2b7e8ab4849d1fa284b0beac84bb0eed3e3b9c2b7a",
+    "tests/bank/byte-input.test.mjs": "be1128140410c907540008f5a99c5a32a24a0c77cb1cf0a1e66203e160608e99",
+    "tests/bank/comparison.test.mjs": "ef9840745aa1c5bf880931067050234afb44b7400bb185e2789fb28aa604f156",
+    "tests/bank/corpus-schedule.test.mjs": "33a88f2df89a5864a6f793fa068852d745595945249396da7de373352c2d9846",
+    "tests/bank/diagnostic-location.test.mjs": "740852a3ad8e93a228ee45f2551648de1fa289d74f2197868e089cb4a23e8320",
+    "tests/bank/lexical-visibility.test.mjs": "8baad513fece3fab0587663b25bf2ac5005e8ad8dfa98529f210ded84439368e",
+    "tests/bank/link-runtime.test.mjs": "d6d7dcc493c65721ca0d88cb90eb5e21c8cf43158fe1c422db4de30384476444",
+    "tests/bank/machine.test.mjs": "599435a7126bbdfd1233bddcf5df96e9a84fec6b89b0c8854b445be666b176fa",
+    "tests/bank/prototype-visibility.test.mjs": "f7d1e2267f8dac3ad9d4fcf4c851dd1f7b2d2b024e6c751ad7efea781a24532a",
+    "tests/bank-b4/array.test.mjs": "7b7c62b4779bd98a22f8c7e50df2b1365e7e3e14d002e46ce561f79d16ccfa56",
+    "tests/bank-b4/buffer-compare.test.mjs": "bdc7e9de4b2c11cdd1c575e0ac3c4ea2af8334a0768f264196a121686c6afa40",
+    "tests/bank-b4/code.test.mjs": "400a8dd2399d6212a804eca45cdc25c64b4f46542ac7e4bf012e5b9cd4fa57c8",
+    "tests/bank-b4/collection-transfer.test.mjs": "d196ca4c5e1b1eefed6f0f9dad310a7bb666d4ef2c2382c3ff5dbf68b7f529be",
+    "tests/bank-b4/element-alias.test.mjs": "11c531cb5a55d83e14649fc17c02e370e05db76c6777907ed26ac1155d99901d",
+    "tests/bank-b4/fixture.mjs": "da84a3b6b17ca47fcf1ff1e0900b2174c411a1ca27a2072f15ba5979234ae15e",
+    "tests/bank-b4/function.test.mjs": "f5b1f00d7431b952e89c75f9f83fbf87b59b01ad1f2a271b723871f9840cc8a9",
+    "tests/bank-b4/hash.test.mjs": "cc76e4cd426265161eb08153cc60170ac6d18193a71d69e957f0ed2d56e3561a",
+    "tests/bank-b4/inspect.mjs": "66757cb7b3b28f3a75cc096032d9f38104a2e523a8d6bcfa549d13dab3f4b02b",
+    "tests/bank-b4/kernel-fixture.mjs": "fc1be2c19bf93b251425361a50b7b3b35e5edf6ca3d58f88b96f5e58b2a12d62",
+    "tests/bank-b4/record.test.mjs": "74198844976aa49c689ad4a4b577a18564e7732e4a35680557361c7a8c0a3a04",
+    "tests/bank-b4/scalar-access.test.mjs": "64e59df5d97ada6d1b1f0aa02a3925ceb01b206de09d921902a5c95ecc2c72b3",
+    "tests/bank-b4/short-buffer.test.mjs": "3717eb9a7715ebe1a9cc50e1977a02b7a48031fe07f494d66f19410251b07c92",
+    "tests/bank-b4/string.test.mjs": "8d6d911bbb0b19c896a136e2aa32620f1b7df1fbad4fb2043bf2ae2c3f1710c8",
+    "tests/bank-b4/substr-alias.test.mjs": "c61edec39c519d4269c090566ae03886e7afd7b773705b5cb01ca4b7ee04a9f8",
+    "tests/bank-b4/substr-range.test.mjs": "8bc286f94ef9f829006d10007c90a3a61183001dfa678a48f9a3e03c5584f341",
+    "tests/bank-b4/unit.test.mjs": "87018f6ea54a94feb21557689efa616f00bf7dd67493dea8950657d05d6127b1",
+    "tests/bank-b4/value-copy.test.mjs": "c1e9aaf862f7a55054705d1ee1c511eadb736de0abd27294aed3c9c3ee29c4a3",
+    "tests/bank-b4/value-stack.test.mjs": "33b80fd9d35a543c6555d243edab42e23afcb325d8bbea940294d650c927235c",
+    "tests/bank-b4/value.test.mjs": "5b65888952f4d91c14f65b1e59a156908a40e46f9afb4f16bb6445a8cd2d42dc",
+    "tests/bank-b4/vector.test.mjs": "38c89ed16735a40fea4b0bf3795de36e57ebf4a68fc5f128119b6ca53cded04f",
+    "tests/bank-runtime/array-ops.test.mjs": "90c035c9ea8866fcfaf44d6e2c5d0a5952ff0cd8fdcc6c32d474b60c74faf578",
+    "tests/bank-runtime/binding.test.mjs": "e821eb2fe44731ec3c2f5e88fdddeb1c8c3224bd66a7833985a6a339d99ecbab",
+    "tests/bank-runtime/call-ops.test.mjs": "79797afcdc4747c5784f6d800d845c03b1b2eceb6533d0134d08ff43f4493a43",
+    "tests/bank-runtime/diagnostic-ops.test.mjs": "92d993949d50cd6c99c0c4005abe2801d0411ed7b0bcc24cabc463cafefb383f",
+    "tests/bank-runtime/fixture.mjs": "e44021c134c0f7316be777c53053d976bab647681f2a54c20b1f02ad683409c3",
+    "tests/bank-runtime/folding-ownership.test.mjs": "f7adf103484e1f0b234caae7b7c01ce220c2a613f6b8217d61480b0ae6fc4539",
+    "tests/bank-runtime/hash-ops.test.mjs": "09cd4a8d6f47c1590c4bac337f8d109f24c59c2da824ede734876589be4fd0a8",
+    "tests/bank-runtime/index.test.mjs": "d61bc8a41c5822f815acbe3bc761a00f90014c17ba7cdea4e0b4033a267aaa76",
+    "tests/bank-runtime/list-assignment.test.mjs": "04eabf30d495b51a1c4c62b7ca90c18af441a07a2608df94688f2fd5fa6f7768",
+    "tests/bank-runtime/list-block-ops.test.mjs": "d89e0d4868c813e8a20a84292a60061736c51fe3d4a13634e16ed25e191eab0e",
+    "tests/bank-runtime/list-ops.test.mjs": "f281f990eb74bb3d348a39aee86ab427d9882496e44966e697774d19b301b4a4",
+    "tests/bank-runtime/loop-ops.test.mjs": "319894f9d58d2e1e412e66c9d632e3846fb6a89849c9a94c77a1199b58dfea35",
+    "tests/bank-runtime/reference-ops.test.mjs": "56a05752e03220faae5b0d29899691ea663e561a1cb8141b51a12c5324d6f27b",
+    "tests/bank-runtime/scalar-ops.test.mjs": "3d3e78224f1e6f8ec7a3742d6801383a69f3f0cb95459a5b080cd8315632c3aa",
+    "tests/bank-runtime/sort-ops.test.mjs": "1590dbb4ad030dc05133ae914173f30311a03d4fb3ea53fd6de3d7f512112b58",
+    "tests/bank-runtime/source-ownership.test.mjs": "f94ab648de302354ca4b5c01203c4c8534134d8b453202c18c57d9059d7c327a",
+    "tests/bank-runtime/string-join.test.mjs": "6cb9518389751123c7ad8ecff0933abaebc4311d2283d72d3a19babf851d08cb",
+    "tests/bank-runtime/substr-alias.test.mjs": "9a88ffaed45c61ccd5d6942aa0428685719522866d1d26af4334092d31586275",
+    "tests/bank-runtime/substr.test.mjs": "3aeec5dee5afdbc6024e758be41ea67003a87d1b2b9e97e5b9b3f7000ee56516",
+    "tests/bank-runtime/variable-ops.test.mjs": "7aef25b3289794fbdf06adc548babeff2e54ba608e7da535b2a7bbd7db36b13a",
+    "tests/bank-compiler/compile-fixture.mjs": "e05490ef4f1d86f33204d46c4febea13291cfe598677e622e8417eb299b02bb3",
+    "tests/bank-compiler/context.test.mjs": "2093f41d665603ff107c396857289705f1a5e955f7e96e06f667a21a15ba47a5",
+    "tests/bank-compiler/fixture.mjs": "58aa3bd8f435c56ee6381037da07133204467febf1b14c85ebc7fc2bcaf08e6f",
+    "tests/bank-compiler/folding.test.mjs": "87365282620b9f82b051e166ed67d8ebfbfbc7424899bc13a273206b0906b593",
+    "tests/bank-compiler/lexer.test.mjs": "f8120238f584149195a6f9e8d3cd6c92146b3fc7a063d20be01d5fd1ba2f2b8b",
+    "tests/bank-compiler/parser.test.mjs": "2350beb81dca98cfb1ea0e492df89c80c00ce3fbdf82a2fb2bf14c80913f553c",
+    "tests/bank-compiler/semantic.test.mjs": "bbe228b67e49b8d68ccd35e960d9732cab391cf1a5711c9f8e8cb32efef4d47f",
+    "tests/bank-compiler/source.test.mjs": "b61cb0d28a15970df93a0c411b0ff3d1e3b29cfe38f090070fdfd70879fc474c",
+    "tests/bank-compiler/tables.test.mjs": "6ee4b25854bcbe540d89c305c4b028c67bbe5863cb6a912c58bc733f1c82d2c6",
+    "package.json": "0f42e7809e7dc5e18a25498718f6b8c6fa4462c738a1664aa857fb4c6a220c00",
+    "package-lock.json": "6c6d81f46f0a77898c74497a8e80475676765e7ae3e427fddbb2e61a7afaba6c",
+    "reference-perl.json": "2cf6e476222be50cb1c63aef83c11a0ef25d97ea03524c3ae5cf9b681f54d176"
+  },
+  "artifacts": {
+    "image.json": "dcad4b34a064eab4b749c32dc9edc373de43a503f2018f7998a49261aef93b70",
+    "units-reference.json": "e48ebdf550166ad0324209b9202a463f11ee9bec25a6d1716f66d05fc6f7b592",
+    "b5-long-inputs.json.gz": "3ee6a8082acedadc277333fcf4dc36c83a56ddcc5419bccd5d03df6723cae5ff",
+    "b5-large-units.json.gz": "1ea9bd44b9e7a3d8a790e6425a3d420b255f4065bb32ed3490e7c0bb3a3bc3c9",
+    "b5-cpan-original.json.gz": "293f675afbf279d236ff7da21ecb810031ccdb3be9b9c5d5bb894657d7bbe965",
+    "rebuild-b5.json.gz": "5cfe5d552663dbc450ad8386b837932a5ad6323f68c2563ffb176460c6e0b242",
+    "runtime-cost-b5-expression.json.gz": "5cf3cb874caf269b3d7bc0247bf9e5296de4912255e4131cb36350c701245067",
+    "contexts.log": "1ef8693ef4fe7dbde5f81cade0243ddda292101b7133f5ecc7ea96be7d33355b",
+    "input-failure.log": "5b42af580a7c579396c5f6368dc2b06ec423f24f051ffc36dde5f603089f7510",
+    "long-inputs.log": "7a29060a4f580ac45afe0b1228ba5ddee2ed6391b1f08bcea5d1d0459cadfc8f",
+    "folding-global.log": "8d30e795cd81c8f54bdc299bf802fb937dd67b8842f5b6b67520725ff5d4eb9d",
+    "related-regression.log": "e4e0177b50c54a22a9b661fa621b45ed662589de746f7039aa9e127fabab02a6",
+    "rom-assembly.json.gz": "30c5bfc2abc91bb67aca5cabe6d04068afa7f108f916a2e0d4bf3f56763c2815",
+    "README.md": "39f62a32db09667895b241ab93bb7f2d4090ab4dcca4f4709784880db3eb300e"
+  }
+}

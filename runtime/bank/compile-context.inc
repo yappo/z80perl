@@ -2,7 +2,7 @@
 ; vector entries: state:u16, reserved:u16, then seven u32 semantic fields
 ; (first, last, tree, count, location, binding hint, spare). IDs borrow from
 ; the retained unit; the parser stack does not itself own SV/OP records.
-; This storage API does not yet parse Perl source.
+; The compiler engine runs lexer/parser steps against this retained state.
 CC32_NAMESPACE EQU 0xE760
 CC32_ID EQU 0xE770
 CC32_UNIT EQU 0xE774

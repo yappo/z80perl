@@ -24,12 +24,16 @@ for(const [source,code,text,line=1] of [
  const m=createBankMachine(image,source,{name:'named-input.pl',traceLimit:0}).run();
  assert.equal(m.fault,null);assert.equal(m.exitCode,code);assert.equal(Buffer.from(m.stderr).toString(),`${text} at named-input.pl line ${line}.\n`);
  assert.equal(m.cpu.getState().registers.sp,0xfffe);assert.equal(m.memory.read(0xf000),0);
- assert.deepEqual(checkBankOwnership(m.memory,s,{unitRoots:[readU32(m.memory.peekCpu(s.M32_UNIT,4))]}).problems,[]);
+ assert.deepEqual(checkBankOwnership(m.memory,s,{machineRoots:true}).problems,[]);
 });
 for(const bytes of [new Uint8Array(),Uint8Array.of(1,0,0),Uint8Array.of(1,0,0,0,3,0,0,0,65,66)])test('Z80 loader detects truncated software frame '+bytes.length,()=>{
  const m=new PerlComputer({memory:loadBankImage(image),input:new ByteInput(bytes),maxTstates:20_000_000,traceLimit:0}).run();
  assert.equal(m.fault,null);assert.equal(m.exitCode,36);assert.equal(Buffer.from(m.stderr).toString(),'Z80 truncated source input at case.pl line 1.\n');
- assert.equal(m.memory.read(s.MM_FREE_COUNT)|m.memory.read(s.MM_FREE_COUNT+1)<<8,239);assert.equal(m.memory.mapping[8],8);
+ assert.equal(m.memory.mapping[8],8);
+ assert.deepEqual(checkBankOwnership(m.memory,s,{machineRoots:true}).problems,[]);
+ assert.equal(readU32(m.memory.peekCpu(s.M32_UNIT,4)),0);
+ assert.equal(readU32(m.memory.peekCpu(s.M32_COMPILER,4)),0);
+ assert.equal(readU32(m.memory.peekCpu(s.M32_EXECUTION,4)),0);
 });
 test('insufficient installed RAM fails through a Z80 status before parsing',()=>{
  const m=createBankMachine(image,'print 1;',{ramPages:17,traceLimit:0}).run();assert.equal(m.exitCode,1);assert.equal(m.stdout.length,0);assert.equal(m.phase,0);
