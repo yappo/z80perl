@@ -1,6 +1,6 @@
 # Perl Computerのメモリコントローラ設計案
 
-2026-09-29。**全体の設計と段階的な実装方針。実装開始は承認済み。** B0の試作・実測と具体的な選定は[B0契約](memory-bank-b0.md)、進捗は[B0記録](development/bank-b0.md)を優先する。以下の未測定という記述は全体設計を提示した時点の状態。 ユーザーが指定した目的は、今後のPerlと言語周辺の仮想ハードウェアを育てる土台を作ること。現在の配置を収めるだけの[旧案](development/planning/memory-bank-2026-09-29/initial-proposal.md)から設計の対象を広げる。
+2026-09-29の全体設計と段階的な実装方針。**現在の実装・進捗は[現行状態](current-status.md)と[B7受け入れ記録](development/bank-b7.md)を優先する。** B0の試作・実測と具体的な選定は[B0契約](memory-bank-b0.md)。以下の提案・未測定という記述は全体設計を提示した時点の状態。ユーザーが指定した目的は、今後のPerlと言語周辺の仮想ハードウェアを育てる土台を作ること。現在の配置を収めるだけの[旧案](development/planning/memory-bank-2026-09-29/initial-proposal.md)から設計の対象を広げた。
 
 実施順と確認条件は[実施計画](memory-bank-plan.md)、判断理由は[D080〜D084](design-decisions.md#d080-perl-computerの共通メモリ装置を設計する案)。以下の数値・インターフェイスは実装者の提案であり、ユーザーが指定した値ではない。
 

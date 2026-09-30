@@ -87,7 +87,7 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
     for(const r of scanned.rows){const b=r.bytes,name=buffer(u32(b,28));units.push({id:r.id,page:r.page,offset:r.offset,refcount:u32(b),name:name?text(name.bytes):'?',nameBufferId:u32(b,28),entry:u32(b,32),root:u32(b,36),sourceId:u32(b,24)});}
     const id=unitId??roots.M32_UNIT;selectedUnit=units.find(u=>u.id===id)??null;
     const unit=id?record('U32',id):null;
-    if(unit){const v=vector(u32(unit.bytes,4));for(const row of v?.rows??[]){const r=record('O32',u32(Uint8Array.from(row)));if(!r)continue;const b=r.bytes,loc=record('T32',u32(b,20));
+    if(unit){const v=vector(u32(unit.bytes,4));for(const row of v?.rows??[]){const opId=u32(Uint8Array.from(row));if(!opId)continue;const r=record('O32',opId);if(!r)continue;const b=r.bytes,loc=u32(b,20)?record('T32',u32(b,20)):null;
       ops.push({id:r.id,page:r.page,offset:r.offset,kind:u16(b),flags:u16(b,2),next:u32(b,4),child:u32(b,8),sibling:u32(b,12),operand:u32(b,16),location:u32(b,20),aux:u32(b,24),ownerSlot:u32(b,28),unit:id,line:loc?u32(loc.bytes,4):null});}
       if(v?.truncated)view.issues.add('OP display limit reached');
     }
@@ -105,7 +105,7 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
       if(space==='V32')values=rows.map(r=>{const b=r.bytes,tag=b[0],pv=tag===2?buffer(u32(b,8),u32(b,12),Math.min(u32(b,16),160)):null;
         return {id:r.id,page:r.page,offset:r.offset,tag,flags:b[1],refcount:u32(b,4),payload:u32(b,8),extra:u32(b,28),position:u32(b,12),length:u32(b,16),aux:u32(b,20),iv:(u16(b,8)<<16)>>16,
           preview:pv?text(pv.bytes):null,items:[3,4,6,10].includes(tag)?vector(u32(b,8)):null};});
-      if(space==='FN32')functions=rows.map(r=>{const b=r.bytes,name=buffer(u32(b,4));return {id:r.id,unit:u32(b),name:name?text(name.bytes):'?',entry:u32(b,12),root:u32(b,16),flags:u32(b,24)};});
+      if(space==='FN32')functions=rows.map(r=>{const b=r.bytes,anonymous=!!(u32(b,24)&1),nameId=u32(b,4),name=anonymous&&!nameId?null:buffer(nameId);return {id:r.id,unit:u32(b),name:name?text(name.bytes):anonymous?'(anonymous)':'?',entry:u32(b,12),root:u32(b,16),flags:u32(b,24)};});
     }
   }
   const ramPages=memory.profile.ranges.find(r=>r.kind==='ram').count;

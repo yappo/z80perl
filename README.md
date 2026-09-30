@@ -1,8 +1,8 @@
 # Z80 Perl
 
-最小の Perl 構文を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
+Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**標準CLI/Webはバンク付きABI24（B6）。B7の全体受け入れへ進行。** [現行仕様・検証・進行状態](docs/current-status.md)と[B6の起動・入力・観測契約](docs/memory-bank-b6.md)を参照。Z80で解析から実行まで行う。
+**メモリ基盤B0〜B7を完了。標準CLI/Webはバンク付きABI24。** [現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)、[B7受け入れ記録](docs/development/bank-b7.md)を参照。Z80で解析から実行まで行う。
 
 my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。将来の対象は **Class::Accessor::Lite 0.08（C::A::L）**。原本はまだ動かず、[M22以降の計画](docs/post-m21-implementation-plan.md)は未着手。strict/warningsは後段の目標。
 
@@ -19,6 +19,8 @@ npm start
 [http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。複数の名前付きソース、stdout/stderr、単位ごとのOP tree、CPU/物理メモリ、管理ID、値と呼出し/反復の状態を観測できる。サンプルからclosureやmap/grep/sort、[レコード加工例](examples/m21/records.pl)を選べる。
 
 既定RAMは256ページ（1 MiB）、実行上限は10億T-state。長い反復やsortには上限を増やす。「解析まで」「次のOP」「1 T-state」で止めて観測できる。表示は量を制限した部分結果であり、途中状態と完全な所有権検査を区別する。
+
+容量を広げた代償として、同じ代表5入力のCPU T-stateは旧配置の約19〜42倍になっている。ホストの所要時間とは別の指標である。入力と解析・実行別の実測は[B7の性能表](docs/development/bank-b7.md#現行imageの性能測定)を参照。
 
 「機械を保存」は対応する命令境界でCPU・メモリ・入力位置をJSONへ保存する。「機械を復帰」は同じimageで再開し、「電源リセット」はCPUと入力を先頭へ戻す。「実行記録」は読取り専用の観測記録。実ブラウザで確認した範囲と制約は[B6記録](docs/development/bank-b6.md)を参照。
 

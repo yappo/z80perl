@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {setTimeout as delay} from 'node:timers/promises';
 import {imageText,metadata,source} from './fixture.mjs';
+const deadline=Number(process.env.BANK_WORKER_TEST_DEADLINE_MS??60000);
+if(!Number.isSafeInteger(deadline)||deadline<1000||deadline>600000)throw Error('Invalid Worker test host deadline');
 
 function worker(){
   const messages=[],timers=new Set();
@@ -16,14 +18,15 @@ function worker(){
     clearTimeout:id=>{clearTimeout(id);timers.delete(id);}});
   new vm.Script(fs.readFileSync('build/web/worker.js','utf8')).runInContext(context);
   return {messages,send:data=>context.onmessage({data}),close:()=>{for(const t of timers)clearTimeout(t);},
-    async wait(predicate){const start=performance.now();while(performance.now()-start<60000){const found=messages.find(predicate);if(found)return found;const err=messages.find(m=>m.type==='error');if(err)throw Error(err.message);await delay(10);}throw Error('Worker test deadline exceeded');}};
+    async wait(predicate){const start=performance.now();while(performance.now()-start<deadline){const found=messages.find(predicate);if(found)return found;const err=messages.find(m=>m.type==='error');if(err)throw Error(err.message);await delay(10);}const last=messages.filter(m=>m.type==='snapshot').at(-1);throw Error('Worker test host deadline exceeded: '+JSON.stringify({deadline,status:last?.result.status,tstates:last?.result.tstates,pauseReason:last?.result.pauseReason}));}};
 }
 
 test('worker new, compile, boundary, save, restore and resume retain the shared machine state',async()=>{
-  const w=worker();try{
+  const w=worker(),start=performance.now();try{
     await w.send({type:'init'});assert(w.messages.some(m=>m.type==='ready'));
     await w.send({type:'new',job:1,sources:[source('print "worker";')],ramPages:64,maxTstates:30_000_000,mode:'compile'});
     const compiled=await w.wait(m=>m.type==='snapshot'&&m.result.pauseReason==='compile');assert.equal(compiled.result.stdout,'');
+    console.log(JSON.stringify({workerStage:'compiled',tstates:compiled.result.tstates,wallMilliseconds:performance.now()-start,hostDeadline:deadline}));
     await w.send({type:'resume',job:1,mode:'boundary'});
     await w.wait(m=>m.type==='snapshot'&&m.result.pauseReason==='boundary');
     await w.send({type:'save',job:1});const saved=await w.wait(m=>m.type==='saved');
@@ -32,6 +35,7 @@ test('worker new, compile, boundary, save, restore and resume retain the shared 
     const restored=await w.wait(m=>m.type==='snapshot'&&m.job===2);assert.equal(restored.result.status,'paused');assert.equal(restored.result.stdout,'');
     await w.send({type:'resume',job:2,mode:'run'});const resumed=await w.wait(m=>m.type==='snapshot'&&m.job===2&&m.result.status==='normal');
     assert.deepEqual(resumed.result,original.result);assert.equal(resumed.result.stdout,'worker');
+    console.log(JSON.stringify({workerStage:'resumed',tstates:resumed.result.tstates,wallMilliseconds:performance.now()-start,hostDeadline:deadline}));
   }finally{w.close();}
 });
 

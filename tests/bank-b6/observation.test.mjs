@@ -33,3 +33,20 @@ test('raw CPU and physical views agree through mappings and do not remap',async(
   assert(cpu.capacity.codeBytes>0&&cpu.capacity.tableBytes>0);assert(cpu.ops.every(o=>Number.isInteger(o.page)&&Number.isInteger(o.id)&&o.unit===cpu.selectedUnit.id));
   for(const row of cpu.namespaces)assert.equal(row.recordBytes,row.count*({U32:64,FN32:64,T32:16}[row.space]??32));
 });
+
+test('absent OP locations, collected OP slots and anonymous names are valid display states',async()=>{
+ for(const [code,out] of [['print "";',''],['my $f=sub{1};print $f->();','1'],['my $s="";print $s;',''],['print 1+2;','3']]){
+  const a=await ExecutionSession.create(metadata,imageText,[source(code)]),r=run(a);
+  assert.equal(r.status,'normal');assert.equal(r.stdout,out);assert.deepEqual(r.issues,[]);
+  assert(r.ops.every(o=>o.id>0));
+  if(code.includes('sub{'))assert.equal(r.functions[0].name,'(anonymous)');
+ }
+});
+
+test('a missing nonzero location still produces an observation issue',async()=>{
+ const a=await ExecutionSession.create(metadata,imageText,[source('print 3;')]),r=run(a);
+ assert.deepEqual(r.issues,[]);
+ const op=r.ops[0];a.machine.memory.load(op.page,op.offset+20,Uint8Array.of(255,255,255,255));
+ const observed=a.observe();assert(observed.issues.includes('Managed ID is not published'));
+ assert.equal(observed.stdout,r.stdout);assert.equal(observed.status,r.status);
+});
