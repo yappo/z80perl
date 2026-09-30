@@ -8,6 +8,7 @@
 |---|---|
 | 今回の実装・検証・残る作業 | [B7受け入れ記録](development/bank-b7.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[今回の契約変更](review-corrections.md) |
+| 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
 | 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。実装は未着手 |

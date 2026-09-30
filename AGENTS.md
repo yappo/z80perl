@@ -1,5 +1,7 @@
 # このプロジェクトで維持する決定
 
+- メモリ基盤の所要時間分析: ユーザーが理由のレポートとPR #2への追加コミットを依頼した。このレポートには具体的な日付・時刻を載せず、経過時間・コミットID・相対時間で示す。`docs/development/memory-bank-work-duration.md`と`docs/development/results/memory-bank-duration/measurements.json`を参照。記録上の長い区間はB4の15時間58分46秒で、利用上限による中断2時間7分21秒を含む。B5のコミット間隔23分53秒にはB4中の事前準備を含められないため、B5の全工数とは説明しない。並行したログ時間を足して専有工数を作らない。
+
 - 2026-09-30 のB7完了: ABI24/image `27e7bd42`の全1,706原本を完了し、未解決の移行差0（出力/終了一致1703、識別子の差2、D119による旧誤り修正1）を確認した。固定Perlは一致1510、識別子の差2、相違/参照未完了194で、原本ごとの分類はB4から変更なし。新checkout全4,105試験、59生成物・33 ROMページ・実行入力950ファイルのfingerprint一致、旧容量17原本、性能7入力も成功。成果は`docs/development/results/bank-b7/`、要約と制約は`docs/development/bank-b7.md`、理由D123。B0〜B7をPR #2で管理し、段階ごとの通常コミットを維持する。性能19.07〜42.11倍、PV65537 Bの動的ピーク360448 Bを記録した。ブラウザfile picker復帰とdownload完了は未確認で、回避・再試行しない。M22以降とmergeはユーザーの次の指示を待つ。以下の検証中表記は当時の履歴。
 
 - 2026-09-30 のB7続報: 最終snapshotの新checkoutで全4,105試験（依存397、旧言語1711、B0 88、現行bank 1649、分割ROM235、CLI/Web25）が成功した。59生成物のhash・33 ROMページ・実行入力950ファイルのfingerprintが一致し、専用の一時checkoutは削除済み。結果は`build/bank/b7/reproduction-final/report.json`、記録は`docs/development/bank-b7.md`。残る実行検証は全1,706原本の比較で、完了済みの全回帰を再実行しない。実行入力は固定したまま全原本・成果保存・公開確認を完了し、B7を通常commit/pushする。PR #2はmain向けでopen、既存headはB6の`b39aa91`。ブラウザfile picker復帰の中止、M22/mergeの対象外指定は維持する。
