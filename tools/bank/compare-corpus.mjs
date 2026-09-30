@@ -4,6 +4,8 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {createBankMachine} from './run.mjs';
 import {scheduleCorpus} from './corpus-schedule.mjs';
+import {gunzipSync} from 'node:zlib';
+import {corpusCosts} from './corpus-costs.mjs';
 
 const shard=Number(process.argv[2]??0),shards=Number(process.argv[3]??1);
 if(!Number.isInteger(shard)||!Number.isInteger(shards)||shards<1||shard<0||shard>=shards)throw Error('Expected shard index and count');
@@ -29,7 +31,11 @@ const excludedReports=skipReports.map(p=>{
 });
 const assignedElsewhere=new Set(excludedReports.flatMap(({report})=>report.results.map(r=>r.source)));
 const schedule=process.env.BANK_SCHEDULE??'round-robin';
-const assignment=scheduleCorpus(corpus.filter(c=>!obsoleteCapacity.has(c.code)),shards,{mode:schedule,excluded:assignedElsewhere});
+const costPath=process.env.BANK_COST_REPORT;
+const costBytes=costPath?fs.readFileSync(costPath):null;
+const inputs=corpus.filter(c=>!obsoleteCapacity.has(c.code));
+const measuredCosts=costBytes?corpusCosts(inputs,JSON.parse(costPath.endsWith('.gz')?gunzipSync(costBytes):costBytes)):new Map();
+const assignment=scheduleCorpus(inputs,shards,{mode:schedule,excluded:assignedElsewhere,measuredCosts});
 const selected=assignment.groups[shard];
 const retry=process.env.BANK_RETRY?new Set(JSON.parse(fs.readFileSync(process.env.BANK_RETRY)).results.filter(c=>!c.passed).map(c=>c.source)):null;
 const output=process.env.BANK_REPORT??`build/bank/corpus-${shard}-of-${shards}.json`,progress=output.replace(/\.json$/,'.jsonl');fs.writeFileSync(progress,'');
@@ -56,7 +62,8 @@ try{
   await new Promise(resolve=>setImmediate(resolve));if(interrupted)break;
  }
 }finally{fs.rmSync(temporary,{recursive:true});fs.writeFileSync(output,JSON.stringify({imageSha256:hash(imageText),maxTstates,corpus:corpus.length,shard,shards,skipReports,
- schedule,estimatedTstates:assignment.costs[shard],assignment:selected.map(c=>({sha256:hash(c.source),estimatedTstates:c.tstates??1})),
+ schedule,costReport:costPath?{path:costPath,sha256:hash(costBytes)}:null,
+ estimatedTstates:assignment.costs[shard],assignment:selected.map(c=>({sha256:hash(c.source),estimatedTstates:measuredCosts.get(c.source)??c.tstates??1})),
  exclusionReports:excludedReports.map(({path,sha256})=>({path,sha256})),
  expectedCount:retry?selected.filter(c=>retry.has(c.source)).length:selected.length,interrupted,excludedCapacity:excluded.map(c=>({source:c.source,name:c.name,code:c.code,file:c.file})),count:results.length,failures:results.filter(r=>!r.passed).length,referenceMatched:results.filter(r=>r.referenceMatched).length,results},null,2)+'\n');}
 console.log(`${results.length} comparisons; ${results.filter(r=>!r.passed).length} differences`);

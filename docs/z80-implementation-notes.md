@@ -384,3 +384,11 @@ ABI23では、常駐ROM271 Bにreset・bank gate・搭載量descriptorを置き�
 ホストのUIはCPUアドレス、物理ページ/offset、管理IDを分けて表示する。MM_MAP5/MM_GET5は各ROM組に複製されるため、PCのシンボル解決も実際の物理ページを使う。表示のためにOUTで窓を書き換えたり、INでFIFOを消費したりしない。
 
 2個のOUTの間では選択値の一部だけが更新されている。その命令境界を保存し、残るOUTをZ80で実行して続行が一致することを検証した。装置にatomicな一括更新を加えていないことを説明できる。命令途中の表示と、queueが空の保存可能境界は区別する。根拠はD122、[B6契約](memory-bank-b6.md)、[記録](development/bank-b6.md)。B6は表示用metadataを追加したが、B5からROMの実行byteを変更していない。
+
+### B7：転送命令の費用と管理表の容量を実測する
+
+buffer backendの実ROMのPC範囲と窓7への書込みを照合して、LDIR/LDDRの転送とfillの完了byteを数える。8,194 Bのfillと、重複範囲を前後へ8,193 Bずつコピーするprobeで、8,194/16,386 byteを検出した。全memory-write回数にはCPU stack・descriptor・ID表等も含まれるため、同じ数値として扱わない。観測あり/なしで全CPU・物理メモリ・出力・I/Oが一致することも検証した。
+
+容量も、Z80のbitmap・smallページのslot・ID表・bufferのページ列を別々に読み、全使用ページの内訳が合うことを確認する。namespaceの4段表は、保持する値が少なくても管理領域を要する。短い二変数加算の解析完了時は、動的73,728 BのうちID表32,768 B、空きslot21,392 B、smallページ末尾11,264 Bだった。空きslotは同classで再利用できるが、全ページとしては使えない。実測の意味・phaseの内訳・残る性能費用はD123と[B7記録](development/bank-b7.md)へ保存する。Z80のソフトウェア処理をホストや装置へ代行させた測定ではない。
+
+B7の最終確認は全4,105試験・1,706原本・33 ROMページの一致。同じ代表5入力は旧配置の約19〜42倍の総T-stateだった。64要素sortの選択byte書込み18,428,616回に対し、buffer copyは3,327 B、fillは202,704 Bであり、全memory-write 94,249,445 Bとは異なる。これらをCPU時間の内訳と取り違えず、詳細と原本は[B7保存成果](development/results/bank-b7/README.md)へ残す。

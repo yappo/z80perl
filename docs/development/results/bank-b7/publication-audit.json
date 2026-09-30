@@ -1,0 +1,30 @@
+{
+  "purpose": "Public evidence audit: remove remaining OS temporary paths after the initial collector. Original execution reports remain under build/bank/b7; test inputs, results, and executable sources are unchanged.",
+  "rule": "/(?:private/)?var/folders/ followed by non-whitespace path text becomes <temporary-path>",
+  "files": [
+    {
+      "file": "initial-all.log.gz",
+      "replacements": 1,
+      "beforeSha256": "2bbc3b5a582cba7ff7a3fa8cb58c298449df2bf0e1b2b8ef6338e12f448ee9b5",
+      "afterSha256": "1d85c7758a8ed8f2fff11f5dc10d6dda46c788bbfb7eee65573f6264a2798e54"
+    },
+    {
+      "file": "reproduction/07-all-tests.log.gz",
+      "replacements": 1,
+      "beforeSha256": "2f5d345dd48a1075fad09bdc543a0dd1bda522e62149650dd11e626166a61135",
+      "afterSha256": "0ed0e39178c249ba189c6abea7449422d8f3a59ef642e300c5c9fa1bab0867cd"
+    },
+    {
+      "file": "reproduction-final/02-all-tests.log.gz",
+      "replacements": 1,
+      "beforeSha256": "0d9c180f1c2c48a49305bfcc0491387024a5359f27156b82bbb967cf48469521",
+      "afterSha256": "d31e887b3885f5ab8f73afe6a8168493e3f150a5d9f3fb29079921edd7cdce3d"
+    },
+    {
+      "file": "reproduction-intermediate/02-all-tests.log.gz",
+      "replacements": 1,
+      "beforeSha256": "daab2a3d4b76fb58ec0ab150f96be6121caad37fa352fdfa21251db92964d450",
+      "afterSha256": "104ab7a15d53e43e38e4b0398a0f59edaab0b87770343e23e701242a18d41137"
+    }
+  ]
+}

@@ -1,17 +1,17 @@
 # 現在の実装と記録の入口
 
-更新: 2026-09-30。**メモリ基盤B6完了、標準CLI/WebはABI24。B7の全体受け入れへ進む。** 入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。旧ABI21は移行比較の試験fixtureとして残る。
+更新: 2026-09-30。**メモリ基盤B0〜B7完了、標準CLI/WebはABI24。** 入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。旧ABI21は移行比較の試験fixtureとして残る。
 
 ## 今読む文書
 
 | 知りたいこと | 入口 |
 |---|---|
-| 今回の実装・検証・残る作業 | [B6契約](memory-bank-b6.md) / [B6実施記録](development/bank-b6.md) |
+| 今回の実装・検証・残る作業 | [B7受け入れ記録](development/bank-b7.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[今回の契約変更](review-corrections.md) |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
 | 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。実装は未着手 |
-| Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。[B5の追加単位と解析状態](development/bank-b5.md)まで検証済み。B6以降を自律実施中 |
+| Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
 ## 対応範囲
@@ -34,7 +34,7 @@
 
 ## 現在の進行
 
-ユーザーの指定に従い、B1〜B7を検証・記録し、フェーズ全体の完了後に通常コミットして[PR #2](https://github.com/yappo/z80perl/pull/2)へ反映する。ブランチは`codex/memory-controller`。M22以降とPRのmergeは今回の範囲に含めない。
+ユーザーの自律実施指定に従い、B1〜B7の実装・検証・記録を完了した。フェーズごとの通常コミットで[PR #2](https://github.com/yappo/z80perl/pull/2)へ反映する。ブランチは`codex/memory-controller`。M22以降とPRのmergeは今回の範囲に含めない。
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
@@ -45,11 +45,15 @@
 | B4 | 全94 OP入口と148種類の意味処理を管理値・管理状態へ接続し、実ソースから解析・実行。1,706原本の比較で未解決の移行差0、旧容量17件・代表性能5件・所有者検査を完了。[記録](development/bank-b4.md) |
 | B5 | ABI24で追加51件・関連210件、長いソース/3単位/未完了parserへの復帰を検証。[記録](development/bank-b5.md) / [保存成果](development/results/bank-b5/README.md) |
 | B6 | 標準CLI/Web、bounded観測、命令境界保存。23件+関連74件と実ブラウザの確認範囲を[記録](development/bank-b6.md)・[保存成果](development/results/bank-b6/README.md)へ保存 |
-| B7 | 基盤全体の受け入れ。未着手 |
+| B7 | 新checkoutの4,105試験・59生成物と33 ROMページの一致、旧容量17原本・性能7入力が成功。全1,706原本の未解決の移行差は0。[記録](development/bank-b7.md)。実ブラウザ/CLIの統合例は全観測一致、固定Perlとも出力一致 |
 
-B4の新しい常駐入口は旧処理系を含まないABI23、33物理ROMページ。重要処理はZ80命令で行い、メモリ装置は単純な選択レジスタ、入力装置はbyte FIFOである。B4保存イメージは`0ad94e9cd149c6775893aec834eebd8214b5eb8c1da8d318936d6e204e19e128`。旧イメージ8259051bの再構築一致はその時点の記録として保持する。
+標準imageはABI24、33物理ROMページである。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
 
-検索改善前の全体1,537件は成功した。その後、ID検索を改善し、ソース比較で見つけた複数行warn/dieの行番号を修正した。検索改善版BDFの全体1,543件も成功した。最新版0adで1,706原本の移行比較を完了した。出力・終了一致1,703件、参照同一性2件、旧誤りの修正1件で、未解決の移行差は0。固定Perlは出力・正常/異常一致1,510件、同一性2件、相違/参照未完了194件であり、全互換とは扱わない。[保存成果](development/results/bank-b4/README.md)に原本と生結果を残した。代表5入力の性能測定は完了し、旧ABI21に対して総T-stateは約18.9〜42.1倍だった。旧容量条件17件はこの最新版でも固定Perlと一致し、所有者検査も成功した。8259051bの分割ROM部品233件、診断位置8件、起動・診断19件は成功。その後に見つかったレキシカルの優先順位・関数定義の公開順・警告を修正し、最新版で集中46件と、関数情報・呼出し・定数評価の回帰185件が成功した。旧イメージの成功を最新版の全体成功へ置き換えない。途中の接続順・不具合・各時点の試験件数は[B4実施記録](development/bank-b4.md)に保持する。
+B7では、旧容量制限17原本と性能測定7入力が固定Perlと一致し、所有者検査にも成功した。同一の代表5入力は、旧ABI21に対して総T-stateが約19.07〜42.11倍である。65,537 BのPVを解析した入力の動的RAMピークは360,448 Bだった。新checkoutの4,105試験と生成物一致、全1,706原本の比較を完了した。移行前との出力・終了一致1,703件、参照の識別子の差2件、旧誤りの修正1件で、未解決の移行差は0。固定Perlは一致1,510件、識別子の差2件、相違/参照未完了194件で、全互換とは扱わない。測定の定義と生結果への入口は[B7記録](development/bank-b7.md)を参照する。
+
+最終の[保存成果](development/results/bank-b7/README.md)に原本・測定・再構築・初回失敗の記録を残した。実ブラウザのファイル選択による復帰とdownload完了は未確認で、CLI/共有codec/Workerの検証済み範囲と区別する。
+
+B4の各imageの試験件数・途中の不具合・性能は[B4記録](development/bank-b4.md)と[保存成果](development/results/bank-b4/README.md)に残す。過去のimageでの成功数を、現在のABI24の結果へ繰り越さない。
 
 直前の言語仕様はPR #1からmain `56ccc34`へ統合済み。修正の最終結果は[対応結果](reviews/z80perl-2026-09-29/completion.md)。メモリ基盤の目的・範囲と完了条件は[設計](perl-computer-memory-controller.md)・[実施計画](memory-bank-plan.md)を参照する。
 
