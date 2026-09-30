@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 execFileSync('python3', ['tools/m20/generate_tables.py'], { stdio: 'inherit' });
 await build({ entryPoints:['tools/m20/index.mjs'], bundle:true, platform:'node', format:'esm',
   target:'node22', outfile:'build/m20/tools.mjs' });
-await build({entryPoints:['web/session.mjs'],bundle:true,platform:'node',format:'esm',target:'node22',outfile:'build/m20/session.mjs'});
+await build({entryPoints:['tools/m20/session.mjs'],bundle:true,platform:'node',format:'esm',target:'node22',outfile:'build/m20/session.mjs'});
 const {assembleFile,symbolsOf,writeArtifacts}=await import('../../build/m20/tools.mjs');
 const image=assembleFile('runtime/m20.asm'),s=symbolsOf(image);
 if(s.M20_COMPILE_EXTENSION_END>s.HEAP_END || s.M14_TABLE_REGION_END>s.PAD_SAVE_END || s.M20_LOOP_CODE_START<s.HEAP_END || s.M20_EXTENSION_END>s.CPU_STACK_MIN || s.RUNTIME_END>0x2000 || s.M2_CODE_END>s.HEAP_BASE || s.M20_LOOP_CODE_END>s.SOURCE_BASE) throw Error('M20 region overflow');

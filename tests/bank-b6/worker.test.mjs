@@ -1,0 +1,49 @@
+// Exercise the actual bundled worker protocol in an isolated Node context.
+// This does not upload a file or bypass browser permission checks.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {setTimeout as delay} from 'node:timers/promises';
+import {imageText,metadata,source} from './fixture.mjs';
+
+function worker(){
+  const messages=[],timers=new Set();
+  const context=vm.createContext({onmessage:null,postMessage:m=>messages.push(structuredClone(m)),
+    fetch:async url=>new Response(url==='./runtime.json'?JSON.stringify(metadata):imageText),
+    crypto,performance,TextEncoder,TextDecoder,Uint8Array,Uint16Array,Uint32Array,DataView,structuredClone,
+    setTimeout:fn=>{const id=setTimeout(()=>{timers.delete(id);fn();},0);timers.add(id);return id;},
+    clearTimeout:id=>{clearTimeout(id);timers.delete(id);}});
+  new vm.Script(fs.readFileSync('build/web/worker.js','utf8')).runInContext(context);
+  return {messages,send:data=>context.onmessage({data}),close:()=>{for(const t of timers)clearTimeout(t);},
+    async wait(predicate){const start=performance.now();while(performance.now()-start<60000){const found=messages.find(predicate);if(found)return found;const err=messages.find(m=>m.type==='error');if(err)throw Error(err.message);await delay(10);}throw Error('Worker test deadline exceeded');}};
+}
+
+test('worker new, compile, boundary, save, restore and resume retain the shared machine state',async()=>{
+  const w=worker();try{
+    await w.send({type:'init'});assert(w.messages.some(m=>m.type==='ready'));
+    await w.send({type:'new',job:1,sources:[source('print "worker";')],ramPages:64,maxTstates:30_000_000,mode:'compile'});
+    const compiled=await w.wait(m=>m.type==='snapshot'&&m.result.pauseReason==='compile');assert.equal(compiled.result.stdout,'');
+    await w.send({type:'resume',job:1,mode:'boundary'});
+    await w.wait(m=>m.type==='snapshot'&&m.result.pauseReason==='boundary');
+    await w.send({type:'save',job:1});const saved=await w.wait(m=>m.type==='saved');
+    await w.send({type:'resume',job:1,mode:'run'});const original=await w.wait(m=>m.type==='snapshot'&&m.job===1&&m.result.status==='normal');
+    await w.send({type:'restore',job:2,saved:saved.saved});
+    const restored=await w.wait(m=>m.type==='snapshot'&&m.job===2);assert.equal(restored.result.status,'paused');assert.equal(restored.result.stdout,'');
+    await w.send({type:'resume',job:2,mode:'run'});const resumed=await w.wait(m=>m.type==='snapshot'&&m.job===2&&m.result.status==='normal');
+    assert.deepEqual(resumed.result,original.result);assert.equal(resumed.result.stdout,'worker');
+  }finally{w.close();}
+});
+
+test('a new job supersedes pending initialization and stale commands cannot advance it',async()=>{
+  const w=worker();try{
+    await w.send({type:'init'});
+    const first=w.send({type:'new',job:1,sources:[source('print "old";')],mode:'compile'});
+    const second=w.send({type:'new',job:2,sources:[source('print "new";')],mode:'tstate'});
+    await Promise.all([first,second]);
+    const r=await w.wait(m=>m.type==='snapshot'&&m.job===2&&m.result.status==='paused');assert.equal(r.result.tstates,1);
+    assert(!w.messages.some(m=>m.type==='snapshot'&&m.job===1));
+    const count=w.messages.length;await w.send({type:'resume',job:1,mode:'run'});assert.equal(w.messages.length,count);
+    await w.send({type:'reset',job:2});assert.equal(w.messages.at(-1).result.tstates,0);
+  }finally{w.close();}
+});

@@ -5,12 +5,12 @@ import { ByteInput } from './byte-input.mjs';
 
 export class PerlComputer {
   constructor({ memory = new MemoryController(standardMemoryProfile()), entry = 0,
-    maxTstates = 20_000_000, traceLimit = 4096, readIo = null, observeBus = null, input = new ByteInput() } = {}) {
+    maxTstates = 20_000_000, traceLimit = 4096, readIo = null, observeBus = null, observePhase = null, input = new ByteInput() } = {}) {
     if (!(memory instanceof MemoryController) || !(input instanceof ByteInput) || !Number.isInteger(entry) || entry < 0 || entry > 65535 ||
         !Number.isSafeInteger(maxTstates) || maxTstates < 1 || !Number.isSafeInteger(traceLimit) || traceLimit < 0) throw Error('Invalid machine configuration');
     this.memory = memory;
     this.input = input;
-    this.options = { maxTstates, traceLimit, readIo, observeBus };
+    this.options = { maxTstates, traceLimit, readIo, observeBus, observePhase };
     this.cpu = new Z80Cpu({ strictUnsupportedOpcodes: true });
     const initial = this.cpu.getState(); initial.registers.pc = entry; this.cpu.loadState(initial);
     this.clearObservation();
@@ -53,7 +53,12 @@ export class PerlComputer {
             const { registers, tstates } = this.cpu.getState();
             this.trace.push({ id: this.traceLow + value * 256 + this.traceUpper * 65536 + this.traceTop * 16777216, tstates, pc: registers.pc, cpuSp: registers.sp });
           }
-        } else if (port === 0xf5) { this.phase = value; this.phases.push({ phase: value, tstates: this.cpu.getState().tstates }); }
+        } else if (port === 0xf5) {
+          this.phase = value;
+          const event = { phase: value, tstates: this.cpu.getState().tstates };
+          this.phases.push(event);
+          this.options.observePhase?.(event);
+        }
         else if (port === 0xf8) this.traceUpper = value;
         else if (port === 0xf9) this.traceTop = value;
         if (this.io.length < this.options.traceLimit || this.options.observeBus) {

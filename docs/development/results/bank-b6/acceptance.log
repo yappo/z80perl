@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: display limits bound walks and bytes for huge lengths and partially published directories
+ok 1 - display limits bound walks and bytes for huge lengths and partially published directories
+  ---
+  duration_ms: 2354.8895
+  type: 'test'
+  ...
+# Subtest: symbols are resolved from the selected physical page, including every duplicated I/O helper
+ok 2 - symbols are resolved from the selected physical page, including every duplicated I/O helper
+  ---
+  duration_ms: 6.107792
+  type: 'test'
+  ...
+# Subtest: raw CPU and physical views agree through mappings and do not remap
+ok 3 - raw CPU and physical views agree through mappings and do not remap
+  ---
+  duration_ms: 699.339667
+  type: 'test'
+  ...
+# Subtest: CLI and browser entry use identical byte input, output, termination and machine state
+ok 4 - CLI and browser entry use identical byte input, output, termination and machine state
+  ---
+  duration_ms: 5878.869083
+  type: 'test'
+  ...
+# Subtest: same source names retain distinct hashes and units across successful inputs and retained closure
+ok 5 - same source names retain distinct hashes and units across successful inputs and retained closure
+  ---
+  duration_ms: 2557.400625
+  type: 'test'
+  ...
+# Subtest: compile pause precedes execution, each OP step observes a new start, and one T-state advances exactly one
+ok 6 - compile pause precedes execution, each OP step observes a new start, and one T-state advances exactly one
+  ---
+  duration_ms: 1319.325708
+  type: 'test'
+  ...
+# Subtest: runtime failure can be observed without changing machine or input
+ok 7 - runtime failure can be observed without changing machine or input
+  ---
+  duration_ms: 926.42175
+  type: 'test'
+  ...
+# Subtest: parse failure can be observed without changing machine or input
+ok 8 - parse failure can be observed without changing machine or input
+  ---
+  duration_ms: 441.80725
+  type: 'test'
+  ...
+# Subtest: timeout can be observed without changing machine or input
+ok 9 - timeout can be observed without changing machine or input
+  ---
+  duration_ms: 1301.120292
+  type: 'test'
+  ...
+# Subtest: arbitrary T-state observations have no bus effects, including active FIFO reads and partial OP writes
+ok 10 - arbitrary T-state observations have no bus effects, including active FIFO reads and partial OP writes
+  ---
+  duration_ms: 1224.444
+  type: 'test'
+  ...
+# Subtest: power reset retains RAM bytes but resets CPU, input and display associations
+ok 11 - power reset retains RAM bytes but resets CPU, input and display associations
+  ---
+  duration_ms: 1696.268375
+  type: 'test'
+  ...
+# Subtest: structural RAM minimum differs from Z80 dynamic allocation failure
+ok 12 - structural RAM minimum differs from Z80 dynamic allocation failure
+  ---
+  duration_ms: 34.978125
+  type: 'test'
+  ...
+# Subtest: incompatible runtime configuration is rejected before any CPU is created
+ok 13 - incompatible runtime configuration is rejected before any CPU is created
+  ---
+  duration_ms: 9.095166
+  type: 'test'
+  ...
+# Subtest: CLI saves after compile at the next instruction boundary and resumes the same input
+ok 14 - CLI saves after compile at the next instruction boundary and resumes the same input
+  ---
+  duration_ms: 1249.196167
+  type: 'test'
+  ...
+# Subtest: source byte identity has no old 4096-byte frontend limit; multiple installed RAM sizes work
+ok 15 - source byte identity has no old 4096-byte frontend limit; multiple installed RAM sizes work
+  ---
+  duration_ms: 5528.752083
+  type: 'test'
+  ...
+# Subtest: CLI reports timeout as failure even after the CPU emitted a zero exit byte
+ok 16 - CLI reports timeout as failure even after the CPU emitted a zero exit byte
+  ---
+  duration_ms: 1664.537125
+  type: 'test'
+  ...
+# Subtest: CLI rejects a replaced ROM against the build manifest before execution
+ok 17 - CLI rejects a replaced ROM against the build manifest before execution
+  ---
+  duration_ms: 64.303708
+  type: 'test'
+  ...
+# Subtest: JSON round trip resumes exactly, retaining typed pages, input cursor, source units and write counts
+ok 18 - JSON round trip resumes exactly, retaining typed pages, input cursor, source units and write counts
+  ---
+  duration_ms: 3105.109334
+  type: 'test'
+  ...
+# Subtest: snapshot codec retains an incomplete two-OUT selector setting, not an atomic transaction
+ok 19 - snapshot codec retains an incomplete two-OUT selector setting, not an atomic transaction
+  ---
+  duration_ms: 60.089458
+  type: 'test'
+  ...
+# Subtest: snapshot rejects corruption, foreign ROM, configuration, unsupported boundaries and source changes
+ok 20 - snapshot rejects corruption, foreign ROM, configuration, unsupported boundaries and source changes
+  ---
+  duration_ms: 323.852667
+  type: 'test'
+  ...
+# Subtest: snapshot preserves already emitted output and resumes without replaying consumed source bytes
+ok 21 - snapshot preserves already emitted output and resumes without replaying consumed source bytes
+  ---
+  duration_ms: 2510.288083
+  type: 'test'
+  ...
+# Subtest: worker new, compile, boundary, save, restore and resume retain the shared machine state
+ok 22 - worker new, compile, boundary, save, restore and resume retain the shared machine state
+  ---
+  duration_ms: 12499.129959
+  type: 'test'
+  ...
+# Subtest: a new job supersedes pending initialization and stale commands cannot advance it
+ok 23 - a new job supersedes pending initialization and stale commands cannot advance it
+  ---
+  duration_ms: 64.299375
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23984.784791

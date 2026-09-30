@@ -13,5 +13,10 @@ if(boot.symbols.BANK_CALL!==image.symbols.BANK_CALL)throw Error('Resident gatewa
 image.pages.splice(0,2,...boot.pages);
 image.symbols=boot.symbols;
 const fs=await import('node:fs');
-fs.writeFileSync('build/bank/runtime/image.json',JSON.stringify(image)+'\n');
+const imageText=JSON.stringify(image)+'\n';
+fs.writeFileSync('build/bank/runtime/image.json',imageText);
+const {createHash}=await import('node:crypto');
+fs.writeFileSync('build/bank/runtime/runtime.json',JSON.stringify({version:1,machine:'perl-computer',abi:image.abi,
+  imageSha256:createHash('sha256').update(imageText).digest('hex'),
+  perl:JSON.parse(fs.readFileSync('reference-perl.json')).version},null,2)+'\n');
 console.log(`Bank image: ${image.pages.length} physical ROM pages; resident ${image.placements[0].bytes} bytes`);

@@ -1,12 +1,12 @@
 # 現在の実装と記録の入口
 
-更新: 2026-09-30。**標準CLI/WebはABI21、メモリ基盤はB5まで完了（ABI24）、B6へ進行。** 標準入口は `runtime/m20.asm`、文法は `grammar/perly-m20.y`。新しい経路は `runtime/bank/` と `tools/bank/` にある。標準経路の切替はB6で行う。
+更新: 2026-09-30。**メモリ基盤B6完了、標準CLI/WebはABI24。B7の全体受け入れへ進む。** 入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。旧ABI21は移行比較の試験fixtureとして残る。
 
 ## 今読む文書
 
 | 知りたいこと | 入口 |
 |---|---|
-| 今回の実装・検証・残る作業 | [B5契約](memory-bank-b5.md) / [B5実施記録](development/bank-b5.md) |
+| 今回の実装・検証・残る作業 | [B6契約](memory-bank-b6.md) / [B6実施記録](development/bank-b6.md) |
 | 対応する言語 | 下の対応表と[今回の契約変更](review-corrections.md) |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
@@ -44,7 +44,8 @@
 | B3 | Z80のページ・小レコード・ID・buffer管理。150件と20 ROMページ再構築一致。`f269b26`へ通常コミット・push。[記録](development/bank-b3.md) |
 | B4 | 全94 OP入口と148種類の意味処理を管理値・管理状態へ接続し、実ソースから解析・実行。1,706原本の比較で未解決の移行差0、旧容量17件・代表性能5件・所有者検査を完了。[記録](development/bank-b4.md) |
 | B5 | ABI24で追加51件・関連210件、長いソース/3単位/未完了parserへの復帰を検証。[記録](development/bank-b5.md) / [保存成果](development/results/bank-b5/README.md) |
-| B6〜B7 | 標準CLI/Web、基盤全体の受け入れ。未着手 |
+| B6 | 標準CLI/Web、bounded観測、命令境界保存。23件+関連74件と実ブラウザの確認範囲を[記録](development/bank-b6.md)・[保存成果](development/results/bank-b6/README.md)へ保存 |
+| B7 | 基盤全体の受け入れ。未着手 |
 
 B4の新しい常駐入口は旧処理系を含まないABI23、33物理ROMページ。重要処理はZ80命令で行い、メモリ装置は単純な選択レジスタ、入力装置はbyte FIFOである。B4保存イメージは`0ad94e9cd149c6775893aec834eebd8214b5eb8c1da8d318936d6e204e19e128`。旧イメージ8259051bの再構築一致はその時点の記録として保持する。
 
@@ -59,7 +60,8 @@ B4の新しい常駐入口は旧処理系を含まないABI23、33物理ROMペ�
 - `npm run build:bank` / `node tools/bank/run.mjs 'print 7;'`: ABI24の構築と実ソース実行。
 - `npm run test:bank`: 新しい装置・管理部品・parser/runopsと分割ROMの試験。
 - `npm run test:bank-b0`: Z80によるメモリバンク試作の検証。
-- `node tools/m21/record.mjs`: 現行の測定を `build/` へ生成。
+- `node tools/bank/cli.mjs`: 標準CLI。名前付きの複数ソース、構成、観測JSON、保存/復帰に対応。
+- `node tools/m21/record.mjs`: 旧ABI21の比較用測定を `build/` へ生成。
 - `node tools/m21/reproduce.mjs`: 上記測定と同じ入力で新checkoutを再構築。
 - 保存する場合は各ツールに `--output 新しいディレクトリ`、または `--save` を指定する。`--save` は日時付きの新規保存先を作る。既存のディレクトリには上書きできない。
 

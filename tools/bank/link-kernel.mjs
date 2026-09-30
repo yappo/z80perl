@@ -140,7 +140,13 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
     writeArtifacts(im,output+'/kernel-'+i);fs.writeFileSync(output+'/kernel-'+i+'.asm',sources[i]);
     image.placements.push({section:'kernel-'+i,firstPage:page,origin:0x2000,bytes});
     pages.forEach((p,j)=>image.pages.push({id:page+j,bytes:[...p]}));
-    return {firstPage:page,origin:0x2000,bytes,files:groups[i]};
+    // Include only labels physically emitted in this section, including the
+    // duplicated I/O helpers and linker branches. Imported EQU values are not
+    // executable locations here. These names do not alter machine bytes.
+    const names=[...generated[i].matchAll(/^(\w+):\s*$/gm)].map(m=>m[1].toUpperCase());
+    const table=symbolsOf(im);
+    return {firstPage:page,origin:0x2000,bytes,files:groups[i],
+      codeSymbols:Object.fromEntries(names.map(name=>[name,table[name]]))};
   });
   image.pages.push(...parser.pages);
   image.parserTables=parser.metadata;
