@@ -1,358 +1,139 @@
-const $ = id => document.getElementById(id);
-const text = (id, value) => { $(id).textContent = value; };
-const number = value => Number(value ?? 0).toLocaleString('en-US');
-const hex = value => Number.isInteger(value) ? value.toString(16).toUpperCase().padStart(4, '0') : '—';
-const el = (tag, content, className) => { const node = document.createElement(tag); if (content !== undefined) node.textContent = content; if (className) node.className = className; return node; };
-const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-const labels = { ready: '実行できます', running: '実行中', paused: '一時停止', normal: '正常終了',
-  abnormal: 'ランタイムエラー', stopped: 'ユーザー停止', timeout: '実行上限で停止',
-  'machine-fault': '機械の接続エラー', 'halt-without-exit': '終了通知なしで停止', error: '準備エラー' };
-const phases = { 0: '待機', 4: 'ソースの解析', 1: '実行の準備', 2: 'OP の実行', 3: '終了' };
-let ready = false, job = 0, result = null, status = 'loading', metadata, selectedOp = 0, treeKey = '', renderedLine = null;
-const samples = {
-  hello: "print 'Hello', \" from Z80 Perl!\\n\";\nprint 'lexer -> parser -> OP tree -> runops', \"\\n\"\n",
-  steps: "print 'first', \"\\n\";\nprint 'second', \"\\n\";\nprint 'third', \"\\n\";\n",
-  error: "print 'This must not be printed';\nmy ;\n",
-  escape: String.raw`print 'single: \n stays as two bytes', "\n";
-print "double: a\tb\nc\n";
-print "escaped: \$value and \@array\n";
-` };
-$('source').value = samples.hello;
-
-function controls() {
-  const active = status === 'running', paused = status === 'paused', locked = active || paused;
-  $('run').disabled = !ready || active;
-  $('run').textContent = paused ? '▶ 続ける' : result ? '▶ 再実行' : '▶ 実行';
-  $('compile').disabled = !ready || locked;
-  $('step').disabled = !ready || active;
-  $('pause').disabled = !active;
-  $('stop').disabled = !locked;
-  $('reset').disabled = !ready;
-  $('export').disabled = !result;
-  $('sample').disabled = locked || !ready;
-  $('source').readOnly = locked || !ready;
-  $('max-tstates').disabled = locked || !ready;
-  text('status', status === 'abnormal' && !result?.compiled ? '解析エラー' : status === 'abnormal' && result?.exitCode === metadata?.symbols?.E_DIE ? 'die による異常終了' : labels[status] ?? '読み込み中');
-  $('status-dot').className = 'status-dot ' + status;
-  text('status-detail', status === 'loading' ? 'ランタイムを準備しています' :
-    status === 'error' ? 'エラーの内容を確認してください' :
-    result?.pauseReason === 'compiled' ? '解析完了。まだ OP は実行していません' :
-    result?.pauseReason === 'op' ? `OP #${result.currentOp} の実行直前` :
-    status === 'paused' ? '現在の CPU 状態から再開できます' :
-    status === 'running' ? `${phases[result?.phase ?? 0]} · Web Worker` :
-    status === 'timeout' ? `${number(result?.maxTstates)} T-state の上限に達しました` :
-    status === 'stopped' ? 'ホスト側から停止しました' :
-    result ? `終了通知 ${result.exitCode ?? 'なし'} · ${number(result.tstates)} T-state` : '式・文字列・配列・ハッシュ・サブルーチンを観測できます');
-  text('control-note', paused ? '「次の OP」は次の開始通知まで進みます。ソースの編集はリセット後にできます。' :
-    '「解析まで」で木を作り、「次の OP」で実行を追えます。');
-}
-function sourceInfo() {
-  const size = new TextEncoder().encode($('source').value).length;
-  text('source-size', `${number(size)} / 4,096 bytes${size > 4096 ? ' · 容量超過' : ''}`);
-  $('source-size').classList.toggle('over-limit', size > 4096);
-  const line = result?.currentLine ?? 0;
-  const length = $('source').value.split('\n').length;
-  if (renderedLine !== `${line}:${length}`) {
-    const fragment = document.createDocumentFragment();
-    for (let n = 1; n <= length; n++) fragment.append(el('span', n, n === line ? 'active-line' : ''));
-    $('line-numbers').replaceChildren(fragment); renderedLine = `${line}:${length}`;
-    if (line && ['running', 'paused'].includes(status)) {
-      const top = 18 + (line - 1) * 24, editor = $('source');
-      if (top < editor.scrollTop || top + 24 > editor.scrollTop + editor.clientHeight) {
-        editor.scrollTop = Math.max(0, top - editor.clientHeight / 3);
-      }
-    }
-  }
-  $('line-numbers').scrollTop = $('source').scrollTop;
-  text('source-position', line ? `行 ${line} / ${length}` : 'ASCII / Perl subset');
-}
-function clear() {
-  job++; worker.postMessage({ type: 'reset', job });
-  result = null; status = ready ? 'ready' : 'loading'; selectedOp = 0; treeKey = ''; renderedLine = null;
-  $('error').hidden = true;
-  render();
-}
-function execute(mode) {
-  if (!ready || status === 'running') return;
-  $('error').hidden = true;
-  if (status === 'paused' && mode !== 'compile') worker.postMessage({ type: 'resume', job, mode });
-  else {
-    const maxTstates = $('max-tstates').valueAsNumber;
-    if (!Number.isSafeInteger(maxTstates) || maxTstates < 1) { showError('実行上限には1以上の整数を入力してください。'); return; }
-    job++; result = null; selectedOp = 0; treeKey = '';
-    worker.postMessage({ type: 'new', job, source: $('source').value, mode, maxTstates });
-  }
-  status = 'running'; controls();
-}
-$('run').addEventListener('click', () => execute('run'));
-$('compile').addEventListener('click', () => execute('compile'));
-$('step').addEventListener('click', () => execute('op'));
-$('pause').addEventListener('click', () => worker.postMessage({ type: 'pause', job }));
-$('stop').addEventListener('click', () => worker.postMessage({ type: 'stop', job }));
-$('reset').addEventListener('click', clear);
-$('sample').addEventListener('change', () => { $('source').value = samples[$('sample').value]; clear(); });
-$('source').addEventListener('input', () => { if (result) clear(); sourceInfo(); });
-$('source').addEventListener('scroll', () => { $('line-numbers').scrollTop = $('source').scrollTop; });
-document.addEventListener('keydown', event => {
-  if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') { event.preventDefault(); execute('run'); }
-});
-function selectTab(button) {
-  for (const tab of document.querySelectorAll('[data-view]')) {
-    const active = tab === button;
-    tab.setAttribute('aria-selected', active); tab.tabIndex = active ? 0 : -1;
-    $(tab.dataset.view).hidden = !active;
-  }
-}
-const tabs = [...document.querySelectorAll('[data-view]')];
-for (const [i, button] of tabs.entries()) {
-  button.addEventListener('click', () => selectTab(button));
-  button.addEventListener('keydown', event => {
-    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-    const n = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (i + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
-    selectTab(tabs[n]); tabs[n].focus();
-  });
-}
-function pickOp(id) { selectedOp = id; treeKey = ''; renderTree(); renderDetail(); }
-$('op-tree').addEventListener('click', event => { const button = event.target.closest('[data-op]'); if (button) pickOp(Number(button.dataset.op)); });
-$('execution-order').addEventListener('click', event => { const button = event.target.closest('[data-op]'); if (button) pickOp(Number(button.dataset.op)); });
-const decode = new TextDecoder();
+const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s??'—';
+const number=n=>Number.isFinite(n)?n.toLocaleString():'—',hex=(n,width=4)=>Number.isInteger(n)?'0x'+n.toString(16).toUpperCase().padStart(width,'0'):'—';
+const el=(tag,value,className)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(className)e.className=className;return e;};
+const worker=new Worker('./worker.js',{type:'module'}),encoder=new TextEncoder(),decoder=new TextDecoder();
+let metadata,ready=false,result=null,status='loading',job=0,selected=0,selectedOp=null,view={},recordUrl=null,sources=[{name:'case.pl',bytes:encoder.encode('print "hello Z80\\n";')}];
+const states={loading:'準備中',ready:'実行できます',running:'実行中',paused:'一時停止',normal:'正常終了',abnormal:'異常終了',timeout:'実行上限',stopped:'停止',error:'エラー','machine-fault':'機械エラー','halt-without-exit':'終了通知なしのHALT'};
+const phases=['入力を準備','解析中','解析完了','OP実行中','単位の実行完了'];
+const samples={hello:'print "hello Z80\\n";',steps:'my $n=0;while($n<3){print ++$n,"\\n";}',error:'my $n = ;',escape:'print "one\\ntwo\\n";',closures:'sub counter { my $n=0; return sub {++$n} } my $c=counter(); print $c->(), ":", $c->();',die:"die 'hello'"};
 const opNames = ['?', 'CONST', 'PRINT', 'PADSV', 'GVSV', 'DECLARE', 'SASSIGN', 'ADD', 'SUBTRACT', 'MULTIPLY', 'DIVIDE', 'POSITIVE', 'NEGATE', 'INC', 'DEC', 'ENTER', 'LEAVE', 'EQ', 'NE', 'LT', 'LE', 'GT', 'GE', 'COND_EXPR', 'NULL', 'WARN', 'DIE', 'CONCAT', 'INTERPOLATE', 'DISCARD', 'ENTERSUB', 'RETURN', 'LEAVESUB', 'ANONCODE', 'CALLREF', 'AND', 'OR', 'DOR', 'NOT', 'DEFINED', 'NCMP', 'SEQ', 'SNE', 'SLT', 'SLE', 'SGT', 'SGE', 'SCMP', 'SELECT', 'JOIN', 'AV', 'AELEM', 'ALAST', 'MARK', 'LIST', 'AVREF', 'LVALUE', 'STORE', 'LASSIGN', 'FREEZE', 'APUSH', 'APOP', 'DUP', 'SCALAR', 'WANTARRAY', 'LOOP_ENTER', 'ITER', 'LOOP_EXIT', 'LOOP_CONTROL', 'HV', 'HELEM', 'HVREF', 'KEYS', 'VALUES', 'EXISTS', 'DELETE', 'RV2SV', 'RV2AV', 'RV2HV', 'REFGEN', 'ANONAV', 'ANONHV', 'REF', 'AELEM_REF', 'HELEM_REF', 'CODEREF', 'EXISTS_REF', 'DELETE_REF', 'LENGTH', 'INDEX', 'SUBSTR', 'STRING_JOIN', 'LIST_ENTER', 'LIST_STEP', 'LIST_CAPTURE'];
-const opName = op => opNames[op?.kind] ?? '?';
-function valueText(sv) { return !sv ? '—' : sv.tag === 255 ? '再利用可能な定数枠' : sv.tag === 0 ? 'undef' : sv.tag === 1 ? (sv.booleanFalse ? 'false (数値0 / 文字列空)' : String(sv.integer)) : sv.tag === 9 ? `substr の更新先 (descriptor 0x${hex(sv.address)})` : sv.tag === 8 ? `RV → SV #${sv.address}` : sv.tag === 7 ? `遅延要素 HV #${sv.address}[key SV #${sv.length}]` : sv.tag === 6 ? `HV(${sv.length/2} entries)` : sv.tag === 5 ? `遅延要素 AV #${sv.address}[${sv.length<<16>>16}]` : sv.tag === 4 ? `AV(${sv.length} elements)` : sv.tag === 3 ? `CODE(0x${hex(sv.address)})` : JSON.stringify(decode.decode(Uint8Array.from(sv.bytes))); }
-function svText(id) {
-  return valueText([...(result?.svs ?? []), ...(result?.dynamicSVs ?? []), ...(result?.undef ? [result.undef] : []), ...(result?.pads ?? []).map(p=>p.value),
-    ...(result?.globals ?? []).map(p=>p.value), ...(result?.temporaries ?? [])].find(v=>v.id===id));
+const opName=op=>opNames[op?.kind]??'?';
+const valueName=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD'];
+const spaceName={U32:'コンパイル単位',O32:'OP',V32:'SV',VC:'可変長vector',BF:'byteバッファ',B32:'変数の名前',FN32:'関数情報',T32:'ソース位置',X32:'実行文脈',CC32:'解析文脈'};
+const read32=(a,p=0)=>(a[p]+a[p+1]*256+a[p+2]*65536+a[p+3]*16777216);
+function valueText(v){return v?`${valueName[v.tag]??'?'} #${v.id} · refs ${v.refcount}${v.flags&128?' · readonly':''} · `+(v.tag===1?v.iv:v.tag===2?JSON.stringify(v.preview)+(v.length>160?'…':''):`payload ID ${v.payload}`):'未公開';}
+function rowTable(id,rows){$(id).replaceChildren(...rows.map(cols=>{const r=el('tr');r.append(...cols.map(v=>el('td',String(v??'—'))));return r;}));}
+function post(type,extra={}){worker.postMessage({type,job,...extra});}
+function showError(message){text('error',message);$('error').hidden=false;}
+function clearError(){$('error').hidden=true;}
+function controls(){
+  const active=status==='running',paused=status==='paused',locked=active||paused;
+  for(const id of ['run','compile','step','tstate'])$(id).disabled=!ready||active;
+  $('pause').disabled=!active;$('stop').disabled=!locked;
+  $('reset').disabled=!ready||!result||active;
+  $('boundary').disabled=!paused||!result||result.snapshot.available;
+  $('save').disabled=active||!result?.snapshot.available;
+  $('export').disabled=!result;$('raw-read').disabled=!result;
+  $('restore-file').disabled=!ready||active;
+  for(const id of ['sample','source-select','source-name','source-add','source-remove','source-files','ram-pages','max-tstates'])$(id).disabled=locked;
+  $('source').readOnly=locked;
+  $('source-remove').disabled||=sources.length<2;
+  text('status',states[status]??status);$('status-dot').className='status-dot '+status;
+  text('status-detail',result?`${phases[result.phase]??'待機'} · ${number(result.tstates)} T-state`:ready?'image の検証が完了しました':'image を検証しています');
+  text('snapshot-note',result?.snapshot.available?'この命令境界から機械を保存・復帰できます。RAM・入力位置・CPUを含みます。':result?.snapshot.reason??'永続保存は割り込みが無効な命令境界のみです。');
+  text('control-note',paused?'再開すると同じ機械の実行を続けます。電源リセットはCPUと入力位置を先頭へ戻します。':'「解析まで」で各入力のOPを確認できます。実行上限と搭載RAMは起動前に変更できます。');
 }
-function opPreview(op) {
-  if(op.kind===92) return `${['map','grep','sort'][op.flags&3]} · ${op.flags&32?'呼び出し元の文脈':op.flags&64?'list':op.flags&16?'void':'scalar'} · binding #${op.operand}`;
-  if(op.kind===93) return `ブロック #${op.child} / 完了後 #${op.next}`;
-  if(op.kind===94) return 'ブロックの結果を保持';
-  if ([50,51,52,55,56].includes(op.kind)) {
-    const binding = [...(result?.pads ?? []), ...(result?.globals ?? [])].find(b=>b.bindingId===op.operand);
-    return `${op.operand === metadata?.symbols?.ARG_BINDING ? '@_' : binding?.name ?? '?'} binding #${op.operand} · ${op.context ?? 'scalar'}${op.kind===51 && (op.flags&1) ? ' · 書き込み対象' : ''}${op.kind===51 && (op.flags&2) ? ' · 引数（要素作成を遅延）' : ''}`;
-  }
-  if (op.kind===53) return '現在の値スタック位置をリストの始点として保存';
-  if (op.kind===54) return `${op.context} 文脈でリストを評価`;
-  if (op.kind===58) return `右辺の保存値を左辺へ代入 · ${op.context}`;
-  if (op.kind===59) return '左辺の評価前に右辺の値をコピーして保持';
-  if (op.kind===60) return op.flags&1 ? 'unshift: 配列の先頭へ追加' : 'push: 配列の末尾へ追加';
-  if (op.kind===61) return op.flags&1 ? 'shift: 配列の先頭を取り出す' : 'pop: 配列の末尾を取り出す';
-  if ([2,25,26].includes(op.kind) && (op.flags&16)) return 'リストの始点から現在位置までを出力';
-  if (op.kind === 35) return `真: 右辺 #${op.next} / 偽: 左辺を残して #${op.operand}`;
-  if (op.kind === 36) return `偽: 右辺 #${op.next} / 真: 左辺を残して #${op.operand}`;
-  if (op.kind === 37) return `undef: 右辺 #${op.next} / defined: 左辺を残して #${op.operand}`;
-  if (op.kind === 48) return `真: #${op.next} / 偽: #${op.operand} · 選んだ式の値を返す`;
-  if (op.kind === 49) return '式の合流先 · 値スタックを保って次へ';
-  if (op.kind === 65) return op.flags&1 ? `反復変数 binding #${op.operand} を退避 · ITER #${op.reserved}` : op.flags&4 ? '裸ブロックの制御先を保存' : '条件ループの制御先を保存';
-  if (op.kind === 66) return `次の要素: 本体 #${op.child} / 終了: #${op.next}`;
-  if (op.kind === 67) return '反復変数を復元し、反復リストとフレームを解放';
-  if ([69,70,71,72,73,74,75].includes(op.kind)) { const binding=[...(result?.pads??[]),...(result?.globals??[])].find(p=>p.bindingId===op.operand); return `${binding?.name??'%?'} binding #${op.operand} · ${op.context??'scalar'}`; }
-  if (op.kind === 68) return ['last: ループを抜ける','next: 次の反復へ','redo: 同じ反復の本体へ'][op.flags] ?? '?';
-  if (op.kind === 64) return '現在の呼び出しの文脈: listは真、scalarは偽、voidはundef';
-  if (op.kind === 33) return `匿名定義 #${op.operand} の現在の捕捉を保持してコード値を生成`;
-  if (op.kind === 34) return `値スタック上のコード参照を呼び出す / 復帰 #${op.next} · ${['scalar','void','caller の文脈','list','caller がlistならlist'][op.flags] ?? '?'}`;
-  if (op.kind === 30) {
-    const f = result?.functions?.find(f=>f.id===op.operand);
-    return `${f?.name ?? '?'}() → #${f?.entry ?? 0} / 復帰 #${op.next} · ${['scalar','void','caller の文脈','list','caller がlistならlist'][op.flags] ?? '?'}`;
-  }
-  if (op.kind === 31) return op.flags & 1 ? '値を返して呼び出し元へ' : 'scalarではundef、listでは空で呼び出し元へ';
-  if (op.kind === 32) return '最後の文の値を返して呼び出し元へ';
-  if ([13,14].includes(op.kind) && (op.flags&8)) return '値スタックに保持した保存先を更新';
-  if ([3,4,5,6,13,14].includes(op.kind)) {
-    const binding = [...(result?.pads ?? []), ...(result?.globals ?? [])].find(b=>b.bindingId===op.operand);
-    return `binding #${op.operand} ${binding?.name ?? ''} → ${binding?.value.id ? `SV #${binding.value.id} = ${valueText(binding.value)} · refs ${binding.value.refcount}` : 'SV 未確保'}`;
-  } if (op.kind === 23) return `真 → #${op.trueNext} / 偽 → #${op.falseNext}`; return [1,3,4,5,6,13,14].includes(op.kind) ? `SV #${op.operand} = ${svText(op.operand)}` : [2,25,26].includes(op.kind) ? `${op.operand} arguments` : [15,16].includes(op.kind) ? `scope ${op.operand}` : ''; }
-function emptyTree(message = '解析すると、Z80 が生成した木がここに現れます。') {
-  const box = el('div', undefined, 'empty-state');
-  box.append(el('span', '⌘', 'empty-glyph'), el('strong', 'ソースから木をつくる'), el('p', message));
-  $('op-tree').replaceChildren(box); text('execution-order', '—');
+function gutter(){
+  const area=$('source'),count=area.value.split('\n').length,start=Math.floor(area.scrollTop/24),lines=[];
+  for(let i=start;i<Math.min(count,start+30);i++)lines.push(el('span',i+1,result?.compiler?.line===i+1?'active-line':''));
+  const wrapper=el('div');wrapper.append(...lines);wrapper.style.transform=`translateY(${-area.scrollTop%24}px)`;$('line-numbers').replaceChildren(wrapper);
 }
-function renderTree() {
-  if (!result?.compiled) { emptyTree(result?.status === 'abnormal' ? '解析で停止しました。OP は実行していません。' : undefined); return; }
-  const key = JSON.stringify([result.ops, result.currentOp, status, selectedOp, result.pads, result.globals, result.functions, result.units]);
-  if (key === treeKey) return;
-  treeKey = key;
-  const scroll = $('op-tree').scrollTop, ops = new Map(result.ops.map(op => [op.id, op]));
-  const current = ['running', 'paused'].includes(status) ? result.currentOp : 0;
-  const visited = new Set();
-  function siblings(first) {
-    const list = el('ul', undefined, 'tree-list');
-    let id = first;
-    while (id && ops.has(id) && !visited.has(id)) {
-      visited.add(id); const op = ops.get(id);
-      const item = el('li'), button = el('button', undefined, `op-node ${op.kind === 2 ? 'print' : ''}${current === id ? ' current' : ''}${selectedOp === id ? ' selected' : ''}`);
-      button.dataset.op = id;
-      button.setAttribute('aria-label', `OP ${id} ${opName(op)} 行 ${op.line}`);
-      const preview = opPreview(op);
-      button.title = preview;
-      button.append(el('span', `#${id}`, 'op-id'), el('span', opName(op), 'op-name'),
-        el('span', preview, 'op-preview'), el('span', `L${op.line}`, 'line-label'));
-      item.append(button); if (op.child) item.append(siblings(op.child)); list.append(item); id = op.sibling;
-    }
-    return list;
-  }
-  const trees = document.createDocumentFragment();
-  if (result.root) trees.append(siblings(result.root));
-  for (const f of result.units ?? result.functions ?? []) {
-    if (!f.root) continue;
-    trees.append(el('h3', `${f.anonymous ? "匿名 sub #"+f.id : "sub "+(f.name ?? "旧定義 #"+f.id)} · 入口 #${f.entry}`, 'view-caption'), siblings(f.root));
-  }
-  if (trees.childNodes.length) $('op-tree').replaceChildren(trees);
-  else emptyTree('解析が完了しました。実行する文はありません。');
-  $('op-tree').scrollTop = scroll;
-  const activeNode = $('op-tree').querySelector('.current');
-  if (activeNode && !selectedOp) {
-    const box = $('op-tree').getBoundingClientRect(), node = activeNode.getBoundingClientRect();
-    if (node.top < box.top || node.bottom > box.bottom) $('op-tree').scrollTop += node.top - box.top - 20;
-  }
-  text('edge-label', '分岐先 · 詳細は OP を選択');
-  {
-    const fragment = document.createDocumentFragment();
-    fragment.append(el('span', `入口 #${result.entry}`));
-    for (const op of result.ops.filter(op=>[23,35,36,37,48,65,66,67,68].includes(op.kind))) {
-      const button = el('button', `#${op.id} ${opName(op)}: ${opPreview(op)}`, op.id === current ? 'current' : '');
-      button.dataset.op=op.id; fragment.append(button);
-    }
-    {
-      for (const op of result.ops.filter(op=>op.kind===16)) {
-        const button = el('button', `#${op.id} LEAVE → #${op.next}`, op.id === current ? 'current' : '');
-        button.dataset.op=op.id; fragment.append(button);
-      }
-    }
-    for (const op of result.ops.filter(op=>op.kind===30||op.kind===34)) {
-      const button = el('button', `#${op.id}: ${opPreview(op)}`, op.id === current ? 'current' : '');
-      button.dataset.op=op.id; fragment.append(button);
-    }
-    $('execution-order').replaceChildren(fragment);
-    return;
-  }
+function sourceEditor(){
+  $('source-select').replaceChildren(...sources.map((s,i)=>{const o=el('option',`${i+1}. ${s.name}`);o.value=i;return o;}));$('source-select').value=selected;
+  $('source-name').value=sources[selected].name;$('source').value=decoder.decode(sources[selected].bytes);$('source').scrollTop=0;sourceInfo();
 }
-
-function renderDetail() {
-  const op = result?.compiled && result.ops.find(op => op.id === (selectedOp || result.currentOp || result.root));
-  text('op-detail', op ? `#${op.id} ${opName(op)} · line ${op.line} · handler ${hex(op.handler)}\nchild #${op.child} / sibling #${op.sibling} / next #${op.next}\n${opPreview(op)}` : 'ノードを選ぶと、接続先と値を表示します。');
+function sourceInfo(){text('source-size',`${number(sources[selected].bytes.length)} bytes · 全 ${number(sources.reduce((n,s)=>n+s.bytes.length,0))} bytes / ${sources.length} 入力`);gutter();controls();}
+function invalidate(){result=null;status='ready';selectedOp=null;view={};clearError();render();}
+$('source').addEventListener('input',()=>{sources[selected].bytes=encoder.encode($('source').value);invalidate();sourceInfo();});
+$('source').addEventListener('scroll',gutter);
+$('source-name').addEventListener('input',()=>{sources[selected].name=$('source-name').value;$('source-select').options[selected].textContent=`${selected+1}. ${sources[selected].name}`;invalidate();});
+$('source-select').addEventListener('change',()=>{selected=Number($('source-select').value);sourceEditor();});
+$('source-add').addEventListener('click',()=>{sources.push({name:`source-${sources.length+1}.pl`,bytes:new Uint8Array()});selected=sources.length-1;invalidate();sourceEditor();});
+$('source-remove').addEventListener('click',()=>{if(sources.length<2)return;sources.splice(selected,1);selected=Math.min(selected,sources.length-1);invalidate();sourceEditor();});
+$('source-files').addEventListener('change',async()=>{try{const list=await Promise.all([...$('source-files').files].map(async f=>({name:f.name,bytes:new Uint8Array(await f.arrayBuffer())})));sources.push(...list);selected=sources.length-1;invalidate();sourceEditor();$('source-files').value='';}catch(e){showError(e.message);}});
+$('sample').addEventListener('change',()=>{sources[selected].bytes=encoder.encode(samples[$('sample').value]);invalidate();sourceEditor();});
+for(const id of ['ram-pages','max-tstates'])$(id).addEventListener('change',invalidate);
+function execute(mode){
+  clearError();
+  if(status==='paused'||status==='ready'&&result){post('resume',{mode});status='running';controls();return;}
+  const maxTstates=Number($('max-tstates').value),ramPages=Number($('ram-pages').value);
+  if(!Number.isSafeInteger(maxTstates)||maxTstates<1||!Number.isInteger(ramPages)||ramPages<17||ramPages>32768){showError('実行上限は正の安全な整数、RAMは17〜32768ページにしてください。');return;}
+  result=null;selectedOp=null;view={};job++;status='running';controls();post('new',{sources,ramPages,maxTstates,mode});
 }
-function rows(id, records, activeIndex = -1) {
-  const fragment = document.createDocumentFragment();
-  records.forEach((fields, i) => { const tr = el('tr', undefined, i === activeIndex ? 'active' : ''); for (const field of fields) tr.append(el('td', field)); fragment.append(tr); });
-  $(id).replaceChildren(fragment);
+for(const [id,mode] of [['run','run'],['compile','compile'],['step','op'],['tstate','tstate'],['boundary','boundary']])$(id).addEventListener('click',()=>execute(mode));
+for(const id of ['pause','stop','reset'])$(id).addEventListener('click',()=>{clearError();post(id);});
+$('source').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!$('run').disabled){e.preventDefault();execute('run');}});
+$('unit-select').addEventListener('change',()=>{view.unitId=$('unit-select').value?Number($('unit-select').value):null;selectedOp=null;post('view',{view});});
+$('raw-read').addEventListener('click',()=>{const kind=$('raw-kind').value,a=Number($('raw-address').value),offset=Number($('raw-offset').value);if(!Number.isInteger(a)||a<0||a>65535||!Number.isInteger(offset)||offset<0||offset>4095){showError('番地・ページは0〜65535、offsetは0〜4095です。');return;}view.raw=kind==='cpu'?{kind,address:a}:{kind,page:a,offset};post('view',{view});});
+function showRecord(name,contents,title,description){
+  if(recordUrl)URL.revokeObjectURL(recordUrl);recordUrl=URL.createObjectURL(new Blob([contents],{type:'application/json'}));
+  $('download-record').href=recordUrl;$('download-record').download=name;$('record-json').value=contents;
+  text('record-title',title);document.querySelector('#record-dialog > p').textContent=description;
+  text('copy-status','ファイルへ保存するか、JSONをコピーできます。');$('record-dialog').showModal();
 }
-function render() {
-  controls(); sourceInfo();
-  const r = result;
-  for (const channel of ['stdout', 'stderr']) {
-    if ($(channel).textContent !== (r?.[channel] ?? '')) { text(channel, r?.[channel] ?? ''); $(channel).scrollTop = $(channel).scrollHeight; }
-    text(channel + '-count', `${number(r?.[channel + 'ByteCount'])} bytes`);
-  }
-  text('exit-status', `終了通知 ${r?.exitCode ?? '—'}${r?.status === 'stopped' || r?.status === 'timeout' ? '（ホストによる停止）' : ''}`);
-  text('phase-label', phases[r?.phase ?? 0]); text('tstates', number(r?.tstates));
-  text('pc', hex(r?.registers.pc)); text('sp', hex(r?.registers.sp)); text('current-op', r?.currentOp ? `#${r.currentOp}` : '—');
-  text('op-count', r?.opCount ?? 0); text('token-count', r?.tokens.length ?? 0); text('trace-count', r?.traceCount ?? 0);
-  const parserBytes = r?.parserBytes ?? 0, valueBytes = (r?.valueStack.length ?? 0) * 2;
-  text('parser-bytes', `${number(parserBytes)} / 2,048 B`); $('parser-meter').value = parserBytes;
-  text('value-bytes', `${number(valueBytes)} / 2,048 B`); $('value-meter').value = valueBytes;
-  text('stack-values', r?.valueStack.length ? r.valueStack.map(id => `#${id}`).join(' → ') + ' ← top' : '空');
-  const registerList = document.createDocumentFragment();
-  for (const [name, value] of Object.entries(r?.registers ?? {})) if (Number.isInteger(value)) registerList.append(el('span', `${name.toUpperCase()} ${hex(value)}`));
-  $('registers').replaceChildren(registerList);
-  text('memory-summary', r ? `OP ${r.compileAllocation?.liveOps ?? r.opCount} 使用 / ${r.opCount} 確保枠 / 512 · 定数SV ${r.compileAllocation?.liveStaticSVs ?? r.svCount} 使用 / ${r.svCount} 確保枠 / 256 · 定数 ${r.constantBytes} / 4,096 B\n最大使用量: parser ${r.parserHighWaterBytes ?? '—'} B / 値 ${r.valueHighWaterBytes ?? '—'} B / CPU ${r.cpuHighWaterBytes ?? '—'} B` : '実行すると確保量を表示します。');
-  $('phase-history').replaceChildren(...(r?.phases ?? []).map(p => el('li', `${phases[p.phase]} · ${number(p.tstates)} T-state`)));
-  const tokenNames = Object.fromEntries(Object.entries(metadata?.symbols ?? {}).filter(([k]) => k.startsWith('TOK_')).map(([k,v]) => [v, k.slice(4)]));
-  rows('token-rows', (r?.tokens ?? []).slice(-200).map(t => [tokenNames[t.kind] ?? t.kind, t.lexeme || '(EOF)', t.line, t.offset]));
-  text('token-note', r?.tokens.length ? `記録 ${r.tokens.length} 件。表示は末尾200件まで。位置は先頭からのバイト数。${r.probesTruncated ? ' 観測保存上限に達したため、以降の token/reduce は未保存です。' : ''}` : 'まだ字句は通知されていません。');
-  const trace = r?.trace ?? [];
-  rows('trace-rows', trace.slice(-200).map((t, i) => [Math.max(0, trace.length - 200) + i + 1,
-    `#${t.id} ${opName(r.ops.find(op => op.id === t.id))}`, r.ops.find(op => op.id === t.id)?.line ?? '—', number(t.tstates)]));
-  text('trace-note', trace.length ? `開始通知 ${r.traceCount} 回。表示は末尾200件まで。${r.traceTruncated ? '保存上限以後の通知は未保存です。' : ''}` : 'まだ OP は実行されていません。');
-  $('variables-panel').hidden = false;
-  text('variables-state', r?.pool ? [
-    ...(r.marks ? [`リストの区切り: ${r.marks.depth} / ${r.marks.capacity} · 最大 ${r.marks.highWater}`] : []),
-    ...(r.hashes?.length ? ['ハッシュとキー・値の所有値', ...r.hashes.flatMap(h=>[`HV #${h.id} · ${h.count} 要素`, ...h.entries.map(e=>`  key SV #${e.keyId}=${svText(e.keyId)} → value SV #${e.valueId}=${svText(e.valueId)}`)])] : []),
-    ...(r.substrAliases?.map(a=>`substr SV #${a.id} (owners=${a.refcount}) → SV #${a.targetId}; offset=${a.offset}, length=${a.arity===2?"末尾まで":a.sliceLength}; 最後の読出値 SV #${a.cacheId}`) ?? []),
-    ...(r.references?.length ? r.references.map(v=>`参照 SV #${v.id} (owners=${v.refcount}) → SV #${v.referentId} = ${svText(v.referentId)}`) : []),
-    ...(r.hashAliases?.length ? r.hashAliases.map(a=>`遅延参照 SV #${a.id} → HV #${a.hashId} / key SV #${a.keyId}=${svText(a.keyId)}`) : []),
-    ...(r.arrays?.length ? ['配列と要素の所有値', ...r.arrays.map(a=>`AV #${a.id} · ${a.length} 要素 · [${a.elements.map(id=>`SV #${id}=${svText(id)}`).join(', ')}]`)] : []),
-    `SV プール: 生存 ${r.pool.live} / ${r.pool.capacity} · 空き ${r.pool.free} · 最大 ${r.pool.highWater}`,
-    ...(r.heap ? [`PV / コード共用ヒープ: 使用 ${r.heap.used} / ${r.heap.capacity} B · 最大 ${r.heap.highWater} B · 生存 ${r.heap.live}個`,
-      ...r.heap.blocks.filter(b=>b.refcount).map(b=>`buffer ${hex(b.payload)}: ${b.size-4} B容量 / 所有数 ${b.refcount}`)] : []),
-    '\nLEXICAL PAD', ...r.pads.map(p=>`${p.name} binding #${p.bindingId} scope ${p.scope} → ${p.bound ? `SV #${p.value.id} refs ${p.value.refcount}: ${valueText(p.value)}` : 'SV 未確保'}`),
-    '\nMAIN GLOBALS', ...r.globals.map(p=>`${p.name} binding #${p.bindingId} → ${p.materialized ? `SV #${p.value.id} refs ${p.value.refcount}: ${valueText(p.value)}` : '未設定 (undef)'}`),
-    '\n現在の pad/global 以外が保持する SV', ...r.temporaries.map(v=>`SV #${v.id} refs ${v.refcount}: ${valueText(v)}`)
-  ].join('\n') : r?.pads ? [
-    'LEXICAL PAD', ...r.pads.map(p=>`${p.name} #${p.value.id} scope ${p.scope}: ${valueText(p.value)}`),
-    '\nMAIN GLOBALS', ...r.globals.map(p=>`${p.name} #${p.value.id}: ${valueText(p.value)}${p.materialized?'':' (未設定)'}`),
-    `\n一時値: ${r.temporaries.length} / 256 · 最大 ${r.temporaryHighWater}`,
-    ...r.temporaries.map(v=>`#${v.id}: ${valueText(v)}`)
-  ].join('\n') : '解析・実行すると変数の値を表示します。');
-  $('calls-panel').hidden = false;
-  text('calls-state', r?.calls ? [
-    `呼び出し: ${r.calls.depth} / ${r.calls.capacity} 段 · 最大 ${r.calls.highWaterBytes} B`,
-    `pad 退避: ${r.calls.padBytes} / ${number(metadata.symbols.PAD_SAVE_END-metadata.symbols.PAD_SAVE_BASE)} B · 最大 ${r.calls.padHighWaterBytes} B`,
-    ...(r.argumentsId!==undefined ? [`現在の @_ → SV #${r.argumentsId}`, ...(r.arrays??[]).filter(a=>a.id===r.argumentsId).map(a=>`引数: ${a.elements.map(id=>`#${id} ${svText(id)}`).join(" / ")}`), ...(r.aliases??[]).map(a=>`遅延要素 SV #${a.id} → AV #${a.arrayId}[${a.index}]`)] : []),
-    `現在の値スタック底: ${hex(r.calls.valueFloor)}`,
-    '\n関数表', ...(r.functions ?? []).map(f=>`#${f.id} ${f.name}() · 定義 ${f.unit} · 入口 #${f.entry} / root #${f.root}`),
-    '\n呼び出しフレーム（下から上）', ...r.calls.frames.map((f,i)=>`${i+1}. ${f.name}() ${f.code ? "CODE "+hex(f.code)+" · " : ""}${f.context} · 呼出 #${f.callOp} → 復帰 #${f.returnOp} · 外側 @_ SV #${f.savedArguments??0} · 最後の値 SV #${f.lastValue} = ${svText(f.lastValue)}`),
-    '\n退避した pad の所有値', ...r.calls.savedPads.map(p=>`${r.pads.find(b=>b.bindingId===p.bindingId)?.name ?? '?'} binding #${p.bindingId} → SV #${p.svId} = ${svText(p.svId)}`)
-  ].join('\n') : '解析すると関数表、実行すると呼び出しフレームを表示します。');
-  $('loops-panel').hidden = false;
-  text('loops-state', r?.loops ? [
-    `反復フレーム: ${r.loops.depth} / ${r.loops.capacity} 段 · 最大 ${r.loops.highWaterBytes} B`,
-    ...r.loops.frames.flatMap((f,i)=>[
-      `${i+1}. ${f.operator??(f.flags&1?'foreach':f.flags&4?'裸ブロック':f.flags&2?'while/until 文修飾子':'while/until')} · 入口 #${f.entry}`,
-      `  本体 #${f.body} / 次 #${f.next} / 終了 #${f.exit}`,
-      ...(f.listOperator ? [`  ${f.operator} · binding #${f.bindingId} · 復元 SV #${f.savedValue} · 入力 AV #${f.listId}`, `  ${f.operator==='sort'?'復元する $b':'出力 AV'} #${f.extraOwner} · ブロック結果 AV #${f.blockResult} · 位置 ${f.index} / 比較位置 ${f.sortCursor}`] : []),
-      ...(!f.listOperator && f.flags&1 ? [`  binding #${f.bindingId} · 復元する値 SV #${f.savedValue} · 反復リスト AV #${f.listId} · 取り出し済み ${f.index} 個`] : []),
-    ])
-  ].join('\n') : '実行中の反復変数と制御先を表示します。');
-  $('closures-panel').hidden = false;
-  text('closures-state', r?.codes ? [
-    `コード実体: 生存 ${r.codePool.live} · 最大 ${r.codePool.highWater}`,
-    '所有数 = コードを持つ SV + 名前付き定義 + 実行中フレーム',
-    ...r.codes.flatMap(c=>[`${hex(c.address)} ${c.anonymous ? '匿名 sub #'+c.unit : 'sub '+c.name} · 所有数 ${c.refcount} · ${c.size} B`,
-      ...c.captures.map(p=>`  ${r.pads.find(b=>b.bindingId===p.bindingId)?.name ?? '?'} binding #${p.bindingId} → 保持 SV #${p.svId} = ${svText(p.svId)}`)]),
-    ...(r.seeds.length ? ['初回の親呼び出しへ移す SV', ...r.seeds.map(p=>`binding #${p.bindingId} → SV #${p.svId}`)] : []),
-    '参照が循環した実体は回収しません。値を上書きして循環を切ると解放できます。'
-  ].join('\n') : '解析・実行すると捕捉した変数とコード実体を表示します。');
-  renderTree(); renderDetail();
-  if (r?.fault) { text('error', r.fault); $('error').hidden = false; }
+$('save').addEventListener('click',()=>post('save'));
+$('restore-file').addEventListener('change',async()=>{const f=$('restore-file').files[0];if(!f)return;try{const saved=await f.text();job++;status='loading';result=null;controls();post('restore',{saved});}catch(e){showError(e.message);}$('restore-file').value='';});
+function selectTab(tab){for(const button of document.querySelectorAll('[role=tab]')){const yes=button===tab;button.setAttribute('aria-selected',String(yes));button.tabIndex=yes?0:-1;$(button.dataset.view).hidden=!yes;}}
+for(const tab of document.querySelectorAll('[role=tab]')){tab.addEventListener('click',()=>selectTab(tab));tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...document.querySelectorAll('[role=tab]')],i=tabs.indexOf(tab),next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;selectTab(tabs[next]);tabs[next].focus();});}
+function renderTree(){
+  const r=result,host=$('op-tree');host.replaceChildren();
+  if(!r?.ops.length){host.append(el('div','解析すると、この単位のOPを表示します。','empty-state'));text('op-detail','OPを選ぶと、接続先と物理位置を表示します。');text('execution-order','—');return;}
+  const byId=new Map(r.ops.map(o=>[o.id,o])),seen=new Set(),pending=[{id:r.selectedUnit?.root,depth:0}],rows=[];
+  while(pending.length&&rows.length<256){const {id,depth}=pending.pop(),o=byId.get(id);if(!o||seen.has(id))continue;seen.add(id);rows.push({o,depth});if(o.sibling)pending.push({id:o.sibling,depth});if(o.child)pending.push({id:o.child,depth:depth+1});}
+  for(const o of r.ops)if(!seen.has(o.id))rows.push({o,depth:0});
+  for(const {o,depth} of rows){const b=el('button',undefined,'op-node'+(o.id===r.execution?.currentOp?' current':'')+(o.id===selectedOp?' selected':''));b.style.marginLeft=Math.min(depth,10)*12+'px';b.append(el('span','#'+o.id,'op-id'),el('span',opName(o),'op-name'),el('span',`operand ${o.operand}`,'op-preview'),el('span',`L${o.line??'?'}`,'line-label'));b.addEventListener('click',()=>{selectedOp=o.id;renderTree();});host.append(b);}
+  const o=byId.get(selectedOp)??byId.get(r.execution?.currentOp);
+  text('op-detail',o?`${opName(o)} ID ${o.id} · unit ${o.unit} · physical ${hex(o.page)}:${hex(o.offset,3)}\nchild #${o.child} / sibling #${o.sibling} / next #${o.next}\noperand ${o.operand} / aux ${o.aux} / flags ${hex(o.flags)} / owner slot ${o.ownerSlot}`:'ノードを選択してください。');
+  const sequence=[],walked=new Set();let at=r.selectedUnit?.entry;while(at&&sequence.length<128&&!walked.has(at)){walked.add(at);sequence.push('#'+at);at=byId.get(at)?.next;}text('execution-order',sequence.join(' → ')+(at?' → …':''));
 }
-$('export').addEventListener('click', () => {
-  if (!result) return;
-  $('record-json').value = JSON.stringify(result, null, 2) + '\n';
-  text('copy-status', 'テキストを選択して保存することもできます。');
-  $('record-dialog').showModal();
-});
-$('close-record').addEventListener('click', () => $('record-dialog').close());
-$('copy-record').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('record-json').value); text('copy-status', '実行記録をコピーしました。'); }
-  catch { $('record-json').focus(); $('record-json').select(); text('copy-status', '選択したテキストを ⌘ / Ctrl + C でコピーしてください。'); }
-});
-function showError(message) { status = 'error'; text('error', message); $('error').hidden = false; controls(); }
-worker.onmessage = ({ data }) => {
-  if (data.type === 'ready') {
-    metadata = data.metadata; ready = true; status = 'ready';
-    text('stage-label', 'ABI '+metadata.symbols.ABI_VERSION);
-    text('stage-description', '現行の Perl 処理系');
-    {
-      samples.variables = metadata.example;
-      if (metadata.integrationExample) {
-        samples.integration = metadata.integrationExample;
-        const option = el('option', '統合例: レコードの抽出・整列・加工');
-        option.value = 'integration'; $('sample').append(option);
-      }
-      const option = el('option', 'map・grep・sort と要素の共有'); option.value = 'variables'; $('sample').prepend(option);
-      {
-        samples.finale = "die 'hello'";
-        const finale = el('option', 'die による終了'); finale.value = 'finale'; $('sample').append(finale);
-      }
-      $('sample').value = 'variables'; $('source').value = samples.variables;
-    }
-    text('build-label', `Perl ${metadata.perl} reference · ${metadata.binarySha256.slice(0, 8)}`); render(); return;
-  }
-  if (data.job !== job) return;
-  if (data.type === 'snapshot') { result = data.result; status = result.status; render(); }
-  else if (data.type === 'error') showError(data.message);
+function render(){
+  controls();const r=result;
+  text('stdout',r?.stdout??'');text('stderr',r?.stderr??'');text('stdout-count',number(r?.stdoutBytes.length??0)+' bytes');text('stderr-count',number(r?.stderrBytes.length??0)+' bytes');
+  text('exit-status','終了通知 '+(r?.exitCode??'—'));text('tstates',number(r?.tstates??0));text('pc',hex(r?.registers.pc));text('sp',hex(r?.registers.sp));text('current-op',r?.execution?.currentOp?'#'+r.execution.currentOp:'—');text('phase-label',r?phases[r.phase]??r.phase:'待機');
+  text('pc-symbol',r?`CPU ${hex(r.pc.address)} → 物理 ${hex(r.pc.page)}:${hex(r.pc.offset,3)} · ${r.pc.symbol??'シンボルなし'}${r.pc.displacement?' +'+hex(r.pc.displacement):''}`:'');
+  text('observation-note',r?`表示は1種類256レコード・256 KiB読取りまで。命令途中では書換え途中の値を含みます。${r.issues.length?'\n今回の部分結果: '+r.issues.join(' / '):''}`:'');
+  text('op-count',r?.ops.length??0);text('trace-count',r?.traceCount??0);text('token-count',r?.compiler?.token??'—');
+  const selectedUnit=$('unit-select').value;$('unit-select').replaceChildren(el('option','現在'),...(r?.units??[]).map(u=>{const o=el('option',`#${u.id} ${u.name}`);o.value=u.id;return o;}));$('unit-select').firstChild.value='';$('unit-select').value=selectedUnit;
+  const c=r?.compiler,x=r?.execution;
+  rowTable('token-rows',c?[['compiler ID / physical page',`${c.id} / ${hex(c.page)}`],['unit / source buffer',`${c.unit} / ${c.source}`],['byte position / source length',`${c.position} / ${c.length}`],['line / byte column',`${c.line} / ${c.column}`],['token number',c.token],['parser state / rule',`${c.state} / ${c.rule}`],['status / busy / error',`${c.status} / ${c.busy} / ${c.error}`]]:[]);
+  text('token-note',c?'値はZ80が保持する解析文脈の直接観測です。token履歴をホストで生成していません。':'現在の解析文脈はありません。解析完了後に文脈と元ソースバッファを解放します。');
+  rowTable('trace-rows',(r?.trace??[]).slice(-200).map((t,i)=>[Math.max(0,r.trace.length-200)+i+1,`#${t.id} ${opName(r.ops.find(o=>o.id===t.id))}`,r.ops.find(o=>o.id===t.id)?.line??'—',number(t.tstates)]));
+  text('trace-note',r?`OP開始 ${number(r.traceCount)} 回。保存した先頭 ${r.trace.length} 件のうち末尾200件を表示。${r.traceTruncated?'保存上限以後は省略しています。':''}`:'OP開始通知を表示します。');
+  for(const [id,v] of [['parser',c?.parser],['value',x?.values]]){text(id+'-bytes',v?`${number(v.length*v.width)} / ${number(v.capacity*v.width)} B`:'—');$(id+'-meter').max=Math.max(1,(v?.capacity??0)*(v?.width??0));$(id+'-meter').value=(v?.length??0)*(v?.width??0);}
+  text('stack-values',x?.values?.rows.map(row=>'#'+read32(row)).join(' · ')||'空 / 未観測');
+  rowTable('bank-rows',(r?.windows??[]).map(w=>[`${hex(w.address)}–${hex(w.address+4095)}`,hex(w.page),w.bytes.map(b=>b.toString(16).padStart(2,'0')).join(' ')]));
+  text('input-state',r?[`FIFO: ${number(r.input.position)} / ${number(r.input.length)} B`,...r.input.sources.map(i=>`${i.index+1}. ${i.name} · ${number(i.length)} B\n   sha256 ${i.sha256}\n   unit ID ${r.input.associations.find(a=>a.inputIndex===i.index)?.unitId??'未解析'}`)].join('\n'):'');
+  const raw=r?.rawMemory,rawLines=[];if(raw){rawLines.push(raw.kind==='cpu'?`CPU ${hex(raw.address)}`:`physical page ${hex(raw.page)} + ${hex(raw.offset,3)}`);for(let i=0;i<raw.bytes.length;i+=16)rawLines.push(hex((raw.address??raw.offset)+i,raw.kind==='cpu'?4:3)+'  '+raw.bytes.slice(i,i+16).map(b=>b.toString(16).padStart(2,'0')).join(' '));}text('raw-memory',rawLines.join('\n'));
+  for(const id of ['calls','loops','closures','variables'])$(id+'-panel').hidden=false;
+  text('calls-state',x?[`execution ID ${x.id} / physical page ${hex(x.page)} / @_ SV #${x.arguments}`,
+    `call frame: ${x.calls?.length??'?'} 件`,...(x.calls?.rows??[]).map((f,i)=>`${i+1}. return OP #${read32(f)} / unit #${read32(f,4)} / pad #${read32(f,8)} / CV #${read32(f,12)} / arguments #${read32(f,16)}`),
+    '関数情報',...r.functions.map(f=>`FN #${f.id} ${f.name} · unit #${f.unit} / entry #${f.entry}`)].join('\n'):'現在の実行文脈はありません。');
+  text('loops-state',x?[`loop frame: ${x.loops?.length??'?'} 件`,...(x.loops?.rows??[]).map((f,i)=>`${i+1}. entry #${read32(f)} / flags ${f[16]} / index ${read32(f,32)} / body #${read32(f,40)} / next #${read32(f,44)}`)].join('\n'):'');
+  text('closures-state',(r?.values??[]).filter(v=>v.tag===3).map(v=>`${valueText(v)} · unit #${v.position} / first pad #${v.extra}\n${(v.items?.rows??[]).map(row=>`  binding #${read32(row)} → SV #${read32(row,4)}`).join('\n')}`).join('\n')||'CVは未観測です。');
+  text('variables-state',[x?`current pad SV #${x.pad} / global HV #${x.global}`:'',...(r?.values??[]).map(v=>`${valueText(v)} · physical ${hex(v.page)}:${hex(v.offset,3)}${v.items?'\n  '+v.items.rows.map(row=>row.map((_,i)=>i%4===0?read32(row,i):null).filter(n=>n!==null).join(':')).join(' / '):''}`)].join('\n'));
+  $('registers').replaceChildren(...Object.entries(r?.registers??{}).map(([k,v])=>el('span',`${k.toUpperCase()} ${hex(v)}`)));
+  const cap=r?.capacity;text('memory-summary',cap?[`RAM ${number(cap.ramBytes)} B (${cap.ramPages} pages) / 予約 ${cap.reservedPages} pages / 動的使用 ${cap.dynamicPages??'?'} pages / 空き ${cap.freePages??'?'}`,
+    `ROM実データ: 常駐 ${number(cap.residentBytes)} B / コード ${number(cap.codeBytes)} B / 解析表 ${number(cap.tableBytes)} B`,
+    `CPU stack最大 ${r.cpuStackBytes} B / bank OUT ${number(r.bankWrites)} / memory writes ${number(r.memoryWrites)}`,
+    '以下は読取り済みレコードの用途別量（共有・allocator余白を含む物理RAM合計とは別）',...r.namespaces.map(n=>`${spaceName[n.space]} (${n.space}): ${n.count}${n.complete?'':'以上'} 件 / record ${number(n.recordBytes)} B`),
+    '値の内訳（上記SV/vector/bufferと重複するため加算しない）',...r.valueKinds.filter(v=>v.count).map(v=>`${v.kind}: ${v.count} 件 / record ${number(v.recordBytes)} B / 文字列長 ${number(v.logicalStringBytes)} B / vector ${number(v.vectorUsedBytes)} / ${number(v.vectorCapacityBytes)} B`),
+    `buffer: ${number(r.buffers.reduce((n,b)=>n+b.length,0))} B 長さ / ${number(r.buffers.reduce((n,b)=>n+b.capacity,0))} B 容量（読取済みのみ）`,
+    ...r.vectors.slice(0,64).map(v=>`vector #${v.id}: ${number(v.length*v.width)} / ${number(v.capacity*v.width)} B · buffer #${v.bufferId}`)].join('\n'):'');
+  $('phase-history').replaceChildren(...(r?.phases??[]).slice(-30).map(p=>el('li',`${phases[p.phase]??p.phase} @ ${number(p.tstates)} T`)));
+  renderTree();gutter();if(r?.fault)showError(r.fault);
+}
+$('export').addEventListener('click',()=>{if(!result)return;showRecord('z80perl-observation.json',JSON.stringify({observation:result,sources:sources.map(s=>({name:s.name,bytes:[...s.bytes]}))},null,2)+'\n','実行記録 · JSON','読取り専用の観測記録です。再開するには「機械を保存」を使ってください。');});
+$('close-record').addEventListener('click',()=>$('record-dialog').close());
+$('copy-record').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('record-json').value);text('copy-status','コピーしました。');}catch{$('record-json').focus();$('record-json').select();text('copy-status','選択したJSONをコピーしてください。');}});
+worker.onmessage=({data})=>{
+  if(data.type==='ready'){metadata=data.metadata;ready=true;status='ready';text('stage-label','ABI '+metadata.abi);text('stage-description','バンク付き実行環境');text('build-label',`Perl ${metadata.perl} · ${metadata.imageSha256.slice(0,12)}`);
+    samples.integration=metadata.integrationExample;samples.list=metadata.example;
+    for(const [key,name] of [['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
+  if(data.job!==job)return;
+  if(data.type==='snapshot'){result=data.result;status=result.status;render();}
+  else if(data.type==='restored'){sources=data.sources;selected=0;$('ram-pages').value=data.ramPages;$('max-tstates').value=data.maxTstates;sourceEditor();}
+  else if(data.type==='saved')showRecord('z80perl-machine.json',data.saved,'機械状態 · 再開可能なJSON','CPU・物理メモリ・選択レジスタ・入力と出力を含みます。同じimageで「機械を復帰」から読み込めます。');
+  else if(data.type==='error'){status=data.status;showError(data.message);controls();}
 };
-worker.onerror = event => { ready = false; showError(`Web Worker を起動できませんでした: ${event.message}`); };
-worker.postMessage({ type: 'init' }); render();
+worker.onerror=e=>{status='error';showError(e.message);controls();};
+worker.postMessage({type:'init'});sourceEditor();render();

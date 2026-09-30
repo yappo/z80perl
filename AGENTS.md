@@ -1,5 +1,7 @@
 # このプロジェクトで維持する決定
 
+- 2026-09-30 のB6完了: B5を`fcb3856`へ通常コミット・PR #2へpushした後、標準CLI/WebをABI24へ接続した。追加23件・関連74件、CLI/Web/Workerの出力と状態一致、命令境界JSON復帰、異なるRAM量、4097 B入力を検証。B5からROM全33ページのbyte列は同一、デバッグ情報を含むimageは`27e7bd42de9b760af351afb7b550d129f131d1935197bf618d13d863ed47c071`。契約`docs/memory-bank-b6.md`、記録`docs/development/bank-b6.md`、理由D122。実ブラウザで正常/異常/timeout・複数入力・OP/物理表示・任意停止・保存JSONを確認した。ただしdownload完了通知は得られず、ファイル選択による復帰はユーザーが権限を拒否したので中止した。代替経路でこの読込みを回避しない。このブラウザ操作を検証済みとしない。B6の通常コミット・push後、B7の全回帰・固定Perl・容量/性能・新checkoutの再構築を自律実施する。M22とmergeは含めない。
+
 - 2026-09-30 のB5完了: B4を`5033929`へ通常コミット・push後、ABI24で初回初期化と追加unit、共有global、管理frameの退避/復帰、source単独解放を接続した。追加51件・関連回帰210件成功。4097/6801/8193/65537 Bソース、65537 BのPV、合計66009 Bの3単位と旧OP/closure、未完了parserへの成功/失敗からの復帰、全回収を確認。frame 3/300段のCPU stackは98 B。C::A::L原本6801 Bは全受信しpackage行1・位置8でstatus32。通常加算は11,326,214 T-state（B4比約1.14%増）。全33ページ再構築一致。契約`docs/memory-bank-b5.md`、記録`docs/development/bank-b5.md`、保存`docs/development/results/bank-b5/`、理由D121。通常コミット・PR #2へpush後、B6/B7へ自律継続する。標準CLI/WebはまだABI21で、B6切替・B7受け入れを完了済みとしない。
 
 - 2026-09-30 のB4完了: 最終ABI23イメージ0ad94e9cの1,706原本を完了し、未解決の移行差0（出力/終了一致1,703、参照同一性2、旧prototype誤り修正1）。固定Perlは一致1,510、同一性2、相違/参照未完了194。旧容量17件は別組で固定Perlと一致・所有者検査成功。代表5入力の総T-stateは旧ABI21の18.9〜42.1倍。最新の集中46件・関数/定数185件・OP境界15件、全33ページ再構築一致も保存した。成果は`docs/development/results/bank-b4/`、記録は`docs/development/bank-b4.md`。各版の全体試験を最新版へ合算しない。B4を通常コミット・PR #2へpushしてB5〜B7へ自律継続する。標準CLI/WebはまだABI21、M22とmergeは対象外。以下の未完了・途中件数は履歴。

@@ -12,7 +12,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="./"><span class="chip">Z80</span><span>Yet Another Perl Computer<span class="brand-sub">SOURCE → OP TREE → MACHINE</span></span></a>
-    <div class="edition"><span class="dot"></span><span id="stage-label">M2</span> <span id="stage-description" class="edition-label">文字列と print</span></div>
+    <div class="edition"><span class="dot"></span><span id="stage-label">ABI 24</span> <span id="stage-description" class="edition-label">バンク付き実行環境</span></div>
   </header>
   <main>
     <section class="intro">
@@ -24,12 +24,12 @@
       <div class="left-column">
         <section class="panel source-panel">
           <header class="panel-head"><h2><span class="section-number">01</span> ソース入力</h2><label class="sample-label">サンプル <select id="sample" aria-label="サンプルを選択"><option value="hello">Hello, Z80</option><option value="steps">複数の print</option><option value="error">構文エラー</option><option value="escape">文字列のエスケープ</option></select></label></header>
-          <div class="file-bar"><span class="file-dot"></span><span>case.pl</span><span id="source-position">ASCII / Perl subset</span></div>
-          <div class="editor"><div id="line-numbers" class="line-numbers" aria-hidden="true"></div><textarea id="source" aria-label="Perl ソース" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>
-          <div class="editor-footer"><span id="source-size">0 / 4,096 bytes</span><span>⌘ / Ctrl + Enter で実行</span></div>
-          <label class="budget-control">実行上限（T-state）<input id="max-tstates" type="number" min="1" max="9007199254740991" step="1" value="20000000" aria-label="実行上限 T-state"></label>
-          <div class="controls" aria-label="実行操作"><button id="run" class="primary" disabled>▶ 実行</button><button id="compile" disabled>解析まで</button><button id="step" disabled>次の OP →</button><button id="pause" disabled>一時停止</button><button id="stop" disabled>停止</button><button id="reset" class="subtle" disabled>リセット</button></div>
-          <p class="control-note" id="control-note">「解析まで」で木を作り、「次の OP」で実行を追えます。</p>
+          <div class="file-bar"><span class="file-dot"></span><select id="source-select" aria-label="入力するソース"></select><input id="source-name" aria-label="ソース名" value="case.pl"><button id="source-add">＋ 入力</button><button id="source-remove">削除</button><span id="source-position">ASCII / Perl subset</span></div>
+          <div class="input-files"><label>ファイルを追加 <input id="source-files" type="file" multiple></label><span>選択順に同じ機械へ入力します</span></div><div class="editor"><div id="line-numbers" class="line-numbers" aria-hidden="true"></div><textarea id="source" aria-label="Perl ソース" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>
+          <div class="editor-footer"><span id="source-size">0 bytes</span><span>⌘ / Ctrl + Enter で実行</span></div>
+          <label class="budget-control">実行上限（T-state）<input id="max-tstates" type="number" min="1" max="9007199254740991" step="1" value="1000000000" aria-label="実行上限 T-state"></label>
+          <label class="budget-control">搭載 RAM（4 KiB ページ）<input id="ram-pages" type="number" min="17" max="32768" value="256"></label><div class="controls" aria-label="実行操作"><button id="run" class="primary" disabled>▶ 実行</button><button id="compile" disabled>解析まで</button><button id="step" disabled>次の OP →</button><button id="tstate" disabled>1 T-state</button><button id="pause" disabled>一時停止</button><button id="stop" disabled>停止</button><button id="reset" class="subtle" disabled>電源リセット</button></div>
+          <div class="controls"><button id="boundary" disabled>保存可能な命令境界へ</button><button id="save" disabled>機械を保存</button><label class="restore-control">機械を復帰 <input id="restore-file" type="file" accept=".json"></label></div><p class="control-note" id="snapshot-note">永続保存は割り込みが無効な命令境界のみ。終了後は実行記録を保存できます。</p><p class="control-note" id="control-note">「解析まで」で木を作り、「次の OP」で実行を追えます。</p>
         </section>
         <section class="panel output-panel">
           <header class="panel-head"><h2><span class="section-number">02</span> 出力</h2><span class="muted">Z80 I/O</span></header>
@@ -41,18 +41,18 @@
       <div class="right-column">
         <section class="panel inspection-panel">
           <header class="panel-head"><h2><span class="section-number">03</span> 実行の内側</h2><button id="export" class="text-button" disabled>実行記録 ↗</button></header>
-          <nav class="tabs" role="tablist" aria-label="内部情報"><button id="tab-tree" role="tab" aria-selected="true" aria-controls="tree-view" data-view="tree-view">OP tree <span id="op-count" class="count">0</span></button><button id="tab-tokens" role="tab" aria-selected="false" aria-controls="tokens-view" data-view="tokens-view" tabindex="-1">トークン <span id="token-count" class="count">0</span></button><button id="tab-trace" role="tab" aria-selected="false" aria-controls="trace-view" data-view="trace-view" tabindex="-1">実行履歴 <span id="trace-count" class="count">0</span></button></nav>
-          <div id="tree-view" class="inspection-view" role="tabpanel" aria-labelledby="tab-tree"><div class="view-caption"><span>構文解析から生成された木</span><span><i class="legend-active"></i> 現在の OP</span></div><div id="op-tree" class="op-tree"><div class="empty-state"><span class="empty-glyph">⌘</span><strong>ソースから木をつくる</strong><p>解析すると、Z80 が生成した<br>CONST と PRINT の接続がここに現れます。</p></div></div><div class="sequence"><span id="edge-label" class="micro">NEXT · 実行順</span><div id="execution-order">—</div></div></div>
-          <div id="tokens-view" class="inspection-view" role="tabpanel" aria-labelledby="tab-tokens" hidden><p class="view-caption">Z80 lexer が通知した字句とソース上の位置</p><div class="table-scroll"><table><thead><tr><th>種類</th><th>字句</th><th>行</th><th>位置</th></tr></thead><tbody id="token-rows"></tbody></table></div><p id="token-note" class="table-note">まだ字句は通知されていません。</p></div>
+          <nav class="tabs" role="tablist" aria-label="内部情報"><button id="tab-tree" role="tab" aria-selected="true" aria-controls="tree-view" data-view="tree-view">OP tree <span id="op-count" class="count">0</span></button><button id="tab-tokens" role="tab" aria-selected="false" aria-controls="tokens-view" data-view="tokens-view" tabindex="-1">コンパイラ <span id="token-count" class="count">0</span></button><button id="tab-trace" role="tab" aria-selected="false" aria-controls="trace-view" data-view="trace-view" tabindex="-1">実行履歴 <span id="trace-count" class="count">0</span></button></nav>
+          <div id="tree-view" class="inspection-view" role="tabpanel" aria-labelledby="tab-tree"><div class="view-caption"><label>コンパイル単位 <select id="unit-select"><option value="">現在</option></select></label><span><i class="legend-active"></i> 現在の OP</span></div><div id="op-tree" class="op-tree"><div class="empty-state"><span class="empty-glyph">⌘</span><strong>ソースから木をつくる</strong><p>解析すると、Z80 が生成した<br>OP と接続がここに現れます。</p></div></div><div class="sequence"><span id="edge-label" class="micro">NEXT · 実行順</span><div id="execution-order">—</div></div></div>
+          <div id="tokens-view" class="inspection-view" role="tabpanel" aria-labelledby="tab-tokens" hidden><p class="view-caption">解析文脈の現在値。字句履歴はこのABIでは通知していません。</p><div class="table-scroll"><table><thead><tr><th>項目</th><th>値</th></tr></thead><tbody id="token-rows"></tbody></table></div><p id="token-note" class="table-note">解析中にソース位置・字句番号・parserの状態を表示します。</p></div>
           <div id="trace-view" class="inspection-view" role="tabpanel" aria-labelledby="tab-trace" hidden><p class="view-caption">runops が出した OP 開始通知。完了の通知とは異なります。</p><div class="table-scroll"><table><thead><tr><th>順番</th><th>OP</th><th>行</th><th>T-state</th></tr></thead><tbody id="trace-rows"></tbody></table></div><p id="trace-note" class="table-note">まだ OP は実行されていません。</p></div>
           <div class="op-detail"><span class="micro">SELECTED OP</span><div id="op-detail">ノードを選ぶと、接続先と値を表示します。</div></div>
         </section>
         <section class="panel state-panel">
           <header class="panel-head"><h2><span class="section-number">04</span> CPU とスタック</h2><span id="phase-label" class="phase-badge">待機</span></header>
           <div class="metrics"><div><span>T-STATES</span><strong id="tstates">0</strong></div><div><span>PC</span><strong id="pc">—</strong></div><div><span>CPU SP</span><strong id="sp">—</strong></div><div><span>現在の OP</span><strong id="current-op">—</strong></div></div>
-          <div class="stack-grid"><div><div class="stack-heading"><span>parser の使用量</span><span id="parser-bytes">0 / 2,048 B</span></div><meter id="parser-meter" min="0" max="2048" value="0" aria-label="parser スタック使用量"></meter></div><div><div class="stack-heading"><span>値スタック</span><span id="value-bytes">0 / 2,048 B</span></div><meter id="value-meter" min="0" max="2048" value="0" aria-label="値スタック使用量"></meter></div></div>
+          <p id="pc-symbol" class="table-note"></p><p id="observation-note" class="table-note"></p><div class="stack-grid"><div><div class="stack-heading"><span>parser の使用量</span><span id="parser-bytes">0 B</span></div><meter id="parser-meter" min="0" max="2048" value="0" aria-label="parser スタック使用量"></meter></div><div><div class="stack-heading"><span>値スタック</span><span id="value-bytes">0 / 2,048 B</span></div><meter id="value-meter" min="0" max="2048" value="0" aria-label="値スタック使用量"></meter></div></div>
           <div class="stack-values"><span class="micro">STACK · SV IDs</span><div id="stack-values">空</div></div>
-          <details id="calls-panel" class="register-details" hidden><summary>関数と呼び出しフレーム</summary><pre id="calls-state"></pre></details>
+          <details class="register-details" open><summary>CPU窓・物理ページ・入力原本</summary><div class="table-scroll banks-scroll"><table><thead><tr><th>CPU 窓</th><th>物理ページ</th><th>先頭16 B</th></tr></thead><tbody id="bank-rows"></tbody></table></div><pre id="input-state"></pre><div class="raw-controls"><select id="raw-kind" aria-label="メモリ表示の種類"><option value="cpu">CPU番地</option><option value="physical">物理ページ</option></select><input id="raw-address" value="0xE000" aria-label="CPU番地 または 物理ページ"><input id="raw-offset" value="0" aria-label="物理ページ内オフセット"><button id="raw-read" disabled>256 B を観測</button></div><pre id="raw-memory"></pre></details><details id="calls-panel" class="register-details" hidden><summary>関数と呼び出しフレーム</summary><pre id="calls-state"></pre></details>
           <details id="loops-panel" class="register-details" hidden><summary>ループと反復変数</summary><pre id="loops-state"></pre></details>
           <details id="closures-panel" class="register-details" hidden><summary>クロージャと捕捉した変数</summary><pre id="closures-state"></pre></details>
           <details id="variables-panel" class="register-details" hidden><summary>変数と一時値</summary><pre id="variables-state"></pre></details>
@@ -60,13 +60,13 @@
         </section>
       </div>
     </section>
-    <footer class="page-footer"><span>解析・OP 生成・実行は Z80 命令。ブラウザはメモリと I/O を接続し、状態を観測します。</span><span id="build-label">M2 runtime</span></footer>
+    <footer class="page-footer"><span>解析・OP 生成・実行は Z80 命令。ブラウザはメモリと I/O を接続し、状態を観測します。</span><span id="build-label">Bank runtime</span></footer>
   </main>
   <dialog id="record-dialog" aria-labelledby="record-title">
     <header class="panel-head"><h2 id="record-title">実行記録 · JSON</h2><button id="close-record">閉じる</button></header>
-    <p>入力ソース、stdout / stderr、OP tree、トークン、実行履歴と機械語のハッシュを含みます。</p>
+    <p>入力ソース、stdout / stderr、OP tree、解析文脈、実行履歴とimageのハッシュを含みます。これは観測記録です。再開するには「機械を保存」を使ってください。</p>
     <textarea id="record-json" aria-label="実行記録 JSON" readonly spellcheck="false" wrap="off"></textarea>
-    <footer><span id="copy-status" aria-live="polite">テキストを選択して保存することもできます。</span><button id="copy-record" class="primary">JSON をコピー</button></footer>
+    <footer><span id="copy-status" aria-live="polite">テキストを選択して保存することもできます。</span><a id="download-record" download="z80perl-observation.json">ファイルに保存</a><button id="copy-record" class="primary">JSON をコピー</button></footer>
   </dialog>
 </body>
 </html>

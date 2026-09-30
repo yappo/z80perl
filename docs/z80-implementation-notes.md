@@ -378,3 +378,9 @@ ABI23では、常駐ROM271 Bにreset・bank gate・搭載量descriptorを置き�
 外側のunit/compiler/executionの3個のu32 IDとC窓/phaseを、Z80のLDIRで16 Bの管理frameへ保存する。INで窓Cの選択値を読み、復帰時のOUTで戻す。compilerの4 KiB状態をCPU stackへコピーせず、保存frame 3段/300段でCPU stack98 Bを確認した。内側の失敗はZ80が所有物を片付け、保存したrootへ戻す。装置のatomic更新や自動巻戻しは使わない。
 
 65,537 Bの原本位置と65,537行目の行番号を別のu32として保持し、Z80のbyte入力とページ境界のlexerを実行した。65,537 BのPV全出力と、合計66,009 Bの3単位の共存も検証した。単位のsource参照を外してもcompilerが独立にretainしたbyte列と、unitが持つ名前は残る。根拠はD121、[B5記録](development/bank-b5.md)、[保存成果](development/results/bank-b5/README.md)。
+
+### B6：機械を変えずにバンク・ID・命令境界を観測する
+
+ホストのUIはCPUアドレス、物理ページ/offset、管理IDを分けて表示する。MM_MAP5/MM_GET5は各ROM組に複製されるため、PCのシンボル解決も実際の物理ページを使う。表示のためにOUTで窓を書き換えたり、INでFIFOを消費したりしない。
+
+2個のOUTの間では選択値の一部だけが更新されている。その命令境界を保存し、残るOUTをZ80で実行して続行が一致することを検証した。装置にatomicな一括更新を加えていないことを説明できる。命令途中の表示と、queueが空の保存可能境界は区別する。根拠はD122、[B6契約](memory-bank-b6.md)、[記録](development/bank-b6.md)。B6は表示用metadataを追加したが、B5からROMの実行byteを変更していない。
