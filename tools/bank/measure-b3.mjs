@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {assembleSource,loadBankImage,PerlComputer} from '../../build/bank/tools.mjs';
 const image=JSON.parse(fs.readFileSync('build/bank/runtime/image.json')),k=image.kernel.symbols;
-const call=name=>`CALL ${image.symbols.BANK_CALL}\nDW ${image.kernel.firstPage},${image.kernel.entries[name]}`;
+const call=name=>`CALL ${image.symbols.BANK_CALL}\nDW ${image.kernel.entryPages[name]},${image.kernel.entries[name]}`;
 const set=(a,n)=>`LD HL,${n%65536}\nLD (${a}),HL\nLD HL,${Math.floor(n/65536)}\nLD (${a+2}),HL`;
 const key=n=>`LD HL,${n%65536}\nLD DE,${Math.floor(n/65536)}`;
 const phase=n=>`LD A,${n}\nOUT (0xF5),A`;
@@ -13,15 +13,15 @@ export function measure(length,pages=256){
   const source=`ORG 0x4000\nDI\nLD SP,0xFFFE\nXOR A\nLD (0xF000),A
 LD HL,(${image.bootProfile.cpuAddress+8})\n${call('mm_init')}\nJP C,failed
 ${call('mm_small_init')}\n${call('buf_init')}\n${phase(1)}
-${key(length)}\n${call('buf_new')}\nJP C,failed\nLD (0xE000),HL\nLD (0xE002),DE\nLD (${k.BF_SRC_ID}),HL\nLD (${k.BF_SRC_ID+2}),DE
-${key(length)}\n${call('buf_new')}\nJP C,failed\nLD (0xE004),HL\nLD (0xE006),DE\n${phase(2)}
-LD HL,(0xE000)\nLD DE,(0xE002)\nLD (${k.BF_DST_ID}),HL\nLD (${k.BF_DST_ID+2}),DE
+${key(length)}\n${call('buf_new')}\nJP C,failed\nLD (0xE800),HL\nLD (0xE802),DE\nLD (${k.BF_SRC_ID}),HL\nLD (${k.BF_SRC_ID+2}),DE
+${key(length)}\n${call('buf_new')}\nJP C,failed\nLD (0xE804),HL\nLD (0xE806),DE\n${phase(2)}
+LD HL,(0xE800)\nLD DE,(0xE802)\nLD (${k.BF_DST_ID}),HL\nLD (${k.BF_DST_ID+2}),DE
 ${set(k.BF_DST_POS,0)}\n${set(k.BF_COUNT,length)}\nLD A,0x6B\nLD (${k.BF_FILL}),A
 ${call('buf_fill')}\nJP C,failed\n${phase(3)}
-LD HL,(0xE004)\nLD DE,(0xE006)\nLD (${k.BF_DST_ID}),HL\nLD (${k.BF_DST_ID+2}),DE
+LD HL,(0xE804)\nLD DE,(0xE806)\nLD (${k.BF_DST_ID}),HL\nLD (${k.BF_DST_ID+2}),DE
 ${set(k.BF_SRC_POS,0)}\n${call('buf_copy')}\nJP C,failed\n${phase(4)}
-LD HL,(0xE000)\nLD DE,(0xE002)\n${call('buf_release')}\nJP C,failed
-LD HL,(0xE004)\nLD DE,(0xE006)\n${call('buf_release')}\nJP C,failed\n${phase(5)}
+LD HL,(0xE800)\nLD DE,(0xE802)\n${call('buf_release')}\nJP C,failed
+LD HL,(0xE804)\nLD DE,(0xE806)\n${call('buf_release')}\nJP C,failed\n${phase(5)}
 XOR A\nOUT (0xF2),A\nHALT\nfailed:\nOUT (0xF2),A\nHALT`;
   const memory=loadBankImage(image,{ramPages:pages}),assembled=assembleSource(source,'runtime/bank/measure.asm');
   for(const row of assembled.listing)for(let i=0;i<row.bytes.length;i++)memory.load(4,(row.address+i)&4095,Uint8Array.of(row.bytes[i]));

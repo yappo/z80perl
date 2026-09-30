@@ -1,27 +1,159 @@
 import fs from 'node:fs';
+import {parserTables} from './parser-tables.mjs';
+import {semanticActions} from './semantic-actions.mjs';
 import {assembleSource,symbolsOf,writeArtifacts} from '../../build/bank/tools.mjs';
 
-// A software kernel in its own ROM pair. Its internal calls stay within this
-// pair; public calls enter through the resident gate. It only maps data windows.
-export function linkKernel(image,output='build/bank/runtime') {
-  const source='ORG 0x2000\n'+['memory-abi','page-allocator','small-allocator','id-directory','buffer'].map(n=>`INCLUDE "${n}.inc"`).join('\n');
-  const assembled=assembleSource(source,'runtime/bank/kernel.asm'),symbols=symbolsOf(assembled);
-  const bytes=Math.max(...assembled.listing.map(r=>r.address+r.bytes.length))-0x2000;
-  if(bytes>8192)throw Error('Memory kernel exceeds its ROM pair');
-  const firstPage=0x8012;
-  if(image.placements.some(p=>p.firstPage===firstPage))throw Error('Memory kernel page conflict');
-  const pages=[new Uint8Array(4096).fill(255),new Uint8Array(4096).fill(255)];
-  for(const row of assembled.listing)for(let i=0;i<row.bytes.length;i++){
-    const at=row.address+i-0x2000;pages[at>>>12][at&4095]=row.bytes[i];
+const groups=[
+  ['page-allocator','small-allocator','id-directory','buffer','record'],
+  ['vector','value','array','hash','value-copy','string','element-alias','value-stack','collection-transfer'],
+  ['unit','code','binding','pad','execution-context','function'],
+  ['scalar-access','runops','scalar-ops','variable-ops','list-ops','array-ops','list-assignment','hash-ops'],
+  ['reference-ops','string-ops','index-ops','substr-range','substr-ops','substr-alias'],
+  ['call-ops','named-ops','diagnostic-ops'],
+  ['loop-ops','list-block-ops','sort-ops'],
+  ['compile-context','parser-table-readers','parser-table-access','parser-engine','source-reader','lexer-storage'],
+  ['lexer','quote-lexer'],
+  ['semantic-action-table','semantic-core','compiler-engine','compiler-symbols','semantic-variables','compiler-scope','compiler-tree','semantic-control','semantic-expressions'],
+  ['compiler-value-context','semantic-lists','semantic-collections','semantic-references','semantic-strings','semantic-foreach','semantic-list-operators'],
+  ['compiler-functions','semantic-subroutines','compiler-folding','compiler-constant-sub'],
+  ['compiler-collect'],
+  ['machine-entry','machine-diagnostic'],
+];
+const entryNames=['machine32_boot','input32_unit','mm_init','mm_page_alloc','mm_page_free','mm_small_init','mm_small_alloc','mm_small_free',
+  'id_dir_init','id_dir_get','id_dir_put','id_dir_delete','id_namespace_init','id_new','id_get','id_remove',
+  'buf_init','buf_new','buf_retain','buf_release','buf_page','buf_fill','buf_copy',
+  'record_init','record_new','record_delete','record_view','sv32_init','sv32_new','sv32_view',
+  'sv32_retain','sv32_release','sv32_make_iv','sv32_make_pv','sv32_make_rv',
+  'vec_append','vec_init','vec_new','vec_delete','vec_length','vec_resize','vec_get','vec_read','vec_write',
+  'av32_new','av32_get','av32_set','av32_pop','av32_shift','av32_length','av32_insert_owned','collection32_exchange',
+  'vec_chunk','sv32_clone','sv32_clone_readonly','sv32_assign','buf_length','buf_compare',
+  'hv32_new','hv32_get','hv32_set','hv32_exists','hv32_delete','hv32_length',
+  'pv32_slice','pv32_concat','pv32_splice','av32_ensure','hv32_ensure',
+  'alias32_array','alias32_hash','alias32_resolve',
+  'unit32_init','unit32_new','unit32_view','unit32_retain','unit32_release',
+  'unit32_new_op','unit32_new_location','op32_view','op32_delete','location32_view',
+  'unit32_check_op','unit32_constant','unit32_forget_constant','cv32_new','cv32_capture_add','cv32_capture_get',
+  'stack32_push','stack32_push_owned','stack32_pop','stack32_peek','stack32_truncate',
+  'scalar32_number','scalar32_truth','scalar32_print','scalar32_string','scalar32_key',
+  'exec32_init','exec32_new','exec32_view','exec32_delete','exec32_run',
+  'binding32_init','binding32_new','binding32_view','binding32_read',
+  'function32_init','function32_new','function32_view','function32_read','function32_define','function32_capture_add','cv32_from_function',
+  'compile32_init','compile32_new','compile32_view','compile32_delete','compile32_push','compile32_reduce_begin','compile32_rhs','compile32_reduce_end',
+  'pad32_new','pad32_get','pad32_set','pad32_ensure','pad32_leave','substr32_range','substr32_new','substr32_read','substr32_write'];
+const inverse={Z:'NZ',NZ:'Z',C:'NC',NC:'C',PE:'PO',PO:'PE',P:'M',M:'P'};
+const firstPage=0x8002;
+
+// Match the assembler's quote/escape rules, including the AF' register.
+// Linker checks must inspect instructions, not colons or names inside DB text.
+export function kernelLine(line){
+  let quote=null,code='';
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(quote){
+      code+=' ';
+      if(ch==='\\'){i++;code+=' ';}
+      else if(ch===quote)quote=null;
+    }else if(ch==='"'||ch==="'"&&!/[A-Za-z0-9_.$?']/.test(line[i-1]??'')){
+      quote=ch;code+=' ';
+    }else if(ch===';')return {source:line.slice(0,i).trim(),code:code.trim()};
+    else code+=ch;
   }
-  writeArtifacts(assembled,`${output}/kernel`);
-  fs.writeFileSync(`${output}/kernel.asm`,source+'\n');
-  image.placements.push({section:'kernel',firstPage,origin:0x2000,bytes});
-  pages.forEach((p,i)=>image.pages.push({id:firstPage+i,bytes:[...p]}));
-  image.kernel={version:1,firstPage,origin:0x2000,bytes,minimumRamPages:17,symbols,
-    entries:Object.fromEntries(['mm_init','mm_page_alloc','mm_page_free','mm_small_init','mm_small_alloc','mm_small_free',
-      'id_dir_init','id_dir_get','id_dir_put','id_dir_delete','id_namespace_init','id_new','id_get','id_remove',
-      'buf_init','buf_new','buf_retain','buf_release','buf_page','buf_fill','buf_copy'].map(name=>[name,symbols[name.toUpperCase()]]))};
-  fs.writeFileSync(`${output}/image.json`,JSON.stringify(image)+'\n');
-  return image;
+  if(quote)throw Error('Unterminated kernel string literal: '+line);
+  return {source:line.trim(),code:code.trim()};
+}
+
+// Cross-group tail branches use CALL+RET: restore the source mapping before
+// returning through a local caller. Same-group calls can therefore stay direct.
+// This links Z80 assembly only; no runtime allocation runs on the host.
+export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='runtime/bank'}={}) {
+  const readSource=name=>fs.readFileSync(sourceDirectory+'/'+name+'.inc','utf8');
+  const parser=parserTables(firstPage+groups.length*2),actions=semanticActions();
+  const read=name=>name==='parser-table-readers'?parser.reader:name==='semantic-action-table'?actions.source:readSource(name);
+  const constants=[],owners=new Map(),bodies=groups.map(()=>[]);
+  for(const [group,files] of [[-1,['memory-abi']],...groups.entries()])for(const file of files){
+    for(const [i,line] of read(file).split('\n').entries()){
+      const {source,code}=kernelLine(line);if(!source)continue;
+      if(/^\w+\s+EQU\s/i.test(source)){constants.push(source);continue;}
+      if(group<0)throw Error('Unexpected ABI instruction: '+source);
+      const label=source.match(/^(\w+):\s*$/);
+      if(label){const name=label[1].toUpperCase();if(owners.has(name))throw Error('Duplicate kernel label '+name);owners.set(name,group);}
+      else if(code.includes(':'))throw Error('Unsupported inline kernel label: '+source);
+      bodies[group].push({source,code,file,line:i+1});
+    }
+  }
+  // Both tiny I/O helpers are emitted from the same source in each group.
+  // Their callers keep results in alternate registers while restoring window
+  // 5. A bank gate here would corrupt those live alternate registers.
+  const localIo=new Set(['MM_MAP5','MM_GET5']),pageSource=read('page-allocator');
+  const ioSource=pageSource.slice(pageSource.indexOf('mm_map5:'),pageSource.indexOf('mm_bit:'));
+  const transfers=[];
+  const generated=bodies.map((rows,group)=>{
+    const out=[];let serial=0;
+    for(const row of rows){
+      const s=row.source;out.push('; runtime/bank/'+row.file+'.inc:'+row.line);
+      const branch=s.match(/^(CALL|JP|JR)\s+(?:(NZ|Z|NC|C|PO|PE|P|M),\s*)?(\w+)$/i);
+      if(branch){
+        const [,op,condition,name]=branch,target=name.toUpperCase(),owner=owners.get(target);
+        if(owner===undefined)throw Error('Unknown kernel branch '+name);
+        if(owner===group||localIo.has(target))out.push((op.toUpperCase()==='JR'?'JP':op)+' '+(condition?condition+',':'')+name);
+        else{
+          const skip='kernel_skip_'+group+'_'+serial++;
+          if(condition)out.push('JP '+inverse[condition.toUpperCase()]+','+skip);
+          out.push('CALL kernel_bank_call','DW '+(firstPage+owner*2)+','+name);
+          if(op.toUpperCase()!=='CALL')out.push('RET');
+          if(condition)out.push(skip+':');
+          transfers.push({from:group,to:owner,target,kind:op.toUpperCase()});
+        }
+      }else if(/^JP\s+\(HL\)$/i.test(s)){
+        // runops dispatches through a local table in the current code pair.
+        // Managed OP records never provide this CPU address.
+        out.push(s);
+      }else if(/^DJNZ\s+/i.test(s)){
+        const target=s.split(/\s+/)[1];if(owners.get(target.toUpperCase())!==group)throw Error('Cross-group DJNZ');
+        const label='kernel_loop_'+group+'_'+serial++;out.push('DJNZ '+label,'JP '+label+'_skip',label+':','JP '+target,label+'_skip:');
+      }else{
+        if(/^(CALL|JP|JR|DJNZ)\s+/i.test(s))throw Error('Unsupported kernel transfer '+s);
+        for(const token of row.code.match(/[A-Za-z_]\w*/g)??[]){const owner=owners.get(token.toUpperCase());if(owner!==undefined&&owner!==group&&!localIo.has(token.toUpperCase()))throw Error('Cross-group address '+s);}
+        out.push(s);
+      }
+    }
+    if(group)out.push(ioSource);
+    return out.join('\n');
+  });
+  let values=Object.fromEntries([...owners].map(([name])=>[name,0x2000])),assembled=[],sources=[];
+  for(let pass=0;pass<4;pass++){
+    sources=generated.map((body,group)=>{
+      const imports=[...owners].filter(([name,owner])=>owner!==group&&!(group&&localIo.has(name))).map(([name])=>name+' EQU '+values[name]);
+      return 'ORG 0x2000\nkernel_bank_call EQU '+image.symbols.BANK_CALL+'\n'+constants.join('\n')+'\n'+imports.join('\n')+'\n'+body+'\n';
+    });
+    assembled=sources.map((source,i)=>assembleSource(source,'runtime/bank/kernel-'+i+'.asm'));
+    const tables=assembled.map(symbolsOf),next=Object.fromEntries([...owners].map(([name,owner])=>[name,tables[owner][name]]));
+    if(JSON.stringify(values)===JSON.stringify(next)){values=next;break;}
+    values=next;if(pass===3)throw Error('Kernel addresses did not converge');
+  }
+  const sections=assembled.map((im,i)=>{
+    const bytes=Math.max(...im.listing.map(r=>r.address+r.bytes.length))-0x2000,page=firstPage+i*2;
+    if(bytes>8192)throw Error('Memory kernel section '+i+' exceeds its ROM pair: '+bytes);
+    if(image.placements.some(p=>page<p.firstPage+2&&p.firstPage<page+2))throw Error('Memory kernel page conflict');
+    const pages=[new Uint8Array(4096).fill(255),new Uint8Array(4096).fill(255)];
+    for(const row of im.listing)for(let j=0;j<row.bytes.length;j++){const at=row.address+j-0x2000;pages[at>>>12][at&4095]=row.bytes[j];}
+    writeArtifacts(im,output+'/kernel-'+i);fs.writeFileSync(output+'/kernel-'+i+'.asm',sources[i]);
+    image.placements.push({section:'kernel-'+i,firstPage:page,origin:0x2000,bytes});
+    pages.forEach((p,j)=>image.pages.push({id:page+j,bytes:[...p]}));
+    return {firstPage:page,origin:0x2000,bytes,files:groups[i]};
+  });
+  image.pages.push(...parser.pages);
+  image.parserTables=parser.metadata;
+  image.compilerActions={implemented:actions.implemented,pending:actions.pending};
+  fs.writeFileSync(output+'/compiler-actions.inc',actions.source);
+  image.placements.push({section:'compiler-tables',kind:'data',origin:0x4000,firstPage:parser.metadata.firstPage,bytes:parser.metadata.bytes,pageCount:parser.metadata.pageCount});
+  fs.writeFileSync(output+'/compiler-tables.json',JSON.stringify(parser.metadata,null,2)+'\n');
+  fs.writeFileSync(output+'/compiler-table-readers.inc',parser.reader);
+  const symbols={...symbolsOf(assembled[0]),...values};
+  image.kernel={version:3,firstPage,origin:0x2000,bytes:sections.reduce((n,s)=>n+s.bytes,0),minimumRamPages:17,symbols,sections,transfers,
+    entries:Object.fromEntries(entryNames.map(name=>[name,values[name.toUpperCase()]])),
+    entryPages:Object.fromEntries(entryNames.map(name=>[name,firstPage+owners.get(name.toUpperCase())*2])),
+    symbolPages:Object.fromEntries([...owners].map(([name,owner])=>[name,firstPage+owner*2]))};
+  for(const [name,address] of Object.entries(image.kernel.entries))if(!Number.isInteger(address))throw Error('Missing kernel entry '+name);
+  fs.writeFileSync(output+'/image.json',JSON.stringify(image)+'\n');return image;
 }

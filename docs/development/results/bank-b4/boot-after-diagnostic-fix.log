@@ -1,0 +1,28 @@
+✔ resident boot reports a Z80 diagnostic for print 1/0; (5176.293125ms)
+✔ resident boot reports a Z80 diagnostic for print "x"+1; (5059.991833ms)
+✔ resident boot reports a Z80 diagnostic for sub f{$_[0]++} f(1); (9659.678166ms)
+✔ resident boot reports a Z80 diagnostic for last; (3009.720333ms)
+✔ resident boot reports a Z80 diagnostic for next; (3028.689125ms)
+✔ resident boot reports a Z80 diagnostic for redo; (3008.6235ms)
+✔ resident boot reports a Z80 diagnostic for missing(); (4646.991333ms)
+✔ resident boot reports a Z80 diagnostic for return 1; (3792.127375ms)
+✔ resident boot reports a Z80 diagnostic for my $r; $r->(); (6322.73275ms)
+✔ resident boot reports a Z80 diagnostic for my ; (1333.388833ms)
+✔ resident boot reports a Z80 diagnostic for print "x";
+print +; (3089.209916ms)
+✔ resident boot reports a Z80 diagnostic for warn "x"; (4153.089833ms)
+✔ resident boot reports a Z80 diagnostic for die "x"; (4128.989917ms)
+✔ resident boot reports a Z80 diagnostic for my $s="abc";substr($s,9,1)="x"; (10353.461666ms)
+✔ resident boot reports a Z80 diagnostic for my @a=(2,1);my $x=sort @a; (10581.5145ms)
+✔ Z80 loader detects truncated software frame 0 (262.663959ms)
+✔ Z80 loader detects truncated software frame 3 (259.889292ms)
+✔ Z80 loader detects truncated software frame 10 (490.376792ms)
+✔ insufficient installed RAM fails through a Z80 status before parsing (119.562416ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78787.496542

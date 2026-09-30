@@ -1,0 +1,392 @@
+; OP construction uses borrowed u32 IDs. Draft records are copied before a
+; helper can remap their view. No host semantic action is used.
+CC32_NODE EQU 0xC200
+CC32_NEW_OP EQU 0xC220
+CC32_EDGE_VALUE EQU 0xC224
+CC32_EDGE_OFFSET EQU 0xC228
+CC32_ACTION EQU 0xC22A
+CC32_STARTED EQU 0xC22C
+
+semantic32_none:
+    XOR A
+    RET
+semantic32_first:
+    LD HL,0
+    JR semantic32_rhs
+semantic32_second:
+    LD HL,1
+semantic32_rhs:
+    CALL compile32_rhs
+    RET C
+    LD HL,CC32_FRAME+4
+    LD DE,CC32_SEM
+    LD BC,28
+    LDIR
+    XOR A
+    RET
+semantic32_right:
+    CALL compile32_rhs
+    RET C
+    LD HL,CC32_FRAME+4
+    LD DE,CC32_RIGHT
+    LD BC,28
+    LDIR
+    XOR A
+    RET
+semantic32_restore_right:
+    LD HL,CC32_RIGHT
+    LD DE,CC32_SEM
+    LD BC,28
+    LDIR
+    XOR A
+    RET
+; A=kind; clear the rest of a fresh OP draft.
+semantic32_setup:
+    PUSH AF
+    LD HL,CC32_NODE
+    LD DE,CC32_NODE+1
+    LD BC,27
+    LD (HL),0
+    LDIR
+    LD HL,CC32_SEM+16
+    LD DE,CC32_NODE+20
+    LD BC,4
+    LDIR
+    POP AF
+    LD (CC32_NODE),A
+    XOR A
+    RET
+semantic32_make:
+    LD HL,(CC32_UNIT_ID)
+    LD DE,(CC32_UNIT_ID+2)
+    CALL unit32_new_op
+    RET C
+    LD (CC32_NEW_OP),HL
+    LD (CC32_NEW_OP+2),DE
+    CALL op32_view
+    RET C
+    EX DE,HL
+    LD HL,CC32_NODE
+    LD BC,28
+    LDIR
+    LD HL,(CC32_NEW_OP)
+    LD DE,(CC32_NEW_OP+2)
+    XOR A
+    RET
+; DE:HL source OP, edge value in CC32_EDGE_VALUE, A=4/8/12/etc.
+semantic32_edge:
+    LD (CC32_EDGE_OFFSET),A
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    CALL op32_view
+    RET C
+    LD A,(CC32_EDGE_OFFSET)
+    LD E,A
+    LD D,0
+    ADD HL,DE
+    EX DE,HL
+    LD HL,CC32_EDGE_VALUE
+    LD BC,4
+    LDIR
+    XOR A
+    RET
+semantic32_copy_new_edge:
+    LD HL,CC32_NEW_OP
+    LD DE,CC32_EDGE_VALUE
+    LD BC,4
+    LDIR
+    RET
+semantic32_leaf:
+    CALL semantic32_make
+    RET C
+    LD HL,CC32_NEW_OP
+    LD DE,CC32_SEM
+    LD BC,4
+    LDIR
+semantic32_result:
+    LD HL,CC32_NEW_OP
+    LD DE,CC32_SEM+4
+    LD BC,4
+    LDIR
+    LD HL,CC32_NEW_OP
+    LD BC,4
+    LDIR
+    LD HL,CC32_NEW_OP
+    LD DE,CC32_SEM+24
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (CC32_SEM+14),HL
+    LD (CC32_SEM+20),HL
+    LD (CC32_SEM+22),HL
+    INC HL
+    LD (CC32_SEM+12),HL
+    XOR A
+    RET
+semantic32_append:
+    LD HL,CC32_SEM+8
+    LD DE,CC32_NODE+8
+    LD BC,4
+    LDIR
+    CALL semantic32_make
+    RET C
+    CALL semantic32_copy_new_edge
+    LD HL,(CC32_SEM)
+    LD DE,(CC32_SEM+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,semantic32_append_empty
+    LD HL,(CC32_SEM+4)
+    LD DE,(CC32_SEM+6)
+    LD A,4
+    CALL semantic32_edge
+    RET C
+    JR semantic32_finish
+semantic32_append_empty:
+    LD HL,CC32_NEW_OP
+    LD DE,CC32_SEM
+    LD BC,4
+    LDIR
+    JR semantic32_finish
+semantic32_finish:
+    CALL semantic32_result
+    JP fold32_fragment
+semantic32_const:
+    CALL semantic32_first
+    RET C
+    LD A,1
+    CALL semantic32_setup
+    LD HL,CC32_SEM
+    LD DE,CC32_NODE+16
+    LD BC,4
+    LDIR
+    JP semantic32_leaf
+semantic32_undef:
+    CALL semantic32_first
+    RET C
+    LD A,1
+    CALL semantic32_setup
+    JP semantic32_leaf
+semantic32_unary:
+    LD (CC32_ACTION),A
+    CALL semantic32_second
+    RET C
+    LD A,(CC32_ACTION)
+    CALL semantic32_setup
+    JP semantic32_append
+semantic32_binary:
+    LD (CC32_ACTION),A
+    CALL semantic32_first
+    RET C
+    LD HL,2
+    CALL semantic32_right
+    RET C
+    LD A,(CC32_ACTION)
+    CALL semantic32_setup
+    LD A,(CC32_ACTION)
+    CP 57
+    JR NZ,semantic32_binary_flags
+    LD A,1
+    LD (CC32_NODE+2),A
+semantic32_binary_flags:
+    LD HL,CC32_SEM+8
+    LD DE,CC32_NODE+8
+    LD BC,4
+    LDIR
+    CALL semantic32_make
+    RET C
+    LD HL,CC32_RIGHT
+    LD DE,CC32_EDGE_VALUE
+    LD BC,4
+    LDIR
+    LD HL,(CC32_SEM+4)
+    LD DE,(CC32_SEM+6)
+    LD A,4
+    CALL semantic32_edge
+    RET C
+    LD HL,CC32_RIGHT+8
+    LD DE,CC32_EDGE_VALUE
+    LD BC,4
+    LDIR
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    LD A,12
+    CALL semantic32_edge
+    RET C
+    CALL semantic32_copy_new_edge
+    LD HL,(CC32_RIGHT+4)
+    LD DE,(CC32_RIGHT+6)
+    LD A,4
+    CALL semantic32_edge
+    RET C
+    JP semantic32_finish
+semantic32_sequence:
+    CALL semantic32_first
+    RET C
+    LD HL,1
+    CALL semantic32_right
+    RET C
+semantic32_combine:
+    LD HL,(CC32_SEM)
+    LD DE,(CC32_SEM+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,semantic32_restore_right
+    LD HL,(CC32_RIGHT)
+    LD DE,(CC32_RIGHT+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    LD HL,CC32_RIGHT
+    LD DE,CC32_EDGE_VALUE
+    LD BC,4
+    LDIR
+    LD HL,(CC32_SEM+4)
+    LD DE,(CC32_SEM+6)
+    LD A,4
+    CALL semantic32_edge
+    RET C
+    LD HL,CC32_RIGHT+8
+    LD DE,CC32_EDGE_VALUE
+    LD BC,4
+    LDIR
+    LD HL,(CC32_SEM+24)
+    LD DE,(CC32_SEM+26)
+    LD A,12
+    CALL semantic32_edge
+    RET C
+    LD HL,CC32_RIGHT+4
+    LD DE,CC32_SEM+4
+    LD BC,4
+    LDIR
+    LD HL,CC32_RIGHT+24
+    LD DE,CC32_SEM+24
+    LD BC,4
+    LDIR
+    XOR A
+    RET
+semantic32_program:
+    CALL semantic32_first
+    RET C
+    LD HL,(CC32_UNIT_ID)
+    LD DE,(CC32_UNIT_ID+2)
+    CALL unit32_view
+    RET C
+    LD DE,32
+    ADD HL,DE
+    EX DE,HL
+    LD HL,CC32_SEM
+    LD BC,4
+    LDIR
+    LD HL,CC32_SEM+8
+    LD BC,4
+    LDIR
+    XOR A
+    RET
+semantic32_prepend_mark:
+    LD A,53
+    CALL semantic32_setup
+    LD HL,CC32_SEM
+    LD DE,CC32_NODE+4
+    LD BC,4
+    LDIR
+    CALL semantic32_make
+    RET C
+    LD HL,CC32_NEW_OP
+    LD DE,CC32_SEM
+    LD BC,4
+    LDIR
+    XOR A
+    RET
+semantic32_print:
+    CALL semantic32_second
+    RET C
+    JR semantic32_print_loaded
+semantic32_print_call:
+    LD HL,2
+    CALL semantic32_rhs
+    RET C
+semantic32_print_loaded:
+    LD HL,(CC32_SEM+12)
+    LD DE,(CC32_SEM+14)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    CALL Z,semantic32_default
+    RET C
+semantic32_print_arguments:
+    LD A,3
+    CALL context32_sem
+    RET C
+    CALL semantic32_prepend_mark
+    RET C
+    LD A,2
+    CALL semantic32_setup
+    LD A,16
+    LD (CC32_NODE+2),A
+    JP semantic32_append
+semantic32_discard:
+    CALL semantic32_first
+    RET C
+    LD A,1
+    CALL context32_sem
+    RET C
+    JP semantic32_discard_build
+semantic32_discard_one:
+    LD A,29
+    CALL semantic32_setup
+    JP semantic32_append
+semantic32_quote_parts:
+    CALL semantic32_first
+    RET C
+    LD HL,1
+    CALL semantic32_right
+    RET C
+    LD HL,(CC32_SEM)
+    LD DE,(CC32_SEM+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,semantic32_restore_right
+    LD HL,CC32_SEM+12
+    CALL source32_increment
+    RET C
+    JP semantic32_combine
+semantic32_quoted:
+    CALL semantic32_second
+    RET C
+    LD HL,(CC32_SEM+14)
+    LD A,H
+    OR L
+    JR NZ,semantic32_interpolation
+    LD HL,(CC32_SEM+12)
+    DEC HL
+    LD A,H
+    OR L
+    JR NZ,semantic32_interpolation
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL op32_view
+    RET C
+    LD A,(HL)
+    CP 1
+    RET Z
+semantic32_interpolation:
+    LD A,28
+    CALL semantic32_setup
+    LD HL,CC32_SEM+12
+    LD DE,CC32_NODE+16
+    LD BC,4
+    LDIR
+    JP semantic32_append

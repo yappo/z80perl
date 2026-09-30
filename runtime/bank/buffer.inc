@@ -1,5 +1,7 @@
 ; Paged byte buffers. Descriptor (32 bytes): refcount:u32, length:u32,
 ; capacity:u32, directory root:4, page count:u32, flags/owner/reserved:12.
+; B4: flag bit 0 stores a <=1024-byte payload in a small record. The root
+; field then holds its physical position; page count is zero (no owned page).
 ; Namespace IDs are monotonic u32. Page directory keys start at zero.
 ; new(DE:HL length) -> DE:HL ID; retain/release(DE:HL ID).
 ; page(DE:HL ID, BF_POS:u32) -> HL physical page, DE offset (checked).
@@ -83,6 +85,17 @@ buf_new_shift_loop:
     OR E
     JP NZ,buf_capacity
     LD (BF_PAGES),HL
+    LD HL,(BF_LENGTH+2)
+    LD A,H
+    OR L
+    JR NZ,buf_new_check_pages
+    LD HL,(BF_LENGTH)
+    LD DE,1025
+    OR A
+    SBC HL,DE
+    JR C,buf_new_size_ok
+buf_new_check_pages:
+    LD HL,(BF_PAGES)
     LD DE,(MM_FREE_COUNT)
     OR A
     SBC HL,DE
@@ -118,6 +131,28 @@ buf_capacity_shift:
     DJNZ buf_capacity_shift
     LD (BF_CACHE+8),HL
     LD (BF_CACHE+10),DE
+    LD HL,(BF_LENGTH+2)
+    LD A,H
+    OR L
+    JR NZ,buf_new_page_loop
+    LD HL,(BF_LENGTH)
+    LD A,H
+    OR L
+    JR Z,buf_new_page_loop
+    LD DE,1025
+    OR A
+    SBC HL,DE
+    JR NC,buf_new_page_loop
+    LD HL,(BF_LENGTH)
+    CALL mm_small_alloc
+    JP C,buf_new_failed
+    LD (BF_CACHE+12),HL
+    LD (BF_CACHE+14),DE
+    LD HL,(SM_SIZE)
+    LD (BF_CACHE+8),HL
+    LD A,1
+    LD (BF_CACHE+20),A
+    JR buf_new_publish
 buf_new_page_loop:
     LD HL,(BF_CACHE+16)
     LD DE,(BF_PAGES)
@@ -172,6 +207,15 @@ buf_overflow:
 ; Destroy all pages described by BF_CACHE, then free BF_DESC. Does not
 ; touch the namespace link. Also used on an unpublished allocation failure.
 buf_destroy_cache:
+    LD A,(BF_CACHE+20)
+    BIT 0,A
+    JR Z,buf_destroy_pages
+    LD HL,(BF_CACHE+12)
+    LD DE,(BF_CACHE+14)
+    CALL mm_small_free
+    RET C
+    JR buf_destroy_record
+buf_destroy_pages:
     LD HL,(BF_CACHE+16)
     LD A,H
     OR L
@@ -282,6 +326,23 @@ buf_page:
     PUSH HL
     CALL buf_page_inner
     JP buf_return
+buf_length:
+    LD (BF_ID),HL
+    LD (BF_ID+2),DE
+    PUSH IX
+    CALL mm_get5
+    PUSH HL
+    CALL buf_length_inner
+    JP buf_return
+buf_length_inner:
+    LD HL,(BF_ID)
+    LD DE,(BF_ID+2)
+    CALL buf_lookup
+    RET C
+    LD HL,(BF_CACHE+4)
+    LD DE,(BF_CACHE+6)
+    XOR A
+    RET
 buf_page_inner:
     LD HL,(BF_ID)
     LD DE,(BF_ID+2)
@@ -300,6 +361,17 @@ buf_page_inner:
 buf_locate:
     CALL buf_read_desc
 buf_locate_cached:
+    LD A,(BF_CACHE+20)
+    BIT 0,A
+    JR Z,buf_locate_paged
+    LD HL,(BF_CACHE+14)
+    LD DE,(BF_POS)
+    ADD HL,DE
+    EX DE,HL
+    LD HL,(BF_CACHE+12)
+    XOR A
+    RET
+buf_locate_paged:
     LD HL,(BF_POS)
     LD A,H
     AND 15
@@ -358,6 +430,11 @@ buf_copy:
     JR buf_transfer
 buf_fill:
     LD A,1
+    JR buf_transfer
+; Same ranges as copy. Compare bytes in forward order, return A=FF/0/1
+; (source less/equal/greater), NC. Error codes are distinguished by carry.
+buf_compare:
+    LD A,2
 buf_transfer:
     LD (BF_MODE),A
     PUSH IX
@@ -415,8 +492,8 @@ buf_transfer_inner:
     LD BC,4
     LDIR
     LD A,(BF_MODE)
-    OR A
-    JP NZ,buf_transfer_loop
+    CP 1
+    JP Z,buf_transfer_loop
     LD HL,BF_SRC_POS
     LD DE,BF_POS
     LD BC,4
@@ -435,6 +512,9 @@ buf_transfer_inner:
     LD DE,BF_SRC_DESC
     LD BC,4
     LDIR
+    LD A,(BF_MODE)
+    CP 2
+    JR Z,buf_transfer_loop
     LD HL,(BF_SRC_ID)
     LD DE,(BF_DST_ID)
     OR A
@@ -471,8 +551,8 @@ buf_transfer_loop:
     LD HL,4096
     LD (BF_CHUNK),HL
     LD A,(BF_MODE)
-    OR A
-    JR NZ,buf_transfer_dest
+    CP 1
+    JR Z,buf_transfer_dest
     LD HL,BF_SRC_DESC
     LD DE,BF_DESC
     LD BC,4
@@ -504,8 +584,8 @@ buf_transfer_dest:
     CALL buf_chunk_min
 buf_transfer_bytes:
     LD A,(BF_MODE)
-    OR A
-    JR NZ,buf_transfer_map_dest
+    CP 1
+    JR Z,buf_transfer_map_dest
     LD HL,(BF_SRC_PAGE)
     LD A,L
     OUT (0x8C),A
@@ -526,8 +606,10 @@ buf_transfer_map_dest:
     ADD HL,BC
     LD BC,(BF_CHUNK)
     LD A,(BF_MODE)
-    OR A
-    JR NZ,buf_fill_bytes
+    CP 1
+    JR Z,buf_fill_bytes
+    CP 2
+    JR Z,buf_compare_bytes
     LD A,(BF_BACKWARD)
     OR A
     JR NZ,buf_copy_backward
@@ -548,6 +630,27 @@ buf_fill_bytes:
     LD E,L
     INC DE
     LDIR
+    JR buf_transfer_advance
+buf_compare_bytes:
+    LD A,(DE)
+    CP (HL)
+    JR C,buf_compare_greater
+    JR NZ,buf_compare_less
+    INC HL
+    INC DE
+    DEC BC
+    LD A,B
+    OR C
+    JR NZ,buf_compare_bytes
+    JR buf_transfer_advance
+buf_compare_greater:
+    LD A,1
+    OR A
+    RET
+buf_compare_less:
+    LD A,255
+    OR A
+    RET
 buf_transfer_advance:
     LD HL,(BF_LEFT)
     LD DE,(BF_CHUNK)

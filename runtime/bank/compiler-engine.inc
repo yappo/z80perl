@@ -1,0 +1,61 @@
+; One synchronous Z80 step; callers may switch compiler/execution contexts
+; between steps. Source validation precedes the first request. No user code
+; or callback can enter this context during a step.
+compiler32_step:
+    PUSH IX
+    PUSH IY
+    LD A,(CC32_BUSY)
+    OR A
+    JR NZ,compiler32_busy
+    LD A,1
+    LD (CC32_BUSY),A
+    CALL compiler32_step_inner
+    PUSH AF
+    XOR A
+    LD (CC32_BUSY),A
+    POP AF
+    JR NC,compiler32_step_return
+    CALL parser32_failed
+compiler32_step_return:
+    POP IY
+    POP IX
+    RET
+compiler32_busy:
+    LD A,MM_E_BUSY
+    SCF
+    JR compiler32_step_return
+compiler32_step_inner:
+    LD A,(CC32_STARTED)
+    OR A
+    JR NZ,compiler32_next_event
+    CALL source32_validate
+    RET C
+    LD A,1
+    LD (CC32_STARTED),A
+compiler32_next_event:
+    CALL parser32_next
+    RET C
+    CP 3
+    JR NZ,compiler32_event
+    CALL collect32_finish
+    RET C
+    LD A,3
+    OR A
+    RET
+compiler32_event:
+    CP 2
+    JR Z,compiler32_reduce
+    CALL lexer32_next
+    RET C
+    JP parser32_feed
+compiler32_reduce:
+    CALL semantic32_dispatch
+    RET C
+    JP parser32_reduce_done
+compiler32_parse:
+    CALL compiler32_step
+    RET C
+    CP 3
+    JR NZ,compiler32_parse
+    XOR A
+    RET

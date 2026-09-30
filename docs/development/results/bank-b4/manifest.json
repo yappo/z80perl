@@ -1,0 +1,796 @@
+{
+  "phase": "B4",
+  "abi": 23,
+  "currentImageSha256": "0ad94e9cd149c6775893aec834eebd8214b5eb8c1da8d318936d6e204e19e128",
+  "earlierImages": {
+    "beforeLookup": "dbc820bfaf459cb7b06de9e24d22cb668319243e31d5b2eca8db53b2deee4355",
+    "afterLookupBeforeDiagnosticFix": "bdfb6645a64ef0fe32e3df57378c7c601ce6a5180c997d3a3a4820cccd823e73",
+    "beforeVisibilityFix": "8259051b15ab27310bebcdcac025858fe426266bf2d1d3166fc84f6c2b3bda8e"
+  },
+  "gitHead": "f269b26fe99bab425832a1f0f478b7bf036abaf7",
+  "dependencyCommit": "5555ce695c44b7c66ee4031f27ace641b07b0567",
+  "reference": {
+    "version": "5.44.0",
+    "channel": "stable",
+    "selected_on": "2026-09-20",
+    "policy": "Pinned by user request; do not change without user agreement.",
+    "release_url": "https://www.nntp.perl.org/group/perl.perl5.porters/2026/07/msg271063.html",
+    "archive_url": "https://www.cpan.org/src/5.0/perl-5.44.0.tar.gz",
+    "archive_sha256": "3b855066b92491cb40e86affb1ca57d1a388aa43e51b91c7806a32c2f65f96c3",
+    "source_tag": "v5.44.0",
+    "documentation_base": "https://perldoc.perl.org/5.44.0/",
+    "comparison": {
+      "strict": false,
+      "warnings": false,
+      "locale": "C",
+      "source_filename": "case.pl",
+      "integer_pragma": "Only for separately labelled integer-division cases"
+    }
+  },
+  "nodeVersion": "v25.5.0",
+  "sourceSha256": {
+    "runtime/bank/array-ops.inc": "7071f78c83bc36c4ee83447fdacd29171a9b92707d85d2c70118bab6a7486c11",
+    "runtime/bank/array.inc": "b350c4ffc95731b26fb276fb27d8985aa5b434bbf79fa8e4909e9b06bd2c7b51",
+    "runtime/bank/binding.inc": "4bddee301629bcaf76eb941ead0e8f9ff48a43fb5deca35fe76ea4b894b06301",
+    "runtime/bank/buffer.inc": "b977af25ea3853f2e377339f5da5a358a276b869cb9a21cec2211c331dd691ef",
+    "runtime/bank/call-ops.inc": "eb2f6503bc3004d58931b9ed6a3076de1d71497471c549bd72d2c5753e9882f3",
+    "runtime/bank/code.inc": "99b320c3b5f90cb3e84f9d0b12e047aea259849ada2dcabd0bed57caf4ea7bc1",
+    "runtime/bank/collection-transfer.inc": "0a173877276032e56e1661051d7b2778950b72f8f90bd9bfac53696004fa4e04",
+    "runtime/bank/compile-context.inc": "7daf773b073ef8efa3b9197d572fcb7d5dabfd9b2dc0cf03ac1366114c1a7cce",
+    "runtime/bank/compiler-collect.inc": "62b8cf74f3e2a5596538c5a68474ebe47b03ffc51e0f1a10baa38255719ee8e9",
+    "runtime/bank/compiler-constant-sub.inc": "6a55b8d2e1386d72a4ec709358e8cd3fcbb0b103064f0f4f90c0cf4e4461f87a",
+    "runtime/bank/compiler-engine.inc": "d193022cdcb3973e4a3474979396f6b0c87072767faf365864ea3273545c86ed",
+    "runtime/bank/compiler-folding.inc": "f541e27cf7b2b02e9209c96b03723c54463efef740b82bbfb6d6dbfcb0f8c43b",
+    "runtime/bank/compiler-functions.inc": "4ba07dea6205c94397a770cea08ef648737f7de891aff4ce9917a8d3d9c0b294",
+    "runtime/bank/compiler-scope.inc": "707702974dc84d875777406edfe559750bb7172bb83ef60fd2832522963a4827",
+    "runtime/bank/compiler-symbols.inc": "074d3deef357125e3f432f66d18cc14a30ac9c01e4ad55a35f503dc1518d3850",
+    "runtime/bank/compiler-tree.inc": "97353d672640a2621137da37092f321547a1612e415d9f4d5a9de9ea6f0db43c",
+    "runtime/bank/compiler-value-context.inc": "9e7f00d2193029d52467e95eb8639fabb6ed60857d90ff8ed2855bb44cb8158e",
+    "runtime/bank/diagnostic-ops.inc": "b22b33b1a800dfcc478ce8f5a4ca38dac1a7c961054926ae6825d716971953e2",
+    "runtime/bank/element-alias.inc": "d2b85906b532f7b159467e53de642291c14ee3e66fe4e877adde9394a4489a7a",
+    "runtime/bank/execution-context.inc": "c0243e93ca4d6fa651818d3881b35989049e3bb7e9e40971b12dd55f8b1227ad",
+    "runtime/bank/function.inc": "bd88fa4b9cfc0096c7ea7a02e6dd91943d16d7e3daa77908493ded727f11adbc",
+    "runtime/bank/gateway.inc": "97d55eaa523c96a8f5d5b89d04b1bdcdeaee8d4e2776be080593edc89a4fb3c6",
+    "runtime/bank/hash-ops.inc": "1173969a6917f005710d0b0af4db16b96697eef1424a1776b99428a4d7803dd1",
+    "runtime/bank/hash.inc": "fb0ac4727b3b20cd1d63fba80b2555c9e36b69049505e863f83fb3c4f4d57cc9",
+    "runtime/bank/id-directory.inc": "2a57b995eefd8282956c3e379f94bf8f76710e5b47dabedfd9480f57d6d97cee",
+    "runtime/bank/index-ops.inc": "0bd26f452d84367e93fd08a8791096604873a1bfc65ecc79c7288bb4ffaa2544",
+    "runtime/bank/lexer-storage.inc": "42b744c6d2f5d1bb9a5faa05aca82ab6c48b718eca069ae6b955a2c1b53d960a",
+    "runtime/bank/lexer.inc": "1ac386ce18624fa14dc081943b28de5a21ef16675d428db6fb4b17192bd2263e",
+    "runtime/bank/list-assignment.inc": "68c21513e0d3503aa7b99b8d0794c0d4b39742e119aa6826087903b8d4fe3205",
+    "runtime/bank/list-block-ops.inc": "234a00ffecfc791b74e13b54c33915ddecf8229dfd3396dc18959ad4d4d230ab",
+    "runtime/bank/list-ops.inc": "bebacc8e1344f229e656ee4e6e915abe87b45fa22d754ca7c2e854218af5fd4b",
+    "runtime/bank/loop-ops.inc": "45a6c5f8aa9b598cf7c073d29fe4b658bd7e7a6302045f2094459ffd75a7b025",
+    "runtime/bank/machine-diagnostic.inc": "99e003b777dea4dc7a22322e171637a12e17d407bc8199440c081c0b3ce11601",
+    "runtime/bank/machine-entry.inc": "ce3df2d08dc433791ba6d848771cb688f847ee798e958173f141c7206a3f9e44",
+    "runtime/bank/memory-abi.inc": "1f10320f88baef98134a4fa543c6e75a9dcddf11b156491395647a42888ec41b",
+    "runtime/bank/named-ops.inc": "d8bb74306e0b8e2e917c2ec9c5d41af2a1041f9064a4ab30de40a5de08cf5235",
+    "runtime/bank/pad.inc": "eff0177a3dbf730979ca3f5bd479a923ab74c6bd415e2895ceb5384f74510b08",
+    "runtime/bank/page-allocator.inc": "5ca57e86d1e19c68e004aa047ec519e3060e9e479e10461cc5df01e842487e92",
+    "runtime/bank/parser-engine.inc": "3050c4cba6b5ed61ff94d7294b40544150a225ccb382dbe157bcc53baa50e0c8",
+    "runtime/bank/parser-table-access.inc": "28cecc9409ce95af1758eb0f2816574a8be75a76000ee7f7968fb84ef152367d",
+    "runtime/bank/quote-lexer.inc": "b87f734e2651687867a96cad20263892016508d2ac84668d451a64593388d9a2",
+    "runtime/bank/record.inc": "19f7b40526b8be758e9be600266073c92d0037da57e5d586ba6fe93974fced29",
+    "runtime/bank/reference-ops.inc": "331909ed81f38b8f53a6fdcfe2b81269848b7a5df497febba7f4b0d78294dad6",
+    "runtime/bank/runops.inc": "a77b716ed6939193e73d7edaa7b8c0517885fd6eee39fda27c4736840f4dd15a",
+    "runtime/bank/scalar-access.inc": "c6373fdd576bc36faedeeabc45e0fabac31362f712262bde89229dd3e9fc8dcc",
+    "runtime/bank/scalar-ops.inc": "8d6a509b83da33dccacda596aac1de114e1f462ebe1054f764c09d869d716950",
+    "runtime/bank/semantic-collections.inc": "06cdb46f86ec5f3562eb266f43a9e9bc92d20dfc13303e6ed352b7f15249d475",
+    "runtime/bank/semantic-control.inc": "7ed6e6c3f296a305d29a48301e54ba2d59725ba42bf5a54366f4f4ce85663826",
+    "runtime/bank/semantic-core.inc": "04306eb8f438fa5469074a8781d09e529cf48d418477b8c3256a2a8c49ec20fb",
+    "runtime/bank/semantic-expressions.inc": "8519e875bab2ff359bd6641e7676bb3641a1bf31cf6ba1c7d2f4f44b55fc2fd5",
+    "runtime/bank/semantic-foreach.inc": "d9a8b9e189e960132f63cebefbe714507d967e8571206aac2394ee7c6fe7ef63",
+    "runtime/bank/semantic-list-operators.inc": "65353ea2af684ed7aea85e14775811757b5d6f9a7fdbd4f29f3d33c8cd4ded6d",
+    "runtime/bank/semantic-lists.inc": "46946310db200275e3b5a3418df2bd2f1796bb5fd253253806dc541701ea6a59",
+    "runtime/bank/semantic-references.inc": "ce8dd3c1138b3d863eb8d2c9140b7e361a12817e53af1d5a3b76366d6ffa2280",
+    "runtime/bank/semantic-strings.inc": "36ce7ab8f33627268806788a3e1a52d333f419abd5acfb22bc75fd72f854086f",
+    "runtime/bank/semantic-subroutines.inc": "81ae29c64422b18cf2c956760b7b8816d3ce9bdbfa26829f8917c6289873ba45",
+    "runtime/bank/semantic-variables.inc": "5bfdcaa6dbf19446223bca2a32555587e28c5777740429135ea62358cfe6ee96",
+    "runtime/bank/small-allocator.inc": "4a77ef9d70acf8c5ee19c4f56320133f74373d188bce380c50c3ab30c163eb37",
+    "runtime/bank/sort-ops.inc": "57a5450ba39360e6b02e9835ed186757f2401121e63be57370ce733865f4788c",
+    "runtime/bank/source-reader.inc": "e9b7800b335a5f17e5f0ab15dea43931b1635f3ccf0dd2bab085aecf8292f37f",
+    "runtime/bank/string-ops.inc": "ad7176fb021985aa9ed34e7c1ba5d49cc4d21d27a24e4bf0437d9420ad616d0c",
+    "runtime/bank/string.inc": "9b0d2dec9d3048076b56fc19256bc6af24cb497e9db6c0d769b474605e4da8af",
+    "runtime/bank/substr-alias.inc": "85874395a8b7968df38b7028dba6a6a5d8b057f3db2a5fac09ebe121261f9bbd",
+    "runtime/bank/substr-ops.inc": "fa5a758709a90293f6cfabd3dd60ef002c0517acf520b527e2efef62ff6c8e28",
+    "runtime/bank/substr-range.inc": "25c6218520b5c0a7bb05a8994ea4be3b22379f41bfbe7c237d916a6f76779db0",
+    "runtime/bank/unit.inc": "96b0e3f45bc67d28be30829cddb8998d243ca0ee56c9a63e798ed6f44e35ab0c",
+    "runtime/bank/value-copy.inc": "86577887c332e88c98f4584dd13ed3c2f0484e00043a38c7871847568e482284",
+    "runtime/bank/value-stack.inc": "bf0a1c874184024e99688058bcd1fc80d7ac0acf0bd07c7c7298bef15ebbe5db",
+    "runtime/bank/value.inc": "f5f1ba51b70b22f629645ae2a064f59d1c7d1d39a3e928c9192ece979e120130",
+    "runtime/bank/variable-ops.inc": "3448c98b03416c852f98b27d32dc633f6f0247df61f65c408f3d8a7a5f3560eb",
+    "runtime/bank/vector.inc": "ef21bb3e60b7f1c87c712b954694dc3cbdc8e71ae7243f33dc8672d50d226370",
+    "tools/bank/build.mjs": "89066feb20de8054094849ddd0ac18c03af6eb39cd5a5b08d7638a825710719a",
+    "tools/bank/compare-b2.mjs": "2bb5427253f1449e411c59d708e31ccbf7d034f4f554e5398f5c0142eaac34e2",
+    "tools/bank/compare-capacity.mjs": "cdf15da6777aef71cc5e0917c0c4bbd3a5ff337b74433301fb09737ee6365800",
+    "tools/bank/compare-corpus.mjs": "af8f312f80e5c14d870cbf5469f94343877cb727c74a53b71b6db28c633456bd",
+    "tools/bank/compare-observation.mjs": "d38c948b46d995fb9e910bb05df58894ac3d3922039ccf3d6ddcb0f04df035f9",
+    "tools/bank/comparison.mjs": "68e552a78f73e5c031bda0e14a4de9e3590c36ab71ed38c9e6987bb7a347b207",
+    "tools/bank/corpus-schedule.mjs": "cddc1225540e3523b2a16eff63223a15cd25ede2ab631beaf7f3bd58aa188723",
+    "tools/bank/index.mjs": "7fdfc438888f5816afd9b7eb31044c83fbfc4d6bc1ab95c062759c2aee7e167a",
+    "tools/bank/link-kernel.mjs": "94d08cbb3a2fc32a2f48e065384143ea73263e88eb9078da14c29bdcb981a52a",
+    "tools/bank/link-resident.mjs": "efe1e8342bd1e343cd647a96862e47ecae32e432e16f468eb0a118170dcb5322",
+    "tools/bank/link-runtime.mjs": "ff6c1dc0ff443fcdf111426e9a01f90b7016b2a83b452380d5d0a9c0a613a2c6",
+    "tools/bank/measure-b3.mjs": "0d8d400d4b3c3f5b6243f476f56b322ed9d9c2e4595902538c44405638a2a691",
+    "tools/bank/measure-compiler.mjs": "9c098dfd80cb6fd05718e79d2b31c902cdd233605985ae4b014a0dba81d45bee",
+    "tools/bank/measure-directory.mjs": "36be79a31028273e8b1dd1cf2b2e1afce752906b4b7b87f47cb76e789ee15e91",
+    "tools/bank/measure-runtime.mjs": "47879fe10a16da74564cb2206f8c94be8f0c4a622c92204f6f005f5fa3c35d25",
+    "tools/bank/parser-tables.mjs": "9ee87c69f74f0e855b408b80d4182bd14029a1e02844d8dd482a83cb8f63830a",
+    "tools/bank/profile-runtime.mjs": "21761830156abda0d91d1a11c231d16e5a0d6605c599d1dbf8a84e2f36896fe0",
+    "tools/bank/record-b2.mjs": "0362c8037f5217195d6ea475b06129008ff77d75f98823a3dd002ed6e67e4089",
+    "tools/bank/record-b3.mjs": "d07e471f19ac1339195c74cdbf1b7d9410ad9c4d9a633ff5310b82a96e99a100",
+    "tools/bank/record-b4.mjs": "7997a07af3ff2d8bf4eaa4b108042bc00dac81b756e5c00af6f1538c0aae852a",
+    "tools/bank/report-corpus.mjs": "478970abde5810f206c15d90866f925f1ba197b90c7c4db75e3c58df5028a8ae",
+    "tools/bank/run.mjs": "8098b63b2b5068136e57c0c38740883082d28a59048166dbc495f0c7f94787f0",
+    "tools/bank/semantic-actions.mjs": "de5dbfae28fd20877c479b76b3bfd1c5b600b70dd6f2af89e755e8723bf60e2e",
+    "tools/shared/bank-image.mjs": "182e932593d6d9e7f76a244603096f1f952987b971c0972dd46896e8ef6e29ef",
+    "tools/shared/bank-inspect.mjs": "361389c24261dd788aa3278e974a33f23144fb07a174b4cebaba8b365531940b",
+    "tools/shared/byte-input.mjs": "58ef3f91ffd01b29b2676ae1fa294bfc61b5a931e28ef81f44831e44f9050955",
+    "tools/shared/current-input.mjs": "612a455f2f6bf2c9a572e44bd21ab0a4f15b03e7f2df75f9fb176a45d9ef08fe",
+    "tools/shared/current-inspect.mjs": "e63612eeaef2cb940485c91bb343a7bdb249d02f512aa72ac1bc2cee7e7e6d21",
+    "tools/shared/evidence.mjs": "b1436d71f9d10798137e332b0e3f140bce9e08e3a086fb3e5756c49089e20ef4",
+    "tools/shared/m10-input.mjs": "adecbb5c0fe33a1bc6b54de7923bd0af5051eb54f9c8487dc4ba51b9e7cda30e",
+    "tools/shared/m10-inspect.mjs": "92e0ec8bbf9beaf97fd6c27ff1390f7cd7159222e342f7939b49a50ab6024fd9",
+    "tools/shared/m11-input.mjs": "46810b84d089987278e4afb141d1b3cc737b093bc066593fbdedae16c8816862",
+    "tools/shared/m11-inspect.mjs": "279519725a87673319b96230bce1f8b6db33f7fa8a06bb5d20333ae8d5483a55",
+    "tools/shared/m12-input.mjs": "62cfb3223aaad201ddcb28f6c13db641a56d3be8a1c5772b2d6f5a42b6f1fd1a",
+    "tools/shared/m12-inspect.mjs": "825d3268bdeb58426c13e882136ff04335e451c75e1401afcb859ed7f0eabf93",
+    "tools/shared/m13-input.mjs": "cbd09c70ad3538c1ff4f1ad3bd00f4c07fd31d39f9a22be3438ba0cb68a47767",
+    "tools/shared/m13-inspect.mjs": "179efd439634bd44babfeeffdd944fc857e26c5f57045a988e53be387317eae5",
+    "tools/shared/m14-input.mjs": "7d51ecd663c7d3cb1918a015bc76fdc219ae8d955f5a5e32c69fbbb7e997136d",
+    "tools/shared/m14-inspect.mjs": "858acf59b46f2e5eb87d81eca787bb611fb08159ebc552a06d978f8def5dba16",
+    "tools/shared/m15-input.mjs": "b7095cef7aee3de73261fc52416d438517b210d3f68811787a24e1269fce3784",
+    "tools/shared/m15-inspect.mjs": "e693b3cf21267f23f6ca08f22a0bc833913a07fcd412d2e2a73186e6b60cf1a7",
+    "tools/shared/m16-input.mjs": "200590e65afb40761908c85155c6dfd550a35b4419c69de3a17191151b734ffc",
+    "tools/shared/m16-inspect.mjs": "2978103f691ce3cc2e3fefb51b4ffc0ba98b5940d3fe4dade7a9e9595b8d40d0",
+    "tools/shared/m17-input.mjs": "18162e45363b78dfc5b23aedd7b36c33ae1b6353b69be76e65ac5a17685f1eac",
+    "tools/shared/m17-inspect.mjs": "3151369fc2f84e6a70526e8ab7c1f3e42f769ba00b79849e82c2e6fd4ecd26c7",
+    "tools/shared/m18-input.mjs": "8f03942dba77fe3e92f3005b0c2f34b081185ba29ff32cb90a5580134c05a511",
+    "tools/shared/m18-inspect.mjs": "5e0cb826ac2d543c879bc0f49788f570c5705b689d0d673b5a9385506dff191e",
+    "tools/shared/m19-input.mjs": "229ee0cbf8acb1ac27dae923f3ab8b81ca4d4304c0fa5d6a10ad4af77f5e2345",
+    "tools/shared/m19-inspect.mjs": "5e0cb826ac2d543c879bc0f49788f570c5705b689d0d673b5a9385506dff191e",
+    "tools/shared/m2-input.mjs": "e4b3af31f5a3aa4a75f3cbfa472e403cdcedb43e2fcc52c95738a8fb143e181e",
+    "tools/shared/m2-inspect.mjs": "853224af7c6acb46f5ebdc1557e260319371f1306562ecef5b5121c68dc9ff5b",
+    "tools/shared/m20-input.mjs": "980d58491326211d9dd81973bc15e3dee232db2bda94e2081b71adda8065b3e0",
+    "tools/shared/m20-inspect.mjs": "6f0d51f9d2390dd5febda29da34d8cb0ed54a0b1a2769ea0047cf0e0a9301f18",
+    "tools/shared/m3-input.mjs": "4c9c54188e973e410b9223b2c599480f569fbf6a35afba0baadbcfd2a5560942",
+    "tools/shared/m3-inspect.mjs": "e630b7ffdd793b2494396d0685f65265ba3058b2d9386ca9ef28d0c848788b68",
+    "tools/shared/m4-input.mjs": "34e04bf701f4bbf670b4b0d8aad90d762e4784119d8c9571d36bfba86a0e33cc",
+    "tools/shared/m4-inspect.mjs": "a9b8d090d547ff10fd053e21db9efc5c9d0d9c73fd1bccfcacd7809dfaafbd55",
+    "tools/shared/m6-input.mjs": "75f937025f22f29d6bd92cf2d6ee88ad4ff387756d54eb5d1331df7fecfde714",
+    "tools/shared/m9-input.mjs": "9be8033f5af55ca91bfb59b5ce2c5abefa32309a71d3e7546fcdf46cf1dbf6f4",
+    "tools/shared/m9-inspect.mjs": "f1340a5bd12b4d286049be49ca9f9c45d0b90495088bb63fff42d6ce9bb5c126",
+    "tools/shared/memory-controller.mjs": "19d2bc341c57e9c943aa05807a10b5f5c81f935135377162f49213d66646b565",
+    "tools/shared/perl-computer.mjs": "915b3571748e723916372abd93b3bce9da2fa38b773806d38352f9fbca35e3b9",
+    "tools/shared/pin-machine.mjs": "f92951577f5e5e9d5fcb2c5ef9087adf51694709698bcbc8917d21bf232cb075",
+    "tests/bank/boot.test.mjs": "c65d04f74e2ab2095d79b670d3547282ff1f6306f032d6d238b2f0345c9a8108",
+    "tests/bank/byte-input.test.mjs": "be1128140410c907540008f5a99c5a32a24a0c77cb1cf0a1e66203e160608e99",
+    "tests/bank/comparison.test.mjs": "ef9840745aa1c5bf880931067050234afb44b7400bb185e2789fb28aa604f156",
+    "tests/bank/corpus-schedule.test.mjs": "33a88f2df89a5864a6f793fa068852d745595945249396da7de373352c2d9846",
+    "tests/bank/diagnostic-location.test.mjs": "05048a284e80b139aa2506419a1a8097c04c82102fc05027bacb76c333ef02e0",
+    "tests/bank/lexical-visibility.test.mjs": "33e98ab68dff46a8d5d43730919c7a0e1b485ba3f1c33a5fcf30a29539561d28",
+    "tests/bank/link-runtime.test.mjs": "d6d7dcc493c65721ca0d88cb90eb5e21c8cf43158fe1c422db4de30384476444",
+    "tests/bank/machine.test.mjs": "599435a7126bbdfd1233bddcf5df96e9a84fec6b89b0c8854b445be666b176fa",
+    "tests/bank/prototype-visibility.test.mjs": "7d5a11a0f638663e39afe907cc89000e9a5b919f625a3bde45a2199dcb600fa4",
+    "tests/bank-b3/buffer.test.mjs": "3fc22a08d45b02cb08006328801f67621a8370904d937acdcff95d044879b32f",
+    "tests/bank-b3/directory.test.mjs": "d418e4272eb6b835905ac978f22034daca4a265ee40d940ac06249bc1a5aa81b",
+    "tests/bank-b3/helpers.mjs": "c97f4403eb02ed039e04165274f67e47c2b30f05b699805153d2f009a1faff1e",
+    "tests/bank-b3/kernel.test.mjs": "8f303ab86e7fde2a853ab61f92c2ea2d7874c7f2c2ed897efd299ea843186bb6",
+    "tests/bank-b3/linker.test.mjs": "d46abab6d4015ac40058fcb663979a7db2db2199b1a7486d40d09beef034db80",
+    "tests/bank-b3/pages.test.mjs": "d09bd02cfd327bf1f0c42f696f7ef50a00d6f62b8fe93f5e5b55e76bbbbd82f8",
+    "tests/bank-b3/small.test.mjs": "f05755144e57af0f589ee8c55a26af1fbd4b4073a4ec33d97a03bdb23e380424",
+    "tests/bank-b4/array.test.mjs": "7b7c62b4779bd98a22f8c7e50df2b1365e7e3e14d002e46ce561f79d16ccfa56",
+    "tests/bank-b4/buffer-compare.test.mjs": "bdc7e9de4b2c11cdd1c575e0ac3c4ea2af8334a0768f264196a121686c6afa40",
+    "tests/bank-b4/code.test.mjs": "400a8dd2399d6212a804eca45cdc25c64b4f46542ac7e4bf012e5b9cd4fa57c8",
+    "tests/bank-b4/collection-transfer.test.mjs": "d196ca4c5e1b1eefed6f0f9dad310a7bb666d4ef2c2382c3ff5dbf68b7f529be",
+    "tests/bank-b4/element-alias.test.mjs": "11c531cb5a55d83e14649fc17c02e370e05db76c6777907ed26ac1155d99901d",
+    "tests/bank-b4/fixture.mjs": "da84a3b6b17ca47fcf1ff1e0900b2174c411a1ca27a2072f15ba5979234ae15e",
+    "tests/bank-b4/function.test.mjs": "f5b1f00d7431b952e89c75f9f83fbf87b59b01ad1f2a271b723871f9840cc8a9",
+    "tests/bank-b4/hash.test.mjs": "cc76e4cd426265161eb08153cc60170ac6d18193a71d69e957f0ed2d56e3561a",
+    "tests/bank-b4/inspect.mjs": "66757cb7b3b28f3a75cc096032d9f38104a2e523a8d6bcfa549d13dab3f4b02b",
+    "tests/bank-b4/kernel-fixture.mjs": "febc7ed19362a3f179044c45c0acb15ac68589266f2c1f78d2dd51d0e9ce9942",
+    "tests/bank-b4/record.test.mjs": "74198844976aa49c689ad4a4b577a18564e7732e4a35680557361c7a8c0a3a04",
+    "tests/bank-b4/scalar-access.test.mjs": "64e59df5d97ada6d1b1f0aa02a3925ceb01b206de09d921902a5c95ecc2c72b3",
+    "tests/bank-b4/short-buffer.test.mjs": "3717eb9a7715ebe1a9cc50e1977a02b7a48031fe07f494d66f19410251b07c92",
+    "tests/bank-b4/string.test.mjs": "8d6d911bbb0b19c896a136e2aa32620f1b7df1fbad4fb2043bf2ae2c3f1710c8",
+    "tests/bank-b4/substr-alias.test.mjs": "c61edec39c519d4269c090566ae03886e7afd7b773705b5cb01ca4b7ee04a9f8",
+    "tests/bank-b4/substr-range.test.mjs": "8bc286f94ef9f829006d10007c90a3a61183001dfa678a48f9a3e03c5584f341",
+    "tests/bank-b4/unit.test.mjs": "87018f6ea54a94feb21557689efa616f00bf7dd67493dea8950657d05d6127b1",
+    "tests/bank-b4/value-copy.test.mjs": "c1e9aaf862f7a55054705d1ee1c511eadb736de0abd27294aed3c9c3ee29c4a3",
+    "tests/bank-b4/value-stack.test.mjs": "33b80fd9d35a543c6555d243edab42e23afcb325d8bbea940294d650c927235c",
+    "tests/bank-b4/value.test.mjs": "5b65888952f4d91c14f65b1e59a156908a40e46f9afb4f16bb6445a8cd2d42dc",
+    "tests/bank-b4/vector.test.mjs": "38c89ed16735a40fea4b0bf3795de36e57ebf4a68fc5f128119b6ca53cded04f",
+    "tests/bank-runtime/array-ops.test.mjs": "90c035c9ea8866fcfaf44d6e2c5d0a5952ff0cd8fdcc6c32d474b60c74faf578",
+    "tests/bank-runtime/binding.test.mjs": "e821eb2fe44731ec3c2f5e88fdddeb1c8c3224bd66a7833985a6a339d99ecbab",
+    "tests/bank-runtime/call-ops.test.mjs": "79797afcdc4747c5784f6d800d845c03b1b2eceb6533d0134d08ff43f4493a43",
+    "tests/bank-runtime/diagnostic-ops.test.mjs": "92d993949d50cd6c99c0c4005abe2801d0411ed7b0bcc24cabc463cafefb383f",
+    "tests/bank-runtime/fixture.mjs": "e44021c134c0f7316be777c53053d976bab647681f2a54c20b1f02ad683409c3",
+    "tests/bank-runtime/folding-ownership.test.mjs": "c7229fcc2de12062306dbf7167b1591e42ddbe1504fc6cdd11e391db8b2d5d4c",
+    "tests/bank-runtime/hash-ops.test.mjs": "09cd4a8d6f47c1590c4bac337f8d109f24c59c2da824ede734876589be4fd0a8",
+    "tests/bank-runtime/index.test.mjs": "d61bc8a41c5822f815acbe3bc761a00f90014c17ba7cdea4e0b4033a267aaa76",
+    "tests/bank-runtime/list-assignment.test.mjs": "04eabf30d495b51a1c4c62b7ca90c18af441a07a2608df94688f2fd5fa6f7768",
+    "tests/bank-runtime/list-block-ops.test.mjs": "d89e0d4868c813e8a20a84292a60061736c51fe3d4a13634e16ed25e191eab0e",
+    "tests/bank-runtime/list-ops.test.mjs": "f281f990eb74bb3d348a39aee86ab427d9882496e44966e697774d19b301b4a4",
+    "tests/bank-runtime/loop-ops.test.mjs": "319894f9d58d2e1e412e66c9d632e3846fb6a89849c9a94c77a1199b58dfea35",
+    "tests/bank-runtime/reference-ops.test.mjs": "56a05752e03220faae5b0d29899691ea663e561a1cb8141b51a12c5324d6f27b",
+    "tests/bank-runtime/scalar-ops.test.mjs": "3d3e78224f1e6f8ec7a3742d6801383a69f3f0cb95459a5b080cd8315632c3aa",
+    "tests/bank-runtime/sort-ops.test.mjs": "1590dbb4ad030dc05133ae914173f30311a03d4fb3ea53fd6de3d7f512112b58",
+    "tests/bank-runtime/source-ownership.test.mjs": "a73f92eb9af046526ae4347b9aa5b42a15d67182cc1ff9eebf2c0449202242f6",
+    "tests/bank-runtime/string-join.test.mjs": "6cb9518389751123c7ad8ecff0933abaebc4311d2283d72d3a19babf851d08cb",
+    "tests/bank-runtime/substr-alias.test.mjs": "9a88ffaed45c61ccd5d6942aa0428685719522866d1d26af4334092d31586275",
+    "tests/bank-runtime/substr.test.mjs": "3aeec5dee5afdbc6024e758be41ea67003a87d1b2b9e97e5b9b3f7000ee56516",
+    "tests/bank-runtime/variable-ops.test.mjs": "7aef25b3289794fbdf06adc548babeff2e54ba608e7da535b2a7bbd7db36b13a",
+    "tests/bank-compiler/compile-fixture.mjs": "e05490ef4f1d86f33204d46c4febea13291cfe598677e622e8417eb299b02bb3",
+    "tests/bank-compiler/context.test.mjs": "2093f41d665603ff107c396857289705f1a5e955f7e96e06f667a21a15ba47a5",
+    "tests/bank-compiler/fixture.mjs": "58aa3bd8f435c56ee6381037da07133204467febf1b14c85ebc7fc2bcaf08e6f",
+    "tests/bank-compiler/folding.test.mjs": "87365282620b9f82b051e166ed67d8ebfbfbc7424899bc13a273206b0906b593",
+    "tests/bank-compiler/lexer.test.mjs": "f8120238f584149195a6f9e8d3cd6c92146b3fc7a063d20be01d5fd1ba2f2b8b",
+    "tests/bank-compiler/parser.test.mjs": "2350beb81dca98cfb1ea0e492df89c80c00ce3fbdf82a2fb2bf14c80913f553c",
+    "tests/bank-compiler/semantic.test.mjs": "bbe228b67e49b8d68ccd35e960d9732cab391cf1a5711c9f8e8cb32efef4d47f",
+    "tests/bank-compiler/source.test.mjs": "b61cb0d28a15970df93a0c411b0ff3d1e3b29cfe38f090070fdfd70879fc474c",
+    "tests/bank-compiler/tables.test.mjs": "6ee4b25854bcbe540d89c305c4b028c67bbe5863cb6a912c58bc733f1c82d2c6",
+    "grammar/perly-m20.y": "eb4c514e1768aca2ecaed87a3f270d8d7de792808f77f28071f9aab69108e509",
+    "tools/m20/generate_tables.py": "c3cd01c8e3f13840bd7f48fed14c6fd507534b74ce7d69b4d5b307cae12167e7",
+    "package.json": "a8d1a414e27d6b33a9ddfb8bd9e14fefbc18555991177507d23d6d64925b6c24",
+    "package-lock.json": "6c6d81f46f0a77898c74497a8e80475676765e7ae3e427fddbb2e61a7afaba6c",
+    "reference-perl.json": "2cf6e476222be50cb1c63aef83c11a0ef25d97ea03524c3ae5cf9b681f54d176"
+  },
+  "tests": [
+    {
+      "name": "all-before-lookup",
+      "count": 1537,
+      "imageSha256": "dbc820bfaf459cb7b06de9e24d22cb668319243e31d5b2eca8db53b2deee4355"
+    },
+    {
+      "name": "all-after-lookup",
+      "count": 1543,
+      "imageSha256": "bdfb6645a64ef0fe32e3df57378c7c601ce6a5180c997d3a3a4820cccd823e73"
+    },
+    {
+      "name": "linked-components",
+      "count": 233,
+      "imageSha256": "8259051b15ab27310bebcdcac025858fe426266bf2d1d3166fc84f6c2b3bda8e"
+    },
+    {
+      "name": "diagnostic-location",
+      "count": 8,
+      "imageSha256": "8259051b15ab27310bebcdcac025858fe426266bf2d1d3166fc84f6c2b3bda8e"
+    },
+    {
+      "name": "boot-after-diagnostic-fix",
+      "count": 19,
+      "imageSha256": "8259051b15ab27310bebcdcac025858fe426266bf2d1d3166fc84f6c2b3bda8e"
+    },
+    {
+      "name": "visibility-and-diagnostics",
+      "count": 46,
+      "imageSha256": "0ad94e9cd149c6775893aec834eebd8214b5eb8c1da8d318936d6e204e19e128"
+    },
+    {
+      "name": "definition-regression",
+      "count": 185,
+      "imageSha256": "0ad94e9cd149c6775893aec834eebd8214b5eb8c1da8d318936d6e204e19e128"
+    },
+    {
+      "name": "op-boundary-ownership",
+      "count": 15,
+      "imageSha256": "0ad94e9cd149c6775893aec834eebd8214b5eb8c1da8d318936d6e204e19e128"
+    },
+    {
+      "name": "comparison",
+      "count": 4,
+      "imageSha256": null
+    },
+    {
+      "name": "corpus-schedule",
+      "count": 3,
+      "imageSha256": null
+    }
+  ],
+  "corpus": {
+    "count": 1706,
+    "migrationExact": 1703,
+    "migrationIdentity": 2,
+    "migrationCorrected": 1,
+    "referenceExact": 1510,
+    "referenceIdentity": 2,
+    "referenceDifferentOrUnverified": 194
+  },
+  "referenceOutcomes": {
+    "exact": 1510,
+    "reference-identity": 2,
+    "z80-rejects-reference-accepts": 55,
+    "reference-incomplete": 3,
+    "different-output": 96,
+    "both-reject-with-different-diagnostics": 39,
+    "reference-panic": 1
+  },
+  "capacity": {
+    "count": 17,
+    "imageSha256": "0ad94e9cd149c6775893aec834eebd8214b5eb8c1da8d318936d6e204e19e128",
+    "ramPages": 256
+  },
+  "placements": [
+    {
+      "section": "resident",
+      "firstPage": 32768,
+      "origin": 0,
+      "bytes": 271
+    },
+    {
+      "section": "kernel-0",
+      "firstPage": 32770,
+      "origin": 8192,
+      "bytes": 3647
+    },
+    {
+      "section": "kernel-1",
+      "firstPage": 32772,
+      "origin": 8192,
+      "bytes": 5617
+    },
+    {
+      "section": "kernel-2",
+      "firstPage": 32774,
+      "origin": 8192,
+      "bytes": 5375
+    },
+    {
+      "section": "kernel-3",
+      "firstPage": 32776,
+      "origin": 8192,
+      "bytes": 7801
+    },
+    {
+      "section": "kernel-4",
+      "firstPage": 32778,
+      "origin": 8192,
+      "bytes": 4391
+    },
+    {
+      "section": "kernel-5",
+      "firstPage": 32780,
+      "origin": 8192,
+      "bytes": 4986
+    },
+    {
+      "section": "kernel-6",
+      "firstPage": 32782,
+      "origin": 8192,
+      "bytes": 3932
+    },
+    {
+      "section": "kernel-7",
+      "firstPage": 32784,
+      "origin": 8192,
+      "bytes": 2927
+    },
+    {
+      "section": "kernel-8",
+      "firstPage": 32786,
+      "origin": 8192,
+      "bytes": 4081
+    },
+    {
+      "section": "kernel-9",
+      "firstPage": 32788,
+      "origin": 8192,
+      "bytes": 6493
+    },
+    {
+      "section": "kernel-10",
+      "firstPage": 32790,
+      "origin": 8192,
+      "bytes": 4969
+    },
+    {
+      "section": "kernel-11",
+      "firstPage": 32792,
+      "origin": 8192,
+      "bytes": 3655
+    },
+    {
+      "section": "kernel-12",
+      "firstPage": 32794,
+      "origin": 8192,
+      "bytes": 999
+    },
+    {
+      "section": "kernel-13",
+      "firstPage": 32796,
+      "origin": 8192,
+      "bytes": 2205
+    },
+    {
+      "section": "compiler-tables",
+      "kind": "data",
+      "origin": 16384,
+      "firstPage": 32798,
+      "bytes": 11976,
+      "pageCount": 3
+    }
+  ],
+  "sections": [
+    {
+      "firstPage": 32770,
+      "origin": 8192,
+      "bytes": 3647,
+      "files": [
+        "page-allocator",
+        "small-allocator",
+        "id-directory",
+        "buffer",
+        "record"
+      ]
+    },
+    {
+      "firstPage": 32772,
+      "origin": 8192,
+      "bytes": 5617,
+      "files": [
+        "vector",
+        "value",
+        "array",
+        "hash",
+        "value-copy",
+        "string",
+        "element-alias",
+        "value-stack",
+        "collection-transfer"
+      ]
+    },
+    {
+      "firstPage": 32774,
+      "origin": 8192,
+      "bytes": 5375,
+      "files": [
+        "unit",
+        "code",
+        "binding",
+        "pad",
+        "execution-context",
+        "function"
+      ]
+    },
+    {
+      "firstPage": 32776,
+      "origin": 8192,
+      "bytes": 7801,
+      "files": [
+        "scalar-access",
+        "runops",
+        "scalar-ops",
+        "variable-ops",
+        "list-ops",
+        "array-ops",
+        "list-assignment",
+        "hash-ops"
+      ]
+    },
+    {
+      "firstPage": 32778,
+      "origin": 8192,
+      "bytes": 4391,
+      "files": [
+        "reference-ops",
+        "string-ops",
+        "index-ops",
+        "substr-range",
+        "substr-ops",
+        "substr-alias"
+      ]
+    },
+    {
+      "firstPage": 32780,
+      "origin": 8192,
+      "bytes": 4986,
+      "files": [
+        "call-ops",
+        "named-ops",
+        "diagnostic-ops"
+      ]
+    },
+    {
+      "firstPage": 32782,
+      "origin": 8192,
+      "bytes": 3932,
+      "files": [
+        "loop-ops",
+        "list-block-ops",
+        "sort-ops"
+      ]
+    },
+    {
+      "firstPage": 32784,
+      "origin": 8192,
+      "bytes": 2927,
+      "files": [
+        "compile-context",
+        "parser-table-readers",
+        "parser-table-access",
+        "parser-engine",
+        "source-reader",
+        "lexer-storage"
+      ]
+    },
+    {
+      "firstPage": 32786,
+      "origin": 8192,
+      "bytes": 4081,
+      "files": [
+        "lexer",
+        "quote-lexer"
+      ]
+    },
+    {
+      "firstPage": 32788,
+      "origin": 8192,
+      "bytes": 6493,
+      "files": [
+        "semantic-action-table",
+        "semantic-core",
+        "compiler-engine",
+        "compiler-symbols",
+        "semantic-variables",
+        "compiler-scope",
+        "compiler-tree",
+        "semantic-control",
+        "semantic-expressions"
+      ]
+    },
+    {
+      "firstPage": 32790,
+      "origin": 8192,
+      "bytes": 4969,
+      "files": [
+        "compiler-value-context",
+        "semantic-lists",
+        "semantic-collections",
+        "semantic-references",
+        "semantic-strings",
+        "semantic-foreach",
+        "semantic-list-operators"
+      ]
+    },
+    {
+      "firstPage": 32792,
+      "origin": 8192,
+      "bytes": 3655,
+      "files": [
+        "compiler-functions",
+        "semantic-subroutines",
+        "compiler-folding",
+        "compiler-constant-sub"
+      ]
+    },
+    {
+      "firstPage": 32794,
+      "origin": 8192,
+      "bytes": 999,
+      "files": [
+        "compiler-collect"
+      ]
+    },
+    {
+      "firstPage": 32796,
+      "origin": 8192,
+      "bytes": 2205,
+      "files": [
+        "machine-entry",
+        "machine-diagnostic"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": 32768,
+      "sha256": "feae88d9b9f5254cf746bb774ea2a4c2d23d19476bbd848c5b9e6d77280bbc12"
+    },
+    {
+      "id": 32769,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32770,
+      "sha256": "4403adbff7ac58654cfca74cd127f1ff6b9dc74da418b4a35a8faf295ac84efe"
+    },
+    {
+      "id": 32771,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32772,
+      "sha256": "00745cea974972ca29b6ec0df38f39fcdad9836cfd4cc437e893a103537ca571"
+    },
+    {
+      "id": 32773,
+      "sha256": "79075a8a8a51d661d634cd8dbbb3cc26acb21bf9991db8327838ad7362623cc3"
+    },
+    {
+      "id": 32774,
+      "sha256": "f4ff4afc5bd3f4b1f2f81cd9d9977992f338f3eda92e7a0cf0b8efa0f8414114"
+    },
+    {
+      "id": 32775,
+      "sha256": "5b74aa648b914a2c01708de8b2192224253f13e22750dae8bdab0f22edd57a2a"
+    },
+    {
+      "id": 32776,
+      "sha256": "d77b3af3fce6b330121a36c032dcdd39140afb1d03ff7845c6cc88b04c2607eb"
+    },
+    {
+      "id": 32777,
+      "sha256": "54e65d7f1e707502b6f6ada31c0c7ee100bf1a3b603a5424c3177279a09f82fb"
+    },
+    {
+      "id": 32778,
+      "sha256": "a0e77318ae0460981190b65b7533c936eec2bf4c76bb0886971954bde18e9ad8"
+    },
+    {
+      "id": 32779,
+      "sha256": "dbc55c5026c527a9f503a65eb7f8ed22e1a1dcab09f23434d5ea12e904aff626"
+    },
+    {
+      "id": 32780,
+      "sha256": "00d77f3550c0c7fc536fa1619273182490043d3c040371907cbdaf8e80e20351"
+    },
+    {
+      "id": 32781,
+      "sha256": "bf7771f8424139545c1bc83512755365b071bdfb8253235973f681832e2788e4"
+    },
+    {
+      "id": 32782,
+      "sha256": "9515cd1acf7908883342403474266d1ab0fdc3024de5274967907034f61226e6"
+    },
+    {
+      "id": 32783,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32784,
+      "sha256": "3bbecbc6da2a0204be14e90efd89ded369d4c36c87787128b0eb8f8a20297195"
+    },
+    {
+      "id": 32785,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32786,
+      "sha256": "d5fcaa10c8a32009f1004095a67dbc0fc3ab5403572946f9b37efd262254f6f9"
+    },
+    {
+      "id": 32787,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32788,
+      "sha256": "4fa2b39ad4b676a2b6b6669404b725b1bbfc5e430222322ea180674df0e658b7"
+    },
+    {
+      "id": 32789,
+      "sha256": "bfa672759c28a57b438cb46b8cf8821647cba3a1aaf46e8c689b48c432dc3682"
+    },
+    {
+      "id": 32790,
+      "sha256": "f2092f8add811078eed675bf0b83405d8ade92a02c5c0424501a037aa2769b17"
+    },
+    {
+      "id": 32791,
+      "sha256": "0970549a46cad394d062e838c5a45cd223fa8b239d879d7727e8c32af723f539"
+    },
+    {
+      "id": 32792,
+      "sha256": "23eb9b7a00e0f4696d1c555c0d37e7fe1f0d3efcde79d76c6bb63c80216c6ad4"
+    },
+    {
+      "id": 32793,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32794,
+      "sha256": "a394baa96758727ac32421f41529f209e8802b386d81e14c79bba74568b78fc5"
+    },
+    {
+      "id": 32795,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32796,
+      "sha256": "8260687b994f7b8de7487f79d016423f68cedeb5c6c8b8bc096ef0e81b816425"
+    },
+    {
+      "id": 32797,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32798,
+      "sha256": "fdcf5eba2b06194c321031801643d1e57f57bfb0a146834e12043cbabad5eaa8"
+    },
+    {
+      "id": 32799,
+      "sha256": "fc4de8b1ddeac2fe658cac1c20a0fe0caf7a00c3a821ab531c3aaf43f489413c"
+    },
+    {
+      "id": 32800,
+      "sha256": "f95ea7959f237552d04a863ca633f957e02747613a6b335d1fa5c301bf67d0be"
+    }
+  ],
+  "artifacts": {
+    "image.json": "0ad94e9cd149c6775893aec834eebd8214b5eb8c1da8d318936d6e204e19e128",
+    "image-before-lookup.json.gz": "8a8670b0c2f6acfd9bfe1dcd305d79b0d76dd38d9f53093bf61a98ff00ed7555",
+    "image-before-diagnostic-fix.json.gz": "45ecf9159fd3d3e28c53764da0e802f88f4f3a5c2c7b4bc34bcd3682a02ac036",
+    "image-before-visibility-fix.json.gz": "593e0e5c684587c1def0d1fcfda17420d1ef8050818f39fcf542069342d8e23f",
+    "image-definition-first-fix.json.gz": "6dbce0ce86b74f8e84c6c7c98f89c712a4e24699ed03ea5f9c2dd2679765be8a",
+    "image-before-boolean-fix.json.gz": "961e88ec0b3ca259935dce62099f69ac9391fc33b8f103cb83e25c1e19da61ce",
+    "acceptance-corpus-0-of-8.json.gz": "cef11bf904f67848a670b3f949c054f7e1e15e34f1002da8e70e5389b4fc2768",
+    "acceptance-corpus-1-of-8.json.gz": "35791793143d94c31e19caa71b69cfaf4359585430cab9f247e1037201426265",
+    "acceptance-corpus-2-of-8.json.gz": "76509f47cea71385824fd6441db45b0bbbb9da3f6b3c68ded308261c25710301",
+    "acceptance-corpus-3-of-8.json.gz": "416053ba0c6a8ba87598d37edd22419804a4f51d3b3e34e19bead18644ebe6aa",
+    "acceptance-corpus-4-of-8.json.gz": "9447e07ace5bffd81f6039d6fbe6123dbd8c5a0428eb8cf660abe99ad4ee3da7",
+    "acceptance-corpus-5-of-8.json.gz": "7c0bb4aed39f4c2144e3d74da0b79639de4139d9e98f51b237d30d5d92471d82",
+    "acceptance-corpus-6-of-8.json.gz": "ebe9ddf785ea0f398122b91e5b91a524d597aa0b038ceef5f987b3fb7ed9f2c5",
+    "acceptance-corpus-7-of-8.json.gz": "fa378c64fec4a45d7eee2584259275f39ded78f3812daabe8da002e636d12e68",
+    "acceptance-balanced-0-of-8.json.gz": "812f28d53656c4a36a180c850fcaadd0acf8cc7781b1609c37dd32f3974a46e4",
+    "acceptance-balanced-1-of-8.json.gz": "56e188f4e6d04357f40fdafd929b2aa555a9af3b09124733ed60057ab1651097",
+    "acceptance-balanced-2-of-8.json.gz": "242accf8b15b784df0c06906f62415cf399ae6873b484260039b2f41d93d6b3c",
+    "acceptance-balanced-3-of-8.json.gz": "19b920ac24a1f6d6d8eef52f771060e505453034e9cf4e34d0026caab3ac0e4f",
+    "acceptance-balanced-4-of-8.json.gz": "5091127c7c2b9766574333dc9dc0835326bf846f826fdf7c183de406b1fc672e",
+    "acceptance-balanced-5-of-8.json.gz": "4f447bdce2fa22537a1d29e89f233a52c00504358860d5c2a2113fdc28f5a812",
+    "acceptance-balanced-6-of-8.json.gz": "84c1b1a23a281c85bd922beb6b6018860cb0e0b456cf7f57ba1a59e3d7795758",
+    "acceptance-balanced-7-of-8.json.gz": "d6f46f09fe9c4356b1fef8fa6395d86ddbf71deeb2f38c76b31d1eeee5daed8e",
+    "corpus-summary.json.gz": "179565b27033855853af2fed327134446cbd4537baa4c4b2063e680832ea7ef8",
+    "capacity-visibility.json.gz": "5f91eaf814cd93d905649cb941216bf52a4ef2eaad71e7e369204939ec1cc0ca",
+    "runtime-cost-visibility-short.json.gz": "d25cb1bee37eac489ee3be0d2f959716e55aa6c44cd80cea882f402508c11443",
+    "runtime-cost-visibility-sort.json.gz": "97c64f29c261a562ba6dd4623fdb5a7214b2798f0322434a0f4451819bd6bc0b",
+    "runtime-cost-expression.json.gz": "0559c454d28a39dc930a9312ffecf42817e86ebf1331b7c19af27d8ee59883e8",
+    "runtime-cost-string.json.gz": "0be71f7a56bef5f7625c66d43e7ca19677f05b3ecac387feef59402861c326ef",
+    "runtime-cost-closure.json.gz": "e9d4c0cee779a8e0f4d5f0e3c57662425173b9d90457e0021a37c52283373d9d",
+    "runtime-cost-sort64.json.gz": "e520b26306ff2fe7173a214c0d255dc84d58b288a424a3399b7ddca0a2b1312c",
+    "runtime-cost-final-short.json.gz": "0113638d4fd21afdd42a150955e87601bcaa1a2f36d7fb84e433113a92d3e19f",
+    "runtime-cost-final-sort.json.gz": "49a2ce06a2c17983831432c67ac0712996c30dbbc20ff890870493d4f07e571c",
+    "capacity-comparison.json.gz": "70d01ebdc747785f54b48ec5e8304f017a0d0e793fca5522f08d08b621e50efe",
+    "runtime-cost-args10.json.gz": "9bbe9612206701a059c13dab33bdab1c300a6351f0acfd5bf10cb05b1bc18b7f",
+    "runtime-cost-args100.json.gz": "d3d9e4efac6aebe4210393a9d01fd0234895c77b6757ad31914b8c3455838ddf",
+    "runtime-cost-args1000.json.gz": "98b842ccc1202de42c237deffd1b68bbb64c7b31dea65b7db006d0cedc80699f",
+    "compiler-cost-200-before-sweep.json.gz": "4bdb546b4d28f7993c13df285670e3d28b632299ec7e0c2cb6b2782c3ef66640",
+    "compiler-cost-200-after-sweep.json.gz": "ea95688f03062ae74e642bec1ddf5e7080e41cdc8249bae833e1092295a6203b",
+    "observation-equivalence.json.gz": "14e8e9560274155a556d5bcf046b1be1047bbb8a1dcf3e6846fa485ab376c3cd",
+    "observation-equivalence-final.json.gz": "56b65a55258cb27449ccb5cc00629ec483497a94336d52cbf2584fae7dbd0065",
+    "rebuild-b4.json.gz": "09c4521e7dba0f20b9167f54593cf81eba1637470e0f6914cce19f07fbfcfdef",
+    "rebuild-visibility.json.gz": "cce9c2f0b8d2bf6e77d4f6eee9e91af00c33df9208422f390cda3368c1419717",
+    "rom-assembly-check.json.gz": "01fc2a633366c86c875407f46b737978874731f8657c31d2f25938b69ec51e47",
+    "final-corpus-0-of-8.json.gz": "a17bc36508d2cbb30be83b547309c79835e010c4e650e9c8fc5c851b16a3c14a",
+    "final-corpus-1-of-8.json.gz": "6edd0a5ce9d69a6043701b8771e52e68b89241ddc143b04617a4d6a489d56b7a",
+    "final-corpus-2-of-8.json.gz": "dbcba11c6225e372e68d374b570dd2dc61afa20414a84b71ab3966e852ea25b2",
+    "final-corpus-3-of-8.json.gz": "65327445c24a0737b61b132997658932f78e9c3760510d765916671653132480",
+    "final-corpus-4-of-8.json.gz": "86e328594572f053bdec77eb91a4e575ac8dba8a63cb88dd7f9f6bf0d5404909",
+    "final-corpus-5-of-8.json.gz": "431a967468ad631fc6283a703bd55bca7ef569fd550a4a68d18a9d8291cc444d",
+    "final-corpus-6-of-8.json.gz": "0cbe808fc6929bddaa8ad66a0bb59f2930fccfd7176d4f387512f6d8c273ecd2",
+    "final-corpus-7-of-8.json.gz": "fd83f77e28b8c808009aeaf60d6e79164d368bb250cb52c56222886519d0f047",
+    "retry-early-0.json.gz": "c6ec718bb8413f5d48817d250cca81ce4ea6f993c563e93476202ed6b7e775b2",
+    "retry-early-1.json.gz": "6851df6bd8764d04fd13e16f18981ee44432a58148c7d04c9f1790fd6cd9fe88",
+    "retry-early-2.json.gz": "e5519b8a1e0631689cbdfbbb866db411fc00e7dbb3641fd27dd5cc5b5981ac99",
+    "initial-corpus-0.json.gz": "6d696bcd8e9a7be57784ab68c2f491107deb4985ac179587d0f962fdcbbd6c18",
+    "initial-corpus-1.json.gz": "521442aa7f8ddfe4cdbd4b27f079202032f4cdc188e2c510953fd41eccc7de9a",
+    "initial-corpus-2.json.gz": "cd348dc3bc1924c96f37460288f7aaab904a133eaff19fc5c31f2f53d075810e",
+    "rom-assembly-current.json.gz": "a7feb79e4cbeb0e33b228a6952229442ea45ec8ba2597a22d1d851e974df237c",
+    "rom-assembly-after-lookup.json.gz": "7f6e40cdc08fe64e0a1f76b275864c3db0f430ad01037d3a5c3e01a84907f2cc",
+    "rom-assembly-after-diagnostic-fix.json.gz": "39617fcdff674b2e51b6a0b9bbce996b7d2692687634bb641b355b8a1bfc622b",
+    "all-before-lookup.log": "fff625a708200fa2884d0437d1e95b77719e1b1d68d6f82ca96f9220a5e3ac70",
+    "all-after-lookup.log": "111aaff4435f368921ffa26ddbd1a04fd4d4e1065e5a8b75efe7bc3698253675",
+    "linked-components.log": "8f673a556df0bccee0406d0ccf45d89164f228bb7e830ee4a2177d2c016c6deb",
+    "diagnostic-location.log": "f411e8808f3b1b7e2c726674c3e327bd91958a8530b010bce7968b6259bd92ad",
+    "boot-after-diagnostic-fix.log": "f6df7fd9c6eba1f49e08fcf21aafa2f5f8f4624355b6400e1b4dbcc78228d58d",
+    "visibility-and-diagnostics.log": "9519e671ce0b2a741c8251b2084608fc0fb2a795dc7e3b90a87b9b80a8cd9e9d",
+    "definition-regression.log": "4da2631c588822dee3676c630d28b72bda17af5c0455b2788f0f595f04a8ae2d",
+    "op-boundary-ownership.log": "e91a81990e9f671b78d1bcdc5f41cd67caf4ab8a7807a8f04e3e1e454bed062b",
+    "comparison.log": "bafca85e803c6cae1baab295a98e082463b73968af5d91f155d43ae100417ba6",
+    "corpus-schedule.log": "87475b5ded51d660474cd0439e8c1dc54be27b4719a627cd29ca4264b7d569f8",
+    "README.md": "2ee16845797e693b058eca03233577668a26e84bb602988ef66f25bdf7b0568e",
+    "diagnostic-location-before.log.gz": "68ceaa1f829b47ecbd8c5011ea680f43631cef23bc5709f4cc6d2156c93496b5",
+    "prototype-before.log.gz": "2f461cd7fe5329a07734358f3966bee7b33afde84354cfd7d9d9db0688634cd6",
+    "definition-first-fix.log.gz": "3e978ad6eb98edf8d28058cff2eb9723ee0ee98c489bec4e21aaa7bbbe08fad4",
+    "lexical-before.log.gz": "52a10a51a1c7c60d8621fbb7d8153e325b7fa49c8167c58e56e8122c330575c3",
+    "visibility-before-boolean-fix.log.gz": "994b1e1d8ba470c0cba3fe652b33df8d2a7f6a36483c76baf340492a572f4964"
+  }
+}

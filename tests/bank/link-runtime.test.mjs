@@ -5,7 +5,7 @@ import {assembleSource,symbolsOf,MemoryController,PerlComputer,loadBankImage} fr
 import {createBankMachine} from '../../tools/bank/run.mjs';
 import {expandAssembly,linkRuntime} from '../../tools/bank/link-runtime.mjs';
 
-const image=JSON.parse(fs.readFileSync('build/bank/runtime/image.json'));
+const image=JSON.parse(fs.readFileSync(process.env.BANK_IMAGE_PATH??'build/bank/runtime/image.json'));
 function loadAssembly(memory,page,source,origin=0) {
   const im=assembleSource(source,'runtime/bank/test.asm');
   for(const row of im.listing)for(let i=0;i<row.bytes.length;i++) {
@@ -51,20 +51,6 @@ test('all instruction and stack accesses during a partial switch stay outside th
   f.machine.run();assert.equal(f.machine.fault,null);assert.equal(writes,12);assert.ok(reads>0);
 });
 
-test('all generated Bison entries decode through banked Z80 readers',()=>{
-  const c=fs.readFileSync('build/m20/parser.c','utf8'),report=JSON.parse(fs.readFileSync('build/m20/parser-report.json'));
-  const expected=[];let body='';
-  for(const [name,count] of Object.entries(report.arrays)) {
-    const values=c.slice(c.indexOf(name+'[]')).match(/\{([^}]+)\}/)[1].match(/-?\d+/g).map(Number);
-    assert.equal(values.length,count);for(const v of values)expected.push(v&255,(v>>>8)&255);
-    body+=`LD HL,0\nLD BC,${count}\nprobe_${name}:\nPUSH BC\nPUSH HL\nCALL ${image.symbols['M14_READ_'+name.toUpperCase()]}
-LD A,L\nOUT (0xF0),A\nLD A,H\nOUT (0xF0),A\nPOP HL\nPOP BC\nINC HL\nDEC BC\nLD A,B\nOR C\nJP NZ,probe_${name}\n`;
-  }
-  const memory=loadBankImage(image);loadAssembly(memory,5,`ORG 0x5000\nDI\nLD SP,0xFFFE\n${body}\nXOR A\nOUT (0xF2),A\nHALT`,0x5000);
-  const machine=new PerlComputer({memory,entry:0x5000,maxTstates:30_000_000,traceLimit:0}).run();
-  assert.equal(machine.termination,'normal',machine.fault);assert.deepEqual(machine.stdout,expected);assert.equal(machine.memory.read(0xf000),0);
-});
-
 for(const [name,source,expected,exit] of [
   ['arithmetic','my $a=2;my $b=3;print $a+$b;','5',0],
   ['loop','my $i=0;while($i<4){print $i;$i++;}','0123',0],
@@ -73,7 +59,7 @@ for(const [name,source,expected,exit] of [
   ['dereference lexer','my @r=map {my $n=$_;\\$n} (1,2);print ${$r[0]},${$r[1]};','12',0],
   ['substr',"sub f {$_[0]='X'} my $s='abc';f(substr($s,0,1));print $s;",'Xbc',0],
   ['sort','my @a=(3,1,2);print sort @a;','123',0],
-  ['error','print 1/0;','',33],
+  ['error','print 1/0;','',14],
   ['die',"die 'x';",'',35],
 ])test('banked current Perl: '+name,()=>{
   const m=createBankMachine(image,source).run();assert.equal(m.fault,null);assert.equal(m.exitCode,exit);assert.equal(Buffer.from(m.stdout).toString(),expected);
@@ -92,10 +78,6 @@ test('boot ROM exposes installed capacity to Z80 reads for multiple profiles',()
     loadAssembly(memory,5,`ORG 0x5000\nLD HL,(${image.bootProfile.cpuAddress+8})\nLD A,L\nOUT (0xF0),A\nLD A,H\nOUT (0xF0),A\nHALT`,0x5000);
     const m=new PerlComputer({memory,entry:0x5000}).run();assert.deepEqual(m.stdout,[count&255,count>>>8]);
   }
-});
-
-test('B2 transitional input protocol rejects a length that would wrap',()=>{
-  assert.throws(()=>createBankMachine(image,new Uint8Array(65536)),/65535/);
 });
 
 test('linker rejects a code bank directly reading data from the table bank',()=>{

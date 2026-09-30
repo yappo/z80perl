@@ -1,0 +1,58 @@
+import fs from 'node:fs';
+// Build-time correspondence with grammar actions. Every not-yet-ported
+// action reports a checked error; no action silently becomes a no-op.
+const direct={m2_action_none:'none',m3_action_first:'first',m3_action_second:'second',m4_action_program:'program',m4_action_sequence:'sequence',m3_action_const:'const',m13_action_undef:'undef',m3_action_positive:'second',m10_action_print:'print',m10_action_print_call:'print_call',m11_action_discard:'discard',m10_action_quote_parts:'quote_parts',m10_action_quoted:'quoted',m13_action_simple_done:'simple_done',m3_action_variable:'variable',m13_action_my:'my',m14_action_assign:'assign',m4_action_scope_enter:'scope_enter',m4_action_block:'block',m16_action_bare:'bare',m13_action_condition:'condition',m4_action_if:'if',m16_action_unless:'unless',m16_action_while:'while',m16_action_until:'until',m16_post_if:'post_if',m16_post_unless:'post_unless',m16_post_while:'post_while',m16_post_until:'post_until'};
+const binary={m3_action_add:7,m3_action_subtract:8,m3_action_multiply:9,m3_action_divide:10,m10_action_concat:27,m13_action_eq:17,m13_action_ne:18,m13_action_lt:19,m13_action_le:20,m13_action_gt:21,m13_action_ge:22,m13_action_ncmp:40,m13_action_seq:41,m13_action_sne:42,m13_action_slt:43,m13_action_sle:44,m13_action_sgt:45,m13_action_sge:46,m13_action_scmp:47};
+const unary={m3_action_negate:12,m13_action_not:38,m13_action_defined:39};
+const update={m14_action_preinc:[13,8,1],m14_action_predec:[14,8,1],m14_action_postinc:[13,10,0],m14_action_postdec:[14,10,0]};
+const control={m16_last:0,m16_next:1,m16_redo:2};
+const short={m13_action_and:35,m13_action_or:36,m13_action_dor:37};
+const compound={m14_action_aadd:7,m14_action_asub:8,m14_action_amul:9,m14_action_adiv:10,m14_action_acat:27};
+direct.m13_action_select='select';
+Object.assign(direct,{m14_action_comma:'comma',m14_action_empty:'empty',m14_action_scalar:'scalar',m10_action_print_empty:'print_empty',m6_action_warn:'warn',m6_action_die:'die'});
+Object.assign(direct,{m14_action_parent_assign:'parent_assign',m14_action_my_item:'my_item',m14_action_my_more:'my_more',m14_action_my_list:'my_list'});
+const collection={m14_action_array:[50,2],m14_action_last:[52,2],m17_action_hash:[69,4]};
+const element={m14_action_element:[51,2],m17_action_element:[70,4]};
+const myCollection={m14_action_my_array:[55,2],m17_action_my_hash:[71,4]};
+const hashBuiltin={m17_action_keys:[72,1],m17_action_values:[73,1],m17_action_keys_call:[72,2],m17_action_values_call:[73,2],m17_action_exists:[74,1],m17_action_delete:[75,1]};
+const push={m14_action_push:[0,1,3],m14_action_unshift:[1,1,3],m14_action_push_call:[0,2,4],m14_action_unshift_call:[1,2,4],m14_action_push_empty:[0,1,65535],m14_action_push_empty_call:[0,2,65535]};
+const pop={m14_action_pop:[0,1],m14_action_shift:[1,1],m14_action_pop_call:[0,2],m14_action_shift_call:[1,2]};
+Object.assign(direct,{m18_action_refgen:'refgen',m18_action_ref:'ref'});
+Object.assign(direct,{m19_action_scalar_arg:'scalar_arg',m19_action_args_two:'string_args',m19_action_args_more:'string_args',m19_action_join_args:'join_args',m19_action_length:'length',m19_action_length_default:'length_default'});
+const stringFixed={m19_action_index:[89,1],m19_action_index_call:[89,2],m19_action_substr:[90,1],m19_action_substr_call:[90,2]};
+const join={m19_action_join:1,m19_action_join_call:2};
+Object.assign(direct,{m16_header_my:'header_my',m16_header_var:'header_var',m16_header_default:'header_default',m16_action_for:'for',m16_post_for:'post_for'});
+Object.assign(direct,{m11_action_sub_begin:'sub_begin',m12_action_anon_begin:'anon_begin',m11_action_sub:'sub',m12_action_anon:'anon',m15_action_call:'call',m18_action_coderef:'coderef',m15_action_refcall:'refcall',m15_action_callback:'callback',m11_action_return:'return',m11_action_return_empty:'return_empty',m15_action_wantarray:'wantarray'});
+const defaultPop={m15_action_pop:0,m15_action_shift:1};
+direct.m20_action_sort='sort';
+Object.assign(direct,{fold_action_sub:'constant_sub',fold_prototype:'prototype',fold_bare_call:'bare_call'});
+const listOperator={m20_action_map:0,m20_action_grep:1,m20_action_sort_block:2};
+const reference={m18_action_deref_sv:[76,'deref'],m18_action_deref_av:[77,'deref'],m18_action_deref_hv:[78,'deref'],m18_action_array_base:[77,'reference_base'],m18_action_hash_base:[78,'reference_base'],m18_action_aindex:[83,'reference_index'],m18_action_hindex:[84,'reference_index'],m18_action_anon_av:[80,'anonymous_collection'],m18_action_anon_hv:[81,'anonymous_collection']};
+export function semanticActions(){
+ const entries=[...fs.readFileSync('build/m20/parser-actions.inc','utf8').matchAll(/\bDW (\w+)/g)].map(m=>m[1]);
+ const report=JSON.parse(fs.readFileSync('build/m20/parser-report.json','utf8'));
+ if(entries.length!==report.constants.YYNRULES+1)throw Error('Missing grammar action mapping');
+ const actions=[...new Set(entries)],lines=['semantic32_dispatch:','LD HL,(CC32_RULE)',`LD DE,${entries.length}`,'PUSH HL','OR A','SBC HL,DE','POP HL','JP NC,mm_range','ADD HL,HL','LD DE,semantic32_actions','ADD HL,DE','LD E,(HL)','INC HL','LD D,(HL)','EX DE,HL','JP (HL)','semantic32_actions:',...entries.map(a=>'DW semantic32_gate_'+a)];
+ for(const a of actions){
+  lines.push('semantic32_gate_'+a+':');
+  if(direct[a])lines.push('JP semantic32_'+direct[a]);
+  else if(binary[a])lines.push('LD A,'+binary[a],'JP semantic32_binary');
+  else if(unary[a])lines.push('LD A,'+unary[a],'JP semantic32_unary');
+  else if(update[a]){const [kind,flags,rhs]=update[a];lines.push('LD A,'+kind,'LD B,'+flags,'LD HL,'+rhs,'JP semantic32_update');}
+  else if(Object.hasOwn(control,a))lines.push('LD A,'+control[a],'JP semantic32_loop_control');
+  else if(short[a])lines.push('LD A,'+short[a],'JP semantic32_short');
+  else if(compound[a])lines.push('LD A,'+compound[a],'JP semantic32_compound');
+  else if(collection[a]||element[a]||myCollection[a]){const table=collection[a]?collection:element[a]?element:myCollection;const [kind,sigil]=table[a];lines.push('LD A,'+kind,'LD B,'+sigil,'JP semantic32_'+(table===collection?'collection':table===element?'element':'my_collection'));}
+  else if(hashBuiltin[a]){const [kind,rhs]=hashBuiltin[a];lines.push('LD A,'+kind,'LD HL,'+rhs,'JP semantic32_hash_builtin');}
+  else if(push[a]){const [front,target,list]=push[a];lines.push('LD A,'+front,'LD HL,'+target,'LD BC,'+list,'JP semantic32_push');}
+  else if(pop[a]){const [front,target]=pop[a];lines.push('LD A,'+front,'LD HL,'+target,'JP semantic32_pop');}
+  else if(reference[a]){const [kind,action]=reference[a];lines.push('LD A,'+kind,'JP semantic32_'+action);}
+  else if(stringFixed[a]){const [kind,rhs]=stringFixed[a];lines.push('LD A,'+kind,'LD HL,'+rhs,'JP semantic32_string_fixed');}
+  else if(join[a])lines.push('LD HL,'+join[a],'JP semantic32_join');
+  else if(Object.hasOwn(defaultPop,a))lines.push('LD A,'+defaultPop[a],'JP semantic32_default_pop');
+  else if(Object.hasOwn(listOperator,a))lines.push('LD A,'+listOperator[a],'JP semantic32_list_operator');
+  else lines.push('JP lexer32_unsupported');
+ }
+ const implemented=actions.filter(a=>direct[a]||binary[a]||unary[a]||update[a]||Object.hasOwn(control,a)||short[a]||compound[a]||collection[a]||element[a]||myCollection[a]||hashBuiltin[a]||push[a]||pop[a]||reference[a]||stringFixed[a]||join[a]||Object.hasOwn(defaultPop,a)||Object.hasOwn(listOperator,a));
+ return {source:lines.join('\n')+'\n',entries,implemented,pending:actions.filter(a=>!implemented.includes(a))};
+}

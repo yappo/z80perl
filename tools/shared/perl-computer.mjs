@@ -1,13 +1,15 @@
 // Shared browser/Node pin bus. No parser, OP handler, allocator or ownership policy.
 import { Z80Cpu } from '../../z80emuweb/packages/core-z80/src/z80-cpu.ts';
 import { MemoryController, standardMemoryProfile } from './memory-controller.mjs';
+import { ByteInput } from './byte-input.mjs';
 
 export class PerlComputer {
   constructor({ memory = new MemoryController(standardMemoryProfile()), entry = 0,
-    maxTstates = 20_000_000, traceLimit = 4096, readIo = null, observeBus = null } = {}) {
-    if (!(memory instanceof MemoryController) || !Number.isInteger(entry) || entry < 0 || entry > 65535 ||
+    maxTstates = 20_000_000, traceLimit = 4096, readIo = null, observeBus = null, input = new ByteInput() } = {}) {
+    if (!(memory instanceof MemoryController) || !(input instanceof ByteInput) || !Number.isInteger(entry) || entry < 0 || entry > 65535 ||
         !Number.isSafeInteger(maxTstates) || maxTstates < 1 || !Number.isSafeInteger(traceLimit) || traceLimit < 0) throw Error('Invalid machine configuration');
     this.memory = memory;
+    this.input = input;
     this.options = { maxTstates, traceLimit, readIo, observeBus };
     this.cpu = new Z80Cpu({ strictUnsupportedOpcodes: true });
     const initial = this.cpu.getState(); initial.registers.pc = entry; this.cpu.loadState(initial);
@@ -16,23 +18,26 @@ export class PerlComputer {
   clearObservation() {
     this.pins = this.cpu.getPinsOut(); this.previousWrite = false; this.readLatch = null;
     this.stdout = []; this.stderr = []; this.io = []; this.trace = []; this.phases = [];
-    this.writes = new Map(); this.traceLow = 0; this.traceCount = 0; this.phase = 0;
+    this.writes = new Map(); this.traceLow = 0; this.traceUpper = 0; this.traceTop = 0; this.traceCount = 0; this.phase = 0;
     this.exitCode = null; this.termination = null; this.fault = null; this.minSp = 65536;
     this.memoryWrites = 0; this.bankWrites = 0; this.ioReads = 0;
   }
   get done() { return this.termination !== null; }
-  reset() { this.cpu.reset(); this.memory.reset(); this.clearObservation(); }
+  reset() { this.cpu.reset(); this.memory.reset(); this.input.reset(); this.clearObservation(); }
   observe() {
     const p = this.pins;
     const writing = !!(p.wr && (p.mreq || p.iorq) && p.dataOut !== null);
     if (writing && !this.previousWrite) {
-      const { registers, tstates } = this.cpu.getState(), address = p.addr & 65535, value = p.dataOut & 255;
+      const address = p.addr & 65535, value = p.dataOut & 255;
       if (p.mreq) {
         const physical = this.memory.locate(address);
         this.memory.write(address, value); this.memoryWrites++;
         const key = physical.page * 4096 + physical.offset;
         this.writes.set(key, (this.writes.get(key) ?? 0) + 1);
-        this.options.observeBus?.({ kind: 'memory-write', address, value, ...physical, pc: registers.pc, tstates });
+        if (this.options.observeBus) {
+          const { registers, tstates } = this.cpu.getState();
+          this.options.observeBus({ kind: 'memory-write', address, value, ...physical, pc: registers.pc, tstates });
+        }
       } else {
         const port = address & 255;
         if (this.memory.output(address, value)) this.bankWrites++;
@@ -44,11 +49,19 @@ export class PerlComputer {
         } else if (port === 0xf3) this.traceLow = value;
         else if (port === 0xf4) {
           this.traceCount++;
-          if (this.trace.length < this.options.traceLimit) this.trace.push({ id: this.traceLow | value << 8, tstates, pc: registers.pc, cpuSp: registers.sp });
-        } else if (port === 0xf5) { this.phase = value; this.phases.push({ phase: value, tstates }); }
-        const event = { kind: 'io-write', address, port, value, pc: registers.pc, tstates, mapping: this.memory.mapping };
-        if (this.io.length < this.options.traceLimit) this.io.push(event);
-        this.options.observeBus?.(event);
+          if (this.trace.length < this.options.traceLimit) {
+            const { registers, tstates } = this.cpu.getState();
+            this.trace.push({ id: this.traceLow + value * 256 + this.traceUpper * 65536 + this.traceTop * 16777216, tstates, pc: registers.pc, cpuSp: registers.sp });
+          }
+        } else if (port === 0xf5) { this.phase = value; this.phases.push({ phase: value, tstates: this.cpu.getState().tstates }); }
+        else if (port === 0xf8) this.traceUpper = value;
+        else if (port === 0xf9) this.traceTop = value;
+        if (this.io.length < this.options.traceLimit || this.options.observeBus) {
+          const { registers, tstates } = this.cpu.getState();
+          const event = { kind: 'io-write', address, port, value, pc: registers.pc, tstates, mapping: this.memory.mapping };
+          if (this.io.length < this.options.traceLimit) this.io.push(event);
+          this.options.observeBus?.(event);
+        }
       }
     }
     this.previousWrite = writing;
@@ -57,7 +70,7 @@ export class PerlComputer {
     const reading = p.iorq && p.rd;
     if (!reading) this.readLatch = null;
     else if (this.readLatch === null) {
-      this.readLatch = this.memory.ownsPort(p.addr) ? this.memory.input(p.addr) : (this.options.readIo?.(p.addr) ?? 255) & 255;
+      this.readLatch = this.memory.ownsPort(p.addr) ? this.memory.input(p.addr) : this.input.ownsPort(p.addr) ? this.input.input(p.addr) : (this.options.readIo?.(p.addr) ?? 255) & 255;
       this.ioReads++;
     }
   }
@@ -87,14 +100,14 @@ export class PerlComputer {
   snapshot() {
     this.observe(); const cpu = this.cpu.getState();
     if (this.options.readIo || cpu.queueDepth || cpu.iff1 || cpu.iff2 || cpu.pendingNmi || cpu.pendingInt || cpu.halted || this.done) throw Error('Snapshot requires an inactive-interrupt instruction boundary and built-in devices');
-    return { version: 1, cpu, memory: this.memory.snapshot(), options: { maxTstates: this.options.maxTstates, traceLimit: this.options.traceLimit },
-      observation: Object.fromEntries(['stdout','stderr','io','trace','phases','writes','traceLow','traceCount','phase','exitCode','minSp','memoryWrites','bankWrites','ioReads'].map(k => [k, structuredClone(this[k])])) };
+    return { version: 3, cpu, memory: this.memory.snapshot(), input: this.input.snapshot(), options: { maxTstates: this.options.maxTstates, traceLimit: this.options.traceLimit },
+      observation: Object.fromEntries(['stdout','stderr','io','trace','phases','writes','traceLow','traceUpper','traceTop','traceCount','phase','exitCode','minSp','memoryWrites','bankWrites','ioReads'].map(k => [k, structuredClone(this[k])])) };
   }
   static restore(saved) {
-    if (saved?.version !== 1 || saved.cpu?.queueDepth || saved.cpu?.iff1 || saved.cpu?.iff2 || saved.cpu?.pendingNmi || saved.cpu?.pendingInt || saved.cpu?.halted) throw Error('Invalid machine snapshot boundary');
-    const machine = new PerlComputer({ ...saved.options, memory: MemoryController.restore(saved.memory) });
+    if (saved?.version !== 3 || saved.cpu?.queueDepth || saved.cpu?.iff1 || saved.cpu?.iff2 || saved.cpu?.pendingNmi || saved.cpu?.pendingInt || saved.cpu?.halted) throw Error('Invalid machine snapshot boundary');
+    const machine = new PerlComputer({ ...saved.options, memory: MemoryController.restore(saved.memory), input: ByteInput.restore(saved.input) });
     machine.cpu.loadState(saved.cpu); machine.pins = machine.cpu.getPinsOut();
-    for (const k of ['stdout','stderr','io','trace','phases','writes','traceLow','traceCount','phase','exitCode','minSp','memoryWrites','bankWrites','ioReads']) machine[k] = structuredClone(saved.observation[k]);
+    for (const k of ['stdout','stderr','io','trace','phases','writes','traceLow','traceUpper','traceTop','traceCount','phase','exitCode','minSp','memoryWrites','bankWrites','ioReads']) machine[k] = structuredClone(saved.observation[k]);
     return machine;
   }
   result() {

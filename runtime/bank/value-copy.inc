@@ -1,0 +1,143 @@
+; Copying a scalar copies its payload attributes, never its owner count.
+; clone(DE:HL source) returns a new mutable SV. clone_readonly returns a
+; readonly scalar. assign(DE:HL destination, V32_SOURCE_ID) preserves the
+; destination's identity/refcount and refuses readonly before any mutation.
+; AV/HV/container copying is a separate operation; these are scalar helpers.
+V32_SOURCE_ID EQU 0xE2B0
+V32_DEST_ID EQU 0xE2B4
+V32_COPY_CACHE EQU 0xE2C0
+V32_COPY_ERRNO EQU 0xE2D8
+V32_COPY_FLAGS EQU 0xE2D9
+V32_OLD_CACHE EQU 0xE2E0
+
+sv32_clone:
+    XOR A
+    JR sv32_clone_mode
+sv32_clone_readonly:
+    LD A,128
+sv32_clone_mode:
+    LD (V32_COPY_FLAGS),A
+    CALL sv32_capture
+    RET C
+    CALL sv32_copy_retain
+    RET C
+    CALL sv32_new
+    JR C,sv32_clone_rollback
+    PUSH DE
+    PUSH HL
+    CALL sv32_view
+    CALL sv32_copy_into
+    POP HL
+    POP DE
+    XOR A
+    RET
+sv32_clone_rollback:
+    LD (V32_COPY_ERRNO),A
+    LD HL,V32_COPY_CACHE
+    CALL sv32_release_payload
+    LD A,(V32_COPY_ERRNO)
+    SCF
+    RET
+sv32_capture:
+    CALL sv32_view
+    RET C
+    CALL sv32_scalar_tag
+    RET C
+    LD DE,V32_COPY_CACHE
+    LD BC,24
+    LDIR
+    XOR A
+    RET
+sv32_scalar_tag:
+    LD A,(HL)
+    OR A
+    RET Z
+    CP V32_IV
+    RET Z
+    CP V32_PV
+    RET Z
+    CP V32_RV
+    RET Z
+    JP av32_type_error
+sv32_copy_retain:
+    LD A,(V32_COPY_CACHE)
+    CP V32_PV
+    JR Z,sv32_copy_retain_pv
+    CP V32_RV
+    JR Z,sv32_copy_retain_rv
+    XOR A
+    RET
+sv32_copy_retain_pv:
+    LD HL,(V32_COPY_CACHE+8)
+    LD DE,(V32_COPY_CACHE+10)
+    JP buf_retain
+sv32_copy_retain_rv:
+    LD HL,(V32_COPY_CACHE+8)
+    LD DE,(V32_COPY_CACHE+10)
+    JP sv32_retain
+; HL=destination view. Child owner was already retained. Copy only fields
+; 0..3 and 8..23; the refcount at 4 and release link at 24 remain unchanged.
+sv32_copy_into:
+    PUSH HL
+    EX DE,HL
+    LD HL,V32_COPY_CACHE
+    LD BC,4
+    LDIR
+    EX DE,HL
+    LD DE,-3
+    ADD HL,DE
+    LD A,(HL)
+    AND 63
+    LD B,A
+    LD A,(V32_COPY_FLAGS)
+    OR B
+    LD (HL),A
+    LD DE,7
+    ADD HL,DE
+    EX DE,HL
+    LD HL,V32_COPY_CACHE+8
+    LD BC,16
+    LDIR
+    POP HL
+    RET
+sv32_assign:
+    LD (V32_DEST_ID),HL
+    LD (V32_DEST_ID+2),DE
+    CALL sv32_view
+    RET C
+    INC HL
+    BIT 7,(HL)
+    DEC HL
+    JR NZ,sv32_assign_readonly
+    LD A,(HL)
+    CP V32_SUBSTR
+    JP Z,substr32_write
+    CALL sv32_scalar_tag
+    RET C
+    LD DE,V32_OLD_CACHE
+    LD BC,24
+    LDIR
+    LD HL,(V32_SOURCE_ID)
+    LD DE,(V32_SOURCE_ID+2)
+    CALL sv32_capture
+    RET C
+    CALL sv32_copy_retain
+    RET C
+    LD HL,(V32_DEST_ID)
+    LD DE,(V32_DEST_ID+2)
+    CALL sv32_view
+    RET C
+    XOR A
+    LD (V32_COPY_FLAGS),A
+    CALL sv32_copy_into
+    LD HL,V32_OLD_CACHE
+    CALL sv32_release_payload
+    RET C
+    LD HL,(V32_DEST_ID)
+    LD DE,(V32_DEST_ID+2)
+    XOR A
+    RET
+sv32_assign_readonly:
+    LD A,V32_E_READONLY
+    SCF
+    RET

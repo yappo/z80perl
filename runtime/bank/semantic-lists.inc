@@ -1,0 +1,207 @@
+; Comma chains extend one LIST in place. Operand caches the last child;
+; aux caches its execution tail. Both are full-width OP IDs.
+CC32_LIST_CACHE EQU 0xC3A0
+CC32_OUTPUT_KIND EQU 0xC3C0
+semantic32_comma:
+CALL semantic32_first
+RET C
+LD HL,2
+CALL semantic32_right
+RET C
+semantic32_combine_list:
+LD HL,(CC32_SEM+8)
+LD DE,(CC32_SEM+10)
+CALL op32_view
+RET C
+LD DE,CC32_LIST_CACHE
+LD BC,32
+LDIR
+LD A,(CC32_LIST_CACHE)
+CP 54
+JR NZ,semantic32_list_new
+LD HL,(CC32_LIST_CACHE+16)
+LD DE,(CC32_LIST_CACHE+18)
+LD A,H
+OR L
+OR D
+OR E
+JR NZ,semantic32_list_extend
+semantic32_list_new:
+LD HL,CC32_RIGHT
+LD DE,CC32_EDGE_VALUE
+LD BC,4
+LDIR
+LD HL,(CC32_SEM+4)
+LD DE,(CC32_SEM+4+2)
+LD A,4
+CALL semantic32_edge
+RET C
+LD HL,CC32_RIGHT+8
+LD DE,CC32_EDGE_VALUE
+LD BC,4
+LDIR
+LD HL,(CC32_SEM+8)
+LD DE,(CC32_SEM+8+2)
+LD A,12
+CALL semantic32_edge
+RET C
+LD HL,CC32_RIGHT+4
+LD DE,CC32_SEM+4
+LD BC,4
+LDIR
+CALL semantic32_wrap_list
+RET C
+JR semantic32_list_tail
+semantic32_list_extend:
+LD HL,CC32_RIGHT
+LD DE,CC32_EDGE_VALUE
+LD BC,4
+LDIR
+LD HL,(CC32_LIST_CACHE+24)
+LD DE,(CC32_LIST_CACHE+24+2)
+LD A,4
+CALL semantic32_edge
+RET C
+LD HL,CC32_SEM+8
+LD DE,CC32_EDGE_VALUE
+LD BC,4
+LDIR
+LD HL,(CC32_RIGHT+4)
+LD DE,(CC32_RIGHT+4+2)
+LD A,4
+CALL semantic32_edge
+RET C
+LD HL,CC32_RIGHT+8
+LD DE,CC32_EDGE_VALUE
+LD BC,4
+LDIR
+LD HL,(CC32_LIST_CACHE+16)
+LD DE,(CC32_LIST_CACHE+16+2)
+LD A,12
+CALL semantic32_edge
+RET C
+semantic32_list_tail:
+LD HL,CC32_RIGHT+8
+LD DE,CC32_EDGE_VALUE
+LD BC,4
+LDIR
+LD HL,(CC32_SEM+8)
+LD DE,(CC32_SEM+8+2)
+LD A,16
+CALL semantic32_edge
+RET C
+LD HL,CC32_RIGHT+4
+LD DE,CC32_EDGE_VALUE
+LD BC,4
+LDIR
+LD HL,(CC32_SEM+8)
+LD DE,(CC32_SEM+8+2)
+LD A,24
+CALL semantic32_edge
+RET C
+XOR A
+JP context32_sem
+semantic32_wrap_list:
+LD A,54
+CALL semantic32_setup
+CALL semantic32_append
+RET C
+JP semantic32_prepend_mark
+semantic32_empty:
+JP semantic32_wrap_list
+semantic32_scalar:
+CALL semantic32_second
+RET C
+XOR A
+CALL context32_sem
+RET C
+LD A,63
+CALL semantic32_setup
+JP semantic32_append
+semantic32_warn:
+LD A,25
+JR semantic32_diagnostic
+semantic32_die:
+LD A,26
+semantic32_diagnostic:
+LD (CC32_OUTPUT_KIND),A
+CALL semantic32_second
+RET C
+LD A,3
+CALL context32_sem
+RET C
+CALL semantic32_prepend_mark
+RET C
+; Diagnostic suffixes belong to the WARN/DIE keyword, even when argument
+; tokens start on another line. Keep the arguments' own OP locations intact.
+LD HL,0
+CALL compile32_rhs
+RET C
+LD HL,CC32_FRAME+20
+LD DE,CC32_SEM+16
+LD BC,4
+LDIR
+LD A,(CC32_OUTPUT_KIND)
+CALL semantic32_setup
+LD A,16
+LD (CC32_NODE+2),A
+JP semantic32_append
+semantic32_default:
+CALL symbol32_default
+RET C
+LD A,4
+CALL semantic32_setup
+LD HL,CC32_SYMBOL_BINDING
+LD DE,CC32_NODE+16
+LD BC,4
+LDIR
+JP semantic32_leaf
+semantic32_print_empty:
+CALL semantic32_default
+RET C
+JP semantic32_print_arguments
+
+semantic32_discard_build:
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL op32_view
+    RET C
+    LD A,(HL)
+    CP 30
+    JR Z,semantic32_discard_marked
+    CP 34
+    JR Z,semantic32_discard_marked
+    CP 35
+    JR Z,semantic32_discard_marked
+    CP 36
+    JR Z,semantic32_discard_marked
+    CP 37
+    JR Z,semantic32_discard_marked
+    CP 48
+    JR Z,semantic32_discard_marked
+    CP 50
+    JR Z,semantic32_discard_marked
+    CP 54
+    JR Z,semantic32_discard_marked
+    CP 58
+    JR Z,semantic32_discard_marked
+    CP 69
+    JR Z,semantic32_discard_marked
+    CP 72
+    JR Z,semantic32_discard_marked
+    CP 73
+    JR Z,semantic32_discard_marked
+    CP 77
+    JR Z,semantic32_discard_marked
+    CP 78
+    JR Z,semantic32_discard_marked
+    CP 92
+    JP NZ,semantic32_discard_one
+semantic32_discard_marked:
+    CALL semantic32_prepend_mark
+    RET C
+    LD A,29
+    CALL semantic32_setup
+    LD A,16
+    LD (CC32_NODE+2),A
+    JP semantic32_append

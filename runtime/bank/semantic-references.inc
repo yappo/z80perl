@@ -1,0 +1,120 @@
+; Reference operands keep stable SV identity; autovivification receives
+; writable scalar storage only for expressions that can represent it.
+semantic32_refgen:
+CALL semantic32_second
+RET C
+CALL semantic32_lvalue
+RET C
+LD A,79
+JP semantic32_reference_append
+semantic32_ref:
+CALL semantic32_second
+RET C
+LD A,82
+JP semantic32_reference_append
+semantic32_deref:
+LD (CC32_COLLECTION_KIND),A
+CALL semantic32_second
+RET C
+JR semantic32_deref_loaded
+semantic32_reference_base:
+LD (CC32_COLLECTION_KIND),A
+CALL semantic32_first
+RET C
+CALL semantic32_deref_loaded
+RET C
+LD HL,(CC32_SEM+8)
+LD DE,(CC32_SEM+10)
+CALL op32_view
+RET C
+INC HL
+INC HL
+SET 0,(HL)
+XOR A
+RET
+semantic32_deref_loaded:
+CALL semantic32_vivify
+RET C
+LD A,(CC32_COLLECTION_KIND)
+semantic32_reference_append:
+CALL semantic32_setup
+JP semantic32_append
+semantic32_vivify:
+LD HL,(CC32_SEM+8)
+LD DE,(CC32_SEM+10)
+CALL op32_view
+RET C
+LD A,(HL)
+CP 3
+JP Z,semantic32_scalar_lvalue
+CP 4
+JP Z,semantic32_scalar_lvalue
+CP 51
+JP Z,semantic32_scalar_lvalue
+CP 70
+JP Z,semantic32_scalar_lvalue
+CP 83
+JP Z,semantic32_scalar_lvalue
+CP 84
+JP Z,semantic32_scalar_lvalue
+CP 90
+JP Z,semantic32_scalar_lvalue
+XOR A
+RET
+semantic32_reference_index:
+LD (CC32_COLLECTION_KIND),A
+CALL semantic32_first
+RET C
+LD HL,1
+CALL semantic32_right
+RET C
+LD HL,CC32_RIGHT
+LD DE,CC32_EDGE_VALUE
+LD BC,4
+LDIR
+LD HL,(CC32_SEM+4)
+LD DE,(CC32_SEM+4+2)
+LD A,4
+CALL semantic32_edge
+RET C
+LD HL,CC32_RIGHT+8
+LD DE,CC32_EDGE_VALUE
+LD BC,4
+LDIR
+LD HL,(CC32_SEM+8)
+LD DE,(CC32_SEM+8+2)
+LD A,12
+CALL semantic32_edge
+RET C
+LD HL,CC32_RIGHT+4
+LD DE,CC32_SEM+4
+LD BC,4
+LDIR
+LD A,(CC32_COLLECTION_KIND)
+CALL semantic32_setup
+LD A,128
+LD (CC32_NODE+2),A
+JP semantic32_append
+semantic32_anonymous_collection:
+LD (CC32_COLLECTION_KIND),A
+CALL semantic32_second
+RET C
+LD HL,(CC32_SEM+8)
+LD DE,(CC32_SEM+10)
+LD A,H
+OR L
+OR D
+OR E
+CALL Z,semantic32_empty
+RET C
+LD A,3
+CALL context32_sem
+RET C
+CALL semantic32_prepend_mark
+RET C
+LD A,59
+CALL semantic32_setup
+CALL semantic32_append
+RET C
+LD A,(CC32_COLLECTION_KIND)
+JP semantic32_reference_append
