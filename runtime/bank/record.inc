@@ -56,7 +56,7 @@ record_new_zeroed:
     LD (ID_VALUE),HL
     LD HL,(RC_DESC+2)
     LD (ID_VALUE+2),HL
-    CALL id_new
+    CALL id_new_record
     RET NC
     LD (RC_ERRNO),A
     LD HL,(RC_DESC)

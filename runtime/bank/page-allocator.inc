@@ -46,6 +46,13 @@ mm_bit_shift_done:
 
 ; Called once per power-on by Z80, with HL from the boot ROM RAM count.
 mm_init:
+    XOR A
+    LD (0xE4B9),A
+    LD (0xE4BA),A
+    LD (0xF507),A
+    PUSH HL
+    CALL id_cache_reset
+    POP HL
     LD A,H
     CP 0x80
     JR C,mm_init_upper_ok

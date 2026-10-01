@@ -51,6 +51,8 @@ MM_E_ARGUMENTS EQU 16
 MM_E_SCOPE EQU 17
 
 exec32_init:
+    XOR A
+    LD (0xE4B9),A
     PUSH IX
     LD IX,X32_NAMESPACE
     LD HL,32
@@ -63,6 +65,10 @@ exec32_init:
     XOR A
     RET
 exec32_map:
+    ; Context caches belong to their physical page. Do not modify the page
+    ; being suspended. The next parser operation refreshes on reactivation.
+    XOR A
+    LD (0xE4BA),A
     LD A,L
     OUT (0x98),A
     LD A,H
@@ -94,7 +100,7 @@ exec32_new:
     LD (X32_UNIT+2),DE
     CALL unit32_retain
     RET C
-    CALL av32_new
+    CALL stack32_new
     JP C,exec32_new_unit_rollback
     LD (X32_STACK),HL
     LD (X32_STACK+2),DE

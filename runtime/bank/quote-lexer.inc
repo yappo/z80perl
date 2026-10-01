@@ -51,6 +51,10 @@ quote32_next:
 quote32_scan:
     CALL source32_peek
     JP C,source32_lexical_error
+    CALL quote32_bulk
+    JP C,parser32_failed
+    JR NZ,quote32_scan
+    LD A,(CC32_BYTE)
     LD (CC32_LEX_CHAR),A
     LD A,(CC32_LEX_QUOTE)
     CP 1

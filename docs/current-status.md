@@ -1,12 +1,12 @@
 # 現在の実装と記録の入口
 
-更新: 2026-09-30。**メモリ基盤B0〜B7完了、標準CLI/WebはABI24。** 入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。旧ABI21は移行比較の試験fixtureとして残る。
+更新: B8の実装・検証記録。**メモリ基盤B0〜B7完了、B8の改善・機能検証を完了。全入力10倍の性能目標は未達。標準CLI/WebはABI24。** 入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。旧ABI21は移行比較の試験fixtureとして残る。
 
 ## 今読む文書
 
 | 知りたいこと | 入口 |
 |---|---|
-| 今回の実装・検証・残る作業 | [B7受け入れ記録](development/bank-b7.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 今回の実装・検証・残る作業 | [B8改善と検証](development/bank-b8.md) / [B7受け入れ記録](development/bank-b7.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[今回の契約変更](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
@@ -35,7 +35,7 @@
 
 ## 現在の進行
 
-ユーザーの自律実施指定に従い、B1〜B7の実装・検証・記録を完了した。フェーズごとの通常コミットで[PR #2](https://github.com/yappo/z80perl/pull/2)へ反映する。ブランチは`codex/memory-controller`。M22以降とPRのmergeは今回の範囲に含めない。
+ユーザーの自律実施指定に従い、B1〜B7の実装・検証・記録を完了した。その後の指示でB8の計画・設計に沿った改善、機能検証、成果の保存を完了した。性能目標の全入力10倍は未達である。フェーズごとの通常コミットで[PR #2](https://github.com/yappo/z80perl/pull/2)へ反映する。ブランチは`codex/memory-controller`。M22以降とPRのmergeは今回の範囲に含めない。
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
@@ -47,8 +47,11 @@
 | B5 | ABI24で追加51件・関連210件、長いソース/3単位/未完了parserへの復帰を検証。[記録](development/bank-b5.md) / [保存成果](development/results/bank-b5/README.md) |
 | B6 | 標準CLI/Web、bounded観測、命令境界保存。23件+関連74件と実ブラウザの確認範囲を[記録](development/bank-b6.md)・[保存成果](development/results/bank-b6/README.md)へ保存 |
 | B7 | 新checkoutの4,105試験・59生成物と33 ROMページの一致、旧容量17原本・性能7入力が成功。全1,706原本の未解決の移行差は0。[記録](development/bank-b7.md)。実ブラウザ/CLIの統合例は全観測一致、固定Perlとも出力一致 |
+| B8 | 選択済みの窓の再利用、専用値スタック、parser frameと引用文字の連続処理、常駐ROM配置を実装。別checkoutの全4,129件、59生成物・31 ROMページ・955実行入力ファイルの一致、性能7入力・容量17入力・実ブラウザを確認。全1,706原本でB7との出力・終了状態が完全一致。総T-state約1.57〜11.64倍、実時間約1.61〜12.18倍改善。全入力10倍は未達。[設計](memory-bank-b8.md) / [記録](development/bank-b8.md) |
 
-標準imageはABI24、33物理ROMページである。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
+B8の[保存成果](development/results/bank-b8/README.md)に最終版の原本比較・測定・再構築・失敗履歴を残した。固定Perlとの分類はB7と同じ1,510一致・識別子の差2・相違/参照未完了194である。
+
+B8の標準imageはABI24、31物理ROMページ、常駐部7,829 Bである。B7の33ページの受け入れ記録は当時の結果として残す。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
 
 B7では、旧容量制限17原本と性能測定7入力が固定Perlと一致し、所有者検査にも成功した。同一の代表5入力は、旧ABI21に対して総T-stateが約19.07〜42.11倍である。65,537 BのPVを解析した入力の動的RAMピークは360,448 Bだった。新checkoutの4,105試験と生成物一致、全1,706原本の比較を完了した。移行前との出力・終了一致1,703件、参照の識別子の差2件、旧誤りの修正1件で、未解決の移行差は0。固定Perlは一致1,510件、識別子の差2件、相違/参照未完了194件で、全互換とは扱わない。測定の定義と生結果への入口は[B7記録](development/bank-b7.md)を参照する。
 

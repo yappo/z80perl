@@ -3,9 +3,10 @@ import {kernelFixture} from './kernel-fixture.mjs';
 export {word};
 export function allocatorFixture(body,options={}) {
   if(process.env.BANK_B4_LINKED==='1')return kernelFixture(body,options);
-  // Every SV can own or assign a substring lvalue. Include its real scalar,
-  // PV and range dependencies even in a narrow standalone value probe.
-  const extraIncludes=[...(options.extraIncludes??[])];
-  if(extraIncludes.includes('value.inc'))for(const file of ['string.inc','scalar-access.inc','substr-range.inc','substr-alias.inc','function.inc'])if(!extraIncludes.includes(file))extraIncludes.push(file);
-  return standalone(body,{...options,extraIncludes});
+  // The full SV/AV implementation now includes private paged-stack access.
+  // That dependency graph exceeds a contiguous 16 KiB test ROM. Execute it
+  // through the real permanently mapped helpers and banked production code.
+  // Narrow page/directory/vector/range probes retain standalone coverage.
+  if(options.extraIncludes?.includes('value.inc'))return kernelFixture(body,options);
+  return standalone(body,options);
 }

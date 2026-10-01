@@ -10,6 +10,14 @@ const resident=linkResident();
 const image=linkKernel(resident);
 const boot=linkResident('build/bank/runtime',{page:image.kernel.symbolPages.MACHINE32_BOOT,address:image.kernel.symbols.MACHINE32_BOOT});
 if(boot.symbols.BANK_CALL!==image.symbols.BANK_CALL)throw Error('Resident gateway moved after linking');
+// Keep the linked memory helpers in the permanently mapped ROM pair.
+// Relinking reset/gateway bytes changes only the range before kernel section 0.
+const residentStart=image.kernel.sections[0].codeOrigin;
+if(boot.placements[0].bytes>residentStart)throw Error('Resident gateway overlaps memory kernel');
+for(let address=residentStart;address<8192;address++){
+  const page=address>>>12,offset=address&4095;
+  boot.pages[page].bytes[offset]=image.pages[page].bytes[offset];
+}
 image.pages.splice(0,2,...boot.pages);
 image.symbols=boot.symbols;
 const fs=await import('node:fs');

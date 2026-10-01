@@ -70,7 +70,9 @@ export function locateCode(image,memory,address){
   const section=image.placements.find(s=>physical.page>=s.firstPage&&physical.page<s.firstPage+(s.pageCount??2));
   if(!section)return {address,...physical,symbol:null};
   const local=section.origin+(physical.page-section.firstPage)*4096+physical.offset;
-  const table=section.section==='resident'?image.symbols:image.kernel.sections.find(s=>s.firstPage===section.firstPage)?.codeSymbols;
+  const kernel=image.kernel.sections.find(s=>s.firstPage===section.firstPage);
+  const residentKernel=section.section==='resident'&&kernel&&local>=kernel.codeOrigin;
+  const table=section.section==='resident'&&!residentKernel?image.symbols:kernel?.codeSymbols;
   const matches=Object.entries(table??{}).filter(([,a])=>a>=section.origin&&a<section.origin+section.bytes&&a<=local).sort((a,b)=>b[1]-a[1]);
   return {address,...physical,section:section.section,symbol:matches[0]?.[0]??null,displacement:matches.length?local-matches[0][1]:null};
 }

@@ -20,7 +20,7 @@ test('symbols are resolved from the selected physical page, including every dupl
   const a=await ExecutionSession.create(metadata,imageText,[source('')]);const memory=a.machine.memory;
   for(const section of image.kernel.sections)for(const name of ['MM_MAP5','MM_GET5']){
     const address=section.codeSymbols[name];assert(Number.isInteger(address));
-    const page=section.firstPage+(address-0x2000>>>12),window=address>>>12;
+    const page=section.firstPage+((address-section.origin)>>>12),window=address>>>12;
     memory.output(0x80+window*2,page&255);memory.output(0x81+window*2,page>>>8);
     const result=locateCode(image,memory,address);assert.equal(result.symbol,name);assert.equal(result.page,page);assert.equal(result.displacement,0);
   }

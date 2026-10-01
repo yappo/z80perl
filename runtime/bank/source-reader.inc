@@ -196,7 +196,7 @@ source32_validate:
     CP 127
     JR NC,source32_lexical_error
 source32_valid_byte:
-    CALL source32_consume
+    CALL source32_scan_printable
     RET C
     JR source32_validate
 source32_validated:
@@ -232,8 +232,136 @@ lexer32_trivia:
     CP 35
     RET NZ
 lexer32_comment:
+    CALL source32_peek
+    RET C
+    CP 32
+    JR C,stream32_comment_special
+    CP 127
+    JR NC,stream32_comment_special
+    CALL source32_scan_comment
+    RET C
+    JR lexer32_comment
+stream32_comment_special:
     CALL source32_take
     RET C
     CP 10
     JR NZ,lexer32_comment
-    JR lexer32_trivia
+    JP lexer32_trivia
+
+; B8: scan printable ASCII runs inside one cached
+; source page. All other bytes use the original consume/error paths.
+; Source owner lives in the compiler context. Preserve window 6 on return.
+STREAM32_START EQU 0xC150
+STREAM32_COUNT EQU 0xC152
+STREAM32_KIND EQU 0xC154
+source32_scan_comment:
+    LD A,1
+    LD (STREAM32_KIND),A
+    JP stream32_prepare
+source32_scan_printable:
+    XOR A
+    LD (STREAM32_KIND),A
+stream32_prepare:
+    LD A,(CC32_BYTE)
+    CP 32
+    JP C,source32_consume
+    CP 127
+    JP NC,source32_consume
+    ; Keep original increment/error order close to u32 column exhaustion.
+    LD HL,(CC32_COLUMN+2)
+    LD A,H
+    AND L
+    CP 255
+    JR NZ,stream32_column_safe
+    LD HL,(CC32_COLUMN)
+    LD DE,0xF000
+    OR A
+    SBC HL,DE
+    JP NC,source32_consume
+stream32_column_safe:
+    CALL source32_peek
+    RET C
+    IN A,(0x8D)
+    LD H,A
+    IN A,(0x8C)
+    LD L,A
+    PUSH HL
+    LD HL,(CC32_CACHE_PAGE)
+    LD A,L
+    OUT (0x8C),A
+    LD A,H
+    OUT (0x8D),A
+    LD HL,(CC32_CACHE_COUNT)
+    LD DE,(CC32_DELTA)
+    OR A
+    SBC HL,DE
+    EX DE,HL
+    LD HL,(CC32_CACHE_OFFSET)
+    LD BC,(CC32_DELTA)
+    ADD HL,BC
+    LD BC,0x6000
+    ADD HL,BC
+    LD (STREAM32_START),HL
+stream32_block:
+    LD A,D
+    OR A
+    JR Z,stream32_partial
+    LD B,0
+    LD C,1
+    JR stream32_byte
+stream32_partial:
+    LD B,E
+    LD A,B
+    OR A
+    JR Z,stream32_scanned
+    LD C,0
+stream32_byte:
+    LD A,(STREAM32_KIND)
+    OR A
+    JR NZ,stream32_comment_byte
+stream32_printable_byte:
+    LD A,(HL)
+    SUB 32
+    CP 95
+    JR NC,stream32_scanned
+    INC HL
+    DJNZ stream32_printable_byte
+    JR stream32_block_end
+stream32_comment_byte:
+    LD A,(HL)
+    CP 10
+    JR Z,stream32_scanned
+    INC HL
+    DJNZ stream32_comment_byte
+stream32_block_end:
+    LD A,C
+    OR A
+    JR Z,stream32_scanned
+    DEC D
+    JR stream32_block
+stream32_scanned:
+    LD DE,(STREAM32_START)
+    OR A
+    SBC HL,DE
+    LD (STREAM32_COUNT),HL
+    POP HL
+    LD A,L
+    OUT (0x8C),A
+    LD A,H
+    OUT (0x8D),A
+    LD BC,(STREAM32_COUNT)
+    LD HL,(CC32_POSITION)
+    ADD HL,BC
+    LD (CC32_POSITION),HL
+    LD DE,0
+    LD HL,(CC32_POSITION+2)
+    ADC HL,DE
+    LD (CC32_POSITION+2),HL
+    LD HL,(CC32_COLUMN)
+    ADD HL,BC
+    LD (CC32_COLUMN),HL
+    LD HL,(CC32_COLUMN+2)
+    ADC HL,DE
+    LD (CC32_COLUMN+2),HL
+    XOR A
+    RET
