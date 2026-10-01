@@ -81,12 +81,16 @@ av32_type_error:
     SCF
     RET
 av32_length:
+    CALL stack32_is_active
+    JP Z,stack32_direct_length
     CALL av32_load
     RET C
     LD HL,(A32_VECTOR)
     LD DE,(A32_VECTOR+2)
     JP vec_length
 av32_get:
+    CALL stack32_is_active
+    JP Z,stack32_direct_get
     CALL av32_length
     RET C
     LD (A32_LENGTH),HL

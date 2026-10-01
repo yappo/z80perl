@@ -51,6 +51,39 @@ vec_load_restore:
     POP IX
     RET
 vec_save:
+    ; Any generic mutation of this vector expires the execution's view.
+    LD A,(0xE4B9)
+    OR A
+    JR Z,vec_save_ready
+    LD HL,(VC_ID)
+    LD DE,(0xC604)
+    OR A
+    SBC HL,DE
+    JR NZ,vec_save_ready
+    LD HL,(VC_ID+2)
+    LD DE,(0xC606)
+    OR A
+    SBC HL,DE
+    JR NZ,vec_save_ready
+    XOR A
+    LD (0xC600),A
+vec_save_ready:
+    LD A,(0xE4BA)
+    OR A
+    JR Z,vec_save_parser_ready
+    LD HL,(VC_ID)
+    LD DE,(0xC804)
+    OR A
+    SBC HL,DE
+    JR NZ,vec_save_parser_ready
+    LD HL,(VC_ID+2)
+    LD DE,(0xC806)
+    OR A
+    SBC HL,DE
+    JR NZ,vec_save_parser_ready
+    XOR A
+    LD (0xC800),A
+vec_save_parser_ready:
     PUSH IX
     LD IX,VC_NAMESPACE
     CALL mm_get5
@@ -66,6 +99,14 @@ vec_save:
     LDIR
     XOR A
     JR vec_load_restore
+vec_stack_new:
+    CALL vec_new
+    RET C
+    LD A,1
+    LD (VC_CACHE+14),A
+    CALL vec_save
+    RET C
+    JP vec_result
 vec_new:
     LD A,B
     OR A
@@ -263,6 +304,19 @@ vec_resize:
     OR E
     JR NZ,vec_grow_compare
     LD HL,16
+    ; Private value/parser stacks reserve full data pages, never small slots.
+    LD A,(VC_CACHE+14)
+    BIT 0,A
+    JR Z,vec_grow_compare
+    LD HL,4096
+    LD A,(VC_CACHE+12)
+vec_stack_capacity:
+    CP 1
+    JR Z,vec_grow_compare
+    SRL A
+    SRL H
+    RR L
+    JR vec_stack_capacity
 vec_grow_compare:
     LD (VC_NEW_CAP),HL
     LD (VC_NEW_CAP+2),DE
@@ -404,10 +458,12 @@ vec_store_length:
 
 ; Append borrowed metadata in VC_ITEM to vector DE:HL. No child ownership.
 vec_append:
-    PUSH DE
-    PUSH HL
-    CALL vec_length
-    JR C,vec_append_failed
+    LD (VC_ID),HL
+    LD (VC_ID+2),DE
+    CALL vec_load
+    RET C
+    LD HL,(VC_CACHE)
+    LD DE,(VC_CACHE+2)
     LD (VC_INDEX),HL
     LD (VC_INDEX+2),DE
     INC HL
@@ -417,19 +473,49 @@ vec_append:
     INC DE
     LD A,D
     OR E
-    JR Z,vec_append_overflow
+    JP Z,buf_overflow
 vec_append_count:
     LD (VC_COUNT),HL
     LD (VC_COUNT+2),DE
-    POP HL
-    POP DE
+    LD BC,(VC_CACHE+4)
+    OR A
+    SBC HL,BC
+    LD B,H
+    LD C,L
+    EX DE,HL
+    LD DE,(VC_CACHE+6)
+    SBC HL,DE
+    JR C,vec_append_room
+    LD A,H
+    OR L
+    OR B
+    OR C
+    JR Z,vec_append_room
+    LD HL,(VC_ID)
+    LD DE,(VC_ID+2)
     CALL vec_resize
     RET C
-    JP vec_write
-vec_append_overflow:
-    LD A,MM_E_OVERFLOW
-    SCF
-vec_append_failed:
-    POP HL
-    POP DE
-    RET
+vec_append_room:
+    ; The index is the old length, so within-capacity append need not load
+    ; the same descriptor again through resize/get. Write a whole element.
+    LD HL,(VC_INDEX)
+    LD DE,(VC_INDEX+2)
+    CALL vec_bytes
+    RET C
+    LD (BF_POS),HL
+    LD (BF_POS+2),DE
+    LD HL,(VC_CACHE+8)
+    LD DE,(VC_CACHE+10)
+    CALL buf_page
+    RET C
+    LD A,L
+    OUT (0x9A),A
+    LD A,H
+    OUT (0x9B),A
+    LD HL,0xD000
+    ADD HL,DE
+    EX DE,HL
+    LD HL,VC_ITEM
+    LD BC,(VC_CACHE+12)
+    LDIR
+    JP vec_store_length

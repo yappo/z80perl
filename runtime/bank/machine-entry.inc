@@ -646,8 +646,10 @@ input32_chunk_ready:
     LD HL,0x8000
     ADD HL,DE
 input32_buffer_byte:
-    CALL input32_byte
-    JR C,input32_chunk_failed
+    IN A,(0xE1)
+    OR A
+    JP Z,stream32_input_failed
+    IN A,(0xE0)
     LD (HL),A
     INC HL
     DEC BC
@@ -664,6 +666,9 @@ input32_buffer_byte:
     INC HL
     LD (M32_POSITION+2),HL
     JR input32_buffer_next
+stream32_input_failed:
+    LD A,MM_E_INPUT
+    SCF
 input32_chunk_failed:
     PUSH AF
     CALL input32_restore8

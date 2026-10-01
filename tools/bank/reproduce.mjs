@@ -5,16 +5,19 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {sourceSnapshot,hash,git} from '../m7/snapshot.mjs';
+const phase=process.env.BANK_REPRODUCTION_PHASE??'B7';
+if(!['B7','B8'].includes(phase))throw Error('Unknown reproduction phase');
+const slug=phase.toLowerCase();
 const root=process.cwd(),snapshot=sourceSnapshot();
-snapshot.note='Exact B7 executable input overlay; baseCommit alone does not identify uncommitted acceptance tools.';
+snapshot.note=`Exact ${phase} executable input overlay; baseCommit alone does not identify uncommitted acceptance tools.`;
 assert.equal(snapshot.submodule,'5555ce695c44b7c66ee4031f27ace641b07b0567');
 assert.equal(git('-C','z80emuweb','status','--porcelain'),'');
 const resume=process.argv[2]==='--resume'?process.argv[3]:null;
 const previous=resume?JSON.parse(fs.readFileSync(resume+'/report.json')):null;
-const directory=(resume?process.argv[4]:process.argv[2])??'build/bank/b7/reproduction';
+const directory=(resume?process.argv[4]:process.argv[2])??`build/bank/${slug}/reproduction`;
 if(fs.existsSync(directory))throw Error('Refusing to overwrite reproduction evidence');
 fs.mkdirSync(directory,{recursive:true});
-const scratch=previous?path.dirname(previous.checkout):fs.mkdtempSync(path.join(os.tmpdir(),'z80-perl-bank-b7-')),checkout=path.join(scratch,'checkout');
+const scratch=previous?path.dirname(previous.checkout):fs.mkdtempSync(path.join(os.tmpdir(),`z80-perl-bank-${slug}-`)),checkout=path.join(scratch,'checkout');
 function rebuiltReference(report,seen=new Set()){
  if(report.steps.some(s=>s.label==='build-reference'&&s.exitCode===0))return true;
  if(!report.previous)return false;
@@ -27,7 +30,7 @@ function rebuiltReference(report,seen=new Set()){
 }
 if(previous){
  if(previous.passed||!previous.error||!rebuiltReference(previous)||previous.checkout!==checkout)throw Error('Expected a completed failed reproduction with rebuilt Perl');
- assert.equal(fs.realpathSync(path.dirname(scratch)),fs.realpathSync(os.tmpdir()));assert.match(path.basename(scratch),/^z80-perl-bank-b7-/);
+ assert.equal(fs.realpathSync(path.dirname(scratch)),fs.realpathSync(os.tmpdir()));assert.ok(path.basename(scratch).startsWith(`z80-perl-bank-${slug}-`));
  assert.equal(git('-C',checkout,'rev-parse','HEAD'),snapshot.baseCommit);assert.equal(git('-C',checkout+'/z80emuweb','rev-parse','HEAD'),snapshot.submodule);
  for(const [file,digest] of Object.entries(previous.source.files))assert.equal(hash(path.join(checkout,file)),digest,'Fresh input changed outside reproduction: '+file);
 }

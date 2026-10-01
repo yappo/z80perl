@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {assembleSource,loadBankImage,PerlComputer} from '../../build/bank/tools.mjs';
 
 const image=JSON.parse(fs.readFileSync(process.env.BANK_IMAGE_PATH??'build/bank/runtime/image.json'));
-const call=name=>`CALL ${image.symbols.BANK_CALL}\nDW ${image.kernel.entryPages[name]},${image.kernel.entries[name]}`;
+const call=name=>image.kernel.entryPages[name]===0x8000?`CALL ${image.kernel.entries[name]}`:`CALL ${image.symbols.BANK_CALL}\nDW ${image.kernel.entryPages[name]},${image.kernel.entries[name]}`;
 for(const pages of [24,256,512])test(`production ROM kernel allocates and returns through the resident bank gate (${pages} RAM pages)`,()=>{
   const memory=loadBankImage(image,{ramPages:pages}),k=image.kernel.symbols;
   const probe=assembleSource(`ORG 0x4000\nDI\nLD SP,0xFFFE\nXOR A\nLD (0xF000),A
@@ -27,10 +27,10 @@ finished:\nXOR A\nOUT (0xF2),A\nHALT\nfailed:\nOUT (0xF2),A\nHALT`,'runtime/bank
 test('managed runtime sections replace the transitional image and fit their ROM pairs',()=>{
   assert.equal(image.abi,24);
   assert.equal(image.kernel.firstPage,0x8002);
-  assert.equal(image.pages.length,2+image.kernel.sections.length*2+image.parserTables.pageCount);
+  assert.equal(image.pages.length,2+image.kernel.sections.filter(s=>s.firstPage!==0x8000).length*2+image.parserTables.pageCount);
   for(const section of image.kernel.sections)assert.ok(section.bytes<8192);
   for(const [name,entry] of Object.entries(image.kernel.entries)){
     const section=image.kernel.sections.find(s=>s.firstPage===image.kernel.entryPages[name]);
-    assert.ok(section);assert.ok(entry>=0x2000&&entry<0x2000+section.bytes);
+    assert.ok(section);assert.ok(entry>=section.origin&&entry<section.origin+section.bytes);
   }
 });

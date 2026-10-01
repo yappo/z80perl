@@ -305,3 +305,202 @@ lexer32_unsupported:
 lexer32_syntax:
     LD A,MM_E_SYNTAX
     JP parser32_failed
+
+; B8: copy an ordinary quoted run while source/destination windows are held.
+; Prefix bytes and escapes/interpolation/delimiters still use the normal path.
+; Z means no bytes copied; NZ means a run copied. Carry is a real failure.
+QB32_SOURCE EQU 0xC880
+QB32_DEST EQU 0xC882
+QB32_LIMIT EQU 0xC884
+QB32_COUNT EQU 0xC886
+QB32_CLOSE EQU 0xC888
+quote32_bulk:
+    LD A,(CC32_LEX_PREFIX_LENGTH)
+    CP 16
+    JP C,bulk32_none
+    LD HL,(CC32_LEX_WRITE_LEFT)
+    LD A,H
+    OR L
+    JP Z,bulk32_none
+    ; At most 256 bytes. Preserve original bytewise overflow/error ordering.
+    LD HL,(CC32_COLUMN+2)
+    LD A,H
+    AND L
+    CP 255
+    JR NZ,bulk32_column_safe
+    LD HL,(CC32_COLUMN)
+    LD DE,0xF000
+    OR A
+    SBC HL,DE
+    JP NC,bulk32_none
+bulk32_column_safe:
+    LD HL,(CC32_LEX_LENGTH+2)
+    LD A,H
+    AND L
+    CP 255
+    JR NZ,bulk32_length_safe
+    LD HL,(CC32_LEX_LENGTH)
+    LD DE,0xFF00
+    OR A
+    SBC HL,DE
+    JP NC,bulk32_none
+bulk32_length_safe:
+    LD A,(CC32_BYTE)
+    CALL bulk32_ordinary
+    JP NC,bulk32_none
+    LD HL,(CC32_CACHE_COUNT)
+    LD DE,(CC32_DELTA)
+    OR A
+    SBC HL,DE
+    LD DE,(CC32_LEX_WRITE_LEFT)
+    OR A
+    SBC HL,DE
+    JR NC,bulk32_limit
+    ADD HL,DE
+    EX DE,HL
+bulk32_limit:
+    LD (QB32_LIMIT),DE
+    LD HL,(CC32_CACHE_OFFSET)
+    LD BC,(CC32_DELTA)
+    ADD HL,BC
+    LD BC,0x6000
+    ADD HL,BC
+    LD (QB32_SOURCE),HL
+    LD HL,(CC32_LEX_WRITE_OFFSET)
+    LD DE,0x8000
+    ADD HL,DE
+    LD (QB32_DEST),HL
+    IN A,(0x8C)
+    LD L,A
+    IN A,(0x8D)
+    LD H,A
+    PUSH HL
+    IN A,(0x90)
+    LD L,A
+    IN A,(0x91)
+    LD H,A
+    PUSH HL
+    LD HL,(CC32_CACHE_PAGE)
+    LD A,L
+    OUT (0x8C),A
+    LD A,H
+    OUT (0x8D),A
+    LD HL,(CC32_LEX_WRITE_PAGE)
+    LD A,L
+    OUT (0x90),A
+    LD A,H
+    OUT (0x91),A
+    LD HL,(QB32_SOURCE)
+    LD DE,(QB32_DEST)
+    LD A,(CC32_LEX_CLOSE)
+    LD C,A
+    LD A,(QB32_LIMIT)
+    LD B,A
+bulk32_copy:
+    LD A,(HL)
+    CP 32
+    JR C,bulk32_copied
+    CP 127
+    JR NC,bulk32_copied
+    CP C
+    JR Z,bulk32_copied
+    CP 92
+    JR Z,bulk32_copied
+    CP 36
+    JR Z,bulk32_copied
+    CP 64
+    JR Z,bulk32_copied
+    CP 123
+    JR Z,bulk32_copied
+    CP 125
+    JR Z,bulk32_copied
+    LD (DE),A
+    INC HL
+    INC DE
+    DJNZ bulk32_copy
+bulk32_copied:
+    LD DE,(QB32_SOURCE)
+    OR A
+    SBC HL,DE
+    LD (QB32_COUNT),HL
+    POP HL
+    LD A,L
+    OUT (0x90),A
+    LD A,H
+    OUT (0x91),A
+    POP HL
+    LD A,L
+    OUT (0x8C),A
+    LD A,H
+    OUT (0x8D),A
+    LD BC,(QB32_COUNT)
+    LD HL,CC32_POSITION
+    CALL bulk32_add_count
+    LD HL,CC32_COLUMN
+    CALL bulk32_add_count
+    LD HL,CC32_LEX_LENGTH
+    CALL bulk32_add_count
+    LD HL,(CC32_LEX_WRITE_OFFSET)
+    ADD HL,BC
+    LD (CC32_LEX_WRITE_OFFSET),HL
+    LD HL,(CC32_LEX_WRITE_LEFT)
+    OR A
+    SBC HL,BC
+    LD (CC32_LEX_WRITE_LEFT),HL
+    LD A,B
+    OR C
+    RET
+bulk32_none:
+    XOR A
+    RET
+; Small additions are checked by the caller, with source length as a bound.
+bulk32_add_count:
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    ADD HL,BC
+    EX DE,HL
+    LD (HL),D
+    DEC HL
+    LD (HL),E
+    INC HL
+    INC HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
+    PUSH DE
+    LD DE,0
+    ADC HL,DE
+    POP DE
+    EX DE,HL
+    LD (HL),D
+    DEC HL
+    LD (HL),E
+    RET
+bulk32_ordinary:
+    CP 32
+    JR C,bulk32_not_ordinary
+    CP 127
+    JR NC,bulk32_not_ordinary
+    LD B,A
+    LD A,(CC32_LEX_CLOSE)
+    CP B
+    JR Z,bulk32_not_ordinary
+    LD A,B
+    CP 92
+    JR Z,bulk32_not_ordinary
+    CP 36
+    JR Z,bulk32_not_ordinary
+    CP 64
+    JR Z,bulk32_not_ordinary
+    CP 123
+    JR Z,bulk32_not_ordinary
+    CP 125
+    JR Z,bulk32_not_ordinary
+    SCF
+    RET
+bulk32_not_ordinary:
+    OR A
+    RET

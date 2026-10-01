@@ -12,7 +12,8 @@ export function kernelFixture(body,{pages=128,maxTstates=100_000_000,input}={}){
     if(branch&&k.symbolPages[branch[3].toUpperCase()]!==undefined){
       const [,op,condition,target]=branch,name=target.toUpperCase(),skip='probe_skip_'+serial++;
       if(condition)lines.push('JP '+inverse[condition.toUpperCase()]+','+skip);
-      lines.push('CALL '+image.symbols.BANK_CALL,'DW '+k.symbolPages[name]+','+k.symbols[name]);
+      if(k.symbolPages[name]===0x8000)lines.push('CALL '+k.symbols[name]);
+      else lines.push('CALL '+image.symbols.BANK_CALL,'DW '+k.symbolPages[name]+','+k.symbols[name]);
       if(op.toUpperCase()!=='CALL')lines.push('RET');
       if(condition)lines.push(skip+':');
     }else if(/^\s*JR\s/i.test(source))lines.push(source.replace(/\bJR\b/i,'JP'));

@@ -6,6 +6,46 @@
 ; slots are cleared after each handler and on failure, independently of SP.
 X32_EVALUATING EQU 0xC018
 exec32_run:
+    ; Public boundary: save stack window and active state. The inner runtime
+    ; restores C before this wrapper restores window 8 and the previous flag.
+    PUSH DE
+    PUSH HL
+    LD A,(ST32_ACTIVE)
+    PUSH AF
+    IN A,(0x90)
+    LD L,A
+    IN A,(0x91)
+    LD H,A
+    PUSH HL
+    ; Recover input identity while keeping the boundary state on CPU SP.
+    LD HL,4
+    ADD HL,SP
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    LD C,(HL)
+    INC HL
+    LD B,(HL)
+    EX DE,HL
+    LD D,B
+    LD E,C
+    CALL exec32_run_inner
+    PUSH AF
+    POP BC
+    POP HL
+    LD A,L
+    OUT (0x90),A
+    LD A,H
+    OUT (0x91),A
+    POP AF
+    LD (ST32_ACTIVE),A
+    POP HL
+    POP DE
+    PUSH BC
+    POP AF
+    RET
+exec32_run_inner:
     PUSH IX
     PUSH IY
     PUSH DE
@@ -29,6 +69,7 @@ exec32_run:
     LD (X32_ERRNO),A
     CALL named32_prepare
     JP C,run32_failed
+    CALL stack32_enter
 run32_next:
     LD HL,(X32_NEXT)
     LD DE,(X32_NEXT+2)
@@ -47,10 +88,7 @@ run32_next:
     LD DE,(X32_CURRENT+2)
     CALL unit32_check_op
     JR C,run32_failed
-    LD HL,(X32_CURRENT)
-    LD DE,(X32_CURRENT+2)
-    CALL op32_view
-    JR C,run32_failed
+    ; unit32_check_op returns the window9 view it has already validated.
     LD DE,X32_OP
     LD BC,32
     LDIR

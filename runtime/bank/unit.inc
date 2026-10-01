@@ -507,11 +507,13 @@ op32_delete:
     POP IX
     RET
 ; DE:HL OP and U32_OWNER unit. Validate a borrowed OP edge without retaining.
+U32_CHECK_VIEW EQU 0xE4BC
 unit32_check_op:
     LD (U32_OBJECT),HL
     LD (U32_OBJECT+2),DE
     CALL op32_view
     RET C
+    LD (U32_CHECK_VIEW),HL
     LD DE,28
     ADD HL,DE
     LD DE,U32_SLOT
@@ -544,6 +546,7 @@ unit32_check_op:
     OR A
     SBC HL,DE
     JP NZ,mm_range
+    LD HL,(U32_CHECK_VIEW)
     XOR A
     RET
 

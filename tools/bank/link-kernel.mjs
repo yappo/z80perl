@@ -4,8 +4,8 @@ import {semanticActions} from './semantic-actions.mjs';
 import {assembleSource,symbolsOf,writeArtifacts} from '../../build/bank/tools.mjs';
 
 const groups=[
-  ['page-allocator','small-allocator','id-directory','buffer','record'],
-  ['vector','value','array','hash','value-copy','string','element-alias','value-stack','collection-transfer'],
+  ['page-allocator','small-allocator','id-directory','buffer','record','vector','value','value-stack'],
+  ['array','hash','value-copy','string','element-alias','collection-transfer'],
   ['unit','code','binding','pad','execution-context','function'],
   ['scalar-access','runops','scalar-ops','variable-ops','list-ops','array-ops','list-assignment','hash-ops'],
   ['reference-ops','string-ops','index-ops','substr-range','substr-ops','substr-alias'],
@@ -95,7 +95,7 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
       if(branch){
         const [,op,condition,name]=branch,target=name.toUpperCase(),owner=owners.get(target);
         if(owner===undefined)throw Error('Unknown kernel branch '+name);
-        if(owner===group||localIo.has(target))out.push((op.toUpperCase()==='JR'?'JP':op)+' '+(condition?condition+',':'')+name);
+        if(owner===group||owner===0||localIo.has(target))out.push((op.toUpperCase()==='JR'&&!target.startsWith('STREAM32_')&&!target.startsWith('BULK32_')?'JP':op)+' '+(condition?condition+',':'')+name);
         else{
           const skip='kernel_skip_'+group+'_'+serial++;
           if(condition)out.push('JP '+inverse[condition.toUpperCase()]+','+skip);
@@ -108,12 +108,16 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
         // runops dispatches through a local table in the current code pair.
         // Managed OP records never provide this CPU address.
         out.push(s);
+      }else if(/^DJNZ\s+(stream32_(printable|comment)_byte|bulk32_copy)$/i.test(s)){
+        // These page-local byte loops have assembler-checked relative ranges.
+        // Keeping DJNZ avoids an extra JP for every source byte.
+        out.push(s);
       }else if(/^DJNZ\s+/i.test(s)){
         const target=s.split(/\s+/)[1];if(owners.get(target.toUpperCase())!==group)throw Error('Cross-group DJNZ');
         const label='kernel_loop_'+group+'_'+serial++;out.push('DJNZ '+label,'JP '+label+'_skip',label+':','JP '+target,label+'_skip:');
       }else{
         if(/^(CALL|JP|JR|DJNZ)\s+/i.test(s))throw Error('Unsupported kernel transfer '+s);
-        for(const token of row.code.match(/[A-Za-z_]\w*/g)??[]){const owner=owners.get(token.toUpperCase());if(owner!==undefined&&owner!==group&&!localIo.has(token.toUpperCase()))throw Error('Cross-group address '+s);}
+        for(const token of row.code.match(/[A-Za-z_]\w*/g)??[]){const owner=owners.get(token.toUpperCase());if(owner!==undefined&&owner!==group&&owner!==0&&!localIo.has(token.toUpperCase()))throw Error('Cross-group address '+s);}
         out.push(s);
       }
     }
@@ -124,7 +128,7 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
   for(let pass=0;pass<4;pass++){
     sources=generated.map((body,group)=>{
       const imports=[...owners].filter(([name,owner])=>owner!==group&&!(group&&localIo.has(name))).map(([name])=>name+' EQU '+values[name]);
-      return 'ORG 0x2000\nkernel_bank_call EQU '+image.symbols.BANK_CALL+'\n'+constants.join('\n')+'\n'+imports.join('\n')+'\n'+body+'\n';
+      return 'ORG '+(group===0?'0x0200':'0x2000')+'\nkernel_bank_call EQU '+image.symbols.BANK_CALL+'\n'+constants.join('\n')+'\n'+imports.join('\n')+'\n'+body+'\n';
     });
     assembled=sources.map((source,i)=>assembleSource(source,'runtime/bank/kernel-'+i+'.asm'));
     const tables=assembled.map(symbolsOf),next=Object.fromEntries([...owners].map(([name,owner])=>[name,tables[owner][name]]));
@@ -132,20 +136,28 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
     values=next;if(pass===3)throw Error('Kernel addresses did not converge');
   }
   const sections=assembled.map((im,i)=>{
-    const bytes=Math.max(...im.listing.map(r=>r.address+r.bytes.length))-0x2000,page=firstPage+i*2;
-    if(bytes>8192)throw Error('Memory kernel section '+i+' exceeds its ROM pair: '+bytes);
-    if(image.placements.some(p=>page<p.firstPage+2&&p.firstPage<page+2))throw Error('Memory kernel page conflict');
+    const origin=i===0?0x0200:0x2000,bytes=Math.max(...im.listing.map(r=>r.address+r.bytes.length))-origin,page=i===0?0x8000:firstPage+i*2;
+    if(bytes>(i===0?8192-origin:8192))throw Error('Memory kernel section '+i+' exceeds its ROM pair: '+bytes);
+    if(i&&image.placements.some(p=>page<p.firstPage+2&&p.firstPage<page+2))throw Error('Memory kernel page conflict');
     const pages=[new Uint8Array(4096).fill(255),new Uint8Array(4096).fill(255)];
-    for(const row of im.listing)for(let j=0;j<row.bytes.length;j++){const at=row.address+j-0x2000;pages[at>>>12][at&4095]=row.bytes[j];}
+    for(const row of im.listing)for(let j=0;j<row.bytes.length;j++){const at=(i===0?row.address:row.address-0x2000)+j;pages[at>>>12][at&4095]=row.bytes[j];}
     writeArtifacts(im,output+'/kernel-'+i);fs.writeFileSync(output+'/kernel-'+i+'.asm',sources[i]);
-    image.placements.push({section:'kernel-'+i,firstPage:page,origin:0x2000,bytes});
-    pages.forEach((p,j)=>image.pages.push({id:page+j,bytes:[...p]}));
+    if(i===0){
+      if(image.placements[0].bytes>origin)throw Error('Resident gateway overlaps memory kernel');
+      image.placements[0].bytes=origin+bytes;
+      for(const row of im.listing)for(let j=0;j<row.bytes.length;j++){
+        const at=row.address+j;image.pages.find(p=>p.id===0x8000+(at>>>12)).bytes[at&4095]=row.bytes[j];
+      }
+    }else{
+      image.placements.push({section:'kernel-'+i,firstPage:page,origin,bytes});
+      pages.forEach((p,j)=>image.pages.push({id:page+j,bytes:[...p]}));
+    }
     // Include only labels physically emitted in this section, including the
     // duplicated I/O helpers and linker branches. Imported EQU values are not
     // executable locations here. These names do not alter machine bytes.
     const names=[...generated[i].matchAll(/^(\w+):\s*$/gm)].map(m=>m[1].toUpperCase());
     const table=symbolsOf(im);
-    return {firstPage:page,origin:0x2000,bytes,files:groups[i],
+    return {firstPage:page,origin:i===0?0:origin,codeOrigin:origin,bytes:i===0?origin+bytes:bytes,files:groups[i],
       codeSymbols:Object.fromEntries(names.map(name=>[name,table[name]]))};
   });
   image.pages.push(...parser.pages);
@@ -158,8 +170,8 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
   const symbols={...symbolsOf(assembled[0]),...values};
   image.kernel={version:3,firstPage,origin:0x2000,bytes:sections.reduce((n,s)=>n+s.bytes,0),minimumRamPages:17,symbols,sections,transfers,
     entries:Object.fromEntries(entryNames.map(name=>[name,values[name.toUpperCase()]])),
-    entryPages:Object.fromEntries(entryNames.map(name=>[name,firstPage+owners.get(name.toUpperCase())*2])),
-    symbolPages:Object.fromEntries([...owners].map(([name,owner])=>[name,firstPage+owner*2]))};
+    entryPages:Object.fromEntries(entryNames.map(name=>[name,owners.get(name.toUpperCase())===0?0x8000:firstPage+owners.get(name.toUpperCase())*2])),
+    symbolPages:Object.fromEntries([...owners].map(([name,owner])=>[name,owner===0?0x8000:firstPage+owner*2]))};
   for(const [name,address] of Object.entries(image.kernel.entries))if(!Number.isInteger(address))throw Error('Missing kernel entry '+name);
   fs.writeFileSync(output+'/image.json',JSON.stringify(image)+'\n');return image;
 }
