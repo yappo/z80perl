@@ -34,8 +34,8 @@ test('RETURN in a comparator ends the comparison instead of the enclosing progra
 });
 for(const control of [0,1,2])test(`loop control ${control} cannot leave a comparator`,()=>{const f=sortProgram([2,1],{body:[op(68,control)],capture:false});run(f,25);});
 test('a nonnumeric comparator result fails without leaking its localized bindings',()=>{const f=sortProgram([2,1,'x'],{input:[constant(0),constant(1)],body:[constant(2)]});run(f,9);});
-for(const namespace of ['VC_NAMESPACE','V32_NAMESPACE'])for(const budget of [0,1,2,3,4,8])test(`sort cleans up with ${budget} available ${namespace} identities`,()=>{
- const f=sortProgram([2,1],{body:[b(3),b(3,1),op(40)],before:set(namespace+'+4',budget?0x100000000-budget:0)});run(f,budget===8?0:7);if(budget===8)assert.equal(stdout(f),'12');
+for(const namespace of ['VC_NAMESPACE','V32_NAMESPACE'])for(const budget of [0,1,2,3,4,8,16])test(`sort cleans up with ${budget} available ${namespace} identities`,()=>{
+ const f=sortProgram([2,1],{body:[b(3),b(3,1),op(40)],before:set(namespace+'+4',budget?0x100000000-budget:0)});run(f,budget===16||budget===8&&namespace==='V32_NAMESPACE'?0:7);if(budget===16||budget===8&&namespace==='V32_NAMESPACE')assert.equal(stdout(f),'12');
 });
 
 test('sort result aliases the original scalar and restores a mutable comparator binding',()=>{

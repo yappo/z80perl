@@ -2,7 +2,7 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**メモリ基盤B0〜B7と前回のB8の機能検証を完了し、10倍の速度向上へ向けた追加改善を実装中。標準CLI/Webは新しい管理形式のABI26へ移行して検証中。** [現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)、[B8改善と検証](docs/development/bank-b8.md)、[B7受け入れ記録](docs/development/bank-b7.md)を参照。Z80で解析から実行まで行う。
+**メモリ基盤B0〜B7と前回のB8の機能検証を完了し、10倍の速度向上へ向けた追加改善を実装中。標準CLI/Webは新しい管理形式のABI27へ移行して検証中。** [現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)、[B8改善と検証](docs/development/bank-b8.md)、[B7受け入れ記録](docs/development/bank-b7.md)を参照。Z80で解析から実行まで行う。
 
 my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。将来の対象は **Class::Accessor::Lite 0.08（C::A::L）**。原本はまだ動かず、[M22以降の計画](docs/post-m21-implementation-plan.md)は未着手。strict/warningsは後段の目標。
 

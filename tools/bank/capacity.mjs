@@ -89,6 +89,12 @@ export function measureCapacity(memory,symbols) {
   for(const [at,kind] of [[4,'OP IDs'],[8,'location IDs'],[16,'binding IDs'],[20,'function IDs']])categorizeVector(kind,u32(r.bytes,at));
  }
  for(const {state:b} of view.contexts)for(const [at,kind] of [[0x190,'call stack'],[0x2a8,'loop stack'],[0x88,'scope stack'],[0xa0,'mark stack']])categorizeVector(kind,u32(b,at));
+ for(const {state:b} of view.contexts)for(const frame of view.vector(u32(b,0x2a8))){
+  if((frame[16]&11)!==10||!u32(frame,60)||symbols.PM32_BYTES===undefined)continue;
+  const id=u32(frame,60);categorizeVector('sort continuation',id);
+  const bytes=Uint8Array.from(view.vector(id).flatMap(r=>[...r]));
+  if(bytes.length===symbols.PM32_BYTES)for(const [at,kind] of [[0,'sort first array'],[4,'sort second array'],[8,'sort merge stack']])categorizeVector(kind,u32(bytes,at));
+ }
  for(const {state:b} of view.contexts){const sv=all.get('V32').get(u32(b,4));if(sv)categorizeVector('value stack',u32(sv.bytes,8));}
  for(const {state:b} of view.compilers){categorizeVector('parser stack',u32(b,4));categorizeVector('compiler scopes',u32(b,8));}
  categorizeVector('saved machine frames',u32(resident(symbols.M32_FRAMES,4)));

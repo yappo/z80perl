@@ -1,6 +1,8 @@
 # 現在の実装と記録の入口
 
-更新: **承認されたB8の追加改善を実装中。** [設計と実施順序](b8-tenfold-plan.md)、[追加改善の開発記録](development/bank-b8-tenfold.md)を参照する。ABI26で管理表・解析領域・パッド位置・IV更新・完成PVの受渡しを変更し、標準CLI/Webと表示・検査も含めて検証している。単純な比較式の安定マージソート、ホストの状態取得とWorker実行区間の改善も接続した。一般の比較ブロック、残る解析・管理処理の費用、全入力の10倍の受け入れは継続中。前回のB8の受け入れ結果（ABI24）と今回の途中結果は区別する。入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。
+更新: **承認されたB8の追加改善を実装中。** [設計と実施順序](b8-tenfold-plan.md)、[追加改善の開発記録](development/bank-b8-tenfold.md)を参照する。ABI27で管理表・解析領域・パッド位置・IV更新・完成PVの受渡しを変更し、標準CLI/Webと表示・検査も含めて検証している。単純な比較式の安定マージソート、ホストの状態取得とWorker実行区間の改善も接続した。一般の比較ブロックもPerl 5.44.0の並べ替え手順へ移した。残る解析・管理処理の費用と、全入力の10倍の受け入れは継続中。前回のB8の受け入れ結果（ABI24）と今回の途中結果は区別する。入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。
+
+追加改善のstage38はABI27/image `7d0a5f23`、全bank1,948件・分割ROM243件・CLI/Web26件が成功。固定7原本の出力・終了状態・所有関係、追加63原本のB7との出力・終了状態を確認した。一般のsortの比較順と入れ子での保存復帰、単一戻り値の受け渡しを改善した。[今回の途中成果](development/results/b8-tenfold-sort-continuation/README.md)に根拠を保存する。10倍目標を満たす固定原本は4/7であり、全体の完了ではない。
 
 追加改善のstage29はABI26/image `63cebb49`、全bank1,880件・分割ROM243件・CLI/Web26件が成功。固定7原本は4原本が総T-stateの10倍目標を満たし、短い式・substr更新・クロージャは続行する。[途中成果](development/results/b8-tenfold-known-rom/README.md)に、追加63原本の比較（B7と出力・終了一致、速度低下0件、2.52〜79.53倍）と各試作の失敗も保存した。
 

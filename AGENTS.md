@@ -1,5 +1,8 @@
 # このプロジェクトで維持する決定
 
+- B8追加改善stage38: ABI27/image `7d0a5f23`。D152で一般のsortを固定Perlの比較順・回数へ移し、状態144 Bを保存して入れ子と復帰を扱う。D153で単一戻り値用のAVを省いた。全bank1,948・分割ROM243・CLI/Web26が成功。固定7原本の出力/終了/所有者検査、追加63原本のB7照合と分類維持・速度低下0件を確認。目標達成は4/7のまま。stage39のバッファ欄操作、stage40/41の128件単位のレコード領域は効果が小さいか悪化し、本体未採用。試作の全所有者/表示/復帰検証も未接続なので成功扱いにしない。記録は `docs/development/results/b8-tenfold-sort-continuation/`。残る3原本と全1,706原本・容量17原本・制御した実時間・新checkoutの最終受け入れを自律続行。通常commitとPR #2へのpush、CPU/装置不変更、M22/merge対象外を維持する。
+
+
 - B8追加改善の最新途中成果: stage29はABI26/image `63cebb49`。D148〜D151でROM配置・生成直後の直接参照・空引数の遅延生成・既知ROM間の切替を改善した。C150の字句フラグとコメント走査の重複も修正。全bank1,880件・分割ROM243件・CLI/Web26件成功。固定7原本は4/7が総T-state10倍を満たし、短い式2,694,624、substr9,763,303、クロージャ14,523,416は続行対象。追加63原本はB7と出力/終了一致、分類変更なし、悪化0、2.52〜79.53倍。成果は `docs/development/results/b8-tenfold-known-rom/`。stage30/31は効果が小さく未採用、stage31は範囲検査・機能検証も未完了。固定Perlの255文字以上のレキシカル名の差をD150へ別途記録し、比較成功に数えない。通常commit/PR #2へpush後、全入力10倍・一般sort・全原本/容量/制御した実時間/新checkoutを自律継続する。CPU/ASM/装置不変更、M22/merge/file picker再試行なし。
 
 - B8追加改善の続行: `8064dd7` の後、D142〜D147のID検索、整数中間SVの遅延、単一項目の管理表、解析フレーム・表の直接参照、浅いsubstrの作業領域を実装した。最新stage20はABI26/image `cba365ac`、35 ROMページ、常駐7,867 B。全bank1,861件・分割ROM243件・CLI/Web26件成功。固定7原本の出力/終了/所有者が一致し、4原本が総T-stateの10倍を満たす。短い式3,000,794、substr10,761,074、クロージャ16,267,745 T-stateは続行対象。SV索引の過剰回収によるtimeout、独立ROMの相対ジャンプ超過、substr作業領域とCPUスタック予約範囲の重複を修正した。作業領域はF540–F5DF、CPUスタック容量は不変更。63追加原本は配置修正前stage19の測定として保存し、stage20での再実行とは数えない。`docs/development/results/b8-tenfold-parser-storage/` と開発記録を参照。stage21のROM配置変更、stage22の新規SV/vector初期化は独立した候補で、標準未反映。一般sort・残る3入力・全1,706原本/容量/制御した実時間/新checkoutを自律継続し、通常commit/PR #2へpushする。CPU/ASM/装置不変更、M22/merge/file picker再試行なしを維持する。
