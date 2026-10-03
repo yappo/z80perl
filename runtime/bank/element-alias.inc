@@ -52,7 +52,7 @@ alias32_new:
     JR C,alias32_container_rollback
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    LD HL,(V32_FRESH_VIEW)
     LD A,(L32_TAG)
     LD (HL),A
     CP V32_ALIAS

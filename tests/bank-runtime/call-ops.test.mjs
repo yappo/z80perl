@@ -303,13 +303,13 @@ test('a never-invoked parent releases its first-activation pad when the environm
  const f=namedProgram([],main,[...outer,...inner],entry=>defineNamed('outer',entry,{owns:[0]})+'\n'+defineNamed('inner',entry+outer.length,{parent:'0xE8A0',slot:0xE8A4,captures:[0],patch:[1]}),{bindingRows:[{name:'$n'}]});run(f);assert.equal(stdout(f),perl('sub outer{my $n;sub inner{++$n;return $n}}print scalar inner();'));
 });
 
-for(const namespace of ['V32_NAMESPACE','VC_NAMESPACE'])for(const budget of [1,3,5,6])test(`named capture initialization releases partial owners after ${budget} ${namespace} allocations`,()=>{
- const f=namedProgram([4],[mark,op(30),...print,constant(0),b(5,0,1),statement],[b(13,0),mark,b(3,0),ret],entry=>defineNamed('f',entry,{captures:[0],patch:[1]}),{bindingRows:[{name:'$n'}],before:set(namespace+'+4',0x100000000-budget)});run(f,7);
+for(const namespace of ['V32_NAMESPACE','VC_NAMESPACE'])for(const budget of [1,3,5,6])test(`named capture initialization recovers ownership with a budget of ${budget} ${namespace} allocations`,()=>{
+ const f=namedProgram([4],[mark,op(30),...print,constant(0),b(5,0,1),statement],[b(13,0),mark,b(3,0),ret],entry=>defineNamed('f',entry,{captures:[0],patch:[1]}),{bindingRows:[{name:'$n'}],before:set(namespace+'+4',0x100000000-budget)});run(f,namespace==='VC_NAMESPACE'&&budget===6?0:7);
 });
 
 test('failure before call-frame publication preserves the named parent first-activation pad',()=>{
  const main=[mark,op(30),drop,statement],outer=[leave],inner=[b(13,0),mark,b(3,0),ret];
- const f=namedProgram([],main,[...outer,...inner],entry=>defineNamed('outer',entry,{owns:[0],patch:[1]})+'\n'+defineNamed('inner',entry+1,{parent:'0xE8A0',slot:0xE8A4,captures:[0]}),{bindingRows:[{name:'$n'}],before:set('VC_NAMESPACE+4',0x100000000-7)});
+ const f=namedProgram([],main,[...outer,...inner],entry=>defineNamed('outer',entry,{owns:[0],patch:[1]})+'\n'+defineNamed('inner',entry+1,{parent:'0xE8A0',slot:0xE8A4,captures:[0]}),{bindingRows:[{name:'$n'}],before:set('VC_NAMESPACE+4',0x100000000-6)});
  live(f);assert.equal(f.memory.read(0xE820),7);
  const context=record(f,'X32_NAMESPACE',storedId(f,0xE804)),globals=record(f,'V32_NAMESPACE',u32(context,16)),entries=record(f,'VC_NAMESPACE',u32(globals,8)),bytes=buffer(f,u32(entries,8));
  let parent;

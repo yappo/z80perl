@@ -11,9 +11,9 @@ const groups=[
   ['reference-ops','string-ops','index-ops','substr-range','substr-ops','substr-alias'],
   ['call-ops','named-ops','diagnostic-ops'],
   ['loop-ops','list-block-ops','sort-ops'],
-  ['compile-context','compiler-storage','parser-table-readers','parser-table-access','parser-engine'],
+  ['compile-context','compiler-storage','parser-table-readers','parser-table-access','parser-engine','semantic-action-table','semantic-core','compiler-engine'],
   ['source-reader','lexer-storage','lexer','quote-lexer'],
-  ['semantic-action-table','semantic-core','compiler-engine','compiler-symbols','compiler-pad-layout','semantic-variables','compiler-scope','compiler-tree','semantic-control','semantic-expressions'],
+  ['compiler-symbols','compiler-pad-layout','semantic-variables','compiler-scope','compiler-tree','semantic-control','semantic-expressions'],
   ['compiler-value-context','semantic-lists','semantic-collections','semantic-references','semantic-strings','semantic-foreach','semantic-list-operators','compiler-sort'],
   ['compiler-functions','semantic-subroutines','compiler-folding','compiler-integer-draft','compiler-inline-integer','compiler-constant-sub'],
   ['compiler-work','compiler-collect'],
@@ -64,6 +64,22 @@ export function kernelLine(line){
   return {source:line.trim(),code:code.trim()};
 }
 
+// D148: copied helpers may reference only resident code or another local copy.
+// Reject indirect transfers and embedded addresses instead of emitting a raw
+// call into whichever unrelated ROM happens to be selected.
+export function validateLocalHelper(name,rows,owners,localNames){
+  for(const {code} of rows.slice(1)){
+    if(/^(CALL|JP|JR|DJNZ)\s/i.test(code)&&!/^CALL\s+\w+$/i.test(code))
+      throw Error('Unsupported local helper transfer '+name+': '+code);
+    for(const token of code.match(/[A-Za-z_]\w*/g)??[]){
+      const target=token.toUpperCase(),owner=owners.get(target);
+      if(owner!==undefined&&owner!==0&&!localNames.has(target))
+        throw Error('Cross-group local helper reference '+name+': '+target);
+    }
+  }
+  if(rows.at(-1)?.code.toUpperCase()!=='RET')throw Error('Local helper must end in RET: '+name);
+}
+
 // Cross-group tail branches use CALL+RET: restore the source mapping before
 // returning through a local caller. Same-group calls can therefore stay direct.
 // This links Z80 assembly only; no runtime allocation runs on the host.
@@ -86,7 +102,18 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
   // Both tiny I/O helpers are emitted from the same source in each group.
   // Their callers keep results in alternate registers while restoring window
   // 5. A bank gate here would corrupt those live alternate registers.
-  const localIo=new Set(['MM_MAP5','MM_GET5']),pageSource=read('page-allocator');
+  // Keep these short record accessors beside their callers. Data lookup and
+  // ownership checks still execute in resident record_view.
+  const wrapperNames=['UNIT32_VIEW','OP32_VIEW','LOCATION32_VIEW','BINDING32_VIEW','BINDING32_READ','FUNCTION32_VIEW','FUNCTION32_READ'];
+  const localIo=new Set(['MM_MAP5','MM_GET5',...wrapperNames]),pageSource=read('page-allocator');
+  const wrappers=new Map(wrapperNames.map(name=>{
+    const rows=bodies[owners.get(name)],start=rows.findIndex(r=>r.source.toUpperCase()===name+':');
+    if(start<0)throw Error('Missing local record helper '+name);
+    let end=start+1;while(end<rows.length&&!/^[A-Za-z_]\w*:$/.test(rows[end].source))end++;
+    const body=rows.slice(start,end);
+    validateLocalHelper(name,body,owners,localIo);
+    return [name,body.map(r=>r.source).join('\n')];
+  }));
   const ioSource=pageSource.slice(pageSource.indexOf('mm_map5:'),pageSource.indexOf('mm_bit:'));
   const transfers=[];
   const generated=bodies.map((rows,group)=>{
@@ -101,7 +128,10 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
         else{
           const skip='kernel_skip_'+group+'_'+serial++;
           if(condition)out.push('JP '+inverse[condition.toUpperCase()]+','+skip);
-          out.push('CALL kernel_bank_call','DW '+(firstPage+owner*2)+','+name);
+          if(group){
+            if(firstPage+owner*2>0x803e||firstPage+group*2>0x803e)throw Error('Known ROM pair outside gate range');
+            out.push('CALL kernel_bank_call_known','DB '+((firstPage+owner*2)&255)+','+((firstPage+group*2)&255),'DW '+name);
+          }else out.push('CALL kernel_bank_call','DW '+(firstPage+owner*2)+','+name);
           if(op.toUpperCase()!=='CALL')out.push('RET');
           if(condition)out.push(skip+':');
           transfers.push({from:group,to:owner,target,kind:op.toUpperCase()});
@@ -124,19 +154,21 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
       }
     }
     if(group)out.push(ioSource);
+    for(const [name,body] of wrappers)if(owners.get(name)!==group)out.push(body);
     return out.join('\n');
   });
   let values=Object.fromEntries([...owners].map(([name])=>[name,0x2000])),assembled=[],sources=[];
   for(let pass=0;pass<4;pass++){
     sources=generated.map((body,group)=>{
-      const imports=[...owners].filter(([name,owner])=>owner!==group&&!(group&&localIo.has(name))).map(([name])=>name+' EQU '+values[name]);
-      return 'ORG '+(group===0?'0x0200':'0x2000')+'\nkernel_bank_call EQU '+image.symbols.BANK_CALL+'\n'+constants.join('\n')+'\n'+imports.join('\n')+'\n'+body+'\n';
+      const imports=[...owners].filter(([name,owner])=>owner!==group&&!localIo.has(name)).map(([name])=>name+' EQU '+values[name]);
+      return 'ORG '+(group===0?'0x0200':'0x2000')+'\nkernel_bank_call EQU '+image.symbols.BANK_CALL+'\nkernel_bank_call_known EQU '+image.symbols.BANK_CALL_KNOWN+'\n'+constants.join('\n')+'\n'+imports.join('\n')+'\n'+body+'\n';
     });
     assembled=sources.map((source,i)=>assembleSource(source,'runtime/bank/kernel-'+i+'.asm'));
     const tables=assembled.map(symbolsOf),next=Object.fromEntries([...owners].map(([name,owner])=>[name,tables[owner][name]]));
     if(JSON.stringify(values)===JSON.stringify(next)){values=next;break;}
     values=next;if(pass===3)throw Error('Kernel addresses did not converge');
   }
+  for(const t of transfers)if(t.from&&!(values[t.target]>=0x2000&&values[t.target]<0x4000))throw Error('Known gate target outside code pair: '+t.target);
   const sections=assembled.map((im,i)=>{
     const origin=i===0?0x0200:0x2000,bytes=Math.max(...im.listing.map(r=>r.address+r.bytes.length))-origin,page=i===0?0x8000:firstPage+i*2;
     if(bytes>(i===0?8192-origin:8192))throw Error('Memory kernel section '+i+' exceeds its ROM pair: '+bytes);

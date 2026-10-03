@@ -130,9 +130,7 @@ run32_call_retained:
     LD DE,X32_CALL_MARK_COUNT
     LD BC,4
     LDIR
-    LD A,2
-    LD (X32_PACK_CLONE),A
-    CALL run32_pack
+    CALL call32_pack_arguments
     RET C
     CALL pad32_new
     RET C
@@ -231,6 +229,27 @@ run32_call_vector:
     XOR A
     LD (X32_UNSPECIFIED),A
     RET
+; An empty argument range has no element owners to retain. Materialize @_ on
+; its first write or reference, using the same path as an absent top-level @_.
+; Full u32 endpoints matter: equal low words do not imply an empty range.
+call32_pack_arguments:
+    LD HL,X32_RIGHT
+    CALL sv32_clear_owner
+    RET C
+    LD HL,(X32_PACK_BEGIN)
+    LD BC,(X32_PACK_END)
+    OR A
+    SBC HL,BC
+    JR NZ,call32_pack_nonempty
+    LD HL,(X32_PACK_BEGIN+2)
+    LD BC,(X32_PACK_END+2)
+    OR A
+    SBC HL,BC
+    RET Z
+call32_pack_nonempty:
+    LD A,2
+    LD (X32_PACK_CLONE),A
+    JP run32_pack
 ; Call OP flags: scalar0, void1, inherit2, list3, list-or-void4.
 call32_context:
     LD A,(X32_OP+2)
@@ -693,7 +712,7 @@ call32_want_void:
     RET C
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    LD HL,(V32_FRESH_VIEW)
     INC HL
     SET 7,(HL)
     POP HL
@@ -887,7 +906,8 @@ call32_cond_end:
     JP run32_statement
 
 ; @_ belongs to the current invocation. Top-level writes materialize its AV
-; lazily; read-only access to an absent top-level @_ does not allocate.
+; lazily; empty calls use the same representation. Read-only access does not
+; allocate; writes and references materialize an ordinary invocation-owned AV.
 call32_arguments:
     LD HL,(X32_ARGS)
     LD DE,(X32_ARGS+2)

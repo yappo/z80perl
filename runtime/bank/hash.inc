@@ -31,7 +31,7 @@ hv32_new:
     JR C,hv32_new_failed
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    LD HL,(V32_FRESH_VIEW)
     LD (HL),V32_HV
     LD DE,8
     ADD HL,DE

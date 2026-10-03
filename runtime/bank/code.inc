@@ -91,7 +91,7 @@ cv32_definition_ready:
     JR C,cv32_vector_rollback
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    LD HL,(V32_FRESH_VIEW)
     LD (HL),V32_CV
     LD DE,8
     ADD HL,DE
