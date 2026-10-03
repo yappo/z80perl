@@ -330,6 +330,15 @@ substr32_write:
     LD (AW32_SOURCE+2),HL
     LD (AW32_NEW),HL
     LD (AW32_NEW+2),HL
+    CALL substr32_try_inplace
+    RET C
+    OR A
+    JR Z,substr32_write_general
+    LD HL,(AW32_DEST)
+    LD DE,(AW32_DEST+2)
+    XOR A
+    RET
+substr32_write_general:
     LD HL,(V32_SOURCE_ID)
     LD DE,(V32_SOURCE_ID+2)
     CALL scalar32_string

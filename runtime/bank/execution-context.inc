@@ -185,11 +185,7 @@ exec32_global_ready:
     PUSH HL
     LD HL,(X32_PAGE)
     CALL exec32_map
-    LD HL,0xC000
-    LD DE,0xC001
-    LD BC,4095
-    LD (HL),0
-    LDIR
+    CALL context32_clear_page
     LD HL,X32_UNIT
     LD DE,X32_UNIT_ID
     LD BC,8
@@ -340,3 +336,53 @@ exec32_delete_busy:
     LD A,MM_E_BUSY
     SCF
     JR exec32_delete_return
+
+; Both parser and execution pages start completely zeroed. Write sixteen
+; bytes per inner iteration, using INC L only within a 256-byte row. The
+; carry to the next row is explicit after all 256 bytes have been written.
+; No stack-pointer borrowing, data reads, window changes or CPU-stack growth.
+; IX/IY preserved; AF/BC/DE/HL scratch. C000 must be the owned new page.
+context32_clear_page:
+    LD HL,0xC000
+    LD D,0
+    LD C,16
+context32_clear_row:
+    LD B,16
+context32_clear_chunk:
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    LD (HL),D
+    INC L
+    DJNZ context32_clear_chunk
+    INC H
+    DEC C
+    JR NZ,context32_clear_row
+    RET

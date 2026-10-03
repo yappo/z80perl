@@ -1,5 +1,8 @@
 # このプロジェクトで維持する決定
 
+- B8追加改善stage48: ABI27/image `0cd712e1`。D154で単独所有PVの同長更新と平坦なsubstr代入、D155でcompiler内の変数名PV再利用、D156でcontext全ページ初期化を改善した。全bank1,980・分割ROM249・CLI/Web26・別途追加の保存復帰1件成功。固定7原本は全出力/終了/所有者一致、追加63原本もB7照合と分類を維持し速度低下0、2.55〜79.69倍。10倍目標達成は4/7。記録は `docs/development/results/b8-tenfold-substr-names/`。stage45の空pad、stage49/50の位置配列、stage51の索引再利用は未採用。位置配列の所有者/表示等は未接続。stage52の小配列をdescriptor内へ置く案は独立した試作で、標準はstage48。通常commit/PR #2へのpush後も、残る3原本の改善と最終全原本/容量/実時間/新checkout検証を自律続行。CPU/装置不変更、M22/merge/file picker再試行なし。
+
+
 - B8追加改善stage38: ABI27/image `7d0a5f23`。D152で一般のsortを固定Perlの比較順・回数へ移し、状態144 Bを保存して入れ子と復帰を扱う。D153で単一戻り値用のAVを省いた。全bank1,948・分割ROM243・CLI/Web26が成功。固定7原本の出力/終了/所有者検査、追加63原本のB7照合と分類維持・速度低下0件を確認。目標達成は4/7のまま。stage39のバッファ欄操作、stage40/41の128件単位のレコード領域は効果が小さいか悪化し、本体未採用。試作の全所有者/表示/復帰検証も未接続なので成功扱いにしない。記録は `docs/development/results/b8-tenfold-sort-continuation/`。残る3原本と全1,706原本・容量17原本・制御した実時間・新checkoutの最終受け入れを自律続行。通常commitとPR #2へのpush、CPU/装置不変更、M22/merge対象外を維持する。
 
 

@@ -136,11 +136,7 @@ compile32_source_ready:
     PUSH HL
     LD HL,(CC32_PAGE)
     CALL exec32_map
-    LD HL,0xC000
-    LD DE,0xC001
-    LD BC,4095
-    LD (HL),0
-    LDIR
+    CALL context32_clear_page
     LD HL,CC32_UNIT
     LD DE,CC32_UNIT_ID
     LD BC,4

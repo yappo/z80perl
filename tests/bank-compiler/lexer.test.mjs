@@ -5,8 +5,8 @@ import {fixture,run} from './fixture.mjs';
 import {record,pv,u32,storedId} from '../bank-b4/inspect.mjs';
 import {set,load} from '../bank-runtime/fixture.mjs';
 const body=`CALL source32_validate\nJR C,lexer_done\nLD IX,0x1234\nLD IY,0xABCD\nlexer_loop:\nCALL lexer32_next\nJR C,lexer_done\ntoken_ready:\nNOP\nLD HL,(CC32_TOKEN)\nLD A,H\nOR L\nJR NZ,lexer_loop\nlexer_done:\nLD A,(CC32_ERRNO)\nLD (0xE820),A\nLD (0xE824),IX\nLD (0xE826),IY\nlive:\nNOP`;
-function tokens(source,{prepare='',...options}={}){
- const f=fixture(source,prepare+'\n'+body,{maxTstates:20_000_000,...options}),out=[];
+function tokens(source,{prepare='',afterToken='',...options}={}){
+ const f=fixture(source,prepare+'\n'+body.replace('token_ready:\nNOP\n','token_ready:\nNOP\n'+afterToken+'\n'),{maxTstates:20_000_000,...options}),out=[];
  while(true){
   f.machine.advance(f.machine.options.maxTstates,m=>!m.cpu.getState().queueDepth&&[f.symbols.TOKEN_READY,f.symbols.LIVE].includes(m.cpu.getState().registers.pc));
   assert.equal(f.machine.done,false,JSON.stringify(f.machine.result()));
@@ -15,7 +15,7 @@ function tokens(source,{prepare='',...options}={}){
   let value=null,readonly=false;
   if(name==='INT'){value=(id<<16)>>16;}
   else if(id){const v=record(f,'V32_NAMESPACE',id);readonly=!!(v[1]&128);value=v[0]===2?Buffer.from(pv(f,id)).toString('latin1'):(u32(v,8)<<16)>>16;}
-  out.push({name,value,readonly,line:u32(loc,4),position:u32(loc,8),column:u32(loc,12)});
+  out.push({name,value,readonly,id,line:u32(loc,4),position:u32(loc,8),column:u32(loc,12)});
   assert.ok(out.length<1000);f.machine.advance(1);
  }
  const error=f.memory.read(0xE820);if(error!==31){assert.equal(word(f.memory,0xE824),0x1234);assert.equal(word(f.memory,0xE826),0xabcd);}run(f);return {out,error,f};
@@ -68,4 +68,28 @@ for(const length of [256,257])test(`comment scanning preserves a ${length}-byte 
  const name='n'.repeat(length);
  const {out,error}=tokens(`$${name} #comment\n;`,{maxTstates:100_000_000});
  assert.equal(error,0);assert.deepEqual(brief(out),[['VAR',name],'SEMI','EOF']);
+});
+
+// Names are compiler data. Reusing them must not coalesce Perl constants or
+// make a partial byte comparison conflate identifiers.
+test('repeated variable names reuse one unit-owned PV across sigils and interpolation',()=>{
+ const {out,error}=tokens('$alpha @alpha %alpha "$alpha"');assert.equal(error,0);
+ const names=out.filter(t=>['VAR','AVAR','HVAR'].includes(t.name));
+ assert.equal(names.length,4);assert.equal(new Set(names.map(t=>t.id)).size,1);
+ assert.ok(names.every(t=>t.readonly&&t.value==='alpha'));
+});
+test('ordinary literals retain distinct SVs from cached variable names',()=>{
+ const {out,error}=tokens(`$alpha "alpha" 'alpha' $alpha`);assert.equal(error,0);
+ const names=out.filter(t=>t.name==='VAR'),strings=out.filter(t=>t.name==='STRING');
+ assert.equal(names[0].id,names[1].id);assert.equal(strings.length,2);
+ assert.equal(new Set([names[0].id,...strings.map(t=>t.id)]).size,3);
+});
+for(const length of [27,28])test(`name-cache boundary preserves ${length}-byte distinct names and full identities`,()=>{
+ const a='a'.repeat(length-1)+'b',b='a'.repeat(length-1)+'f';
+ const {out,error}=tokens(`$${a} $${b} $${a} $${b}`,{prepare:set('V32_NAMESPACE+4',0x01010001)});
+ assert.equal(error,0);assert.deepEqual(out.filter(t=>t.name==='VAR').map(t=>t.value),[a,b,a,b]);
+ assert.ok(out.filter(t=>t.name==='VAR').every(t=>t.id>=0x01010001));
+});
+test('a name-cache hit needs no second buffer or scalar identity',()=>{
+ const {error}=tokens('$a $a',{afterToken:set('V32_NAMESPACE+4',0)+'\n'+set('BF_NAMESPACE+4',0)});assert.equal(error,0);
 });

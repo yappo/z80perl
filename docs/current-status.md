@@ -2,6 +2,8 @@
 
 更新: **承認されたB8の追加改善を実装中。** [設計と実施順序](b8-tenfold-plan.md)、[追加改善の開発記録](development/bank-b8-tenfold.md)を参照する。ABI27で管理表・解析領域・パッド位置・IV更新・完成PVの受渡しを変更し、標準CLI/Webと表示・検査も含めて検証している。単純な比較式の安定マージソート、ホストの状態取得とWorker実行区間の改善も接続した。一般の比較ブロックもPerl 5.44.0の並べ替え手順へ移した。残る解析・管理処理の費用と、全入力の10倍の受け入れは継続中。前回のB8の受け入れ結果（ABI24）と今回の途中結果は区別する。入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。
 
+追加改善のstage48はABI27/image `0cd712e1`。文字列更新、変数名の再利用、ページ全体の初期化を改善した。集中190件・解析中の保存復帰1件・CLI/Web26件と固定7原本を確認し、全bank1,980件・分割ROM249件が成功した。短い式4.52倍、文字列更新6.12倍、クロージャ4.37倍であり、10倍目標への改善は続行する。理由はD154〜D156、詳細は[開発記録](development/bank-b8-tenfold.md)。
+
 追加改善のstage38はABI27/image `7d0a5f23`、全bank1,948件・分割ROM243件・CLI/Web26件が成功。固定7原本の出力・終了状態・所有関係、追加63原本のB7との出力・終了状態を確認した。一般のsortの比較順と入れ子での保存復帰、単一戻り値の受け渡しを改善した。[今回の途中成果](development/results/b8-tenfold-sort-continuation/README.md)に根拠を保存する。10倍目標を満たす固定原本は4/7であり、全体の完了ではない。
 
 追加改善のstage29はABI26/image `63cebb49`、全bank1,880件・分割ROM243件・CLI/Web26件が成功。固定7原本は4原本が総T-stateの10倍目標を満たし、短い式・substr更新・クロージャは続行する。[途中成果](development/results/b8-tenfold-known-rom/README.md)に、追加63原本の比較（B7と出力・終了一致、速度低下0件、2.52〜79.53倍）と各試作の失敗も保存した。
@@ -26,7 +28,7 @@
 
 | 分野 | 現在の対応 | 詳細 |
 |---|---|---|
-| 値・名前 | undef、可変scalar、符号付き16ビットIV、不変PVバッファ、ASCII。myと非strictのglobal | [M0仕様](language-spec.md)、[M8](m8-expressions.md)、[M9](m9-ownership.md) |
+| 値・名前 | undef、可変scalar、符号付き16ビットIV、共有中のPVはコピーを保持、ASCII。myと非strictのglobal | [M0仕様](language-spec.md)、[M8](m8-expressions.md)、[M9](m9-ownership.md) |
 | 算術・式 | 複数変数の四則、演算ごとの折り返し、ゼロ方向の除算、比較、短絡、三項、代入・増減 | [M13](m13-expressions.md) |
 | 出力・文字列 | print、warn、die、連結、変数展開、q/qq/qwの対応済み区切り | [M6](m6-diagnostics.md)、[M10](m10-strings.md)、[M14](m14-arrays.md) |
 | 制御 | if/elsif/else、while/until、foreach、last/next/redo、修飾子、裸ブロック | [M16](m16-loops.md) |
