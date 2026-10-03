@@ -124,6 +124,13 @@ sort32_step:
     LD A,(LP32_FRAME+16)
     AND 16
     JP NZ,list32_finish
+    LD A,(X32_OP+16)
+    OR A
+    JR Z,sort32_general_step
+    CALL merge32_sort
+    RET C
+    JP list32_finish
+sort32_general_step:
     LD HL,(LP32_FRAME+56)
     LD DE,(LP32_FRAME+58)
     LD A,H

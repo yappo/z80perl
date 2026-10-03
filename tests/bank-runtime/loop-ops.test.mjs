@@ -57,8 +57,12 @@ for(const depth of [3,80])test(`loop frame storage grows across pages at depth $
  const f=program([],rows,{highIds:true,maxTstates:150_000_000,beforeContext:`LD IX,0xEC00\nLD B,${depth}\ndeep_edges:\nPUSH BC\nLD L,(IX+0)\nLD H,(IX+1)\nLD E,(IX+2)\nLD D,(IX+3)\nCALL op32_view\nJP C,failed\nLD DE,4\nADD HL,DE\nPUSH HL\nLD DE,4\nADD HL,DE\nEX DE,HL\nPOP HL\nLD BC,4\nLDIR\nLD DE,4\nADD IX,DE\nPOP BC\nDJNZ deep_edges`});run(f);
  assert.ok(0xfffe-f.machine.minSp<=100);console.log(JSON.stringify({loopDepth:depth,cpuStackBytes:0xfffe-f.machine.minSp,tstates:f.machine.cpu.getState().tstates}));
 });
-for(const namespace of ['VC_NAMESPACE','V32_NAMESPACE'])for(const budget of namespace==='VC_NAMESPACE'?[0,1]:[0,1,2,3])test(`foreach releases partial owners after ${budget} available ${namespace} identities`,()=>{
- const f=foreachProgram({before:set(namespace+'+4',budget?0x100000000-budget:0)});run(f,7);
+for(const namespace of ['VC_NAMESPACE','V32_NAMESPACE'])for(const budget of namespace==='VC_NAMESPACE'?[0,1]:[0,1,2,3])test(`foreach preserves and releases owners with ${budget} available ${namespace} identities`,()=>{
+ const f=foreachProgram({before:set(namespace+'+4',budget?0x100000000-budget:0)});
+ // Reusing the unshared integer result lets the last case finish without
+ // issuing another identity. Smaller budgets still exercise failure cleanup.
+ const succeeds=namespace==='V32_NAMESPACE'&&budget===3;run(f,succeeds?0:7);
+ if(succeeds)assert.equal(stdout(f),'129');
 });
 
 for(const hash of [false,true])test(`foreach evaluates a ${hash?'hash':'array'} element as an lvalue and writes its scalar`,()=>{

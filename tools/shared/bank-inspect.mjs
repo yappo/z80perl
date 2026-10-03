@@ -85,6 +85,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
  }
  for(const {id,bytes,state:s} of contexts){
   unit(u32(bytes,4),`execution ${id}`);
+  if(symbols.X32_IV_TEMP!==undefined)sv(u32(s,symbols.X32_IV_TEMP-0xc000),`execution ${id} integer temporary`);
   for(const at of [4,0x80,0x84,0x194,0x198,0x1a0,0x280])sv(u32(s,at),`execution ${id} field ${at}`);
   for(const frame of vector(u32(s,0x190)))for(const at of [8,12,16,36,48])sv(u32(frame,at),`execution ${id} call field ${at}`);
   for(const frame of vector(u32(s,symbols.X32_LOOPS-0xc000))){

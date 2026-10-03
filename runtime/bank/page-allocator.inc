@@ -75,6 +75,7 @@ mm_init_upper_ok:
     LD (0xE4BA),A
     LD (0xF507),A
     CALL id_cache_reset
+    CALL id_alloc_reset
     CALL mm_get5
     PUSH HL
     LD HL,MM_BITMAP_PAGE

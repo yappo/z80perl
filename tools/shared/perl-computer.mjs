@@ -79,7 +79,45 @@ export class PerlComputer {
       this.ioReads++;
     }
   }
+  // Ordinary execution samples registers at observable bus transitions and
+  // slice endpoints. Bus pins and consuming device reads still run every tick.
+  // Debugger predicates and external callbacks use the exact per-tick path.
   advance(budget = 25000, until) {
+    if (!Number.isSafeInteger(budget) || budget < 1) throw Error('Invalid execution slice');
+    if (until || this.options.observeBus || this.options.readIo) return this.advanceObserved(budget, until);
+    let ticks = 0, tstates = this.cpu.getState().tstates;
+    let previousBus = -2, previousM1 = false, haltCandidate = false;
+    const input = { data: 255, wait: false, int: false, nmi: false, busrq: false, reset: false };
+    try {
+      while (!this.done) {
+        this.observe();
+        const p = this.pins;
+        const bus = p.mreq ? (p.addr & 65535) | (p.rd ? 0x10000 : 0) | (p.wr ? 0x20000 : 0) : -1;
+        // PUSH/POP can expose an intermediate SP between memory cycles.
+        // Inspect each new memory cycle, not only the next opcode fetch.
+        if (!ticks || (p.m1 && !previousM1) || (bus !== -1 && bus !== previousBus) ||
+            haltCandidate || p.halt || ticks >= budget || tstates >= this.options.maxTstates) {
+          const state = this.cpu.getState();
+          tstates = state.tstates;
+          if (state.registers.sp >= 0xf000) this.minSp = Math.min(this.minSp, state.registers.sp);
+          if (state.halted && state.queueDepth === 0) {
+            this.termination = this.exitCode === null ? 'halt-without-exit' : this.exitCode ? 'abnormal' : 'normal'; break;
+          }
+          if (!state.queueDepth) haltCandidate = false;
+        }
+        previousBus = bus; previousM1 = p.m1;
+        if (tstates >= this.options.maxTstates) { this.termination = 'timeout'; break; }
+        if (ticks >= budget) break;
+        input.data = p.rd ? p.mreq ? this.memory.read(p.addr) : p.iorq ? this.readLatch ?? 255 : 255 : 255;
+        // HALT becomes effective before the HALT pin's next fetch cycle.
+        // A candidate byte triggers public-state checks until that boundary.
+        if (p.m1 && p.mreq && p.rd && input.data === 0x76) haltCandidate = true;
+        this.pins = this.cpu.tick(input); tstates++; ticks++;
+      }
+    } catch (error) { this.fault = String(error.message ?? error); this.termination = 'machine-fault'; }
+    return ticks;
+  }
+  advanceObserved(budget = 25000, until) {
     if (!Number.isSafeInteger(budget) || budget < 1) throw Error('Invalid execution slice');
     let ticks = 0;
     try {

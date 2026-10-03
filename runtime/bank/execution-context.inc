@@ -278,6 +278,9 @@ exec32_delete:
     LD (X32_PAGE),HL
     CALL run32_cleanup
     JP C,exec32_delete_return
+    LD HL,X32_IV_TEMP
+    CALL sv32_clear_owner
+    JP C,exec32_delete_return
     CALL call32_destroy
     JP C,exec32_delete_return
     LD HL,X32_UNIT_ID

@@ -234,11 +234,7 @@ run32_push_owned:
     XOR A
     RET
 run32_number:
-    LD B,H
-    LD C,L
-    CALL sv32_make_iv
-    RET C
-    JP run32_push_owned
+    JP run32_integer_temporary
 run32_boolean:
     OR A
     LD BC,0
