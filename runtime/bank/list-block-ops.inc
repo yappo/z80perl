@@ -2,7 +2,7 @@
 ; Frame64 follows loop-ops through +44. For list blocks +48 owns the output
 ; AV, +52 saves the previous value floor, +56 owns the captured block AV.
 ; Low flags distinguish map0/grep1/sort2; bit3 marks a list frame, bit4 void,
-; bit6 list. Sort's alternate use of +48/+60 is connected separately.
+; bit6 list. Sort +48 owns saved $b, +60 owns its resumable merge vector.
 LS32_WANT EQU 0xC308
 LS32_SCAN EQU 0xC30C
 LS32_DEPTH EQU 0xC310
@@ -603,6 +603,8 @@ list32_pop:
     CP 2
     JR NZ,list32_pop_vector
     CALL sort32_restore_b
+    RET C
+    CALL merge32_frame_cleanup
     RET C
 list32_pop_vector:
     LD HL,LP32_INDEX

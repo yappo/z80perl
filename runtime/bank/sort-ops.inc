@@ -1,4 +1,4 @@
-; Stable insertion sort over the frame's owned input AV. Comparison blocks
+; Stable natural merge sort over the frame's owned input AV. Comparison blocks
 ; return through runops, never through an outstanding recursive CPU CALL.
 SO32_BINDING EQU 0xC324
 SO32_FIND EQU 0xC328
@@ -108,7 +108,6 @@ sort32_save_b:
     RET C
     LD HL,1
     LD (LP32_FRAME+32),HL
-    LD (LP32_FRAME+60),HL
     LD HL,(X32_EXTRA)
     LD DE,(X32_EXTRA+2)
     XOR A
@@ -131,167 +130,8 @@ sort32_step:
     RET C
     JP list32_finish
 sort32_general_step:
-    LD HL,(LP32_FRAME+56)
-    LD DE,(LP32_FRAME+58)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JP Z,sort32_compare
-    CALL av32_length
-    RET C
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JR Z,sort32_zero
-    CALL list32_previous_index
-    LD HL,(LP32_FRAME+56)
-    LD DE,(LP32_FRAME+58)
-    CALL av32_get
-    RET C
-    CALL scalar32_number
-    RET C
-sort32_zero:
-    LD (SO32_ORDER),HL
-    LD HL,0
-    LD (X32_RIGHT),HL
-    LD (X32_RIGHT+2),HL
-    CALL list32_replace_capture
-    RET C
-    LD HL,(SO32_ORDER)
-    BIT 7,H
-    JP NZ,sort32_advance
-    LD A,H
-    OR L
-    JP Z,sort32_advance
-    JP sort32_swap
+    JP merge32_resume
 
-; Keep owners for both adjacent values until both replacement stores finish.
-; The AV slots already exist; setting them never grows its backing vector.
-sort32_pair:
-    LD HL,X32_LEFT
-    CALL sv32_clear_owner
-    RET C
-    LD HL,X32_RIGHT
-    CALL sv32_clear_owner
-    RET C
-    LD HL,LP32_FRAME+60
-    LD DE,A32_INDEX
-    LD BC,4
-    LDIR
-    LD HL,(LP32_FRAME+28)
-    LD DE,(LP32_FRAME+30)
-    CALL av32_get
-    RET C
-    CALL sv32_retain
-    RET C
-    LD (X32_RIGHT),HL
-    LD (X32_RIGHT+2),DE
-    LD HL,(LP32_FRAME+60)
-    LD DE,(LP32_FRAME+62)
-    CALL list32_previous_index
-    LD HL,(LP32_FRAME+28)
-    LD DE,(LP32_FRAME+30)
-    CALL av32_get
-    RET C
-    CALL sv32_retain
-    RET C
-    LD (X32_LEFT),HL
-    LD (X32_LEFT+2),DE
-    XOR A
-    RET
-sort32_swap:
-    CALL sort32_pair
-    RET C
-    ; pair leaves A32_INDEX at j-1.
-    LD HL,X32_RIGHT
-    LD DE,A32_VALUE
-    LD BC,4
-    LDIR
-    LD HL,(LP32_FRAME+28)
-    LD DE,(LP32_FRAME+30)
-    CALL av32_set
-    RET C
-    LD HL,LP32_FRAME+60
-    LD DE,A32_INDEX
-    LD BC,4
-    LDIR
-    LD HL,X32_LEFT
-    LD DE,A32_VALUE
-    LD BC,4
-    LDIR
-    LD HL,(LP32_FRAME+28)
-    LD DE,(LP32_FRAME+30)
-    CALL av32_set
-    RET C
-    LD HL,(LP32_FRAME+60)
-    LD DE,(LP32_FRAME+62)
-    LD A,H
-    OR L
-    DEC HL
-    JR NZ,sort32_decremented
-    DEC DE
-sort32_decremented:
-    LD (LP32_FRAME+60),HL
-    LD (LP32_FRAME+62),DE
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JR NZ,sort32_compare
-sort32_advance:
-    LD HL,LP32_FRAME+32
-    CALL call32_increment
-    LD HL,LP32_FRAME+32
-    LD DE,LP32_FRAME+60
-    LD BC,4
-    LDIR
-sort32_compare:
-    LD HL,(LP32_FRAME+28)
-    LD DE,(LP32_FRAME+30)
-    CALL av32_length
-    RET C
-    LD BC,(LP32_FRAME+32)
-    OR A
-    SBC HL,BC
-    LD B,H
-    LD C,L
-    EX DE,HL
-    LD DE,(LP32_FRAME+34)
-    SBC HL,DE
-    JP C,list32_finish
-    LD A,H
-    OR L
-    OR B
-    OR C
-    JP Z,list32_finish
-    CALL sort32_pair
-    RET C
-    LD HL,(LP32_FRAME+40)
-    LD DE,(LP32_FRAME+42)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JR NZ,sort32_block
-    LD HL,(X32_LEFT)
-    LD DE,(X32_LEFT+2)
-    CALL scalar32_string
-    RET C
-    LD (X32_RESULT),HL
-    LD (X32_RESULT+2),DE
-    LD HL,(X32_RIGHT)
-    LD DE,(X32_RIGHT+2)
-    CALL scalar32_string
-    RET C
-    LD (X32_EXTRA),HL
-    LD (X32_EXTRA+2),DE
-    CALL run32_string_order
-    RET C
-    CP 2
-    JP Z,sort32_swap
-    JP sort32_advance
 sort32_block:
     LD HL,X32_LEFT
     LD DE,LP32_VALUE

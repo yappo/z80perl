@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 26 inspection. This follows published physical directories;
+// Read-only ABI 27 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -92,6 +92,16 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   for(const frame of vector(u32(s,symbols.X32_LOOPS-0xc000))){
    for(const at of [24,28])sv(u32(frame,at),`execution ${id} loop field ${at}`);
    if(frame[16]&8)for(const at of [48,56])sv(u32(frame,at),`execution ${id} list field ${at}`);
+   if((frame[16]&11)===10&&u32(frame,60)&&symbols.PM32_BYTES!==undefined){
+    const stateId=u32(frame,60),state=all.get('VC').get(stateId);
+    if(!state){problems.push(`execution ${id} holds missing sort state ${stateId}`);continue;}
+    const rows=vector(stateId),bytes=Uint8Array.from(rows.flatMap(r=>[...r]));
+    // A failed initial resize leaves an empty, but owned, state vector.
+    if(bytes.length&&bytes.length!==symbols.PM32_BYTES)problems.push(`sort state ${stateId} has an invalid length`);
+    if(bytes.length===symbols.PM32_BYTES)for(const at of [0,4,8]){
+     const child=u32(bytes,at);if(child&&!all.get('VC').has(child))problems.push(`sort state ${stateId} holds missing vector ${child}`);
+    }
+   }
   }
   for(const at of [0x40,0x44,0x48,0x4c])if(u32(s,at))problems.push(`execution ${id} retains transient field ${at}`);
  }

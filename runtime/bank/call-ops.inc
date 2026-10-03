@@ -3,7 +3,8 @@
 ; A frame owns the suspended pad, CV, argument AV and last result. Current
 ; owners live in the context page. Unit/function/OP references are borrowed.
 ; Frame: return OP0, unit4, pad8, CV12, args16, floor20, scopes24, marks28,
-; want32:u8, unspecified33:u8, last36, function40, loop depth44 (reserved),
+; want32:u8, unspecified33:u8, single-result34:u8, last36, function40,
+; loop depth44 (reserved),
 ; first-activation pad48 (owned), callsite52, reserved8.
 X32_CALLS EQU 0xC190
 X32_CODE EQU 0xC194
@@ -11,6 +12,8 @@ X32_ARGS EQU 0xC198
 X32_FUNCTION EQU 0xC19C
 X32_LAST EQU 0xC1A0
 X32_UNSPECIFIED EQU 0xC1A4
+X32_LAST_SINGLE EQU 0xC1A5
+X32_CALL_SINGLE EQU 0xC224
 X32_CALL_CACHE EQU 0xC1B0
 X32_CALL_BEGIN EQU 0xC1F0
 X32_CALL_ENTRY EQU 0xC1F4
@@ -228,6 +231,7 @@ run32_call_vector:
     LD (X32_WANT),A
     XOR A
     LD (X32_UNSPECIFIED),A
+    LD (X32_LAST_SINGLE),A
     RET
 ; An empty argument range has no element owners to retain. Materialize @_ on
 ; its first write or reference, using the same path as an absent top-level @_.
@@ -392,6 +396,8 @@ call32_save:
     LD (VC_ITEM+32),A
     LD A,(X32_UNSPECIFIED)
     LD (VC_ITEM+33),A
+    LD A,(X32_LAST_SINGLE)
+    LD (VC_ITEM+34),A
     LD HL,(X32_CALLS)
     LD DE,(X32_CALLS+2)
     JP vec_append
@@ -479,6 +485,8 @@ call32_restore:
     LD (X32_WANT),A
     LD A,(X32_CALL_CACHE+33)
     LD (X32_UNSPECIFIED),A
+    LD A,(X32_CALL_CACHE+34)
+    LD (X32_LAST_SINGLE),A
     LD HL,X32_CALL_CACHE+24
     LD DE,VC_COUNT
     LD BC,4
@@ -545,6 +553,8 @@ run32_returnop:
 ; Copy the marked range into the current last result, then discard its stack
 ; owners. The return snapshot survives pad/argument teardown.
 call32_collect:
+    XOR A
+    LD (X32_LAST_SINGLE),A
     LD HL,X32_LAST
     CALL sv32_clear_owner
     RET C
@@ -591,6 +601,25 @@ call32_collect_position:
     LD (X32_LAST+2),DE
     JR call32_collect_truncate
 call32_collect_list:
+    LD HL,(X32_LIST_END)
+    LD BC,(X32_LIST_BEGIN)
+    OR A
+    SBC HL,BC
+    LD B,H
+    LD C,L
+    LD HL,(X32_LIST_END+2)
+    LD DE,(X32_LIST_BEGIN+2)
+    SBC HL,DE
+    JR NZ,call32_collect_many
+    LD A,B
+    OR A
+    JR NZ,call32_collect_many
+    LD A,C
+    CP 1
+    JR NZ,call32_collect_many
+    LD (X32_LAST_SINGLE),A
+    JP call32_collect_scalar
+call32_collect_many:
     LD HL,X32_LIST_BEGIN
     LD DE,X32_PACK_BEGIN
     LD BC,8
@@ -630,6 +659,8 @@ run32_leavesub:
     SCF
     RET
 call32_return_ready:
+    LD A,(X32_LAST_SINGLE)
+    LD (X32_CALL_SINGLE),A
     LD A,(X32_WANT)
     LD (X32_CALL_WANT),A
     LD HL,X32_RESULT
@@ -670,7 +701,11 @@ call32_return_snapshot_ready:
     RET C
     LD A,(X32_CALL_WANT)
     CP 2
+    JR NZ,call32_return_single
+    LD A,(X32_CALL_SINGLE)
+    OR A
     JR Z,call32_return_list
+call32_return_single:
     LD HL,(X32_RESULT)
     LD DE,(X32_RESULT+2)
     JP run32_push_owned
@@ -789,34 +824,10 @@ call32_record:
     LD HL,0
     LD (X32_RECORD_TEMP),HL
     LD (X32_RECORD_TEMP+2),HL
-    LD A,(X32_WANT)
-    CP 2
-    JR NZ,call32_record_done
-    CALL av32_new
-    RET C
-    LD (X32_RECORD_TEMP),HL
-    LD (X32_RECORD_TEMP+2),DE
-    LD HL,X32_LAST
-    LD DE,A32_VALUE
-    LD BC,4
-    LDIR
-    LD HL,0
-    LD (A32_INDEX),HL
-    LD (A32_INDEX+2),HL
-    LD HL,(X32_RECORD_TEMP)
-    LD DE,(X32_RECORD_TEMP+2)
-    CALL av32_set
-    RET C
-    LD HL,X32_LAST
-    CALL sv32_clear_owner
-    RET C
-    LD HL,X32_RECORD_TEMP
-    LD DE,X32_LAST
-    LD BC,4
-    LDIR
-    LD HL,0
-    LD (X32_RECORD_TEMP),HL
-    LD (X32_RECORD_TEMP+2),HL
+    ; The current result is one value in every non-void context. Keep its
+    ; owner directly; list return does not need a temporary AV/vector pair.
+    LD A,1
+    LD (X32_LAST_SINGLE),A
 call32_record_done:
     XOR A
     LD (X32_UNSPECIFIED),A
@@ -852,6 +863,7 @@ call32_copy_failed:
     RET
 call32_empty:
     XOR A
+    LD (X32_LAST_SINGLE),A
     LD (X32_UNSPECIFIED),A
     LD HL,X32_LAST
     JP sv32_clear_owner

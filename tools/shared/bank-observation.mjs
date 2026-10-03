@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Bounded, read-only display of ABI 26. A CPU pause can interrupt a four-byte
+// Bounded, read-only display of ABI 27. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;
@@ -103,6 +103,13 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
     if(x){const b=x.bytes,svList=id=>{const r=record('V32',id);return r?vector(u32(r.bytes,8)):null;};
       execution={id:x.id,page:x.page,unit:u32(b),currentOp:u32(b,8),nextOp:u32(b,12),busy:b[20],error:b[22],pad:u32(b,0x80),global:u32(b,0x84),arguments:u32(b,0x198),cv:u32(b,0x194),
         values:svList(u32(b,4)),calls:vector(u32(b,0x190)),loops:vector(u32(b,0x2a8)),scopes:vector(u32(b,0x88)),marks:vector(u32(b,0xa0))};
+      execution.sorts=(execution.loops?.rows??[]).flatMap(row=>{
+        const frame=Uint8Array.from(row),stateId=u32(frame,60);
+        if((frame[16]&11)!==10||!stateId||s.PM32_BYTES===undefined)return [];
+        const state=vector(stateId),bytes=state?Uint8Array.from(state.rows.flat()):null;
+        if(!bytes||bytes.length!==s.PM32_BYTES)return [{stateId,partial:true}];
+        return [{stateId,partial:false,continuation:bytes[s.PM32_CONTINUE-s.PM32_ARRAY_A],firstVector:u32(bytes),secondVector:u32(bytes,4),mergeStack:u32(bytes,8),elements:u32(bytes,16)}];
+      });
     }
     if(c){const b=c.bytes;
       const parser=attempt(()=>{
