@@ -13,6 +13,12 @@ CC32_FOLD_VALUE EQU 0xC614
 CC32_FOLD_CONSTANT EQU 0xC618
 CC32_FOLD_SELECTED EQU 0xC61C
 
+CC32_FOLD_IV_COUNT EQU 0xC980
+CC32_FOLD_IV_COMPLEX EQU 0xC981
+CC32_FOLD_IV_LEFT EQU 0xC982
+CC32_FOLD_IV_RIGHT EQU 0xC984
+CC32_FOLD_TOKEN_OWNER EQU 0xC986
+
 fold32_fragment:
     LD HL,(CC32_SEM+8)
     LD DE,(CC32_SEM+10)
@@ -43,6 +49,10 @@ fold32_fragment:
     CP 48
     JR NC,fold32_skip
 fold32_kind:
+    XOR A
+    LD (CC32_FOLD_IV_COUNT),A
+    LD (CC32_FOLD_IV_COMPLEX),A
+    LD (CC32_FOLD_TOKEN_OWNER),A
     LD A,C
     LD (CC32_FOLD_NUMERIC),A
     LD HL,CC32_SEM
@@ -74,7 +84,7 @@ fold32_check_op:
     POP HL
     LD A,(HL)
     CP 53
-    JR Z,fold32_check_next
+    JR Z,fold32_check_mark
     CP 54
     JR Z,fold32_check_list
     CP 1
@@ -102,13 +112,31 @@ fold32_check_value:
     INC HL
     LD D,(HL)
     LD (CC32_FOLD_LAST),DE
+    LD A,(CC32_FOLD_IV_COUNT)
+    CP 3
+    JR NC,fold32_check_next
+    OR A
+    JR NZ,fold32_iv_second
+    LD (CC32_FOLD_IV_LEFT),DE
+    JR fold32_iv_count
+fold32_iv_second:
+    LD (CC32_FOLD_IV_RIGHT),DE
+fold32_iv_count:
+    INC A
+    LD (CC32_FOLD_IV_COUNT),A
 fold32_check_next:
     LD HL,CC32_FOLD_NEXT
     LD DE,CC32_FOLD_CURSOR
     LD BC,4
     LDIR
     JR fold32_check
+fold32_check_mark:
+    LD A,1
+    LD (CC32_FOLD_IV_COMPLEX),A
+    JR fold32_check_next
 fold32_check_list:
+    LD A,1
+    LD (CC32_FOLD_IV_COMPLEX),A
     LD A,(CC32_FOLD_NUMERIC)
     OR A
     JR Z,fold32_check_next
@@ -132,6 +160,21 @@ fold32_checked:
     OR L
     JR Z,fold32_skip
 fold32_evaluate:
+    LD A,(CC32_FOLD_IV_COMPLEX)
+    OR A
+    JR NZ,fold32_general
+    LD A,(CC32_FOLD_KIND)
+    CP 13
+    JR NC,fold32_general
+    LD B,2
+    CP 11
+    JR C,fold32_iv_arity
+    DEC B
+fold32_iv_arity:
+    LD A,(CC32_FOLD_IV_COUNT)
+    CP B
+    JP Z,fold32_integer
+fold32_general:
     LD HL,(CC32_FOLD_CONTEXT)
     LD DE,(CC32_FOLD_CONTEXT+2)
     LD A,H
@@ -231,6 +274,9 @@ fold32_pop_valid:
     CALL sv32_release
     POP AF
     RET C
+    LD A,1
+    LD (CC32_FOLD_TOKEN_OWNER),A
+fold32_mark_constant:
     LD HL,(CC32_FOLD_CONSTANT)
     LD DE,(CC32_FOLD_CONSTANT+2)
     CALL sv32_view
@@ -256,11 +302,16 @@ fold32_boolean:
     ; Managed SVs keep ordinary independent ownership; they are not immortal.
     SET 4,(HL)
 fold32_flags_done:
+    ; A cloned result has a temporary owner; an adopted result does not.
+    LD A,(CC32_FOLD_TOKEN_OWNER)
+    OR A
+    JR Z,fold32_replace_op
     ; The constant pool keeps its owner; the compiler no longer needs one.
     LD HL,(CC32_FOLD_CONSTANT)
     LD DE,(CC32_FOLD_CONSTANT+2)
     CALL sv32_release
     RET C
+fold32_replace_op:
     LD HL,(CC32_SEM+8)
     LD DE,(CC32_SEM+10)
     CALL op32_view
@@ -299,6 +350,36 @@ fold32_clear_edges:
     LD BC,4
     LDIR
     JP semantic32_result
+; All operands have already been checked as literal IVs. A flat unary or
+; binary expression needs neither a separate runops context nor value stack.
+fold32_integer:
+    LD HL,(CC32_FOLD_IV_LEFT)
+    LD DE,(CC32_FOLD_IV_RIGHT)
+    LD A,(CC32_FOLD_KIND)
+    CALL iv32_arithmetic
+    RET C
+    LD B,H
+    LD C,L
+    CALL sv32_make_iv
+    RET C
+    LD (CC32_FOLD_VALUE),HL
+    LD (CC32_FOLD_VALUE+2),DE
+    LD (U32_VALUE),HL
+    LD (U32_VALUE+2),DE
+    LD HL,(CC32_UNIT_ID)
+    LD DE,(CC32_UNIT_ID+2)
+    CALL unit32_adopt_constant
+    JR C,fold32_integer_failed
+    LD (CC32_FOLD_CONSTANT),HL
+    LD (CC32_FOLD_CONSTANT+2),DE
+    JP fold32_mark_constant
+fold32_integer_failed:
+    PUSH AF
+    LD HL,(CC32_FOLD_VALUE)
+    LD DE,(CC32_FOLD_VALUE+2)
+    CALL sv32_release
+    POP AF
+    RET
 fold32_pop_failed:
     PUSH AF
     POP BC

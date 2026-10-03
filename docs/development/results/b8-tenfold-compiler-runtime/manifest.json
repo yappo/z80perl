@@ -1,0 +1,77 @@
+{
+  "stage": "B8 additional compiler/runtime storage checkpoint",
+  "abi": 25,
+  "imageSha256": "163667be4c80649ea094b3dc98ff16c329c4683f554ce727b4e76ef243baaeb4",
+  "sourceFingerprint": "e67391fa5b504789f69bf92e0c1c217167f94e5e55256cc8e7fda05ea04c215e",
+  "validation": {
+    "all": {
+      "tests": 1757,
+      "pass": 1757,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "web": {
+      "tests": 25,
+      "pass": 25,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "linked": {
+      "tests": 241,
+      "pass": 241,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  },
+  "images": {
+    "stage2-inline": "627a9383ae48a8ff0d4034eb277cbcbb5e18a1b3e250fff390eef224b53c5e84",
+    "stage3-scalar": "21dfd9a0554610b7c7b2d3a72a3022abf4b25511767347198c14120acfe6bce5",
+    "stage3-op-storage": "f1555fa3468ac517357e34389c9ab48d80f6816a4aa6d203f9ca9d8a229b2149",
+    "stage3-pad-layout": "bfa476900b23a1ff860fb4b39ffefcfe19f84dda600d41683b543f7629441950",
+    "stage3-pad-storage": "0306c3a817371a54f47546c6081e0963c1bea4aeb9071e4a92c075096007b7eb",
+    "stage3-lexer-inline": "163667be4c80649ea094b3dc98ff16c329c4683f554ce727b4e76ef243baaeb4"
+  },
+  "limitations": [
+    "Not final tenfold acceptance",
+    "Sort and host connection remain to be improved",
+    "Final corpus, capacity, controlled wall timing and independent rebuild remain",
+    "Earlier candidate passes are not added to final candidate counts",
+    "Logs include concurrent execution and instrumentation; elapsed times are not speedup evidence"
+  ],
+  "artifacts": {
+    "stage2-initial.log.gz": "e1c59b7cb203a676d3639ae5384694b7c1fdd2e2d07ce271d2a4ec3dd41eaefb",
+    "folding-global-corrected.log.gz": "3311b363f556661aa5a6b4ee03775b9e01c32e4f0d209b30d2f15d6c6b2db687",
+    "op-initial.log.gz": "377034ac06eaf7470293be9780628127c578dcbf70a245e731dacade7ac80fb5",
+    "folding-ownership-corrected.log.gz": "da62360cd03b96a721e07b9f8cedd591c6458e13eaadfebdbe5653cba6d0fa1b",
+    "op-storage.log.gz": "69a388130f7c21a487952517e45b3b8e631d66afd3d7142abfdb72e69ebc7498",
+    "iv-update-initial.log.gz": "f5c6265c0ae55d138bd2fe4bf8b8da6e7f785c29835cddcf5c6053070c75df8c",
+    "iv-update-corrected.log.gz": "9fc2cee84b1204caacaed1e8189445baca2b3bec80c293625daeaf07e48de5ba",
+    "pad-first.log.gz": "2a168db90e19f7276e6ee3bb620908acf952564d60b643686bc40a9224b2a5e1",
+    "pad-storage-initial.log.gz": "e80a3dce984e9b5943747f053fd9c40051285cd92124ff88ef28b85ef51d42c0",
+    "pad-corrected.log.gz": "fccf4a7269974471fdbac1ca229a69b04513454d035b7d2b72210c8545ae2122",
+    "lexer-initial.log.gz": "2a35feaa856b057fd66b40ab0e76c4712a9afdb4bbc431e3f0b484ded6f6118e",
+    "lexer-transfer-initial.log.gz": "4491352bb0cb8af53c48cb08bc1c5c3df913a99265e99b5f1267c783091ec61b",
+    "lexer-transfer-corrected.log.gz": "2ffcbd306992381d9154579edb489849235bb705070551212dc012e5ce588678",
+    "parser-observation.log.gz": "3265587cb10305b96a6296c4f2f1fa2e9faa8b908837b00c9f8d6e82c48e189e",
+    "all.log.gz": "472ff6504b6e6c8c2674b46fb67f1f1b7377b981264d1c5d3034500166ac3920",
+    "web.log.gz": "fc7847ccd9670e74747746cbb4d2430c514191bde9c65f0da661f6bbab9e5dcc",
+    "linked.log.gz": "897a27848d685eb916e33bb84861344e2975e25b9d0c5acfc0888318951ca501",
+    "stage2-inline-image.json.gz": "2a3452a05570ac613b28a0595f3053148d7633b82414943128631e7a350b720e",
+    "stage2-inline-source.json.gz": "38921f09fab33ff4459a2755b56f0f3c6b8859035e676b6a3a3c0085057869d4",
+    "stage2-inline-performance.json.gz": "8497e0241fa88ea5c3b8e465150138fab513e330b505debecd21b298456f4a2d",
+    "stage3-scalar-image.json.gz": "c3cf3fad1fb24a029a220a5d1786fd5a4a2907107d3b1071431fa66e81b99bee",
+    "stage3-scalar-performance.json.gz": "b9d7521137f86cadb38919af890e2cf22739dd84e2398b45386b7b72964083fa",
+    "stage3-op-storage-image.json.gz": "ee28c246d5f013a000036c7413e8885533bfb1027085d2b68beaa34c1830494a",
+    "stage3-op-storage-performance.json.gz": "d92ad926d6aaee6d4f949a4d0cab7032b1333c33a67edb0a7af3560d2780b844",
+    "stage3-pad-layout-image.json.gz": "fa18cc8d4f6cec4b96e1f6e219efdd89a8c6863be95798e45ca90333927f78b0",
+    "stage3-pad-layout-performance.json.gz": "1cf833684856cd8947c21d59428dbeb81f3005e93baa9c85de9de35c0bc63629",
+    "stage3-pad-storage-image.json.gz": "dcb1f1b757549ad21ebfab1aae9ea327886a62bdf1bfdaff70f0a8e966779671",
+    "stage3-pad-storage-performance.json.gz": "d9e22d6187d80c3fe88246de2d72ec572c0723736a7b8294c998886f1ac9c7f0",
+    "stage3-lexer-inline-image.json.gz": "0a6b4f47bbf9e004468ae80fa4b715680233497322db0aceb07b36a14d864ad5",
+    "stage3-lexer-inline-source.json.gz": "3e17b944047316c18d11f1632eb721e95e6772f147aece7f0fa1adefd44f29ad",
+    "stage3-lexer-inline-performance.json.gz": "61c6652dbf5da4da8085912f2d3fd0ce9f7bd367e07d3630317349d5061bdf45"
+  }
+}

@@ -547,6 +547,24 @@ function32_delete:
     LD DE,(FN32_DROP_CAPTURES+2)
     CALL vec_delete
     RET C
+    LD HL,(FN32_DROP_ID)
+    LD DE,(FN32_DROP_ID+2)
+    CALL function32_view
+    RET C
+    LD DE,44
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    LD C,(HL)
+    INC HL
+    LD B,(HL)
+    EX DE,HL
+    LD D,B
+    LD E,C
+    CALL unit32_release_vector
+    RET C
     PUSH IX
     LD IX,FN32_NAMESPACE
     LD HL,(FN32_DROP_ID)

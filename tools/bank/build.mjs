@@ -6,9 +6,10 @@ const {execFileSync}=await import('node:child_process');
 execFileSync('python3',['tools/m20/generate_tables.py'],{stdio:'inherit'});
 const {linkResident}=await import('./link-resident.mjs');
 const {linkKernel}=await import('./link-kernel.mjs');
-const resident=linkResident();
-const image=linkKernel(resident);
-const boot=linkResident('build/bank/runtime',{page:image.kernel.symbolPages.MACHINE32_BOOT,address:image.kernel.symbols.MACHINE32_BOOT});
+const output=process.env.BANK_BUILD_DIRECTORY??'build/bank/runtime';
+const resident=linkResident(output);
+const image=linkKernel(resident,output);
+const boot=linkResident(output,{page:image.kernel.symbolPages.MACHINE32_BOOT,address:image.kernel.symbols.MACHINE32_BOOT});
 if(boot.symbols.BANK_CALL!==image.symbols.BANK_CALL)throw Error('Resident gateway moved after linking');
 // Keep the linked memory helpers in the permanently mapped ROM pair.
 // Relinking reset/gateway bytes changes only the range before kernel section 0.
@@ -22,9 +23,9 @@ image.pages.splice(0,2,...boot.pages);
 image.symbols=boot.symbols;
 const fs=await import('node:fs');
 const imageText=JSON.stringify(image)+'\n';
-fs.writeFileSync('build/bank/runtime/image.json',imageText);
+fs.writeFileSync(output+'/image.json',imageText);
 const {createHash}=await import('node:crypto');
-fs.writeFileSync('build/bank/runtime/runtime.json',JSON.stringify({version:1,machine:'perl-computer',abi:image.abi,
+fs.writeFileSync(output+'/runtime.json',JSON.stringify({version:1,machine:'perl-computer',abi:image.abi,
   imageSha256:createHash('sha256').update(imageText).digest('hex'),
   perl:JSON.parse(fs.readFileSync('reference-perl.json')).version},null,2)+'\n');
 console.log(`Bank image: ${image.pages.length} physical ROM pages; resident ${image.placements[0].bytes} bytes`);

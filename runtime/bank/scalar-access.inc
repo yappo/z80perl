@@ -1,4 +1,5 @@
 ; Language-facing scalar access. Inputs are borrowed SV IDs (DE:HL).
+; Number reads only tag and the two IV bytes (S32_CACHE holds tag only).
 ; Number: HL signed IV; truth: A=0/1; print: S32_PORT=F0/F1.
 ; string: owned mutable PV, including decimal conversion of IV/undef.
 ; Element aliases are resolved before inspecting their values. No string to
@@ -28,8 +29,7 @@ scalar32_capture:
     RET C
     LD (S32_ID),HL
     LD (S32_ID+2),DE
-    CALL sv32_view
-    RET C
+    LD HL,(L32_VIEW)
     LD DE,S32_CACHE
     LD BC,24
     LDIR
@@ -37,14 +37,24 @@ scalar32_capture:
     RET
 
 scalar32_number:
-    CALL scalar32_capture
+    XOR A
+    CALL alias32_resolve
     RET C
-    LD A,(S32_CACHE)
+    LD (S32_ID),HL
+    LD (S32_ID+2),DE
+    LD HL,(L32_VIEW)
+    LD A,(HL)
+    LD (S32_CACHE),A
     OR A
     JR Z,scalar32_zero_number
     CP V32_IV
     JP NZ,av32_type_error
-    LD HL,(S32_CACHE+8)
+    LD DE,8
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    EX DE,HL
     XOR A
     RET
 scalar32_zero_number:

@@ -138,6 +138,8 @@ run32_call_retained:
     RET C
     LD (X32_EXTRA),HL
     LD (X32_EXTRA+2),DE
+    CALL call32_prepare_pad
+    RET C
     CALL call32_install_captures
     RET C
     CALL named32_enter_seeds
@@ -999,3 +1001,22 @@ call32_create_done:
     CALL sv32_make_rv
     RET C
     JP run32_push_owned
+
+call32_prepare_pad:
+    LD HL,(X32_CALL_FUNCTION)
+    LD DE,(X32_CALL_FUNCTION+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    CALL function32_view
+    RET C
+    LD DE,44
+    ADD HL,DE
+    LD DE,PD32_LAYOUT
+    LD BC,4
+    LDIR
+    LD HL,(X32_EXTRA)
+    LD DE,(X32_EXTRA+2)
+    JP pad32_prepare

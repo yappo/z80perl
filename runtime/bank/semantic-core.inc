@@ -57,14 +57,11 @@ semantic32_setup:
     XOR A
     RET
 semantic32_make:
-    LD HL,(CC32_UNIT_ID)
-    LD DE,(CC32_UNIT_ID+2)
-    CALL unit32_new_op
+    CALL compiler32_new_op
     RET C
     LD (CC32_NEW_OP),HL
     LD (CC32_NEW_OP+2),DE
-    CALL op32_view
-    RET C
+    LD HL,(U32_CHECK_VIEW)
     EX DE,HL
     LD HL,CC32_NODE
     LD BC,28

@@ -2,7 +2,7 @@
 ; them. After acceptance, retain the program/function graphs and their scalar
 ; constants; discard lexer text values and disconnected folded OPs. This is
 ; not a cyclic runtime GC. Reachability uses a managed work vector, not SP.
-CC32_GC_WORK EQU 0xC660
+CC32_GC_WORK EQU 0xCA00
 CC32_GC_OPS EQU 0xC664
 CC32_GC_FUNCTIONS EQU 0xC668
 CC32_GC_CONSTANTS EQU 0xC66C
@@ -21,11 +21,6 @@ collect32_finish:
     RET NZ
     CALL fold32_destroy
     RET C
-    LD BC,4
-    CALL vec_new
-    RET C
-    LD (CC32_GC_WORK),HL
-    LD (CC32_GC_WORK+2),DE
     LD HL,(CC32_UNIT_ID)
     LD DE,(CC32_UNIT_ID+2)
     CALL unit32_view
@@ -92,41 +87,17 @@ collect32_function_next:
     RET C
     JR collect32_function_next
 collect32_walk:
-    LD HL,(CC32_GC_WORK)
-    LD DE,(CC32_GC_WORK+2)
-    CALL vec_length
+    PUSH IY
+    LD IY,CC32_GC_WORK
+    CALL compiler_work32_pop
+    POP IY
     RET C
-    LD A,H
-    OR L
-    OR D
-    OR E
+    OR A
     JP Z,collect32_sweep_ops
-    LD A,H
-    OR L
-    JR NZ,collect32_work_low
-    DEC DE
-collect32_work_low:
-    DEC HL
-    LD (CC32_GC_COUNT),HL
-    LD (CC32_GC_COUNT+2),DE
-    LD (VC_INDEX),HL
-    LD (VC_INDEX+2),DE
-    LD HL,(CC32_GC_WORK)
-    LD DE,(CC32_GC_WORK+2)
-    CALL vec_read
-    RET C
     LD HL,VC_ITEM
     LD DE,CC32_GC_OP
     LD BC,4
     LDIR
-    LD HL,CC32_GC_COUNT
-    LD DE,VC_COUNT
-    LD BC,4
-    LDIR
-    LD HL,(CC32_GC_WORK)
-    LD DE,(CC32_GC_WORK+2)
-    CALL vec_resize
-    RET C
     LD HL,(CC32_GC_OP)
     LD DE,(CC32_GC_OP+2)
     CALL op32_view
@@ -195,9 +166,12 @@ collect32_push:
     RET Z
     LD (VC_ITEM),HL
     LD (VC_ITEM+2),DE
-    LD HL,(CC32_GC_WORK)
-    LD DE,(CC32_GC_WORK+2)
-    JP vec_append
+    PUSH IY
+    LD IY,CC32_GC_WORK
+    LD A,4
+    CALL compiler_work32_push
+    POP IY
+    RET
 collect32_constant:
     LD A,H
     OR L

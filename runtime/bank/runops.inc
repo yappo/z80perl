@@ -86,9 +86,9 @@ run32_next:
     LDIR
     LD HL,(X32_CURRENT)
     LD DE,(X32_CURRENT+2)
-    CALL unit32_check_op
+    CALL unit32_execution_op
     JR C,run32_failed
-    ; unit32_check_op returns the window9 view it has already validated.
+    ; unit32_execution_op returns the window9 view it has already validated.
     LD DE,X32_OP
     LD BC,32
     LDIR

@@ -1,7 +1,7 @@
 ; Managed traversal scratch borrows OP IDs. It does not own graph records.
 ; Execution cycles are never followed: only child/sibling edges form a tree.
 CC32_TREE_CACHE EQU 0xC2A0
-CC32_TREE_WORK EQU 0xC2C0
+CC32_TREE_WORK EQU 0xCB10
 CC32_TREE_ID EQU 0xC2C4
 CC32_TREE_COUNT EQU 0xC2C8
 CC32_TREE_ERROR EQU 0xC2CC
@@ -23,65 +23,32 @@ tree32_push:
     RET Z
     LD (VC_ITEM),HL
     LD (VC_ITEM+2),DE
-    LD HL,(CC32_TREE_WORK)
-    LD DE,(CC32_TREE_WORK+2)
-    JP vec_append
+    PUSH IY
+    LD IY,CC32_TREE_WORK
+    LD A,4
+    CALL compiler_work32_push
+    POP IY
+    RET
 tree32_condition:
     LD (CC32_TREE_ID),HL
     LD (CC32_TREE_ID+2),DE
-    LD HL,(CC32_TREE_WORK)
-    LD DE,(CC32_TREE_WORK+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JR NZ,tree32_start
-    LD BC,4
-    CALL vec_new
-    RET C
-    LD (CC32_TREE_WORK),HL
-    LD (CC32_TREE_WORK+2),DE
 tree32_start:
     LD HL,(CC32_TREE_ID)
     LD DE,(CC32_TREE_ID+2)
     CALL tree32_push
     RET C
 tree32_next:
-    LD HL,(CC32_TREE_WORK)
-    LD DE,(CC32_TREE_WORK+2)
-    CALL vec_length
-    RET C
-    LD A,H
-    OR L
-    OR D
-    OR E
-    RET Z
-    LD A,H
-    OR L
-    JR NZ,tree32_last_low
-    DEC DE
-tree32_last_low:
-    DEC HL
-    LD (CC32_TREE_COUNT),HL
-    LD (CC32_TREE_COUNT+2),DE
-    LD (VC_INDEX),HL
-    LD (VC_INDEX+2),DE
-    LD HL,(CC32_TREE_WORK)
-    LD DE,(CC32_TREE_WORK+2)
-    CALL vec_read
+    PUSH IY
+    LD IY,CC32_TREE_WORK
+    CALL compiler_work32_pop
+    POP IY
     JR C,tree32_failed
+    OR A
+    RET Z
     LD HL,VC_ITEM
     LD DE,CC32_TREE_ID
     LD BC,4
     LDIR
-    LD HL,CC32_TREE_COUNT
-    LD DE,VC_COUNT
-    LD BC,4
-    LDIR
-    LD HL,(CC32_TREE_WORK)
-    LD DE,(CC32_TREE_WORK+2)
-    CALL vec_resize
-    JR C,tree32_failed
     LD HL,(CC32_TREE_ID)
     LD DE,(CC32_TREE_ID+2)
     CALL op32_view
@@ -115,12 +82,10 @@ tree32_children:
     JR tree32_next
 tree32_failed:
     LD (CC32_TREE_ERROR),A
-    LD HL,0
-    LD (VC_COUNT),HL
-    LD (VC_COUNT+2),HL
-    LD HL,(CC32_TREE_WORK)
-    LD DE,(CC32_TREE_WORK+2)
-    CALL vec_resize
+    PUSH IY
+    LD IY,CC32_TREE_WORK
+    CALL compiler_work32_reset
+    POP IY
     LD A,(CC32_TREE_ERROR)
     SCF
     RET

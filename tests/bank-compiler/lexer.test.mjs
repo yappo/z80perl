@@ -53,4 +53,8 @@ for(const length of [4095,4096,4097])test(`quoted literal snapshot spans ${lengt
 });
 test('a name spanning source and scratch pages retains all bytes',()=>{const {out,error}=tokens({length:4098,byte:97},{beforeContext:patchByte(0,36),maxTstates:180_000_000});assert.equal(error,0);assert.equal(out[0].name,'VAR');assert.equal(out[0].value,'a'.repeat(4097));});
 test('token location beyond 64 KiB remains a u32 byte position and column',()=>{const {out,error,f}=tokens({length:65539,byte:32,tailByte:49},{maxTstates:400_000_000});assert.equal(error,0);assert.equal(out[0].position,65538);assert.equal(out[0].column,65539);assert.equal(out[0].value,1);console.log(JSON.stringify({sourceBytes:65539,tstates:f.machine.cpu.getState().tstates}));});
-for(const [source,ns,budget] of [['$a','VC_NAMESPACE',0],['$a','BF_NAMESPACE',0],['1','V32_NAMESPACE',0],['1','V32_NAMESPACE',1],['1','T32_NAMESPACE',0],['"abc"','V32_NAMESPACE',1]])test(`lexer rolls back ${source} after ${budget} available ${ns} identities`,()=>{const {error}=tokens(source,{prepare:set(ns+'+4',budget?0x100000000-budget:0)});assert.equal(error,7);});
+for(const [source,ns,budget] of [['$'+'a'.repeat(257),'VC_NAMESPACE',0],['$a','BF_NAMESPACE',0],['1','V32_NAMESPACE',0],['1 2','V32_NAMESPACE',1],['1','T32_NAMESPACE',0],['"abc" "def"','V32_NAMESPACE',1]])test(`lexer rolls back ${source} after ${budget} available ${ns} identities`,()=>{const {error}=tokens(source,{prepare:set(ns+'+4',budget?0x100000000-budget:0)});assert.equal(error,7);});
+
+for(const source of ['1','"abc"'])test(`one available SV identity suffices for literal ${source}`,()=>{const {error}=tokens(source,{prepare:set('V32_NAMESPACE+4',0xffffffff)});assert.equal(error,0);});
+
+test('short lexer text needs no scratch vector identity',()=>{const {error}=tokens('$a',{prepare:set('VC_NAMESPACE+4',0)});assert.equal(error,0);});

@@ -37,6 +37,18 @@ run32_binding:
     LDIR
     LD HL,(X32_PAD_ID)
     LD DE,(X32_PAD_ID+2)
+    LD BC,(X32_OP+24)
+    LD A,B
+    OR C
+    LD BC,(X32_OP+26)
+    OR B
+    OR C
+    JR Z,run32_binding_search
+    LD A,(X32_BIND_MODE)
+    OR A
+    JP Z,pad32_op_get
+    JP pad32_op_ensure
+run32_binding_search:
     LD A,(X32_BIND_MODE)
     OR A
     JP Z,pad32_get
@@ -162,6 +174,14 @@ run32_update_target:
     LD A,(X32_OP+2)
     AND 2
     JR Z,run32_update_number
+    ; A discarded binding update in a void call needs no old-value snapshot.
+    LD A,(X32_OP+2)
+    AND 12
+    JR NZ,run32_update_old_value
+    LD A,(X32_WANT)
+    OR A
+    JR Z,run32_update_number
+run32_update_old_value:
     LD A,(S32_CACHE)
     OR A
     JR NZ,run32_update_clone
@@ -189,6 +209,28 @@ run32_update_number:
 run32_decrement:
     DEC HL
 run32_update_write:
+    PUSH HL
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    CALL sv32_view
+    POP BC
+    RET C
+    LD A,(HL)
+    CP V32_IV
+    JR NZ,run32_update_general
+    ; The earlier write-resolution checked readonly. An IV owns no payload
+    ; reference, so replacing its two bytes cannot release another object.
+    INC HL
+    LD (HL),0
+    LD DE,7
+    ADD HL,DE
+    LD (HL),C
+    INC HL
+    LD (HL),B
+    JR run32_update_result
+run32_update_general:
+    LD H,B
+    LD L,C
     LD B,H
     LD C,L
     CALL sv32_make_iv
@@ -201,6 +243,7 @@ run32_update_write:
     LD DE,(X32_TARGET+2)
     CALL sv32_assign
     RET C
+run32_update_result:
     LD A,(X32_OP+2)
     AND 12
     JR Z,run32_update_statement

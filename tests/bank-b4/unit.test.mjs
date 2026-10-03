@@ -110,3 +110,25 @@ live:\nNOP\n${load('0xE800')}\nCALL unit32_release\nJP C,failed\n${load('0xE804'
   live(f);assert.deepEqual(f.machine.stdout,[10]);assert.equal(u32(record(f,'V32_NAMESPACE',storedId(f,0xE804)),4),1);
   assert.equal(storedId(f,f.symbols.V32_NAMESPACE+8),2);finishFree(f);
 });
+
+for(const kind of ['undef','IV','PV'])test(`exclusive ${kind} literal transfers its sole owner without changing its identity`,()=>{
+ const make=kind==='undef'?'CALL sv32_new':kind==='IV'?'LD BC,43\nCALL sv32_make_iv':`LD HL,3\nLD DE,0\nCALL buf_new\nJP C,failed\n${save('0xE810')}\nCALL sv32_make_pv\nJP C,failed\n${save('0xE804')}\n${load('0xE810')}\nCALL buf_release\nJP C,failed\n${load('0xE804')}`;
+ const f=allocatorFixture(`${init(128)}\nCALL unit32_new\nJP C,failed\n${save('0xE800')}\n${make}\nJP C,failed\n${save('0xE804')}\n${save('U32_VALUE')}
+${load('0xE800')}\nCALL unit32_adopt_constant\nJP C,failed\n${save('0xE808')}
+live:\nNOP\n${load('0xE800')}\nCALL unit32_release\nJP C,failed\n${finish}`,options);
+ live(f);assert.equal(storedId(f,0xE804),storedId(f,0xE808));
+ const literal=record(f,'V32_NAMESPACE',storedId(f,0xE804));assert.equal(literal[1]&192,128);assert.equal(u32(literal,4),1);
+ const unit=record(f,'U32_NAMESPACE',storedId(f,0xE800),64),pool=record(f,'V32_NAMESPACE',u32(unit,12));assert.equal(u32(record(f,'VC_NAMESPACE',u32(pool,8))),1);
+ finishFree(f);
+});
+
+for(const failure of ['shared','readonly-pool','allocation'])test(`failed literal ownership transfer (${failure}) preserves caller value and pool`,()=>{
+ const before=failure==='shared'?`${load('0xE804')}\nCALL sv32_retain\nJP C,failed`:failure==='allocation'?set('BF_NAMESPACE+4',0):`${load('0xE800')}\nCALL unit32_view\nLD DE,4\nADD HL,DE\nCALL sv32_payload_id\nCALL sv32_view\nINC HL\nSET 7,(HL)`;
+ const f=allocatorFixture(`${init(128)}\nCALL unit32_new\nJP C,failed\n${save('0xE800')}
+LD BC,43\nCALL sv32_make_iv\nJP C,failed\n${save('0xE804')}\n${save('U32_VALUE')}\n${before}
+${load('0xE800')}\nCALL unit32_adopt_constant\nOUT (0xF0),A
+live:\nNOP\n${load('0xE800')}\nCALL unit32_release\nJP C,failed\n${load('0xE804')}\nCALL sv32_release\nJP C,failed\n${failure==='shared'?'CALL sv32_release\nJP C,failed':''}\n${finish}`,options);
+ live(f);assert.deepEqual(f.machine.stdout,[{shared:3,'readonly-pool':10,allocation:7}[failure]]);
+ const literal=record(f,'V32_NAMESPACE',storedId(f,0xE804));assert.equal(literal[1],0);assert.equal(u32(literal,4),failure==='shared'?2:1);assert.equal(u32(literal,8),43);
+ const unit=record(f,'U32_NAMESPACE',storedId(f,0xE800),64),pool=record(f,'V32_NAMESPACE',u32(unit,12));assert.equal(u32(record(f,'VC_NAMESPACE',u32(pool,8))),0);finishFree(f);
+});

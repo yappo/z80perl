@@ -23,6 +23,8 @@ LD HL,CC32_SYMBOL_BINDING
 LD DE,CC32_NODE+16
 LD BC,4
 LDIR
+CALL compiler32_pad_slot
+RET C
 JP semantic32_leaf
 semantic32_element:
 LD (CC32_COLLECTION_KIND),A
@@ -45,6 +47,8 @@ LD HL,CC32_SYMBOL_BINDING
 LD DE,CC32_NODE+16
 LD BC,4
 LDIR
+CALL compiler32_pad_slot
+RET C
 JP semantic32_append
 semantic32_my_collection:
 LD (CC32_COLLECTION_KIND),A
@@ -66,6 +70,8 @@ LD HL,CC32_SYMBOL_BINDING
 LD DE,CC32_NODE+16
 LD BC,4
 LDIR
+CALL compiler32_pad_slot
+RET C
 CALL semantic32_leaf
 RET C
 LD HL,CC32_SEM
@@ -228,6 +234,8 @@ LD HL,CC32_SYMBOL_BINDING
 LD DE,CC32_NODE+16
 LD BC,4
 LDIR
+CALL compiler32_pad_slot
+RET C
 JP semantic32_leaf
 semantic32_my_more:
 CALL semantic32_first

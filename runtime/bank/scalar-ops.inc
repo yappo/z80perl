@@ -22,8 +22,8 @@ run32_unary:
     CALL scalar32_number
     RET C
     LD A,(X32_OP)
-    CP 12
-    CALL Z,scalar32_negate
+    CALL iv32_arithmetic
+    RET C
     JP run32_number
 run32_arithmetic:
     CALL run32_pop_right
@@ -37,77 +37,9 @@ run32_arithmetic:
     RET C
     LD DE,(X32_NUMBER)
     LD A,(X32_OP)
-    CP 7
-    JR NZ,run32_not_add
-    ADD HL,DE
+    CALL iv32_arithmetic
+    RET C
     JP run32_number
-run32_not_add:
-    CP 8
-    JR NZ,run32_not_subtract
-    OR A
-    SBC HL,DE
-    JP run32_number
-run32_not_subtract:
-    CP 9
-    JR NZ,run32_divide
-    LD B,H
-    LD C,L
-    LD HL,0
-    LD A,16
-run32_multiply_loop:
-    BIT 0,E
-    JR Z,run32_multiply_shift
-    ADD HL,BC
-run32_multiply_shift:
-    SLA C
-    RL B
-    SRL D
-    RR E
-    DEC A
-    JR NZ,run32_multiply_loop
-    JP run32_number
-run32_divide:
-    LD A,D
-    OR E
-    JR Z,run32_divzero
-    LD A,H
-    XOR D
-    AND 128
-    LD (X32_SIGN),A
-    BIT 7,H
-    CALL NZ,scalar32_negate
-    EX DE,HL
-    BIT 7,H
-    CALL NZ,scalar32_negate
-    EX DE,HL
-    LD B,H
-    LD C,L
-    LD HL,0
-    LD A,16
-run32_divide_loop:
-    SLA C
-    RL B
-    ADC HL,HL
-    OR A
-    SBC HL,DE
-    JR NC,run32_divide_bit
-    ADD HL,DE
-    JR run32_divide_continue
-run32_divide_bit:
-    INC C
-run32_divide_continue:
-    DEC A
-    JR NZ,run32_divide_loop
-    LD H,B
-    LD L,C
-    LD A,(X32_SIGN)
-    OR A
-    CALL NZ,scalar32_negate
-    JP run32_number
-run32_divzero:
-    LD A,MM_E_DIVZERO
-    SCF
-    RET
 
 run32_compare:
     CALL run32_pop_right
