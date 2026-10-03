@@ -32,9 +32,9 @@ XOR A\nOUT (0xF2),A\nHALT\nfailed:\nOUT (0xF2),A`,{pages:64});
 for(const pages of [18,19,20])test(`directory insertion failure at ${pages} pages rolls back new metadata`,()=>{
   const f=allocatorFixture(`${init(pages)}\n${target}\n${key(0x12345678)}\nCALL id_dir_put\nLD (0xE900),A
 ${key(0x12345678)}\nCALL id_dir_get\nLD (0xE901),A`,{pages});
-  f.machine.run();assert.equal(f.machine.fault,null);assert.deepEqual(f.memory.peekCpu(0xE900,2),Uint8Array.of(pages<20?1:0,pages<20?5:0));
-  assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),pages<20?pages-18:0);
-  if(pages<20){assert.equal(word(f.memory,0xE800),65535);assert.ok(f.memory.peekCpu(f.symbols.SM_HEADS,14).every(b=>b===255));}
+  f.machine.run();assert.equal(f.machine.fault,null);assert.deepEqual(f.memory.peekCpu(0xE900,2),Uint8Array.of(pages<19?1:0,pages<19?5:0));
+  assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),pages<19?pages-18:pages-19);
+  if(pages<19){assert.equal(word(f.memory,0xE800),65535);assert.ok(f.memory.peekCpu(f.symbols.SM_HEADS,14).every(b=>b===255));}
   assert.equal(f.memory.mapping[5],5);
 });
 
@@ -99,7 +99,7 @@ ${k.slice(0,2).map(n=>`${key(n)}\nCALL id_dir_get\nJP C,failed\nLD A,L\nOUT (0xF
 ${key(0x22abc001)}\nCALL id_dir_get\nLD (0xE910),A
 ${k.slice(0,2).map(n=>`${key(n)}\nCALL id_dir_delete\nJP C,failed`).join('\n')}
 XOR A\nOUT (0xF2),A\nHALT\nfailed:\nOUT (0xF2),A`,{pages:64});
- for(const [label,depth] of [['ONE_LEVEL',3],['TWO_LEVELS',2],['FOUR_LEVELS',0],['SHRUNK_TWO',2],['SHRUNK_ONE',3]]){
+ for(const [label,depth] of [['ONE_LEVEL',4],['TWO_LEVELS',2],['FOUR_LEVELS',0],['SHRUNK_TWO',2],['SHRUNK_ONE',3]]){
   pause(f,label);assert.equal(directoryHeader(f)[8],depth,label);
  }
  f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);
@@ -117,4 +117,18 @@ ${key(1)}\nCALL id_dir_delete\nJP C,failed\nXOR A\nOUT (0xF2),A\nHALT\nfailed:\n
  assert.deepEqual(directoryHeader(f),before);assert.deepEqual(f.memory.peekPhysical(16),bitmap);assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),count);
  f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);assert.equal(word(f.memory,0xE912),17);assert.equal(word(f.memory,0xE914),123);
  assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),pages-18);
+});
+
+for(const k of [0,255,256,65536,0x12345678,0xffffffff])test(`one-entry directory stores full key ${k} without a table and deletes its header`,()=>{
+ const f=allocatorFixture(`${init(19)}\n${target}\n${key(k)}\nCALL id_dir_put\nJP C,failed\nsingle:\nNOP
+${key(k)}\nCALL id_dir_put\nOUT (0xF0),A
+${key((k+1)%0x100000000)}\nCALL id_dir_get\nOUT (0xF0),A
+${key(k)}\nCALL id_dir_get\nJP C,failed\nLD A,L\nOUT (0xF0),A
+${key(k)}\nCALL id_dir_delete\nJP C,failed
+XOR A\nOUT (0xF2),A\nHALT\nfailed:\nOUT (0xF2),A`,{pages:19});
+ pause(f,'SINGLE');assert.equal(directoryHeader(f)[8],4);assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),0);
+ // The only small allocation page is the 16-byte class, not a 1024-byte table.
+ assert.equal(word(f.memory,f.symbols.SM_HEADS+12),65535);
+ f.machine.run();assert.equal(f.machine.exitCode,0);assert.deepEqual(f.machine.stdout,[6,5,17]);
+ assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),1);assert.equal(word(f.memory,0xE800),65535);
 });

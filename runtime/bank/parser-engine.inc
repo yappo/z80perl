@@ -8,9 +8,11 @@ MM_E_SYNTAX EQU 29
 MM_E_PARSE_STATE EQU 30
 
 parser32_next:
+    CALL table32_enter
+    PUSH HL
     CALL parser32_next_inner
-    RET NC
-    JP parser32_failed
+    CALL C,parser32_failed
+    JP table32_leave
 parser32_next_inner:
     LD A,(CC32_ERRNO)
     OR A
@@ -43,20 +45,14 @@ parser32_need_token:
     OR A
     SBC HL,DE
     JR Z,parser32_default
+    ADD HL,DE
     LD A,(CC32_HAVE_TOKEN)
     OR A
     JR NZ,parser32_action
     LD A,1
     JP parser32_status
 parser32_action:
-    LD HL,(CC32_STATE)
-    CALL table32_yypact
-    RET C
-    LD DE,YYPACT_NINF
-    OR A
-    SBC HL,DE
-    JR Z,parser32_default
-    ADD HL,DE
+    ; yypact was already read before testing the lookahead flag.
     LD DE,(CC32_TOKEN)
     ADD HL,DE
     CALL parser32_checked_table
@@ -94,6 +90,12 @@ parser32_shift:
     LD DE,CC32_SEM
     LD BC,4
     LDIR
+    LD A,(CC32_TOKEN)
+    CP TOK_INT
+    JR NZ,parser32_shift_location
+    LD A,1
+    LD (CC32_SEM+24),A
+parser32_shift_location:
     LD HL,CC32_TOKEN_LOCATION
     LD DE,CC32_SEM+16
     LD BC,4
@@ -177,9 +179,11 @@ parser32_sticky_error:
     RET
 
 parser32_reduce_done:
+    CALL table32_enter
+    PUSH HL
     CALL parser32_reduce_done_inner
-    RET NC
-    JP parser32_failed
+    CALL C,parser32_failed
+    JP table32_leave
 parser32_reduce_done_inner:
     LD A,(CC32_ERRNO)
     OR A

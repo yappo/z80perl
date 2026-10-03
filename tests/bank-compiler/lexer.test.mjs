@@ -13,7 +13,8 @@ function tokens(source,{prepare='',...options}={}){
   if(f.machine.cpu.getState().registers.pc===f.symbols.LIVE)break;
   const kind=f.memory.read(f.symbols.CC32_TOKEN),name=Object.entries(f.symbols).find(([k,v])=>k.startsWith('TOK_')&&v===kind)?.[0].slice(4),id=storedId(f,f.symbols.CC32_TOKEN_VALUE),loc=record(f,'T32_NAMESPACE',storedId(f,f.symbols.CC32_TOKEN_LOCATION),16);
   let value=null,readonly=false;
-  if(id){const v=record(f,'V32_NAMESPACE',id);readonly=!!(v[1]&128);value=v[0]===2?Buffer.from(pv(f,id)).toString('latin1'):(u32(v,8)<<16)>>16;}
+  if(name==='INT'){value=(id<<16)>>16;}
+  else if(id){const v=record(f,'V32_NAMESPACE',id);readonly=!!(v[1]&128);value=v[0]===2?Buffer.from(pv(f,id)).toString('latin1'):(u32(v,8)<<16)>>16;}
   out.push({name,value,readonly,line:u32(loc,4),position:u32(loc,8),column:u32(loc,12)});
   assert.ok(out.length<1000);f.machine.advance(1);
  }
@@ -40,7 +41,7 @@ const cases=[
  ['print #comment\n (1); #end', ['PRINTP','LPAREN',['INT',1],'RPAREN','SEMI','EOF']],
  ['qw() "" q{}', ['LPAREN','RPAREN','QSTART','QEND',['STRING',''],'EOF']],
 ];
-for(const [source,expected] of cases)test(`Z80 lexer preserves token values for ${JSON.stringify(source)}`,()=>{const {out,error}=tokens(source);assert.equal(error,0);assert.deepEqual(brief(out),expected);assert.ok(out.filter(x=>x.value!==null).every(x=>x.readonly));});
+for(const [source,expected] of cases)test(`Z80 lexer preserves token values for ${JSON.stringify(source)}`,()=>{const {out,error}=tokens(source);assert.equal(error,0);assert.deepEqual(brief(out),expected);assert.ok(out.filter(x=>x.value!==null&&x.name!=='INT').every(x=>x.readonly));});
 for(const k of ['length','index','substr','join','ref','exists','delete','scalar','push','unshift','defined','print'])test(`Z80 lexer distinguishes ${k} parenthesized call after trivia`,()=>{const {out,error}=tokens(`${k} #x\n (1)`);assert.equal(error,0);assert.equal(out[0].name,k.toUpperCase()+'P');});
 for(const source of ['00','01','0x10','1.0','1e2','2_000','$1','$!','@1','%1','@#x','**','..','<<','>>','::','&&=','||=','//=','m/x/','q(x)','qq(x)','qr{x}','"$a[0]"','"$a->x"','"$a::b"','"@a"','"${a[0]}"'])test(`lexer rejects unsupported spelling ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,32);});
 for(const source of ["'unfinished",'"unfinished','"\\x"','q{unfinished','qw(a','"$','"${'])test(`lexer rejects unterminated or invalid quote ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,31);});
@@ -53,8 +54,12 @@ for(const length of [4095,4096,4097])test(`quoted literal snapshot spans ${lengt
 });
 test('a name spanning source and scratch pages retains all bytes',()=>{const {out,error}=tokens({length:4098,byte:97},{beforeContext:patchByte(0,36),maxTstates:180_000_000});assert.equal(error,0);assert.equal(out[0].name,'VAR');assert.equal(out[0].value,'a'.repeat(4097));});
 test('token location beyond 64 KiB remains a u32 byte position and column',()=>{const {out,error,f}=tokens({length:65539,byte:32,tailByte:49},{maxTstates:400_000_000});assert.equal(error,0);assert.equal(out[0].position,65538);assert.equal(out[0].column,65539);assert.equal(out[0].value,1);console.log(JSON.stringify({sourceBytes:65539,tstates:f.machine.cpu.getState().tstates}));});
-for(const [source,ns,budget] of [['$'+'a'.repeat(257),'VC_NAMESPACE',0],['$a','BF_NAMESPACE',0],['1','V32_NAMESPACE',0],['1 2','V32_NAMESPACE',1],['1','T32_NAMESPACE',0],['"abc" "def"','V32_NAMESPACE',1]])test(`lexer rolls back ${source} after ${budget} available ${ns} identities`,()=>{const {error}=tokens(source,{prepare:set(ns+'+4',budget?0x100000000-budget:0)});assert.equal(error,7);});
+for(const [source,ns,budget] of [['$'+'a'.repeat(257),'VC_NAMESPACE',0],['$a','BF_NAMESPACE',0],['1','T32_NAMESPACE',0],['"abc" "def"','V32_NAMESPACE',1]])test(`lexer rolls back ${source} after ${budget} available ${ns} identities`,()=>{const {error}=tokens(source,{prepare:set(ns+'+4',budget?0x100000000-budget:0)});assert.equal(error,7);});
 
-for(const source of ['1','"abc"'])test(`one available SV identity suffices for literal ${source}`,()=>{const {error}=tokens(source,{prepare:set('V32_NAMESPACE+4',0xffffffff)});assert.equal(error,0);});
+for(const source of ['"abc"'])test(`one available SV identity suffices for literal ${source}`,()=>{const {error}=tokens(source,{prepare:set('V32_NAMESPACE+4',0xffffffff)});assert.equal(error,0);});
 
 test('short lexer text needs no scratch vector identity',()=>{const {error}=tokens('$a',{prepare:set('VC_NAMESPACE+4',0)});assert.equal(error,0);});
+
+for(const source of ['1','1 2 32768 65535 65536'])test(`integer tokens need no SV identity: ${source}`,()=>{
+ const {error,f}=tokens(source,{prepare:set('V32_NAMESPACE+4',0)});assert.equal(error,0);
+});

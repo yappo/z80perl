@@ -100,7 +100,7 @@ collect32_walk:
     LDIR
     LD HL,(CC32_GC_OP)
     LD DE,(CC32_GC_OP+2)
-    CALL op32_view
+    CALL draft32_view
     RET C
     INC HL
     INC HL

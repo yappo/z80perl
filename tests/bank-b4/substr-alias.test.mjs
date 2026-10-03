@@ -15,7 +15,7 @@ const setup=`${init}\n${value('abcdef')}\n${save('0xE900')}\n${range(1,2,4)}\n${
 const write=`${load('0xE908')}\n${save('V32_SOURCE_ID')}\n${load('0xE904')}\nCALL sv32_assign\nLD (0xE820),A`;
 const cleanup=`${release('0xE900')}\n${release('0xE904')}\n${release('0xE908')}\n${finish}`;
 
-for(const [namespace,extra] of [['V32_NAMESPACE',0],['V32_NAMESPACE',1],['V32_NAMESPACE',2],['V32_NAMESPACE',3],['V32_NAMESPACE',4],['VC_NAMESPACE',0],['VC_NAMESPACE',1],['BF_NAMESPACE',0]])test(`substr write rollback when ${namespace} allows ${extra} more IDs`,()=>{
+for(const [namespace,extra] of [['V32_NAMESPACE',0],['V32_NAMESPACE',1],['V32_NAMESPACE',2],['V32_NAMESPACE',3],['V32_NAMESPACE',4],['BF_NAMESPACE',0]])test(`substr write rollback when ${namespace} allows ${extra} more IDs`,()=>{
  const f=allocatorFixture(`${setup}\n${set(namespace+'+4',extra?0x100000000-extra:0)}\n${write}\nlive:\nNOP\n${cleanup}`,options);
  live(f);assert.equal(f.memory.read(0xE820),7);assert.equal(str(f,0xE900),'abcdef');const alias=record(f,'V32_NAMESPACE',storedId(f,0xE904));assert.equal(u32(alias,12),1);assert.equal(u32(alias,16),2);free(f);
 });
@@ -61,4 +61,15 @@ test('a negative-origin range can cross back from a positive position to a negat
 ${value('abcdef')}\n${save('0xE908')}\n${save('V32_SOURCE_ID')}\n${load('0xE900')}\nCALL sv32_assign\nJP C,failed\n${release('0xE908')}
 ${value('1234567')}\n${save('0xE908')}\n${write}\nJP C,failed\n${load('0xE904')}\nCALL substr32_read\nJP C,failed\n${save('0xE910')}\nlive:\nNOP\n${cleanup}`,options);
  live(f);assert.equal(str(f,0xE900)+':'+str(f,0xE910),perl('my $s="abc";my $r=\\substr($s,-1);$$r="";$$r="";$s="abcdef";$$r="1234567";print "$s:$$r";'));const alias=record(f,'V32_NAMESPACE',storedId(f,0xE904));assert.equal(alias[1],1);assert.equal(u32(alias,12),1);free(f);
+});
+
+for(const budget of [0,1])test(`short substr traversal needs no new vector ID with budget ${budget}`,()=>{
+ const f=allocatorFixture(`${setup}\n${set('VC_NAMESPACE+4',budget?0xffffffff:0)}\n${write}\nlive:\nNOP\n${cleanup}`,options);
+ live(f);assert.equal(f.memory.read(0xE820),0);assert.equal(str(f,0xE900),'aXYZdef');free(f);
+});
+for(const depth of [5,17])test(`substr traversal at depth ${depth} recovers when its work vector cannot be allocated`,()=>{
+ const f=allocatorFixture(`${init}\n${value('abc')}\n${save('0xE900')}\nCALL sv32_retain\n${save('0xE904')}\nLD BC,${depth}
+chain:\nPUSH BC\n${range(0,0,0)}\n${load('0xE904')}\nCALL substr32_new\nJP C,failed\nPUSH DE\nPUSH HL\n${release('0xE904')}\nPOP HL\nPOP DE\n${save('0xE904')}\nPOP BC\nDEC BC\nLD A,B\nOR C\nJP NZ,chain
+${value('X')}\n${save('0xE908')}\n${set('VC_NAMESPACE+4',0)}\n${write}\nlive:\nNOP\n${cleanup}`,options);
+ live(f);assert.equal(f.memory.read(0xE820),7);assert.equal(str(f,0xE900),'abc');free(f);
 });

@@ -16,22 +16,91 @@ semantic32_first:
 semantic32_second:
     LD HL,1
 semantic32_rhs:
-    CALL compile32_rhs
-    RET C
-    LD HL,CC32_FRAME+4
     LD DE,CC32_SEM
+    JR semantic32_rhs_copy
+semantic32_right:
+    LD DE,CC32_RIGHT
+; The first sixteen frames stay in the retained compiler page. Copy their
+; semantic fields straight to the action's destination, before any helper.
+; The paged fallback keeps the existing checked frame API. No CPU address
+; escapes this synchronous copy and no ownership changes here.
+semantic32_rhs_copy:
+    PUSH DE
+    LD A,(PS32_SPILLED)
+    OR A
+    JR NZ,semantic32_rhs_paged
+    LD DE,(CC32_RULE_LENGTH)
+    OR A
+    SBC HL,DE
+    JP NC,semantic32_rhs_bad_offset
+    ADD HL,DE
+    LD BC,(CC32_RHS)
+    ADD HL,BC
+    JR C,semantic32_rhs_bad_index
+    LD DE,(CC32_RHS+2)
+    LD A,D
+    OR E
+    JR NZ,semantic32_rhs_bad_index
+    LD DE,(PS32_CACHE)
+    OR A
+    SBC HL,DE
+    JR NC,semantic32_rhs_bad_index
+    ADD HL,DE
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    LD DE,PS32_INLINE+4
+    ADD HL,DE
+    JR semantic32_rhs_copy_value
+semantic32_rhs_paged:
+    CALL compile32_rhs
+    JR C,semantic32_rhs_failed
+    LD HL,CC32_FRAME+4
+semantic32_rhs_copy_value:
+    POP DE
     LD BC,28
-    LDIR
+    ; Fixed semantic payload, copied before any helper changes a window.
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
     XOR A
     RET
-semantic32_right:
-    CALL compile32_rhs
-    RET C
-    LD HL,CC32_FRAME+4
-    LD DE,CC32_RIGHT
-    LD BC,28
-    LDIR
-    XOR A
+semantic32_rhs_bad_offset:
+    LD A,MM_E_PARSE_STACK
+    SCF
+    JR semantic32_rhs_failed
+semantic32_rhs_bad_index:
+    LD A,MM_E_RANGE
+    SCF
+semantic32_rhs_failed:
+    POP DE
     RET
 semantic32_restore_right:
     LD HL,CC32_RIGHT
@@ -43,11 +112,21 @@ semantic32_restore_right:
 ; A=kind; clear the rest of a fresh OP draft.
 semantic32_setup:
     PUSH AF
-    LD HL,CC32_NODE
-    LD DE,CC32_NODE+1
-    LD BC,27
-    LD (HL),0
-    LDIR
+    LD HL,0
+    LD (CC32_NODE+0),HL
+    LD (CC32_NODE+2),HL
+    LD (CC32_NODE+4),HL
+    LD (CC32_NODE+6),HL
+    LD (CC32_NODE+8),HL
+    LD (CC32_NODE+10),HL
+    LD (CC32_NODE+12),HL
+    LD (CC32_NODE+14),HL
+    LD (CC32_NODE+16),HL
+    LD (CC32_NODE+18),HL
+    LD (CC32_NODE+20),HL
+    LD (CC32_NODE+22),HL
+    LD (CC32_NODE+24),HL
+    LD (CC32_NODE+26),HL
     LD HL,CC32_SEM+16
     LD DE,CC32_NODE+20
     LD BC,4
@@ -156,7 +235,12 @@ semantic32_finish:
 semantic32_const:
     CALL semantic32_first
     RET C
+    LD A,(CC32_SEM+24)
+    OR A
     LD A,1
+    JR Z,semantic32_const_setup
+    LD A,O32_DRAFT_IV
+semantic32_const_setup:
     CALL semantic32_setup
     LD HL,CC32_SEM
     LD DE,CC32_NODE+16

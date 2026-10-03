@@ -105,11 +105,26 @@ live:\nNOP\n${load('0xE808')}\nCALL sv32_release\nJP C,failed\n${finish}`,{pages
 
 test('failure publishing a new SV leaf preserves the old value and returns all unpublished allocation',()=>{
  const f=kernelFixture(`${initialize}\nLD BC,31\nCALL sv32_make_iv\nJP C,failed\n${save('0xE808')}
-LD HL,1024\nCALL mm_small_alloc\nJP C,failed\n${save('0xE820')}\nLD HL,1024\nCALL mm_small_alloc\nJP C,failed\n${save('0xE824')}\nLD HL,(MM_FREE_COUNT)\nLD (0xE814),HL\nLD B,L
+LD HL,(MM_FREE_COUNT)\nLD (0xE818),HL\nLD HL,1024\nCALL mm_small_alloc\nJP C,failed\n${save('0xE820')}\nLD HL,1024\nCALL mm_small_alloc\nJP C,failed\n${save('0xE824')}\nLD HL,(MM_FREE_COUNT)\nLD (0xE814),HL\nLD B,L
 exhaust_pages:\nPUSH BC\nCALL mm_page_alloc\nJP C,failed\nPOP BC\nPUSH HL\nDJNZ exhaust_pages
 ${set('V32_NAMESPACE+4',256)}\nLD BC,32\nCALL sv32_make_iv\nOUT (0xF0),A
 LD HL,(0xE814)\nLD B,L
 return_pages:\nPOP HL\nPUSH BC\nCALL mm_page_free\nJP C,failed\nPOP BC\nDJNZ return_pages
 ${load('0xE820')}\nCALL mm_small_free\nJP C,failed\n${load('0xE824')}\nCALL mm_small_free\nJP C,failed\nlive:\nNOP\n${load('0xE808')}\nCALL sv32_release\nJP C,failed\n${finish}`,{pages:128,maxTstates:100_000_000});
- pause(f);assert.deepEqual(f.machine.stdout,[1]);assert.equal(word(f.memory,f.symbols.V32_NAMESPACE+8),1);assert.equal(word(f.memory,f.symbols.V32_NAMESPACE+4),256);assert.equal(u32(record(f,'V32_NAMESPACE',storedId(f,0xE808)),4),1);assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),word(f.memory,0xE814));free(f);
+ pause(f);assert.deepEqual(f.machine.stdout,[1]);assert.equal(word(f.memory,f.symbols.V32_NAMESPACE+8),1);assert.equal(word(f.memory,f.symbols.V32_NAMESPACE+4),256);assert.equal(u32(record(f,'V32_NAMESPACE',storedId(f,0xE808)),4),1);assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),word(f.memory,0xE818));free(f);
+});
+
+
+test('resident caches and substr work areas do not overlap the CPU stack or each other',()=>{
+ const f=kernelFixture(finish),s=f.symbols;
+ const ranges=[
+  ['ID lookup cache',0xF100,0xF500],
+  ['directory scratch',s.ID_TEMP_PAGE,s.ID_GROWN+16],
+  ['substr read path',s.AR32_WORK,s.AR32_WORK+80],
+  ['substr write path',s.AW32_WORK,s.AW32_WORK+80],
+  ['record allocation cache',s.ID_ALLOC_CACHE,s.ID_ALLOC_CACHE+512],
+  ['CPU stack',f.image.symbols.CPU_STACK_MIN,f.image.symbols.CPU_STACK_TOP+2],
+ ].sort((a,b)=>a[1]-b[1]);
+ for(const [name,start,end] of ranges){assert(Number.isInteger(start)&&Number.isInteger(end),name);assert(start>=0xF000&&end<=0x10000&&start<end,name);}
+ for(let i=1;i<ranges.length;i++)assert(ranges[i-1][2]<=ranges[i][1],`${ranges[i-1][0]} overlaps ${ranges[i][0]}`);
 });

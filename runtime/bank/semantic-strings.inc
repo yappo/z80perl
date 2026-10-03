@@ -132,6 +132,8 @@ semantic32_check_substr_assignment:
     CALL op32_view
     RET C
     LD A,(HL)
+    CP O32_DRAFT_IV
+    JP Z,semantic32_unsupported_target
     CP 1
     JP Z,semantic32_unsupported_target
     XOR A

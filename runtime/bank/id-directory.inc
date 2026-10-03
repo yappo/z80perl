@@ -1,4 +1,5 @@
-; Adaptive radix-256 directory, one to four levels, 1024-byte blocks.
+; Adaptive radix-256 directory, zero to four levels, 1024-byte blocks.
+; Depth four stores one full key and its target directly in the header.
 ; Root -> 16-byte header: child:4, common prefix:u32, start depth:u8. All absent
 ; physical pointers are FFFF:FFFF. Keys are DE:HL (32 bits), IX -> root:4.
 ; put additionally takes ID_VALUE = {page:u16, offset:u16}; it never replaces.
@@ -58,6 +59,7 @@ id_read_header_loaded:
     LD B,A
     LD HL,(ID_BLOCK)
     LD DE,(ID_BLOCK+2)
+    JR Z,id_read_complete
 id_read_next:
     LD A,H
     AND L
@@ -89,6 +91,7 @@ id_read_next:
     AND L
     CP 255
     JR Z,id_read_absent
+id_read_complete:
     EXX
     POP HL
     CALL mm_map5
@@ -134,7 +137,7 @@ id_load_header:
     LD BC,4
     LDIR
     LD A,(HL)
-    CP 4
+    CP 5
     JR NC,id_header_corrupt
     LD (ID_START),A
     XOR A
@@ -282,7 +285,7 @@ id_remove:
     OR L
     OR D
     OR E
-    JR Z,id_remove_absent
+    JP Z,id_remove_absent
     LD (ID_KEY),HL
     LD (ID_KEY+2),DE
     CALL id_temp_match
@@ -292,6 +295,8 @@ id_remove:
     OR (IX+11)
     JR NZ,id_remove_temp
     LD A,(IX+8)
+    ; Keep the current SV allocation leaf while future IDs can reuse it.
+    ; Exhausted namespaces already flush this cache in id_new_increment.
     CP 2
     JR C,id_remove_directory
 id_remove_temp:
@@ -326,6 +331,17 @@ id_remove_directory:
     LD DE,(ID_KEY+2)
     CALL id_dir_delete
     RET C
+    LD A,(IX+9)
+    OR (IX+10)
+    OR (IX+11)
+    JR NZ,id_remove_count
+    LD A,(IX+8)
+    CP 2
+    JR NZ,id_remove_count
+    CALL id_temp_namespace
+    JR Z,id_remove_count
+    CALL id_compact_single
+    RET C
 id_remove_count:
     LD L,(IX+8)
     LD H,(IX+9)
@@ -354,6 +370,7 @@ id_remove_absent:
 ; reads (including ephemeral buffer page roots) are intentionally not cached.
 ID_CACHE EQU 0xF100
 ID_CACHE_BYTES EQU 1024
+ID_CACHE_LIVE EQU 0xF52C
 ; Successful publication already proves the identity and physical target.
 ; Keep that result instead of walking the same tree at the first view.
 id_cache_publish_known:
@@ -363,6 +380,8 @@ id_cache_publish_known:
     AND 0xF0
     CP 0xE0
     JR NZ,id_cache_publish_done
+    LD A,1
+    LD (ID_CACHE_LIVE),A
     LD (IY+0),C
     LD (IY+1),B
     PUSH IY
@@ -378,6 +397,9 @@ id_cache_publish_done:
 ; Only permanent E-window roots can have cached entries. Invalidate this
 ; namespace, preserving other live namespaces and switched-window roots.
 id_cache_reset_namespace:
+    LD A,(ID_CACHE_LIVE)
+    OR A
+    RET Z
     PUSH IX
     POP DE
     LD A,D
@@ -409,12 +431,22 @@ id_cache_reset_namespace_no_carry:
     DJNZ id_cache_reset_namespace_next
     RET
 id_cache_reset:
+    ; Only tags determine validity; payload bytes may be from a prior boot.
     LD HL,ID_CACHE
-    LD DE,ID_CACHE+1
-    LD BC,ID_CACHE_BYTES-1
+    LD B,64
+id_cache_reset_tag:
     LD (HL),0
-    LDIR
+    INC HL
+    LD (HL),0
+    LD A,L
+    ADD A,15
+    LD L,A
+    JR NC,id_cache_reset_tag_next
+    INC H
+id_cache_reset_tag_next:
+    DJNZ id_cache_reset_tag
     XOR A
+    LD (ID_CACHE_LIVE),A
     RET
 ; ID_KEY and IX namespace -> IY entry. Entries are 16 bytes:
 ; namespace:u16, ID:u32, page:u16, offset:u16, reserved:6.
@@ -451,46 +483,77 @@ id_cache_forget:
 id_cached_get:
     LD (ID_KEY),HL
     LD (ID_KEY+2),DE
-    PUSH IY
-    CALL id_cache_slot
-    ; Namespace addresses identify stable roots only in the permanent E
-    ; window. A root in a switched window must be read from its current page.
+    PUSH IX
+    POP BC
     LD A,B
     AND 0xF0
     CP 0xE0
-    JP NZ,id_cache_uncached
-    LD A,(IY+0)
+    JP NZ,id_dir_get
+    ; Read contiguous fields through HL. Keep DE as the original high ID.
+    LD A,L
+    XOR C
+    AND 63
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+    LD L,A
+    AND 3
+    ADD A,0xF1
+    LD H,A
+    LD A,L
+    AND 0xF0
+    LD L,A
+    LD A,(HL)
     CP C
-    JR NZ,id_cache_miss
-    LD A,(IY+1)
+    JR NZ,id_cache_plain_miss
+    INC HL
+    LD A,(HL)
     CP B
-    JR NZ,id_cache_miss
-    LD HL,(ID_KEY)
-    LD A,(IY+2)
-    CP L
-    JR NZ,id_cache_miss
-    LD A,(IY+3)
-    CP H
-    JR NZ,id_cache_miss
-    LD HL,(ID_KEY+2)
-    LD A,(IY+4)
-    CP L
-    JR NZ,id_cache_miss
-    LD A,(IY+5)
-    CP H
-    JR NZ,id_cache_miss
-    LD L,(IY+6)
-    LD H,(IY+7)
-    LD E,(IY+8)
-    LD D,(IY+9)
-    POP IY
+    JR NZ,id_cache_plain_miss
+    INC HL
+    LD BC,(ID_KEY)
+    LD A,(HL)
+    CP C
+    JR NZ,id_cache_plain_miss
+    INC HL
+    LD A,(HL)
+    CP B
+    JR NZ,id_cache_plain_miss
+    INC HL
+    LD A,(HL)
+    CP E
+    JR NZ,id_cache_plain_miss
+    INC HL
+    LD A,(HL)
+    CP D
+    JR NZ,id_cache_plain_miss
+    INC HL
+    LD C,(HL)
+    INC HL
+    LD B,(HL)
+    INC HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    LD H,B
+    LD L,C
     XOR A
     RET
+id_cache_plain_miss:
+    PUSH IY
+    LD A,L
+    AND 0xF0
+    LD L,A
+    PUSH HL
+    POP IY
 id_cache_miss:
     LD HL,(ID_KEY)
     LD DE,(ID_KEY+2)
     CALL id_dir_get
     JR C,id_cache_return
+    LD A,1
+    LD (ID_CACHE_LIVE),A
     PUSH HL
     PUSH DE
     LD (IY+6),L
@@ -570,6 +633,9 @@ id_temp_not_current:
     OR A
     RET
 id_temp_publish:
+    LD A,(ID_START)
+    CP 4
+    RET Z
     CALL id_temp_namespace
     RET NZ
     LD HL,ID_PATH+18
@@ -633,7 +699,7 @@ ID_GROW_COUNT EQU 0xF50E
 ID_OLD_START EQU 0xF50F
 ID_PREFIX EQU 0xF510
 ID_OLD_CHILD EQU 0xF514
-ID_GROWN EQU 0xF518
+ID_GROWN EQU 0xF530
 ID_DESIRED_START EQU 0xF524
 ID_GROW_DEPTH EQU 0xF525
 ID_SHRINK_KEY EQU 0xF526

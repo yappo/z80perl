@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Bounded, read-only display of ABI 25. A CPU pause can interrupt a four-byte
+// Bounded, read-only display of ABI 26. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;
@@ -32,6 +32,8 @@ export function createDisplayReader(memory,symbols,{maxBytes=262144,maxSteps=819
   function scan(space){const rows=[],seen=new Set();let complete=true;
     attempt(()=>{function walk(p,depth,key){
       if(p.page===65535)return;
+      if(depth===4){if(rows.length>=maxRows)throw Error('Record display limit reached');
+        const r={id:key,...p,bytes:read(p.page,p.offset,sizes[space]??32)};rows.push(r);cache.set(space+':'+key,r);return;}
       const identity=p.page*4096+p.offset;if(seen.has(identity))throw Error('Partial directory: repeated node');seen.add(identity);
       const b=read(p.page,p.offset,1024);
       for(let i=0;i<256;i++){const next=pointer(b,i*4);if(next.page===65535)continue;

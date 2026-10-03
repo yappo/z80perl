@@ -284,11 +284,22 @@ compile32_release_source:
     JP buf_release
 
 compile32_clear_sem:
-    LD HL,CC32_SEM
-    LD DE,CC32_SEM+1
-    LD BC,27
-    LD (HL),0
-    LDIR
+    ; Fixed 28-byte result: word stores avoid 27 repeated LDIR iterations.
+    LD HL,0
+    LD (CC32_SEM+0),HL
+    LD (CC32_SEM+2),HL
+    LD (CC32_SEM+4),HL
+    LD (CC32_SEM+6),HL
+    LD (CC32_SEM+8),HL
+    LD (CC32_SEM+10),HL
+    LD (CC32_SEM+12),HL
+    LD (CC32_SEM+14),HL
+    LD (CC32_SEM+16),HL
+    LD (CC32_SEM+18),HL
+    LD (CC32_SEM+20),HL
+    LD (CC32_SEM+22),HL
+    LD (CC32_SEM+24),HL
+    LD (CC32_SEM+26),HL
     XOR A
     RET
 ; HL=new Bison state. State changes only after successful frame publication.
@@ -379,6 +390,40 @@ compile32_previous_ready:
 ; Semantic action has succeeded. Remove its RHS and recover the state for
 ; Bison's goto lookup; CC32_SEM remains the result to push after that lookup.
 compile32_reduce_end:
+    LD A,(PS32_SPILLED)
+    OR A
+    JR NZ,compile32_reduce_paged
+    LD HL,(CC32_RHS+2)
+    LD A,H
+    OR L
+    JP NZ,compile32_stack_error
+    LD HL,(CC32_RHS)
+    LD A,H
+    OR L
+    JP Z,compile32_stack_error
+    LD DE,(PS32_CACHE)
+    OR A
+    SBC HL,DE
+    JR C,compile32_reduce_inline
+    JP NZ,compile32_stack_error
+compile32_reduce_inline:
+    ADD HL,DE
+    LD (PS32_CACHE),HL
+    DEC HL
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    LD DE,PS32_INLINE
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    LD (CC32_STATE),DE
+    XOR A
+    RET
+compile32_reduce_paged:
     LD HL,(CC32_RHS)
     LD DE,(CC32_RHS+2)
     LD A,H
@@ -514,6 +559,32 @@ parser_stack32_publish:
     XOR A
     RET
 parser_stack32_append:
+    LD A,(PS32_SPILLED)
+    OR A
+    JR NZ,parser_stack32_append_general
+    LD HL,(PS32_CACHE+2)
+    LD A,H
+    OR L
+    JP NZ,compile32_stack_error
+    LD HL,(PS32_CACHE)
+    LD A,H
+    OR A
+    JP NZ,compile32_stack_error
+    LD A,L
+    CP 16
+    JR NC,parser_stack32_append_general
+    LD (PS32_INDEX),HL
+    LD DE,0
+    LD (PS32_INDEX+2),DE
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    LD DE,PS32_INLINE
+    ADD HL,DE
+    JR parser_stack32_write
+parser_stack32_append_general:
     CALL parser_stack32_prepare
     RET C
     LD HL,PS32_CACHE
@@ -588,6 +659,7 @@ parser_stack32_grown:
 parser_stack32_room:
     CALL parser_stack32_address
     RET C
+parser_stack32_write:
     LD DE,(CC32_NEW_STATE)
     LD (HL),E
     INC HL
@@ -600,7 +672,35 @@ parser_stack32_room:
     EX DE,HL
     LD HL,CC32_SEM
     LD BC,28
-    LDIR
+    ; Fixed frame payload: LDI costs 16 T-states per byte, LDIR repeats in 21.
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
+    LDI
     LD HL,PS32_CACHE
     INC (HL)
     JR NZ,parser_stack32_append_done

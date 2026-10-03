@@ -73,7 +73,7 @@ fold32_check:
 fold32_check_op:
     LD HL,(CC32_FOLD_CURSOR)
     LD DE,(CC32_FOLD_CURSOR+2)
-    CALL op32_view
+    CALL draft32_view
     RET C
     PUSH HL
     LD DE,4
@@ -476,7 +476,7 @@ fold32_select_copy:
     RET
 ; DE:HL OP -> A=1 and borrowed literal ID, A=0 for a nonconstant.
 fold32_const_operand:
-    CALL op32_view
+    CALL draft32_view
     RET C
     LD A,(HL)
     CP 1
