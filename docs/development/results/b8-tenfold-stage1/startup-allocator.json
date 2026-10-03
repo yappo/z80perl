@@ -1,0 +1,129 @@
+{
+  "purpose": "Startup and allocation changes only; instrumented wall time is not a performance result. Nested call durations overlap.",
+  "imageSha256": "5c9957dc416ee889b5f0a841d71b87e205a039010c5e57c0c92d4dc3673e6e4c",
+  "sourceSha256": "3268841ccb1f8ba3e8ff52dcac47afdc0d9b8d83757aa11b3c4c229986ee56e4",
+  "ramPages": 256,
+  "totalTstates": 6823528,
+  "calls": [
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65520,
+      "returnPc": 633,
+      "start": 44028,
+      "tstates": 21532
+    },
+    {
+      "name": "MM_INIT",
+      "phase": 0,
+      "sp": 65522,
+      "returnPc": 8283,
+      "start": 43774,
+      "tstates": 22866
+    },
+    {
+      "name": "ID_CACHE_RESET_NAMESPACE",
+      "phase": 0,
+      "sp": 65508,
+      "returnPc": 1630,
+      "start": 67211,
+      "tstates": 4502
+    },
+    {
+      "name": "ID_CACHE_RESET_NAMESPACE",
+      "phase": 0,
+      "sp": 65508,
+      "returnPc": 1630,
+      "start": 72856,
+      "tstates": 4502
+    },
+    {
+      "name": "ID_CACHE_RESET_NAMESPACE",
+      "phase": 0,
+      "sp": 65508,
+      "returnPc": 1630,
+      "start": 78522,
+      "tstates": 4502
+    },
+    {
+      "name": "ID_CACHE_RESET_NAMESPACE",
+      "phase": 0,
+      "sp": 65502,
+      "returnPc": 1630,
+      "start": 85635,
+      "tstates": 4502
+    },
+    {
+      "name": "ID_CACHE_RESET_NAMESPACE",
+      "phase": 0,
+      "sp": 65502,
+      "returnPc": 1630,
+      "start": 91214,
+      "tstates": 4502
+    },
+    {
+      "name": "ID_CACHE_RESET_NAMESPACE",
+      "phase": 0,
+      "sp": 65502,
+      "returnPc": 1630,
+      "start": 96665,
+      "tstates": 4502
+    },
+    {
+      "name": "ID_CACHE_RESET_NAMESPACE",
+      "phase": 0,
+      "sp": 65498,
+      "returnPc": 1630,
+      "start": 102276,
+      "tstates": 4502
+    },
+    {
+      "name": "ID_CACHE_RESET_NAMESPACE",
+      "phase": 0,
+      "sp": 65498,
+      "returnPc": 1630,
+      "start": 108040,
+      "tstates": 4502
+    },
+    {
+      "name": "ID_CACHE_RESET_NAMESPACE",
+      "phase": 0,
+      "sp": 65502,
+      "returnPc": 1630,
+      "start": 114427,
+      "tstates": 4502
+    },
+    {
+      "name": "ID_CACHE_RESET_NAMESPACE",
+      "phase": 0,
+      "sp": 65502,
+      "returnPc": 1630,
+      "start": 120824,
+      "tstates": 4502
+    }
+  ],
+  "phases": [
+    {
+      "phase": 0,
+      "tstates": 522172
+    },
+    {
+      "phase": 1,
+      "tstates": 1224270
+    },
+    {
+      "phase": 2,
+      "tstates": 5491857
+    },
+    {
+      "phase": 3,
+      "tstates": 6116383
+    },
+    {
+      "phase": 4,
+      "tstates": 6799519
+    }
+  ],
+  "stdoutSha256": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

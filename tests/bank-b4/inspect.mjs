@@ -1,15 +1,8 @@
+import {lookupDirectory} from '../../tools/shared/bank-directory.mjs';
 // Read-only inspection of published software records; no mapping or execution.
 export const u32=(bytes,at=0)=>new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(at,true);
 const pointer=(bytes,at=0)=>({page:bytes[at]|bytes[at+1]<<8,offset:bytes[at+2]|bytes[at+3]<<8});
-const directory=(memory,root,key)=>{
-  let p=root;
-  for(const shift of [24,16,8,0]){
-    if(p.page===65535)throw Error(`Missing directory entry ${key}`);
-    p=pointer(memory.peekPhysical(p.page,p.offset+((key>>>shift)&255)*4,4));
-  }
-  if(p.page===65535)throw Error(`Missing object ${key}`);
-  return p;
-};
+const directory=(memory,root,key)=>lookupDirectory((...args)=>memory.peekPhysical(...args),root,key);
 export function record(f,namespace,id,size=32){
   const p=directory(f.memory,pointer(f.memory.peekCpu(f.symbols[namespace],4)),id);
   return f.memory.peekPhysical(p.page,p.offset,size);
