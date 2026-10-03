@@ -2,7 +2,7 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**メモリ基盤B0〜B7と前回のB8の機能検証を完了し、10倍の速度向上へ向けた追加改善を実装中。標準CLI/Webは新しい管理形式のABI27へ移行して検証中。** [現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)、[B8改善と検証](docs/development/bank-b8.md)、[B7受け入れ記録](docs/development/bank-b7.md)を参照。Z80で解析から実行まで行う。
+**メモリ基盤B0〜B7とB8の追加高速化・最終検証を完了しました。標準入口はABI27です。** [完了レポート](docs/development/b8-completion.md)、[現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)を参照。Z80で解析から実行まで行う。
 
 my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。将来の対象は **Class::Accessor::Lite 0.08（C::A::L）**。原本はまだ動かず、[M22以降の計画](docs/post-m21-implementation-plan.md)は未着手。strict/warningsは後段の目標。
 
@@ -20,7 +20,7 @@ npm start
 
 既定RAMは256ページ（1 MiB）、実行上限は10億T-state。長い反復やsortには上限を増やす。「解析まで」「次のOP」「1 T-state」で止めて観測できる。表示は量を制限した部分結果であり、途中状態と完全な所有権検査を区別する。
 
-B7では容量を広げた代償として、同じ代表5入力のCPU T-stateが旧配置の約19〜42倍になった。B8の同一7入力ではB7比約1.57〜11.64倍に改善したが、全入力10倍の目標は未達である。同じホストで順次測った実時間は約1.61〜12.18倍に改善した。総T-stateと実時間は別々の指標である。入力と解析・実行別の実測は[B8の性能表](docs/development/bank-b8.md#7入力のt-state測定)を参照。
+B7では容量を広げた代償として、代表5入力の総T-stateが旧配置の約19〜42倍になった。B8の追加改善後、固定7入力はB7比で総T-stateが約4.37〜71.56倍、同じホストの実時間が約4.40〜71.02倍に改善した。全1,706原本でも総T-stateの増加はなく、改善の中央値は4.51倍だった。入力ごとの違い、旧配置との比較、残る管理費用は[完了レポート](docs/development/b8-completion.md)を参照。
 
 「機械を保存」は対応する命令境界でCPU・メモリ・入力位置をJSONへ保存する。「機械を復帰」は同じimageで再開し、「電源リセット」はCPUと入力を先頭へ戻す。「実行記録」は読取り専用の観測記録。実ブラウザで確認した範囲と制約は[B6記録](docs/development/bank-b6.md)を参照。
 

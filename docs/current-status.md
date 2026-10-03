@@ -1,19 +1,19 @@
 # 現在の実装と記録の入口
 
-更新: **承認されたB8の追加改善を実装中。** [設計と実施順序](b8-tenfold-plan.md)、[追加改善の開発記録](development/bank-b8-tenfold.md)を参照する。ABI27で管理表・解析領域・パッド位置・IV更新・完成PVの受渡しを変更し、標準CLI/Webと表示・検査も含めて検証している。単純な比較式の安定マージソート、ホストの状態取得とWorker実行区間の改善も接続した。一般の比較ブロックもPerl 5.44.0の並べ替え手順へ移した。残る解析・管理処理の費用と、全入力の10倍の受け入れは継続中。前回のB8の受け入れ結果（ABI24）と今回の途中結果は区別する。入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。
+更新: **B8の追加高速化と最終検証を完了。ABI27/image `0cd712e1`が標準入口。** [完了レポート](development/b8-completion.md)と[保存成果](development/results/b8-final/README.md)を参照。標準入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。
 
-追加改善のstage48はABI27/image `0cd712e1`。文字列更新、変数名の再利用、ページ全体の初期化を改善した。集中190件・解析中の保存復帰1件・CLI/Web26件と固定7原本を確認し、全bank1,980件・分割ROM249件が成功した。短い式4.52倍、文字列更新6.12倍、クロージャ4.37倍であり、10倍目標への改善は続行する。理由はD154〜D156、詳細は[開発記録](development/bank-b8-tenfold.md)。
+別checkoutの4,452試験が成功し、65生成物・35 ROMページ・実行用ソース1,006ファイルの一致を確認した。全1,706原本はB7と完全一致1,698件、参照識別番号の差2件、Perlに合わせたsortの比較回数の変更6件で、説明できない差は0件。容量17原本と固定性能7入力の出力・終了状態・所有関係も確認した。
 
-追加改善のstage38はABI27/image `7d0a5f23`、全bank1,948件・分割ROM243件・CLI/Web26件が成功。固定7原本の出力・終了状態・所有関係、追加63原本のB7との出力・終了状態を確認した。一般のsortの比較順と入れ子での保存復帰、単一戻り値の受け渡しを改善した。[今回の途中成果](development/results/b8-tenfold-sort-continuation/README.md)に根拠を保存する。10倍目標を満たす固定原本は4/7であり、全体の完了ではない。
+固定7入力は総T-stateでB7比4.37〜71.56倍、同じホストの実時間で4.40〜71.02倍に改善した。全1,706原本の総T-stateは1.81〜43.48倍、中央値4.51倍で、増加した入力は0件。固定Perlとの完全一致1,516件・参照識別番号の差2件・相違/参照未完了188件を区別する。追加の最適化は終了し、M22以降とmergeは次の指示を待つ。
 
-追加改善のstage29はABI26/image `63cebb49`、全bank1,880件・分割ROM243件・CLI/Web26件が成功。固定7原本は4原本が総T-stateの10倍目標を満たし、短い式・substr更新・クロージャは続行する。[途中成果](development/results/b8-tenfold-known-rom/README.md)に、追加63原本の比較（B7と出力・終了一致、速度低下0件、2.52〜79.53倍）と各試作の失敗も保存した。
+追加改善の途中版（stage29・stage38）やABI24のB8初版の結果は、[開発記録](development/bank-b8-tenfold.md)と各保存成果に残している。現在の処理系の版や検証結果には合算しない。
 
 ## 今読む文書
 
 | 知りたいこと | 入口 |
 |---|---|
-| 全入力10倍へ進める方法 | [B8続行案](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。実装・検証を開始 |
-| 今回の実装・検証・残る作業 | [B8改善と検証](development/bank-b8.md) / [B7受け入れ記録](development/bank-b7.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
+| 今回の実装・検証・残る制約 | [B8完了レポート](development/b8-completion.md) / [B7受け入れ記録](development/bank-b7.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[今回の契約変更](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
@@ -42,7 +42,7 @@
 
 ## 現在の進行
 
-ユーザーの自律実施指定に従い、B1〜B7の実装・検証・記録を完了した。その後の指示でB8の既存改善、機能検証、成果の保存を完了した。さらに「未達ではなく、達成する方法を検討」という指示を受け、全入力10倍へ向けた[続行案](b8-tenfold-plan.md)を調査・記録した。その案はユーザーが承認済みであり、Z80実装と標準CLI/Webへの接続を進めている。既存のB8は通常コミット `c90346b` で[PR #2](https://github.com/yappo/z80perl/pull/2)へ反映済み。ブランチは`codex/memory-controller`。M22以降とPRのmergeは今回の範囲に含めない。
+B0〜B7とB8の追加改善・最終検証を完了した。最終機械語の実装は `ce6f84a`、成果は[PR #2](https://github.com/yappo/z80perl/pull/2)で管理する。ブランチは`codex/memory-controller`。M22以降とPRのmergeは今回の範囲に含めない。
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
@@ -54,17 +54,19 @@
 | B5 | ABI24で追加51件・関連210件、長いソース/3単位/未完了parserへの復帰を検証。[記録](development/bank-b5.md) / [保存成果](development/results/bank-b5/README.md) |
 | B6 | 標準CLI/Web、bounded観測、命令境界保存。23件+関連74件と実ブラウザの確認範囲を[記録](development/bank-b6.md)・[保存成果](development/results/bank-b6/README.md)へ保存 |
 | B7 | 新checkoutの4,105試験・59生成物と33 ROMページの一致、旧容量17原本・性能7入力が成功。全1,706原本の未解決の移行差は0。[記録](development/bank-b7.md)。実ブラウザ/CLIの統合例は全観測一致、固定Perlとも出力一致 |
-| B8 | 選択済みの窓の再利用、専用値スタック、parser frameと引用文字の連続処理、常駐ROM配置を実装。別checkoutの全4,129件、59生成物・31 ROMページ・955実行入力ファイルの一致、性能7入力・容量17入力・実ブラウザを確認。全1,706原本でB7との出力・終了状態が完全一致。総T-state約1.57〜11.64倍、実時間約1.61〜12.18倍改善。全入力10倍は未達。[設計](memory-bank-b8.md) / [記録](development/bank-b8.md) |
+| B8初版（ABI24。当時の結果） | 選択済みの窓の再利用、専用値スタック、parser frameと引用文字の連続処理、常駐ROM配置を実装。別checkoutの全4,129件、59生成物・31 ROMページ・955実行入力ファイルの一致、性能7入力・容量17入力・実ブラウザを確認。全1,706原本でB7との出力・終了状態が完全一致。総T-state約1.57〜11.64倍、実時間約1.61〜12.18倍改善。全入力10倍は未達。[設計](memory-bank-b8.md) / [記録](development/bank-b8.md) |
 
-B8の[保存成果](development/results/bank-b8/README.md)に最終版の原本比較・測定・再構築・失敗履歴を残した。固定Perlとの分類はB7と同じ1,510一致・識別子の差2・相違/参照未完了194である。
+B8追加改善（ABI27）は、冒頭の最終検証結果と[保存成果](development/results/b8-final/README.md)を参照する。
 
-B8の標準imageはABI24、31物理ROMページ、常駐部7,829 Bである。B7の33ページの受け入れ記録は当時の結果として残す。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
+B8初版の[保存成果](development/results/bank-b8/README.md)には、その時点の原本比較・測定・再構築・失敗履歴を残した。当時の固定Perlとの分類はB7と同じ1,510一致・識別子の差2・相違/参照未完了194だった。
+
+現在の標準imageはABI27、35物理ROMページ、常駐部8,014 Bである。B8初版のABI24・31ページ・常駐部7,829 Bは当時の記録である。B7の33ページの受け入れ記録は当時の結果として残す。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
 
 B7では、旧容量制限17原本と性能測定7入力が固定Perlと一致し、所有者検査にも成功した。同一の代表5入力は、旧ABI21に対して総T-stateが約19.07〜42.11倍である。65,537 BのPVを解析した入力の動的RAMピークは360,448 Bだった。新checkoutの4,105試験と生成物一致、全1,706原本の比較を完了した。移行前との出力・終了一致1,703件、参照の識別子の差2件、旧誤りの修正1件で、未解決の移行差は0。固定Perlは一致1,510件、識別子の差2件、相違/参照未完了194件で、全互換とは扱わない。測定の定義と生結果への入口は[B7記録](development/bank-b7.md)を参照する。
 
 最終の[保存成果](development/results/bank-b7/README.md)に原本・測定・再構築・初回失敗の記録を残した。実ブラウザのファイル選択による復帰とdownload完了は未確認で、CLI/共有codec/Workerの検証済み範囲と区別する。
 
-B4の各imageの試験件数・途中の不具合・性能は[B4記録](development/bank-b4.md)と[保存成果](development/results/bank-b4/README.md)に残す。過去のimageでの成功数を、現在のABI24の結果へ繰り越さない。
+B4の各imageの試験件数・途中の不具合・性能は[B4記録](development/bank-b4.md)と[保存成果](development/results/bank-b4/README.md)に残す。過去のimageでの成功数を、現在のABI27の結果へ繰り越さない。
 
 直前の言語仕様はPR #1からmain `56ccc34`へ統合済み。修正の最終結果は[対応結果](reviews/z80perl-2026-09-29/completion.md)。メモリ基盤の目的・範囲と完了条件は[設計](perl-computer-memory-controller.md)・[実施計画](memory-bank-plan.md)を参照する。
 
@@ -72,7 +74,7 @@ B4の各imageの試験件数・途中の不具合・性能は[B4記録](developm
 
 - `npm start`: 現行処理系のWeb console。実行上限を入力できる。
 - `npm test`: CPU/ASM、現行処理系、統合例、B0試作と新しいbank経路の回帰。
-- `npm run build:bank` / `node tools/bank/run.mjs 'print 7;'`: ABI24の構築と実ソース実行。
+- `npm run build:bank` / `node tools/bank/run.mjs 'print 7;'`: 現行ABIの構築と実ソース実行。
 - `npm run test:bank`: 新しい装置・管理部品・parser/runopsと分割ROMの試験。
 - `npm run test:bank-b0`: Z80によるメモリバンク試作の検証。
 - `node tools/bank/cli.mjs`: 標準CLI。名前付きの複数ソース、構成、観測JSON、保存/復帰に対応。

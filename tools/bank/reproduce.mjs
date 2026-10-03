@@ -69,7 +69,8 @@ try{
  }
  run('all-tests','npm',['test'],checkout);
  const files=['image.json','runtime.json','compiler-tables.json','compiler-table-readers.inc','compiler-actions.inc','resident.bin','resident.sym','resident.lst'];
- for(let i=0;i<14;i++)for(const ext of ['bin','sym','lst'])files.push(`kernel-${i}.${ext}`);
+ const sectionCount=JSON.parse(fs.readFileSync('build/bank/runtime/image.json')).kernel.sections.length;
+ for(let i=0;i<sectionCount;i++)for(const ext of ['bin','sym','lst'])files.push(`kernel-${i}.${ext}`);
  const deterministic=files.map(f=>'bank/runtime/'+f).concat(['m20/parser-tables.bin','m20/parser-tables.inc','m20/parser-actions.inc','m20/parser-readers.inc','m20/parser-report.json','m20/parser.output','web/app.js','web/worker.js','web/session.mjs']);
  report.artifacts=Object.fromEntries(deterministic.map(file=>{const a=hash('build/'+file),b=hash(path.join(checkout,'build',file));assert.equal(b,a,'Reproduction mismatch: '+file);return [file,{sha256:a,identical:true}];}));
  const original=JSON.parse(fs.readFileSync('build/bank/runtime/image.json')),fresh=JSON.parse(fs.readFileSync(path.join(checkout,'build/bank/runtime/image.json')));
