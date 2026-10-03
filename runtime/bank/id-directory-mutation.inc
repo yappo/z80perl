@@ -115,7 +115,7 @@ id_enter:
     JP Z,id_invalid
 id_begin:
     CALL id_load_header
-    JR NC,id_existing_header
+    JP NC,id_existing_header
     CP MM_E_ABSENT
     JP NZ,id_error
     LD A,(ID_MODE)
@@ -126,6 +126,35 @@ id_begin:
     JP C,id_error
     LD (ID_ROOT),HL
     LD (ID_ROOT+2),DE
+    CALL id_temp_namespace
+    JP Z,id_begin_sv_header
+    CALL mm_map5
+    LD HL,MM_WINDOW
+    ADD HL,DE
+    ; A one-entry directory needs no 1024-byte table. The header stores
+    ; the full key and the target directly at depth four. A second distinct
+    ; key expands through the same transactional ancestor-growth path.
+    EX DE,HL
+    LD HL,ID_VALUE
+    LD BC,4
+    LDIR
+    LD HL,ID_KEY
+    LD BC,4
+    LDIR
+    LD A,4
+    LD (DE),A
+    LD (ID_START),A
+    LD HL,ID_VALUE
+    LD DE,ID_LINK
+    LD BC,4
+    LDIR
+    LD A,1
+    LD (ID_NEW_HEADER),A
+    JP id_success
+; SVs continually create and destroy temporary values. Start with their
+; reusable leaf, so rollback does not leave new table capacity behind and
+; repeated two-to-one transitions do not allocate the same table again.
+id_begin_sv_header:
     CALL mm_map5
     LD HL,MM_WINDOW
     ADD HL,DE
@@ -149,15 +178,30 @@ id_begin:
     LD (ID_BLOCK+2),HL
     LD A,1
     LD (ID_NEW_HEADER),A
-    JR id_begin_walk
+    JP id_begin_walk
 id_existing_header:
     CALL id_prefix_match
-    JR Z,id_begin_walk
+    JR Z,id_matching_header
     LD A,(ID_MODE)
     CP 1
     JP NZ,id_absent
     CALL id_grow_header
     JP C,id_put_failed_header
+    JR id_begin_walk
+id_matching_header:
+    LD A,(ID_START)
+    CP 4
+    JR NZ,id_begin_walk
+    LD A,(ID_MODE)
+    CP 1
+    JP Z,id_exists
+    CP 2
+    JP Z,id_prune_header
+    LD HL,ID_BLOCK
+    LD DE,ID_LINK
+    LD BC,4
+    LDIR
+    JP id_success
 id_begin_walk:
     LD A,(ID_START)
     LD (ID_DEPTH),A
@@ -534,7 +578,8 @@ id_shrink_root:
     JP C,id_error
     LD A,(ID_START)
     CP 3
-    JP Z,id_success
+    JP NC,id_success
+id_shrink_scan_begin:
     LD HL,(ID_BLOCK)
     CALL mm_map5
     LD HL,(ID_BLOCK+2)
@@ -601,3 +646,16 @@ id_shrink_scan_next:
     CALL mm_small_free
     JP C,id_error
     JP id_shrink_root
+
+; id_remove has proved the namespace will have exactly one live entry.
+; Release its last table too. Raw buffer-page roots do not use namespace
+; counters and keep the generic prune path until they become empty.
+id_compact_single:
+    CALL mm_get5
+    PUSH HL
+    CALL id_load_header
+    JP C,id_error
+    LD A,(ID_START)
+    CP 4
+    JP Z,id_success
+    JP id_shrink_scan_begin

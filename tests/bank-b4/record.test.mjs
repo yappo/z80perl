@@ -27,7 +27,7 @@ for(const pages of [18,19,20])test(`managed record creation with ${pages} RAM pa
   const f=allocatorFixture(`LD HL,${pages}\nCALL mm_init\nCALL mm_small_init\nLD IX,0xE800\nLD HL,24\nCALL record_init
 CALL record_new\nOUT (0xF0),A\nJR C,done\nCALL record_delete\nJP C,failed
 done:\nXOR A\nOUT (0xF2),A\nHALT\nfailed:\nOUT (0xF2),A`,{pages,extraIncludes:['record.inc']});
-  f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);assert.deepEqual(f.machine.stdout,[pages<20?1:0]);
+  f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);assert.deepEqual(f.machine.stdout,[pages<19?1:0]);
   assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),pages-17);assert.equal(word(f.memory,0xE800),65535);
 });
 

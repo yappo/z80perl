@@ -45,11 +45,15 @@ XOR A\nOUT (0xF2),A\nHALT\nwrong_byte:\nLD A,99\nfailed:\nOUT (0xF2),A`,{pages:3
 });
 
 test('short buffer allocation may reuse existing slots when there are no whole free pages',()=>{
+  const allocate=at=>`LD HL,64\nLD DE,0\nCALL buf_new\nJP C,failed\nLD (${at}),HL\nLD (${at}+2),DE`;
+  const release=at=>`LD HL,(${at})\nLD DE,(${at}+2)\nCALL buf_release\nJP C,failed`;
   const f=allocatorFixture(`LD HL,21\nCALL mm_init\nCALL mm_small_init\nCALL buf_init
-LD HL,64\nLD DE,0\nCALL buf_new\nJP C,failed
-LD HL,(MM_FREE_COUNT)\nLD (0xE800),HL
-LD HL,64\nLD DE,0\nCALL buf_new\nJP C,failed
-LD HL,(MM_FREE_COUNT)\nLD (0xE802),HL
+${allocate('0xE810')}\nLD HL,(MM_FREE_COUNT)\nLD (0xE800),HL
+${allocate('0xE814')}\nLD HL,(MM_FREE_COUNT)\nLD (0xE802),HL
+${allocate('0xE818')}\nLD HL,(MM_FREE_COUNT)\nLD (0xE804),HL
+${release('0xE810')}\n${release('0xE814')}\n${release('0xE818')}
 XOR A\nOUT (0xF2),A\nHALT\nfailed:\nOUT (0xF2),A`,{pages:21});
-  f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);assert.equal(word(f.memory,0xE800),0);assert.equal(word(f.memory,0xE802),0);
+  f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);
+  assert.equal(word(f.memory,0xE800),1);assert.equal(word(f.memory,0xE802),0);assert.equal(word(f.memory,0xE804),0);
+  assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),4);
 });

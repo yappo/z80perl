@@ -35,6 +35,9 @@ id_alloc_forget_done:
     POP HL
     RET
 id_alloc_publish:
+    LD A,(ID_START)
+    CP 4
+    RET Z
     CALL id_temp_namespace
     RET Z
     PUSH IY

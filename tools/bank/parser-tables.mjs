@@ -19,9 +19,16 @@ export function parserTables(firstPage,{source=fs.readFileSync('build/m20/parser
   if(firstPage+count>0x10000)throw Error('Parser ROM page overflow');
   const constants=Object.entries({...report.constants,...report.tokens}).map(([name,value])=>`${name} EQU ${value}`);
   const reader=[...constants];
-  for(const [name,t] of Object.entries(tables))reader.push(`table32_${name}:`,
-    `LD DE,${t.length}`,'PUSH HL','OR A','SBC HL,DE','POP HL','JP NC,mm_range',
-    `LD DE,${t.offset%4096}`,`LD BC,${firstPage+Math.floor(t.offset/4096)}`,'JP table32_word');
+  for(const [name,t] of Object.entries(tables)){
+    reader.push(`table32_${name}:`,
+      `LD DE,${t.length}`,'PUSH HL','OR A','SBC HL,DE','POP HL','JP NC,mm_range');
+    const offset=t.offset%4096,page=firstPage+Math.floor(t.offset/4096);
+    // The checked index cannot cross a page for these arrays. Emit the
+    // proven constant page directly; larger arrays keep the general reader.
+    if(offset+t.length*2<=4096)reader.push('ADD HL,HL',`LD DE,${0x4000+offset}`,
+      'ADD HL,DE','EX DE,HL',`LD HL,${page}`,'JP table32_resolved');
+    else reader.push(`LD DE,${offset}`,`LD BC,${page}`,'JP table32_word');
+  }
   const metadata={generator:report.generator,grammar:report.grammar,grammarSha256:report.grammarSha256,
     firstPage,pageCount:count,bytes:data.length,encoding:'signed16-le',tables,
     sha256:createHash('sha256').update(Uint8Array.from(data)).digest('hex')};

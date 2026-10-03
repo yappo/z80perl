@@ -15,7 +15,7 @@ const groups=[
   ['source-reader','lexer-storage','lexer','quote-lexer'],
   ['semantic-action-table','semantic-core','compiler-engine','compiler-symbols','compiler-pad-layout','semantic-variables','compiler-scope','compiler-tree','semantic-control','semantic-expressions'],
   ['compiler-value-context','semantic-lists','semantic-collections','semantic-references','semantic-strings','semantic-foreach','semantic-list-operators','compiler-sort'],
-  ['compiler-functions','semantic-subroutines','compiler-folding','compiler-integer-draft','compiler-constant-sub'],
+  ['compiler-functions','semantic-subroutines','compiler-folding','compiler-integer-draft','compiler-inline-integer','compiler-constant-sub'],
   ['compiler-work','compiler-collect'],
   ['machine-entry','machine-diagnostic'],
   ['id-directory-mutation','id-record-cache-mutation'],

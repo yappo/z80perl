@@ -31,7 +31,7 @@ fold32_binary_draft:
 fold32_draft_ready:
     XOR A
     LD (CC32_FOLD_TOKEN_OWNER),A
-    CALL fold32_integer
+    CALL draft32_binary_result
     RET C
     LD A,1
     OR A
@@ -74,6 +74,8 @@ fold32_draft_value:
     CALL op32_view
     RET C
     LD A,(HL)
+    CP O32_DRAFT_IV
+    JR Z,fold32_draft_inline
     CP 1
     JR NZ,fold32_draft_skip
     LD DE,16
@@ -90,6 +92,15 @@ fold32_draft_value:
     CP V32_IV
     JR NZ,fold32_draft_skip
     LD DE,8
+    ADD HL,DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    LD A,1
+    OR A
+    RET
+fold32_draft_inline:
+    LD DE,16
     ADD HL,DE
     LD E,(HL)
     INC HL

@@ -1,6 +1,8 @@
 # 現在の実装と記録の入口
 
-更新: **承認されたB8の追加改善を実装中。** [設計と実施順序](b8-tenfold-plan.md)、[追加改善の開発記録](development/bank-b8-tenfold.md)を参照する。ABI25で管理表・解析領域・パッド位置・IV更新・完成PVの受渡しを変更し、標準CLI/Webと表示・検査も含めて検証している。単純な比較式の安定マージソート、ホストの状態取得とWorker実行区間の改善も接続した。一般の比較ブロック、残る解析・管理処理の費用、全入力の10倍の受け入れは継続中。前回のB8の受け入れ結果（ABI24）と今回の途中結果は区別する。入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。
+更新: **承認されたB8の追加改善を実装中。** [設計と実施順序](b8-tenfold-plan.md)、[追加改善の開発記録](development/bank-b8-tenfold.md)を参照する。ABI26で管理表・解析領域・パッド位置・IV更新・完成PVの受渡しを変更し、標準CLI/Webと表示・検査も含めて検証している。単純な比較式の安定マージソート、ホストの状態取得とWorker実行区間の改善も接続した。一般の比較ブロック、残る解析・管理処理の費用、全入力の10倍の受け入れは継続中。前回のB8の受け入れ結果（ABI24）と今回の途中結果は区別する。入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。
+
+追加改善のstage20はABI26/image `cba365ac`、全bank1,861件・分割ROM243件・CLI/Web26件が成功。固定7原本は4原本が総T-stateの10倍目標を満たし、短い式・substr更新・クロージャは続行する。[途中成果](development/results/b8-tenfold-parser-storage/README.md)に、配置修正前stage19の63原本の比較と、各試作の失敗も保存した。
 
 ## 今読む文書
 

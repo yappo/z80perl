@@ -298,11 +298,11 @@ lexer32_integer_ready:
     LD A,(CC32_ERRNO)
     OR A
     JP NZ,parser32_sticky_error
-    LD BC,(CC32_LEX_NUMBER)
-    CALL sv32_make_iv
-    JP C,parser32_failed
-    CALL lexer32_constant
-    JP C,parser32_failed
+    ; INT tokens carry their signed16 bit pattern, not an allocated SV ID.
+    LD HL,(CC32_LEX_NUMBER)
+    LD (CC32_TOKEN_VALUE),HL
+    LD HL,0
+    LD (CC32_TOKEN_VALUE+2),HL
     LD A,TOK_INT
     JP lexer32_emit
 lexer32_scalar:

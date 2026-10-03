@@ -23,6 +23,7 @@ export function measureCapacity(memory,symbols) {
   const seen=new Set();
   function walk(p,depth){
    if(p.page===65535)return;
+   if(depth===4){leaf(p);return;}
    const key=p.page*4096+p.offset;if(seen.has(key))throw Error('Directory cycle');seen.add(key);
    block(p,1024,kind);directoryCounts[kind]=(directoryCounts[kind]??0)+1;
    const b=memory.peekPhysical(p.page,p.offset,1024);

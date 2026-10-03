@@ -8,7 +8,7 @@ const {linkResident}=await import('./link-resident.mjs');
 const {linkKernel}=await import('./link-kernel.mjs');
 const output=process.env.BANK_BUILD_DIRECTORY??'build/bank/runtime';
 const resident=linkResident(output);
-const image=linkKernel(resident,output);
+const image=linkKernel(resident,output,{sourceDirectory:process.env.BANK_SOURCE_DIRECTORY??'runtime/bank'});
 const boot=linkResident(output,{page:image.kernel.symbolPages.MACHINE32_BOOT,address:image.kernel.symbols.MACHINE32_BOOT});
 if(boot.symbols.BANK_CALL!==image.symbols.BANK_CALL)throw Error('Resident gateway moved after linking');
 // Keep the linked memory helpers in the permanently mapped ROM pair.

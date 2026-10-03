@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 25 inspection. This follows published physical directories;
+// Read-only ABI 26 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -12,6 +12,7 @@ export function inspectBankRecords(memory,symbols){
   const records=new Map(),visited=new Set();
   function walk(p,depth,key){
    if(p.page===65535)return;
+   if(depth===4){records.set(key,{id:key,...p,bytes:memory.peekPhysical(p.page,p.offset,sizes[name]??32)});return;}
    if(p.offset>3072)throw Error('Invalid directory position');
    const identity=p.page*4096+p.offset;
    if(visited.has(identity))throw Error('Directory cycle or shared node');visited.add(identity);
