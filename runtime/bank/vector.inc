@@ -130,12 +130,27 @@ vec_new:
     RET C
     LD (VC_ID),HL
     LD (VC_ID+2),DE
-    CALL vec_load
-    RET C
-    LD HL,(VC_WIDTH)
-    LD (VC_CACHE+12),HL
-    CALL vec_save
-    RET C
+    ; The new record is fully zeroed and has not been exposed to a caller.
+    ; Initialize its width directly, then publish the usual scratch cache.
+    CALL mm_get5
+    PUSH HL
+    LD HL,(RC_DESC)
+    CALL mm_map5
+    LD HL,(RC_DESC+2)
+    LD DE,MM_WINDOW+12
+    ADD HL,DE
+    LD DE,(VC_WIDTH)
+    LD (HL),E
+    INC HL
+    LD (HL),D
+    LD HL,(RC_DESC+2)
+    LD DE,MM_WINDOW
+    ADD HL,DE
+    LD DE,VC_CACHE
+    LD BC,16
+    LDIR
+    POP HL
+    CALL mm_map5
 vec_result:
     LD HL,(VC_ID)
     LD DE,(VC_ID+2)

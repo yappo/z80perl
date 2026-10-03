@@ -75,10 +75,14 @@ buf_new_inner:
     OR E
     JP Z,buf_overflow
 buf_new_shift:
-    LD B,12
+    ; Divide the checked u32 length by 4096: move one byte, then four bits.
+    LD L,H
+    LD H,E
+    LD E,D
+    LD D,0
+    LD B,4
 buf_new_shift_loop:
-    SRL D
-    RR E
+    SRL E
     RR H
     RR L
     DJNZ buf_new_shift_loop
@@ -123,8 +127,11 @@ buf_new_size_ok:
     LD (BF_CACHE+12),HL
     LD (BF_CACHE+14),HL
     LD HL,(BF_PAGES)
-    LD DE,0
-    LD B,12
+    LD E,H
+    LD H,L
+    LD L,0
+    LD D,0
+    LD B,4
 buf_capacity_shift:
     ADD HL,HL
     RL E

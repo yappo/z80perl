@@ -63,3 +63,9 @@ test('short lexer text needs no scratch vector identity',()=>{const {error}=toke
 for(const source of ['1','1 2 32768 65535 65536'])test(`integer tokens need no SV identity: ${source}`,()=>{
  const {error,f}=tokens(source,{prepare:set('V32_NAMESPACE+4',0)});assert.equal(error,0);
 });
+
+for(const length of [256,257])test(`comment scanning preserves a ${length}-byte pending name`,()=>{
+ const name='n'.repeat(length);
+ const {out,error}=tokens(`$${name} #comment\n;`,{maxTstates:100_000_000});
+ assert.equal(error,0);assert.deepEqual(brief(out),[['VAR',name],'SEMI','EOF']);
+});

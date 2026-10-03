@@ -25,7 +25,7 @@ sv32_clone_mode:
     JR C,sv32_clone_rollback
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    LD HL,(V32_FRESH_VIEW)
     CALL sv32_copy_into
     POP HL
     POP DE

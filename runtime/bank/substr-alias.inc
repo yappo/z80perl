@@ -41,7 +41,7 @@ substr32_new:
     JR C,substr32_new_failed
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    LD HL,(V32_FRESH_VIEW)
     LD (HL),V32_SUBSTR
     INC HL
     LD A,(SB32_FLAGS)

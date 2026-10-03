@@ -14,6 +14,7 @@ V32_TARGET EQU 0xE160
 V32_NUMBER EQU 0xE164
 V32_TEMP EQU 0xE168
 V32_ERRNO EQU 0xE16C
+V32_FRESH_VIEW EQU 0xE16E
 V32_ZERO EQU 0xE180
 V32_BYTES EQU 32
 V32_IV EQU 1
@@ -49,8 +50,17 @@ sv32_new:
     JR C,sv32_new_done
     PUSH DE
     PUSH HL
-    LD A,10
-    CALL record_view
+    ; record_new just returned this live descriptor. No intervening call
+    ; can allocate, free or remap it before initialization.
+    LD HL,(RC_DESC)
+    LD A,L
+    OUT (0x94),A
+    LD A,H
+    OUT (0x95),A
+    LD HL,(RC_DESC+2)
+    LD DE,0xA000
+    ADD HL,DE
+    LD (V32_FRESH_VIEW),HL
     LD DE,4
     ADD HL,DE
     LD (HL),1
@@ -300,7 +310,7 @@ sv32_make_iv:
     RET C
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    LD HL,(V32_FRESH_VIEW)
     LD (HL),V32_IV
     LD DE,8
     ADD HL,DE
@@ -322,7 +332,7 @@ sv32_make_rv:
     JR C,sv32_rv_failed
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    LD HL,(V32_FRESH_VIEW)
     LD (HL),V32_RV
     CALL sv32_write_target
     POP HL
@@ -347,7 +357,7 @@ sv32_make_pv:
     JR C,sv32_pv_failed
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    LD HL,(V32_FRESH_VIEW)
     LD (HL),V32_PV
     PUSH HL
     CALL sv32_write_target

@@ -151,3 +151,63 @@ bank_jump:
     EXX
     EX AF,AF'
     RET
+
+; Linker-only call between two statically selected ROM pairs.
+; CALL bank_call_known / DB target low page, caller low page / DW entry.
+; The linker proves both pages are 8002..803E and the entry is in 2000..3FFF.
+; These callers run in a complete ROM pair whose high selectors are both 80.
+; Only low selectors change; the public gate still handles arbitrary mappings.
+; Preserve main registers/results, depth checks and the CPU stack bound.
+bank_call_known:
+    EX AF,AF'
+    EXX
+    POP HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    LD C,(HL)
+    INC HL
+    LD B,(HL)
+    INC HL
+    PUSH HL
+    PUSH DE
+    LD HL,0
+    ADD HL,SP
+    LD DE,CPU_STACK_MIN+64
+    OR A
+    SBC HL,DE
+    JP C,bank_error
+    LD A,(BANK_DEPTH)
+    CP 96
+    JP NC,bank_error
+    INC A
+    LD (BANK_DEPTH),A
+    POP DE
+    LD L,D
+    LD H,0x80
+    PUSH HL
+    LD A,E
+    OUT (0x84),A
+    INC A
+    OUT (0x86),A
+    LD HL,bank_return_known
+    PUSH HL
+    PUSH BC
+    EXX
+    EX AF,AF'
+    RET
+bank_return_known:
+    EXX
+    EX AF,AF'
+    POP HL
+    LD A,L
+    OUT (0x84),A
+    INC A
+    OUT (0x86),A
+    LD A,(BANK_DEPTH)
+    DEC A
+    LD (BANK_DEPTH),A
+    EX AF,AF'
+    EXX
+    RET

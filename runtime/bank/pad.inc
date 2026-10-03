@@ -20,7 +20,7 @@ pad32_new:
     JR C,pad32_new_failed
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    LD HL,(V32_FRESH_VIEW)
     LD (HL),V32_PAD
     LD DE,8
     ADD HL,DE

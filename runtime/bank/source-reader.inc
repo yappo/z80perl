@@ -145,6 +145,15 @@ source32_consumed:
     OR A
     RET
 source32_increment:
+    ; The overwhelmingly common non-carry case needs neither a four-byte
+    ; overflow scan nor a loop. The checked slow path leaves FFFFFFFF intact.
+    LD A,(HL)
+    CP 255
+    JR Z,source32_increment_slow
+    INC (HL)
+    XOR A
+    RET
+source32_increment_slow:
     PUSH HL
     LD B,4
     LD A,255

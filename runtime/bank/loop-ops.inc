@@ -351,7 +351,7 @@ run32_iter:
     LD (X32_EXTRA+2),DE
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    LD HL,(V32_FRESH_VIEW)
     INC HL
     SET 7,(HL)
     POP HL
