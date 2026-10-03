@@ -1,6 +1,7 @@
 ; B4 growable fixed-width record vectors. Every count/index is u32.
 ; Only the first 16 descriptor bytes are read/written during operations;
-; reserved bytes stay zero from record creation.
+; reserved bytes stay zero from record creation. Only elements below length
+; are initialized; spare capacity is not readable until resize clears it.
 ; Descriptor (32): length:u32, capacity:u32, buffer_id:u32, width:u16,
 ; flags:u16, reserved:16. Width is a power of two in 1..64, so an element
 ; never crosses a page boundary. A vector owns its byte buffer, not the
@@ -354,10 +355,13 @@ vec_grow_alloc:
     LD (BF_DST_POS+2),HL
     XOR A
     LD (BF_FILL),A
-    LD HL,VC_BYTES
-    LD DE,BF_COUNT
-    LD BC,4
-    LDIR
+    ; Initialize only the requested live range. Capacity is private.
+    LD HL,(VC_COUNT)
+    LD DE,(VC_COUNT+2)
+    CALL vec_bytes
+    JP C,vec_grow_failed
+    LD (BF_COUNT),HL
+    LD (BF_COUNT+2),DE
     CALL buf_fill
     JP C,vec_grow_failed
     LD HL,(VC_CACHE+8)
@@ -412,31 +416,32 @@ vec_grow_failed:
     SCF
     RET
 vec_resize_within:
-    ; Truncating clears the removed range so later growth exposes zeroes.
+    ; Growing within capacity initializes the newly visible range, including
+    ; dirty slots from an earlier truncation. A shrink publishes only length.
     LD HL,(VC_COUNT)
     LD DE,(VC_CACHE)
     OR A
     SBC HL,DE
+    LD (VC_BYTES),HL
     LD HL,(VC_COUNT+2)
     LD DE,(VC_CACHE+2)
     SBC HL,DE
-    JP NC,vec_store_length
-    LD HL,(VC_COUNT)
-    LD DE,(VC_COUNT+2)
+    JP C,vec_store_length
+    LD (VC_BYTES+2),HL
+    LD DE,(VC_BYTES)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,vec_store_length
+    LD HL,(VC_CACHE)
+    LD DE,(VC_CACHE+2)
     CALL vec_bytes
     RET C
     LD (BF_DST_POS),HL
     LD (BF_DST_POS+2),DE
-    LD HL,(VC_CACHE)
-    LD DE,(VC_COUNT)
-    OR A
-    SBC HL,DE
-    PUSH HL
-    LD HL,(VC_CACHE+2)
-    LD DE,(VC_COUNT+2)
-    SBC HL,DE
-    EX DE,HL
-    POP HL
+    LD HL,(VC_BYTES)
+    LD DE,(VC_BYTES+2)
     CALL vec_bytes
     RET C
     LD (BF_COUNT),HL

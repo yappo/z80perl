@@ -5,7 +5,13 @@ const send=(type,extra={})=>postMessage({type,job,...extra});
 function snapshot(){send('snapshot',{result:session.observe(view)});lastUpdate=performance.now();}
 function pump(){
   timer=null;if(session?.status!=='running')return;
-  session.advance();
+  // Keep each turn bounded by both emulated clocks and host time. Commands
+  // are received between turns; step/boundary modes stop after their event.
+  const started=performance.now();
+  for(let slices=0;slices<4&&session.status==='running';slices++){
+    session.advance();
+    if(performance.now()-started>=16)break;
+  }
   if(session.status!=='running'||performance.now()-lastUpdate>=200)snapshot();
   if(session.status==='running')timer=setTimeout(pump,0);
 }

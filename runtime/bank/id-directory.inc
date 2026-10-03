@@ -10,6 +10,7 @@ id_dir_init:
     PUSH HL
     PUSH DE
     PUSH BC
+    CALL id_alloc_forget
     CALL id_temp_reset_namespace
     CALL id_cache_reset_namespace
     POP BC
@@ -27,6 +28,7 @@ id_dir_put:
     LD A,1
     JP id_enter
 id_dir_delete:
+    CALL id_alloc_forget
     CALL id_temp_flush
     RET C
     CALL id_cache_forget
@@ -188,7 +190,7 @@ id_new_record:
     OR E
     JP Z,id_exhausted
     CALL id_temp_match
-    JP NZ,id_new
+    JP NZ,id_alloc_insert
     CALL id_cache_forget
     CALL mm_get5
     PUSH HL
@@ -236,6 +238,7 @@ id_new_current_leaf:
     CALL id_dir_put
     RET C
     CALL id_temp_publish
+    CALL id_alloc_publish
 id_new_increment:
     INC (IX+4)
     JR NZ,id_new_count

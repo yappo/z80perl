@@ -9,15 +9,16 @@ import {imageText,metadata,source} from './fixture.mjs';
 const deadline=Number(process.env.BANK_WORKER_TEST_DEADLINE_MS??60000);
 if(!Number.isSafeInteger(deadline)||deadline<1000||deadline>600000)throw Error('Invalid Worker test host deadline');
 
-function worker(){
+function worker({manual=false}={}){
   const messages=[],timers=new Set();
   const context=vm.createContext({onmessage:null,postMessage:m=>messages.push(structuredClone(m)),
     fetch:async url=>new Response(url==='./runtime.json'?JSON.stringify(metadata):imageText),
-    crypto,performance,TextEncoder,TextDecoder,Uint8Array,Uint16Array,Uint32Array,DataView,structuredClone,
-    setTimeout:fn=>{const id=setTimeout(()=>{timers.delete(id);fn();},0);timers.add(id);return id;},
-    clearTimeout:id=>{clearTimeout(id);timers.delete(id);}});
+    crypto,performance:manual?{now:()=>0}:performance,TextEncoder,TextDecoder,Uint8Array,Uint16Array,Uint32Array,DataView,structuredClone,
+    setTimeout:fn=>{if(manual){timers.add(fn);return fn;}const id=setTimeout(()=>{timers.delete(id);fn();},0);timers.add(id);return id;},
+    clearTimeout:id=>{if(!manual)clearTimeout(id);timers.delete(id);}});
   new vm.Script(fs.readFileSync('build/web/worker.js','utf8')).runInContext(context);
-  return {messages,send:data=>context.onmessage({data}),close:()=>{for(const t of timers)clearTimeout(t);},
+  return {messages,send:data=>context.onmessage({data}),close:()=>{if(!manual)for(const t of timers)clearTimeout(t);timers.clear();},
+    turn:()=>{const fn=timers.values().next().value;if(fn){timers.delete(fn);fn();}},
     async wait(predicate){const start=performance.now();while(performance.now()-start<deadline){const found=messages.find(predicate);if(found)return found;const err=messages.find(m=>m.type==='error');if(err)throw Error(err.message);await delay(10);}const last=messages.filter(m=>m.type==='snapshot').at(-1);throw Error('Worker test host deadline exceeded: '+JSON.stringify({deadline,status:last?.result.status,tstates:last?.result.tstates,pauseReason:last?.result.pauseReason}));}};
 }
 
@@ -50,4 +51,24 @@ test('a new job supersedes pending initialization and stale commands cannot adva
     const count=w.messages.length;await w.send({type:'resume',job:1,mode:'run'});assert.equal(w.messages.length,count);
     await w.send({type:'reset',job:2});assert.equal(w.messages.at(-1).result.tstates,0);
   }finally{w.close();}
+});
+
+// Hold host time fixed so the T-state bound, rather than a slow test host,
+// determines the turn. Real elapsed-time and browser responsiveness are
+// separate measurements; this checks the actual Worker command protocol.
+test('worker batches at most 100000 T-states and accepts pause before the next turn',async()=>{
+ const w=worker({manual:true});try{
+  await w.send({type:'init'});
+  await w.send({type:'new',job:1,sources:[source('my $n=0;while($n<100){$n++;}print $n;')],mode:'run'});
+  w.turn();
+  await w.send({type:'pause',job:1});
+  const paused=w.messages.at(-1).result;
+  assert.equal(paused.status,'paused');assert.equal(paused.tstates,100000);
+  w.turn();await w.send({type:'view',job:1});assert.equal(w.messages.at(-1).result.tstates,100000);
+  await w.send({type:'resume',job:1,mode:'tstate'});w.turn();
+  assert.equal(w.messages.at(-1).result.tstates,100001);
+  assert.equal(w.messages.at(-1).result.status,'paused');
+  await w.send({type:'stop',job:1});w.turn();
+  assert.equal(w.messages.at(-1).result.status,'stopped');
+ }finally{w.close();}
 });

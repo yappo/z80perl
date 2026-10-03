@@ -4,21 +4,22 @@ import {semanticActions} from './semantic-actions.mjs';
 import {assembleSource,symbolsOf,writeArtifacts} from '../../build/bank/tools.mjs';
 
 const groups=[
-  ['page-allocator','small-allocator','id-directory','buffer','record','vector','value','value-stack'],
+  ['page-allocator','small-allocator','id-directory','id-record-cache','buffer','record','vector','value','value-stack'],
   ['array','hash','value-copy','string','element-alias','collection-transfer'],
   ['unit','execution-op-storage','code','binding','pad','pad-layout','pad-storage','execution-context','function'],
-  ['scalar-access','runops','integer-arithmetic','scalar-ops','variable-ops','list-ops','array-ops','list-assignment','hash-ops'],
+  ['scalar-access','runops','integer-temporary','integer-arithmetic','scalar-ops','variable-ops','list-ops','array-ops','list-assignment','hash-ops'],
   ['reference-ops','string-ops','index-ops','substr-range','substr-ops','substr-alias'],
   ['call-ops','named-ops','diagnostic-ops'],
   ['loop-ops','list-block-ops','sort-ops'],
   ['compile-context','compiler-storage','parser-table-readers','parser-table-access','parser-engine'],
   ['source-reader','lexer-storage','lexer','quote-lexer'],
   ['semantic-action-table','semantic-core','compiler-engine','compiler-symbols','compiler-pad-layout','semantic-variables','compiler-scope','compiler-tree','semantic-control','semantic-expressions'],
-  ['compiler-value-context','semantic-lists','semantic-collections','semantic-references','semantic-strings','semantic-foreach','semantic-list-operators'],
-  ['compiler-functions','semantic-subroutines','compiler-folding','compiler-constant-sub'],
+  ['compiler-value-context','semantic-lists','semantic-collections','semantic-references','semantic-strings','semantic-foreach','semantic-list-operators','compiler-sort'],
+  ['compiler-functions','semantic-subroutines','compiler-folding','compiler-integer-draft','compiler-constant-sub'],
   ['compiler-work','compiler-collect'],
   ['machine-entry','machine-diagnostic'],
-  ['id-directory-mutation'],
+  ['id-directory-mutation','id-record-cache-mutation'],
+  ['sort-merge'],
 ];
 const entryNames=['machine32_boot','machine32_initialize','machine32_enter','machine32_source','machine32_compile','machine32_compile_finish','machine32_execute','machine32_restore','machine32_commit','machine32_close','unit32_drop_source','input32_unit','mm_init','mm_page_alloc','mm_page_free','mm_small_init','mm_small_alloc','mm_small_free',
   'id_dir_init','id_dir_get','id_dir_put','id_dir_delete','id_namespace_init','id_new','id_get','id_remove',

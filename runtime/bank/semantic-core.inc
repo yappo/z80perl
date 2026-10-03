@@ -183,6 +183,10 @@ semantic32_binary:
     LD HL,2
     CALL semantic32_right
     RET C
+    CALL fold32_binary_draft
+    RET C
+    OR A
+    RET NZ
     LD A,(CC32_ACTION)
     CALL semantic32_setup
     LD A,(CC32_ACTION)

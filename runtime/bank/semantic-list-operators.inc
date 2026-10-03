@@ -117,6 +117,8 @@ LD DE,CC32_LIST_BIND_B
 LD BC,4
 LDIR
 semantic32_list_bindings:
+CALL compiler32_sort_mode
+RET C
 LD A,92
 CALL semantic32_setup
 LD A,(CC32_LIST_MODE)
@@ -137,10 +139,15 @@ LD BC,4
 LDIR
 LD A,93
 CALL semantic32_setup
+LD A,(CC32_SORT_MODE)
+LD (CC32_NODE+16),A
+OR A
+JR NZ,semantic32_sort_body_ready
 LD HL,CC32_LIST_BODY
 LD DE,CC32_NODE+8
 LD BC,4
 LDIR
+semantic32_sort_body_ready:
 CALL semantic32_make
 RET C
 LD HL,CC32_NEW_OP
