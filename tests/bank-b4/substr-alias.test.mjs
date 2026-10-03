@@ -15,9 +15,13 @@ const setup=`${init}\n${value('abcdef')}\n${save('0xE900')}\n${range(1,2,4)}\n${
 const write=`${load('0xE908')}\n${save('V32_SOURCE_ID')}\n${load('0xE904')}\nCALL sv32_assign\nLD (0xE820),A`;
 const cleanup=`${release('0xE900')}\n${release('0xE904')}\n${release('0xE908')}\n${finish}`;
 
-for(const [namespace,extra] of [['V32_NAMESPACE',0],['V32_NAMESPACE',1],['V32_NAMESPACE',2],['V32_NAMESPACE',3],['V32_NAMESPACE',4],['BF_NAMESPACE',0]])test(`substr write rollback when ${namespace} allows ${extra} more IDs`,()=>{
- const f=allocatorFixture(`${setup}\n${set(namespace+'+4',extra?0x100000000-extra:0)}\n${write}\nlive:\nNOP\n${cleanup}`,options);
- live(f);assert.equal(f.memory.read(0xE820),7);assert.equal(str(f,0xE900),'abcdef');const alias=record(f,'V32_NAMESPACE',storedId(f,0xE904));assert.equal(u32(alias,12),1);assert.equal(u32(alias,16),2);free(f);
+// Flat PV writes require one result SV. Nested aliases still exercise the
+// traversal/conversion rollback path. Test both under the same ID limits.
+for(const nested of [false,true])for(const [namespace,extra] of [['V32_NAMESPACE',0],['V32_NAMESPACE',1],['V32_NAMESPACE',2],['V32_NAMESPACE',3],['V32_NAMESPACE',4],['BF_NAMESPACE',0]])test(`${nested?'nested':'flat'} substr write with ${namespace} allowing ${extra} more IDs`,()=>{
+ const nest=nested?`${range(0,2,4)}\n${load('0xE904')}\nCALL substr32_new\nJP C,failed\n${save('0xE90C')}\n${release('0xE904')}\n${load('0xE90C')}\n${save('0xE904')}`:'';
+ const f=allocatorFixture(`${setup}\n${nest}\n${set(namespace+'+4',extra?0x100000000-extra:0)}\n${write}\nlive:\nNOP\n${cleanup}`,options);
+ const succeeds=!nested&&namespace==='V32_NAMESPACE'&&extra>=1;
+ live(f);assert.equal(f.memory.read(0xE820),succeeds?0:7);assert.equal(str(f,0xE900),succeeds?'aXYZdef':'abcdef');const alias=record(f,'V32_NAMESPACE',storedId(f,0xE904));assert.equal(u32(alias,12),nested?0:1);assert.equal(u32(alias,16),succeeds?3:2);free(f);
 });
 
 for(const depth of [8,128])test(`a ${depth}-deep substring chain reads, writes and releases without CPU recursion`,t=>{

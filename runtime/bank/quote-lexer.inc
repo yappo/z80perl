@@ -256,7 +256,7 @@ quote32_variable_colon:
     JP Z,lexer32_unsupported
 quote32_variable_done:
     LD A,TOK_VAR
-    JP lexer32_text_token
+    JP lexer32_name_token
 quote32_qw_open:
     CALL lexer32_space
     JP C,source32_lexical_error

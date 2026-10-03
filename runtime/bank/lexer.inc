@@ -357,7 +357,7 @@ lexer32_variable_kind:
     LD (CC32_LEX_KIND),A
 lexer32_variable_value:
     LD A,(CC32_LEX_KIND)
-    JP lexer32_text_token
+    JP lexer32_name_token
 lexer32_deref:
     LD A,B
     JP lexer32_emit
