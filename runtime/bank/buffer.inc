@@ -24,17 +24,18 @@ buf_map_desc:
     LD HL,MM_WINDOW
     ADD HL,DE
     RET
+; Only fields 0..20 are active; reserved bytes were cleared at creation.
 buf_read_desc:
     CALL buf_map_desc
     LD DE,BF_CACHE
-    LD BC,32
+    LD BC,21
     LDIR
     RET
 buf_write_desc:
     CALL buf_map_desc
     EX DE,HL
     LD HL,BF_CACHE
-    LD BC,32
+    LD BC,21
     LDIR
     RET
 buf_lookup:
@@ -175,7 +176,12 @@ buf_new_page_loop:
     LD (BF_CACHE+16),HL
     JR buf_new_page_loop
 buf_new_publish:
-    CALL buf_write_desc
+    ; Creation also clears reserved bytes in a recycled descriptor slot.
+    CALL buf_map_desc
+    EX DE,HL
+    LD HL,BF_CACHE
+    LD BC,32
+    LDIR
     LD HL,(BF_DESC)
     LD (ID_VALUE),HL
     LD HL,(BF_DESC+2)

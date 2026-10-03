@@ -77,6 +77,7 @@ pad32_set:
     LD A,(C32_FOUND)
     OR A
     JP Z,cv32_capture_append
+pad32_set_found:
     LD HL,(C32_VALUE)
     LD DE,(C32_VALUE+2)
     CALL sv32_retain

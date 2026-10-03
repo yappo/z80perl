@@ -16,6 +16,8 @@ semantic32_variable:
     LD DE,CC32_NODE+16
     LD BC,4
     LDIR
+    CALL compiler32_pad_slot
+    RET C
     CALL semantic32_leaf
     RET C
     LD HL,CC32_SYMBOL_BINDING
@@ -60,6 +62,8 @@ semantic32_my:
     INC A
 semantic32_my_flags:
     LD (CC32_NODE+2),A
+    CALL compiler32_pad_slot
+    RET C
     JP semantic32_append
 semantic32_simple_done:
     CALL semantic32_first

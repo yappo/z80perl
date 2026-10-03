@@ -256,6 +256,7 @@ id_new_count:
     JR NZ,id_new_result
     INC (IX+11)
 id_new_result:
+    CALL id_cache_publish_known
     LD HL,(ID_KEY)
     LD DE,(ID_KEY+2)
     XOR A
@@ -350,6 +351,27 @@ id_remove_absent:
 ; reads (including ephemeral buffer page roots) are intentionally not cached.
 ID_CACHE EQU 0xF100
 ID_CACHE_BYTES EQU 1024
+; Successful publication already proves the identity and physical target.
+; Keep that result instead of walking the same tree at the first view.
+id_cache_publish_known:
+    PUSH IY
+    CALL id_cache_slot
+    LD A,B
+    AND 0xF0
+    CP 0xE0
+    JR NZ,id_cache_publish_done
+    LD (IY+0),C
+    LD (IY+1),B
+    PUSH IY
+    POP DE
+    INC DE
+    INC DE
+    LD HL,ID_KEY
+    LD BC,8
+    LDIR
+id_cache_publish_done:
+    POP IY
+    RET
 ; Only permanent E-window roots can have cached entries. Invalidate this
 ; namespace, preserving other live namespaces and switched-window roots.
 id_cache_reset_namespace:

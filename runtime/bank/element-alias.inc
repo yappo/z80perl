@@ -5,6 +5,8 @@
 ; array(DE:HL AV, L32_INDEX:u32, L32_NEGATIVE:0/1) -> owned alias.
 ; hash(DE:HL HV, H32_KEY) -> owned alias.
 ; resolve(DE:HL value, A=0 read/1 write/2 raw read (stop at substr)) -> borrowed resolved SV ID.
+; Successful resolve also leaves L32_VIEW pointing at its last validated SV.
+; That borrowed view expires on the next window-A mapping or destruction.
 ; resolve follows deferred elements without CPU recursion. A language value
 ; copy must resolve aliases before copying their scalar payload.
 V32_ALIAS EQU 5
@@ -17,6 +19,7 @@ L32_TAG EQU 0xE390
 L32_ERRNO EQU 0xE391
 L32_MODE EQU 0xE392
 L32_CURRENT EQU 0xE394
+L32_VIEW EQU 0xE398
 
 alias32_array:
     LD (L32_CONTAINER),HL
@@ -104,6 +107,7 @@ alias32_resolve_next:
     LD (L32_CURRENT+2),DE
     CALL sv32_view
     RET C
+    LD (L32_VIEW),HL
     LD A,(L32_MODE)
     AND 1
     JR Z,alias32_readable
@@ -132,7 +136,10 @@ alias32_resolve_substr:
     XOR A
     RET
 alias32_read_substr:
-    JP substr32_read
+    CALL substr32_read
+    RET C
+    XOR A
+    JP alias32_resolve
 alias32_resolve_array:
     INC HL
     LD A,(HL)
@@ -161,8 +168,12 @@ alias32_resolve_array:
     JR NC,alias32_positive
     LD A,(L32_MODE)
     AND 1
-    JP Z,av32_absent
+    JP Z,alias32_read_absent
     JP mm_range
+alias32_read_absent:
+    LD HL,0
+    LD DE,0
+    JP alias32_resolve_next
 alias32_positive:
     LD HL,L32_INDEX
     LD DE,A32_INDEX

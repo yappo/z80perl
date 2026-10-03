@@ -1,4 +1,6 @@
 ; B4 growable fixed-width record vectors. Every count/index is u32.
+; Only the first 16 descriptor bytes are read/written during operations;
+; reserved bytes stay zero from record creation.
 ; Descriptor (32): length:u32, capacity:u32, buffer_id:u32, width:u16,
 ; flags:u16, reserved:16. Width is a power of two in 1..64, so an element
 ; never crosses a page boundary. A vector owns its byte buffer, not the
@@ -40,7 +42,7 @@ vec_load:
     CALL record_view
     JR C,vec_load_restore
     LD DE,VC_CACHE
-    LD BC,32
+    LD BC,16
     LDIR
     XOR A
 vec_load_restore:
@@ -95,7 +97,7 @@ vec_save_parser_ready:
     JR C,vec_load_restore
     EX DE,HL
     LD HL,VC_CACHE
-    LD BC,32
+    LD BC,16
     LDIR
     XOR A
     JR vec_load_restore

@@ -258,6 +258,10 @@ unit32_destroy_functions:
     CALL unit32_destroy_records
     RET C
 unit32_destroy_source:
+    LD HL,(U32_DROP_CACHE+48)
+    LD DE,(U32_DROP_CACHE+50)
+    CALL unit32_release_vector
+    RET C
     LD HL,(U32_DROP_CACHE+24)
     LD DE,(U32_DROP_CACHE+26)
     CALL unit32_release_buffer
@@ -408,21 +412,6 @@ unit32_record_vector:
     LD L,C
     LD (U32_VECTOR),HL
     LD (U32_VECTOR+2),DE
-    CALL vec_length
-    RET C
-    LD (U32_SLOT),HL
-    LD (U32_SLOT+2),DE
-    INC HL
-    LD A,H
-    OR L
-    JR NZ,unit32_new_count
-    INC DE
-    LD A,D
-    OR E
-    JP Z,buf_overflow
-unit32_new_count:
-    LD (VC_COUNT),HL
-    LD (VC_COUNT+2),DE
     PUSH IX
     CALL unit32_new_namespace
     CALL record_new
@@ -430,28 +419,26 @@ unit32_new_count:
     RET C
     LD (U32_OBJECT),HL
     LD (U32_OBJECT+2),DE
-    LD HL,(U32_VECTOR)
-    LD DE,(U32_VECTOR+2)
-    CALL vec_resize
-    JR C,unit32_record_rollback
-    LD HL,U32_SLOT
-    LD DE,VC_INDEX
-    LD BC,4
-    LDIR
     LD HL,U32_OBJECT
     LD DE,VC_ITEM
     LD BC,4
     LDIR
     LD HL,(U32_VECTOR)
     LD DE,(U32_VECTOR+2)
-    CALL vec_write
+    CALL vec_append
     JR C,unit32_record_rollback
+    LD HL,VC_INDEX
+    LD DE,U32_SLOT
+    LD BC,4
+    LDIR
+unit32_record_owner:
     LD HL,(U32_OBJECT)
     LD DE,(U32_OBJECT+2)
     LD A,(U32_KIND)
     OR A
     JR NZ,unit32_location_owner
     CALL op32_view
+    LD (U32_CHECK_VIEW),HL
     LD DE,28
     ADD HL,DE
     EX DE,HL
@@ -459,6 +446,7 @@ unit32_new_count:
     JR unit32_write_owner
 unit32_location_owner:
     CALL location32_view
+    LD (U32_CHECK_VIEW),HL
     EX DE,HL
     LD HL,U32_ID
 unit32_write_owner:
@@ -597,6 +585,76 @@ unit32_constant_rollback:
     LD A,(U32_ERRNO)
     SCF
     RET
+; Transfer an exclusive temporary literal into the unit without cloning it.
+; DE:HL unit, U32_VALUE sole owned undef/IV/PV -> borrowed constant ID.
+; Success transfers the caller's owner to the pool; failure changes neither
+; its flags nor its refcount. All checks precede the append. No call between
+; successful append and flag publication can release or remap this SV.
+unit32_adopt_constant:
+    CALL unit32_view
+    RET C
+    LD DE,12
+    ADD HL,DE
+    LD C,(HL)
+    INC HL
+    LD B,(HL)
+    INC HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    LD H,B
+    LD L,C
+    CALL av32_mutable
+    RET C
+    LD HL,(U32_VALUE)
+    LD DE,(U32_VALUE+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,mm_range
+    CALL sv32_view
+    RET C
+    LD A,(HL)
+    CP 3
+    JP NC,av32_type_error
+    PUSH HL
+    LD DE,4
+    ADD HL,DE
+    LD A,(HL)
+    DEC A
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    POP HL
+    JP NZ,mm_range
+    ; vec_append maps only windows 5 and D, leaving this window-A view live.
+    INC HL
+    PUSH HL
+    LD HL,U32_VALUE
+    LD DE,VC_ITEM
+    LD BC,4
+    LDIR
+    LD HL,(A32_VECTOR)
+    LD DE,(A32_VECTOR+2)
+    CALL vec_append
+    POP HL
+    RET C
+    LD A,(HL)
+    AND 63
+    OR 128
+    LD (HL),A
+    LD HL,VC_INDEX
+    LD DE,U32_SLOT
+    LD BC,4
+    LDIR
+    LD HL,(U32_VALUE)
+    LD DE,(U32_VALUE+2)
+    XOR A
+    RET
 ; Compiler calls this only after removing every borrowed OP/parser reference.
 ; DE:HL unit, U32_SLOT -> release that pool owner without growing the AV.
 unit32_forget_constant:
@@ -652,3 +710,11 @@ unit32_drop_source:
     LD H,B
     LD L,C
     JP unit32_release_buffer
+
+unit32_release_vector:
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    JP vec_delete

@@ -108,6 +108,19 @@ exec32_new:
     JP C,exec32_new_stack_rollback
     LD (X32_PAD),HL
     LD (X32_PAD+2),DE
+    LD HL,(X32_UNIT)
+    LD DE,(X32_UNIT+2)
+    CALL unit32_view
+    JP C,exec32_new_pad_rollback
+    LD DE,48
+    ADD HL,DE
+    LD DE,PD32_LAYOUT
+    LD BC,4
+    LDIR
+    LD HL,(X32_PAD)
+    LD DE,(X32_PAD+2)
+    CALL pad32_prepare
+    JP C,exec32_new_pad_rollback
     LD HL,(X32_GLOBAL_INPUT)
     LD DE,(X32_GLOBAL_INPUT+2)
     LD A,H

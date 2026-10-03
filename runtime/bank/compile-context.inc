@@ -96,16 +96,6 @@ compile32_source_ready:
     JP C,compile32_source_rollback
     LD (CC32_STACK),HL
     LD (CC32_STACK+2),DE
-    ; Initial Bison state 0 is the bottom frame and cannot be reduced away.
-    LD HL,VC_ITEM
-    LD DE,VC_ITEM+1
-    LD BC,31
-    LD (HL),0
-    LDIR
-    LD HL,(CC32_STACK)
-    LD DE,(CC32_STACK+2)
-    CALL vec_append
-    JP C,compile32_stack_rollback
     LD BC,4
     CALL vec_new
     JP C,compile32_stack_rollback
@@ -158,6 +148,13 @@ compile32_source_ready:
     LD HL,CC32_STACK
     LD BC,8
     LDIR
+    ; First sixteen parser frames fit in this already-owned compiler page.
+    ; Frame 0 is the zero-filled Bison initial state. The overflow vector
+    ; remains empty until promotion, so no separate data page is needed yet.
+    LD HL,1
+    LD (PS32_CACHE),HL
+    LD HL,16
+    LD (PS32_CACHE+4),HL
     LD HL,1
     LD (CC32_LINE),HL
     LD (CC32_COLUMN),HL
@@ -297,15 +294,6 @@ compile32_clear_sem:
 ; HL=new Bison state. State changes only after successful frame publication.
 compile32_push:
     LD (CC32_NEW_STATE),HL
-    LD (VC_ITEM),HL
-    LD HL,0
-    LD (VC_ITEM+2),HL
-    LD HL,CC32_SEM
-    LD DE,VC_ITEM+4
-    LD BC,28
-    LDIR
-    LD HL,(CC32_PARSER)
-    LD DE,(CC32_PARSER+2)
     CALL parser_stack32_append
     RET C
     LD HL,(CC32_NEW_STATE)
@@ -356,9 +344,8 @@ compile32_rhs_index:
     LD (VC_INDEX+2),DE
     LD HL,(CC32_PARSER)
     LD DE,(CC32_PARSER+2)
-    CALL parser_stack32_read
+    CALL parser_stack32_view
     RET C
-    LD HL,VC_ITEM
     LD DE,CC32_FRAME
     LD BC,32
     LDIR
@@ -430,10 +417,12 @@ compile32_predecessor:
     LD (VC_INDEX+2),DE
     LD HL,(CC32_PARSER)
     LD DE,(CC32_PARSER+2)
-    CALL parser_stack32_read
+    CALL parser_stack32_view
     RET C
-    LD HL,(VC_ITEM)
-    LD (CC32_STATE),HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    LD (CC32_STATE),DE
     XOR A
     RET
 compile32_stack_error:
@@ -456,6 +445,8 @@ PS32_DATA_VALID EQU 0xc838
 PS32_DATA_KEY EQU 0xc83a
 PS32_DATA_PAGE EQU 0xc83e
 PS32_DATA_BASE EQU 0xc840
+PS32_SPILLED EQU 0xC842
+PS32_INLINE EQU 0xCE00
 parser_stack32_prepare:
     LD A,(PS32_ACTIVE)
     OR A
@@ -464,6 +455,9 @@ parser_stack32_prepare:
 parser_stack32_active:
     LD A,1
     LD (PS32_ACTIVE),A
+    LD A,(PS32_SPILLED)
+    OR A
+    RET Z
     LD A,(PS32_VALID)
     OR A
     RET NZ
@@ -502,6 +496,9 @@ parser_stack32_length:
     XOR A
     RET
 parser_stack32_publish:
+    LD A,(PS32_SPILLED)
+    OR A
+    RET Z
     LD HL,(PS32_PAGE)
     LD A,L
     OUT (0x9A),A
@@ -550,10 +547,37 @@ parser_stack32_count:
     OR B
     OR C
     JR Z,parser_stack32_room
-    LD HL,(PS32_VECTOR)
-    LD DE,(PS32_VECTOR+2)
+    LD HL,(CC32_PARSER)
+    LD DE,(CC32_PARSER+2)
     CALL vec_resize
     RET C
+    LD A,(PS32_SPILLED)
+    OR A
+    JR NZ,parser_stack32_grown
+    ; The successful resize now owns a complete page. Copy the live inline
+    ; frames before switching representations; no semantic owner is moved.
+    LD HL,0
+    LD (BF_POS),HL
+    LD (BF_POS+2),HL
+    LD HL,(VC_CACHE+8)
+    LD DE,(VC_CACHE+10)
+    CALL buf_page
+    RET C
+    LD A,L
+    OUT (0x9A),A
+    LD A,H
+    OUT (0x9B),A
+    LD HL,0xD000
+    ADD HL,DE
+    EX DE,HL
+    LD HL,PS32_INLINE
+    LD BC,512
+    LDIR
+    LD A,1
+    LD (PS32_SPILLED),A
+    XOR A
+    LD (PS32_VALID),A
+parser_stack32_grown:
     CALL parser_stack32_prepare
     RET C
     LD HL,PS32_INDEX
@@ -564,9 +588,18 @@ parser_stack32_count:
 parser_stack32_room:
     CALL parser_stack32_address
     RET C
+    LD DE,(CC32_NEW_STATE)
+    LD (HL),E
+    INC HL
+    LD (HL),D
+    INC HL
+    LD (HL),0
+    INC HL
+    LD (HL),0
+    INC HL
     EX DE,HL
-    LD HL,VC_ITEM
-    LD BC,32
+    LD HL,CC32_SEM
+    LD BC,28
     LDIR
     LD HL,PS32_CACHE
     INC (HL)
@@ -581,7 +614,8 @@ parser_stack32_room:
     INC (HL)
 parser_stack32_append_done:
     JP parser_stack32_publish
-parser_stack32_read:
+; Return a borrowed window-D view; caller consumes it before any helper.
+parser_stack32_view:
     CALL parser_stack32_prepare
     RET C
     LD HL,(VC_INDEX)
@@ -596,13 +630,7 @@ parser_stack32_read:
     LD DE,PS32_INDEX
     LD BC,4
     LDIR
-    CALL parser_stack32_address
-    RET C
-    LD DE,VC_ITEM
-    LD BC,32
-    LDIR
-    XOR A
-    RET
+    JP parser_stack32_address
 parser_stack32_resize:
     CALL parser_stack32_prepare
     RET C
@@ -621,22 +649,35 @@ parser_stack32_resize:
     LDIR
     JP parser_stack32_publish
 parser_stack32_address:
+    LD A,(PS32_SPILLED)
+    OR A
+    JR NZ,parser_stack32_paged_address
+    LD HL,(PS32_INDEX)
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    LD DE,PS32_INLINE
+    ADD HL,DE
+    XOR A
+    RET
+parser_stack32_paged_address:
     LD A,(PS32_INDEX+3)
     AND 0xF8
     JP NZ,buf_overflow
-    LD HL,(PS32_INDEX)
-    LD DE,(PS32_INDEX+2)
-    LD B,5
-parser_stack32_bytes:
+    ; Low seven index bits select one of 128 aligned frames in this page.
+    LD A,(PS32_INDEX)
+    AND 127
+    LD L,A
+    LD H,0
     ADD HL,HL
-    RL E
-    RL D
-    DJNZ parser_stack32_bytes
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
     LD (PS32_BYTE_INDEX),HL
-    LD (PS32_BYTE_INDEX+2),DE
-    LD (BF_POS),HL
-    LD (BF_POS+2),DE
-    ; u32 frame index / 128, using a one-bit left shift of the upper bytes.
+    ; Full u32 page index = frame index / 128.
     LD HL,(PS32_INDEX+1)
     LD A,(PS32_INDEX+3)
     LD E,A
@@ -669,6 +710,16 @@ parser_stack32_resolve:
     RL E
     LD (PS32_DATA_KEY),HL
     LD (PS32_DATA_KEY+2),DE
+    LD HL,(PS32_INDEX)
+    LD DE,(PS32_INDEX+2)
+    LD B,5
+parser_stack32_bytes:
+    ADD HL,HL
+    RL E
+    RL D
+    DJNZ parser_stack32_bytes
+    LD (BF_POS),HL
+    LD (BF_POS+2),DE
     LD HL,(PS32_CACHE+8)
     LD DE,(PS32_CACHE+10)
     CALL buf_page

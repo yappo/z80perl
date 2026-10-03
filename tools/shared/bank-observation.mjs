@@ -89,7 +89,7 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
   const units=[];let selectedUnit=null,ops=[],values=[],functions=[],namespaces=[],buffers=[],vectors=[],execution=null,compiler=null;
   if(initialized){
     const scanned=view.scan('U32');
-    for(const r of scanned.rows){const b=r.bytes,name=buffer(u32(b,28));units.push({id:r.id,page:r.page,offset:r.offset,refcount:u32(b),name:name?text(name.bytes):'?',nameBufferId:u32(b,28),entry:u32(b,32),root:u32(b,36),sourceId:u32(b,24)});}
+    for(const r of scanned.rows){const b=r.bytes,name=buffer(u32(b,28));units.push({id:r.id,page:r.page,offset:r.offset,refcount:u32(b),name:name?text(name.bytes):'?',nameBufferId:u32(b,28),entry:u32(b,32),root:u32(b,36),sourceId:u32(b,24),padLayout:u32(b,48)});}
     const id=unitId??roots.M32_UNIT;selectedUnit=units.find(u=>u.id===id)??null;
     const unit=id?record('U32',id):null;
     if(unit){const v=vector(u32(unit.bytes,4));for(const row of v?.rows??[]){const opId=u32(Uint8Array.from(row));if(!opId)continue;const r=record('O32',opId);if(!r)continue;const b=r.bytes,loc=u32(b,20)?record('T32',u32(b,20)):null;
@@ -102,7 +102,17 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
       execution={id:x.id,page:x.page,unit:u32(b),currentOp:u32(b,8),nextOp:u32(b,12),busy:b[20],error:b[22],pad:u32(b,0x80),global:u32(b,0x84),arguments:u32(b,0x198),cv:u32(b,0x194),
         values:svList(u32(b,4)),calls:vector(u32(b,0x190)),loops:vector(u32(b,0x2a8)),scopes:vector(u32(b,0x88)),marks:vector(u32(b,0xa0))};
     }
-    if(c){const b=c.bytes;compiler={id:c.id,page:c.page,unit:u32(b),status:b[12],error:b[13],busy:b[14],source:u32(b,16),position:u32(b,20),line:u32(b,24),column:u32(b,28),length:u32(b,32),token:u32(b,36),state:u16(b,50),rule:u16(b,52),parser:vector(u32(b,4))};}
+    if(c){const b=c.bytes;
+      const parser=attempt(()=>{
+        if(s.PS32_SPILLED!==undefined&&!b[s.PS32_SPILLED-0xc000]){
+          const length=u32(b,s.PS32_CACHE-0xc000);
+          if(length>16)throw Error('Parser inline state is being published');
+          const n=Math.min(length,view.stats().maxRows),start=s.PS32_INLINE-0xc000;
+          return {id:u32(b,4),length,capacity:16,width:32,bufferId:0,storage:'compiler-page',rows:Array.from({length:n},(_,i)=>[...b.slice(start+i*32,start+(i+1)*32)]),truncated:n<length};
+        }
+        return vector(u32(b,4));
+      });
+      compiler={id:c.id,page:c.page,unit:u32(b),status:b[12],error:b[13],busy:b[14],source:u32(b,16),position:u32(b,20),line:u32(b,24),column:u32(b,28),length:u32(b,32),token:u32(b,36),state:u16(b,50),rule:u16(b,52),parser};}
     for(const space of spaces){const result=view.scan(space),rows=result.rows;
       namespaces.push({space,count:rows.length,recordBytes:rows.reduce((n,r)=>n+r.bytes.length,0),complete:result.complete});
       if(space==='BF')buffers=rows.map(r=>({id:r.id,length:u32(r.bytes,4),capacity:u32(r.bytes,8),pages:u32(r.bytes,16),small:!!(r.bytes[20]&1)}));
@@ -110,7 +120,7 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
       if(space==='V32')values=rows.map(r=>{const b=r.bytes,tag=b[0],pv=tag===2?buffer(u32(b,8),u32(b,12),Math.min(u32(b,16),160)):null;
         return {id:r.id,page:r.page,offset:r.offset,tag,flags:b[1],refcount:u32(b,4),payload:u32(b,8),extra:u32(b,28),position:u32(b,12),length:u32(b,16),aux:u32(b,20),iv:(u16(b,8)<<16)>>16,
           preview:pv?text(pv.bytes):null,items:[3,4,6,10].includes(tag)?vector(u32(b,8)):null};});
-      if(space==='FN32')functions=rows.map(r=>{const b=r.bytes,anonymous=!!(u32(b,24)&1),nameId=u32(b,4),name=anonymous&&!nameId?null:buffer(nameId);return {id:r.id,unit:u32(b),name:name?text(name.bytes):anonymous?'(anonymous)':'?',entry:u32(b,12),root:u32(b,16),flags:u32(b,24)};});
+      if(space==='FN32')functions=rows.map(r=>{const b=r.bytes,anonymous=!!(u32(b,24)&1),nameId=u32(b,4),name=anonymous&&!nameId?null:buffer(nameId);return {id:r.id,unit:u32(b),name:name?text(name.bytes):anonymous?'(anonymous)':'?',entry:u32(b,12),root:u32(b,16),flags:u32(b,24),padLayout:u32(b,44)};});
     }
   }
   const ramPages=memory.profile.ranges.find(r=>r.kind==='ram').count;

@@ -1,5 +1,6 @@
 ; B4 managed records. Namespace extends the B3 12-byte header with size:u16
-; at +12 and reserved:u16 at +14. Sizes 1..1024 use the small allocator.
+; at +12, allocation class:u8 at +14 and reserved:u8 at +15.
+; Sizes 1..1024 use the small allocator.
 ; new(IX=namespace) -> DE:HL=id, zero-filled record; caller must publish or delete the ID.
 ; delete(IX, DE:HL=id) removes the identity and storage, never its child owners.
 ; view(IX, DE:HL=id, A=window 5..13) -> HL=CPU address, BC=record byte width.
@@ -22,7 +23,8 @@ record_init:
     RET C
     LD (IX+12),L
     LD (IX+13),H
-    LD (IX+14),0
+    LD A,(SM_CLASS)
+    LD (IX+14),A
     LD (IX+15),0
     JP id_namespace_init
 record_new:
@@ -34,7 +36,8 @@ record_new_inner:
     LD L,(IX+12)
     LD H,(IX+13)
     LD (RC_SIZE),HL
-    CALL mm_small_alloc
+    LD A,(IX+14)
+    CALL mm_small_alloc_class
     RET C
     LD (RC_DESC),HL
     LD (RC_DESC+2),DE

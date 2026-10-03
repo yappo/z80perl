@@ -1,7 +1,7 @@
 ; Expression context traversal uses (OP ID, mode) records in a managed vector.
 ; Modes match call context: 0 scalar, 1 void, 2 inherited, 3 list, 4 inherited
 ; list-or-void. Only result-producing children inherit a parent's context.
-CC32_CONTEXT_WORK EQU 0xC370
+CC32_CONTEXT_WORK EQU 0xCC20
 CC32_CONTEXT_MODE EQU 0xC374
 CC32_CONTEXT_CHILD EQU 0xC378
 CC32_CONTEXT_NEXT EQU 0xC37C
@@ -22,18 +22,6 @@ context32_set:
     LD (CC32_CONTEXT_MODE),A
     LD (CC32_TREE_ID),HL
     LD (CC32_TREE_ID+2),DE
-    LD HL,(CC32_CONTEXT_WORK)
-    LD DE,(CC32_CONTEXT_WORK+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JR NZ,context32_ready
-    LD BC,8
-    CALL vec_new
-    RET C
-    LD (CC32_CONTEXT_WORK),HL
-    LD (CC32_CONTEXT_WORK+2),DE
 context32_ready:
     LD HL,(CC32_TREE_ID)
     LD DE,(CC32_TREE_ID+2)
@@ -41,43 +29,19 @@ context32_ready:
     CALL context32_push
     RET C
 context32_next:
-    LD HL,(CC32_CONTEXT_WORK)
-    LD DE,(CC32_CONTEXT_WORK+2)
-    CALL vec_length
-    RET C
-    LD A,H
-    OR L
-    OR D
-    OR E
-    RET Z
-    LD A,H
-    OR L
-    JR NZ,context32_low
-    DEC DE
-context32_low:
-    DEC HL
-    LD (CC32_CONTEXT_COUNT),HL
-    LD (CC32_CONTEXT_COUNT+2),DE
-    LD (VC_INDEX),HL
-    LD (VC_INDEX+2),DE
-    LD HL,(CC32_CONTEXT_WORK)
-    LD DE,(CC32_CONTEXT_WORK+2)
-    CALL vec_read
+    PUSH IY
+    LD IY,CC32_CONTEXT_WORK
+    CALL compiler_work32_pop
+    POP IY
     JP C,context32_failed
+    OR A
+    RET Z
     LD HL,VC_ITEM
     LD DE,CC32_TREE_ID
     LD BC,4
     LDIR
     LD A,(VC_ITEM+4)
     LD (CC32_CONTEXT_MODE),A
-    LD HL,CC32_CONTEXT_COUNT
-    LD DE,VC_COUNT
-    LD BC,4
-    LDIR
-    LD HL,(CC32_CONTEXT_WORK)
-    LD DE,(CC32_CONTEXT_WORK+2)
-    CALL vec_resize
-    JP C,context32_failed
     LD HL,(CC32_TREE_ID)
     LD DE,(CC32_TREE_ID+2)
     CALL op32_view
@@ -136,9 +100,12 @@ context32_push:
     LD HL,0
     LD (VC_ITEM+5),HL
     LD (VC_ITEM+6),HL
-    LD HL,(CC32_CONTEXT_WORK)
-    LD DE,(CC32_CONTEXT_WORK+2)
-    JP vec_append
+    PUSH IY
+    LD IY,CC32_CONTEXT_WORK
+    LD A,8
+    CALL compiler_work32_push
+    POP IY
+    RET
 context32_call:
     LD A,(CC32_CONTEXT_MODE)
     LD (CC32_TREE_CACHE+2),A
@@ -287,12 +254,10 @@ context32_right_child:
     RET
 context32_failed:
     LD (CC32_CONTEXT_ERROR),A
-    LD HL,0
-    LD (VC_COUNT),HL
-    LD (VC_COUNT+2),HL
-    LD HL,(CC32_CONTEXT_WORK)
-    LD DE,(CC32_CONTEXT_WORK+2)
-    CALL vec_resize
+    PUSH IY
+    LD IY,CC32_CONTEXT_WORK
+    CALL compiler_work32_reset
+    POP IY
     LD A,(CC32_CONTEXT_ERROR)
     SCF
     RET

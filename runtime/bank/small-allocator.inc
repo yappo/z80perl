@@ -73,6 +73,14 @@ mm_small_chosen:
 mm_small_alloc:
     CALL mm_small_choose
     RET C
+    JR mm_small_alloc_ready
+; A=size class already chosen when a record namespace was initialized.
+mm_small_alloc_class:
+    CP 7
+    JP NC,mm_range
+    LD (SM_CLASS),A
+    CALL mm_small_info
+mm_small_alloc_ready:
     CALL mm_get5
     PUSH HL
     CALL mm_small_head

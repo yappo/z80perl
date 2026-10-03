@@ -56,6 +56,12 @@ symbol32_find:
     CP 1
     JR NZ,symbol32_find
 symbol32_candidate:
+    LD A,(B32_CACHE+12)
+    AND 6
+    LD B,A
+    LD A,(CC32_SYMBOL_SIGIL)
+    CP B
+    JP NZ,symbol32_find
     LD HL,(B32_CACHE)
     LD DE,(B32_CACHE+2)
     CALL buf_length
@@ -77,6 +83,13 @@ symbol32_candidate:
     LD DE,BF_SRC_ID
     LD BC,4
     LDIR
+    LD HL,(CC32_NAME_BUFFER)
+    LD DE,(CC32_NAME_BUFFER+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,symbol32_compare_source
     LD HL,CC32_NAME_BUFFER
     LD DE,BF_DST_ID
     LD BC,4
@@ -86,6 +99,33 @@ symbol32_candidate:
     LD BC,4
     LDIR
     CALL symbol32_zero_positions
+    JR symbol32_compare
+symbol32_compare_source:
+    ; Compare the existing binding's name after its sigil with the retained
+    ; token PV. A successful lookup does not allocate/copy another name.
+    LD HL,CC32_NAME_SOURCE
+    LD DE,BF_DST_ID
+    LD BC,4
+    LDIR
+    LD HL,CC32_NAME_POSITION
+    LD DE,BF_DST_POS
+    LD BC,4
+    LDIR
+    LD HL,1
+    LD (BF_SRC_POS),HL
+    DEC HL
+    LD (BF_SRC_POS+2),HL
+    LD HL,(CC32_NAME_LENGTH)
+    LD DE,(CC32_NAME_LENGTH+2)
+    LD A,H
+    OR L
+    DEC HL
+    JR NZ,symbol32_compare_count
+    DEC DE
+symbol32_compare_count:
+    LD (BF_COUNT),HL
+    LD (BF_COUNT+2),DE
+symbol32_compare:
     CALL buf_compare
     JP C,symbol32_failed
     OR A
@@ -139,6 +179,8 @@ symbol32_global_fallback:
     JP C,symbol32_failed
     JP symbol32_found
 symbol32_new_global:
+    CALL symbol32_materialize_name
+    JP C,symbol32_failed
     CALL symbol32_underscore
     JP C,symbol32_failed
     LD B,A
@@ -164,6 +206,8 @@ symbol32_global_flags:
     LD (B32_FUNCTION+2),HL
     JR symbol32_new
 symbol32_new_lexical:
+    CALL symbol32_materialize_name
+    JP C,symbol32_failed
     CALL symbol32_underscore
     JP C,symbol32_failed
     OR A
@@ -248,8 +292,15 @@ symbol32_name:
     LD BC,12
     LDIR
     LD HL,CC32_NAME_LENGTH
-    CALL source32_increment
-    RET C
+    JP source32_increment
+symbol32_materialize_name:
+    LD HL,(CC32_NAME_BUFFER)
+    LD DE,(CC32_NAME_BUFFER+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET NZ
     LD HL,(CC32_NAME_LENGTH)
     LD DE,(CC32_NAME_LENGTH+2)
     CALL buf_new

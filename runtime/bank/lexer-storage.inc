@@ -32,6 +32,8 @@ CC32_LEX_WRITE_PAGE EQU 0xC144
 CC32_LEX_WRITE_OFFSET EQU 0xC146
 CC32_LEX_WRITE_LEFT EQU 0xC148
 CC32_LEX_WRITE_BUFFER EQU 0xC14C
+CC32_LEX_INLINE EQU 0xC700
+CC32_LEX_SPILLED EQU 0xC150
 MM_E_UNSUPPORTED EQU 32
 
 lexer32_destroy:
@@ -50,18 +52,8 @@ lexer32_clear:
     LD (CC32_LEX_LENGTH),HL
     LD (CC32_LEX_LENGTH+2),HL
     LD (CC32_LEX_WRITE_LEFT),HL
-    LD HL,(CC32_LEX_SCRATCH)
-    LD DE,(CC32_LEX_SCRATCH+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JR NZ,lexer32_clear_done
-    LD BC,1
-    CALL vec_new
-    RET C
-    LD (CC32_LEX_SCRATCH),HL
-    LD (CC32_LEX_SCRATCH+2),DE
+    XOR A
+    LD (CC32_LEX_SPILLED),A
 lexer32_clear_done:
     XOR A
     RET
@@ -69,6 +61,35 @@ lexer32_clear_done:
 ; A cached physical range survives remapping, never a live CPU pointer.
 lexer32_append:
     LD (CC32_LEX_CHAR),A
+    LD A,(CC32_LEX_SPILLED)
+    OR A
+    JR NZ,lexer32_append_buffer
+    LD HL,(CC32_LEX_LENGTH)
+    LD A,H
+    OR A
+    JR NZ,lexer32_append_spill
+    LD DE,CC32_LEX_INLINE
+    ADD HL,DE
+    LD A,(CC32_LEX_CHAR)
+    LD (HL),A
+    LD HL,(CC32_LEX_LENGTH)
+    INC HL
+    LD (CC32_LEX_LENGTH),HL
+    JP lexer32_append_prefix
+lexer32_append_spill:
+    LD HL,(CC32_LEX_SCRATCH)
+    LD DE,(CC32_LEX_SCRATCH+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,lexer32_append_buffer
+    LD BC,1
+    CALL vec_new
+    RET C
+    LD (CC32_LEX_SCRATCH),HL
+    LD (CC32_LEX_SCRATCH+2),DE
+lexer32_append_buffer:
     LD HL,(CC32_LEX_WRITE_LEFT)
     LD A,H
     OR L
@@ -119,6 +140,35 @@ lexer32_append_reserve:
     EX DE,HL
 lexer32_append_full_chunk:
     LD (CC32_LEX_WRITE_LEFT),DE
+    LD A,(CC32_LEX_SPILLED)
+    OR A
+    JR NZ,lexer32_append_write
+    ; First promotion: the first 256 bytes are still private in compiler RAM.
+    ; BF_POS=256 maps the same physical page as byte zero.
+    IN A,(0x90)
+    LD L,A
+    IN A,(0x91)
+    LD H,A
+    PUSH HL
+    LD HL,(CC32_LEX_WRITE_PAGE)
+    LD A,L
+    OUT (0x90),A
+    LD A,H
+    OUT (0x91),A
+    LD HL,(CC32_LEX_WRITE_OFFSET)
+    LD DE,0x7F00
+    ADD HL,DE
+    EX DE,HL
+    LD HL,CC32_LEX_INLINE
+    LD BC,256
+    LDIR
+    POP HL
+    LD A,L
+    OUT (0x90),A
+    LD A,H
+    OUT (0x91),A
+    LD A,1
+    LD (CC32_LEX_SPILLED),A
 lexer32_append_write:
     ; Increment is checked before writing and cannot wrap the logical length.
     LD HL,CC32_LEX_LENGTH
@@ -150,6 +200,7 @@ lexer32_append_write:
     LD HL,(CC32_LEX_WRITE_LEFT)
     DEC HL
     LD (CC32_LEX_WRITE_LEFT),HL
+lexer32_append_prefix:
     LD A,(CC32_LEX_PREFIX_LENGTH)
     CP 16
     JR NC,lexer32_append_done
@@ -165,42 +216,38 @@ lexer32_append_write:
 lexer32_append_done:
     XOR A
     RET
-; Snapshot a vector's bytes. It must not share a mutable scratch buffer.
+; Inline text gets its first immutable buffer here. Longer completed text
+; transfers the exclusive scratch buffer, with logical PV length separate
+; from buffer capacity. No published PV shares later mutable scratch writes.
 lexer32_pv:
+    LD A,(CC32_LEX_SPILLED)
+    OR A
+    JP NZ,lexer32_pv_transfer
     LD HL,(CC32_LEX_LENGTH)
-    LD DE,(CC32_LEX_LENGTH+2)
+    LD DE,0
     CALL buf_new
     RET C
     LD (CC32_LEX_BUFFER),HL
     LD (CC32_LEX_BUFFER+2),DE
-    LD (BF_DST_ID),HL
-    LD (BF_DST_ID+2),DE
-    LD HL,(CC32_LEX_SCRATCH)
-    LD DE,(CC32_LEX_SCRATCH+2)
-    CALL vec_length
-    JR C,lexer32_pv_rollback
-    LD HL,(CC32_LEX_LENGTH)
-    LD DE,(CC32_LEX_LENGTH+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
+    LD BC,(CC32_LEX_LENGTH)
+    LD A,B
+    OR C
     JR Z,lexer32_pv_copied
-    LD HL,VC_CACHE+8
-    LD DE,BF_SRC_ID
-    LD BC,4
-    LDIR
-    LD HL,CC32_LEX_LENGTH
-    LD DE,BF_COUNT
-    LD BC,4
-    LDIR
-    LD HL,0
-    LD (BF_SRC_POS),HL
-    LD (BF_SRC_POS+2),HL
-    LD (BF_DST_POS),HL
-    LD (BF_DST_POS+2),HL
-    CALL buf_copy
+    LD BC,0
+    LD (BF_POS),BC
+    LD (BF_POS+2),BC
+    CALL buf_page
     JR C,lexer32_pv_rollback
+    LD A,L
+    OUT (0x9A),A
+    LD A,H
+    OUT (0x9B),A
+    LD HL,0xD000
+    ADD HL,DE
+    EX DE,HL
+    LD HL,CC32_LEX_INLINE
+    LD BC,(CC32_LEX_LENGTH)
+    LDIR
 lexer32_pv_copied:
     LD HL,(CC32_LEX_BUFFER)
     LD DE,(CC32_LEX_BUFFER+2)
@@ -208,18 +255,67 @@ lexer32_pv_copied:
     JR C,lexer32_pv_rollback
     LD (CC32_LEX_VALUE),HL
     LD (CC32_LEX_VALUE+2),DE
+lexer32_pv_release_buffer:
     LD HL,(CC32_LEX_BUFFER)
     LD DE,(CC32_LEX_BUFFER+2)
     CALL buf_release
     RET C
     LD HL,(CC32_LEX_VALUE)
     LD DE,(CC32_LEX_VALUE+2)
+    XOR A
     RET
 lexer32_pv_rollback:
     LD (CC32_LEX_ERROR),A
     LD HL,(CC32_LEX_BUFFER)
     LD DE,(CC32_LEX_BUFFER+2)
     CALL buf_release
+    LD A,(CC32_LEX_ERROR)
+    SCF
+    RET
+lexer32_pv_transfer:
+    LD HL,(CC32_LEX_SCRATCH)
+    LD DE,(CC32_LEX_SCRATCH+2)
+    CALL vec_length
+    RET C
+    LD HL,(VC_CACHE+8)
+    LD DE,(VC_CACHE+10)
+    LD (CC32_LEX_BUFFER),HL
+    LD (CC32_LEX_BUFFER+2),DE
+    CALL sv32_make_pv
+    RET C
+    LD (CC32_LEX_VALUE),HL
+    LD (CC32_LEX_VALUE+2),DE
+    CALL sv32_view
+    RET C
+    LD DE,16
+    ADD HL,DE
+    EX DE,HL
+    LD HL,CC32_LEX_LENGTH
+    LD BC,4
+    LDIR
+    LD HL,(CC32_LEX_SCRATCH)
+    LD DE,(CC32_LEX_SCRATCH+2)
+    LD (VC_ID),HL
+    LD (VC_ID+2),DE
+    CALL vec_load
+    JR C,lexer32_pv_transfer_failed
+    LD HL,VC_CACHE
+    LD DE,VC_CACHE+1
+    LD BC,11
+    LD (HL),0
+    LDIR
+    CALL vec_save
+    JR C,lexer32_pv_transfer_failed
+    LD HL,0
+    LD (CC32_LEX_WRITE_LEFT),HL
+    XOR A
+    LD (CC32_LEX_SPILLED),A
+    JP lexer32_pv_release_buffer
+lexer32_pv_transfer_failed:
+    LD (CC32_LEX_ERROR),A
+    LD HL,(CC32_LEX_VALUE)
+    LD DE,(CC32_LEX_VALUE+2)
+    CALL sv32_release
     LD A,(CC32_LEX_ERROR)
     SCF
     RET
@@ -231,15 +327,12 @@ lexer32_constant:
     LD (U32_VALUE+2),DE
     LD HL,(CC32_UNIT_ID)
     LD DE,(CC32_UNIT_ID+2)
-    CALL unit32_constant
+    CALL unit32_adopt_constant
     JR C,lexer32_constant_failed
     LD (CC32_TOKEN_VALUE),HL
     LD (CC32_TOKEN_VALUE+2),DE
-    CALL sv32_release
-    RET C
-    LD HL,(CC32_LEX_VALUE)
-    LD DE,(CC32_LEX_VALUE+2)
-    JP sv32_release
+    XOR A
+    RET
 lexer32_constant_failed:
     LD (CC32_LEX_ERROR),A
     LD HL,(CC32_LEX_VALUE)
@@ -253,13 +346,11 @@ lexer32_text_value:
     RET C
     JP lexer32_constant
 lexer32_location:
-    LD HL,(CC32_UNIT_ID)
-    LD DE,(CC32_UNIT_ID+2)
-    CALL unit32_new_location
+    CALL compiler32_new_location
     RET C
     LD (CC32_TOKEN_LOCATION),HL
     LD (CC32_TOKEN_LOCATION+2),DE
-    CALL location32_view
+    LD HL,(U32_CHECK_VIEW)
     LD DE,4
     ADD HL,DE
     EX DE,HL
