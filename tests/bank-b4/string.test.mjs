@@ -57,7 +57,13 @@ live:\nNOP\n${release('0xE800')}\n${finish}`,options);
 
 test('PV splice failure preserves its source, replacement and their owner counts',()=>{
   const f=allocatorFixture(`${init(32)}\n${string('0xE800',8193,65)}\n${string('0xE804',8193,66)}
+LD HL,(MM_FREE_COUNT)\nLD (0xE840),HL\nLD B,L\nLD A,B\nOR A\nJR Z,no_free_pages
+consume_pages:\nPUSH BC\nCALL mm_page_alloc\nJP C,failed\nPOP BC\nPUSH HL\nDJNZ consume_pages
+no_free_pages:
 ${load('0xE804')}\n${save('P32_OTHER')}\n${load('0xE800')}\nCALL pv32_concat\nOUT (0xF0),A
+LD HL,(0xE840)\nLD B,L\nLD A,B\nOR A\nJR Z,pages_returned
+return_pages:\nPOP HL\nPUSH BC\nCALL mm_page_free\nJP C,failed\nPOP BC\nDJNZ return_pages
+pages_returned:
 live:\nNOP\n${release('0xE800')}\n${release('0xE804')}\n${finish}`,{...options,pages:32});
   live(f);assert.deepEqual(f.machine.stdout,[1]);for(const [at,byte] of [[0xE800,65],[0xE804,66]]){
     assert.deepEqual(pv(f,storedId(f,at)),new Uint8Array(8193).fill(byte));assert.equal(u32(record(f,'V32_NAMESPACE',storedId(f,at)),4),1);

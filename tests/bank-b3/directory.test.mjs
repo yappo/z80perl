@@ -77,3 +77,44 @@ ${key(1)}\nCALL id_dir_put\nOUT (0xF0),A`,{pages:32});
   f.machine.run();assert.deepEqual(f.machine.stdout,[3]);assert.equal(word(f.memory,0xE800),65535);
   assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),14);assert.equal(f.memory.mapping[5],5);
 });
+
+const directoryHeader=f=>{
+ const page=word(f.memory,0xE800),offset=word(f.memory,0xE802);
+ return f.memory.peekPhysical(page,offset,16);
+};
+const pause=(f,label)=>{
+ f.machine.advance(f.machine.options.maxTstates,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols[label]);
+ assert.equal(f.machine.done,false,JSON.stringify(f.machine.result()));
+};
+test('directory common prefixes expand and shrink without moving targets or retaining empty ancestors',()=>{
+ const k=[0x12abc001,0x12abc002,0x12abd003,0x13abc004];
+ const f=allocatorFixture(`${init(64)}\n${target}
+${key(k[0])}\nCALL id_dir_put\nJP C,failed\none_level:\nNOP
+${key(k[1])}\nCALL id_dir_put\nJP C,failed
+${key(k[2])}\nCALL id_dir_put\nJP C,failed\ntwo_levels:\nNOP
+${key(k[3])}\nCALL id_dir_put\nJP C,failed\nfour_levels:\nNOP
+${key(k[3])}\nCALL id_dir_delete\nJP C,failed\nshrunk_two:\nNOP
+${key(k[2])}\nCALL id_dir_delete\nJP C,failed\nshrunk_one:\nNOP
+${k.slice(0,2).map(n=>`${key(n)}\nCALL id_dir_get\nJP C,failed\nLD A,L\nOUT (0xF0),A`).join('\n')}
+${key(0x22abc001)}\nCALL id_dir_get\nLD (0xE910),A
+${k.slice(0,2).map(n=>`${key(n)}\nCALL id_dir_delete\nJP C,failed`).join('\n')}
+XOR A\nOUT (0xF2),A\nHALT\nfailed:\nOUT (0xF2),A`,{pages:64});
+ for(const [label,depth] of [['ONE_LEVEL',3],['TWO_LEVELS',2],['FOUR_LEVELS',0],['SHRUNK_TWO',2],['SHRUNK_ONE',3]]){
+  pause(f,label);assert.equal(directoryHeader(f)[8],depth,label);
+ }
+ f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);
+ assert.deepEqual(f.machine.stdout,[17,17]);assert.equal(f.memory.read(0xE910),5);
+ assert.equal(word(f.memory,0xE800),65535);assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),46);
+});
+
+for(const pages of [20,21])test(`failed prefix growth restores the exact previous header and allocations (${pages} RAM pages)`,()=>{
+ const f=allocatorFixture(`${init(pages)}\n${target}\n${key(1)}\nCALL id_dir_put\nJP C,failed\noriginal:\nNOP
+${key(0xffffffff)}\nCALL id_dir_put\nLD (0xE910),A\nafter_failure:\nNOP
+${key(1)}\nCALL id_dir_get\nJP C,failed\nLD (0xE912),HL\nLD (0xE914),DE
+${key(1)}\nCALL id_dir_delete\nJP C,failed\nXOR A\nOUT (0xF2),A\nHALT\nfailed:\nOUT (0xF2),A`,{pages});
+ pause(f,'ORIGINAL');const before=directoryHeader(f),count=word(f.memory,f.symbols.MM_FREE_COUNT),bitmap=f.memory.peekPhysical(16);
+ pause(f,'AFTER_FAILURE');assert.equal(f.memory.read(0xE910),1);
+ assert.deepEqual(directoryHeader(f),before);assert.deepEqual(f.memory.peekPhysical(16),bitmap);assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),count);
+ f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);assert.equal(word(f.memory,0xE912),17);assert.equal(word(f.memory,0xE914),123);
+ assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),pages-18);
+});

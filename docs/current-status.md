@@ -1,11 +1,12 @@
 # 現在の実装と記録の入口
 
-更新: B8の実装・検証記録。**メモリ基盤B0〜B7完了、B8の改善・機能検証を完了。全入力10倍の性能目標は未達。標準CLI/WebはABI24。** 入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。旧ABI21は移行比較の試験fixtureとして残る。
+更新: **承認されたB8の追加改善を実装中。** [設計と実施順序](b8-tenfold-plan.md)、[追加改善の開発記録](development/bank-b8-tenfold.md)を参照する。第1段階のID管理形式をABI25へ変更し、標準CLI/Webと表示・検査も移行して検証している。前回のB8の受け入れ結果（ABI24）と今回の途中結果は区別する。入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。
 
 ## 今読む文書
 
 | 知りたいこと | 入口 |
 |---|---|
+| 全入力10倍へ進める方法 | [B8続行案](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。実装・検証を開始 |
 | 今回の実装・検証・残る作業 | [B8改善と検証](development/bank-b8.md) / [B7受け入れ記録](development/bank-b7.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[今回の契約変更](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
@@ -35,7 +36,7 @@
 
 ## 現在の進行
 
-ユーザーの自律実施指定に従い、B1〜B7の実装・検証・記録を完了した。その後の指示でB8の計画・設計に沿った改善、機能検証、成果の保存を完了した。性能目標の全入力10倍は未達である。フェーズごとの通常コミットで[PR #2](https://github.com/yappo/z80perl/pull/2)へ反映する。ブランチは`codex/memory-controller`。M22以降とPRのmergeは今回の範囲に含めない。
+ユーザーの自律実施指定に従い、B1〜B7の実装・検証・記録を完了した。その後の指示でB8の既存改善、機能検証、成果の保存を完了した。さらに「未達ではなく、達成する方法を検討」という指示を受け、全入力10倍へ向けた[続行案](b8-tenfold-plan.md)を調査・記録した。現在はその具体案を提示する段階で、本番変更はまだ行っていない。既存のB8は通常コミット `c90346b` で[PR #2](https://github.com/yappo/z80perl/pull/2)へ反映済み。ブランチは`codex/memory-controller`。M22以降とPRのmergeは今回の範囲に含めない。
 
 | 段階 | 現在の状態と証拠 |
 |---|---|

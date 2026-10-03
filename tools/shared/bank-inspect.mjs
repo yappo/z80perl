@@ -1,4 +1,5 @@
-// Read-only ABI 24 inspection. This follows published physical directories;
+import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
+// Read-only ABI 25 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -20,7 +21,8 @@ export function inspectBankRecords(memory,symbols){
     else records.set(id,{id,...next,bytes:memory.peekPhysical(next.page,next.offset,sizes[name]??32)});
    }
   }
-  walk(pointer(memory.peekCpu(symbols[name+'_NAMESPACE'],4)),0,0);all.set(name,records);
+  const header=readDirectoryHeader((...args)=>memory.peekPhysical(...args),pointer(memory.peekCpu(symbols[name+'_NAMESPACE'],4)));
+  if(header)walk(header.child,header.depth,header.prefix);all.set(name,records);
  }
  const get=(name,id)=>{const r=all.get(name).get(id);if(!r)throw Error(`Missing ${name} ID ${id}`);return r.bytes;};
  function buffer(id){
@@ -28,8 +30,7 @@ export function inspectBankRecords(memory,symbols){
   if(length===0)return new Uint8Array();
   if(b[20]&1)return memory.peekPhysical(root.page,root.offset,length);
   const out=new Uint8Array(length);
-  for(let at=0;at<length;at+=4096){let p=root;const key=at/4096;
-   for(const shift of [24,16,8,0]){if(p.page===65535)throw Error('Missing buffer page');p=pointer(memory.peekPhysical(p.page,p.offset+((key>>>shift)&255)*4,4));}
+  for(let at=0;at<length;at+=4096){const p=lookupDirectory((...args)=>memory.peekPhysical(...args),root,at/4096);
    out.set(memory.peekPhysical(p.page,p.offset,Math.min(4096,length-at)),at);
   }return out;
  }

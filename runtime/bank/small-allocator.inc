@@ -1,5 +1,6 @@
 ; Size classes 16..1024. Each page has a 64-byte header and a 252-bit bitmap.
-; Header: next:u16, class:u8, magic:A7, used:u16, slots:u16, reserved:8,
+; Header: next:u16, class:u8, magic:A7, used:u16, slots:u16, free-byte:u8,
+; reserved:7,
 ; bitmap:32, reserved:16. Physical pointers are not persistent identities.
 ; mm_small_alloc HL=size -> HL=page, DE=offset, A=0/NC; A=error/C on failure.
 ; mm_small_free HL=page, DE=offset. Window 5 and IX/IY are preserved.
@@ -102,8 +103,19 @@ mm_small_scan:
     CP B
     JR Z,mm_small_full
     JP C,mm_small_corrupt
-    LD HL,MM_WINDOW+16
-    LD C,0
+    ; The hint is a bitmap byte, not an object identity. Free lowers it;
+    ; allocation only advances it past bytes which are completely occupied.
+    LD A,(MM_WINDOW+8)
+    CP 32
+    JP NC,mm_small_corrupt
+    LD L,A
+    LD H,0
+    LD DE,MM_WINDOW+16
+    ADD HL,DE
+    ADD A,A
+    ADD A,A
+    ADD A,A
+    LD C,A
 mm_small_scan_byte:
     LD A,(HL)
     CP 255
@@ -115,6 +127,12 @@ mm_small_scan_byte:
     LD C,A
     JR mm_small_scan_byte
 mm_small_scan_bit_start:
+    LD A,C
+    RRCA
+    RRCA
+    RRCA
+    AND 31
+    LD (MM_WINDOW+8),A
     LD B,1
 mm_small_scan_bit:
     LD A,(HL)
@@ -147,7 +165,7 @@ mm_small_offset_shift:
     JP mm_small_success
 mm_small_full:
     LD HL,(MM_WINDOW)
-    JR mm_small_scan
+    JP mm_small_scan
 mm_small_new_page:
     CALL mm_page_alloc
     JP C,mm_small_error
@@ -253,6 +271,16 @@ mm_small_free_mask_ready:
     CPL
     AND (HL)
     LD (HL),A
+    LD A,(SM_INDEX)
+    RRCA
+    RRCA
+    RRCA
+    AND 31
+    LD HL,MM_WINDOW+8
+    CP (HL)
+    JR NC,mm_small_free_hint_ready
+    LD (HL),A
+mm_small_free_hint_ready:
     LD HL,MM_WINDOW+4
     DEC (HL)
     JP NZ,mm_small_success

@@ -1,3 +1,4 @@
+import {lookupDirectory} from '../../tools/shared/bank-directory.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {allocatorFixture,word} from './helpers.mjs';
@@ -11,11 +12,7 @@ const newBuffer=(length,to)=>`${pair(length)}\nCALL buf_new\nJP C,failed\nLD (${
 const load=id=>`LD HL,(${id})\nLD DE,(${id}+2)`;
 const copy4=(a,b)=>`LD HL,${a}\nLD DE,${b}\nLD BC,4\nLDIR`;
 function pointer(bytes,offset=0){return {page:bytes[offset]|bytes[offset+1]<<8,offset:bytes[offset+2]|bytes[offset+3]<<8};}
-function getDirectory(memory,root,key){
-  let p=root;
-  for(const shift of [24,16,8,0]){assert.notEqual(p.page,65535);p=pointer(memory.peekPhysical(p.page,p.offset+((key>>>shift)&255)*4,4));}
-  return p;
-}
+const getDirectory=(memory,root,key)=>lookupDirectory((...args)=>memory.peekPhysical(...args),root,key);
 function descriptor(f,id){const root=pointer(f.memory.peekCpu(f.symbols.BF_NAMESPACE,4)),p=getDirectory(f.memory,root,id);return f.memory.peekPhysical(p.page,p.offset,32);}
 function bytes(f,id){
   const d=descriptor(f,id),v=new DataView(d.buffer,d.byteOffset,d.byteLength),length=v.getUint32(4,true),out=new Uint8Array(length),root=pointer(d,12);
@@ -52,7 +49,7 @@ for(const pages of [18,19,20,21,22,23,24,25,26,28,32])test(`buffer failure or su
   const f=allocatorFixture(`${init(pages)}\n${pair(8193)}\nCALL buf_new\nLD (0xE800),A\nJR C,done
 CALL buf_release\nJP C,failed
 done:\nXOR A\nOUT (0xF2),A\n${fail}`,{pages});
-  f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);assert.equal(f.memory.read(0xE800),pages<24?1:0);
+  f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);assert.equal(f.memory.read(0xE800),pages<23?1:0);
   assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),pages-17);assert.equal(word(f.memory,f.symbols.BF_NAMESPACE),65535);
   assert.equal(u32(f.memory,f.symbols.BF_NAMESPACE+8),0);assert.deepEqual(f.memory.mapping.slice(5,8),[5,6,7]);
 });
@@ -107,7 +104,7 @@ test('allocation failure leaves a live buffer and its namespace entry unchanged'
   const f=allocatorFixture(`${init(32)}\n${newBuffer(8193,'0xE800')}
 ${copy4('0xE800','BF_DST_ID')}\n${set('BF_DST_POS',0)}\n${set('BF_COUNT',8193)}\nLD A,0x37\nLD (BF_FILL),A\nCALL buf_fill\nJP C,failed
 LD HL,(MM_FREE_COUNT)\nLD (0xE810),HL
-${pair(32768)}\nCALL buf_new\nLD (0xE812),A
+${pair(65536)}\nCALL buf_new\nLD (0xE812),A
 LD HL,(MM_FREE_COUNT)\nLD (0xE814),HL
 live_oom:\nNOP
 ${load('0xE800')}\nCALL buf_release\nJP C,failed\nXOR A\nOUT (0xF2),A\n${fail}`,{pages:32});

@@ -49,3 +49,22 @@ for(const size of [0,1025,65535])test(`small allocator rejects size ${size} befo
   f.machine.advance(1_000_000,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols.READY);
   const writes=f.machine.bankWrites;f.machine.run();assert.deepEqual(f.machine.stdout,[3]);assert.equal(f.machine.bankWrites,writes);
 });
+
+test('freeing holes on both sides of the bitmap cursor reuses them without losing live records',()=>{
+  const f=allocatorFixture(`LD HL,32\nCALL mm_init\nCALL mm_small_init\nLD IX,0xE800\nLD B,100
+allocate:\nPUSH BC\nLD HL,16\nCALL mm_small_alloc\nJP C,failed
+LD (IX+0),L\nLD (IX+1),H\nLD (IX+2),E\nLD (IX+3),D
+INC IX\nINC IX\nINC IX\nINC IX\nPOP BC\nDJNZ allocate
+LD HL,(0xE800)\nLD DE,(0xE802)\nCALL mm_small_free\nJP C,failed
+LD HL,(0xE980)\nLD DE,(0xE982)\nCALL mm_small_free\nJP C,failed
+LD HL,16\nCALL mm_small_alloc\nJP C,failed\nLD (0xE990),HL\nLD (0xE992),DE
+LD HL,16\nCALL mm_small_alloc\nJP C,failed\nLD (0xE994),HL\nLD (0xE996),DE
+XOR A\nOUT (0xF2),A\nHALT
+failed:\nOUT (0xF2),A`,{pages:32});
+  f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);
+  assert.deepEqual(f.memory.peekCpu(0xE990,4),f.memory.peekCpu(0xE800,4));
+  assert.deepEqual(f.memory.peekCpu(0xE994,4),f.memory.peekCpu(0xE980,4));
+  const header=f.memory.peekPhysical(word(f.memory,0xE800),0,64);
+  assert.equal(header[4],100);
+  for(let i=0;i<100;i++)assert.ok(header[16+(i>>>3)]&(1<<(i&7)));
+});

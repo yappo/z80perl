@@ -42,6 +42,15 @@ ${load('0xE828')}\nCALL record_delete\nJP C,failed\n${finish}`,{pages:128});
  free(f);assert.deepEqual(f.machine.stdout,[5]);assert.equal(storedId(f,0xE828),1);
 });
 
+test('initializing another directory preserves cached live identities in permanent namespaces',()=>{
+ const f=kernelFixture(`${initialize}\nLD IX,0xE800\nLD HL,32\nCALL record_init\nCALL record_new\nJP C,failed\n${save('0xE900')}\nCALL id_get\nJP C,failed
+LD IX,0xE810\nCALL id_dir_init\nLD IX,0xC800\nCALL id_dir_init
+LD A,1\nOUT (0xF5),A\nLD IX,0xE800\n${load('0xE900')}\nCALL id_get\nJP C,failed
+LD A,2\nOUT (0xF5),A\n${load('0xE900')}\nCALL record_delete\nJP C,failed\n${finish}`,{pages:128});
+ const writes=[];f.machine.options.observeBus=e=>{if(e.kind==='io-write'&&f.machine.phase===1&&e.port>=0x8a&&e.port<=0x9b)writes.push(e);};
+ free(f);assert.equal(writes.length,0);
+});
+
 test('owned stack operations reuse the selected page and preserve one owner across repeated transfers',()=>{
  const f=kernelFixture(`${setup}\nLD BC,123\nCALL sv32_make_iv\nJP C,failed\n${save('ST32_VALUE')}\n${save('0xE808')}
 ${stack}\nCALL stack32_push_owned\nJP C,failed\n${stack}\nCALL stack32_pop\nJP C,failed\n${save('ST32_VALUE')}

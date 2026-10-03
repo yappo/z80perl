@@ -1,0 +1,19 @@
+{
+  "purpose": "Read-only feasibility prototype; no production or CPU changes. Two original B7 sources. Each variant uses the same B8 ROM and public CPU pin API. Ordinary run only; debugger, snapshot and all instructions are not validated.",
+  "imageSha256": "d51dd1d5d7f67641c1e32573059a99283d3504be51b0be87b02ad62f1d07038a",
+  "node": "v25.5.0",
+  "complete": false,
+  "results": [
+    {
+      "name": "expression",
+      "repeat": 0,
+      "variant": "current",
+      "sourceSha256": "3268841ccb1f8ba3e8ff52dcac47afdc0d9b8d83757aa11b3c4c229986ee56e4",
+      "milliseconds": 1129.334666,
+      "tstates": 7221643,
+      "minSp": 65436,
+      "allComparedFieldsEqual": true,
+      "individualWriteStatisticsRetained": true
+    }
+  ]
+}

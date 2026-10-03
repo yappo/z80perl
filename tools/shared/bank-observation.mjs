@@ -1,4 +1,5 @@
-// Bounded, read-only display of ABI 24. A CPU pause can interrupt a four-byte
+import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
+// Bounded, read-only display of ABI 25. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;
@@ -23,8 +24,9 @@ export function createDisplayReader(memory,symbols,{maxBytes=262144,maxSteps=819
   function record(space,id){return attempt(()=>{
     if(!spaces.includes(space)||!Number.isInteger(id)||id<1||id>0xffffffff)throw Error('Unpublished or invalid managed ID');
     const key=space+':'+id;if(cache.has(key))return cache.get(key);
-    let p=pointer(resident(symbols[space+'_NAMESPACE'],4));
-    for(const shift of [24,16,8,0]){if(p.page===65535)throw Error('Managed ID is not published');p=pointer(read(p.page,p.offset+((id>>>shift)&255)*4,4));}
+    let p;
+    try{p=lookupDirectory(read,pointer(resident(symbols[space+'_NAMESPACE'],4)),id);}
+    catch(e){if(e.message.startsWith('Missing directory entry'))throw Error('Managed ID is not published');throw e;}
     const r={id,...p,bytes:read(p.page,p.offset,sizes[space]??32)};cache.set(key,r);return r;
   });}
   function scan(space){const rows=[],seen=new Set();let complete=true;
@@ -38,7 +40,8 @@ export function createDisplayReader(memory,symbols,{maxBytes=262144,maxSteps=819
         else{if(rows.length>=maxRows)throw Error('Record display limit reached');
           const r={id,...next,bytes:read(next.page,next.offset,sizes[space]??32)};rows.push(r);cache.set(space+':'+id,r);}
       }
-    }walk(pointer(resident(symbols[space+'_NAMESPACE'],4)),0,0);},false)===false&&(complete=false);
+    }const header=readDirectoryHeader(read,pointer(resident(symbols[space+'_NAMESPACE'],4)));
+    if(header)walk(header.child,header.depth,header.prefix);},false)===false&&(complete=false);
     return {rows,complete};
   }
   function buffer(id,start=0,count=160){return attempt(()=>{
@@ -47,7 +50,7 @@ export function createDisplayReader(memory,symbols,{maxBytes=262144,maxSteps=819
     if(length>capacity||!Number.isSafeInteger(start)||start<0||start>length||!Number.isSafeInteger(count)||count<0||count>maxBytes)throw Error('Partial buffer descriptor or invalid display range');
     const n=Math.min(count,length-start),out=new Uint8Array(n);
     for(let at=0;at<n;){let p=root;const pos=start+at;
-      if(!(b[20]&1))for(const shift of [24,16,8,0])p=pointer(read(p.page,p.offset+(((Math.floor(pos/4096))>>>shift)&255)*4,4));
+      if(!(b[20]&1))p=lookupDirectory(read,root,Math.floor(pos/4096));
       const offset=p.offset+((b[20]&1)?pos:pos%4096),chunk=Math.min(n-at,4096-offset);
       if(chunk<1)throw Error('Partial buffer page');out.set(read(p.page,offset,chunk),at);at+=chunk;
     }

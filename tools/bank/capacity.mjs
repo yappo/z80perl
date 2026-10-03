@@ -1,3 +1,4 @@
+import {readDirectoryHeader} from '../shared/bank-directory.mjs';
 import {inspectBankRecords,readU32 as u32} from '../shared/bank-inspect.mjs';
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 const ptr=(b,p=0)=>({page:u16(b,p),offset:u16(b,p+2)});
@@ -26,7 +27,8 @@ export function measureCapacity(memory,symbols) {
    block(p,1024,kind);directoryCounts[kind]=(directoryCounts[kind]??0)+1;
    const b=memory.peekPhysical(p.page,p.offset,1024);
    for(let i=0;i<256;i++){const next=ptr(b,i*4);if(next.page===65535)continue;if(depth<3)walk(next,depth+1);else leaf(next);}
-  }walk(root,0);
+  }const header=readDirectoryHeader((...args)=>memory.peekPhysical(...args),root);
+  if(header){block(root,16,kind+' header');walk(header.child,header.depth);}
  }
  for(const [name,records] of all){
   directory(ptr(resident(symbols[name+'_NAMESPACE'],4)),'ID directory',()=>{});
