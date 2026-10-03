@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {compareObservable} from './comparison.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex');
-const baseline='docs/development/results/bank-b7',current='build/bank/b8';
+const baseline='docs/development/results/bank-b7',current=process.env.BANK_COMPARISON_DIRECTORY??'build/bank/b8';
 const old=new Map(),now=new Map(),baselineFiles={};
 for(let i=0;i<8;i++){
  const file=`${baseline}/corpus-${i}.json.gz`,bytes=fs.readFileSync(file);baselineFiles[file]=hash(bytes);
