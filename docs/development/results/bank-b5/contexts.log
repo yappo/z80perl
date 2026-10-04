@@ -1,0 +1,180 @@
+TAP version 13
+# {"depth":3,"cpuStack":98,"tstates":7038818}
+# {"depth":300,"cpuStack":98,"tstates":28755385}
+# Subtest: saved machine frames grow to 3 entries without keeping CPU calls
+ok 1 - saved machine frames grow to 3 entries without keeping CPU calls
+  ---
+  duration_ms: 1859.5875
+  type: 'test'
+  ...
+# Subtest: saved machine frames grow to 300 entries without keeping CPU calls
+ok 2 - saved machine frames grow to 300 entries without keeping CPU calls
+  ---
+  duration_ms: 11354.6925
+  type: 'test'
+  ...
+# Subtest: failure to grow saved frames leaves earlier owners intact and reclaimable
+ok 3 - failure to grow saved frames leaves earlier owners intact and reclaimable
+  ---
+  duration_ms: 3572.979041
+  type: 'test'
+  ...
+# Subtest: three sources share globals, retain an old closure/unit, and release everything at shutdown
+ok 4 - three sources share globals, retain an old closure/unit, and release everything at shutdown
+  ---
+  duration_ms: 21224.292
+  type: 'test'
+  ...
+# Subtest: inner failure 29 preserves previous execution and globals
+ok 5 - inner failure 29 preserves previous execution and globals
+  ---
+  duration_ms: 9801.625958
+  type: 'test'
+  ...
+# Subtest: inner failure 14 preserves previous execution and globals
+ok 6 - inner failure 14 preserves previous execution and globals
+  ---
+  duration_ms: 11108.279625
+  type: 'test'
+  ...
+# Subtest: restore without a saved frame rejects without discarding the live unit
+ok 7 - restore without a saved frame rejects without discarding the live unit
+  ---
+  duration_ms: 2019.268208
+  type: 'test'
+  ...
+# Subtest: a sub published by an inner run remains owned after that run fails
+ok 8 - a sub published by an inner run remains owned after that run fails
+  ---
+  duration_ms: 7774.377542
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 17 RAM pages
+ok 9 - initialization and shutdown recover all memory with 17 RAM pages
+  ---
+  duration_ms: 48.120333
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 18 RAM pages
+ok 10 - initialization and shutdown recover all memory with 18 RAM pages
+  ---
+  duration_ms: 49.864709
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 19 RAM pages
+ok 11 - initialization and shutdown recover all memory with 19 RAM pages
+  ---
+  duration_ms: 80.783125
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 20 RAM pages
+ok 12 - initialization and shutdown recover all memory with 20 RAM pages
+  ---
+  duration_ms: 133.822917
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 21 RAM pages
+ok 13 - initialization and shutdown recover all memory with 21 RAM pages
+  ---
+  duration_ms: 201.398708
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 22 RAM pages
+ok 14 - initialization and shutdown recover all memory with 22 RAM pages
+  ---
+  duration_ms: 189.765
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 23 RAM pages
+ok 15 - initialization and shutdown recover all memory with 23 RAM pages
+  ---
+  duration_ms: 193.103625
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 24 RAM pages
+ok 16 - initialization and shutdown recover all memory with 24 RAM pages
+  ---
+  duration_ms: 203.987125
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 25 RAM pages
+ok 17 - initialization and shutdown recover all memory with 25 RAM pages
+  ---
+  duration_ms: 205.281292
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 26 RAM pages
+ok 18 - initialization and shutdown recover all memory with 26 RAM pages
+  ---
+  duration_ms: 216.804584
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 28 RAM pages
+ok 19 - initialization and shutdown recover all memory with 28 RAM pages
+  ---
+  duration_ms: 214.553167
+  type: 'test'
+  ...
+# Subtest: initialization and shutdown recover all memory with 32 RAM pages
+ok 20 - initialization and shutdown recover all memory with 32 RAM pages
+  ---
+  duration_ms: 196.370375
+  type: 'test'
+  ...
+# Subtest: unfinished outer parser survives inner compile/run outcome 0
+ok 21 - unfinished outer parser survives inner compile/run outcome 0
+  ---
+  duration_ms: 15082.638
+  type: 'test'
+  ...
+# Subtest: unfinished outer parser survives inner compile/run outcome 29
+ok 22 - unfinished outer parser survives inner compile/run outcome 29
+  ---
+  duration_ms: 10845.91175
+  type: 'test'
+  ...
+# Subtest: unfinished outer parser survives inner compile/run outcome 14
+ok 23 - unfinished outer parser survives inner compile/run outcome 14
+  ---
+  duration_ms: 12827.820542
+  type: 'test'
+  ...
+# Subtest: a busy outer compiler rejects enter without changing its roots or saved frame count
+ok 24 - a busy outer compiler rejects enter without changing its roots or saved frame count
+  ---
+  duration_ms: 8150.4605
+  type: 'test'
+  ...
+# Subtest: unfinished compilation rejects machine32_compile without losing its state
+ok 25 - unfinished compilation rejects machine32_compile without losing its state
+  ---
+  duration_ms: 7976.320292
+  type: 'test'
+  ...
+# Subtest: unfinished compilation rejects machine32_compile_finish without losing its state
+ok 26 - unfinished compilation rejects machine32_compile_finish without losing its state
+  ---
+  duration_ms: 7529.606833
+  type: 'test'
+  ...
+# Subtest: unfinished compilation rejects machine32_execute without losing its state
+ok 27 - unfinished compilation rejects machine32_execute without losing its state
+  ---
+  duration_ms: 7344.576458
+  type: 'test'
+  ...
+# Subtest: unfinished compilation rejects machine32_commit without losing its state
+ok 28 - unfinished compilation rejects machine32_commit without losing its state
+  ---
+  duration_ms: 7250.754958
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77100.112666

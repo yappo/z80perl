@@ -1,0 +1,20 @@
+{
+  "directory": "runtime/bank",
+  "sourceSha256": "a7cf3f4870a255896a968373d8dc23211a6d5bbf9cda140972d81db389cd01f1",
+  "lookups": 1000,
+  "lookupTstates": 3891528,
+  "totalTstates": 5099042,
+  "bankWrites": 11298,
+  "memoryWrites": 147918,
+  "cpuStack": 18,
+  "phases": [
+    {
+      "phase": 1,
+      "tstates": 713111
+    },
+    {
+      "phase": 2,
+      "tstates": 4604639
+    }
+  ]
+}

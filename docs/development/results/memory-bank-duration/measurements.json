@@ -1,0 +1,571 @@
+{
+  "assessedCommit": "d0d66250f9f5268bbc0896ad1507be08b4b5cf20",
+  "method": "Elapsed durations only, derived from Git committer timestamps, preserved test summaries and measurements, user-visible progress, and a lifecycle error code. Absolute dates and times are intentionally omitted. Durations overlap; no percentages of total human/agent work are inferred.",
+  "commits": [
+    {
+      "phase": "B1",
+      "commit": "248a34ff0b66671813f84fdd03ecf1e87606b3e7",
+      "subject": "Implement B1 shared banked memory controller and Z80 bus"
+    },
+    {
+      "phase": "B2",
+      "commit": "ab424ace56cd4432229137f1c52dbc06779e35c6",
+      "subject": "Move current Z80 Perl code and parser tables into banked ROM"
+    },
+    {
+      "phase": "B3",
+      "commit": "f269b26fe99bab425832a1f0f478b7bf036abaf7",
+      "subject": "Implement B3 Z80 page allocation, persistent IDs and paged buffers"
+    },
+    {
+      "phase": "B4",
+      "commit": "503392942aa52411ff0eb967e161e258eb9131a5",
+      "subject": "Implement banked Perl values, compiler, and runtime for B4"
+    },
+    {
+      "phase": "B5",
+      "commit": "fcb3856073787f5ad5493c1f82c220d68cadbb69",
+      "subject": "Add retained compilation units and nested source contexts for B5"
+    },
+    {
+      "phase": "B6",
+      "commit": "b39aa9199dbd33f7e97db3fd2ac3180a5b194669",
+      "subject": "Connect standard CLI and web console to banked Perl Computer"
+    },
+    {
+      "phase": "B7",
+      "commit": "d0d66250f9f5268bbc0896ad1507be08b4b5cf20",
+      "subject": "Complete B7 memory foundation acceptance and record measurements"
+    }
+  ],
+  "commitIntervals": [
+    {
+      "phase": "B2",
+      "fromCommit": "248a34ff0b66671813f84fdd03ecf1e87606b3e7",
+      "toCommit": "ab424ace56cd4432229137f1c52dbc06779e35c6",
+      "seconds": 2304.0
+    },
+    {
+      "phase": "B3",
+      "fromCommit": "ab424ace56cd4432229137f1c52dbc06779e35c6",
+      "toCommit": "f269b26fe99bab425832a1f0f478b7bf036abaf7",
+      "seconds": 2017.0
+    },
+    {
+      "phase": "B4",
+      "fromCommit": "f269b26fe99bab425832a1f0f478b7bf036abaf7",
+      "toCommit": "503392942aa52411ff0eb967e161e258eb9131a5",
+      "seconds": 57526.0
+    },
+    {
+      "phase": "B5",
+      "fromCommit": "503392942aa52411ff0eb967e161e258eb9131a5",
+      "toCommit": "fcb3856073787f5ad5493c1f82c220d68cadbb69",
+      "seconds": 1433.0
+    },
+    {
+      "phase": "B6",
+      "fromCommit": "fcb3856073787f5ad5493c1f82c220d68cadbb69",
+      "toCommit": "b39aa9199dbd33f7e97db3fd2ac3180a5b194669",
+      "seconds": 9031.0
+    },
+    {
+      "phase": "B7",
+      "fromCommit": "b39aa9199dbd33f7e97db3fd2ac3180a5b194669",
+      "toCommit": "d0d66250f9f5268bbc0896ad1507be08b4b5cf20",
+      "seconds": 13588.0
+    }
+  ],
+  "diffSize": {
+    "B4": {
+      "AGENTS.md": {
+        "files": 1,
+        "addedTextLines": 28,
+        "removedTextLines": 0
+      },
+      "docs": {
+        "files": 102,
+        "addedTextLines": 28598,
+        "removedTextLines": 14
+      },
+      "package.json": {
+        "files": 1,
+        "addedTextLines": 2,
+        "removedTextLines": 1
+      },
+      "runtime": {
+        "files": 68,
+        "addedTextLines": 22807,
+        "removedTextLines": 62
+      },
+      "tests": {
+        "files": 66,
+        "addedTextLines": 4071,
+        "removedTextLines": 147
+      },
+      "tools": {
+        "files": 23,
+        "addedTextLines": 1023,
+        "removedTextLines": 60
+      }
+    },
+    "B5": {
+      "AGENTS.md": {
+        "files": 1,
+        "addedTextLines": 2,
+        "removedTextLines": 0
+      },
+      "docs": {
+        "files": 23,
+        "addedTextLines": 2207,
+        "removedTextLines": 8
+      },
+      "package.json": {
+        "files": 1,
+        "addedTextLines": 3,
+        "removedTextLines": 2
+      },
+      "runtime": {
+        "files": 4,
+        "addedTextLines": 431,
+        "removedTextLines": 7
+      },
+      "tests": {
+        "files": 15,
+        "addedTextLines": 285,
+        "removedTextLines": 10
+      },
+      "tools": {
+        "files": 6,
+        "addedTextLines": 78,
+        "removedTextLines": 6
+      }
+    }
+  },
+  "logs": [
+    {
+      "path": "docs/development/results/bank-b4/all-before-lookup.log",
+      "tests": [
+        1537
+      ],
+      "durationMilliseconds": [
+        2944562.864792
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b4/all-after-lookup.log",
+      "tests": [
+        1543
+      ],
+      "durationMilliseconds": [
+        4948761.690625
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b4/definition-regression.log",
+      "tests": [
+        185
+      ],
+      "durationMilliseconds": [
+        1428443.042084
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b4/linked-components.log",
+      "tests": [
+        233
+      ],
+      "durationMilliseconds": [
+        745020.804792
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b5/contexts.log",
+      "tests": [
+        28
+      ],
+      "durationMilliseconds": [
+        77100.112666
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b5/input-failure.log",
+      "tests": [
+        9
+      ],
+      "durationMilliseconds": [
+        20567.967583
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b5/long-inputs.log",
+      "tests": [
+        13
+      ],
+      "durationMilliseconds": [
+        185462.062417
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b5/folding-global.log",
+      "tests": [
+        1
+      ],
+      "durationMilliseconds": [
+        6704.3955
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b5/related-regression.log",
+      "tests": [
+        210
+      ],
+      "durationMilliseconds": [
+        117592.89175
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b7/reproduction-final/02-all-tests.log.gz",
+      "tests": [
+        1711,
+        88,
+        1649,
+        235,
+        25
+      ],
+      "durationMilliseconds": [
+        892330.564875,
+        11634.10175,
+        2795520.83175,
+        135870.194833,
+        84401.32675
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b7/observation-host-timeout.log.gz",
+      "tests": [
+        25
+      ],
+      "durationMilliseconds": [
+        247659.249291
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b7/worker-host-timeout.log.gz",
+      "tests": [
+        2
+      ],
+      "durationMilliseconds": [
+        62224.215417
+      ]
+    },
+    {
+      "path": "docs/development/results/bank-b7/worker-extended-host.log.gz",
+      "tests": [
+        2
+      ],
+      "durationMilliseconds": [
+        107709.445292
+      ]
+    }
+  ],
+  "b4Corpus": {
+    "count": 1706,
+    "totalTstates": 139683415140,
+    "top10Tstates": 65516793686,
+    "top20Tstates": 86223932224,
+    "top10Share": 0.46903774238577084,
+    "top20Share": 0.6172811005342377,
+    "top20": [
+      {
+        "name": "loop-plateau-1000",
+        "sourceSha256": "58e138288ed8473f8939ed5e0c2171c522f51628a39367e9ef01d743ac968ac4",
+        "tstates": 9616353600
+      },
+      {
+        "name": "hash plateau 1000",
+        "sourceSha256": "4abae1b232cd053ac3c3d44cd26a691ea9599b1953520a9ad5acfc0bc9d8c55d",
+        "tstates": 8436300010
+      },
+      {
+        "name": "array-plateau-1000",
+        "sourceSha256": "00f197079b88f63a5908461a5be2fef4b3fd8f8a68186dc857e27af662cf2d09",
+        "tstates": 7945628625
+      },
+      {
+        "name": "closure-loop-1000",
+        "sourceSha256": "c414a1bcdf3f1c2141cc7f10a224624300c52c3c9f1f079b2c720d9ca3264eed",
+        "tstates": 6758313568
+      },
+      {
+        "name": "string-plateau-1000",
+        "sourceSha256": "3e3c64cdbbda532b69441c5b1456bff7964d89fc5a1b922eae8844ca95318afb",
+        "tstates": 6532071118
+      },
+      {
+        "name": "reference-plateau-1000",
+        "sourceSha256": "584872c5bbeb89043f952f32e5974e8f50dbf6fbe4f9e56d904302312909772e",
+        "tstates": 5454544052
+      },
+      {
+        "name": "argument-plateau-1000",
+        "sourceSha256": "0785b65ad07305776d2657ee19106752b452b3349bf617779b36f611c56d5f06",
+        "tstates": 5424497786
+      },
+      {
+        "name": "plateau-1000",
+        "sourceSha256": "36dd1897486d7da6a0a2865036bc1b5ec6952ccba463a9a33a56ac7d09d9d2ae",
+        "tstates": 5256809752
+      },
+      {
+        "name": "list-plateau-300",
+        "sourceSha256": "387e320b0737f93d6fc6adb9af03e3199d7bf6fd011ab472b613dd9e3a4f64bc",
+        "tstates": 5201691400
+      },
+      {
+        "name": "heap-loop-1000",
+        "sourceSha256": "eb042141524847551b21425df21d8d3b78310de4db5c5c7f113f12989940e1e3",
+        "tstates": 4890583775
+      },
+      {
+        "name": "expression-plateau-1000",
+        "sourceSha256": "38548f64068701a7399c50b3e4cba7f613014ffa1ccad406fc1374357e5a78c7",
+        "tstates": 4641731457
+      },
+      {
+        "name": "call-loop-1000",
+        "sourceSha256": "b19e1c468587f3a2bc578cc79184f5d6f7fa7a91c75425b07575e9e8ca379ffc",
+        "tstates": 4537210170
+      },
+      {
+        "name": "sort-cost-64-true",
+        "sourceSha256": "ffd3cfe819cb7211f74fb52cbc2835ff6e6f50d5ddb01488356f921c1ee8ae2b",
+        "tstates": 4394192398
+      },
+      {
+        "name": "list-plateau-100",
+        "sourceSha256": "b25ab678eadaa7899a134c8d2fc42c79d9f5e3e3991ed88f60970d221e4568bd",
+        "tstates": 1754193130
+      },
+      {
+        "name": "sort-cost-32-true",
+        "sourceSha256": "e5fba3405eb5915928ab85584ef53b45ccf5ed6402117a8aa5a6ab89c7b85e12",
+        "tstates": 1140210505
+      },
+      {
+        "name": "loop-plateau-100",
+        "sourceSha256": "53a8199e1d698d968c60018a0e504eabff0b6f6f6b52c4597d05fc7551b90e22",
+        "tstates": 995132308
+      },
+      {
+        "name": "m5-m4-m3-global128",
+        "sourceSha256": "fc8eaffabefc0e8ae5232fd20e0efdad6981d93b2548edc82a57421d0d240dc1",
+        "tstates": 866994877
+      },
+      {
+        "name": "hash plateau 100",
+        "sourceSha256": "03f057d68285f6d624a4c006b6ca5226aaae142c3348adbb6b0fb054f648ba64",
+        "tstates": 863926489
+      },
+      {
+        "name": "array-plateau-100",
+        "sourceSha256": "6c34d8d6236d5327d48153b463a6412e00a025cd8d6ff8f047c51cf31228df24",
+        "tstates": 815520142
+      },
+      {
+        "name": "closure-loop-100",
+        "sourceSha256": "44562a14690b16a2f1247c5c4e70cc7c99681e3ab077f870c38c0ebb8839b515",
+        "tstates": 698027062
+      }
+    ]
+  },
+  "b4Sort": {
+    "name": "sort-64",
+    "sourceBytes": 225,
+    "tstates": 3571046368,
+    "wallMilliseconds": 3089881.7032080004,
+    "bankWrites": 18427958,
+    "memoryWrites": 94244662
+  },
+  "b7FreshSteps": [
+    {
+      "label": "npm-ci",
+      "exitCode": 0,
+      "signal": null,
+      "wallSeconds": 1.662
+    },
+    {
+      "label": "all-tests",
+      "exitCode": 0,
+      "signal": null,
+      "wallSeconds": 3934.535
+    }
+  ],
+  "b7Performance": [
+    {
+      "name": "expression",
+      "tstates": 11326214,
+      "wallMilliseconds": 10979.960459
+    },
+    {
+      "name": "sort-64",
+      "tstates": 3571296546,
+      "wallMilliseconds": 3751617.553542
+    },
+    {
+      "name": "constants-200",
+      "tstates": 250039470,
+      "wallMilliseconds": 272154.21191700036
+    },
+    {
+      "name": "string-update",
+      "tstates": 46225661,
+      "wallMilliseconds": 49187.03120899992
+    },
+    {
+      "name": "closure-repeat",
+      "tstates": 57672412,
+      "wallMilliseconds": 59648.51149999956
+    },
+    {
+      "name": "source-65537",
+      "tstates": 177994376,
+      "wallMilliseconds": 105279.058625
+    },
+    {
+      "name": "pv-65537",
+      "tstates": 440482690,
+      "wallMilliseconds": 226506.66425
+    }
+  ],
+  "usageLimitInterruption": {
+    "stop": {
+      "event": "task_complete",
+      "errorCode": "usage_limit_exceeded",
+      "secondsAfterB3Commit": 28445.955
+    },
+    "resume": {
+      "event": "task_started",
+      "secondsAfterB3Commit": 36087.229
+    },
+    "seconds": 7641.274,
+    "limitation": "No agent task ran in this interval. Already launched local test processes may have continued; this is not a measurement of host idle time."
+  },
+  "publicMilestones": [
+    {
+      "phase": "commentary",
+      "text": "B3の150試験が成功しました。65,537バイトのバッファ2本は、予約領域を含めて56ページあれば動き、55ページでは既存の1本を保ったまま2本目の確保を失敗させます。実装・測定・設計理由を記録してB3をコミットし、続いてPerlのSV・OP・スタックを移すB4へ進みます。\n",
+      "secondsAfterB3Commit": -23.407
+    },
+    {
+      "phase": "commentary",
+      "text": "map・grep・sortまで接続した版の全体回帰は1,034件、分割ROMの部品試験は233件すべて成功しました。94種類のOPの実行入口が新しい保存方式につながりました。引き続き、解析スタックとコンパイラを移し、実際のPerlソースで全経路を検証します。",
+      "secondsAfterB3Commit": 22350.797
+    },
+    {
+      "phase": "commentary",
+      "text": "新しいバンク構成で、Perlソースの字句解析・構文解析・OP生成・実行までを初めて通せました。`print`、整数演算、比較、文字列連結などの30件が成功し、そのうち17入力は固定Perl 5.44.0とも出力が一致しています。変数・スコープ・subなどの意味処理と定数解析は、引き続き移行中です。\n",
+      "secondsAfterB3Commit": 24882.271
+    },
+    {
+      "phase": "commentary",
+      "text": "sub・closureとmap/grep/sortのソース実行を含む54件が成功しました。次に、定数畳み込みと定数subを移植し、readonly属性や不要になったOPの解放まで確認します。\n",
+      "secondsAfterB3Commit": 28283.261
+    },
+    {
+      "phase": "commentary",
+      "text": "定数式の評価は、通常実行と同じZ80のOPハンドラを、コンパイラ専用の実行状態から呼ぶ構成にしています。実行時の変数を触らずに、16ビット演算とreadonly属性を同じ規則で扱えるか検証中です。\n",
+      "secondsAfterB3Commit": 28427.637
+    },
+    {
+      "phase": "commentary",
+      "text": "B4の続きを進めます。定数畳み込みの検証結果を確認し、定数sub・不要データの回収・全言語の回帰試験へ接続します。B4全体の完了後にコミットし、B5〜B7へ続けます。\n",
+      "secondsAfterB3Commit": 36104.993
+    },
+    {
+      "phase": "commentary",
+      "text": "入力装置とスナップショットの32件、常駐入口・バンク呼出し・RAM割当てなどの35件が成功しました。200項の定数式も、従来の試験上限内で正しい出力と全回収を確認できました。現在は保存済みの言語試験を新しい機械で再実行し、OPの区切りごとに実際の所有者数と参照カウントを照合する検査を追加しています。",
+      "secondsAfterB3Commit": 38616.635
+    },
+    {
+      "phase": "commentary",
+      "text": "追加解析に向けた入口も点検しました。今のbootは全管理表を初期化するため、B5では単位追加から切り離す必要があります。一方、compilerの1ステップ入口と、既存globalを共有する実行入口はすでにあります。これらを使う実ソースでの寿命・復帰の確認を、B5の作業事項として記録しました。",
+      "secondsAfterB3Commit": 44079.948
+    },
+    {
+      "phase": "commentary",
+      "text": "今回の修正を含むイメージで、既存1,706入力すべての比較を開始しました。修正前の比較は入力の区切りで保存して停止し、旧版の成功数を最新版へ流用しません。これでB4を完了する際の言語比較を、一つのイメージに揃えます。\n",
+      "secondsAfterB3Commit": 46122.675
+    },
+    {
+      "phase": "commentary",
+      "text": "最新版で容量試験17件がすべて成功しました。旧制限に当たっていた同じ原本を使い、固定Perlとの出力一致と所有者検査を確認できました。B4では、全1,706入力の比較と64要素sortの最終測定が残っています。\n",
+      "secondsAfterB3Commit": 49091.045
+    },
+    {
+      "phase": "commentary",
+      "text": "残る試験を調べると、重い反復が同じ組の後半に重なっていました。実行中の入力は最後まで終えたうえで、未実行の入力を重いものから分配し直します。完了済みの結果を保持し、全1,706原本のhash照合と判定条件は変えません。\n",
+      "secondsAfterB3Commit": 51570.905
+    },
+    {
+      "phase": "commentary",
+      "text": "1,084入力の結果を保存し、残る622入力を8組で再開しました。停止前に実行していたハッシュと参照の1000回反復も正常終了し、固定Perlと一致しています。最終集計では、同じイメージで動かした全1,706原本が一度ずつ含まれることを検査します。\n",
+      "secondsAfterB3Commit": 52239.348
+    },
+    {
+      "phase": "commentary",
+      "text": "比較の待ち時間に、次のB5で必要になる寿命管理を点検しています。現在のコンパイラはソースを独立して保持する構造になっているため、これを使って「前の単位の変数やclosureを残した追加解析」と「未完了の解析への復帰」を実際のZ80命令で検証する方針です。",
+      "secondsAfterB3Commit": 56602.341
+    },
+    {
+      "phase": "commentary",
+      "text": "B5の追加解析では、外側のunit・コンパイラ・実行状態を、Z80が管理する可変長の保存領域へ退避する形を具体化しています。現在のB4イメージは固定したまま、別の作業用配置で接続を試し、B4の全結果が揃った後に段階を確定します。",
+      "secondsAfterB3Commit": 56971.339
+    },
+    {
+      "phase": "commentary",
+      "text": "B4の全1,706入力が終了しました。これから原本のhash・使用イメージ・比較結果を最終検査して保存し、B4を通常コミットします。長時間のループ試験も、反復回数を変えずに完了しています。",
+      "secondsAfterB3Commit": 57183.72
+    },
+    {
+      "phase": "commentary",
+      "text": "B4を `5033929` にコミットし、PR #2へpushしました。B5を開始します。次は複数のソースを同じ機械へ追加し、古いclosureや変数を保持したまま解析・実行できることと、失敗した内側の解析から外側へ戻れることを確認します。",
+      "secondsAfterB3Commit": 57583.706
+    },
+    {
+      "phase": "commentary",
+      "text": "B5の最初の16試験が成功しました。3単位でglobalを共有し、最初の単位のclosureを後から呼べること、内側の解析・実行失敗後も前の状態を保持すること、終了時に非循環の所有物を全回収することを確認しています。今は未完了の外側parserを残す試験を進めています。",
+      "secondsAfterB3Commit": 57925.088
+    },
+    {
+      "phase": "commentary",
+      "text": "B5の追加51試験と関連回帰210試験が成功しました。退避する管理frameを3段から300段へ増やしてもCPUスタックは98 Bのままでした。RAMを使い切った状態で追加ソースの確保が失敗しても、既存の値を保持し、最後に全回収できています。成果を保存してB5をコミットします。",
+      "secondsAfterB3Commit": 58583.253
+    },
+    {
+      "phase": "commentary",
+      "text": "B5を `fcb3856` にコミットしました。続いてB6で、標準CLIとWeb consoleを新しい機械へ接続します。CPUアドレス・物理ページ・管理IDを区別した表示と、入力を消費せずに状態を観測する処理、保存・復帰できる境界の扱いを実装します。",
+      "secondsAfterB3Commit": 59004.317
+    }
+  ],
+  "sourceArtifacts": {
+    "docs/development/results/bank-b4/all-before-lookup.log": "fff625a708200fa2884d0437d1e95b77719e1b1d68d6f82ca96f9220a5e3ac70",
+    "docs/development/results/bank-b4/all-after-lookup.log": "111aaff4435f368921ffa26ddbd1a04fd4d4e1065e5a8b75efe7bc3698253675",
+    "docs/development/results/bank-b4/definition-regression.log": "4da2631c588822dee3676c630d28b72bda17af5c0455b2788f0f595f04a8ae2d",
+    "docs/development/results/bank-b4/linked-components.log": "8f673a556df0bccee0406d0ccf45d89164f228bb7e830ee4a2177d2c016c6deb",
+    "docs/development/results/bank-b5/contexts.log": "1ef8693ef4fe7dbde5f81cade0243ddda292101b7133f5ecc7ea96be7d33355b",
+    "docs/development/results/bank-b5/input-failure.log": "5b42af580a7c579396c5f6368dc2b06ec423f24f051ffc36dde5f603089f7510",
+    "docs/development/results/bank-b5/long-inputs.log": "7a29060a4f580ac45afe0b1228ba5ddee2ed6391b1f08bcea5d1d0459cadfc8f",
+    "docs/development/results/bank-b5/folding-global.log": "8d30e795cd81c8f54bdc299bf802fb937dd67b8842f5b6b67520725ff5d4eb9d",
+    "docs/development/results/bank-b5/related-regression.log": "e4e0177b50c54a22a9b661fa621b45ed662589de746f7039aa9e127fabab02a6",
+    "docs/development/results/bank-b7/reproduction-final/02-all-tests.log.gz": "d31e887b3885f5ab8f73afe6a8168493e3f150a5d9f3fb29079921edd7cdce3d",
+    "docs/development/results/bank-b7/observation-host-timeout.log.gz": "b1c928972fc6c4f7766c128047931c807dd36ecca1d5092f6770522a84876710",
+    "docs/development/results/bank-b7/worker-host-timeout.log.gz": "4ba0024332800f8e77a89a1227e6f2e0dd0af4f8944d4c939ab3fc40c6eef296",
+    "docs/development/results/bank-b7/worker-extended-host.log.gz": "04ca7418fb2ac112caca7d0114abd963bc4aa40aaf0de4aae6bdabb630dc51c9",
+    "docs/development/results/bank-b4/corpus-summary.json.gz": "179565b27033855853af2fed327134446cbd4537baa4c4b2063e680832ea7ef8",
+    "docs/development/results/bank-b4/runtime-cost-visibility-sort.json.gz": "97c64f29c261a562ba6dd4623fdb5a7214b2798f0322434a0f4451819bd6bc0b",
+    "docs/development/results/bank-b7/reproduction-final/report.json.gz": "9dd2910de43b3d04ac28848c0f93450cf921b738babd130a9498d90ef45b114a",
+    "docs/development/results/bank-b7/performance.json.gz": "9ec4634e9cb2b9d565fa5bbe1394ac5acc19352b4c479804a6b6dc2c4e944867"
+  },
+  "relativeTimeOrigin": "B3 commit f269b26; zero is the completion commit, not an exclusive work-time boundary."
+}

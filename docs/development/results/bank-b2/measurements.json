@@ -1,0 +1,229 @@
+{
+  "phase": "B2",
+  "abi": 22,
+  "comparisons": 875,
+  "failures": 0,
+  "placements": [
+    {
+      "section": 0,
+      "firstPage": 32768,
+      "origin": 0,
+      "bytes": 4614
+    },
+    {
+      "section": 1,
+      "firstPage": 32770,
+      "origin": 8192,
+      "bytes": 4145
+    },
+    {
+      "section": 2,
+      "firstPage": 32772,
+      "origin": 8192,
+      "bytes": 5319
+    },
+    {
+      "section": 3,
+      "firstPage": 32774,
+      "origin": 8192,
+      "bytes": 5393
+    },
+    {
+      "section": 4,
+      "firstPage": 32776,
+      "origin": 8192,
+      "bytes": 4805
+    },
+    {
+      "section": 5,
+      "firstPage": 32778,
+      "origin": 8192,
+      "bytes": 5889
+    },
+    {
+      "section": 6,
+      "firstPage": 32780,
+      "origin": 8192,
+      "bytes": 5407
+    },
+    {
+      "section": 7,
+      "firstPage": 32782,
+      "origin": 8192,
+      "bytes": 2568
+    },
+    {
+      "section": 8,
+      "firstPage": 32784,
+      "origin": 8192,
+      "bytes": 5501
+    }
+  ],
+  "residentFreeBytes": 3578,
+  "tstateRatio": {
+    "min": 1.5177304355295937,
+    "median": 2.981411986645986,
+    "max": 4.047621855058522
+  },
+  "maxStackBytes": 216,
+  "sourceSha256": {
+    "runtime/m20.asm": "0af40fa4601bbc1ba7a63500ea2b25409cda99da911eada97420305b51a994e7",
+    "runtime/m20-base.inc": "f240534d9ed5dc1b0f32a125d6ffa4b9900811608e0695f89d594e061ef10882",
+    "runtime/m20-map.inc": "56b1a4fcc399d9199bfc81784bb4c45f537e58b4c9a353d78585163abb668503",
+    "runtime/m3-abi.inc": "c9b1fa667c8528a5d9f97d5f925431db0949cf289743d52b67ef2fee4f4ab055",
+    "runtime/shared/branch-abi.inc": "d90b41651a1c3d0a78535152f1c4b77d2c26e13c641ebd359705a9a1da138597",
+    "runtime/m20-abi.inc": "1a1538e2ca5ee218b689c082a3c862f2de6ff14adaecba95e9b934ebc2f070cc",
+    "runtime/shared/scalar-runtime.inc": "ab7cc3ef9d98dd000aafe36eded83bace1d65fe8ba976bc204314f1e34b02f6c",
+    "runtime/m20-runtime.asm": "b155233a73e3fbd8ca58443f1ba69610993e49df2c58e18cf429fdac40bdc5c5",
+    "runtime/shared/sv-ownership.inc": "1d2e03a02f24c3f499551d68bdbd7f7004d3384838b65682f1d6b857b0b060b8",
+    "runtime/m3-values.inc": "b41f53d708f7fe84f65d0aefd664a1071c53878e23816d6cc6b0f714ae877a15",
+    "runtime/m4-values.inc": "8aa63637c300b421b92d541ebd04911e582e5036bc1d6a1c1e14a00734616a8e",
+    "runtime/m6-values.inc": "8bcb68fab60ece7e027716d19a171d2d32de5bf4794ce5153026b9b555289f48",
+    "runtime/shared/string-heap.inc": "4302f743a7da07023dcdf1aec7e499601837bee2b893ef2a487fb139ca2e1680",
+    "runtime/shared/string-values.inc": "e6fbbac64cde063883f32aa4987b37228b36ebc74005dfb8c7e93cd1c91cd878",
+    "runtime/shared/sub-runtime.inc": "35ee5f4d942f8ebb8be74f464b40cacacaa82a1d263f59a5abb257cb7d031822",
+    "runtime/shared/closure-runtime.inc": "61721aa1f94a478880c843512cfc933c2c4a34eb99584fd52d18503edb54c756",
+    "runtime/shared/general-expressions-runtime.inc": "7fbdacede6ff8dc3436ea260228bd0307fb21be1e25ebce81cd88b2a33d0a812",
+    "runtime/shared/array-runtime.inc": "fbf132656437ac714df210260363f50ac06ff949989ceea3bbc70d6134aa8694",
+    "runtime/shared/substr-alias-runtime.inc": "c8988fd2d39b19bf97eb6857a7f210511dfe3f130d99242c6191ee5c6aadfcdc",
+    "runtime/shared/source-parser.inc": "43c3569200646bcdd6c38a5c88182201d0ef41c31b9728f5a6fb046ebe52d343",
+    "runtime/shared/keyword-scan.inc": "64a24b0bdb341bcbe5f28f54ff226b9c2c33eab9efbf268622d4d7cffc6e5e8f",
+    "runtime/m6-lexer.inc": "a93930d34b235642d84fc5ae4978f826b7bbebe436b8dafe3ef42978fedc01fb",
+    "runtime/shared/branch-operators.inc": "cdcf3e0a8875deaa39d938768abd8c8a2daffffdc48af275c8125a60a2d2413e",
+    "runtime/shared/string-lexer.inc": "081be3f8b6b2bd53662adcd25c89581b58d4d2acdf588131c492ab6cf68fad4a",
+    "runtime/shared/expression-actions.inc": "b9bfc21334a2a22e5678ba0cc144e1100fd3b99892d3e6e431141c24b067055c",
+    "runtime/m4-actions.inc": "d8009e5ad88cbf958fd55eda1396c74df6a22f3c2f55b8ea0140583c33ee7fd3",
+    "runtime/m5-actions.inc": "52dc35d4b23cc48b77f71aa585283de9dd99f6bfa1ec276689286b84d8fff863",
+    "runtime/m6-actions.inc": "4200b6ab008f8018afc83440c8721409fca82b3c682d437e54f931b107a24354",
+    "runtime/shared/string-actions.inc": "2f3e970c0b65abfe12edb38f6cdc4de78d211bf86c8dc6bc7f61b2aadc509903",
+    "runtime/shared/sub-actions.inc": "84628f1c74b822763ca17901345765efc24e6113d1dc5349264ddadafc78ded3",
+    "runtime/shared/general-expressions-actions.inc": "c68c5bd0d69ebe9a114a9676ac1f9b5c4e0fcfb007502ea885ab382bbf95a740",
+    "runtime/shared/array-actions.inc": "9bf3b3b8382d2f0100edf43b6058d40b23019baff426c69c2a8b246c6446afd2",
+    "runtime/shared/string-builtins-lexer.inc": "eb289862b592a59f08f82df93c77b09974853665e0459d674ae1b566a8fb3449",
+    "runtime/shared/list-operators-tail.inc": "d877842fd3cf440bd8a92df523c526080cf62c06af89f199d61ecc2f37eafa2f",
+    "runtime/shared/substr-alias-create.inc": "fea644034fda644dbf200411e6111c0ad5526ec882d0ebc51799b461dbcbb85f",
+    "runtime/shared/compiler-support.inc": "5be1f5875490d767cfc983d20fcc16ae14624ee6a0748cbd44d0cfdce36df02d",
+    "runtime/m3-compiler.inc": "a4f46679c276e29fb9f24cfb916a3d6c0e104c9acb1b5888aab94d307376a001",
+    "build/m20/parser-readers.inc": "a5fb108379ec9661f8b8d02666c4f7d05831c61bd56fcb791e8457f85c63534c",
+    "runtime/shared/array-context.inc": "405cafe64ed3553a26b68ea90ae288705b2edfffb0f747b0b0262ac06ac182e4",
+    "runtime/m20-table-readers.inc": "1520b54636970fc5a1bebee62c5a8507312d546c29973a5e51e4dd3e7a2ff4ab",
+    "runtime/shared/closure-actions.inc": "a813a6f8575928c04264fe6988b5f106f3c213eb6d0415eb4515f231de3548dc",
+    "runtime/shared/array-lexer.inc": "aadbfd1d0135e1f96da4af422d2fb3bfc5c6259ca641dd765266fc477557fc46",
+    "runtime/shared/reference-actions.inc": "d0463aaa54ec91dc23f9a89d9e278d9f845e9bffea54acd7109143fea53564dd",
+    "runtime/shared/reference-lexer.inc": "c14a612a4f86203a030872f6a969593e7d856285943e8dd67022ff690f8f2ea8",
+    "runtime/shared/loop-actions.inc": "75d10326cecae9a9464c4335327daedc177a564a11653f5bc0e1c67e4653359b",
+    "runtime/shared/hash-actions.inc": "5221e1579f45292f17d88600de5de39db295b2efa5c86690976340df5dd8beb2",
+    "runtime/shared/argument-actions.inc": "f810020c3c3a22f80a697abb6720a7f4add95ad2a72c8cb25888a09468ac937b",
+    "runtime/shared/string-builtins-actions.inc": "1a3dfd7eb107a231c091bbba11c913f69a9649a49c5f39780ba52cbe062b2190",
+    "runtime/shared/list-operators-actions.inc": "e53d1163ca6f0a31a4dee5a3db4f298b1f0cf62e9115a69beb14f236537869fd",
+    "build/m20/parser-actions.inc": "61977ea3b024d397a3877b674c65bfb31c5e24cf7ee8cf4c21acc1522444e639",
+    "runtime/shared/constant-selection.inc": "927cd4b39b8f5ed72d9cc9eb341975a292ab732e29a507bf0f3e294ecc47c011",
+    "build/m20/parser-tables.inc": "da33541efd74c2e550099333ca1c3768cf83e1e17ae9de3d0efcfa87428e1ccc",
+    "runtime/shared/constant-subroutines.inc": "4268bf472efdaed17711b5e7c0917cca72c65ebbdaef169bdd83e26d3f052a57",
+    "runtime/shared/packed-table-readers.inc": "eae76e7686e7942846bcc3262ff64a47892f2a47b7d4f38f62a20d4fc6905f9e",
+    "runtime/shared/compile-collection.inc": "127ffe25d2e6d903a3c0888f1b4c3a9dedff77292b29694136581765e7edc78d",
+    "runtime/shared/loop-runtime.inc": "f312bda37fa560b49733f0b877c2ee192c3dc79330151db5b595fd25b52b0bd1",
+    "runtime/shared/hash-runtime.inc": "72ad481494bbc167e609bd5a9188c4ea8cfbb2895456df4e9872cfd916cf8de1",
+    "runtime/shared/hash-lexer.inc": "43994d1d10347f6f6a9eb7036ece1d132d234f4d3186d3ebdc22b73c5efe05d6",
+    "runtime/shared/reference-runtime.inc": "9975309751b81d97922865ae3dfcf4da8af34a0c4d2f63dfd6f66287ff2df7a5",
+    "runtime/shared/string-builtins-runtime.inc": "423a1ae55f5ee37504a470cf107c71013a0371b5e26ca47f328bd6dc5839e74d",
+    "runtime/shared/list-operators-unwind.inc": "e933dec69f6744ed5bbc35c3e595fc281754d4b0bcd3352769c2642b274e661f",
+    "runtime/shared/constant-folding.inc": "7ccead714810bbe00b645329ae8dc789712e0beb23773e394306df1b65235120",
+    "runtime/shared/substr-alias-range.inc": "d23ec88ae9d6aef1c517f2b62342bed13ec26d201a4dd819596cf5dc32cd520d",
+    "runtime/shared/argument-runtime.inc": "4c54743a23c908d7b7f40eae07d9eb721d0c72500241966c6734e2a5c657a0aa",
+    "runtime/shared/array-sigil-lexer.inc": "ff0d00aa4c2795af35a22470466aefd652918fb762e79a60ba7a5dc41290cae9",
+    "runtime/shared/list-operators-runtime.inc": "b996b177110f8fa7e13e852bcd9c4012ec8427055af0518b565d26e810aeadb7",
+    "runtime/shared/substr-alias-state.inc": "ca812894530bb75981d36380d07a4ad9c00e30b3ecb97660dd1fb8bb90a78e66",
+    "runtime/bank/gateway.inc": "97d55eaa523c96a8f5d5b89d04b1bdcdeaee8d4e2776be080593edc89a4fb3c6",
+    "tools/bank/link-runtime.mjs": "ff6c1dc0ff443fcdf111426e9a01f90b7016b2a83b452380d5d0a9c0a613a2c6",
+    "tools/bank/run.mjs": "fdf5b4c0871c6f4934ab23978ad7f9322d9e452e7ca2f7847278a1c8b3df50ba",
+    "tools/bank/compare-b2.mjs": "2bb5427253f1449e411c59d708e31ccbf7d034f4f554e5398f5c0142eaac34e2",
+    "tools/shared/memory-controller.mjs": "19d2bc341c57e9c943aa05807a10b5f5c81f935135377162f49213d66646b565",
+    "tools/shared/perl-computer.mjs": "1822626b42d69e55920259a338872515eadb288217fd240e35976e4c732b19c9",
+    "tools/shared/bank-image.mjs": "27610db9bbfd1673e3bf6fbfc3926985de794b248cbea1c30305bdf080dd1c4a",
+    "tests/bank/link-runtime.test.mjs": "a3afde6e6c277ec97d39e3b298cbbd2eabb3b2440059005571e722195343ee10",
+    "tools/bank/record-b2.mjs": "0362c8037f5217195d6ea475b06129008ff77d75f98823a3dd002ed6e67e4089",
+    "tools/m20/generate_tables.py": "c3cd01c8e3f13840bd7f48fed14c6fd507534b74ce7d69b4d5b307cae12167e7",
+    "grammar/perly-m20.y": "eb4c514e1768aca2ecaed87a3f270d8d7de792808f77f28071f9aab69108e509",
+    "tools/m1/assemble.mjs": "77e18ab2928f851d3ab83fa73977779144a7f8aee1758a5b47621e48e3ec0579",
+    "tools/bank/build.mjs": "3e0d1358f3a3a9f62c30f0b48a2fb6c09e917568bee82331659ffc0e9f26f5df",
+    "tools/bank/index.mjs": "efaa6fc2a770ae4253a47968720a0e12f980d66323c750f54b4c9392547233bb",
+    "package.json": "649789e57b715562e5774e62d39b99a13f5b2f7af64242c0eed7f89fc74b94c5",
+    "package-lock.json": "6c6d81f46f0a77898c74497a8e80475676765e7ae3e427fddbb2e61a7afaba6c",
+    "reference-perl.json": "2cf6e476222be50cb1c63aef83c11a0ef25d97ea03524c3ae5cf9b681f54d176"
+  },
+  "pages": [
+    {
+      "id": 32768,
+      "sha256": "a7ff369ef1aa585189309682a5fadbcceb98b4e5732fed14cdfd6ff24bd36ff2"
+    },
+    {
+      "id": 32769,
+      "sha256": "59419330ccf873665635dfd9c4943239f81be80fcc9b4d0bf38b682050889175"
+    },
+    {
+      "id": 32770,
+      "sha256": "cdb3de59144abeb81f5cfb790b176afe9ade64b1c77a019dad1a54ac803f2c73"
+    },
+    {
+      "id": 32771,
+      "sha256": "2acf0ac169902582582e8260b0e857e0d2c25c987b4d2f8e77a7effa5add9e04"
+    },
+    {
+      "id": 32772,
+      "sha256": "6a12f84cb0a58875d19b786b4e216ccde8a856899cb18abe8dae76432bd7e581"
+    },
+    {
+      "id": 32773,
+      "sha256": "b2337d08ffa3aac918277609edabc3c21dfcc4854b0d96ee5ee744b33f3be54c"
+    },
+    {
+      "id": 32774,
+      "sha256": "ae737c2363e51eed09af838361837b82dc23576fe9a040a660e098d9d99775a8"
+    },
+    {
+      "id": 32775,
+      "sha256": "ae83a1cca67aaa0a4b08367a8b6a35f32d11ca47b0461fabdf128da05f6dd64f"
+    },
+    {
+      "id": 32776,
+      "sha256": "0ad0ea76f5b03db3f39bf00817f49f9765401648eec3f5c4c642ec98aaac3681"
+    },
+    {
+      "id": 32777,
+      "sha256": "d122d27c661d1285fd7f9a1e2d5d2ce11983c7f9312325f6f374b8a65e537cfd"
+    },
+    {
+      "id": 32778,
+      "sha256": "7079e08e3b3c44c3ba6f658638b8d54fa4e95b030fbde899dc3c7ead501f6fb6"
+    },
+    {
+      "id": 32779,
+      "sha256": "8dd80a560a8132821818267dcba830c4a9c150a2805938c252dfbf8dda6b3b5e"
+    },
+    {
+      "id": 32780,
+      "sha256": "418d81e28c6ff36a6db6044d9cb945c88250fab98370b404af1ae32f98a9ae4d"
+    },
+    {
+      "id": 32781,
+      "sha256": "48f32d4a11729754797fe4616e225b950223a70dfd3d23b6a852950eafc2a9af"
+    },
+    {
+      "id": 32782,
+      "sha256": "29b4d2dea4d2e8b3b56a609b48464283ed246b10f32ba57f3172a776d0c5c57e"
+    },
+    {
+      "id": 32783,
+      "sha256": "f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6"
+    },
+    {
+      "id": 32784,
+      "sha256": "1ddbdca7a1c95a85b47bdc135291fc1004635df900a2c8c7bab901a7ceb794e4"
+    },
+    {
+      "id": 32785,
+      "sha256": "ea3cc1a7be5500dbadcb0b7904a65d94be5b3fba0e87a765fd9a2da947f3eae6"
+    }
+  ]
+}

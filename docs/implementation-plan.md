@@ -1,6 +1,6 @@
 # Z80 Perl 実装計画
 
-**現在の進行は[現行状態の入口](current-status.md)を参照。** 総点検修正R0〜R9を承認後、`codex/review-corrections`で実装・検証している。以下は各段階の計画と当時の進捗を保存した履歴であり、「最新」「確認待ち」を現在の承認状態として使わない。M22以降は未着手。
+**現在の進行は[現行状態の入口](current-status.md)を参照。** 総点検修正R0〜R9はPR #1からmainへ統合済み。現在は[Perl Computerのメモリコントローラ設計](perl-computer-memory-controller.md)と[基盤の実施計画](memory-bank-plan.md)に従い、B0〜B7の実装・検証・記録を完了した。結果と制約は[B7受け入れ記録](development/bank-b7.md)にまとめた。以下は各段階の計画と当時の進捗を保存した履歴であり、「最新」「確認待ち」を現在の承認状態として使わない。M22以降は未着手。
 
 2026-09-27追記: ユーザーの依頼で定数式readonly差と空プロトタイプ付き定数subを実装・検証済み。1913試験・固定Perl1248比較・実ブラウザ確認を完了し、ユーザー確認待ち。[現在の契約](constant-folding.md)と[修正記録](development/constant-folding.md)を参照。useは未対応のまま。以下のM21の数値は修正前の保存結果。
 

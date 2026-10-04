@@ -1,38 +1,48 @@
-import { ExecutionSession } from './session.mjs';
-let metadata, binary, session = null, job = 0, timer = null, lastUpdate = 0;
-function cancelTimer() { clearTimeout(timer); timer = null; }
-function send(type, extra = {}) { postMessage({ type, job, ...extra }); }
-function snapshot() { send('snapshot', { result: session.snapshot() }); lastUpdate = performance.now(); }
-function pump() {
-  timer = null;
-  if (session?.status !== 'running') return;
-  session.advance();
-  if (session.status !== 'running' || performance.now() - lastUpdate >= 60) snapshot();
-  if (session.status === 'running') timer = setTimeout(pump, 0);
+import {ExecutionSession} from './session.mjs';
+let metadata,imageText,session=null,job=0,timer=null,lastUpdate=0,view={};
+const cancel=()=>{clearTimeout(timer);timer=null;};
+const send=(type,extra={})=>postMessage({type,job,...extra});
+function snapshot(){send('snapshot',{result:session.observe(view)});lastUpdate=performance.now();}
+function pump(){
+  timer=null;if(session?.status!=='running')return;
+  // Keep each turn bounded by both emulated clocks and host time. Commands
+  // are received between turns; step/boundary modes stop after their event.
+  const started=performance.now();
+  for(let slices=0;slices<4&&session.status==='running';slices++){
+    session.advance();
+    if(performance.now()-started>=16)break;
+  }
+  if(session.status!=='running'||performance.now()-lastUpdate>=200)snapshot();
+  if(session.status==='running')timer=setTimeout(pump,0);
 }
-onmessage = async ({ data }) => {
-  try {
-    if (data.type === 'init') {
-      const response = await fetch('./runtime.json');
-      if (!response.ok) throw new Error(`runtime.json: HTTP ${response.status}`);
-      metadata = await response.json();
-      const image = await fetch('./interpreter.bin');
-      if (!image.ok) throw new Error(`interpreter.bin: HTTP ${image.status}`);
-      binary = new Uint8Array(await image.arrayBuffer());
-      const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', binary))].map(x => x.toString(16).padStart(2, '0')).join('');
-      if (digest !== metadata.binarySha256) throw new Error('Runtime image hash mismatch. Rebuild the console.');
-      send('ready', { metadata }); return;
+onmessage=async({data})=>{
+  const ticket=data.job;
+  try{
+    if(data.type==='init'){
+      const [meta,image]=await Promise.all([fetch('./runtime.json'),fetch('./image.json')]);
+      if(!meta.ok||!image.ok)throw Error('Build metadata/image could not be loaded');
+      metadata=await meta.json();imageText=await image.text();
+      // Validate configuration and content before enabling execution controls.
+      await ExecutionSession.create(metadata,imageText,[{name:'case.pl',bytes:new Uint8Array()}]);
+      send('ready',{metadata});return;
     }
-    if (!metadata || !binary) throw new Error('Runtime is not ready');
-    if (data.type === 'new') {
-      cancelTimer(); job = data.job; session = null;
-      session = new ExecutionSession(metadata, binary, data.source, {maxTstates:data.maxTstates});
-      session.start(data.mode); snapshot(); timer = setTimeout(pump, 0); return;
+    if(!metadata||!imageText)throw Error('Runtime is not ready');
+    if(data.type==='new'||data.type==='restore'){
+      cancel();job=data.job;session=null;view={};
+      const created=data.type==='restore'?await ExecutionSession.restore(metadata,imageText,data.saved):
+        await ExecutionSession.create(metadata,imageText,data.sources,{maxTstates:data.maxTstates,ramPages:data.ramPages});
+      if(job!==ticket)return;
+      session=created;
+      if(data.type==='restore')send('restored',{sources:session.inputs.map(i=>({name:i.name,bytes:i.bytes})),ramPages:session.options.ramPages,maxTstates:session.options.maxTstates});
+      else session.start(data.mode);
+      snapshot();timer=setTimeout(pump,0);return;
     }
-    if (data.type === 'reset') { cancelTimer(); job = data.job; session = null; send('reset'); return; }
-    if (data.job !== job || !session) return;
-    if (data.type === 'resume') { cancelTimer(); session.start(data.mode); snapshot(); timer = setTimeout(pump, 0); }
-    else if (data.type === 'pause') { cancelTimer(); session.pause(); snapshot(); }
-    else if (data.type === 'stop') { cancelTimer(); session.stop(); snapshot(); }
-  } catch (error) { cancelTimer(); send('error', { message: String(error.message ?? error) }); }
+    if(data.job!==job||!session)return;
+    if(data.type==='resume'){cancel();session.start(data.mode);snapshot();timer=setTimeout(pump,0);}
+    else if(data.type==='pause'){cancel();session.pause();snapshot();}
+    else if(data.type==='stop'){cancel();session.stop();snapshot();}
+    else if(data.type==='reset'){cancel();session.reset();view={};snapshot();}
+    else if(data.type==='view'){view=data.view??{};snapshot();}
+    else if(data.type==='save'){const saved=await session.save();if(job===ticket)send('saved',{saved});}
+  }catch(error){cancel();session?.pause();if(ticket===undefined||ticket===job)send('error',{message:String(error.message??error),status:session?.status??'error'});}
 };

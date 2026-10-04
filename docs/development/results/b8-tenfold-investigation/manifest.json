@@ -1,0 +1,65 @@
+{
+  "purpose": "Investigation artifacts. No production implementation or full regression results in this set. Failure log workspace path redacted; original local log remains in ignored build directory.",
+  "files": [
+    {
+      "path": "before-halt-check-host-probe.json",
+      "bytes": 736,
+      "sha256": "21d99ef675a67112254de151b540d1d1cc8649177b83966586fb80227a9eaffe"
+    },
+    {
+      "path": "before-halt-check-host-probe.log.gz",
+      "bytes": 1195,
+      "sha256": "1ec34c4b74e3242f0105dbfb91bb4237075dc82e2f06bf9ead80b5813e35b265"
+    },
+    {
+      "path": "before-halt-check-host-probe.mjs.gz",
+      "bytes": 1646,
+      "sha256": "b839395168d42b8da2f767013432c3aaed8008119fc54afe21bd84c5fcf3051e"
+    },
+    {
+      "path": "boot-costs.json",
+      "bytes": 2357,
+      "sha256": "23e6a3d1f5a24383d7c7d8f55d968713d8f0cc562120347c316a5a31509d65bf"
+    },
+    {
+      "path": "boot-costs.mjs.gz",
+      "bytes": 907,
+      "sha256": "913ea9ffd6b552f09ae1aaa4e59f9adfd9eae0c37783eb5a3467e8595430cd93"
+    },
+    {
+      "path": "host-probe.json",
+      "bytes": 6897,
+      "sha256": "5ad873558b8946806ae9dd653bda62ef372d6e4d92238dc500888f607f2b74d8"
+    },
+    {
+      "path": "host-probe.mjs.gz",
+      "bytes": 1690,
+      "sha256": "3789294b48dee084f5a7b42949e3643c75f436ef87127153dc322052edfe0479"
+    },
+    {
+      "path": "management-counts.json",
+      "bytes": 4302,
+      "sha256": "0af9eb56bf29b235d59ad4857f48d750e069c27f0719111ee92d1976ad9c027f"
+    },
+    {
+      "path": "management-counts.mjs.gz",
+      "bytes": 1062,
+      "sha256": "69eeb4f66ad917d2c4aff8088d9b126dced74a690ce96e8cf16ecb83efb4ff79"
+    },
+    {
+      "path": "perl-sort-comparisons.json",
+      "bytes": 737,
+      "sha256": "749bf83bc68fb7d12641c4585bee0b9caf8b756cb14d29364c8e4736b7e204c1"
+    },
+    {
+      "path": "perl-sort-comparisons.mjs.gz",
+      "bytes": 576,
+      "sha256": "a59af7879622db78d194dabcfc38c0374b2cf9da2dba85e68b149b8859bb7ab2"
+    },
+    {
+      "path": "targets-and-analysis.json",
+      "bytes": 5286,
+      "sha256": "a3a8134c680e5fb2aba4c3ca7f03f4891735b6fbab00ed855bed0765c839685f"
+    }
+  ]
+}

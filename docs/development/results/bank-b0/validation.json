@@ -1,0 +1,51 @@
+{
+  "date": "2026-09-29",
+  "commands": [
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "cpuAndAssemblerTests": 397,
+      "currentPerlTests": 1711,
+      "bankProbeTestsAtThatTime": 77,
+      "log": "baseline-tests.log"
+    },
+    {
+      "command": "npm run test:bank-b0",
+      "exitCode": 0,
+      "finalBankProbeTests": 88,
+      "log": "bank-tests.log"
+    },
+    {
+      "command": "node tools/bank-b0/record.mjs --output docs/development/results/bank-b0",
+      "exitCode": 0
+    },
+    {
+      "command": "node tools/bank-b0/record.mjs --output build/bank-b0/reproduced",
+      "exitCode": 0
+    },
+    {
+      "command": "node tools/bank-b0/record.mjs --output build/bank-b0/final-record",
+      "exitCode": 0
+    },
+    {
+      "command": "node tools/bank-b0/record.mjs --output build/bank-b0/final-reproduced",
+      "exitCode": 0
+    }
+  ],
+  "finalVerifiedTestCount": 2196,
+  "reproducedArtifacts": 30,
+  "matchingSourceHashes": 86,
+  "oldAssessmentHashesUnchanged": 2,
+  "logTransform": "Only the local checkout absolute path was replaced by <repository>.",
+  "logs": {
+    "baseline-tests.log": "825dd80811d840a2a59536c523f9bd95ca14f24ed48d27cffccf85043e3dcf16",
+    "bank-tests.log": "5faad0b033da1826ef9f54636e01c7bc90e1b2fcd79c79b1cf4ca190a40924d5"
+  },
+  "notPerformed": [
+    "banked Perl migration",
+    "banked browser execution",
+    "fresh checkout reproduction",
+    "real Z80 or independent emulator"
+  ],
+  "inventoryFormatting": "One emitted statement per JSON line. Parsed inventory unchanged; 30 regenerated artifacts and manifest identical."
+}

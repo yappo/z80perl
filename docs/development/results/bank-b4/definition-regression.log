@@ -1,0 +1,1126 @@
+TAP version 13
+# Subtest: a function definition keeps full ID 1 and its unit owns its metadata
+ok 1 - a function definition keeps full ID 1 and its unit owns its metadata
+  ---
+  duration_ms: 2171.277042
+  type: 'test'
+  ...
+# Subtest: a function definition keeps full ID 65536 and its unit owns its metadata
+ok 2 - a function definition keeps full ID 65536 and its unit owns its metadata
+  ---
+  duration_ms: 1961.231416
+  type: 'test'
+  ...
+# Subtest: a function definition keeps full ID 2147549184 and its unit owns its metadata
+ok 3 - a function definition keeps full ID 2147549184 and its unit owns its metadata
+  ---
+  duration_ms: 1841.163916
+  type: 'test'
+  ...
+# Subtest: named function retains its persistent name and definition location after source owners are released
+ok 4 - named function retains its persistent name and definition location after source owners are released
+  ---
+  duration_ms: 2081.137833
+  type: 'test'
+  ...
+# Subtest: child functions borrow their same-unit parent without creating an owner cycle
+ok 5 - child functions borrow their same-unit parent without creating an owner cycle
+  ---
+  duration_ms: 1499.449833
+  type: 'test'
+  ...
+# Subtest: a foreign-unit parent is rejected before allocating function metadata
+ok 6 - a foreign-unit parent is rejected before allocating function metadata
+  ---
+  duration_ms: 1696.253208
+  type: 'test'
+  ...
+# Subtest: function completion rejects a foreign entry and preserves its previous body
+ok 7 - function completion rejects a foreign entry and preserves its previous body
+  ---
+  duration_ms: 2275.542542
+  type: 'test'
+  ...
+# Subtest: function completion rejects a foreign root and preserves its previous body
+ok 8 - function completion rejects a foreign root and preserves its previous body
+  ---
+  duration_ms: 2265.19525
+  type: 'test'
+  ...
+# Subtest: function completion rejects a foreign location and preserves its previous body
+ok 9 - function completion rejects a foreign location and preserves its previous body
+  ---
+  duration_ms: 2346.652167
+  type: 'test'
+  ...
+# Subtest: capture metadata keeps unique binding IDs without creating or owning live lexical values
+ok 10 - capture metadata keeps unique binding IDs without creating or owning live lexical values
+  ---
+  duration_ms: 1937.128167
+  type: 'test'
+  ...
+# Subtest: capture rejects a global binding before expanding its vector
+ok 11 - capture rejects a global binding before expanding its vector
+  ---
+  duration_ms: 1953.09975
+  type: 'test'
+  ...
+# Subtest: capture rejects a foreign binding before expanding its vector
+ok 12 - capture rejects a foreign binding before expanding its vector
+  ---
+  duration_ms: 1919.656125
+  type: 'test'
+  ...
+# Subtest: capture rejects a arguments binding before expanding its vector
+ok 13 - capture rejects a arguments binding before expanding its vector
+  ---
+  duration_ms: 1928.321833
+  type: 'test'
+  ...
+# Subtest: a CV retains function metadata, OPs and names through its unit after the unit caller leaves
+ok 14 - a CV retains function metadata, OPs and names through its unit after the unit caller leaves
+  ---
+  duration_ms: 1844.727667
+  type: 'test'
+  ...
+# Subtest: an incomplete function does not create a CV or retain the unit
+ok 15 - an incomplete function does not create a CV or retain the unit
+  ---
+  duration_ms: 1494.448333
+  type: 'test'
+  ...
+# Subtest: completed definitions follow publication order, independent of allocation (repeat=false)
+ok 16 - completed definitions follow publication order, independent of allocation (repeat=false)
+  ---
+  duration_ms: 2140.788416
+  type: 'test'
+  ...
+# Subtest: completed definitions follow publication order, independent of allocation (repeat=true)
+ok 17 - completed definitions follow publication order, independent of allocation (repeat=true)
+  ---
+  duration_ms: 1951.359042
+  type: 'test'
+  ...
+# Subtest: function allocation failure in VC_NAMESPACE leaves no unpublished vector or name owner
+ok 18 - function allocation failure in VC_NAMESPACE leaves no unpublished vector or name owner
+  ---
+  duration_ms: 1253.864875
+  type: 'test'
+  ...
+# Subtest: function allocation failure in FN32_NAMESPACE leaves no unpublished vector or name owner
+ok 19 - function allocation failure in FN32_NAMESPACE leaves no unpublished vector or name owner
+  ---
+  duration_ms: 1261.191
+  type: 'test'
+  ...
+# Constant subroutine BAR redefined at -e line 1.
+# Subtest: managed constant folding: arithmetic
+ok 20 - managed constant folding: arithmetic
+  ---
+  duration_ms: 19601.614042
+  type: 'test'
+  ...
+# Subtest: managed constant folding: strings
+ok 21 - managed constant folding: strings
+  ---
+  duration_ms: 20705.221416
+  type: 'test'
+  ...
+# Subtest: managed constant folding: boolean
+ok 22 - managed constant folding: boolean
+  ---
+  duration_ms: 21573.629917
+  type: 'test'
+  ...
+# Subtest: managed constant folding: selection
+ok 23 - managed constant folding: selection
+  ---
+  duration_ms: 21933.964417
+  type: 'test'
+  ...
+# Subtest: managed constant folding: normal-sub
+ok 24 - managed constant folding: normal-sub
+  ---
+  duration_ms: 12074.751959
+  type: 'test'
+  ...
+# Subtest: managed constant folding: constant-sub
+ok 25 - managed constant folding: constant-sub
+  ---
+  duration_ms: 16205.707
+  type: 'test'
+  ...
+# Subtest: managed constant folding: constant-expression-sub
+ok 26 - managed constant folding: constant-expression-sub
+  ---
+  duration_ms: 18735.545458
+  type: 'test'
+  ...
+# Subtest: managed constant folding: constant-conditional-sub
+ok 27 - managed constant folding: constant-conditional-sub
+  ---
+  duration_ms: 13824.3015
+  type: 'test'
+  ...
+# Subtest: managed constant folding: constant-string-sub
+ok 28 - managed constant folding: constant-string-sub
+  ---
+  duration_ms: 15217.635292
+  type: 'test'
+  ...
+# Subtest: managed constant folding: constant-length-sub
+ok 29 - managed constant folding: constant-length-sub
+  ---
+  duration_ms: 15171.702792
+  type: 'test'
+  ...
+# Subtest: managed constant folding: constant-join-sub
+ok 30 - managed constant folding: constant-join-sub
+  ---
+  duration_ms: 19595.733042
+  type: 'test'
+  ...
+# Subtest: managed constant folding: constant-leading-void
+ok 31 - managed constant folding: constant-leading-void
+  ---
+  duration_ms: 13297.07075
+  type: 'test'
+  ...
+# Subtest: managed constant folding: explicit-return
+ok 32 - managed constant folding: explicit-return
+  ---
+  duration_ms: 14786.340917
+  type: 'test'
+  ...
+# Subtest: managed constant folding: side-effect
+ok 33 - managed constant folding: side-effect
+  ---
+  duration_ms: 17814.322584
+  type: 'test'
+  ...
+# Subtest: managed constant folding: variable-body
+ok 34 - managed constant folding: variable-body
+  ---
+  duration_ms: 26056.093458
+  type: 'test'
+  ...
+# Subtest: managed constant folding: code-reference
+ok 35 - managed constant folding: code-reference
+  ---
+  duration_ms: 19421.642083
+  type: 'test'
+  ...
+# Subtest: managed constant folding: definition-point
+ok 36 - managed constant folding: definition-point
+  ---
+  duration_ms: 16789.881834
+  type: 'test'
+  ...
+# Subtest: managed constant folding: redefinition
+ok 37 - managed constant folding: redefinition
+  ---
+  duration_ms: 18438.45025
+  type: 'test'
+  ...
+# Subtest: managed constant folding: same-redefinition
+ok 38 - managed constant folding: same-redefinition
+  ---
+  duration_ms: 15578.452583
+  type: 'test'
+  ...
+# Subtest: managed constant folding: variable-copy
+ok 39 - managed constant folding: variable-copy
+  ---
+  duration_ms: 21860.629333
+  type: 'test'
+  ...
+# Subtest: managed constant folding: dynamic-temporary
+ok 40 - managed constant folding: dynamic-temporary
+  ---
+  duration_ms: 21443.287291
+  type: 'test'
+  ...
+# Subtest: managed constant folding: ordinary-sub-temporary
+ok 41 - managed constant folding: ordinary-sub-temporary
+  ---
+  duration_ms: 18271.711917
+  type: 'test'
+  ...
+# Subtest: managed constant folding: explicit-return-temporary
+ok 42 - managed constant folding: explicit-return-temporary
+  ---
+  duration_ms: 20157.9845
+  type: 'test'
+  ...
+# Subtest: managed constant folding: folded-argument
+ok 43 - managed constant folding: folded-argument
+  ---
+  duration_ms: 20363.047292
+  type: 'test'
+  ...
+# Subtest: managed constant folding: folded-string-argument
+ok 44 - managed constant folding: folded-string-argument
+  ---
+  duration_ms: 22816.427041
+  type: 'test'
+  ...
+# Subtest: managed constant folding: constant-sub-argument
+ok 45 - managed constant folding: constant-sub-argument
+  ---
+  duration_ms: 24652.737583
+  type: 'test'
+  ...
+# Subtest: managed constant folding: constant-ref-argument
+ok 46 - managed constant folding: constant-ref-argument
+  ---
+  duration_ms: 29859.815167
+  type: 'test'
+  ...
+# Subtest: managed constant folding: folded-loop
+ok 47 - managed constant folding: folded-loop
+  ---
+  duration_ms: 14426.845542
+  type: 'test'
+  ...
+# Subtest: managed constant folding: folded-map
+ok 48 - managed constant folding: folded-map
+  ---
+  duration_ms: 24810.131167
+  type: 'test'
+  ...
+# Subtest: managed constant folding: folded-grep
+ok 49 - managed constant folding: folded-grep
+  ---
+  duration_ms: 24477.831375
+  type: 'test'
+  ...
+# Subtest: managed constant folding: empty-list-dead-branch
+ok 50 - managed constant folding: empty-list-dead-branch
+  ---
+  duration_ms: 11873.451125
+  type: 'test'
+  ...
+# Subtest: managed constant folding: empty-join
+ok 51 - managed constant folding: empty-join
+  ---
+  duration_ms: 13221.263125
+  type: 'test'
+  ...
+# Subtest: managed constant folding: skip-zero
+ok 52 - managed constant folding: skip-zero
+  ---
+  duration_ms: 14200.338958
+  type: 'test'
+  ...
+# Subtest: managed constant folding: short-skip
+ok 53 - managed constant folding: short-skip
+  ---
+  duration_ms: 12970.957875
+  type: 'test'
+  ...
+# Subtest: managed constant folding: unary-plus-string
+ok 54 - managed constant folding: unary-plus-string
+  ---
+  duration_ms: 6337.1535
+  type: 'test'
+  ...
+# Subtest: managed constant folding: unary-plus-lvalue
+ok 55 - managed constant folding: unary-plus-lvalue
+  ---
+  duration_ms: 16181.061083
+  type: 'test'
+  ...
+# Subtest: managed constant folding: prototype-capture
+ok 56 - managed constant folding: prototype-capture
+  ---
+  duration_ms: 24769.67675
+  type: 'test'
+  ...
+# Subtest: managed folded substr readonly "ab"."cd"
+ok 57 - managed folded substr readonly "ab"."cd"
+  ---
+  duration_ms: 12204.652417
+  type: 'test'
+  ...
+# Subtest: managed folded substr readonly 20+23
+ok 58 - managed folded substr readonly 20+23
+  ---
+  duration_ms: 11082.20975
+  type: 'test'
+  ...
+# Subtest: managed folded substr readonly -43
+ok 59 - managed folded substr readonly -43
+  ---
+  duration_ms: 10824.730125
+  type: 'test'
+  ...
+# Subtest: managed folded substr readonly 9/2
+ok 60 - managed folded substr readonly 9/2
+  ---
+  duration_ms: 11031.861625
+  type: 'test'
+  ...
+# Subtest: managed folded substr readonly length("abc")
+ok 61 - managed folded substr readonly length("abc")
+  ---
+  duration_ms: 11649.974333
+  type: 'test'
+  ...
+# Subtest: managed folded substr readonly join("-","ab","cd")
+ok 62 - managed folded substr readonly join("-","ab","cd")
+  ---
+  duration_ms: 15271.596833
+  type: 'test'
+  ...
+# Subtest: managed folded substr readonly 1<2
+ok 63 - managed folded substr readonly 1<2
+  ---
+  duration_ms: 11054.213834
+  type: 'test'
+  ...
+# Subtest: managed folded substr readonly !0
+ok 64 - managed folded substr readonly !0
+  ---
+  duration_ms: 10507.702209
+  type: 'test'
+  ...
+# Subtest: managed folded substr readonly defined(1)
+ok 65 - managed folded substr readonly defined(1)
+  ---
+  duration_ms: 11070.651542
+  type: 'test'
+  ...
+# Subtest: managed immutable argument 43
+ok 66 - managed immutable argument 43
+  ---
+  duration_ms: 12206.049333
+  type: 'test'
+  ...
+# Subtest: managed immutable argument !1
+ok 67 - managed immutable argument !1
+  ---
+  duration_ms: 13414.479083
+  type: 'test'
+  ...
+# Subtest: managed immutable argument 1<2
+ok 68 - managed immutable argument 1<2
+  ---
+  duration_ms: 13952.814583
+  type: 'test'
+  ...
+# Subtest: managed immutable argument defined(1)
+ok 69 - managed immutable argument defined(1)
+  ---
+  duration_ms: 14080.194042
+  type: 'test'
+  ...
+# Subtest: managed immutable argument 0?2:3
+ok 70 - managed immutable argument 0?2:3
+  ---
+  duration_ms: 13309.085917
+  type: 'test'
+  ...
+# Subtest: managed immutable argument 1&&3
+ok 71 - managed immutable argument 1&&3
+  ---
+  duration_ms: 12842.210375
+  type: 'test'
+  ...
+# Subtest: managed prototype rejects arguments sub F (){43} F(1);
+ok 72 - managed prototype rejects arguments sub F (){43} F(1);
+  ---
+  duration_ms: 6269.64425
+  type: 'test'
+  ...
+# Subtest: managed folding defers errors if(0){print "x"+1;}print "ok";
+ok 73 - managed folding defers errors if(0){print "x"+1;}print "ok";
+  ---
+  duration_ms: 11542.083125
+  type: 'test'
+  ...
+# Subtest: managed folding defers errors print 1/(1-1);
+ok 74 - managed folding defers errors print 1/(1-1);
+  ---
+  duration_ms: 8003.42375
+  type: 'test'
+  ...
+# Subtest: managed folding defers errors print "1"+2;
+ok 75 - managed folding defers errors print "1"+2;
+  ---
+  duration_ms: 6511.857709
+  type: 'test'
+  ...
+# Subtest: managed folded flags 1+2
+ok 76 - managed folded flags 1+2
+  ---
+  duration_ms: 6851.579667
+  type: 'test'
+  ...
+# Subtest: managed folded flags -43
+ok 77 - managed folded flags -43
+  ---
+  duration_ms: 6571.731625
+  type: 'test'
+  ...
+# Subtest: managed folded flags length("abcd")
+ok 78 - managed folded flags length("abcd")
+  ---
+  duration_ms: 7522.815416
+  type: 'test'
+  ...
+# Subtest: managed folded flags join("-","a","b")
+ok 79 - managed folded flags join("-","a","b")
+  ---
+  duration_ms: 10931.431584
+  type: 'test'
+  ...
+# Subtest: managed folded flags !0
+ok 80 - managed folded flags !0
+  ---
+  duration_ms: 6345.357
+  type: 'test'
+  ...
+# Subtest: managed folded flags !1
+ok 81 - managed folded flags !1
+  ---
+  duration_ms: 6079.19975
+  type: 'test'
+  ...
+# Subtest: managed folded flags 1<2
+ok 82 - managed folded flags 1<2
+  ---
+  duration_ms: 6369.08325
+  type: 'test'
+  ...
+# Subtest: managed folded flags "a" eq "b"
+ok 83 - managed folded flags "a" eq "b"
+  ---
+  duration_ms: 7551.940875
+  type: 'test'
+  ...
+# Subtest: managed prototype warning {1} / (){2}
+ok 84 - managed prototype warning {1} / (){2}
+  ---
+  duration_ms: 12097.264833
+  type: 'test'
+  ...
+# Subtest: managed prototype warning (){1} / {2}
+ok 85 - managed prototype warning (){1} / {2}
+  ---
+  duration_ms: 13714.394917
+  type: 'test'
+  ...
+# Subtest: managed prototype warning (){return 1} / {2}
+ok 86 - managed prototype warning (){return 1} / {2}
+  ---
+  duration_ms: 14392.049916
+  type: 'test'
+  ...
+# Subtest: managed prototype warning (){1} / (){1}
+ok 87 - managed prototype warning (){1} / (){1}
+  ---
+  duration_ms: 12527.958458
+  type: 'test'
+  ...
+# Subtest: managed prototype warning (){1} / (){2}
+ok 88 - managed prototype warning (){1} / (){2}
+  ---
+  duration_ms: 12573.905916
+  type: 'test'
+  ...
+# Subtest: managed prototype warning {1} / {2}
+ok 89 - managed prototype warning {1} / {2}
+  ---
+  duration_ms: 13498.434917
+  type: 'test'
+  ...
+# Subtest: managed prototype warning uses closing line and constant warning definition line
+ok 90 - managed prototype warning uses closing line and constant warning definition line
+  ---
+  duration_ms: 13803.083834
+  type: 'test'
+  ...
+# Subtest: managed compiler sweeps disconnected folded nodes and constants: 1
+ok 91 - managed compiler sweeps disconnected folded nodes and constants: 1
+  ---
+  duration_ms: 4864.125541
+  type: 'test'
+  ...
+# Subtest: managed compiler sweeps disconnected folded nodes and constants: 128
+ok 92 - managed compiler sweeps disconnected folded nodes and constants: 128
+  ---
+  duration_ms: 147646.108916
+  type: 'test'
+  ...
+# Subtest: managed compiler sweeps disconnected folded nodes and constants: 200
+ok 93 - managed compiler sweeps disconnected folded nodes and constants: 200
+  ---
+  duration_ms: 228434.09125
+  type: 'test'
+  ...
+# warning
+# warning
+# warning
+# Subtest: CALLREF returns a scalar through a managed frame (high=false)
+ok 94 - CALLREF returns a scalar through a managed frame (high=false)
+  ---
+  duration_ms: 4949.194875
+  type: 'test'
+  ...
+# Subtest: CALLREF returns a scalar through a managed frame (high=true)
+ok 95 - CALLREF returns a scalar through a managed frame (high=true)
+  ---
+  duration_ms: 4669.62575
+  type: 'test'
+  ...
+# Subtest: return outside a sub is rejected without consuming an unrelated mark
+ok 96 - return outside a sub is rejected without consuming an unrelated mark
+  ---
+  duration_ms: 1983.363666
+  type: 'test'
+  ...
+# Subtest: CALLREF rejects a non-code value null before entering a frame
+ok 97 - CALLREF rejects a non-code value null before entering a frame
+  ---
+  duration_ms: 2356.591875
+  type: 'test'
+  ...
+# Subtest: CALLREF rejects a non-code value 4 before entering a frame
+ok 98 - CALLREF rejects a non-code value 4 before entering a frame
+  ---
+  duration_ms: 2412.040041
+  type: 'test'
+  ...
+# Subtest: CALLREF rejects a non-code value x before entering a frame
+ok 99 - CALLREF rejects a non-code value x before entering a frame
+  ---
+  duration_ms: 2413.735458
+  type: 'test'
+  ...
+# Subtest: wantarray and return honor call context 0
+ok 100 - wantarray and return honor call context 0
+  ---
+  duration_ms: 4444.844542
+  type: 'test'
+  ...
+# Subtest: wantarray and return honor call context 1
+ok 101 - wantarray and return honor call context 1
+  ---
+  duration_ms: 4479.449333
+  type: 'test'
+  ...
+# Subtest: wantarray and return honor call context 3
+ok 102 - wantarray and return honor call context 3
+  ---
+  duration_ms: 4802.958666
+  type: 'test'
+  ...
+# Subtest: list return snapshots all elements before releasing the private pad and arguments
+ok 103 - list return snapshots all elements before releasing the private pad and arguments
+  ---
+  duration_ms: 5230.46225
+  type: 'test'
+  ...
+# Subtest: an empty scalar return pushes undef and an empty list return adds no elements
+ok 104 - an empty scalar return pushes undef and an empty list return adds no elements
+  ---
+  duration_ms: 5713.196958
+  type: 'test'
+  ...
+# Subtest: existing scalar arguments are aliases and a returned scalar is a value snapshot
+ok 105 - existing scalar arguments are aliases and a returned scalar is a value snapshot
+  ---
+  duration_ms: 7037.155458
+  type: 'test'
+  ...
+# Subtest: literal argument owners remain readonly and a failed call can be destroyed
+ok 106 - literal argument owners remain readonly and a failed call can be destroyed
+  ---
+  duration_ms: 4923.636834
+  type: 'test'
+  ...
+# Subtest: executing CV ownership survives assigning away the caller code reference
+ok 107 - executing CV ownership survives assigning away the caller code reference
+  ---
+  duration_ms: 5610.419292
+  type: 'test'
+  ...
+# Subtest: nested calls restore the caller argument AV and dynamic wantarray context
+ok 108 - nested calls restore the caller argument AV and dynamic wantarray context
+  ---
+  duration_ms: 10622.530584
+  type: 'test'
+  ...
+# Subtest: Perl recursion depth 3 uses managed frames and bounded CPU stack
+ok 109 - Perl recursion depth 3 uses managed frames and bounded CPU stack
+  ---
+  duration_ms: 13543.983333
+  type: 'test'
+  ...
+# {"depth":3,"cpuStackBytes":84,"tstates":12409273}
+# Subtest: Perl recursion depth 40 uses managed frames and bounded CPU stack
+ok 110 - Perl recursion depth 40 uses managed frames and bounded CPU stack
+  ---
+  duration_ms: 84707.012917
+  type: 'test'
+  ...
+# {"depth":40,"cpuStackBytes":84,"tstates":83063314}
+# Subtest: return unwinds scopes and pending marks belonging to the callee only
+ok 111 - return unwinds scopes and pending marks belonging to the callee only
+  ---
+  duration_ms: 5984.881042
+  type: 'test'
+  ...
+# Subtest: a captured scalar remains shared between calls while each activation owns a fresh pad
+ok 112 - a captured scalar remains shared between calls while each activation owns a fresh pad
+  ---
+  duration_ms: 7328.149792
+  type: 'test'
+  ...
+# Subtest: an error in a nested call releases suspended pads, argument aliases and active CVs
+ok 113 - an error in a nested call releases suspended pads, argument aliases and active CVs
+  ---
+  duration_ms: 7357.123042
+  type: 'test'
+  ...
+# Subtest: substr argument writeback crosses a call frame and updates its original scalar
+ok 114 - substr argument writeback crosses a call frame and updates its original scalar
+  ---
+  duration_ms: 9145.467375
+  type: 'test'
+  ...
+# Subtest: passing and reading an absent array element does not allocate it
+ok 115 - passing and reading an absent array element does not allocate it
+  ---
+  duration_ms: 7242.57175
+  type: 'test'
+  ...
+# Subtest: an unmarked last expression supplies an implicit result in context 0
+ok 116 - an unmarked last expression supplies an implicit result in context 0
+  ---
+  duration_ms: 5138.081667
+  type: 'test'
+  ...
+# Subtest: an unmarked last expression supplies an implicit result in context 1
+ok 117 - an unmarked last expression supplies an implicit result in context 1
+  ---
+  duration_ms: 4957.813708
+  type: 'test'
+  ...
+# Subtest: an unmarked last expression supplies an implicit result in context 3
+ok 118 - an unmarked last expression supplies an implicit result in context 3
+  ---
+  duration_ms: 5344.284958
+  type: 'test'
+  ...
+# Subtest: a marked last expression supplies its implicit result in context 0
+ok 119 - a marked last expression supplies its implicit result in context 0
+  ---
+  duration_ms: 5668.820083
+  type: 'test'
+  ...
+# Subtest: a marked last expression supplies its implicit result in context 1
+ok 120 - a marked last expression supplies its implicit result in context 1
+  ---
+  duration_ms: 5706.807667
+  type: 'test'
+  ...
+# Subtest: a marked last expression supplies its implicit result in context 3
+ok 121 - a marked last expression supplies its implicit result in context 3
+  ---
+  duration_ms: 5747.29475
+  type: 'test'
+  ...
+# Subtest: an implicit last assignment snapshots a local value before the private pad is released
+ok 122 - an implicit last assignment snapshots a local value before the private pad is released
+  ---
+  duration_ms: 5077.914542
+  type: 'test'
+  ...
+# Subtest: implicit increment returns new value
+ok 123 - implicit increment returns new value
+  ---
+  duration_ms: 5300.909291
+  type: 'test'
+  ...
+# Subtest: implicit decrement returns new value
+ok 124 - implicit decrement returns new value
+  ---
+  duration_ms: 5406.308375
+  type: 'test'
+  ...
+# Subtest: implicit increment returns old value
+ok 125 - implicit increment returns old value
+  ---
+  duration_ms: 5434.005041
+  type: 'test'
+  ...
+# Subtest: implicit decrement returns old value
+ok 126 - implicit decrement returns old value
+  ---
+  duration_ms: 5276.571959
+  type: 'test'
+  ...
+# Subtest: an empty nested block replaces a previous last result with undef
+ok 127 - an empty nested block replaces a previous last result with undef
+  ---
+  duration_ms: 5223.303834
+  type: 'test'
+  ...
+# Subtest: a final false if/unless condition supplies its value (invert=0)
+ok 128 - a final false if/unless condition supplies its value (invert=0)
+  ---
+  duration_ms: 4816.626916
+  type: 'test'
+  ...
+# Subtest: a final false if/unless condition supplies its value (invert=8)
+ok 129 - a final false if/unless condition supplies its value (invert=8)
+  ---
+  duration_ms: 4883.953292
+  type: 'test'
+  ...
+# Subtest: a trailing while without a defined result diagnoses only a requested result (context=0)
+ok 130 - a trailing while without a defined result diagnoses only a requested result (context=0)
+  ---
+  duration_ms: 4502.3255
+  type: 'test'
+  ...
+# Subtest: a trailing while without a defined result diagnoses only a requested result (context=1)
+ok 131 - a trailing while without a defined result diagnoses only a requested result (context=1)
+  ---
+  duration_ms: 4540.897833
+  type: 'test'
+  ...
+# Subtest: a later expression replaces an unspecified trailing-loop result
+ok 132 - a later expression replaces an unspecified trailing-loop result
+  ---
+  duration_ms: 5163.047333
+  type: 'test'
+  ...
+# Subtest: argument packing copies a folded temporary while preserving the compiled constant
+ok 133 - argument packing copies a folded temporary while preserving the compiled constant
+  ---
+  duration_ms: 7008.654792
+  type: 'test'
+  ...
+# Subtest: return ownership preserves constant-CV readonly distinction (constant=false)
+ok 134 - return ownership preserves constant-CV readonly distinction (constant=false)
+  ---
+  duration_ms: 5196.255834
+  type: 'test'
+  ...
+# Subtest: return ownership preserves constant-CV readonly distinction (constant=true)
+ok 135 - return ownership preserves constant-CV readonly distinction (constant=true)
+  ---
+  duration_ms: 4812.575292
+  type: 'test'
+  ...
+# Subtest: call-entry allocation failure in VC_NAMESPACE leaves all ownership recoverable
+ok 136 - call-entry allocation failure in VC_NAMESPACE leaves all ownership recoverable
+  ---
+  duration_ms: 3954.818667
+  type: 'test'
+  ...
+# Subtest: call-entry allocation failure in V32_NAMESPACE leaves all ownership recoverable
+ok 137 - call-entry allocation failure in V32_NAMESPACE leaves all ownership recoverable
+  ---
+  duration_ms: 3901.295333
+  type: 'test'
+  ...
+# Subtest: top-level argument writes materialize an AV and survive a nested call
+ok 138 - top-level argument writes materialize an AV and survive a nested call
+  ---
+  duration_ms: 7238.278
+  type: 'test'
+  ...
+# Subtest: a callee without a return edge cannot silently terminate the whole execution
+ok 139 - a callee without a return edge cannot silently terminate the whole execution
+  ---
+  duration_ms: 4012.474875
+  type: 'test'
+  ...
+# Subtest: list arguments from an absent hash value retain a writeback alias
+ok 140 - list arguments from an absent hash value retain a writeback alias
+  ---
+  duration_ms: 7668.694458
+  type: 'test'
+  ...
+# Subtest: ANONCODE captures the current lexical value and keeps it after the declaring block leaves
+ok 141 - ANONCODE captures the current lexical value and keeps it after the declaring block leaves
+  ---
+  duration_ms: 8143.888917
+  type: 'test'
+  ...
+# Subtest: closures created by separate factory calls retain distinct lexical activations
+ok 142 - closures created by separate factory calls retain distinct lexical activations
+  ---
+  duration_ms: 13109.669959
+  type: 'test'
+  ...
+# Subtest: an anonymous closure carries an inherited outer capture through an intermediate call
+ok 143 - an anonymous closure carries an inherited outer capture through an intermediate call
+  ---
+  duration_ms: 9163.696667
+  type: 'test'
+  ...
+# Subtest: anonymous closure allocation failure leaves its lexical owner intact and all memory releasable
+ok 144 - anonymous closure allocation failure leaves its lexical owner intact and all memory releasable
+  ---
+  duration_ms: 4312.920833
+  type: 'test'
+  ...
+# Subtest: a code reference switches the executing unit and restores the caller unit on return
+ok 145 - a code reference switches the executing unit and restores the caller unit on return
+  ---
+  duration_ms: 5720.300958
+  type: 'test'
+  ...
+# Subtest: ENTERSUB resolves a named CV prepared from unit metadata
+ok 146 - ENTERSUB resolves a named CV prepared from unit metadata
+  ---
+  duration_ms: 4659.3785
+  type: 'test'
+  ...
+# Subtest: CODEREF returns a separate scalar wrapper around the named CV
+ok 147 - CODEREF returns a separate scalar wrapper around the named CV
+  ---
+  duration_ms: 5471.324916
+  type: 'test'
+  ...
+# Subtest: the final named definition replaces earlier definitions before execution
+ok 148 - the final named definition replaces earlier definitions before execution
+  ---
+  duration_ms: 5202.130292
+  type: 'test'
+  ...
+# Subtest: a root lexical seed is shared with an early named call and initialized by its later declaration
+ok 149 - a root lexical seed is shared with an early named call and initialized by its later declaration
+  ---
+  duration_ms: 7535.605209
+  type: 'test'
+  ...
+# Subtest: sibling named subs share the same initial lexical scalar
+ok 150 - sibling named subs share the same initial lexical scalar
+  ---
+  duration_ms: 7676.283667
+  type: 'test'
+  ...
+# Subtest: a nested named sub retains its parent first activation across later parent calls
+ok 151 - a nested named sub retains its parent first activation across later parent calls
+  ---
+  duration_ms: 11740.018458
+  type: 'test'
+  ...
+# Subtest: named preparation failure in VC_NAMESPACE leaves context ownership releasable
+ok 152 - named preparation failure in VC_NAMESPACE leaves context ownership releasable
+  ---
+  duration_ms: 2697.022208
+  type: 'test'
+  ...
+# Subtest: named preparation failure in V32_NAMESPACE leaves context ownership releasable
+ok 153 - named preparation failure in V32_NAMESPACE leaves context ownership releasable
+  ---
+  duration_ms: 2711.537125
+  type: 'test'
+  ...
+# Subtest: a repeated root declaration creates a fresh scalar after the named capture consumed its seed
+ok 154 - a repeated root declaration creates a fresh scalar after the named capture consumed its seed
+  ---
+  duration_ms: 9325.492084
+  type: 'test'
+  ...
+# Subtest: a named sub within an anonymous prototype gets independent initial storage
+ok 155 - a named sub within an anonymous prototype gets independent initial storage
+  ---
+  duration_ms: 10798.925791
+  type: 'test'
+  ...
+# Subtest: children of a redefined parent share the old binding without assigning it to the replacement parent
+ok 156 - children of a redefined parent share the old binding without assigning it to the replacement parent
+  ---
+  duration_ms: 8320.840833
+  type: 'test'
+  ...
+# Subtest: a seeded lexical AV preserves identity when its declaration clears earlier contents
+ok 157 - a seeded lexical AV preserves identity when its declaration clears earlier contents
+  ---
+  duration_ms: 9758.012958
+  type: 'test'
+  ...
+# Subtest: a seeded lexical HV preserves identity when its declaration replaces earlier contents
+ok 158 - a seeded lexical HV preserves identity when its declaration replaces earlier contents
+  ---
+  duration_ms: 10415.607458
+  type: 'test'
+  ...
+# Subtest: a never-invoked parent releases its first-activation pad when the environment is destroyed
+ok 159 - a never-invoked parent releases its first-activation pad when the environment is destroyed
+  ---
+  duration_ms: 5895.729167
+  type: 'test'
+  ...
+# Subtest: named capture initialization releases partial owners after 1 V32_NAMESPACE allocations
+ok 160 - named capture initialization releases partial owners after 1 V32_NAMESPACE allocations
+  ---
+  duration_ms: 3521.290208
+  type: 'test'
+  ...
+# Subtest: named capture initialization releases partial owners after 3 V32_NAMESPACE allocations
+ok 161 - named capture initialization releases partial owners after 3 V32_NAMESPACE allocations
+  ---
+  duration_ms: 3695.276417
+  type: 'test'
+  ...
+# Subtest: named capture initialization releases partial owners after 5 V32_NAMESPACE allocations
+ok 162 - named capture initialization releases partial owners after 5 V32_NAMESPACE allocations
+  ---
+  duration_ms: 4080.080417
+  type: 'test'
+  ...
+# Subtest: named capture initialization releases partial owners after 6 V32_NAMESPACE allocations
+ok 163 - named capture initialization releases partial owners after 6 V32_NAMESPACE allocations
+  ---
+  duration_ms: 4553.917625
+  type: 'test'
+  ...
+# Subtest: named capture initialization releases partial owners after 1 VC_NAMESPACE allocations
+ok 164 - named capture initialization releases partial owners after 1 VC_NAMESPACE allocations
+  ---
+  duration_ms: 3477.146791
+  type: 'test'
+  ...
+# Subtest: named capture initialization releases partial owners after 3 VC_NAMESPACE allocations
+ok 165 - named capture initialization releases partial owners after 3 VC_NAMESPACE allocations
+  ---
+  duration_ms: 3988.975
+  type: 'test'
+  ...
+# Subtest: named capture initialization releases partial owners after 5 VC_NAMESPACE allocations
+ok 166 - named capture initialization releases partial owners after 5 VC_NAMESPACE allocations
+  ---
+  duration_ms: 4532.683375
+  type: 'test'
+  ...
+# Subtest: named capture initialization releases partial owners after 6 VC_NAMESPACE allocations
+ok 167 - named capture initialization releases partial owners after 6 VC_NAMESPACE allocations
+  ---
+  duration_ms: 4776.674792
+  type: 'test'
+  ...
+# Subtest: failure before call-frame publication preserves the named parent first-activation pad
+ok 168 - failure before call-frame publication preserves the named parent first-activation pad
+  ---
+  duration_ms: 5861.4985
+  type: 'test'
+  ...
+# Subtest: a later unit replaces a named definition while an escaped old CV keeps its original unit alive
+ok 169 - a later unit replaces a named definition while an escaped old CV keeps its original unit alive
+  ---
+  duration_ms: 9617.832209
+  type: 'test'
+  ...
+# Subtest: an empty sub supplies a writable undef temporary in scalar context
+ok 170 - an empty sub supplies a writable undef temporary in scalar context
+  ---
+  duration_ms: 4546.298125
+  type: 'test'
+  ...
+# Subtest: an empty return supplies a writable undef temporary in scalar context
+ok 171 - an empty return supplies a writable undef temporary in scalar context
+  ---
+  duration_ms: 4679.310125
+  type: 'test'
+  ...
+# Subtest: an empty block supplies a writable undef temporary in scalar context
+ok 172 - an empty block supplies a writable undef temporary in scalar context
+  ---
+  duration_ms: 4748.298625
+  type: 'test'
+  ...
+# Subtest: WARN records the implicit sub return in context 0
+ok 173 - WARN records the implicit sub return in context 0
+  ---
+  duration_ms: 4637.95
+  type: 'test'
+  ...
+# Subtest: WARN records the implicit sub return in context 1
+ok 174 - WARN records the implicit sub return in context 1
+  ---
+  duration_ms: 4577.204459
+  type: 'test'
+  ...
+# Subtest: WARN records the implicit sub return in context 3
+ok 175 - WARN records the implicit sub return in context 3
+  ---
+  duration_ms: 5024.937875
+  type: 'test'
+  ...
+# Subtest: DIE inside a sub retains its call frame and local values until explicit context deletion
+ok 176 - DIE inside a sub retains its call frame and local values until explicit context deletion
+  ---
+  duration_ms: 5526.754458
+  type: 'test'
+  ...
+# Subtest: loop control 0 unwinds an intervening sub before leaving caller scopes
+ok 177 - loop control 0 unwinds an intervening sub before leaving caller scopes
+  ---
+  duration_ms: 7630.002
+  type: 'test'
+  ...
+# Subtest: loop control 1 unwinds an intervening sub before leaving caller scopes
+ok 178 - loop control 1 unwinds an intervening sub before leaving caller scopes
+  ---
+  duration_ms: 12258.905042
+  type: 'test'
+  ...
+# Subtest: loop control 2 unwinds an intervening sub before leaving caller scopes
+ok 179 - loop control 2 unwinds an intervening sub before leaving caller scopes
+  ---
+  duration_ms: 12200.635291
+  type: 'test'
+  ...
+# Subtest: RETURN inside a sub's foreach preserves and then releases the saved iterator owner
+ok 180 - RETURN inside a sub's foreach preserves and then releases the saved iterator owner
+  ---
+  duration_ms: 6650.458875
+  type: 'test'
+  ...
+# Subtest: DIE inside a sub's foreach preserves and then releases the saved iterator owner
+ok 181 - DIE inside a sub's foreach preserves and then releases the saved iterator owner
+  ---
+  duration_ms: 6158.097666
+  type: 'test'
+  ...
+# Subtest: RETURN inside map discards a pending outer expression in the exiting sub
+ok 182 - RETURN inside map discards a pending outer expression in the exiting sub
+  ---
+  duration_ms: 6423.934875
+  type: 'test'
+  ...
+# Subtest: RETURN inside grep discards a pending outer expression in the exiting sub
+ok 183 - RETURN inside grep discards a pending outer expression in the exiting sub
+  ---
+  duration_ms: 6387.754708
+  type: 'test'
+  ...
+# Subtest: sort comparator wantarray stays undef inside a sub called in list context
+ok 184 - sort comparator wantarray stays undef inside a sub called in list context
+  ---
+  duration_ms: 9552.243292
+  type: 'test'
+  ...
+# Subtest: an inherited call in a sort comparator receives scalar context and returns to that comparator
+ok 185 - an inherited call in a sort comparator receives scalar context and returns to that comparator
+  ---
+  duration_ms: 9619.136166
+  type: 'test'
+  ...
+1..185
+# tests 185
+# suites 0
+# pass 185
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1428443.042084

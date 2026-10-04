@@ -1,0 +1,16 @@
+✔ multiline warn uses the keyword location from fixed Perl (5005.665542ms)
+✔ empty-message warn uses the keyword location from fixed Perl (2220.75675ms)
+✔ subroutine warn uses the keyword location from fixed Perl (7079.721292ms)
+✔ trailing-newline warn uses the keyword location from fixed Perl (3806.281333ms)
+✔ multiline die uses the keyword location from fixed Perl (4353.542542ms)
+✔ empty-message die uses the keyword location from fixed Perl (2207.198542ms)
+✔ subroutine die uses the keyword location from fixed Perl (7074.843584ms)
+✔ trailing-newline die uses the keyword location from fixed Perl (3695.511959ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35778.72825

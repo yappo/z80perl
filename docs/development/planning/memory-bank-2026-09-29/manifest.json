@@ -1,0 +1,8 @@
+{
+  "purpose": "Read-only bank necessity assessment after PR 1; no bank implementation",
+  "commit": "0386be13a81f7d6ee71e568fe6f288c5c704f8bd",
+  "files": {
+    "assess.mjs": "6db763a4acb258e251b1c5a4da80c949bcfd265854273c1c7a2dea90cfd4d26b",
+    "assessment.json": "d7490a2d9cffebd7febbd6cdb831a405c37ded31ceff07787ebfece89c7d5a94"
+  }
+}

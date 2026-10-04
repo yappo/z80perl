@@ -1,0 +1,1181 @@
+{
+  "imageSha256": "bdfb6645a64ef0fe32e3df57378c7c601ce6a5180c997d3a3a4820cccd823e73",
+  "source": "my $a=2;my $b=3;print $a+$b;",
+  "sourceSha256": "3268841ccb1f8ba3e8ff52dcac47afdc0d9b8d83757aa11b3c4c229986ee56e4",
+  "exitCode": 0,
+  "termination": "normal",
+  "fault": null,
+  "tstates": 11198258,
+  "executionTstates": 1442959,
+  "labels": [
+    {
+      "label": "resident gateway",
+      "tstates": 370888
+    },
+    {
+      "label": "id_read_next",
+      "tstates": 286518
+    },
+    {
+      "label": "vec_load",
+      "tstates": 91616
+    },
+    {
+      "label": "mm_map5",
+      "tstates": 78360
+    },
+    {
+      "label": "record_view",
+      "tstates": 60630
+    },
+    {
+      "label": "id_dir_get",
+      "tstates": 57558
+    },
+    {
+      "label": "buf_read_desc",
+      "tstates": 49980
+    },
+    {
+      "label": "kernel_loop_0_5_skip",
+      "tstates": 40704
+    },
+    {
+      "label": "mm_get5",
+      "tstates": 21560
+    },
+    {
+      "label": "id_slot",
+      "tstates": 17145
+    },
+    {
+      "label": "run32_next",
+      "tstates": 17126
+    },
+    {
+      "label": "vec_save",
+      "tstates": 16640
+    },
+    {
+      "label": "sv32_view",
+      "tstates": 11388
+    },
+    {
+      "label": "kernel_skip_1_11",
+      "tstates": 10902
+    },
+    {
+      "label": "kernel_loop_0_5",
+      "tstates": 9540
+    },
+    {
+      "label": "vec_bytes_loop",
+      "tstates": 9300
+    },
+    {
+      "label": "id_walk_present",
+      "tstates": 9036
+    },
+    {
+      "label": "buf_page_inner",
+      "tstates": 8464
+    },
+    {
+      "label": "id_get",
+      "tstates": 8268
+    },
+    {
+      "label": "vec_get",
+      "tstates": 8004
+    },
+    {
+      "label": "vec_load_restore",
+      "tstates": 7788
+    },
+    {
+      "label": "unit32_check_op",
+      "tstates": 7056
+    },
+    {
+      "label": "buf_transfer_inner",
+      "tstates": 6756
+    },
+    {
+      "label": "buf_fill_bytes",
+      "tstates": 6684
+    },
+    {
+      "label": "buf_locate_cached",
+      "tstates": 6496
+    },
+    {
+      "label": "sv32_clear_owner",
+      "tstates": 6240
+    },
+    {
+      "label": "sv32_raw_object",
+      "tstates": 6160
+    },
+    {
+      "label": "buf_map_desc",
+      "tstates": 6132
+    },
+    {
+      "label": "av32_load",
+      "tstates": 6120
+    },
+    {
+      "label": "vec_resize_within",
+      "tstates": 5518
+    },
+    {
+      "label": "vec_length",
+      "tstates": 4968
+    },
+    {
+      "label": "buf_page",
+      "tstates": 4876
+    },
+    {
+      "label": "vec_read",
+      "tstates": 4795
+    },
+    {
+      "label": "buf_lookup",
+      "tstates": 4756
+    },
+    {
+      "label": "id_path_ptr",
+      "tstates": 4512
+    },
+    {
+      "label": "buf_return",
+      "tstates": 4087
+    },
+    {
+      "label": "vec_resize",
+      "tstates": 3934
+    },
+    {
+      "label": "buf_step",
+      "tstates": 3696
+    },
+    {
+      "label": "av32_get_slot",
+      "tstates": 3689
+    },
+    {
+      "label": "sv32_payload_id",
+      "tstates": 3570
+    },
+    {
+      "label": "record_new_inner",
+      "tstates": 3456
+    },
+    {
+      "label": "buf_transfer_dest",
+      "tstates": 3384
+    },
+    {
+      "label": "buf_transfer",
+      "tstates": 3132
+    },
+    {
+      "label": "buf_range",
+      "tstates": 3030
+    },
+    {
+      "label": "binding32_read",
+      "tstates": 2892
+    },
+    {
+      "label": "buf_new_size_ok",
+      "tstates": 2874
+    },
+    {
+      "label": "sv32_release",
+      "tstates": 2865
+    },
+    {
+      "label": "vec_store_length",
+      "tstates": 2820
+    },
+    {
+      "label": "av32_set_count",
+      "tstates": 2752
+    },
+    {
+      "label": "cv32_find_loop",
+      "tstates": 2592
+    },
+    {
+      "label": "stack32_push_mode",
+      "tstates": 2496
+    },
+    {
+      "label": "id_enter",
+      "tstates": 2332
+    },
+    {
+      "label": "buf_transfer_advance",
+      "tstates": 2304
+    },
+    {
+      "label": "mm_small_scan",
+      "tstates": 2285
+    },
+    {
+      "label": "av32_set_existing",
+      "tstates": 2248
+    },
+    {
+      "label": "mm_small_scan_bit",
+      "tstates": 2231
+    },
+    {
+      "label": "buf_write_desc",
+      "tstates": 2154
+    },
+    {
+      "label": "buf_transfer_loop",
+      "tstates": 2112
+    },
+    {
+      "label": "buf_transfer_map_dest",
+      "tstates": 2088
+    },
+    {
+      "label": "sv32_raw_view",
+      "tstates": 2080
+    },
+    {
+      "label": "sv32_retain",
+      "tstates": 1960
+    },
+    {
+      "label": "run32_binding",
+      "tstates": 1936
+    },
+    {
+      "label": "av32_pop_index",
+      "tstates": 1904
+    },
+    {
+      "label": "mm_small_scan_byte",
+      "tstates": 1865
+    },
+    {
+      "label": "mm_small_choose_loop",
+      "tstates": 1860
+    },
+    {
+      "label": "scalar32_capture",
+      "tstates": 1851
+    },
+    {
+      "label": "op32_view",
+      "tstates": 1848
+    },
+    {
+      "label": "id_insert_leaf",
+      "tstates": 1820
+    },
+    {
+      "label": "buf_step_store",
+      "tstates": 1776
+    },
+    {
+      "label": "buf_chunk_min",
+      "tstates": 1680
+    },
+    {
+      "label": "stack32_pop",
+      "tstates": 1673
+    },
+    {
+      "label": "run32_cleanup",
+      "tstates": 1656
+    },
+    {
+      "label": "buf_new_shift_loop",
+      "tstates": 1635
+    },
+    {
+      "label": "run32_clear_owner",
+      "tstates": 1620
+    },
+    {
+      "label": "mm_small_new_page",
+      "tstates": 1613
+    },
+    {
+      "label": "vec_write",
+      "tstates": 1587
+    },
+    {
+      "label": "buf_transfer_pos",
+      "tstates": 1524
+    },
+    {
+      "label": "sv32_release_store",
+      "tstates": 1504
+    },
+    {
+      "label": "sv32_release_inner",
+      "tstates": 1488
+    },
+    {
+      "label": "id_walk",
+      "tstates": 1476
+    },
+    {
+      "label": "buf_capacity_shift",
+      "tstates": 1455
+    },
+    {
+      "label": "vec_grow_alloc",
+      "tstates": 1443
+    },
+    {
+      "label": "mm_validate",
+      "tstates": 1440
+    },
+    {
+      "label": "kernel_skip_1_10",
+      "tstates": 1420
+    },
+    {
+      "label": "run32_floor",
+      "tstates": 1395
+    },
+    {
+      "label": "av32_length",
+      "tstates": 1360
+    },
+    {
+      "label": "mm_small_offset_shift",
+      "tstates": 1346
+    },
+    {
+      "label": "mm_bit_shift_done",
+      "tstates": 1310
+    },
+    {
+      "label": "mm_small_info",
+      "tstates": 1272
+    },
+    {
+      "label": "sv32_status_ok",
+      "tstates": 1232
+    },
+    {
+      "label": "sv32_capture",
+      "tstates": 1154
+    },
+    {
+      "label": "sv32_copy_into",
+      "tstates": 1154
+    },
+    {
+      "label": "vec_result",
+      "tstates": 1150
+    },
+    {
+      "label": "mm_small_found",
+      "tstates": 1110
+    },
+    {
+      "label": "id_new",
+      "tstates": 1099
+    },
+    {
+      "label": "cv32_capture_count",
+      "tstates": 1046
+    },
+    {
+      "label": "av32_pop",
+      "tstates": 1040
+    },
+    {
+      "label": "unit32_view",
+      "tstates": 1001
+    },
+    {
+      "label": "id_begin",
+      "tstates": 972
+    },
+    {
+      "label": "mm_small_success",
+      "tstates": 924
+    },
+    {
+      "label": "vec_grow_publish",
+      "tstates": 921
+    },
+    {
+      "label": "mm_small_choose",
+      "tstates": 920
+    },
+    {
+      "label": "cv32_find_loaded",
+      "tstates": 918
+    },
+    {
+      "label": "av32_mutable",
+      "tstates": 912
+    },
+    {
+      "label": "sv32_drain",
+      "tstates": 912
+    },
+    {
+      "label": "mm_small_alloc",
+      "tstates": 910
+    },
+    {
+      "label": "vec_bytes",
+      "tstates": 871
+    },
+    {
+      "label": "kernel_loop_0_8_skip",
+      "tstates": 852
+    },
+    {
+      "label": "id_leaf",
+      "tstates": 851
+    },
+    {
+      "label": "buf_limit_chunk",
+      "tstates": 840
+    },
+    {
+      "label": "kernel_skip_2_28",
+      "tstates": 780
+    },
+    {
+      "label": "mm_small_free",
+      "tstates": 776
+    },
+    {
+      "label": "run32_declare_ready",
+      "tstates": 696
+    },
+    {
+      "label": "id_success",
+      "tstates": 693
+    },
+    {
+      "label": "sv32_owner_return",
+      "tstates": 660
+    },
+    {
+      "label": "av32_set",
+      "tstates": 656
+    },
+    {
+      "label": "mm_small_head",
+      "tstates": 649
+    },
+    {
+      "label": "sv32_new",
+      "tstates": 628
+    },
+    {
+      "label": "run32_push_borrowed",
+      "tstates": 594
+    },
+    {
+      "label": "run32_mark_last",
+      "tstates": 551
+    },
+    {
+      "label": "alias32_readable",
+      "tstates": 540
+    },
+    {
+      "label": "mm_small_size_shift",
+      "tstates": 524
+    },
+    {
+      "label": "pad32_load",
+      "tstates": 492
+    },
+    {
+      "label": "kernel_loop_0_2_skip",
+      "tstates": 470
+    },
+    {
+      "label": "mm_small_chosen",
+      "tstates": 440
+    },
+    {
+      "label": "kernel_loop_0_2",
+      "tstates": 440
+    },
+    {
+      "label": "alias32_resolve_next",
+      "tstates": 440
+    },
+    {
+      "label": "run32_pop_left",
+      "tstates": 408
+    },
+    {
+      "label": "kernel_skip_2_82",
+      "tstates": 402
+    },
+    {
+      "label": "mm_small_index_shift",
+      "tstates": 400
+    },
+    {
+      "label": "record_delete_inner",
+      "tstates": 396
+    },
+    {
+      "label": "mm_small_free_mask_ready",
+      "tstates": 394
+    },
+    {
+      "label": "run32_mark_count",
+      "tstates": 375
+    },
+    {
+      "label": "vec_grow_compare",
+      "tstates": 372
+    },
+    {
+      "label": "sv32_make_iv",
+      "tstates": 372
+    },
+    {
+      "label": "run32_push_owned",
+      "tstates": 372
+    },
+    {
+      "label": "kernel_loop_0_7_skip",
+      "tstates": 369
+    },
+    {
+      "label": "buf_new_publish",
+      "tstates": 369
+    },
+    {
+      "label": "record_new_zeroed",
+      "tstates": 368
+    },
+    {
+      "label": "mm_small_info_done",
+      "tstates": 360
+    },
+    {
+      "label": "buf_transfer_bytes",
+      "tstates": 360
+    },
+    {
+      "label": "scalar32_digit_loop",
+      "tstates": 360
+    },
+    {
+      "label": "run32_print_marked",
+      "tstates": 359
+    },
+    {
+      "label": "id_new_result",
+      "tstates": 350
+    },
+    {
+      "label": "sv32_clone_mode",
+      "tstates": 348
+    },
+    {
+      "label": "mm_page_alloc",
+      "tstates": 332
+    },
+    {
+      "label": "kernel_loop_0_7",
+      "tstates": 330
+    },
+    {
+      "label": "kernel_loop_0_8",
+      "tstates": 330
+    },
+    {
+      "label": "id_path_block",
+      "tstates": 324
+    },
+    {
+      "label": "mm_bit",
+      "tstates": 320
+    },
+    {
+      "label": "buf_new",
+      "tstates": 318
+    },
+    {
+      "label": "record_return",
+      "tstates": 318
+    },
+    {
+      "label": "run32_declare",
+      "tstates": 314
+    },
+    {
+      "label": "binding32_view",
+      "tstates": 308
+    },
+    {
+      "label": "run32_pop",
+      "tstates": 308
+    },
+    {
+      "label": "mm_small_free_mask",
+      "tstates": 304
+    },
+    {
+      "label": "id_remove",
+      "tstates": 296
+    },
+    {
+      "label": "mm_bit_shift",
+      "tstates": 281
+    },
+    {
+      "label": "scalar32_digit_ready",
+      "tstates": 272
+    },
+    {
+      "label": "named32_prepare",
+      "tstates": 262
+    },
+    {
+      "label": "exec32_run",
+      "tstates": 261
+    },
+    {
+      "label": "pad32_get",
+      "tstates": 250
+    },
+    {
+      "label": "run32_print_value",
+      "tstates": 245
+    },
+    {
+      "label": "id_new_count",
+      "tstates": 231
+    },
+    {
+      "label": "record_new",
+      "tstates": 220
+    },
+    {
+      "label": "stack32_truncate_next",
+      "tstates": 220
+    },
+    {
+      "label": "run32_mark",
+      "tstates": 212
+    },
+    {
+      "label": "id_empty_scan",
+      "tstates": 210
+    },
+    {
+      "label": "kernel_loop_0_3_skip",
+      "tstates": 206
+    },
+    {
+      "label": "buf_fill",
+      "tstates": 204
+    },
+    {
+      "label": "buf_locate",
+      "tstates": 204
+    },
+    {
+      "label": "kernel_skip_2_81",
+      "tstates": 204
+    },
+    {
+      "label": "buf_new_inner",
+      "tstates": 201
+    },
+    {
+      "label": "run32_print_next",
+      "tstates": 195
+    },
+    {
+      "label": "run32_mark_pop",
+      "tstates": 194
+    },
+    {
+      "label": "pad32_find",
+      "tstates": 192
+    },
+    {
+      "label": "scalar32_magnitude",
+      "tstates": 182
+    },
+    {
+      "label": "stack32_truncate",
+      "tstates": 182
+    },
+    {
+      "label": "record_delete",
+      "tstates": 182
+    },
+    {
+      "label": "run32_arithmetic",
+      "tstates": 175
+    },
+    {
+      "label": "av32_get",
+      "tstates": 174
+    },
+    {
+      "label": "kernel_skip_2_29",
+      "tstates": 168
+    },
+    {
+      "label": "buf_range_ok",
+      "tstates": 168
+    },
+    {
+      "label": "cv32_find_next",
+      "tstates": 168
+    },
+    {
+      "label": "run32_print_done",
+      "tstates": 168
+    },
+    {
+      "label": "run32_done",
+      "tstates": 166
+    },
+    {
+      "label": "run32_statement",
+      "tstates": 158
+    },
+    {
+      "label": "run32_assignment_result",
+      "tstates": 152
+    },
+    {
+      "label": "exec32_view",
+      "tstates": 137
+    },
+    {
+      "label": "stack32_truncate_pop",
+      "tstates": 136
+    },
+    {
+      "label": "scalar32_print",
+      "tstates": 135
+    },
+    {
+      "label": "scalar32_number",
+      "tstates": 132
+    },
+    {
+      "label": "named32_declaration",
+      "tstates": 126
+    },
+    {
+      "label": "cv32_capture_append",
+      "tstates": 124
+    },
+    {
+      "label": "id_prune",
+      "tstates": 124
+    },
+    {
+      "label": "sv32_copy_retain",
+      "tstates": 122
+    },
+    {
+      "label": "kernel_skip_2_51",
+      "tstates": 120
+    },
+    {
+      "label": "kernel_loop_0_4",
+      "tstates": 120
+    },
+    {
+      "label": "id_dir_put",
+      "tstates": 119
+    },
+    {
+      "label": "kernel_skip_1_57",
+      "tstates": 116
+    },
+    {
+      "label": "run32_mark_top",
+      "tstates": 108
+    },
+    {
+      "label": "exec32_run_restore",
+      "tstates": 107
+    },
+    {
+      "label": "scalar32_emit_loop",
+      "tstates": 106
+    },
+    {
+      "label": "kernel_skip_2_84",
+      "tstates": 100
+    },
+    {
+      "label": "pad32_set",
+      "tstates": 98
+    },
+    {
+      "label": "sv32_new_done",
+      "tstates": 96
+    },
+    {
+      "label": "call32_discard_one",
+      "tstates": 96
+    },
+    {
+      "label": "run32_const",
+      "tstates": 92
+    },
+    {
+      "label": "run32_call_discard",
+      "tstates": 90
+    },
+    {
+      "label": "run32_marks_done",
+      "tstates": 85
+    },
+    {
+      "label": "run32_scopes_done",
+      "tstates": 85
+    },
+    {
+      "label": "stack32_push",
+      "tstates": 84
+    },
+    {
+      "label": "cv32_find_end",
+      "tstates": 84
+    },
+    {
+      "label": "call32_record",
+      "tstates": 84
+    },
+    {
+      "label": "machine32_start",
+      "tstates": 82
+    },
+    {
+      "label": "run32_discard",
+      "tstates": 81
+    },
+    {
+      "label": "exec32_map",
+      "tstates": 80
+    },
+    {
+      "label": "run32_number",
+      "tstates": 80
+    },
+    {
+      "label": "kernel_loop_0_3",
+      "tstates": 80
+    },
+    {
+      "label": "scalar32_byte",
+      "tstates": 76
+    },
+    {
+      "label": "scalar32_local_done",
+      "tstates": 75
+    },
+    {
+      "label": "mm_small_scan_bit_start",
+      "tstates": 70
+    },
+    {
+      "label": "scalar32_local",
+      "tstates": 70
+    },
+    {
+      "label": "av32_absent",
+      "tstates": 68
+    },
+    {
+      "label": "sv32_scalar_tag",
+      "tstates": 68
+    },
+    {
+      "label": "run32_pop_right",
+      "tstates": 68
+    },
+    {
+      "label": "sv32_release_payload",
+      "tstates": 68
+    },
+    {
+      "label": "alias32_resolve",
+      "tstates": 65
+    },
+    {
+      "label": "run32_variable",
+      "tstates": 64
+    },
+    {
+      "label": "scalar32_decimal",
+      "tstates": 64
+    },
+    {
+      "label": "loop32_length",
+      "tstates": 63
+    },
+    {
+      "label": "call32_calls_done",
+      "tstates": 63
+    },
+    {
+      "label": "kernel_skip_3_2",
+      "tstates": 60
+    },
+    {
+      "label": "mm_success_restore",
+      "tstates": 57
+    },
+    {
+      "label": "run32_binding_read",
+      "tstates": 56
+    },
+    {
+      "label": "sv32_drain_done",
+      "tstates": 54
+    },
+    {
+      "label": "loop32_done",
+      "tstates": 49
+    },
+    {
+      "label": "run32_dispatch",
+      "tstates": 48
+    },
+    {
+      "label": "exec32_mapping",
+      "tstates": 40
+    },
+    {
+      "label": "sv32_owner_success",
+      "tstates": 40
+    },
+    {
+      "label": "kernel_loop_0_1",
+      "tstates": 40
+    },
+    {
+      "label": "run32_return",
+      "tstates": 39
+    },
+    {
+      "label": "scalar32_digit",
+      "tstates": 35
+    },
+    {
+      "label": "named32_ready",
+      "tstates": 34
+    },
+    {
+      "label": "scalar32_digit_emit",
+      "tstates": 34
+    },
+    {
+      "label": "sv32_drain_start",
+      "tstates": 34
+    },
+    {
+      "label": "id_dir_delete",
+      "tstates": 34
+    },
+    {
+      "label": "machine32_phase",
+      "tstates": 31
+    },
+    {
+      "label": "run32_print",
+      "tstates": 30
+    },
+    {
+      "label": "sv32_clone",
+      "tstates": 28
+    },
+    {
+      "label": "id_remove_done",
+      "tstates": 28
+    },
+    {
+      "label": "scalar32_emit",
+      "tstates": 24
+    },
+    {
+      "label": "buf_new_shift",
+      "tstates": 21
+    },
+    {
+      "label": "run32_print_start",
+      "tstates": 20
+    },
+    {
+      "label": "kernel_loop_0_6",
+      "tstates": 20
+    },
+    {
+      "label": "stack32_push_owned",
+      "tstates": 14
+    },
+    {
+      "label": "kernel_loop_0_0",
+      "tstates": 10
+    },
+    {
+      "label": "machine entry",
+      "tstates": 3
+    }
+  ],
+  "entries": [
+    {
+      "file": "id-directory.inc",
+      "tstates": 444260,
+      "percent": 30.788123571078597
+    },
+    {
+      "file": "resident gateway",
+      "tstates": 370888,
+      "percent": 25.703294410998513
+    },
+    {
+      "file": "vector.inc",
+      "tstates": 174049,
+      "percent": 12.061950478149413
+    },
+    {
+      "file": "buffer.inc",
+      "tstates": 135641,
+      "percent": 9.40019778801754
+    },
+    {
+      "file": "page-allocator.inc",
+      "tstates": 93110,
+      "percent": 6.452712793641399
+    },
+    {
+      "file": "record.inc",
+      "tstates": 65570,
+      "percent": 4.5441346566326555
+    },
+    {
+      "file": "value.inc",
+      "tstates": 41351,
+      "percent": 2.865708589086731
+    },
+    {
+      "file": "runops.inc",
+      "tstates": 24406,
+      "percent": 1.6913855487231444
+    },
+    {
+      "file": "small-allocator.inc",
+      "tstates": 21609,
+      "percent": 1.4975477473718934
+    },
+    {
+      "file": "array.inc",
+      "tstates": 20923,
+      "percent": 1.450006549042627
+    },
+    {
+      "file": "unit.inc",
+      "tstates": 10853,
+      "percent": 0.7521350225474183
+    },
+    {
+      "file": "page-allocator.inc (local I/O)",
+      "tstates": 10560,
+      "percent": 0.7318295253018278
+    },
+    {
+      "file": "code.inc",
+      "tstates": 5052,
+      "percent": 0.3501138979000789
+    },
+    {
+      "file": "value-stack.inc",
+      "tstates": 4921,
+      "percent": 0.34103533087218696
+    },
+    {
+      "file": "scalar-access.inc",
+      "tstates": 3476,
+      "percent": 0.2408938854118516
+    },
+    {
+      "file": "variable-ops.inc",
+      "tstates": 3303,
+      "percent": 0.22890463277196374
+    },
+    {
+      "file": "binding.inc",
+      "tstates": 3200,
+      "percent": 0.22176652281873568
+    },
+    {
+      "file": "value-copy.inc",
+      "tstates": 2874,
+      "percent": 0.19917405830657697
+    },
+    {
+      "file": "pad.inc",
+      "tstates": 1738,
+      "percent": 0.1204469427059258
+    },
+    {
+      "file": "list-ops.inc",
+      "tstates": 1525,
+      "percent": 0.10568560853080372
+    },
+    {
+      "file": "scalar-ops.inc",
+      "tstates": 1365,
+      "percent": 0.09459728238986694
+    },
+    {
+      "file": "element-alias.inc",
+      "tstates": 1045,
+      "percent": 0.07242063010799336
+    },
+    {
+      "file": "named-ops.inc",
+      "tstates": 422,
+      "percent": 0.02924546019672077
+    },
+    {
+      "file": "call-ops.inc",
+      "tstates": 333,
+      "percent": 0.02307757878082468
+    },
+    {
+      "file": "execution-context.inc",
+      "tstates": 257,
+      "percent": 0.01781062386387971
+    },
+    {
+      "file": "machine-entry.inc",
+      "tstates": 116,
+      "percent": 0.008039036452179169
+    },
+    {
+      "file": "loop-ops.inc",
+      "tstates": 112,
+      "percent": 0.007761828298655749
+    }
+  ]
+}

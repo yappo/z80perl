@@ -1,0 +1,46 @@
+{
+  "stage": "B8 additional improvement: memory management",
+  "abi": 25,
+  "imageSha256": "8480dceb96fc09a7e88dd825f6e33a47d92766ef3e89f0cbbebced703ce82306",
+  "validation": {
+    "initialRuntime": {
+      "tests": 1680,
+      "passed": 1679,
+      "failed": 1
+    },
+    "initialWeb": {
+      "tests": 25,
+      "passed": 24,
+      "failed": 1
+    },
+    "correctedStringAndWeb": {
+      "tests": 43,
+      "passed": 43
+    },
+    "linked": {
+      "tests": 235,
+      "passed": 235
+    },
+    "memory": {
+      "tests": 130,
+      "passed": 130
+    }
+  },
+  "limitations": [
+    "Not final tenfold acceptance",
+    "Initial failures retained; corrected focused reruns are not an additional full run",
+    "Wall times in logs include instrumentation and concurrent work; not speedup measurements"
+  ],
+  "artifacts": {
+    "initial-all.log.gz": "1671f5b0f87cb43c1969f5e2f04424ca974297d8129ec51402f4fa0476f0c689",
+    "initial-web.log.gz": "cb5da4844d49663c7ce291708a4a28b83d7e8901b146f5abbe9788c2ddd018c3",
+    "corrections.log.gz": "e87ca6b60c54afdff72fde93df95271b94b6142bc544541dba1213306d137097",
+    "linked.log.gz": "898b7ad9fb5bce1db53c09a8536636f10cd88a910a1da217c6822a5fef7c0326",
+    "memory.log.gz": "447f9051598eb3dad682655349d88fb9e96698a56b61f89a6a6d59d1c55a19ac",
+    "startup-allocator.json": "5c43d2efb3ce9371c7fe063e45fe59816c9dae0ce34f8c074e4668b3202ab229",
+    "startup-directory.json": "c55c55866e6d33ee73348fcf0d1a3504fd2147814e276234715a986392b04f1f",
+    "measurement.mjs.gz": "22c847b6b274be4da0cf192fc7cf627079670ab1a568642c288be5ac31ef9460",
+    "image.json": "8480dceb96fc09a7e88dd825f6e33a47d92766ef3e89f0cbbebced703ce82306",
+    "source.json.gz": "76350c6dacbb9b4d047892e66564fb390ffa2f6373fcca3237b96ad47c4fddd3"
+  }
+}

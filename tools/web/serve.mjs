@@ -7,7 +7,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.bin': 'application/octet-stream', '.map': 'application/json; charset=utf-8' };
 // Serve only browser assets, never repository files or source submitted in the UI.
-const allowed = new Set(['index.html', 'styles.css', 'app.js', 'app.js.map', 'worker.js', 'worker.js.map', 'runtime.json', 'interpreter.bin']);
+const allowed = new Set(['index.html', 'styles.css', 'app.js', 'app.js.map', 'worker.js', 'worker.js.map', 'runtime.json', 'image.json']);
 const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');

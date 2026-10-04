@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: three units larger than 64 KiB combined preserve previous OPs, closures, and nested values
+ok 1 - three units larger than 64 KiB combined preserve previous OPs, closures, and nested values
+  ---
+  duration_ms: 44965.626334
+  type: 'test'
+  ...
+# {"name":"source-4097.pl","bytes":4097,"tstates":20611871,"sourceSha256":"a6464034025b427537d2cb3e5acb9605b821596b11920204168715123b192976"}
+# {"name":"source-6801.pl","bytes":6801,"tstates":28133795,"sourceSha256":"7226c88a8fe6c0888bf78cd53a3597bca381ff31ef2fc29a347d6ebbcf1ca0ac"}
+# {"name":"source-8193.pl","bytes":8193,"tstates":32040554,"sourceSha256":"ec44b8569df5bb3e0e20553c22d7fdacc7fc6703586a678f2ed31091ee30e0cb"}
+# {"name":"source-65537.pl","bytes":65537,"tstates":182191434,"sourceSha256":"223bce942e372e28f56ddc7ca2bb6f2db199866dc831437c6eaa92c167b97131"}
+# {"name":"keyword-crosses-page.pl","bytes":4102,"tstates":17590611,"sourceSha256":"49c5bb202812587d043a984704030bf48469df0c502e6e8449dce0b7a25b5949"}
+# {"name":"name-crosses-page.pl","bytes":4132,"tstates":21142784,"sourceSha256":"b90f8f2ec152abc39a0da530950647c8ba8d60d1ecae284b3329237194bfc105"}
+# {"name":"quote-opens-at-page-end.pl","bytes":4102,"tstates":18147030,"sourceSha256":"1729513d6a5f44a5d6a29a79c82268a3a668a5bf0f9509d8e20941aa0f85b8b9"}
+# {"name":"escape-crosses-page.pl","bytes":4099,"tstates":18127466,"sourceSha256":"6b604f099d1e03eaef4c50357c5142321b8f2c6a9d4329040f3b965182b7fef4"}
+# {"name":"q-delimiter-at-page-end.pl","bytes":4102,"tstates":17720801,"sourceSha256":"8c4f1f4bb34dec0f4cb00d7e2cef6582a5a2920b65dede18ff131b3b6ef6eccb"}
+# {"name":"crlf-crosses-page.pl","bytes":4107,"tstates":18406618,"sourceSha256":"3060e693bb909475453a1365a89e5f5c092b456370db735c316b543fd35016b0"}
+# {"name":"line-number-above-word.pl","bytes":65546,"tstates":185820772,"sourceSha256":"c517be013e3c5f9728d31f6a3fe77cadcd35b821b2894f1dcd5e8663b183cb14"}
+# {"name":"pv-65537.pl","bytes":65556,"tstates":438879229,"sourceSha256":"ecf9e8b19ba9e5123e85ea4236853f9156e4f902df410fe7907994aa31758743"}
+# Subtest: Z80 parses original bytes: source-4097
+ok 2 - Z80 parses original bytes: source-4097
+  ---
+  duration_ms: 3914.432166
+  type: 'test'
+  ...
+# Subtest: Z80 parses original bytes: source-6801
+ok 3 - Z80 parses original bytes: source-6801
+  ---
+  duration_ms: 5126.331041
+  type: 'test'
+  ...
+# Subtest: Z80 parses original bytes: source-8193
+ok 4 - Z80 parses original bytes: source-8193
+  ---
+  duration_ms: 5816.676542
+  type: 'test'
+  ...
+# Subtest: Z80 parses original bytes: source-65537
+ok 5 - Z80 parses original bytes: source-65537
+  ---
+  duration_ms: 33639.717125
+  type: 'test'
+  ...
+# Subtest: Z80 parses original bytes: keyword-crosses-page
+ok 6 - Z80 parses original bytes: keyword-crosses-page
+  ---
+  duration_ms: 3112.554541
+  type: 'test'
+  ...
+# Subtest: Z80 parses original bytes: name-crosses-page
+ok 7 - Z80 parses original bytes: name-crosses-page
+  ---
+  duration_ms: 3768.012917
+  type: 'test'
+  ...
+# Subtest: Z80 parses original bytes: quote-opens-at-page-end
+ok 8 - Z80 parses original bytes: quote-opens-at-page-end
+  ---
+  duration_ms: 3215.549708
+  type: 'test'
+  ...
+# Subtest: Z80 parses original bytes: escape-crosses-page
+ok 9 - Z80 parses original bytes: escape-crosses-page
+  ---
+  duration_ms: 3198.15775
+  type: 'test'
+  ...
+# Subtest: Z80 parses original bytes: q-delimiter-at-page-end
+ok 10 - Z80 parses original bytes: q-delimiter-at-page-end
+  ---
+  duration_ms: 3167.257416
+  type: 'test'
+  ...
+# Subtest: Z80 parses original bytes: crlf-crosses-page
+ok 11 - Z80 parses original bytes: crlf-crosses-page
+  ---
+  duration_ms: 3384.108792
+  type: 'test'
+  ...
+# Subtest: Z80 parses original bytes: line-number-above-word
+ok 12 - Z80 parses original bytes: line-number-above-word
+  ---
+  duration_ms: 34362.136125
+  type: 'test'
+  ...
+# Subtest: Z80 parses original bytes: pv-65537
+ok 13 - Z80 parses original bytes: pv-65537
+  ---
+  duration_ms: 82671.470625
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 185462.062417

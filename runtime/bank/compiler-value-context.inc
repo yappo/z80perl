@@ -1,0 +1,558 @@
+; Expression context traversal uses (OP ID, mode) records in a managed vector.
+; Modes match call context: 0 scalar, 1 void, 2 inherited, 3 list, 4 inherited
+; list-or-void. Only result-producing children inherit a parent's context.
+CC32_CONTEXT_WORK EQU 0xCC20
+CC32_CONTEXT_MODE EQU 0xC374
+CC32_CONTEXT_CHILD EQU 0xC378
+CC32_CONTEXT_NEXT EQU 0xC37C
+CC32_CONTEXT_COUNT EQU 0xC380
+CC32_CONTEXT_ERROR EQU 0xC384
+
+context32_destroy:
+    LD HL,(CC32_CONTEXT_WORK)
+    LD DE,(CC32_CONTEXT_WORK+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    JP vec_delete
+; DE:HL root, A context. OP views never survive a banked helper.
+context32_set:
+    LD (CC32_CONTEXT_MODE),A
+    LD (CC32_TREE_ID),HL
+    LD (CC32_TREE_ID+2),DE
+context32_ready:
+    LD HL,(CC32_TREE_ID)
+    LD DE,(CC32_TREE_ID+2)
+    LD A,(CC32_CONTEXT_MODE)
+    CALL context32_push
+    RET C
+context32_next:
+    PUSH IY
+    LD IY,CC32_CONTEXT_WORK
+    CALL compiler_work32_pop
+    POP IY
+    JP C,context32_failed
+    OR A
+    RET Z
+    LD HL,VC_ITEM
+    LD DE,CC32_TREE_ID
+    LD BC,4
+    LDIR
+    LD A,(VC_ITEM+4)
+    LD (CC32_CONTEXT_MODE),A
+    LD HL,(CC32_TREE_ID)
+    LD DE,(CC32_TREE_ID+2)
+    CALL op32_view
+    JP C,context32_failed
+    LD DE,CC32_TREE_CACHE
+    LD BC,32
+    LDIR
+    LD A,(CC32_CONTEXT_MODE)
+    CP 8
+    JP NC,context32_tail
+    CP 5
+    JP Z,context32_lvalue
+    CP 6
+    JP NC,context32_argument
+    LD A,(CC32_TREE_CACHE)
+    CP 30
+    JP Z,context32_call
+    CP 34
+    JP Z,context32_call
+    CP 92
+    JP Z,context32_list_block
+    CP 54
+    JP Z,context32_list
+    CP 50
+    JP Z,context32_flags
+    CP 58
+    JP Z,context32_flags
+    CP 69
+    JP Z,context32_flags
+    CP 72
+    JP Z,context32_flags
+    CP 73
+    JP Z,context32_flags
+    CP 77
+    JP Z,context32_flags
+    CP 78
+    JP Z,context32_flags
+    CP 35
+    JP Z,context32_right
+    CP 36
+    JP Z,context32_right
+    CP 37
+    JP Z,context32_right
+    CP 48
+    JP Z,context32_branches
+    JP context32_next
+context32_push:
+    LD (VC_ITEM+4),A
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    LD (VC_ITEM),HL
+    LD (VC_ITEM+2),DE
+    LD HL,0
+    LD (VC_ITEM+5),HL
+    LD (VC_ITEM+6),HL
+    PUSH IY
+    LD IY,CC32_CONTEXT_WORK
+    LD A,8
+    CALL compiler_work32_push
+    POP IY
+    RET
+context32_call:
+    LD A,(CC32_CONTEXT_MODE)
+    LD (CC32_TREE_CACHE+2),A
+    JR context32_write_next
+context32_list_block:
+    LD A,(CC32_TREE_CACHE+2)
+    AND 239
+    LD B,A
+    LD A,(CC32_CONTEXT_MODE)
+    CP 1
+    LD A,B
+    JR NZ,context32_list_block_flags
+    OR 16
+context32_list_block_flags:
+    LD (CC32_TREE_CACHE+2),A
+context32_flags:
+    CALL context32_flag
+    JP C,context32_failed
+    JP context32_next
+context32_flag:
+    LD A,(CC32_TREE_CACHE+2)
+    AND 159
+    LD B,A
+    LD A,(CC32_CONTEXT_MODE)
+    CP 3
+    LD A,64
+    JR Z,context32_flag_ready
+    LD A,(CC32_CONTEXT_MODE)
+    CP 2
+    LD A,32
+    JR Z,context32_flag_ready
+    LD A,(CC32_CONTEXT_MODE)
+    CP 4
+    LD A,32
+    JR Z,context32_flag_ready
+    XOR A
+context32_flag_ready:
+    OR B
+    LD (CC32_TREE_CACHE+2),A
+context32_write:
+    LD HL,(CC32_TREE_ID)
+    LD DE,(CC32_TREE_ID+2)
+    CALL op32_view
+    RET C
+    INC HL
+    INC HL
+    LD A,(CC32_TREE_CACHE+2)
+    LD (HL),A
+    XOR A
+    RET
+context32_write_next:
+    CALL context32_write
+    JP C,context32_failed
+    JP context32_next
+context32_list:
+    CALL context32_flag
+    JP C,context32_failed
+    LD HL,CC32_TREE_CACHE+8
+    LD DE,CC32_CONTEXT_CHILD
+    LD BC,4
+    LDIR
+context32_items:
+    LD HL,(CC32_CONTEXT_CHILD)
+    LD DE,(CC32_CONTEXT_CHILD+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,context32_next
+    CALL context32_sibling
+    JP C,context32_failed
+    LD A,(CC32_CONTEXT_MODE)
+    CP 2
+    JR NC,context32_item_mode
+    LD HL,(CC32_CONTEXT_NEXT)
+    LD DE,(CC32_CONTEXT_NEXT+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    LD A,(CC32_CONTEXT_MODE)
+    JR Z,context32_item_mode
+    LD A,1
+context32_item_mode:
+    LD HL,(CC32_CONTEXT_CHILD)
+    LD DE,(CC32_CONTEXT_CHILD+2)
+    CALL context32_push
+    JP C,context32_failed
+    LD HL,CC32_CONTEXT_NEXT
+    LD DE,CC32_CONTEXT_CHILD
+    LD BC,4
+    LDIR
+    JP context32_items
+context32_sibling:
+    CALL op32_view
+    RET C
+    LD DE,12
+    ADD HL,DE
+    LD DE,CC32_CONTEXT_NEXT
+    LD BC,4
+    LDIR
+    XOR A
+    RET
+context32_right:
+    CALL context32_right_child
+    JP C,context32_failed
+    LD HL,(CC32_CONTEXT_CHILD)
+    LD DE,(CC32_CONTEXT_CHILD+2)
+    LD A,(CC32_CONTEXT_MODE)
+    CALL context32_push
+    JP C,context32_failed
+    JP context32_next
+context32_branches:
+    CALL context32_right_child
+    JP C,context32_failed
+context32_branch_next:
+    LD HL,(CC32_CONTEXT_CHILD)
+    LD DE,(CC32_CONTEXT_CHILD+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,context32_next
+    CALL context32_sibling
+    JP C,context32_failed
+    LD HL,(CC32_CONTEXT_CHILD)
+    LD DE,(CC32_CONTEXT_CHILD+2)
+    LD A,(CC32_CONTEXT_MODE)
+    CALL context32_push
+    JP C,context32_failed
+    LD HL,CC32_CONTEXT_NEXT
+    LD DE,CC32_CONTEXT_CHILD
+    LD BC,4
+    LDIR
+    JR context32_branch_next
+context32_right_child:
+    LD HL,(CC32_TREE_CACHE+8)
+    LD DE,(CC32_TREE_CACHE+10)
+    CALL context32_sibling
+    RET C
+    LD HL,CC32_CONTEXT_NEXT
+    LD DE,CC32_CONTEXT_CHILD
+    LD BC,4
+    LDIR
+    XOR A
+    RET
+context32_failed:
+    LD (CC32_CONTEXT_ERROR),A
+    PUSH IY
+    LD IY,CC32_CONTEXT_WORK
+    CALL compiler_work32_reset
+    POP IY
+    LD A,(CC32_CONTEXT_ERROR)
+    SCF
+    RET
+context32_sem:
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    JP context32_set
+
+; Mode 5 converts result nodes to writable targets. Arithmetic children
+; are deliberately not traversed as targets.
+context32_lvalue:
+    LD A,(CC32_TREE_CACHE)
+    CP 3
+    JR Z,context32_lvalue_scalar
+    CP 4
+    JR Z,context32_lvalue_scalar
+    CP 50
+    JR Z,context32_lvalue_array
+    CP 69
+    JR Z,context32_lvalue_hash
+    CP 5
+    JP Z,context32_next
+    CP 55
+    JP Z,context32_next
+    CP 56
+    JP Z,context32_next
+    CP 71
+    JP Z,context32_next
+    CP 51
+    JR Z,context32_lvalue_element
+    CP 70
+    JR Z,context32_lvalue_element
+    CP 76
+    JR Z,context32_lvalue_element
+    CP 77
+    JR Z,context32_lvalue_element
+    CP 78
+    JR Z,context32_lvalue_element
+    CP 83
+    JR Z,context32_lvalue_element
+    CP 84
+    JR Z,context32_lvalue_element
+    CP 90
+    JP Z,context32_substr_target
+    CP 54
+    JR Z,context32_lvalue_list
+    LD A,1
+    LD (CC32_DIAGNOSTIC_KIND),A
+    LD A,MM_E_UNSUPPORTED
+    JP context32_failed
+context32_lvalue_scalar:
+    LD A,56
+    JR context32_rekind
+context32_lvalue_array:
+    LD A,55
+    JR context32_rekind
+context32_lvalue_hash:
+    LD A,71
+context32_rekind:
+    LD (CC32_TREE_CACHE),A
+    LD HL,(CC32_TREE_ID)
+    LD DE,(CC32_TREE_ID+2)
+    CALL op32_view
+    JP C,context32_failed
+    LD A,(CC32_TREE_CACHE)
+    LD (HL),A
+    JP context32_next
+context32_lvalue_element:
+    LD A,(CC32_TREE_CACHE+2)
+    OR 1
+    LD (CC32_TREE_CACHE+2),A
+    JP context32_write_next
+context32_lvalue_list:
+    LD A,(CC32_TREE_CACHE+2)
+    OR 64
+    LD (CC32_TREE_CACHE+2),A
+    CALL context32_write
+    JP C,context32_failed
+    LD HL,CC32_TREE_CACHE+8
+    LD DE,CC32_CONTEXT_CHILD
+    LD BC,4
+    LDIR
+    JP context32_items
+
+; Argument modes retain aliases only for returned lvalues. Mode 7 is the
+; foreach form: an existing indexed value is writable before iteration.
+context32_argument:
+    LD A,(CC32_TREE_CACHE)
+    CP 3
+    JP Z,context32_lvalue_scalar
+    CP 4
+    JP Z,context32_lvalue_scalar
+    CP 90
+    JP Z,context32_substr_target
+    CP 54
+    JR Z,context32_argument_items
+    CP 35
+    JP Z,context32_right
+    CP 36
+    JP Z,context32_right
+    CP 37
+    JP Z,context32_right
+    CP 48
+    JP Z,context32_branches
+    CP 50
+    JR Z,context32_argument_deferred
+    CP 69
+    JR Z,context32_argument_deferred
+    CP 73
+    JR Z,context32_argument_deferred
+    CP 77
+    JR Z,context32_argument_deferred
+    CP 78
+    JR Z,context32_argument_deferred
+    CP 51
+    JR Z,context32_argument_element
+    CP 70
+    JR Z,context32_argument_element
+    CP 83
+    JR Z,context32_argument_element
+    CP 84
+    JP NZ,context32_next
+context32_argument_element:
+    LD A,(CC32_CONTEXT_MODE)
+    CP 7
+    JR NZ,context32_argument_deferred
+    LD A,(CC32_TREE_CACHE+2)
+    AND 253
+    OR 1
+    LD (CC32_TREE_CACHE+2),A
+    JP context32_write_next
+context32_argument_deferred:
+    LD A,(CC32_TREE_CACHE+2)
+    OR 2
+    LD (CC32_TREE_CACHE+2),A
+    JP context32_write_next
+context32_argument_items:
+    LD HL,CC32_TREE_CACHE+8
+    LD DE,CC32_CONTEXT_CHILD
+    LD BC,4
+    LDIR
+    JP context32_items
+context32_substr_target:
+    LD A,(CC32_TREE_CACHE+16)
+    CP 4
+    JR NZ,context32_substr_alias
+    LD A,(CC32_CONTEXT_MODE)
+    CP 5
+    JP NZ,context32_next
+    LD A,MM_E_UNSUPPORTED
+    JP context32_failed
+context32_substr_alias:
+    LD A,(CC32_TREE_CACHE+2)
+    OR 1
+    LD (CC32_TREE_CACHE+2),A
+    CALL context32_write
+    JP C,context32_failed
+    LD HL,(CC32_TREE_CACHE+8)
+    LD DE,(CC32_TREE_CACHE+10)
+    LD A,6
+    CALL context32_push
+    JP C,context32_failed
+    JP context32_next
+
+; Mode 8 visits only implicit-return statements. The work vector retains
+; nesting state, including branch alternatives, across every banked call.
+CC32_CONTEXT_LAST EQU 0xC388
+context32_tail:
+    LD A,(CC32_TREE_CACHE)
+    CP 29
+    JR Z,context32_tail_expression
+    CP 65
+    JR Z,context32_tail_loop
+    CP 15
+    JR Z,context32_tail_block
+    CP 25
+    JP Z,context32_tail_warn
+    CP 23
+    JP NZ,context32_next
+    LD A,(CC32_TREE_CACHE+2)
+    AND 4
+    JP NZ,context32_next
+    LD A,(CC32_CONTEXT_MODE)
+    CP 8
+    JP Z,context32_branches
+    LD A,(CC32_TREE_CACHE+2)
+    OR 16
+    LD (CC32_TREE_CACHE+2),A
+    CALL context32_write
+    JP C,context32_failed
+    JP context32_branches
+context32_tail_loop:
+    LD A,(CC32_TREE_CACHE+2)
+    AND 4
+    JR Z,context32_tail_unspecified
+    LD HL,(CC32_TREE_CACHE+8)
+    LD DE,(CC32_TREE_CACHE+10)
+    LD A,(CC32_CONTEXT_MODE)
+    CALL context32_push
+    JP C,context32_failed
+    JP context32_next
+context32_tail_expression:
+    LD A,(CC32_CONTEXT_MODE)
+    CP 8
+    JR Z,context32_tail_sub_expression
+    LD HL,(CC32_TREE_ID)
+    LD DE,(CC32_TREE_ID+2)
+    CALL op32_view
+    JP C,context32_failed
+    LD (HL),94
+    LD A,(CC32_TREE_CACHE+2)
+    AND 16
+    RRCA
+    RRCA
+    RRCA
+    LD (CC32_TREE_CACHE+2),A
+    CALL context32_write
+    JP C,context32_failed
+    LD A,(CC32_CONTEXT_MODE)
+    CP 9
+    LD A,0
+    JR NZ,context32_tail_expression_mode
+    LD A,3
+    JR context32_tail_expression_mode
+context32_tail_sub_expression:
+    LD A,2
+context32_tail_expression_mode:
+    LD HL,(CC32_TREE_CACHE+8)
+    LD DE,(CC32_TREE_CACHE+10)
+    CALL context32_push
+    JP C,context32_failed
+    JP context32_next
+context32_tail_block:
+    LD A,(CC32_CONTEXT_MODE)
+    CP 8
+    JR Z,context32_tail_block_children
+    LD A,(CC32_TREE_CACHE+2)
+    OR 16
+    LD (CC32_TREE_CACHE+2),A
+    CALL context32_write
+    JP C,context32_failed
+context32_tail_block_children:
+    LD HL,CC32_TREE_CACHE+8
+    LD DE,CC32_CONTEXT_CHILD
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (CC32_CONTEXT_LAST),HL
+    LD (CC32_CONTEXT_LAST+2),HL
+context32_tail_scan:
+    LD HL,(CC32_CONTEXT_CHILD)
+    LD DE,(CC32_CONTEXT_CHILD+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,context32_tail_found
+    CALL op32_view
+    JP C,context32_failed
+    LD A,(HL)
+    CP 16
+    JR Z,context32_tail_advance
+    PUSH HL
+    LD HL,CC32_CONTEXT_CHILD
+    LD DE,CC32_CONTEXT_LAST
+    LD BC,4
+    LDIR
+    POP HL
+context32_tail_advance:
+    LD DE,12
+    ADD HL,DE
+    LD DE,CC32_CONTEXT_CHILD
+    LD BC,4
+    LDIR
+    JR context32_tail_scan
+context32_tail_found:
+    LD HL,(CC32_CONTEXT_LAST)
+    LD DE,(CC32_CONTEXT_LAST+2)
+    LD A,(CC32_CONTEXT_MODE)
+    CALL context32_push
+    JP C,context32_failed
+    JP context32_next
+context32_tail_warn:
+    LD A,(CC32_CONTEXT_MODE)
+    CP 8
+    JP Z,context32_next
+    LD A,(CC32_TREE_CACHE+2)
+    OR 32
+    LD (CC32_TREE_CACHE+2),A
+    JP context32_write_next
+context32_tail_unspecified:
+    LD A,(CC32_CONTEXT_MODE)
+    CP 8
+    JP Z,context32_next
+    LD A,(CC32_TREE_CACHE+2)
+    OR 16
+    LD (CC32_TREE_CACHE+2),A
+    JP context32_write_next

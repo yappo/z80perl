@@ -1,0 +1,125 @@
+{
+  "purpose": "Routine elapsed T-states between first instruction fetch and return target fetch in unchanged original expression. Nested durations overlap and must not be added.",
+  "ramPages": 256,
+  "totalTstates": 7221643,
+  "calls": [
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65518,
+      "returnPc": 585,
+      "start": 43845,
+      "tstates": 21532
+    },
+    {
+      "name": "MM_INIT",
+      "phase": 0,
+      "sp": 65522,
+      "returnPc": 8283,
+      "start": 43774,
+      "tstates": 255004
+    },
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65508,
+      "returnPc": 1543,
+      "start": 299349,
+      "tstates": 21532
+    },
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65508,
+      "returnPc": 1543,
+      "start": 322024,
+      "tstates": 21532
+    },
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65508,
+      "returnPc": 1543,
+      "start": 344720,
+      "tstates": 21532
+    },
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65502,
+      "returnPc": 1543,
+      "start": 368863,
+      "tstates": 21532
+    },
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65502,
+      "returnPc": 1543,
+      "start": 391472,
+      "tstates": 21532
+    },
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65502,
+      "returnPc": 1543,
+      "start": 413953,
+      "tstates": 21532
+    },
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65498,
+      "returnPc": 1543,
+      "start": 436594,
+      "tstates": 21532
+    },
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65498,
+      "returnPc": 1543,
+      "start": 459388,
+      "tstates": 21532
+    },
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65502,
+      "returnPc": 1543,
+      "start": 482805,
+      "tstates": 21532
+    },
+    {
+      "name": "ID_CACHE_RESET",
+      "phase": 0,
+      "sp": 65502,
+      "returnPc": 1543,
+      "start": 506232,
+      "tstates": 21532
+    }
+  ],
+  "phases": [
+    {
+      "phase": 0,
+      "tstates": 922865
+    },
+    {
+      "phase": 1,
+      "tstates": 1622800
+    },
+    {
+      "phase": 2,
+      "tstates": 5892502
+    },
+    {
+      "phase": 3,
+      "tstates": 6514899
+    },
+    {
+      "phase": 4,
+      "tstates": 7197634
+    }
+  ]
+}

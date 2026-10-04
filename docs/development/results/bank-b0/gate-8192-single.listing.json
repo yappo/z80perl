@@ -1,0 +1,768 @@
+[
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 16,
+    "address": 0,
+    "bytes": [
+      243
+    ],
+    "source": "start: DI"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 17,
+    "address": 1,
+    "bytes": [
+      49,
+      254,
+      255
+    ],
+    "source": "LD SP,65534"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 18,
+    "address": 4,
+    "bytes": [
+      62,
+      0
+    ],
+    "source": "LD A,0"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 19,
+    "address": 6,
+    "bytes": [
+      50,
+      0,
+      224
+    ],
+    "source": "LD (0xE000),A"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 20,
+    "address": 9,
+    "bytes": [
+      1,
+      34,
+      17
+    ],
+    "source": "LD BC,0x1122"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 21,
+    "address": 12,
+    "bytes": [
+      221,
+      33,
+      68,
+      51
+    ],
+    "source": "LD IX,0x3344"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 22,
+    "address": 16,
+    "bytes": [
+      253,
+      33,
+      102,
+      85
+    ],
+    "source": "LD IY,0x5566"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 23,
+    "address": 20,
+    "bytes": [
+      33,
+      213,
+      55
+    ],
+    "source": "LD HL,14293"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 24,
+    "address": 23,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 25,
+    "address": 24,
+    "bytes": [
+      241
+    ],
+    "source": "POP AF"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 26,
+    "address": 25,
+    "bytes": [
+      33,
+      1,
+      128
+    ],
+    "source": "LD HL,32769"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 27,
+    "address": 28,
+    "bytes": [
+      17,
+      0,
+      32
+    ],
+    "source": "LD DE,8192"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 28,
+    "address": 31,
+    "bytes": [
+      205,
+      0,
+      1
+    ],
+    "source": "call_site: CALL bank_call"
+  },
+  {
+    "file": "runtime/bank-b0/probe.asm",
+    "line": 30,
+    "address": 34,
+    "bytes": [
+      118
+    ],
+    "source": "finished: HALT"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 7,
+    "address": 256,
+    "bytes": [
+      245
+    ],
+    "source": "PUSH AF"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 8,
+    "address": 257,
+    "bytes": [
+      197
+    ],
+    "source": "PUSH BC"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 9,
+    "address": 258,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 10,
+    "address": 259,
+    "bytes": [
+      33,
+      0,
+      0
+    ],
+    "source": "LD HL,0"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 11,
+    "address": 262,
+    "bytes": [
+      57
+    ],
+    "source": "ADD HL,SP"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 12,
+    "address": 263,
+    "bytes": [
+      1,
+      64,
+      240
+    ],
+    "source": "LD BC,0xF040"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 13,
+    "address": 266,
+    "bytes": [
+      183
+    ],
+    "source": "OR A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 14,
+    "address": 267,
+    "bytes": [
+      237,
+      66
+    ],
+    "source": "SBC HL,BC"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 15,
+    "address": 269,
+    "bytes": [
+      218,
+      102,
+      1
+    ],
+    "source": "JP C,bank_error"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 16,
+    "address": 272,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 17,
+    "address": 273,
+    "bytes": [
+      124
+    ],
+    "source": "LD A,H"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 18,
+    "address": 274,
+    "bytes": [
+      254,
+      128
+    ],
+    "source": "CP 0x80"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 19,
+    "address": 276,
+    "bytes": [
+      194,
+      102,
+      1
+    ],
+    "source": "JP NZ,bank_error"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 20,
+    "address": 279,
+    "bytes": [
+      125
+    ],
+    "source": "LD A,L"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 21,
+    "address": 280,
+    "bytes": [
+      254,
+      1
+    ],
+    "source": "CP FIRST_CODE_PAGE"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 22,
+    "address": 282,
+    "bytes": [
+      218,
+      102,
+      1
+    ],
+    "source": "JP C,bank_error"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 23,
+    "address": 285,
+    "bytes": [
+      254,
+      32
+    ],
+    "source": "CP ROM_PAGE_COUNT"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 24,
+    "address": 287,
+    "bytes": [
+      210,
+      102,
+      1
+    ],
+    "source": "JP NC,bank_error"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 25,
+    "address": 290,
+    "bytes": [
+      122
+    ],
+    "source": "LD A,D"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 26,
+    "address": 291,
+    "bytes": [
+      254,
+      32
+    ],
+    "source": "CP 0x20"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 27,
+    "address": 293,
+    "bytes": [
+      218,
+      102,
+      1
+    ],
+    "source": "JP C,bank_error"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 28,
+    "address": 296,
+    "bytes": [
+      254,
+      64
+    ],
+    "source": "CP CODE_END_HIGH"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 29,
+    "address": 298,
+    "bytes": [
+      210,
+      102,
+      1
+    ],
+    "source": "JP NC,bank_error"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 30,
+    "address": 301,
+    "bytes": [
+      58,
+      0,
+      224
+    ],
+    "source": "LD A,(0xE000)"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 31,
+    "address": 304,
+    "bytes": [
+      254,
+      32
+    ],
+    "source": "CP 32"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 32,
+    "address": 306,
+    "bytes": [
+      210,
+      102,
+      1
+    ],
+    "source": "JP NC,bank_error"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 33,
+    "address": 309,
+    "bytes": [
+      60
+    ],
+    "source": "INC A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 34,
+    "address": 310,
+    "bytes": [
+      50,
+      0,
+      224
+    ],
+    "source": "LD (0xE000),A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 35,
+    "address": 313,
+    "bytes": [
+      68
+    ],
+    "source": "LD B,H"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 36,
+    "address": 314,
+    "bytes": [
+      77
+    ],
+    "source": "LD C,L"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 37,
+    "address": 315,
+    "bytes": [
+      219,
+      130
+    ],
+    "source": "IN A,(CODE_LOW_PORT)"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 38,
+    "address": 317,
+    "bytes": [
+      111
+    ],
+    "source": "LD L,A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 39,
+    "address": 318,
+    "bytes": [
+      219,
+      131
+    ],
+    "source": "IN A,(CODE_HIGH_PORT)"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 40,
+    "address": 320,
+    "bytes": [
+      103
+    ],
+    "source": "LD H,A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 41,
+    "address": 321,
+    "bytes": [
+      227
+    ],
+    "source": "EX (SP),HL"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 42,
+    "address": 322,
+    "bytes": [
+      121
+    ],
+    "source": "LD A,C"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 43,
+    "address": 323,
+    "bytes": [
+      211,
+      130
+    ],
+    "source": "OUT (CODE_LOW_PORT),A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 44,
+    "address": 325,
+    "bytes": [
+      120
+    ],
+    "source": "LD A,B"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 45,
+    "address": 326,
+    "bytes": [
+      211,
+      131
+    ],
+    "source": "OUT (CODE_HIGH_PORT),A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 46,
+    "address": 328,
+    "bytes": [
+      68
+    ],
+    "source": "LD B,H"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 47,
+    "address": 329,
+    "bytes": [
+      77
+    ],
+    "source": "LD C,L"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 48,
+    "address": 330,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 49,
+    "address": 331,
+    "bytes": [
+      227
+    ],
+    "source": "EX (SP),HL"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 50,
+    "address": 332,
+    "bytes": [
+      229
+    ],
+    "source": "PUSH HL"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 51,
+    "address": 333,
+    "bytes": [
+      241
+    ],
+    "source": "POP AF"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 52,
+    "address": 334,
+    "bytes": [
+      205,
+      100,
+      1
+    ],
+    "source": "CALL bank_jump"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 54,
+    "address": 337,
+    "bytes": [
+      217
+    ],
+    "source": "EXX"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 55,
+    "address": 338,
+    "bytes": [
+      8
+    ],
+    "source": "EX AF,AF'"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 56,
+    "address": 339,
+    "bytes": [
+      225
+    ],
+    "source": "POP HL"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 57,
+    "address": 340,
+    "bytes": [
+      125
+    ],
+    "source": "LD A,L"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 58,
+    "address": 341,
+    "bytes": [
+      211,
+      130
+    ],
+    "source": "OUT (CODE_LOW_PORT),A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 59,
+    "address": 343,
+    "bytes": [
+      124
+    ],
+    "source": "LD A,H"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 60,
+    "address": 344,
+    "bytes": [
+      211,
+      131
+    ],
+    "source": "OUT (CODE_HIGH_PORT),A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 61,
+    "address": 346,
+    "bytes": [
+      58,
+      0,
+      224
+    ],
+    "source": "LD A,(0xE000)"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 62,
+    "address": 349,
+    "bytes": [
+      61
+    ],
+    "source": "DEC A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 63,
+    "address": 350,
+    "bytes": [
+      50,
+      0,
+      224
+    ],
+    "source": "LD (0xE000),A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 64,
+    "address": 353,
+    "bytes": [
+      8
+    ],
+    "source": "EX AF,AF'"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 65,
+    "address": 354,
+    "bytes": [
+      217
+    ],
+    "source": "EXX"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 66,
+    "address": 355,
+    "bytes": [
+      201
+    ],
+    "source": "RET"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 68,
+    "address": 356,
+    "bytes": [
+      235
+    ],
+    "source": "EX DE,HL"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 69,
+    "address": 357,
+    "bytes": [
+      233
+    ],
+    "source": "JP (HL)"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 71,
+    "address": 358,
+    "bytes": [
+      62,
+      81
+    ],
+    "source": "LD A,81"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 72,
+    "address": 360,
+    "bytes": [
+      211,
+      242
+    ],
+    "source": "OUT (0xF2),A"
+  },
+  {
+    "file": "runtime/bank-b0/gateway.inc",
+    "line": 73,
+    "address": 362,
+    "bytes": [
+      118
+    ],
+    "source": "HALT"
+  }
+]

@@ -1,0 +1,800 @@
+{
+  "baselineBinarySha256": "9fb238830e3763e9c8c8bb94adf2a8572e55d942b406f185432c8790cd03de92",
+  "measurements": [
+    {
+      "probe": "call-empty-RET",
+      "pageBytes": 4096,
+      "windows": 2,
+      "inline": true,
+      "directCallRetTstates": 27,
+      "tstates": 743,
+      "ioWrites": 8,
+      "stackBytes": 10,
+      "codeBytes": 150
+    },
+    {
+      "probe": "call-empty-RET",
+      "pageBytes": 4096,
+      "windows": 2,
+      "directCallRetTstates": 27,
+      "tstates": 774,
+      "ioWrites": 8,
+      "stackBytes": 12,
+      "codeBytes": 146
+    },
+    {
+      "probe": "call-empty-RET",
+      "pageBytes": 4096,
+      "directCallRetTstates": 27,
+      "tstates": 540,
+      "ioWrites": 4,
+      "stackBytes": 8,
+      "codeBytes": 107
+    },
+    {
+      "probe": "call-and-callee-body",
+      "pageBytes": 4096,
+      "nested": false,
+      "tstates": 762,
+      "ioWrites": 4,
+      "stackBytes": 8,
+      "codeBytes": 107
+    },
+    {
+      "probe": "call-and-callee-body",
+      "pageBytes": 4096,
+      "nested": true,
+      "tstates": 1322,
+      "ioWrites": 8,
+      "stackBytes": 14,
+      "codeBytes": 107
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 4096,
+      "length": 0,
+      "chunked": false,
+      "sourceOffset": 4089,
+      "destOffset": 4083,
+      "tstates": 317,
+      "ioWrites": 8,
+      "stackBytes": 6,
+      "codeBytes": 111
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 4096,
+      "length": 64,
+      "chunked": false,
+      "sourceOffset": 4089,
+      "destOffset": 4083,
+      "tstates": 5929,
+      "ioWrites": 12,
+      "stackBytes": 10,
+      "codeBytes": 111
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 4096,
+      "length": 4097,
+      "chunked": false,
+      "sourceOffset": 4089,
+      "destOffset": 4083,
+      "tstates": 348734,
+      "ioWrites": 12,
+      "stackBytes": 10,
+      "codeBytes": 111
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 4096,
+      "length": 8193,
+      "chunked": false,
+      "sourceOffset": 4089,
+      "destOffset": 4083,
+      "tstates": 697120,
+      "ioWrites": 16,
+      "stackBytes": 10,
+      "codeBytes": 111
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 4096,
+      "length": 0,
+      "chunked": true,
+      "sourceOffset": 4089,
+      "destOffset": 4083,
+      "tstates": 391,
+      "ioWrites": 8,
+      "stackBytes": 6,
+      "codeBytes": 213
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 4096,
+      "length": 64,
+      "chunked": true,
+      "sourceOffset": 4089,
+      "destOffset": 4083,
+      "tstates": 3486,
+      "ioWrites": 12,
+      "stackBytes": 10,
+      "codeBytes": 213
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 4096,
+      "length": 4097,
+      "chunked": true,
+      "sourceOffset": 4089,
+      "destOffset": 4083,
+      "tstates": 88179,
+      "ioWrites": 12,
+      "stackBytes": 10,
+      "codeBytes": 213
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 4096,
+      "length": 8193,
+      "chunked": true,
+      "sourceOffset": 4089,
+      "destOffset": 4083,
+      "tstates": 175548,
+      "ioWrites": 16,
+      "stackBytes": 10,
+      "codeBytes": 213
+    },
+    {
+      "probe": "radix-directory",
+      "pageBytes": 4096,
+      "bits": 16,
+      "tstates": 680,
+      "ioWrites": 6,
+      "stackBytes": 8,
+      "codeBytes": 79
+    },
+    {
+      "probe": "radix-directory",
+      "pageBytes": 4096,
+      "bits": 32,
+      "tstates": 1196,
+      "ioWrites": 10,
+      "stackBytes": 8,
+      "codeBytes": 79
+    },
+    {
+      "probe": "call-empty-RET",
+      "pageBytes": 8192,
+      "directCallRetTstates": 27,
+      "tstates": 540,
+      "ioWrites": 4,
+      "stackBytes": 8,
+      "codeBytes": 107
+    },
+    {
+      "probe": "call-and-callee-body",
+      "pageBytes": 8192,
+      "nested": false,
+      "tstates": 762,
+      "ioWrites": 4,
+      "stackBytes": 8,
+      "codeBytes": 107
+    },
+    {
+      "probe": "call-and-callee-body",
+      "pageBytes": 8192,
+      "nested": true,
+      "tstates": 1322,
+      "ioWrites": 8,
+      "stackBytes": 14,
+      "codeBytes": 107
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 8192,
+      "length": 0,
+      "chunked": false,
+      "sourceOffset": 8185,
+      "destOffset": 8179,
+      "tstates": 317,
+      "ioWrites": 8,
+      "stackBytes": 6,
+      "codeBytes": 111
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 8192,
+      "length": 64,
+      "chunked": false,
+      "sourceOffset": 8185,
+      "destOffset": 8179,
+      "tstates": 5929,
+      "ioWrites": 12,
+      "stackBytes": 10,
+      "codeBytes": 111
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 8192,
+      "length": 4097,
+      "chunked": false,
+      "sourceOffset": 8185,
+      "destOffset": 8179,
+      "tstates": 348734,
+      "ioWrites": 12,
+      "stackBytes": 10,
+      "codeBytes": 111
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 8192,
+      "length": 8193,
+      "chunked": false,
+      "sourceOffset": 8185,
+      "destOffset": 8179,
+      "tstates": 696894,
+      "ioWrites": 12,
+      "stackBytes": 10,
+      "codeBytes": 111
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 8192,
+      "length": 0,
+      "chunked": true,
+      "sourceOffset": 8185,
+      "destOffset": 8179,
+      "tstates": 391,
+      "ioWrites": 8,
+      "stackBytes": 6,
+      "codeBytes": 213
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 8192,
+      "length": 64,
+      "chunked": true,
+      "sourceOffset": 8185,
+      "destOffset": 8179,
+      "tstates": 3486,
+      "ioWrites": 12,
+      "stackBytes": 10,
+      "codeBytes": 213
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 8192,
+      "length": 4097,
+      "chunked": true,
+      "sourceOffset": 8185,
+      "destOffset": 8179,
+      "tstates": 88179,
+      "ioWrites": 12,
+      "stackBytes": 10,
+      "codeBytes": 213
+    },
+    {
+      "probe": "disjoint-copy",
+      "pageBytes": 8192,
+      "length": 8193,
+      "chunked": true,
+      "sourceOffset": 8185,
+      "destOffset": 8179,
+      "tstates": 174195,
+      "ioWrites": 12,
+      "stackBytes": 10,
+      "codeBytes": 213
+    },
+    {
+      "probe": "radix-directory",
+      "pageBytes": 8192,
+      "bits": 16,
+      "tstates": 680,
+      "ioWrites": 6,
+      "stackBytes": 8,
+      "codeBytes": 79
+    },
+    {
+      "probe": "radix-directory",
+      "pageBytes": 8192,
+      "bits": 32,
+      "tstates": 1196,
+      "ioWrites": 10,
+      "stackBytes": 8,
+      "codeBytes": 79
+    }
+  ],
+  "resident": {
+    "existingFiles": [
+      "runtime/shared/scalar-runtime.inc",
+      "runtime/shared/sv-ownership.inc",
+      "build/m20/parser-readers.inc",
+      "runtime/m20-table-readers.inc",
+      "runtime/shared/packed-table-readers.inc",
+      "runtime/shared/substr-alias-state.inc"
+    ],
+    "existingBytes": 1532,
+    "prototypeBytes": 442,
+    "vectors": 256,
+    "unimplementedAllowance": 4096,
+    "romBudgetBytes": 6326,
+    "romSpareBytes": 1866,
+    "ramBudgetBytes": 1344,
+    "ramSpareBytes": 2752
+  },
+  "layouts": [
+    {
+      "pageBytes": 4096,
+      "windows": 16,
+      "code": [
+        {
+          "name": "runtime",
+          "existingBytes": 7921,
+          "movableBytes": 6652,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "frontend",
+          "existingBytes": 8166,
+          "movableBytes": 8166,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "compile-extensions",
+          "existingBytes": 4064,
+          "movableBytes": 3920,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "loop-code",
+          "existingBytes": 4049,
+          "movableBytes": 4049,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "tables",
+          "existingBytes": 6119,
+          "movableBytes": 6055,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "extensions",
+          "existingBytes": 1994,
+          "movableBytes": 1939,
+          "allocatedBytes": 4096
+        }
+      ],
+      "codeBytesIncludingResident": 45056,
+      "data": [
+        {
+          "name": "source-bytes",
+          "bytes": 8192,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "constant-bytes",
+          "bytes": 4096,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "SV-768",
+          "bytes": 18432,
+          "allocatedBytes": 20480
+        },
+        {
+          "name": "OP-512",
+          "bytes": 16384,
+          "allocatedBytes": 16384
+        },
+        {
+          "name": "locations-512",
+          "bytes": 8192,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "names-256",
+          "bytes": 4096,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "pads-128",
+          "bytes": 2048,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "globals-128",
+          "bytes": 2048,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "parser-128",
+          "bytes": 4096,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "values-1024",
+          "bytes": 4096,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "calls-32",
+          "bytes": 2048,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "saved-pads-512",
+          "bytes": 2048,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "units-64",
+          "bytes": 4096,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "functions-64",
+          "bytes": 1024,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "captures-128",
+          "bytes": 1024,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "seeds",
+          "bytes": 1024,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "scope",
+          "bytes": 1024,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "compile-scope",
+          "bytes": 1024,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "MARK-64",
+          "bytes": 256,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "loops-14",
+          "bytes": 896,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "compile-context",
+          "bytes": 4096,
+          "allocatedBytes": 4096
+        },
+        {
+          "name": "PV-AV-HV-payload",
+          "bytes": 65536,
+          "allocatedBytes": 65536
+        },
+        {
+          "name": "ID-directories",
+          "bytes": 65536,
+          "allocatedBytes": 65536
+        },
+        {
+          "name": "allocator-metadata",
+          "bytes": 8192,
+          "allocatedBytes": 8192
+        }
+      ],
+      "ramBytesIncludingResident": 270336,
+      "simultaneousRoles": [
+        {
+          "name": "resident-code",
+          "neededBytes": 8192,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "resident-RAM",
+          "neededBytes": 8192,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "code",
+          "neededBytes": 8192,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "table",
+          "neededBytes": 4096,
+          "mappedBytes": 4096
+        },
+        {
+          "name": "directory",
+          "neededBytes": 4096,
+          "mappedBytes": 4096
+        },
+        {
+          "name": "source-PV-A",
+          "neededBytes": 4096,
+          "mappedBytes": 4096
+        },
+        {
+          "name": "source-PV-B",
+          "neededBytes": 4096,
+          "mappedBytes": 4096
+        },
+        {
+          "name": "output-PV",
+          "neededBytes": 4096,
+          "mappedBytes": 4096
+        },
+        {
+          "name": "OP",
+          "neededBytes": 4096,
+          "mappedBytes": 4096
+        },
+        {
+          "name": "SV",
+          "neededBytes": 4096,
+          "mappedBytes": 4096
+        },
+        {
+          "name": "working-data",
+          "neededBytes": 4096,
+          "mappedBytes": 4096
+        },
+        {
+          "name": "context",
+          "neededBytes": 4096,
+          "mappedBytes": 4096
+        },
+        {
+          "name": "language-stack",
+          "neededBytes": 4096,
+          "mappedBytes": 4096
+        }
+      ],
+      "simultaneousCpuBytes": 65536,
+      "simultaneousFits": true,
+      "note": "Reservation calculation with separate physical objects; not a linked/migrated Perl binary. 8 KiB can run the workload by time-sharing views; it cannot retain all these independent views simultaneously."
+    },
+    {
+      "pageBytes": 8192,
+      "windows": 8,
+      "code": [
+        {
+          "name": "runtime",
+          "existingBytes": 7921,
+          "movableBytes": 6652,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "frontend",
+          "existingBytes": 8166,
+          "movableBytes": 8166,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "compile-extensions",
+          "existingBytes": 4064,
+          "movableBytes": 3920,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "loop-code",
+          "existingBytes": 4049,
+          "movableBytes": 4049,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "tables",
+          "existingBytes": 6119,
+          "movableBytes": 6055,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "extensions",
+          "existingBytes": 1994,
+          "movableBytes": 1939,
+          "allocatedBytes": 8192
+        }
+      ],
+      "codeBytesIncludingResident": 57344,
+      "data": [
+        {
+          "name": "source-bytes",
+          "bytes": 8192,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "constant-bytes",
+          "bytes": 4096,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "SV-768",
+          "bytes": 18432,
+          "allocatedBytes": 24576
+        },
+        {
+          "name": "OP-512",
+          "bytes": 16384,
+          "allocatedBytes": 16384
+        },
+        {
+          "name": "locations-512",
+          "bytes": 8192,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "names-256",
+          "bytes": 4096,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "pads-128",
+          "bytes": 2048,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "globals-128",
+          "bytes": 2048,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "parser-128",
+          "bytes": 4096,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "values-1024",
+          "bytes": 4096,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "calls-32",
+          "bytes": 2048,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "saved-pads-512",
+          "bytes": 2048,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "units-64",
+          "bytes": 4096,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "functions-64",
+          "bytes": 1024,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "captures-128",
+          "bytes": 1024,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "seeds",
+          "bytes": 1024,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "scope",
+          "bytes": 1024,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "compile-scope",
+          "bytes": 1024,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "MARK-64",
+          "bytes": 256,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "loops-14",
+          "bytes": 896,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "compile-context",
+          "bytes": 4096,
+          "allocatedBytes": 8192
+        },
+        {
+          "name": "PV-AV-HV-payload",
+          "bytes": 65536,
+          "allocatedBytes": 65536
+        },
+        {
+          "name": "ID-directories",
+          "bytes": 65536,
+          "allocatedBytes": 65536
+        },
+        {
+          "name": "allocator-metadata",
+          "bytes": 8192,
+          "allocatedBytes": 8192
+        }
+      ],
+      "ramBytesIncludingResident": 344064,
+      "simultaneousRoles": [
+        {
+          "name": "resident-code",
+          "neededBytes": 8192,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "resident-RAM",
+          "neededBytes": 8192,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "code",
+          "neededBytes": 8192,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "table",
+          "neededBytes": 4096,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "directory",
+          "neededBytes": 4096,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "source-PV-A",
+          "neededBytes": 4096,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "source-PV-B",
+          "neededBytes": 4096,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "output-PV",
+          "neededBytes": 4096,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "OP",
+          "neededBytes": 4096,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "SV",
+          "neededBytes": 4096,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "working-data",
+          "neededBytes": 4096,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "context",
+          "neededBytes": 4096,
+          "mappedBytes": 8192
+        },
+        {
+          "name": "language-stack",
+          "neededBytes": 4096,
+          "mappedBytes": 8192
+        }
+      ],
+      "simultaneousCpuBytes": 106496,
+      "simultaneousFits": false,
+      "note": "Reservation calculation with separate physical objects; not a linked/migrated Perl binary. 8 KiB can run the workload by time-sharing views; it cannot retain all these independent views simultaneously."
+    }
+  ]
+}

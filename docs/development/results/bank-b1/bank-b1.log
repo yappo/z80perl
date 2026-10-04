@@ -1,0 +1,43 @@
+
+> test:bank
+> npm run build:bank && node --test tests/bank/*.test.mjs
+
+
+> build:bank
+> node tools/bank/build.mjs
+
+✔ window 0: both ends, independent banks and readback on the Z80 (5.066ms)
+✔ window 1: both ends, independent banks and readback on the Z80 (0.819625ms)
+✔ window 2: both ends, independent banks and readback on the Z80 (0.789625ms)
+✔ window 3: both ends, independent banks and readback on the Z80 (0.72475ms)
+✔ window 4: both ends, independent banks and readback on the Z80 (0.742875ms)
+✔ window 5: both ends, independent banks and readback on the Z80 (0.543333ms)
+✔ window 6: both ends, independent banks and readback on the Z80 (0.584458ms)
+✔ window 7: both ends, independent banks and readback on the Z80 (0.615125ms)
+✔ window 8: both ends, independent banks and readback on the Z80 (0.529ms)
+✔ window 9: both ends, independent banks and readback on the Z80 (0.557208ms)
+✔ window 10: both ends, independent banks and readback on the Z80 (0.471208ms)
+✔ window 11: both ends, independent banks and readback on the Z80 (0.505584ms)
+✔ window 12: both ends, independent banks and readback on the Z80 (0.446917ms)
+✔ window 13: both ends, independent banks and readback on the Z80 (0.413042ms)
+✔ window 14: both ends, independent banks and readback on the Z80 (0.54025ms)
+✔ window 15: both ends, independent banks and readback on the Z80 (0.433625ms)
+✔ two windows alias one physical page; boundary crossing uses the next selector (0.41575ms)
+✔ 255 to 256 exposes intermediate page zero and retains full I/O addresses (0.436625ms)
+✔ ROM and missing pages ignore writes; each incomplete multiwindow update is visible (0.437708ms)
+✔ hardware permits remapping the code being executed (0.558166ms)
+✔ one-T-state slices and repeated observation do not duplicate bus side effects (1.361625ms)
+✔ snapshot at every verified instruction boundary preserves partial selectors and execution (10.753667ms)
+✔ snapshot rejects instruction interiors, EI and unknown consuming devices (0.66625ms)
+✔ reset changes selectors and CPU; power-on alone clears RAM (0.497791ms)
+✔ invalid profiles and snapshots fail before execution; observations are detached (0.85175ms)
+✔ RAM/ROM kind comes from installed profile, not the selector high bit (0.046792ms)
+✔ browser bundle executes the same CPU bus implementation as Node (6.739833ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.731833

@@ -1,8 +1,8 @@
 # Z80 Perl
 
-最小の Perl 構文を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
+Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**現在はM21後の総点検修正（ABI21）。** [現行仕様・検証・承認状態の入口](docs/current-status.md)にまとめた。修正内容は[対応結果](docs/reviews/z80perl-2026-09-29/completion.md)、実行契約は[ABI21の変更](docs/review-corrections.md)。
+**メモリ基盤B0〜B7とB8の追加高速化・最終検証を完了しました。標準入口はABI27です。** [完了レポート](docs/development/b8-completion.md)、[現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)を参照。Z80で解析から実行まで行う。
 
 my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。将来の対象は **Class::Accessor::Lite 0.08（C::A::L）**。原本はまだ動かず、[M22以降の計画](docs/post-m21-implementation-plan.md)は未着手。strict/warningsは後段の目標。
 
@@ -16,56 +16,37 @@ npm ci
 npm start
 ```
 
-[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。`npm start` と `npm run start:m20` は現行処理系を起動する。初期表示は[リストの加工と整列の例](examples/m20/list-operators.pl)。サンプルから「統合例: レコードの抽出・整列・加工」も選べる。「変数と一時値」でRVから参照先SVへの接続、共有するAV/HV、所有数を確認できる。OP treeとステップ実行、stdout/stderr、引数・ループ・クロージャの観測も利用できる。
+[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。複数の名前付きソース、stdout/stderr、単位ごとのOP tree、CPU/物理メモリ、管理ID、値と呼出し/反復の状態を観測できる。サンプルからclosureやmap/grep/sort、[レコード加工例](examples/m21/records.pl)を選べる。
 
-実行前に「実行上限（T-state）」を設定できる（既定2千万）。正常な長い処理が上限で止まる場合は、設定を変えて再実行する。手動停止とPerlの異常終了は別に表示する。
+既定RAMは256ページ（1 MiB）、実行上限は10億T-state。長い反復やsortには上限を増やす。「解析まで」「次のOP」「1 T-state」で止めて観測できる。表示は量を制限した部分結果であり、途中状態と完全な所有権検査を区別する。
 
-「解析まで」で Z80 が作った OP tree を表示し、「次の OP」で実行を追う。stdout/stderr、分岐先、実行履歴、レジスタとスタックを確認できる。「変数と一時値」では binding、SV ID・参照数、プールと文字列ヒープの使用量・回収を観測できる。「関数と呼び出しフレーム」では各subの木・復帰先OP・文脈・退避したpadの値を表示する。「実行記録」から入力と測定値を JSON で取得できる。
+B7では容量を広げた代償として、代表5入力の総T-stateが旧配置の約19〜42倍になった。B8の追加改善後、固定7入力はB7比で総T-stateが約4.37〜71.56倍、同じホストの実時間が約4.40〜71.02倍に改善した。全1,706原本でも総T-stateの増加はなく、改善の中央値は4.51倍だった。入力ごとの違い、旧配置との比較、残る管理費用は[完了レポート](docs/development/b8-completion.md)を参照。
 
-## 実演
+「機械を保存」は対応する命令境界でCPU・メモリ・入力位置をJSONへ保存する。「機械を復帰」は同じimageで再開し、「電源リセット」はCPUと入力を先頭へ戻す。「実行記録」は読取り専用の観測記録。実ブラウザで確認した範囲と制約は[B6記録](docs/development/bank-b6.md)を参照。
+
+## CLIで実行する
 
 ```sh
-npm run demo:m20
+npm run build:bank
+node tools/bank/cli.mjs -e 'my $n=2; print $n+3;'
+node tools/bank/cli.mjs examples/m21/records.pl --report build/result.json
+node tools/bank/cli.mjs first.pl second.pl --ram-pages 512 --max-tstates 5000000000
 ```
 
-文字列の検査・切り出し・結合、参照と入れ子、ハッシュ、foreachと制御移動、引数と文脈、配列、短絡・更新・比較、独立したカウンタ、ブロック終了後の変数の保持、42の返却と再帰による階乗、フィボナッチ10項、保存する文字列とprint、コアの統合例、最後に `die 'hello'` の順に実行する。フィボナッチは次を出力する。
-
-```text
-0
-1
-1
-2
-3
-5
-8
-13
-21
-34
-```
-
-`die 'hello'` は stderr に `hello at case.pl line 1.` と改行を出して停止する。終了通知35は Z80 側の識別値で、Perl の OS 終了コードを再現する値ではない。
+同じ機械へ指定順にソースを渡す。各入力の字句解析・OP生成・実行はZ80が行い、前の単位が残したglobalやclosureを使用できる。これはrequire/useの実装ではない。詳細と保存・復帰の例は[B6契約](docs/memory-bank-b6.md)。
 
 ## 試験と記録
 
-比較用 Perl は **5.44.0** 固定。Cコンパイラ・make も必要。未構築なら最初に参照版を構築する。
+比較用Perlは **5.44.0** 固定。参照版の構築にはCコンパイラとmakeも必要。
 
 ```sh
 python3 tools/m0/build_reference.py
 npm test
+# 標準CLI/Web接続の試験
+npm run test:bank-b6
 ```
 
-`npm test` はCPU・ASMと現行処理系・統合例を検証する。最新の件数・固定Perl比較・新checkoutの再現結果は[対応結果](docs/reviews/z80perl-2026-09-29/completion.md)を参照。
-
-```sh
-node tools/m21/record.mjs
-node tools/m21/reproduce.mjs
-# 保存する場合は未作成のディレクトリを指定する
-node tools/m21/record.mjs --output docs/development/results/my-new-run
-```
-
-測定は `build/m20/` と `build/m21/` へ生成する。`--save` または `npm run record:m21` は日時付きの新規保存先を作る。既存ディレクトリは検証開始前に拒否する。途中失敗した保存に完了manifestは付けない。過去の結果を再測定結果で置き換えない。
-
-M0〜M21・定数修正の当時の記録は `docs/development/` とGit履歴に残す。旧段階を実行する場合は対応するコミットを使う。現在のnpm/Webは旧ABIの選択・互換維持を行わない。
+`npm test`はCPU/ASM、移行前の比較用回帰、バンク装置・管理値・ソース解析・実行・標準入口を検証する。最新の結果は[現行状態](docs/current-status.md)。B4/B5以前の保存成果は書き換えず、各段階の記録とGit履歴から参照する。旧ABI21用のM20/M21コマンドは移行比較の試験道具であり、標準実行入口ではない。
 
 ## 発表に使う開発記録
 
@@ -95,7 +76,7 @@ M0〜M21・定数修正の当時の記録は `docs/development/` とGit履歴に
 | M18 | `7d123c9` | [データ参照と入れ子](docs/development/m18.md) |
 | M19 | `4a0d12d` | [文字列の検査と切り出し](docs/development/m19.md) |
 | M20 | `cf69518` | [リストの加工と整列](docs/development/m20.md) |
-| M21 | 現在の作業ツリー（統合受け入れ・未コミット） | [統合検証とCPANへの接続](docs/development/m21.md) |
+| M21 | `c450633` | [統合検証とCPANへの接続](docs/development/m21.md) |
 
 現在の試験件数は旧段階の全試験の合計ではない。今も必要な契約・入力はM20で検証し、解除済みの制限を拒否する試験や過去バイナリ一致の試験は通常の試験から外している。当時の試験と数値は各記録に残す。
 
@@ -109,9 +90,9 @@ M0〜M21・定数修正の当時の記録は `docs/development/` とGit履歴に
 
 各 M の完了後にユーザーが確認し、OK を受けてから次の M に進む。参照 Perl を自動的に更新しない。
 
-## M21の統合受け入れ
+## M21当時の統合受け入れ
 
-`npm test`はCPU/ASMと現在の処理系・統合例を検証する。固定Perl5.44.0の構築が必要。CPAN調査を含めた記録は次の順に作る。
+以下は旧ABI21の比較用コマンド。固定Perl5.44.0の構築が必要。現在の標準入口の成果と混同しない。
 
 ```sh
 npm run reference:m21

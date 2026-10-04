@@ -1,0 +1,691 @@
+{
+  "imageSha256": "dbc820bfaf459cb7b06de9e24d22cb668319243e31d5b2eca8db53b2deee4355",
+  "results": [
+    {
+      "name": "expression",
+      "source": "my $a=2;my $b=3;print $a+$b;",
+      "sourceBytes": 28,
+      "sourceSha256": "3268841ccb1f8ba3e8ff52dcac47afdc0d9b8d83757aa11b3c4c229986ee56e4",
+      "wallMilliseconds": 8953.260209,
+      "stdout": "5",
+      "stderr": "",
+      "exitCode": 0,
+      "termination": "normal",
+      "fault": null,
+      "tstates": 15328678,
+      "bankWrites": 56882,
+      "memoryWrites": 473478,
+      "cpuStack": 98,
+      "minimumFreePages": 221,
+      "peakDynamicRamBytes": 73728,
+      "boundaries": [
+        {
+          "phase": 1,
+          "tstates": 1218377,
+          "bankWrites": 2490,
+          "memoryWrites": 46524,
+          "freePages": 227,
+          "usage": {
+            "namespaces": {
+              "BF": {
+                "objects": 3,
+                "recordBytes": 96
+              },
+              "VC": {
+                "objects": 5,
+                "recordBytes": 160
+              },
+              "V32": {
+                "objects": 1,
+                "recordBytes": 32
+              },
+              "U32": {
+                "objects": 1,
+                "recordBytes": 64
+              },
+              "O32": {
+                "objects": 0,
+                "recordBytes": 0
+              },
+              "T32": {
+                "objects": 0,
+                "recordBytes": 0
+              },
+              "B32": {
+                "objects": 0,
+                "recordBytes": 0
+              },
+              "FN32": {
+                "objects": 0,
+                "recordBytes": 0
+              },
+              "X32": {
+                "objects": 0,
+                "recordBytes": 0
+              },
+              "CC32": {
+                "objects": 1,
+                "recordBytes": 32
+              }
+            },
+            "bufferBytes": 547,
+            "buffers": [
+              {
+                "id": 1,
+                "length": 7,
+                "capacity": 16,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 2,
+                "length": 28,
+                "capacity": 32,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 3,
+                "length": 512,
+                "capacity": 512,
+                "physicalPages": 0,
+                "small": true
+              }
+            ],
+            "vectors": [
+              {
+                "id": 1,
+                "length": 0,
+                "capacity": 0,
+                "width": 4
+              },
+              {
+                "id": 2,
+                "length": 0,
+                "capacity": 0,
+                "width": 4
+              },
+              {
+                "id": 3,
+                "length": 0,
+                "capacity": 0,
+                "width": 4
+              },
+              {
+                "id": 4,
+                "length": 1,
+                "capacity": 16,
+                "width": 32
+              },
+              {
+                "id": 5,
+                "length": 0,
+                "capacity": 0,
+                "width": 4
+              }
+            ]
+          }
+        },
+        {
+          "phase": 2,
+          "tstates": 12526034,
+          "bankWrites": 46634,
+          "memoryWrites": 389930,
+          "freePages": 221,
+          "usage": {
+            "namespaces": {
+              "BF": {
+                "objects": 11,
+                "recordBytes": 352
+              },
+              "VC": {
+                "objects": 8,
+                "recordBytes": 256
+              },
+              "V32": {
+                "objects": 3,
+                "recordBytes": 96
+              },
+              "U32": {
+                "objects": 1,
+                "recordBytes": 64
+              },
+              "O32": {
+                "objects": 12,
+                "recordBytes": 384
+              },
+              "T32": {
+                "objects": 16,
+                "recordBytes": 256
+              },
+              "B32": {
+                "objects": 2,
+                "recordBytes": 64
+              },
+              "FN32": {
+                "objects": 0,
+                "recordBytes": 0
+              },
+              "X32": {
+                "objects": 0,
+                "recordBytes": 0
+              },
+              "CC32": {
+                "objects": 1,
+                "recordBytes": 32
+              }
+            },
+            "bufferBytes": 1191,
+            "buffers": [
+              {
+                "id": 1,
+                "length": 7,
+                "capacity": 16,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 2,
+                "length": 28,
+                "capacity": 32,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 3,
+                "length": 512,
+                "capacity": 512,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 4,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 5,
+                "length": 256,
+                "capacity": 256,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 7,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 8,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 9,
+                "length": 2,
+                "capacity": 16,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 10,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 11,
+                "length": 128,
+                "capacity": 128,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 13,
+                "length": 2,
+                "capacity": 16,
+                "physicalPages": 0,
+                "small": true
+              }
+            ],
+            "vectors": [
+              {
+                "id": 1,
+                "length": 12,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 2,
+                "length": 16,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 3,
+                "length": 6,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 4,
+                "length": 3,
+                "capacity": 16,
+                "width": 32
+              },
+              {
+                "id": 5,
+                "length": 0,
+                "capacity": 0,
+                "width": 4
+              },
+              {
+                "id": 6,
+                "length": 256,
+                "capacity": 256,
+                "width": 1
+              },
+              {
+                "id": 7,
+                "length": 2,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 8,
+                "length": 0,
+                "capacity": 16,
+                "width": 8
+              }
+            ]
+          }
+        },
+        {
+          "phase": 3,
+          "tstates": 13159855,
+          "bankWrites": 48132,
+          "memoryWrites": 409002,
+          "freePages": 224,
+          "usage": {
+            "namespaces": {
+              "BF": {
+                "objects": 8,
+                "recordBytes": 256
+              },
+              "VC": {
+                "objects": 9,
+                "recordBytes": 288
+              },
+              "V32": {
+                "objects": 6,
+                "recordBytes": 192
+              },
+              "U32": {
+                "objects": 1,
+                "recordBytes": 64
+              },
+              "O32": {
+                "objects": 12,
+                "recordBytes": 384
+              },
+              "T32": {
+                "objects": 16,
+                "recordBytes": 256
+              },
+              "B32": {
+                "objects": 2,
+                "recordBytes": 64
+              },
+              "FN32": {
+                "objects": 0,
+                "recordBytes": 0
+              },
+              "X32": {
+                "objects": 1,
+                "recordBytes": 32
+              },
+              "CC32": {
+                "objects": 0,
+                "recordBytes": 0
+              }
+            },
+            "bufferBytes": 295,
+            "buffers": [
+              {
+                "id": 1,
+                "length": 7,
+                "capacity": 16,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 2,
+                "length": 28,
+                "capacity": 32,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 4,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 7,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 8,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 9,
+                "length": 2,
+                "capacity": 16,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 10,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 13,
+                "length": 2,
+                "capacity": 16,
+                "physicalPages": 0,
+                "small": true
+              }
+            ],
+            "vectors": [
+              {
+                "id": 1,
+                "length": 12,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 2,
+                "length": 16,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 3,
+                "length": 6,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 7,
+                "length": 2,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 10,
+                "length": 0,
+                "capacity": 0,
+                "width": 4
+              },
+              {
+                "id": 11,
+                "length": 0,
+                "capacity": 0,
+                "width": 8
+              },
+              {
+                "id": 12,
+                "length": 0,
+                "capacity": 0,
+                "width": 8
+              },
+              {
+                "id": 13,
+                "length": 0,
+                "capacity": 0,
+                "width": 4
+              },
+              {
+                "id": 14,
+                "length": 0,
+                "capacity": 0,
+                "width": 4
+              }
+            ]
+          }
+        },
+        {
+          "phase": 4,
+          "tstates": 15328490,
+          "bankWrites": 56878,
+          "memoryWrites": 473477,
+          "freePages": 223,
+          "usage": {
+            "namespaces": {
+              "BF": {
+                "objects": 11,
+                "recordBytes": 352
+              },
+              "VC": {
+                "objects": 9,
+                "recordBytes": 288
+              },
+              "V32": {
+                "objects": 8,
+                "recordBytes": 256
+              },
+              "U32": {
+                "objects": 1,
+                "recordBytes": 64
+              },
+              "O32": {
+                "objects": 12,
+                "recordBytes": 384
+              },
+              "T32": {
+                "objects": 16,
+                "recordBytes": 256
+              },
+              "B32": {
+                "objects": 2,
+                "recordBytes": 64
+              },
+              "FN32": {
+                "objects": 0,
+                "recordBytes": 0
+              },
+              "X32": {
+                "objects": 1,
+                "recordBytes": 32
+              },
+              "CC32": {
+                "objects": 0,
+                "recordBytes": 0
+              }
+            },
+            "bufferBytes": 551,
+            "buffers": [
+              {
+                "id": 1,
+                "length": 7,
+                "capacity": 16,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 2,
+                "length": 28,
+                "capacity": 32,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 4,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 7,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 8,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 9,
+                "length": 2,
+                "capacity": 16,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 10,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 13,
+                "length": 2,
+                "capacity": 16,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 19,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 20,
+                "length": 128,
+                "capacity": 128,
+                "physicalPages": 0,
+                "small": true
+              },
+              {
+                "id": 21,
+                "length": 64,
+                "capacity": 64,
+                "physicalPages": 0,
+                "small": true
+              }
+            ],
+            "vectors": [
+              {
+                "id": 1,
+                "length": 12,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 2,
+                "length": 16,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 3,
+                "length": 6,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 7,
+                "length": 2,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 10,
+                "length": 0,
+                "capacity": 16,
+                "width": 4
+              },
+              {
+                "id": 11,
+                "length": 2,
+                "capacity": 16,
+                "width": 8
+              },
+              {
+                "id": 12,
+                "length": 0,
+                "capacity": 0,
+                "width": 8
+              },
+              {
+                "id": 13,
+                "length": 0,
+                "capacity": 0,
+                "width": 4
+              },
+              {
+                "id": 14,
+                "length": 0,
+                "capacity": 16,
+                "width": 4
+              }
+            ]
+          }
+        }
+      ],
+      "baseline": {
+        "stdout": "5",
+        "stderr": "",
+        "exitCode": 0,
+        "termination": "normal",
+        "tstates": 593899,
+        "phases": [
+          {
+            "phase": 4,
+            "tstates": 140133
+          },
+          {
+            "phase": 1,
+            "tstates": 406841
+          },
+          {
+            "phase": 2,
+            "tstates": 551924
+          },
+          {
+            "phase": 3,
+            "tstates": 593868
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1413 @@
+TAP version 13
+# Subtest: array slots own values, holes stay undef, and pop transfers an owner
+ok 1 - array slots own values, holes stay undef, and pop transfers an owner
+  ---
+  duration_ms: 1585.844167
+  type: 'test'
+  ...
+# Subtest: two arrays sharing an element keep it alive until both slots are released
+ok 2 - two arrays sharing an element keep it alive until both slots are released
+  ---
+  duration_ms: 1063.479875
+  type: 'test'
+  ...
+# Subtest: failed array growth returns its temporary element owner and leaves the old length
+ok 3 - failed array growth returns its temporary element owner and leaves the old length
+  ---
+  duration_ms: 605.65275
+  type: 'test'
+  ...
+# Subtest: 256 nested arrays release through the iterative SV queue
+ok 4 - 256 nested arrays release through the iterative SV queue
+  ---
+  duration_ms: 34180.275667
+  type: 'test'
+  ...
+# Subtest: array slot 65536 stores a full SV ID in more than 64 KiB of live element storage
+ok 5 - array slot 65536 stores a full SV ID in more than 64 KiB of live element storage
+  ---
+  duration_ms: 23302.213083
+  type: 'test'
+  ...
+# Subtest: array index increment overflow is rejected before retaining the new value
+ok 6 - array index increment overflow is rejected before retaining the new value
+  ---
+  duration_ms: 572.992666
+  type: 'test'
+  ...
+# Subtest: readonly array rejects insertion and pop without changing its length
+ok 7 - readonly array rejects insertion and pop without changing its length
+  ---
+  duration_ms: 618.127125
+  type: 'test'
+  ...
+# Subtest: byte comparison length 1, changed byte 0 preserves both buffers
+ok 8 - byte comparison length 1, changed byte 0 preserves both buffers
+  ---
+  duration_ms: 679.9265
+  type: 'test'
+  ...
+# Subtest: byte comparison length 1024, changed byte 1023 preserves both buffers
+ok 9 - byte comparison length 1024, changed byte 1023 preserves both buffers
+  ---
+  duration_ms: 680.351791
+  type: 'test'
+  ...
+# Subtest: byte comparison length 4097, changed byte 4096 preserves both buffers
+ok 10 - byte comparison length 4097, changed byte 4096 preserves both buffers
+  ---
+  duration_ms: 1525.02875
+  type: 'test'
+  ...
+# Subtest: byte comparison length 65537, changed byte 65536 preserves both buffers
+ok 11 - byte comparison length 65537, changed byte 65536 preserves both buffers
+  ---
+  duration_ms: 9265.400917
+  type: 'test'
+  ...
+# Subtest: byte comparison length 65537, changed byte 65536 preserves both buffers
+ok 12 - byte comparison length 65537, changed byte 65536 preserves both buffers
+  ---
+  duration_ms: 8972.391334
+  type: 'test'
+  ...
+# Subtest: code reference copies share a CV, its unit, OP and captured scalar identity
+ok 13 - code reference copies share a CV, its unit, OP and captured scalar identity
+  ---
+  duration_ms: 1768.902708
+  type: 'test'
+  ...
+# Subtest: duplicate capture binding is rejected without replacing or retaining another value
+ok 14 - duplicate capture binding is rejected without replacing or retaining another value
+  ---
+  duration_ms: 1296.530666
+  type: 'test'
+  ...
+# Subtest: 256 captured code references release through the SV queue, including the last unit owner
+ok 15 - 256 captured code references release through the SV queue, including the last unit owner
+  ---
+  duration_ms: 46185.048458
+  type: 'test'
+  ...
+# Subtest: CV construction failure returns the temporary unit owner and vector
+ok 16 - CV construction failure returns the temporary unit owner and vector
+  ---
+  duration_ms: 874.336292
+  type: 'test'
+  ...
+# Subtest: CV rejects an entry OP owned by a different unit before retaining either unit
+ok 17 - CV rejects an entry OP owned by a different unit before retaining either unit
+  ---
+  duration_ms: 1527.761042
+  type: 'test'
+  ...
+# Subtest: private AV transfer appends owners without changing scalar IDs or refcounts
+ok 18 - private AV transfer appends owners without changing scalar IDs or refcounts
+  ---
+  duration_ms: 1238.513833
+  type: 'test'
+  ...
+# Subtest: private AV transfer prepends owners without changing scalar IDs or refcounts
+ok 19 - private AV transfer prepends owners without changing scalar IDs or refcounts
+  ---
+  duration_ms: 1156.575541
+  type: 'test'
+  ...
+# Subtest: private collection exchange swaps vectors while preserving the two collection identities
+ok 20 - private collection exchange swaps vectors while preserving the two collection identities
+  ---
+  duration_ms: 1060.721583
+  type: 'test'
+  ...
+# Subtest: insert rejects an aliased donor before modifying either collection
+ok 21 - insert rejects an aliased donor before modifying either collection
+  ---
+  duration_ms: 995.556542
+  type: 'test'
+  ...
+# Subtest: exchange rejects an aliased donor before modifying either collection
+ok 22 - exchange rejects an aliased donor before modifying either collection
+  ---
+  duration_ms: 1002.496833
+  type: 'test'
+  ...
+# Subtest: insert rejects source equal to destination
+ok 23 - insert rejects source equal to destination
+  ---
+  duration_ms: 882.689833
+  type: 'test'
+  ...
+# Subtest: exchange rejects source equal to destination
+ok 24 - exchange rejects source equal to destination
+  ---
+  duration_ms: 898.788166
+  type: 'test'
+  ...
+# Subtest: readonly collection 0xE800 is rejected before any owner transfer
+ok 25 - readonly collection 0xE800 is rejected before any owner transfer
+  ---
+  duration_ms: 882.201709
+  type: 'test'
+  ...
+# Subtest: readonly collection 0xE804 is rejected before any owner transfer
+ok 26 - readonly collection 0xE804 is rejected before any owner transfer
+  ---
+  duration_ms: 885.768458
+  type: 'test'
+  ...
+# Subtest: failed destination growth leaves both vectors and their owners unchanged
+ok 27 - failed destination growth leaves both vectors and their owners unchanged
+  ---
+  duration_ms: 16991.3275
+  type: 'test'
+  ...
+# Subtest: prepending moves existing owners backward across a physical page boundary
+ok 28 - prepending moves existing owners backward across a physical page boundary
+  ---
+  duration_ms: 1718.037583
+  type: 'test'
+  ...
+# Subtest: deferred array slot 0 allocates only on write and retains scalar identity
+ok 29 - deferred array slot 0 allocates only on write and retains scalar identity
+  ---
+  duration_ms: 1416.932875
+  type: 'test'
+  ...
+# Subtest: deferred array slot 1025 allocates only on write and retains scalar identity
+ok 30 - deferred array slot 1025 allocates only on write and retains scalar identity
+  ---
+  duration_ms: 1848.054
+  type: 'test'
+  ...
+# Subtest: deferred array slot 65536 allocates only on write and retains scalar identity
+ok 31 - deferred array slot 65536 allocates only on write and retains scalar identity
+  ---
+  duration_ms: 23018.873542
+  type: 'test'
+  ...
+# Subtest: negative deferred index resolves against the current 32-bit array length
+ok 32 - negative deferred index resolves against the current 32-bit array length
+  ---
+  duration_ms: 1103.157208
+  type: 'test'
+  ...
+# Subtest: deferred hash key survives caller release and resolves a deleted and recreated entry
+ok 33 - deferred hash key survives caller release and resolves a deleted and recreated entry
+  ---
+  duration_ms: 1121.385084
+  type: 'test'
+  ...
+# Subtest: readonly container rejects a deferred write without making a hole
+ok 34 - readonly container rejects a deferred write without making a hole
+  ---
+  duration_ms: 605.6825
+  type: 'test'
+  ...
+# Subtest: a function definition keeps full ID 1 and its unit owns its metadata
+ok 35 - a function definition keeps full ID 1 and its unit owns its metadata
+  ---
+  duration_ms: 1803.117916
+  type: 'test'
+  ...
+# Subtest: a function definition keeps full ID 65536 and its unit owns its metadata
+ok 36 - a function definition keeps full ID 65536 and its unit owns its metadata
+  ---
+  duration_ms: 1700.624416
+  type: 'test'
+  ...
+# Subtest: a function definition keeps full ID 2147549184 and its unit owns its metadata
+ok 37 - a function definition keeps full ID 2147549184 and its unit owns its metadata
+  ---
+  duration_ms: 1720.427542
+  type: 'test'
+  ...
+# Subtest: named function retains its persistent name and definition location after source owners are released
+ok 38 - named function retains its persistent name and definition location after source owners are released
+  ---
+  duration_ms: 1913.176833
+  type: 'test'
+  ...
+# Subtest: child functions borrow their same-unit parent without creating an owner cycle
+ok 39 - child functions borrow their same-unit parent without creating an owner cycle
+  ---
+  duration_ms: 1382.167459
+  type: 'test'
+  ...
+# Subtest: a foreign-unit parent is rejected before allocating function metadata
+ok 40 - a foreign-unit parent is rejected before allocating function metadata
+  ---
+  duration_ms: 1475.592542
+  type: 'test'
+  ...
+# Subtest: function completion rejects a foreign entry and preserves its previous body
+ok 41 - function completion rejects a foreign entry and preserves its previous body
+  ---
+  duration_ms: 2052.569333
+  type: 'test'
+  ...
+# Subtest: function completion rejects a foreign root and preserves its previous body
+ok 42 - function completion rejects a foreign root and preserves its previous body
+  ---
+  duration_ms: 2089.152792
+  type: 'test'
+  ...
+# Subtest: function completion rejects a foreign location and preserves its previous body
+ok 43 - function completion rejects a foreign location and preserves its previous body
+  ---
+  duration_ms: 2059.663
+  type: 'test'
+  ...
+# Subtest: capture metadata keeps unique binding IDs without creating or owning live lexical values
+ok 44 - capture metadata keeps unique binding IDs without creating or owning live lexical values
+  ---
+  duration_ms: 1697.089333
+  type: 'test'
+  ...
+# Subtest: capture rejects a global binding before expanding its vector
+ok 45 - capture rejects a global binding before expanding its vector
+  ---
+  duration_ms: 1790.254
+  type: 'test'
+  ...
+# Subtest: capture rejects a foreign binding before expanding its vector
+ok 46 - capture rejects a foreign binding before expanding its vector
+  ---
+  duration_ms: 1740.838542
+  type: 'test'
+  ...
+# Subtest: capture rejects a arguments binding before expanding its vector
+ok 47 - capture rejects a arguments binding before expanding its vector
+  ---
+  duration_ms: 1763.233208
+  type: 'test'
+  ...
+# Subtest: a CV retains function metadata, OPs and names through its unit after the unit caller leaves
+ok 48 - a CV retains function metadata, OPs and names through its unit after the unit caller leaves
+  ---
+  duration_ms: 1719.437458
+  type: 'test'
+  ...
+# Subtest: an incomplete function does not create a CV or retain the unit
+ok 49 - an incomplete function does not create a CV or retain the unit
+  ---
+  duration_ms: 1399.285
+  type: 'test'
+  ...
+# Subtest: function allocation failure in VC_NAMESPACE leaves no unpublished vector or name owner
+ok 50 - function allocation failure in VC_NAMESPACE leaves no unpublished vector or name owner
+  ---
+  duration_ms: 1049.1075
+  type: 'test'
+  ...
+# Subtest: function allocation failure in FN32_NAMESPACE leaves no unpublished vector or name owner
+ok 51 - function allocation failure in FN32_NAMESPACE leaves no unpublished vector or name owner
+  ---
+  duration_ms: 1175.343541
+  type: 'test'
+  ...
+# Subtest: hash keys compare all 0 bytes and keep the original key owner on replacement
+ok 52 - hash keys compare all 0 bytes and keep the original key owner on replacement
+  ---
+  duration_ms: 1175.372625
+  type: 'test'
+  ...
+# Subtest: hash keys compare all 1 bytes and keep the original key owner on replacement
+ok 53 - hash keys compare all 1 bytes and keep the original key owner on replacement
+  ---
+  duration_ms: 1028.141625
+  type: 'test'
+  ...
+# Subtest: hash keys compare all 1024 bytes and keep the original key owner on replacement
+ok 54 - hash keys compare all 1024 bytes and keep the original key owner on replacement
+  ---
+  duration_ms: 1307.308291
+  type: 'test'
+  ...
+# Subtest: hash keys compare all 4097 bytes and keep the original key owner on replacement
+ok 55 - hash keys compare all 4097 bytes and keep the original key owner on replacement
+  ---
+  duration_ms: 2424.442042
+  type: 'test'
+  ...
+# Subtest: hash keys compare all 65537 bytes and keep the original key owner on replacement
+ok 56 - hash keys compare all 65537 bytes and keep the original key owner on replacement
+  ---
+  duration_ms: 18943.113792
+  type: 'test'
+  ...
+# Subtest: hash distinguishes equal prefixes and late bytes and delete transfers ownership while preserving entry order
+ok 57 - hash distinguishes equal prefixes and late bytes and delete transfers ownership while preserving entry order
+  ---
+  duration_ms: 3168.395083
+  type: 'test'
+  ...
+# Subtest: 128 nested hashes release keys, vectors and child values without CPU recursion
+ok 58 - 128 nested hashes release keys, vectors and child values without CPU recursion
+  ---
+  duration_ms: 16728.020625
+  type: 'test'
+  ...
+# Subtest: readonly hash rejects insertion and deletion before altering owners
+ok 59 - readonly hash rejects insertion and deletion before altering owners
+  ---
+  duration_ms: 683.238541
+  type: 'test'
+  ...
+# Subtest: hash growth failure keeps prior entries and returns temporary key and value owners
+ok 60 - hash growth failure keeps prior entries and returns temporary key and value owners
+  ---
+  duration_ms: 3810.423833
+  type: 'test'
+  ...
+# Subtest: managed 1-byte record resolves through window 5, preserves another view and reclaims storage
+ok 61 - managed 1-byte record resolves through window 5, preserves another view and reclaims storage
+  ---
+  duration_ms: 339.527875
+  type: 'test'
+  ...
+# Subtest: managed 16-byte record resolves through window 6, preserves another view and reclaims storage
+ok 62 - managed 16-byte record resolves through window 6, preserves another view and reclaims storage
+  ---
+  duration_ms: 318.322166
+  type: 'test'
+  ...
+# Subtest: managed 24-byte record resolves through window 10, preserves another view and reclaims storage
+ok 63 - managed 24-byte record resolves through window 10, preserves another view and reclaims storage
+  ---
+  duration_ms: 287.702791
+  type: 'test'
+  ...
+# Subtest: managed 32-byte record resolves through window 9, preserves another view and reclaims storage
+ok 64 - managed 32-byte record resolves through window 9, preserves another view and reclaims storage
+  ---
+  duration_ms: 269.824917
+  type: 'test'
+  ...
+# Subtest: managed 64-byte record resolves through window 12, preserves another view and reclaims storage
+ok 65 - managed 64-byte record resolves through window 12, preserves another view and reclaims storage
+  ---
+  duration_ms: 278.959042
+  type: 'test'
+  ...
+# Subtest: managed 1024-byte record resolves through window 13, preserves another view and reclaims storage
+ok 66 - managed 1024-byte record resolves through window 13, preserves another view and reclaims storage
+  ---
+  duration_ms: 297.276583
+  type: 'test'
+  ...
+# Subtest: managed record creation with 18 RAM pages rolls back every unpublished byte
+ok 67 - managed record creation with 18 RAM pages rolls back every unpublished byte
+  ---
+  duration_ms: 89.980792
+  type: 'test'
+  ...
+# Subtest: managed record creation with 19 RAM pages rolls back every unpublished byte
+ok 68 - managed record creation with 19 RAM pages rolls back every unpublished byte
+  ---
+  duration_ms: 141.328125
+  type: 'test'
+  ...
+# Subtest: managed record creation with 20 RAM pages rolls back every unpublished byte
+ok 69 - managed record creation with 20 RAM pages rolls back every unpublished byte
+  ---
+  duration_ms: 234.23425
+  type: 'test'
+  ...
+# Subtest: managed records retain full 32-bit identities across allocation, view and deletion
+ok 70 - managed records retain full 32-bit identities across allocation, view and deletion
+  ---
+  duration_ms: 328.534875
+  type: 'test'
+  ...
+# Subtest: managed scalar reads and prints signed IV -32768
+ok 71 - managed scalar reads and prints signed IV -32768
+  ---
+  duration_ms: 643.572625
+  type: 'test'
+  ...
+# Subtest: managed scalar reads and prints signed IV -10000
+ok 72 - managed scalar reads and prints signed IV -10000
+  ---
+  duration_ms: 572.061083
+  type: 'test'
+  ...
+# Subtest: managed scalar reads and prints signed IV -100
+ok 73 - managed scalar reads and prints signed IV -100
+  ---
+  duration_ms: 544.537833
+  type: 'test'
+  ...
+# Subtest: managed scalar reads and prints signed IV -10
+ok 74 - managed scalar reads and prints signed IV -10
+  ---
+  duration_ms: 523.951
+  type: 'test'
+  ...
+# Subtest: managed scalar reads and prints signed IV -1
+ok 75 - managed scalar reads and prints signed IV -1
+  ---
+  duration_ms: 530.27675
+  type: 'test'
+  ...
+# Subtest: managed scalar reads and prints signed IV 0
+ok 76 - managed scalar reads and prints signed IV 0
+  ---
+  duration_ms: 523.891583
+  type: 'test'
+  ...
+# Subtest: managed scalar reads and prints signed IV 1
+ok 77 - managed scalar reads and prints signed IV 1
+  ---
+  duration_ms: 530.131708
+  type: 'test'
+  ...
+# Subtest: managed scalar reads and prints signed IV 9
+ok 78 - managed scalar reads and prints signed IV 9
+  ---
+  duration_ms: 508.474875
+  type: 'test'
+  ...
+# Subtest: managed scalar reads and prints signed IV 10
+ok 79 - managed scalar reads and prints signed IV 10
+  ---
+  duration_ms: 512.276167
+  type: 'test'
+  ...
+# Subtest: managed scalar reads and prints signed IV 100
+ok 80 - managed scalar reads and prints signed IV 100
+  ---
+  duration_ms: 510.548291
+  type: 'test'
+  ...
+# Subtest: managed scalar reads and prints signed IV 32767
+ok 81 - managed scalar reads and prints signed IV 32767
+  ---
+  duration_ms: 505.807
+  type: 'test'
+  ...
+# Subtest: undef reads as zero, is false and stringifies empty without modifying the SV
+ok 82 - undef reads as zero, is false and stringifies empty without modifying the SV
+  ---
+  duration_ms: 561.873667
+  type: 'test'
+  ...
+# Subtest: readonly boolean false stringifies empty, ordinary integer zero prints 0
+ok 83 - readonly boolean false stringifies empty, ordinary integer zero prints 0
+  ---
+  duration_ms: 522.883209
+  type: 'test'
+  ...
+# Subtest: PV truth and output use the whole 0-byte range (byte 0)
+ok 84 - PV truth and output use the whole 0-byte range (byte 0)
+  ---
+  duration_ms: 504.35225
+  type: 'test'
+  ...
+# Subtest: PV truth and output use the whole 1-byte range (byte 48)
+ok 85 - PV truth and output use the whole 1-byte range (byte 48)
+  ---
+  duration_ms: 480.329791
+  type: 'test'
+  ...
+# Subtest: PV truth and output use the whole 1-byte range (byte 49)
+ok 86 - PV truth and output use the whole 1-byte range (byte 49)
+  ---
+  duration_ms: 481.820459
+  type: 'test'
+  ...
+# Subtest: PV truth and output use the whole 1-byte range (byte 0)
+ok 87 - PV truth and output use the whole 1-byte range (byte 0)
+  ---
+  duration_ms: 490.7305
+  type: 'test'
+  ...
+# Subtest: PV truth and output use the whole 2-byte range (byte 48)
+ok 88 - PV truth and output use the whole 2-byte range (byte 48)
+  ---
+  duration_ms: 488.580041
+  type: 'test'
+  ...
+# Subtest: PV truth and output use the whole 65537-byte range (byte 48)
+ok 89 - PV truth and output use the whole 65537-byte range (byte 48)
+  ---
+  duration_ms: 5847.7695
+  type: 'test'
+  ...
+# Subtest: a paged PV slice is printed and cloned from its stored start, with no low-word truncation
+ok 90 - a paged PV slice is printed and cloned from its stored start, with no low-word truncation
+  ---
+  duration_ms: 1812.718667
+  type: 'test'
+  ...
+# Subtest: PV range failure is detected before output and preserves the window mapping
+ok 91 - PV range failure is detected before output and preserves the window mapping
+  ---
+  duration_ms: 492.414208
+  type: 'test'
+  ...
+# Subtest: element alias access reads the current scalar value without creating a missing element
+ok 92 - element alias access reads the current scalar value without creating a missing element
+  ---
+  duration_ms: 1982.309
+  type: 'test'
+  ...
+# Subtest: reference output uses all 32 bits of referent identity and remains truthy
+ok 93 - reference output uses all 32 bits of referent identity and remains truthy
+  ---
+  duration_ms: 566.795084
+  type: 'test'
+  ...
+# Subtest: canonical hash key isolates range 0+12 from a 12-byte PV
+ok 94 - canonical hash key isolates range 0+12 from a 12-byte PV
+  ---
+  duration_ms: 578.906542
+  type: 'test'
+  ...
+# Subtest: canonical hash key isolates range 65535+2 from a 70000-byte PV
+ok 95 - canonical hash key isolates range 65535+2 from a 70000-byte PV
+  ---
+  duration_ms: 2194.964417
+  type: 'test'
+  ...
+# Subtest: canonical hash key isolates range 4097+0 from a 4097-byte PV
+ok 96 - canonical hash key isolates range 4097+0 from a 4097-byte PV
+  ---
+  duration_ms: 867.116042
+  type: 'test'
+  ...
+# Subtest: canonical key allocation failure releases its conversion and new buffer but retains the input slice
+ok 97 - canonical key allocation failure releases its conversion and new buffer but retains the input slice
+  ---
+  duration_ms: 761.232333
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 1 allocates, fills and returns all storage
+ok 98 - short byte buffer boundary 1 allocates, fills and returns all storage
+  ---
+  duration_ms: 327.293042
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 15 allocates, fills and returns all storage
+ok 99 - short byte buffer boundary 15 allocates, fills and returns all storage
+  ---
+  duration_ms: 285.72975
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 16 allocates, fills and returns all storage
+ok 100 - short byte buffer boundary 16 allocates, fills and returns all storage
+  ---
+  duration_ms: 276.992708
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 17 allocates, fills and returns all storage
+ok 101 - short byte buffer boundary 17 allocates, fills and returns all storage
+  ---
+  duration_ms: 233.097917
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 31 allocates, fills and returns all storage
+ok 102 - short byte buffer boundary 31 allocates, fills and returns all storage
+  ---
+  duration_ms: 259.067208
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 32 allocates, fills and returns all storage
+ok 103 - short byte buffer boundary 32 allocates, fills and returns all storage
+  ---
+  duration_ms: 235.323625
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 33 allocates, fills and returns all storage
+ok 104 - short byte buffer boundary 33 allocates, fills and returns all storage
+  ---
+  duration_ms: 258.02225
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 63 allocates, fills and returns all storage
+ok 105 - short byte buffer boundary 63 allocates, fills and returns all storage
+  ---
+  duration_ms: 276.845916
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 64 allocates, fills and returns all storage
+ok 106 - short byte buffer boundary 64 allocates, fills and returns all storage
+  ---
+  duration_ms: 252.283084
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 65 allocates, fills and returns all storage
+ok 107 - short byte buffer boundary 65 allocates, fills and returns all storage
+  ---
+  duration_ms: 255.665416
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 127 allocates, fills and returns all storage
+ok 108 - short byte buffer boundary 127 allocates, fills and returns all storage
+  ---
+  duration_ms: 244.781208
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 128 allocates, fills and returns all storage
+ok 109 - short byte buffer boundary 128 allocates, fills and returns all storage
+  ---
+  duration_ms: 243.142541
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 129 allocates, fills and returns all storage
+ok 110 - short byte buffer boundary 129 allocates, fills and returns all storage
+  ---
+  duration_ms: 244.586917
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 255 allocates, fills and returns all storage
+ok 111 - short byte buffer boundary 255 allocates, fills and returns all storage
+  ---
+  duration_ms: 252.367166
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 256 allocates, fills and returns all storage
+ok 112 - short byte buffer boundary 256 allocates, fills and returns all storage
+  ---
+  duration_ms: 241.0525
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 257 allocates, fills and returns all storage
+ok 113 - short byte buffer boundary 257 allocates, fills and returns all storage
+  ---
+  duration_ms: 244.695667
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 511 allocates, fills and returns all storage
+ok 114 - short byte buffer boundary 511 allocates, fills and returns all storage
+  ---
+  duration_ms: 256.053083
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 512 allocates, fills and returns all storage
+ok 115 - short byte buffer boundary 512 allocates, fills and returns all storage
+  ---
+  duration_ms: 239.694708
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 513 allocates, fills and returns all storage
+ok 116 - short byte buffer boundary 513 allocates, fills and returns all storage
+  ---
+  duration_ms: 258.311334
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 1023 allocates, fills and returns all storage
+ok 117 - short byte buffer boundary 1023 allocates, fills and returns all storage
+  ---
+  duration_ms: 246.876625
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 1024 allocates, fills and returns all storage
+ok 118 - short byte buffer boundary 1024 allocates, fills and returns all storage
+  ---
+  duration_ms: 255.164083
+  type: 'test'
+  ...
+# Subtest: short byte buffer boundary 1025 allocates, fills and returns all storage
+ok 119 - short byte buffer boundary 1025 allocates, fills and returns all storage
+  ---
+  duration_ms: 393.812625
+  type: 'test'
+  ...
+# Subtest: 300 small PV-sized buffers share payload and directory pages and remain independently writable
+ok 120 - 300 small PV-sized buffers share payload and directory pages and remain independently writable
+  ---
+  duration_ms: 11646.902042
+  type: 'test'
+  ...
+# Subtest: short buffer allocation may reuse existing slots when there are no whole free pages
+ok 121 - short buffer allocation may reuse existing slots when there are no whole free pages
+  ---
+  duration_ms: 163.966917
+  type: 'test'
+  ...
+# Subtest: PV slice 0+0 keeps its bytes after source release
+ok 122 - PV slice 0+0 keeps its bytes after source release
+  ---
+  duration_ms: 1995.738042
+  type: 'test'
+  ...
+# Subtest: PV slice 0+31 keeps its bytes after source release
+ok 123 - PV slice 0+31 keeps its bytes after source release
+  ---
+  duration_ms: 1827.24875
+  type: 'test'
+  ...
+# Subtest: PV slice 4095+4097 keeps its bytes after source release
+ok 124 - PV slice 4095+4097 keeps its bytes after source release
+  ---
+  duration_ms: 1803.295166
+  type: 'test'
+  ...
+# Subtest: PV slice 65536+1 keeps its bytes after source release
+ok 125 - PV slice 65536+1 keeps its bytes after source release
+  ---
+  duration_ms: 1753.935125
+  type: 'test'
+  ...
+# Subtest: PV slice 65537+0 keeps its bytes after source release
+ok 126 - PV slice 65537+0 keeps its bytes after source release
+  ---
+  duration_ms: 1747.539708
+  type: 'test'
+  ...
+# Subtest: PV concatenation 0+0 copies full ranges
+ok 127 - PV concatenation 0+0 copies full ranges
+  ---
+  duration_ms: 539.042333
+  type: 'test'
+  ...
+# Subtest: PV concatenation 1+31 copies full ranges
+ok 128 - PV concatenation 1+31 copies full ranges
+  ---
+  duration_ms: 570.59225
+  type: 'test'
+  ...
+# Subtest: PV concatenation 4095+4097 copies full ranges
+ok 129 - PV concatenation 4095+4097 copies full ranges
+  ---
+  duration_ms: 1257.665083
+  type: 'test'
+  ...
+# Subtest: PV concatenation 65537+4097 copies full ranges
+ok 130 - PV concatenation 65537+4097 copies full ranges
+  ---
+  duration_ms: 3409.805625
+  type: 'test'
+  ...
+# Subtest: PV splice 0+0 with 4097 bytes preserves both source slices
+ok 131 - PV splice 0+0 with 4097 bytes preserves both source slices
+  ---
+  duration_ms: 3579.896166
+  type: 'test'
+  ...
+# Subtest: PV splice 4093+4097 with 1025 bytes preserves both source slices
+ok 132 - PV splice 4093+4097 with 1025 bytes preserves both source slices
+  ---
+  duration_ms: 3532.344292
+  type: 'test'
+  ...
+# Subtest: PV splice 65535+2 with 0 bytes preserves both source slices
+ok 133 - PV splice 65535+2 with 0 bytes preserves both source slices
+  ---
+  duration_ms: 3364.213083
+  type: 'test'
+  ...
+# Subtest: PV splice 65536+1 with 4097 bytes preserves both source slices
+ok 134 - PV splice 65536+1 with 4097 bytes preserves both source slices
+  ---
+  duration_ms: 3616.250666
+  type: 'test'
+  ...
+# Subtest: PV range 65536+2 is rejected without truncation or allocation
+ok 135 - PV range 65536+2 is rejected without truncation or allocation
+  ---
+  duration_ms: 1704.540417
+  type: 'test'
+  ...
+# Subtest: PV range 65538+0 is rejected without truncation or allocation
+ok 136 - PV range 65538+0 is rejected without truncation or allocation
+  ---
+  duration_ms: 1764.452084
+  type: 'test'
+  ...
+# Subtest: PV range 4294967295+2 is rejected without truncation or allocation
+ok 137 - PV range 4294967295+2 is rejected without truncation or allocation
+  ---
+  duration_ms: 1753.918334
+  type: 'test'
+  ...
+# Subtest: PV range 1+4294967295 is rejected without truncation or allocation
+ok 138 - PV range 1+4294967295 is rejected without truncation or allocation
+  ---
+  duration_ms: 1813.382333
+  type: 'test'
+  ...
+# Subtest: PV splice failure preserves its source, replacement and their owner counts
+ok 139 - PV splice failure preserves its source, replacement and their owner counts
+  ---
+  duration_ms: 1037.650667
+  type: 'test'
+  ...
+# Subtest: substr write rollback when V32_NAMESPACE allows 0 more IDs
+ok 140 - substr write rollback when V32_NAMESPACE allows 0 more IDs
+  ---
+  duration_ms: 716.424375
+  type: 'test'
+  ...
+# Subtest: substr write rollback when V32_NAMESPACE allows 1 more IDs
+ok 141 - substr write rollback when V32_NAMESPACE allows 1 more IDs
+  ---
+  duration_ms: 1033.967041
+  type: 'test'
+  ...
+# Subtest: substr write rollback when V32_NAMESPACE allows 2 more IDs
+ok 142 - substr write rollback when V32_NAMESPACE allows 2 more IDs
+  ---
+  duration_ms: 1085.655541
+  type: 'test'
+  ...
+# Subtest: substr write rollback when V32_NAMESPACE allows 3 more IDs
+ok 143 - substr write rollback when V32_NAMESPACE allows 3 more IDs
+  ---
+  duration_ms: 1332.620625
+  type: 'test'
+  ...
+# Subtest: substr write rollback when V32_NAMESPACE allows 4 more IDs
+ok 144 - substr write rollback when V32_NAMESPACE allows 4 more IDs
+  ---
+  duration_ms: 1353.146
+  type: 'test'
+  ...
+# Subtest: substr write rollback when VC_NAMESPACE allows 0 more IDs
+ok 145 - substr write rollback when VC_NAMESPACE allows 0 more IDs
+  ---
+  duration_ms: 622.003
+  type: 'test'
+  ...
+# Subtest: substr write rollback when VC_NAMESPACE allows 1 more IDs
+ok 146 - substr write rollback when VC_NAMESPACE allows 1 more IDs
+  ---
+  duration_ms: 929.55625
+  type: 'test'
+  ...
+# Subtest: substr write rollback when BF_NAMESPACE allows 0 more IDs
+ok 147 - substr write rollback when BF_NAMESPACE allows 0 more IDs
+  ---
+  duration_ms: 794.150791
+  type: 'test'
+  ...
+# Subtest: a 8-deep substring chain reads, writes and releases without CPU recursion
+ok 148 - a 8-deep substring chain reads, writes and releases without CPU recursion
+  ---
+  duration_ms: 4820.394125
+  type: 'test'
+  ...
+# {"depth":8,"tstates":6765814,"cpuStackBytes":66}
+# Subtest: a 128-deep substring chain reads, writes and releases without CPU recursion
+ok 149 - a 128-deep substring chain reads, writes and releases without CPU recursion
+  ---
+  duration_ms: 57851.094625
+  type: 'test'
+  ...
+# {"depth":128,"tstates":80712580,"cpuStackBytes":66}
+# Subtest: failed substring record creation returns its temporary target owner
+ok 150 - failed substring record creation returns its temporary target owner
+  ---
+  duration_ms: 658.608625
+  type: 'test'
+  ...
+# Subtest: the substring read entry rejects an ordinary scalar without returning a freed value
+ok 151 - the substring read entry rejects an ordinary scalar without returning a freed value
+  ---
+  duration_ms: 690.2575
+  type: 'test'
+  ...
+# Subtest: substring replacement with two 65537-byte inputs respects a 64-page RAM profile
+ok 152 - substring replacement with two 65537-byte inputs respects a 64-page RAM profile
+  ---
+  duration_ms: 5514.574167
+  type: 'test'
+  ...
+# Subtest: substring replacement with two 65537-byte inputs respects a 128-page RAM profile
+ok 153 - substring replacement with two 65537-byte inputs respects a 128-page RAM profile
+  ---
+  duration_ms: 9818.772583
+  type: 'test'
+  ...
+# Subtest: negative-origin omitted range crosses zero after writes ["",""]
+ok 154 - negative-origin omitted range crosses zero after writes ["",""]
+  ---
+  duration_ms: 3697.486917
+  type: 'test'
+  ...
+# Subtest: negative-origin omitted range crosses zero after writes ["","X"]
+ok 155 - negative-origin omitted range crosses zero after writes ["","X"]
+  ---
+  duration_ms: 3700.3175
+  type: 'test'
+  ...
+# Subtest: negative-origin omitted range crosses zero after writes ["X",""]
+ok 156 - negative-origin omitted range crosses zero after writes ["X",""]
+  ---
+  duration_ms: 3733.585083
+  type: 'test'
+  ...
+# Subtest: negative-origin omitted range crosses zero after writes ["X","XYZ"]
+ok 157 - negative-origin omitted range crosses zero after writes ["X","XYZ"]
+  ---
+  duration_ms: 3766.391209
+  type: 'test'
+  ...
+# Subtest: a negative-origin range can cross back from a positive position to a negative one
+ok 158 - a negative-origin range can cross back from a positive position to a negative one
+  ---
+  duration_ms: 4855.124167
+  type: 'test'
+  ...
+# Subtest: substr range batch 0..159 matches fixed Perl
+ok 159 - substr range batch 0..159 matches fixed Perl
+  ---
+  duration_ms: 675.105042
+  type: 'test'
+  ...
+# Subtest: substr range batch 160..319 matches fixed Perl
+ok 160 - substr range batch 160..319 matches fixed Perl
+  ---
+  duration_ms: 516.558
+  type: 'test'
+  ...
+# Subtest: substr range batch 320..479 matches fixed Perl
+ok 161 - substr range batch 320..479 matches fixed Perl
+  ---
+  duration_ms: 396.437042
+  type: 'test'
+  ...
+# Subtest: substr range batch 480..639 matches fixed Perl
+ok 162 - substr range batch 480..639 matches fixed Perl
+  ---
+  duration_ms: 567.346166
+  type: 'test'
+  ...
+# Subtest: substr range batch 640..799 matches fixed Perl
+ok 163 - substr range batch 640..799 matches fixed Perl
+  ---
+  duration_ms: 533.819459
+  type: 'test'
+  ...
+# Subtest: substr range batch 800..959 matches fixed Perl
+ok 164 - substr range batch 800..959 matches fixed Perl
+  ---
+  duration_ms: 404.550709
+  type: 'test'
+  ...
+# Subtest: substr range batch 960..1119 matches fixed Perl
+ok 165 - substr range batch 960..1119 matches fixed Perl
+  ---
+  duration_ms: 586.663209
+  type: 'test'
+  ...
+# Subtest: substr range batch 1120..1279 matches fixed Perl
+ok 166 - substr range batch 1120..1279 matches fixed Perl
+  ---
+  duration_ms: 519.988416
+  type: 'test'
+  ...
+# Subtest: substr range batch 1280..1439 matches fixed Perl
+ok 167 - substr range batch 1280..1439 matches fixed Perl
+  ---
+  duration_ms: 453.264208
+  type: 'test'
+  ...
+# Subtest: substr range batch 1440..1599 matches fixed Perl
+ok 168 - substr range batch 1440..1599 matches fixed Perl
+  ---
+  duration_ms: 554.767208
+  type: 'test'
+  ...
+# Subtest: substr range batch 1600..1759 matches fixed Perl
+ok 169 - substr range batch 1600..1759 matches fixed Perl
+  ---
+  duration_ms: 570.330375
+  type: 'test'
+  ...
+# Subtest: substr range batch 1760..1877 matches fixed Perl
+ok 170 - substr range batch 1760..1877 matches fixed Perl
+  ---
+  duration_ms: 344.898792
+  type: 'test'
+  ...
+# Subtest: internal range magnitudes keep all u32 bits: {"size":4294967295,"offset":-1}
+ok 171 - internal range magnitudes keep all u32 bits: {"size":4294967295,"offset":-1}
+  ---
+  duration_ms: 24.97675
+  type: 'test'
+  ...
+# Subtest: internal range magnitudes keep all u32 bits: {"size":4294967295,"offset":1,"count":4294967295}
+ok 172 - internal range magnitudes keep all u32 bits: {"size":4294967295,"offset":1,"count":4294967295}
+  ---
+  duration_ms: 33.534333
+  type: 'test'
+  ...
+# Subtest: internal range magnitudes keep all u32 bits: {"size":4294967295,"offset":-4294967295,"count":4294967295}
+ok 173 - internal range magnitudes keep all u32 bits: {"size":4294967295,"offset":-4294967295,"count":4294967295}
+  ---
+  duration_ms: 21.455667
+  type: 'test'
+  ...
+# Subtest: internal range magnitudes keep all u32 bits: {"size":65537,"offset":-65537,"count":65537}
+ok 174 - internal range magnitudes keep all u32 bits: {"size":65537,"offset":-65537,"count":65537}
+  ---
+  duration_ms: 22.1215
+  type: 'test'
+  ...
+# Subtest: internal range magnitudes keep all u32 bits: {"size":3,"offset":-4294967295,"count":4294967295}
+ok 175 - internal range magnitudes keep all u32 bits: {"size":3,"offset":-4294967295,"count":4294967295}
+  ---
+  duration_ms: 17.439125
+  type: 'test'
+  ...
+# Subtest: internal range magnitudes keep all u32 bits: {"size":3,"offset":0,"count":-4294967295}
+ok 176 - internal range magnitudes keep all u32 bits: {"size":3,"offset":0,"count":-4294967295}
+  ---
+  duration_ms: 23.986459
+  type: 'test'
+  ...
+# Subtest: internal range magnitudes keep all u32 bits: {"size":3,"offset":0,"count":0,"flags":1}
+ok 177 - internal range magnitudes keep all u32 bits: {"size":3,"offset":0,"count":0,"flags":1}
+  ---
+  duration_ms: 22.861083
+  type: 'test'
+  ...
+# Subtest: a retained unit keeps OPs and source locations alive until its last owner leaves
+ok 178 - a retained unit keeps OPs and source locations alive until its last owner leaves
+  ---
+  duration_ms: 2095.059875
+  type: 'test'
+  ...
+# Subtest: unit OP storage exceeds 64 KiB and keeps full IDs without a 512-node table limit
+ok 179 - unit OP storage exceeds 64 KiB and keeps full IDs without a 512-node table limit
+  ---
+  duration_ms: 128061.902333
+  type: 'test'
+  ...
+# {"atTstates":83320574,"publishedOps":2050}
+# {"allocatedTstates":83320574,"minSp":65482,"freePages":77}
+# {"totalTstates":124645210,"minSp":65470}
+# Subtest: individual folded OP deletion validates its unit and removes the owning slot
+ok 180 - individual folded OP deletion validates its unit and removes the owning slot
+  ---
+  duration_ms: 1782.631959
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 18 RAM pages returns every partial owner
+ok 181 - unit creation rollback with 18 RAM pages returns every partial owner
+  ---
+  duration_ms: 144.3585
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 19 RAM pages returns every partial owner
+ok 182 - unit creation rollback with 19 RAM pages returns every partial owner
+  ---
+  duration_ms: 214.365041
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 20 RAM pages returns every partial owner
+ok 183 - unit creation rollback with 20 RAM pages returns every partial owner
+  ---
+  duration_ms: 461.754416
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 21 RAM pages returns every partial owner
+ok 184 - unit creation rollback with 21 RAM pages returns every partial owner
+  ---
+  duration_ms: 582.965084
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 22 RAM pages returns every partial owner
+ok 185 - unit creation rollback with 22 RAM pages returns every partial owner
+  ---
+  duration_ms: 653.295291
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 23 RAM pages returns every partial owner
+ok 186 - unit creation rollback with 23 RAM pages returns every partial owner
+  ---
+  duration_ms: 789.615667
+  type: 'test'
+  ...
+# Subtest: unit creation rollback with 24 RAM pages returns every partial owner
+ok 187 - unit creation rollback with 24 RAM pages returns every partial owner
+  ---
+  duration_ms: 824.54525
+  type: 'test'
+  ...
+# Subtest: failed OP identity publication leaves a unit empty and reclaimable
+ok 188 - failed OP identity publication leaves a unit empty and reclaimable
+  ---
+  duration_ms: 979.538584
+  type: 'test'
+  ...
+# Subtest: unit constants are readonly snapshots with explicit token and unit owners
+ok 189 - unit constants are readonly snapshots with explicit token and unit owners
+  ---
+  duration_ms: 1402.79525
+  type: 'test'
+  ...
+# Subtest: unit literal pool refuses a code reference that could create a unit/CV ownership cycle
+ok 190 - unit literal pool refuses a code reference that could create a unit/CV ownership cycle
+  ---
+  duration_ms: 1091.635167
+  type: 'test'
+  ...
+# Subtest: literal pool insertion failure releases the new snapshot and keeps its source
+ok 191 - literal pool insertion failure releases the new snapshot and keeps its source
+  ---
+  duration_ms: 1063.186125
+  type: 'test'
+  ...
+# Subtest: ordinary scalar copy clears readonly while preserving the original readonly source
+ok 192 - ordinary scalar copy clears readonly while preserving the original readonly source
+  ---
+  duration_ms: 622.585875
+  type: 'test'
+  ...
+# Subtest: scalar assignment preserves the destination identity held by a reference
+ok 193 - scalar assignment preserves the destination identity held by a reference
+  ---
+  duration_ms: 537.749167
+  type: 'test'
+  ...
+# Subtest: PV clone shares its 1-byte immutable payload and assignment retires the old owner
+ok 194 - PV clone shares its 1-byte immutable payload and assignment retires the old owner
+  ---
+  duration_ms: 715.289292
+  type: 'test'
+  ...
+# Subtest: PV clone shares its 1024-byte immutable payload and assignment retires the old owner
+ok 195 - PV clone shares its 1024-byte immutable payload and assignment retires the old owner
+  ---
+  duration_ms: 691.923292
+  type: 'test'
+  ...
+# Subtest: PV clone shares its 65537-byte immutable payload and assignment retires the old owner
+ok 196 - PV clone shares its 65537-byte immutable payload and assignment retires the old owner
+  ---
+  duration_ms: 1141.980833
+  type: 'test'
+  ...
+# Subtest: self-assignment keeps a PV buffer alive and does not duplicate an owner
+ok 197 - self-assignment keeps a PV buffer alive and does not duplicate an owner
+  ---
+  duration_ms: 609.20175
+  type: 'test'
+  ...
+# Subtest: value stack transfers owned values, borrows peek results and releases a truncated tail
+ok 198 - value stack transfers owned values, borrows peek results and releases a truncated tail
+  ---
+  duration_ms: 36761.880833
+  type: 'test'
+  ...
+# Subtest: borrowed push adds an owner and failed owned push preserves the caller owner
+ok 199 - borrowed push adds an owner and failed owned push preserves the caller owner
+  ---
+  duration_ms: 978.151
+  type: 'test'
+  ...
+# Subtest: value stack floors and peek distances retain their high word
+ok 200 - value stack floors and peek distances retain their high word
+  ---
+  duration_ms: 26384.076375
+  type: 'test'
+  ...
+# Subtest: new mutable IV uses a full-width identity and 32-bit reference count
+ok 201 - new mutable IV uses a full-width identity and 32-bit reference count
+  ---
+  duration_ms: 557.396375
+  type: 'test'
+  ...
+# Subtest: PV owns 1 bytes through a buffer ID and frees its last owner
+ok 202 - PV owns 1 bytes through a buffer ID and frees its last owner
+  ---
+  duration_ms: 684.411875
+  type: 'test'
+  ...
+# Subtest: PV owns 63 bytes through a buffer ID and frees its last owner
+ok 203 - PV owns 63 bytes through a buffer ID and frees its last owner
+  ---
+  duration_ms: 586.124
+  type: 'test'
+  ...
+# Subtest: PV owns 1024 bytes through a buffer ID and frees its last owner
+ok 204 - PV owns 1024 bytes through a buffer ID and frees its last owner
+  ---
+  duration_ms: 623.416084
+  type: 'test'
+  ...
+# Subtest: PV owns 1025 bytes through a buffer ID and frees its last owner
+ok 205 - PV owns 1025 bytes through a buffer ID and frees its last owner
+  ---
+  duration_ms: 804.896333
+  type: 'test'
+  ...
+# Subtest: PV owns 4097 bytes through a buffer ID and frees its last owner
+ok 206 - PV owns 4097 bytes through a buffer ID and frees its last owner
+  ---
+  duration_ms: 810.314917
+  type: 'test'
+  ...
+# Subtest: PV owns 65537 bytes through a buffer ID and frees its last owner
+ok 207 - PV owns 65537 bytes through a buffer ID and frees its last owner
+  ---
+  duration_ms: 1008.584625
+  type: 'test'
+  ...
+# Subtest: 1000 RV owners form a chain whose final release is iterative and reclaims all pages
+ok 208 - 1000 RV owners form a chain whose final release is iterative and reclaims all pages
+  ---
+  duration_ms: 40737.322208
+  type: 'test'
+  ...
+# Subtest: shared RV target survives the first reference owner being released
+ok 209 - shared RV target survives the first reference owner being released
+  ---
+  duration_ms: 497.064458
+  type: 'test'
+  ...
+# Subtest: failed RV construction preserves the original target owner
+ok 210 - failed RV construction preserves the original target owner
+  ---
+  duration_ms: 385.544667
+  type: 'test'
+  ...
+# Subtest: failed PV construction releases its temporary buffer owner
+ok 211 - failed PV construction releases its temporary buffer owner
+  ---
+  duration_ms: 405.062917
+  type: 'test'
+  ...
+# Subtest: SV owners carry and borrow across 16 bits and reject a 32-bit overflow
+ok 212 - SV owners carry and borrow across 16 bits and reject a 32-bit overflow
+  ---
+  duration_ms: 303.701875
+  type: 'test'
+  ...
+# Subtest: shared undef has no counted owner and does not allocate storage
+ok 213 - shared undef has no counted owner and does not allocate storage
+  ---
+  duration_ms: 180.739791
+  type: 'test'
+  ...
+# Subtest: vector width 1 grows, preserves elements, clears truncated tail and releases every page
+ok 214 - vector width 1 grows, preserves elements, clears truncated tail and releases every page
+  ---
+  duration_ms: 1354.409875
+  type: 'test'
+  ...
+# Subtest: vector width 2 grows, preserves elements, clears truncated tail and releases every page
+ok 215 - vector width 2 grows, preserves elements, clears truncated tail and releases every page
+  ---
+  duration_ms: 1168.644709
+  type: 'test'
+  ...
+# Subtest: vector width 4 grows, preserves elements, clears truncated tail and releases every page
+ok 216 - vector width 4 grows, preserves elements, clears truncated tail and releases every page
+  ---
+  duration_ms: 1142.594208
+  type: 'test'
+  ...
+# Subtest: vector width 8 grows, preserves elements, clears truncated tail and releases every page
+ok 217 - vector width 8 grows, preserves elements, clears truncated tail and releases every page
+  ---
+  duration_ms: 1240.870083
+  type: 'test'
+  ...
+# Subtest: vector width 16 grows, preserves elements, clears truncated tail and releases every page
+ok 218 - vector width 16 grows, preserves elements, clears truncated tail and releases every page
+  ---
+  duration_ms: 1150.048875
+  type: 'test'
+  ...
+# Subtest: vector width 32 grows, preserves elements, clears truncated tail and releases every page
+ok 219 - vector width 32 grows, preserves elements, clears truncated tail and releases every page
+  ---
+  duration_ms: 1215.343458
+  type: 'test'
+  ...
+# Subtest: vector width 64 grows, preserves elements, clears truncated tail and releases every page
+ok 220 - vector width 64 grows, preserves elements, clears truncated tail and releases every page
+  ---
+  duration_ms: 1190.434875
+  type: 'test'
+  ...
+# Subtest: vector element index 65534 keeps its high word
+ok 221 - vector element index 65534 keeps its high word
+  ---
+  duration_ms: 2373.766875
+  type: 'test'
+  ...
+# Subtest: vector element index 65535 keeps its high word
+ok 222 - vector element index 65535 keeps its high word
+  ---
+  duration_ms: 2279.871125
+  type: 'test'
+  ...
+# Subtest: vector element index 65536 keeps its high word
+ok 223 - vector element index 65536 keeps its high word
+  ---
+  duration_ms: 3882.31275
+  type: 'test'
+  ...
+# Subtest: vector rejects width 0 without allocating
+ok 224 - vector rejects width 0 without allocating
+  ---
+  duration_ms: 156.482458
+  type: 'test'
+  ...
+# Subtest: vector rejects width 3 without allocating
+ok 225 - vector rejects width 3 without allocating
+  ---
+  duration_ms: 176.374833
+  type: 'test'
+  ...
+# Subtest: vector rejects width 5 without allocating
+ok 226 - vector rejects width 5 without allocating
+  ---
+  duration_ms: 145.856834
+  type: 'test'
+  ...
+# Subtest: vector rejects width 63 without allocating
+ok 227 - vector rejects width 63 without allocating
+  ---
+  duration_ms: 184.604083
+  type: 'test'
+  ...
+# Subtest: vector rejects width 65 without allocating
+ok 228 - vector rejects width 65 without allocating
+  ---
+  duration_ms: 160.500125
+  type: 'test'
+  ...
+# Subtest: vector rejects width 256 without allocating
+ok 229 - vector rejects width 256 without allocating
+  ---
+  duration_ms: 177.451
+  type: 'test'
+  ...
+# Subtest: vector growth failure preserves previous capacity, length, contents and owners
+ok 230 - vector growth failure preserves previous capacity, length, contents and owners
+  ---
+  duration_ms: 560.983167
+  type: 'test'
+  ...
+# Subtest: vector capacity 67108864 width 64 cannot wrap
+ok 231 - vector capacity 67108864 width 64 cannot wrap
+  ---
+  duration_ms: 389.730208
+  type: 'test'
+  ...
+# Subtest: vector capacity 1073741824 width 4 cannot wrap
+ok 232 - vector capacity 1073741824 width 4 cannot wrap
+  ---
+  duration_ms: 390.696292
+  type: 'test'
+  ...
+# Subtest: vector capacity 4294967295 width 1 cannot wrap
+ok 233 - vector capacity 4294967295 width 1 cannot wrap
+  ---
+  duration_ms: 394.898833
+  type: 'test'
+  ...
+1..233
+# tests 233
+# suites 0
+# pass 233
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 745020.804792
