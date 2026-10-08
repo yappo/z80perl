@@ -1,24 +1,26 @@
 # 現在の実装と記録の入口
 
-更新: **M22の実装・検証を完了し、成果を承認済み。標準入口はABI28/image `6bf9709a`。** 文法は`grammar/perly-m22.y`、実装は`runtime/bank/`、標準CLIは`tools/bank/cli.mjs`。[M22契約](m22-lists.md)と[実施記録](development/m22.md)を参照する。
+更新: **M23の実装・検証を完了し、成果確認待ち。標準入口はABI29/image `a76a2c72`。** 文法は`grammar/perly-m23.y`、実装は`runtime/bank/`、標準CLIは`tools/bank/cli.mjs`。[M23契約](m23-packages.md)と[実施記録](development/m23.md)を参照する。
 
-`(undef, my @properties)=@_`、myと既存変数を混在させたリスト代入、配列・ハッシュを含むmyリスト、末尾カンマを追加した。従来のリスト代入で、右辺をコピーする時点が左辺の副作用を反映していなかった誤りも修正した。解析と実行は引き続きZ80命令で行う。
+M22はmainの`fe5bd38`へコミット済み。M23では`package`、修飾した変数・関数名、`__PACKAGE__`、`our`を追加した。解析時の名前空間と字句スコープ、ソース解放後の名前・関数の寿命をZ80命令で扱う。
 
-最終版で解析と統合の関連687件、分割ROM249件、CLI／Web27件が成功し、再構築のimage全byteと35 ROMページが一致した。600要素の代入・回収と、途中の確保失敗・保存／復帰も確認した。601個の数値を直接並べた入力は30億T-stateでも解析中であり、長い定数列の費用を残る課題として区別する。詳細な確認範囲と初回失敗は[M22記録](development/m22.md)を参照する。
+最終版では集中・意味処理319件、分割ROM249件、CLI／Web30件が成功し、再構築したimage全byteと36 ROMページが一致した。実ブラウザで公開例の解析停止・1 OP実行・正常終了を確認した。途中版での広い解析回帰697件は696成功・旧期待値1件の失敗で、更新した期待値を最終版でも確認済み。これを最終版の全697件再実行とは数えない。
 
-B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ統合済み。B8の性能と別checkout検証は、当時のABI27についての[完了レポート](development/b8-completion.md)に保存している。過去の件数や性能値をM22の結果へ合算しない。
+M22で判明した長い601定数列の解析費用は、引き続き改善候補として残す。[M22記録](development/m22.md)の結果とM23の検証を区別する。
+
+B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ統合済み。B8の性能と別checkout検証は、当時のABI27についての[完了レポート](development/b8-completion.md)に保存している。過去の件数や性能値をM23の結果へ合算しない。
 
 ## 今読む文書
 
 | 知りたいこと | 入口 |
 |---|---|
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
-| 今回の実装・検証・残る制約 | [M22実施記録](development/m22.md) / [B8完了レポート](development/b8-completion.md) / [B7受け入れ記録](development/bank-b7.md) / [B6の起動・観測契約](memory-bank-b6.md) |
-| 対応する言語 | 下の対応表と[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
+| 今回の実装・検証・残る制約 | [M23実施記録](development/m23.md) / [B8完了レポート](development/b8-completion.md) / [B7受け入れ記録](development/bank-b7.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 対応する言語 | 下の対応表と[M23契約](m23-packages.md)、[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
-| 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。M22は承認済み、M23以降は未着手 |
+| 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。M23は成果確認待ち、M24以降は未着手 |
 | Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
@@ -28,7 +30,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 | 分野 | 現在の対応 | 詳細 |
 |---|---|---|
-| 値・名前 | undef、可変scalar、符号付き16ビットIV、共有中のPVはコピーを保持、ASCII。myと非strictのglobal | [M0仕様](language-spec.md)、[M8](m8-expressions.md)、[M9](m9-ownership.md) |
+| 値・名前 | undef、可変scalar、符号付き16ビットIV、共有中のPVはコピーを保持、ASCII。my・ourと非strictのglobal、package・修飾名・__PACKAGE__ | [M0仕様](language-spec.md)、[M8](m8-expressions.md)、[M9](m9-ownership.md)、[M23](m23-packages.md) |
 | 算術・式 | 複数変数の四則、演算ごとの折り返し、ゼロ方向の除算、比較、短絡、三項、代入・増減 | [M13](m13-expressions.md) |
 | 出力・文字列 | print、warn、die、連結、変数展開、q/qq/qwの対応済み区切り | [M6](m6-diagnostics.md)、[M10](m10-strings.md)、[M14](m14-arrays.md) |
 | 制御 | if/elsif/else、while/until、foreach、last/next/redo、修飾子、裸ブロック | [M16](m16-loops.md) |
@@ -38,15 +40,16 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | list演算 | map/grep、安定なsort。平坦なカンマ列は要素数に比例してMARKを消費しない。捨てる代入先、混合my、末尾カンマ | [M20](m20-list-operators.md)、[M22](m22-lists.md) |
 | 定数 | 対応式のZ80上の畳み込み、空プロトタイプの定数sub、属性を区別したコピー、中間領域の再利用 | [定数契約](constant-folding.md) |
 
-全Perl構文を受理するという意味ではない。UTF-8・浮動小数・文字列から数値への暗黙変換・正規表現・循環GC・package/our/local・モジュール読込・strict/warningsは未対応。Class::Accessor::Lite 0.08（C::A::L）の原本はまだ動かない。原本を加工した試作を原本の実行実績と数えない。
+全Perl構文を受理するという意味ではない。UTF-8・浮動小数・文字列から数値への暗黙変換・正規表現・循環GC・local・モジュール読込・strict/warningsは未対応。Class::Accessor::Lite 0.08（C::A::L）の原本はまだ動かない。先頭のpackage行を通過し、3行目の未対応の`use strict`で停止する。原本を加工した試作を原本の実行実績と数えない。
 
 ## 現在の進行
 
-B0〜B8はmainへ統合済み。M22の成果と通常コミットは承認済み。続いてM23へ進む。
+B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は実装・検証が完了し、成果確認待ち。M23のコミットとM24開始は未実施。
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
-| M22 | リスト構文と評価順を追加・修正し、承認済み。[契約](m22-lists.md) / [記録](development/m22.md) |
+| M23 | package・修飾名・ourを追加し、成果確認待ち。[契約](m23-packages.md) / [記録](development/m23.md) |
+| M22 | リスト構文と評価順を追加・修正し、`fe5bd38`へコミット済み。[契約](m22-lists.md) / [記録](development/m22.md) |
 | B0 | 試作88件・既存2108件と30成果物一致。[記録](development/bank-b0.md) |
 | B1 | 装置を実装し`248a34f`へ通常コミット・push。[記録](development/bank-b1.md) |
 | B2 | コード/表を18 ROMページへ移行。52件・言語1711件・875入力比較。`ab424ac`へ通常コミット・push。[記録](development/bank-b2.md) |
@@ -61,13 +64,13 @@ B8追加改善（ABI27）は、冒頭の最終検証結果と[保存成果](deve
 
 B8初版の[保存成果](development/results/bank-b8/README.md)には、その時点の原本比較・測定・再構築・失敗履歴を残した。当時の固定Perlとの分類はB7と同じ1,510一致・識別子の差2・相違/参照未完了194だった。
 
-現在の標準imageはABI28、35物理ROMページ、常駐部8,014 Bである。B8初版のABI24・31ページ・常駐部7,829 Bは当時の記録である。B7の33ページの受け入れ記録は当時の結果として残す。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
+現在の標準imageはABI29、36物理ROMページ、常駐部8,014 Bである。B8初版のABI24・31ページ・常駐部7,829 Bは当時の記録である。B7の33ページの受け入れ記録は当時の結果として残す。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
 
 B7では、旧容量制限17原本と性能測定7入力が固定Perlと一致し、所有者検査にも成功した。同一の代表5入力は、旧ABI21に対して総T-stateが約19.07〜42.11倍である。65,537 BのPVを解析した入力の動的RAMピークは360,448 Bだった。新checkoutの4,105試験と生成物一致、全1,706原本の比較を完了した。移行前との出力・終了一致1,703件、参照の識別子の差2件、旧誤りの修正1件で、未解決の移行差は0。固定Perlは一致1,510件、識別子の差2件、相違/参照未完了194件で、全互換とは扱わない。測定の定義と生結果への入口は[B7記録](development/bank-b7.md)を参照する。
 
 最終の[保存成果](development/results/bank-b7/README.md)に原本・測定・再構築・初回失敗の記録を残した。実ブラウザのファイル選択による復帰とdownload完了は未確認で、CLI/共有codec/Workerの検証済み範囲と区別する。
 
-B4の各imageの試験件数・途中の不具合・性能は[B4記録](development/bank-b4.md)と[保存成果](development/results/bank-b4/README.md)に残す。過去のimageでの成功数を、現在のABI28の結果へ繰り越さない。
+B4の各imageの試験件数・途中の不具合・性能は[B4記録](development/bank-b4.md)と[保存成果](development/results/bank-b4/README.md)に残す。過去のimageでの成功数を、現在のABI29の結果へ繰り越さない。
 
 直前の言語仕様はPR #1からmain `56ccc34`へ統合済み。修正の最終結果は[対応結果](reviews/z80perl-2026-09-29/completion.md)。メモリ基盤の目的・範囲と完了条件は[設計](perl-computer-memory-controller.md)・[実施計画](memory-bank-plan.md)を参照する。
 

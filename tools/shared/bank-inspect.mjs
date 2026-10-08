@@ -67,7 +67,14 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   sv(u32(b,12),`unit ${id} constant pool`);buf(u32(b,24),`unit ${id} source`);buf(u32(b,28),`unit ${id} name`);
   for(const [offset,space] of [[4,'O32'],[8,'T32'],[16,'B32'],[20,'FN32']])for(const slot of vector(u32(b,offset))){const child=u32(slot);if(child&&!all.get(space).has(child))problems.push(`unit ${id} holds missing ${space} ${child}`);}
  }
- for(const {id,bytes:b} of all.get('B32').values())buf(u32(b),`binding ${id}`);
+ for(const {id,bytes:b} of all.get('B32').values()){
+  buf(u32(b),`binding ${id}`);
+  if(b[12]&16){
+   const target=all.get('B32').get(u32(b,28))?.bytes;
+   if(!target||!(target[12]&1)||(target[12]&6)!==(b[12]&6)||u32(target,16)!==u32(b,16))
+    problems.push(`our binding ${id} has an invalid package target`);
+  }
+ }
  for(const {id,bytes:b} of all.get('FN32').values())buf(u32(b,4),`function ${id}`);
  for(const {id,bytes:b} of all.get('V32').values()){
   const owner=`SV ${id}`,payload=u32(b,8);

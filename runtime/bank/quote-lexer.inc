@@ -221,8 +221,11 @@ quote32_variable:
     CALL source32_peek
     JP C,source32_lexical_error
 quote32_variable_first:
+    CP 58
+    JR Z,quote32_variable_scan
     CALL lexer32_identifier_start
     JP NC,lexer32_unsupported
+quote32_variable_scan:
     CALL lexer32_scan_word
     JP C,parser32_failed
     LD A,(CC32_LEX_INTERP)

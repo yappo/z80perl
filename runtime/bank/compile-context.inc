@@ -96,7 +96,7 @@ compile32_source_ready:
     JP C,compile32_source_rollback
     LD (CC32_STACK),HL
     LD (CC32_STACK+2),DE
-    LD BC,4
+    LD BC,16
     CALL vec_new
     JP C,compile32_stack_rollback
     LD (CC32_SCOPE_VECTOR),HL

@@ -127,8 +127,8 @@ $('close-record').addEventListener('click',()=>$('record-dialog').close());
 $('copy-record').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('record-json').value);text('copy-status','コピーしました。');}catch{$('record-json').focus();$('record-json').select();text('copy-status','選択したJSONをコピーしてください。');}});
 worker.onmessage=({data})=>{
   if(data.type==='ready'){metadata=data.metadata;ready=true;status='ready';text('stage-label','ABI '+metadata.abi);text('stage-description','バンク付き実行環境');text('build-label',`Perl ${metadata.perl} · ${metadata.imageSha256.slice(0,12)}`);
-    samples.integration=metadata.integrationExample;samples.list=metadata.example;samples.listSyntax=metadata.listSyntaxExample;
-    for(const [key,name] of [['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
+    samples.integration=metadata.integrationExample;samples.list=metadata.example;samples.listSyntax=metadata.listSyntaxExample;samples.packages=metadata.packageExample;
+    for(const [key,name] of [['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ'],['packages','package と our']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
   if(data.job!==job)return;
   if(data.type==='snapshot'){result=data.result;status=result.status;render();}
   else if(data.type==='restored'){sources=data.sources;selected=0;$('ram-pages').value=data.ramPages;$('max-tstates').value=data.maxTstates;sourceEditor();}

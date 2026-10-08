@@ -13,7 +13,10 @@ CC32_CONTROL_FLAGS EQU 0xC360
 CC32_LOOP_ENTER EQU 0xC364
 CC32_CONTROL_MODE EQU 0xC368
 
+CC32_BLOCK_CLOSE EQU 0xC268
 semantic32_block:
+    LD HL,3
+    LD (CC32_BLOCK_CLOSE),HL
     LD HL,1
     CALL semantic32_rhs
     RET C
@@ -35,6 +38,7 @@ semantic32_block:
     LD DE,CC32_SEM+16
     LD BC,4
     LDIR
+semantic32_block_loaded:
     CALL scope32_leave
     RET C
     LD A,15
@@ -51,7 +55,7 @@ semantic32_block:
     LDIR
     LD A,16
     CALL semantic32_setup
-    LD HL,3
+    LD HL,(CC32_BLOCK_CLOSE)
     CALL compile32_rhs
     RET C
     LD HL,CC32_FRAME+20

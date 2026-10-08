@@ -34,6 +34,22 @@ symbol32_begin:
     LD (CC32_NAME_BUFFER+2),BC
     LD (CC32_SYMBOL_GLOBAL),BC
     LD (CC32_SYMBOL_GLOBAL+2),BC
+    LD (NS32_SYMBOL_RAW),HL
+    LD (NS32_SYMBOL_RAW+2),DE
+    LD (NS32_PENDING_OUR),BC
+    LD (NS32_PENDING_OUR+2),BC
+    CALL namespace32_scan
+    JP C,symbol32_failed
+    LD A,(NS32_EXPLICIT)
+    OR A
+    JR Z,symbol32_unqualified
+    LD A,(CC32_SYMBOL_MODE)
+    OR A
+    JP NZ,lexer32_unsupported
+    JP symbol32_qualified
+symbol32_unqualified:
+    LD HL,(NS32_SYMBOL_RAW)
+    LD DE,(NS32_SYMBOL_RAW+2)
     CALL symbol32_name
     JP C,symbol32_failed
     LD A,(CC32_SYMBOL_MODE)
@@ -48,13 +64,23 @@ symbol32_find:
     JP Z,symbol32_global_fallback
     LD A,(B32_CACHE+12)
     AND 1
-    JR NZ,symbol32_candidate
+    JR Z,symbol32_local_candidate
     LD A,(CC32_SYMBOL_MODE)
     CP 2
-    JR Z,symbol32_find
+    JP NZ,symbol32_find
+    JR symbol32_candidate
+symbol32_local_candidate:
+    LD A,(CC32_SYMBOL_MODE)
+    CP 2
+    JP Z,symbol32_find
     LD A,(B32_CACHE+24)
     CP 1
-    JR NZ,symbol32_find
+    JR Z,symbol32_candidate
+    CP 2
+    JP NZ,symbol32_find
+    LD A,(B32_CACHE+12)
+    AND 16
+    JP Z,symbol32_find
 symbol32_candidate:
     LD A,(B32_CACHE+12)
     AND 6
@@ -144,6 +170,9 @@ symbol32_compare:
     LDIR
     JP symbol32_find
 symbol32_lexical_found:
+    LD A,(B32_CACHE+12)
+    AND 16
+    JP NZ,symbol32_alias_found
     LD HL,(B32_CACHE+8)
     LD DE,(CC32_FUNCTION)
     OR A
@@ -165,19 +194,116 @@ symbol32_needs_capture:
     CALL compiler32_capture
     JP C,symbol32_failed
     JP symbol32_found
-symbol32_global_fallback:
-    LD HL,(CC32_SYMBOL_GLOBAL)
-    LD DE,(CC32_SYMBOL_GLOBAL+2)
+symbol32_alias_found:
+    LD A,(B32_CACHE+24)
+    CP 2
+    JR NZ,symbol32_alias_visible
+    ; The newest pending alias is a fallback only. A visible my/our from
+    ; before this statement still wins, including an enclosing scope.
+    LD HL,(NS32_PENDING_OUR)
+    LD DE,(NS32_PENDING_OUR+2)
     LD A,H
     OR L
     OR D
     OR E
-    JR Z,symbol32_new_global
-    LD (CC32_SYMBOL_BINDING),HL
-    LD (CC32_SYMBOL_BINDING+2),DE
+    JP NZ,symbol32_find
+    LD HL,B32_CACHE+28
+    LD DE,NS32_PENDING_OUR
+    LD BC,4
+    LDIR
+    JP symbol32_find
+symbol32_alias_visible:
+    LD HL,B32_CACHE+28
+    LD DE,CC32_SYMBOL_BINDING
+    LD BC,4
+    LDIR
+symbol32_alias_read:
+    LD HL,(CC32_SYMBOL_BINDING)
+    LD DE,(CC32_SYMBOL_BINDING+2)
     CALL binding32_read
     JP C,symbol32_failed
     JP symbol32_found
+symbol32_global_fallback:
+    LD A,(CC32_SYMBOL_MODE)
+    CP 2
+    JP Z,symbol32_new_global
+    LD HL,(NS32_PENDING_OUR)
+    LD DE,(NS32_PENDING_OUR+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,symbol32_qualified
+    LD (CC32_SYMBOL_BINDING),HL
+    LD (CC32_SYMBOL_BINDING+2),DE
+    JR symbol32_alias_read
+symbol32_qualified:
+    LD A,1
+symbol32_qualified_mode:
+    LD HL,(NS32_SYMBOL_RAW)
+    LD DE,(NS32_SYMBOL_RAW+2)
+    CALL namespace32_name
+    JP C,symbol32_failed
+    CALL symbol32_name
+    JP C,symbol32_failed
+    LD A,2
+    LD (CC32_SYMBOL_MODE),A
+    CALL symbol32_vector
+    JP C,symbol32_failed
+    JP symbol32_find
+; Explicit global lookup used by our and sort. It bypasses lexical aliases.
+symbol32_global:
+    LD (CC32_SYMBOL_SIGIL),A
+    LD A,1
+    JR symbol32_global_mode
+symbol32_global_our:
+    LD (CC32_SYMBOL_SIGIL),A
+    LD A,3
+symbol32_global_mode:
+    LD (NS32_SYMBOL_RAW),HL
+    LD (NS32_SYMBOL_RAW+2),DE
+    LD HL,0
+    LD (CC32_NAME_BUFFER),HL
+    LD (CC32_NAME_BUFFER+2),HL
+    JP symbol32_qualified_mode
+symbol32_our:
+    LD (NS32_OUR_SIGIL),A
+    LD (NS32_OUR_RAW),HL
+    LD (NS32_OUR_RAW+2),DE
+    CALL namespace32_scan
+    RET C
+    LD A,(NS32_EXPLICIT)
+    OR A
+    JP NZ,lexer32_unsupported
+    LD HL,(NS32_OUR_RAW)
+    LD DE,(NS32_OUR_RAW+2)
+    LD A,(NS32_OUR_SIGIL)
+    CALL symbol32_global_our
+    RET C
+    LD (NS32_OUR_TARGET),HL
+    LD (NS32_OUR_TARGET+2),DE
+    LD HL,(NS32_OUR_RAW)
+    LD DE,(NS32_OUR_RAW+2)
+    LD A,(NS32_OUR_SIGIL)
+    ; This flag permits our $_ while keeping my $_ unsupported.
+    OR 16
+    CALL symbol32_declare
+    RET C
+    LD (NS32_OUR_ALIAS),HL
+    LD (NS32_OUR_ALIAS+2),DE
+    CALL binding32_view
+    RET C
+    LD DE,28
+    ADD HL,DE
+    EX DE,HL
+    LD HL,NS32_OUR_TARGET
+    LD BC,4
+    LDIR
+    LD HL,NS32_OUR_TARGET
+    LD DE,CC32_SYMBOL_BINDING
+    LD BC,4
+    LDIR
+    JP symbol32_alias_read
 symbol32_new_global:
     CALL symbol32_materialize_name
     JP C,symbol32_failed
@@ -185,6 +311,7 @@ symbol32_new_global:
     JP C,symbol32_failed
     LD B,A
     LD A,(CC32_SYMBOL_SIGIL)
+    AND 6
     CP 2
     LD A,0
     JR NZ,symbol32_global_flags
@@ -208,6 +335,9 @@ symbol32_global_flags:
 symbol32_new_lexical:
     CALL symbol32_materialize_name
     JP C,symbol32_failed
+    LD A,(CC32_SYMBOL_SIGIL)
+    AND 16
+    JR NZ,symbol32_lexical_allowed
     CALL symbol32_underscore
     JP C,symbol32_failed
     OR A
@@ -315,10 +445,12 @@ symbol32_materialize_name:
     DEC HL
     LD (BF_COUNT+2),HL
     LD A,(CC32_SYMBOL_SIGIL)
+    AND 6
     CP 2
     LD A,64
     JR Z,symbol32_sigil_ready
     LD A,(CC32_SYMBOL_SIGIL)
+    AND 6
     CP 4
     LD A,37
     JR Z,symbol32_sigil_ready
@@ -457,50 +589,30 @@ symbol32_literal_global:
     LD A,2
     LD (CC32_SYMBOL_MODE),A
 symbol32_default_start:
-    LD A,(CC32_DEFAULT_SIGIL)
-    LD (CC32_SYMBOL_SIGIL),A
-    LD HL,0
-    LD (CC32_NAME_BUFFER),HL
-    LD (CC32_NAME_BUFFER+2),HL
-    LD (CC32_SYMBOL_GLOBAL),HL
-    LD (CC32_SYMBOL_GLOBAL+2),HL
-    LD DE,0
-    LD HL,2
-    LD (CC32_NAME_LENGTH),HL
-    LD (CC32_NAME_LENGTH+2),DE
-    CALL buf_new
-    JP C,symbol32_failed
-    LD (CC32_NAME_BUFFER),HL
-    LD (CC32_NAME_BUFFER+2),DE
-    LD (BF_DST_ID),HL
-    LD (BF_DST_ID+2),DE
-    LD HL,0
-    LD (BF_DST_POS),HL
-    LD (BF_DST_POS+2),HL
-    LD (BF_COUNT+2),HL
-    INC HL
-    LD (BF_COUNT),HL
-    LD A,(CC32_DEFAULT_SIGIL)
-    OR A
-    LD A,36
-    JR Z,symbol32_default_sigil
-    LD A,64
-symbol32_default_sigil:
-    LD (BF_FILL),A
-    CALL buf_fill
-    JP C,symbol32_failed
-    LD HL,1
-    LD (BF_DST_POS),HL
+    LD HL,CC32_TOKEN_VALUE
+    LD DE,NS32_SAVED_TOKEN
+    LD BC,4
+    LDIR
+    CALL lexer32_clear
     LD A,(CC32_DEFAULT_CHAR)
-    LD (BF_FILL),A
-    CALL buf_fill
-    JP C,symbol32_failed
-    CALL symbol32_vector
-    JP C,symbol32_failed
-    JP symbol32_find
+    CALL lexer32_append
+    RET C
+    CALL lexer32_text_value
+    RET C
+    LD (NS32_SYMBOL_RAW),HL
+    LD (NS32_SYMBOL_RAW+2),DE
+    LD HL,NS32_SAVED_TOKEN
+    LD DE,CC32_TOKEN_VALUE
+    LD BC,4
+    LDIR
+    LD HL,(NS32_SYMBOL_RAW)
+    LD DE,(NS32_SYMBOL_RAW+2)
+    LD A,(CC32_SYMBOL_MODE)
+    CP 2
+    LD A,(CC32_DEFAULT_SIGIL)
+    JP Z,symbol32_global
+    JP symbol32_resolve
 
-; A=1 iff the persistent sigil-prefixed name is exactly two bytes ending
-; in underscore. Restore the source window even on the successful probe.
 symbol32_underscore:
     LD HL,(CC32_NAME_LENGTH+2)
     LD A,H

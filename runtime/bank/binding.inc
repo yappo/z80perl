@@ -1,7 +1,9 @@
 ; Compile-time bindings are managed records owned by their unit, not live SVs.
 ; Binding32: name buffer:u32, scope:u32, function:u32, flags:u8+reserved3,
 ; borrowed unit:u32, unit owning-vector slot:u32, reserved8. Name includes sigil.
-; flags bit0=global, bits1/2=array/hash. Runtime creation is separate.
+; flags bit0=global, bits1/2=array/hash, bit4=our alias. Alias+28 borrows
+; a global binding in the same unit; +24 is compiler visibility. Only the
+; target appears in runtime OPs. Runtime creation is separate.
 ; new(DE:HL unit; B32_NAME/SCOPE/FUNCTION/FLAGS) returns a borrowed binding ID.
 B32_NAMESPACE EQU 0xE560
 B32_UNIT EQU 0xE570

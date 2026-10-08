@@ -61,6 +61,8 @@ lexer32_piece_start:
     CP 58
     JP C,lexer32_integer
 lexer32_nonnumber:
+    CP 58
+    JP Z,lexer32_leading_name
     CALL lexer32_is_word
     JP C,lexer32_word
     JP lexer32_operator
@@ -108,20 +110,60 @@ lexer32_scan_word:
     CALL lexer32_clear
     RET C
 lexer32_scan_word_loop:
+    CALL source32_peek
+    CP 58
+    JR Z,lexer32_name_separator
     CALL source32_take
     RET C
     CALL lexer32_append
     RET C
     CALL source32_peek
-    JR C,lexer32_scan_word_end
+    JR C,lexer32_word_done
+    CP 58
+    JR Z,lexer32_name_separator
     CALL lexer32_is_word
     JR C,lexer32_scan_word_loop
-lexer32_scan_word_end:
+lexer32_word_done:
     LD A,(CC32_ERRNO)
     OR A
     JP NZ,parser32_sticky_error
     XOR A
     RET
+lexer32_name_separator:
+    CALL lexer32_mark
+    CALL source32_take
+    CALL source32_peek
+    CP 58
+    JR NZ,lexer32_name_no_separator
+    CALL source32_take
+    LD A,58
+    CALL lexer32_append
+    RET C
+    LD A,58
+    CALL lexer32_append
+    RET C
+    CALL source32_peek
+    JP C,lexer32_unsupported
+    CP 58
+    JR Z,lexer32_name_separator
+    CALL lexer32_identifier_start
+    JP NC,lexer32_unsupported
+    JR lexer32_scan_word_loop
+lexer32_name_no_separator:
+    CALL lexer32_restore
+    XOR A
+    RET
+lexer32_leading_name:
+    CALL lexer32_mark
+    CALL source32_take
+    CALL source32_peek
+    CP 58
+    PUSH AF
+    CALL lexer32_restore
+    POP AF
+    JP Z,lexer32_word
+    LD A,58
+    JP lexer32_operator
 lexer32_word:
     CALL lexer32_scan_word
     JP C,parser32_failed
@@ -203,6 +245,10 @@ lexer32_keyword_emit:
     JP Z,quote32_keyword
     CP TOK_QW
     JP Z,quote32_qw_open
+    CP TOK_PACKAGE
+    JR Z,lexer32_package
+    CP 254
+    JP Z,namespace32_package_token
     CP TOK_SUB
     JR Z,lexer32_sub
     CP TOK_WARN
@@ -229,6 +275,11 @@ lexer32_paren_keyword:
     LD A,B
     JP Z,lexer32_emit
     LD A,(CC32_LEX_KIND)
+    JP lexer32_emit
+lexer32_package:
+    LD A,1
+    LD (CC32_LEX_EXPECT_NAME),A
+    LD A,TOK_PACKAGE
     JP lexer32_emit
 lexer32_sub:
     LD A,1
@@ -338,8 +389,11 @@ lexer32_sigil:
     CALL source32_peek
     JP C,source32_lexical_error
 lexer32_named_variable:
+    CP 58
+    JR Z,lexer32_variable_scan
     CALL lexer32_identifier_start
     JP NC,lexer32_unsupported
+lexer32_variable_scan:
     CALL lexer32_scan_word
     JP C,parser32_failed
     LD A,(CC32_LEX_KIND)
@@ -439,6 +493,9 @@ lexer32_hopen_contexts:
     DB TOK_ARROW,TOK_DOLLAR,TOK_ATD,TOK_HASHD,TOK_HELEMVAR
 
 lexer32_keywords:
+    DB 7,TOK_PACKAGE,"package"
+    DB 3,TOK_OUR,"our"
+    DB 11,254,"__PACKAGE__"
     DB 1,255,"m"
     DB 1,255,"s"
     DB 2,255,"tr"

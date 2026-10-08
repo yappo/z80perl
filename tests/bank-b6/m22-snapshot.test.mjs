@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {ExecutionSession,imageText,metadata,source,run,s} from './fixture.mjs';
 import {readU32,checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
 
-test('ABI28 saves and resumes partway through a placeholder RHS copy',async()=>{
+test('current ABI saves and resumes partway through a placeholder RHS copy',async()=>{
  const input=`(undef,my @p)=(0,${Array.from({length:40},(_,i)=>i+1).join(',')},);print scalar @p,":",$p[0],":",$p[39];`;
  const a=await ExecutionSession.create(metadata,imageText,[source(input)]);
  a.start('run');a.machine.advance(100_000_000,m=>m.phase===3&&m.memory.peekCpu(s.X32_OP,1)[0]===58&&readU32(m.memory.peekCpu(s.X32_LIST_CURSOR,4))>0);

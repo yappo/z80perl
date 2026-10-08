@@ -2,6 +2,10 @@
 CC32_FOR_MODE EQU 0xC450
 CC32_FOR_ITER EQU 0xC454
 CC32_FOR_EXIT EQU 0xC458
+semantic32_header_our:
+LD A,3
+LD HL,4
+JR semantic32_for_header
 semantic32_header_my:
 LD A,1
 LD HL,4
@@ -24,9 +28,9 @@ RET C
 LD A,(CC32_FOR_MODE)
 OR A
 JR Z,semantic32_for_default
-CP 1
+CP 2
 LD HL,1
-JR NZ,semantic32_for_name
+JR Z,semantic32_for_name
 INC HL
 semantic32_for_name:
 CALL compile32_rhs
@@ -34,11 +38,25 @@ RET C
 LD HL,(CC32_FRAME+4)
 LD DE,(CC32_FRAME+6)
 LD A,(CC32_FOR_MODE)
+CP 3
+JR Z,semantic32_for_our
 CP 1
 JR NZ,semantic32_for_existing
 XOR A
 CALL symbol32_declare
 RET C
+CALL binding32_view
+RET C
+LD DE,24
+ADD HL,DE
+LD (HL),1
+JR semantic32_for_ready
+semantic32_for_our:
+XOR A
+CALL symbol32_our
+RET C
+LD HL,(NS32_OUR_ALIAS)
+LD DE,(NS32_OUR_ALIAS+2)
 CALL binding32_view
 RET C
 LD DE,24

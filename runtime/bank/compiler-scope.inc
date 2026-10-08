@@ -21,6 +21,10 @@ scope32_allocate:
     LD DE,VC_ITEM
     LD BC,4
     LDIR
+    LD HL,NS32_PREFIX
+    LD DE,VC_ITEM+4
+    LD BC,8
+    LDIR
     LD HL,(CC32_SCOPES)
     LD DE,(CC32_SCOPES+2)
     CALL vec_append
@@ -92,6 +96,10 @@ scope32_restore_parent:
     LD HL,VC_ITEM
     LD DE,CC32_SCOPE
     LD BC,4
+    LDIR
+    LD HL,VC_ITEM+4
+    LD DE,NS32_PREFIX
+    LD BC,8
     LDIR
     LD HL,CC32_SCOPE_COUNT
     LD DE,VC_COUNT

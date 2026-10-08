@@ -17,6 +17,9 @@ CC32_SUB_PREVIOUS EQU 0xC4C8
 ; DE:HL name PV, A=0 lookup/create forward reference, A=1 new definition.
 compiler32_function:
     LD (CC32_FN_MODE),A
+    XOR A
+    CALL namespace32_name
+    RET C
     CALL sv32_view
     RET C
     LD A,(HL)
