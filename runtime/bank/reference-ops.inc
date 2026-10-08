@@ -192,7 +192,7 @@ run32_anonhv:
     LD BC,4
     LDIR
     LD HL,X32_LIST_END
-    LD DE,X32_ASSIGN_LHS
+    LD DE,X32_ASSIGN_RHS_END
     LD BC,4
     LDIR
     LD A,1

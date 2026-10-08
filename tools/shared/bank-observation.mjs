@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Bounded, read-only display of ABI 27. A CPU pause can interrupt a four-byte
+// Bounded, read-only display of ABI 28. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;

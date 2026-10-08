@@ -11,6 +11,7 @@ const compound={m14_action_aadd:7,m14_action_asub:8,m14_action_amul:9,m14_action
 direct.m13_action_select='select';
 Object.assign(direct,{m14_action_comma:'comma',m14_action_empty:'empty',m14_action_scalar:'scalar',m10_action_print_empty:'print_empty',m6_action_warn:'warn',m6_action_die:'die'});
 Object.assign(direct,{m14_action_parent_assign:'parent_assign',m14_action_my_item:'my_item',m14_action_my_more:'my_more',m14_action_my_list:'my_list'});
+const myItem={m22_action_my_array_item:[55,2],m22_action_my_hash_item:[71,4]};
 const collection={m14_action_array:[50,2],m14_action_last:[52,2],m17_action_hash:[69,4]};
 const element={m14_action_element:[51,2],m17_action_element:[70,4]};
 const myCollection={m14_action_my_array:[55,2],m17_action_my_hash:[71,4]};
@@ -29,13 +30,14 @@ Object.assign(direct,{fold_action_sub:'constant_sub',fold_prototype:'prototype',
 const listOperator={m20_action_map:0,m20_action_grep:1,m20_action_sort_block:2};
 const reference={m18_action_deref_sv:[76,'deref'],m18_action_deref_av:[77,'deref'],m18_action_deref_hv:[78,'deref'],m18_action_array_base:[77,'reference_base'],m18_action_hash_base:[78,'reference_base'],m18_action_aindex:[83,'reference_index'],m18_action_hindex:[84,'reference_index'],m18_action_anon_av:[80,'anonymous_collection'],m18_action_anon_hv:[81,'anonymous_collection']};
 export function semanticActions(){
- const entries=[...fs.readFileSync('build/m20/parser-actions.inc','utf8').matchAll(/\bDW (\w+)/g)].map(m=>m[1]);
- const report=JSON.parse(fs.readFileSync('build/m20/parser-report.json','utf8'));
+ const entries=[...fs.readFileSync('build/bank/parser/parser-actions.inc','utf8').matchAll(/\bDW (\w+)/g)].map(m=>m[1]);
+ const report=JSON.parse(fs.readFileSync('build/bank/parser/parser-report.json','utf8'));
  if(entries.length!==report.constants.YYNRULES+1)throw Error('Missing grammar action mapping');
  const actions=[...new Set(entries)],lines=['semantic32_dispatch:','LD HL,(CC32_RULE)',`LD DE,${entries.length}`,'PUSH HL','OR A','SBC HL,DE','POP HL','JP NC,mm_range','ADD HL,HL','LD DE,semantic32_actions','ADD HL,DE','LD E,(HL)','INC HL','LD D,(HL)','EX DE,HL','JP (HL)','semantic32_actions:',...entries.map(a=>'DW semantic32_gate_'+a)];
  for(const a of actions){
   lines.push('semantic32_gate_'+a+':');
   if(direct[a])lines.push('JP semantic32_'+direct[a]);
+  else if(myItem[a]){const [kind,sigil]=myItem[a];lines.push('LD A,'+kind,'LD B,'+sigil,'JP semantic32_my_collection_item');}
   else if(binary[a])lines.push('LD A,'+binary[a],'JP semantic32_binary');
   else if(unary[a])lines.push('LD A,'+unary[a],'JP semantic32_unary');
   else if(update[a]){const [kind,flags,rhs]=update[a];lines.push('LD A,'+kind,'LD B,'+flags,'LD HL,'+rhs,'JP semantic32_update');}
@@ -53,6 +55,6 @@ export function semanticActions(){
   else if(Object.hasOwn(listOperator,a))lines.push('LD A,'+listOperator[a],'JP semantic32_list_operator');
   else lines.push('JP lexer32_unsupported');
  }
- const implemented=actions.filter(a=>direct[a]||binary[a]||unary[a]||update[a]||Object.hasOwn(control,a)||short[a]||compound[a]||collection[a]||element[a]||myCollection[a]||hashBuiltin[a]||push[a]||pop[a]||reference[a]||stringFixed[a]||join[a]||Object.hasOwn(defaultPop,a)||Object.hasOwn(listOperator,a));
+ const implemented=actions.filter(a=>direct[a]||myItem[a]||binary[a]||unary[a]||update[a]||Object.hasOwn(control,a)||short[a]||compound[a]||collection[a]||element[a]||myCollection[a]||hashBuiltin[a]||push[a]||pop[a]||reference[a]||stringFixed[a]||join[a]||Object.hasOwn(defaultPop,a)||Object.hasOwn(listOperator,a));
  return {source:lines.join('\n')+'\n',entries,implemented,pending:actions.filter(a=>!implemented.includes(a))};
 }

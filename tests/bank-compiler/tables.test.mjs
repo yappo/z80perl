@@ -17,7 +17,7 @@ for(const name of Object.keys(generated.arrays))test(`Bison ${name} lookup rejec
 test('raw table metadata and image pages preserve all Bison values without byte-sized state limits',()=>{
  assert.deepEqual(image.parserTables,generated.metadata);for(const p of generated.pages)assert.deepEqual(image.pages.find(x=>x.id===p.id),p);assert.ok(generated.arrays.yytable.some(v=>v>254));assert.ok(generated.arrays.yypact.some(v=>v< -255));
  assert.throws(()=>parserTables(0xffff),/overflow/);assert.throws(()=>parserTables(1),/Invalid/);
- const source=fs.readFileSync('build/m20/parser.c','utf8'),report=JSON.parse(fs.readFileSync('build/m20/parser-report.json','utf8'));
+ const source=fs.readFileSync('build/bank/parser/parser.c','utf8'),report=JSON.parse(fs.readFileSync('build/bank/parser/parser-report.json','utf8'));
  assert.throws(()=>parserTables(0x8022,{source,report:{...report,generator:'unreviewed'}}),/version/);
  assert.throws(()=>parserTables(0x8022,{source,report:{...report,arrays:{...report.arrays,yypact:1}}}),/does not fit/);
 });

@@ -4,7 +4,7 @@ export const BANK_IMAGE_VERSION = 1;
 // Archived ABI24 binaries can be loaded for baseline timing; current readers
 // and sessions use ABI27 exclusively. Loading does not interpret their data.
 export function loadBankImage(image, { ramPages = 256 } = {}) {
-  if(image?.version!==BANK_IMAGE_VERSION||![24,25,26,27].includes(image.abi)||image.entry!==0||!Array.isArray(image.pages)||!Array.isArray(image.placements))throw Error('Unsupported bank image/version/ABI');
+  if(image?.version!==BANK_IMAGE_VERSION||![24,25,26,27,28].includes(image.abi)||image.entry!==0||!Array.isArray(image.pages)||!Array.isArray(image.placements))throw Error('Unsupported bank image/version/ABI');
   const profile=standardMemoryProfile(ramPages),seen=new Set(),covered=new Set();
   for(const p of image.placements) {
     const data=p.kind==='data',count=data?p.pageCount:2;

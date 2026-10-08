@@ -249,7 +249,7 @@ run32_assign_hash:
     CALL run32_build_hash
     RET C
     JP run32_assign_replace_collection
-; Build a private hash from [ASSIGN_RHS,ASSIGN_LHS). Assignment passes
+; Build a private hash from [ASSIGN_RHS,ASSIGN_RHS_END). Assignment passes
 ; frozen values; anonymous hashes request scalar copies. RIGHT owns the
 ; hash, RESULT the canonical key, and EXTRA an in-flight value copy.
 run32_build_hash:
@@ -262,14 +262,14 @@ run32_build_hash:
     LD (X32_RIGHT+2),DE
 run32_assign_pair:
     LD HL,(X32_ASSIGN_RHS)
-    LD DE,(X32_ASSIGN_LHS)
+    LD DE,(X32_ASSIGN_RHS_END)
     OR A
     SBC HL,DE
     LD A,H
     OR L
     JR NZ,run32_assign_key
     LD HL,(X32_ASSIGN_RHS+2)
-    LD DE,(X32_ASSIGN_LHS+2)
+    LD DE,(X32_ASSIGN_RHS_END+2)
     OR A
     SBC HL,DE
     LD A,H

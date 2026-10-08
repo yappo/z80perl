@@ -61,6 +61,10 @@ tree32_next:
     JR Z,tree32_declaration
     CP 55
     JR Z,tree32_collection
+    CP 50
+    JR Z,tree32_collection
+    CP 69
+    JR Z,tree32_collection
     CP 71
     JR NZ,tree32_children
 tree32_collection:

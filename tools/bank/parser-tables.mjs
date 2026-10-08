@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 
 // Build-time extraction of the pinned Bison output. No Perl input is parsed
 // here. Runtime table lookup, shifts/reductions and semantic actions are Z80.
-export function parserTables(firstPage,{source=fs.readFileSync('build/m20/parser.c','utf8'),report=JSON.parse(fs.readFileSync('build/m20/parser-report.json','utf8'))}={}) {
+export function parserTables(firstPage,{source=fs.readFileSync('build/bank/parser/parser.c','utf8'),report=JSON.parse(fs.readFileSync('build/bank/parser/parser-report.json','utf8'))}={}) {
   if(report.generator!=='bison (GNU Bison) 2.3')throw Error('Unexpected Bison version');
   if(!Number.isInteger(firstPage)||firstPage<0x8000||firstPage>0xffff)throw Error('Invalid parser table ROM page');
   const arrays={},tables={},data=[];

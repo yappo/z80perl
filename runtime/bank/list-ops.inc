@@ -239,11 +239,15 @@ run32_store_order:
     LD HL,(X32_LEFT)
     LD DE,(X32_LEFT+2)
     JP run32_push_borrowed
-; Snapshot RHS values in place before evaluating assignment targets. The mark
-; stays on its vector. Each new owner is published before the old is released.
+; Compiler flag bit 1 defers snapshots until all targets have evaluated.
+; The explicit low-level FREEZE form still snapshots its marked range here.
 run32_freeze:
+    LD A,(X32_OP+2)
+    AND 2
+    RET NZ
     CALL run32_mark_top
     RET C
+run32_freeze_range:
     LD HL,X32_LIST_BEGIN
     LD DE,X32_LIST_CURSOR
     LD BC,4
@@ -277,6 +281,13 @@ run32_freeze_value:
     RET C
     CALL sv32_clone
     RET C
+    LD A,(X32_OP+2)
+    AND 1
+    JR Z,run32_freeze_replace
+    CALL run32_push_owned
+    RET C
+    JR run32_freeze_advance
+run32_freeze_replace:
     LD (X32_RESULT),HL
     LD (X32_RESULT+2),DE
     LD (A32_VALUE),HL
@@ -292,6 +303,7 @@ run32_freeze_value:
     LD HL,X32_RESULT
     CALL run32_clear_owner
     RET C
+run32_freeze_advance:
     LD HL,(X32_LIST_CURSOR)
     INC HL
     LD (X32_LIST_CURSOR),HL

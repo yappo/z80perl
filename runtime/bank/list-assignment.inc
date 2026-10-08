@@ -13,6 +13,12 @@ X32_ASSIGN_CURSOR EQU 0xC0F0
 X32_ASSIGN_COUNT EQU 0xC0F4
 X32_ASSIGN_TARGET EQU 0xC0F8
 X32_ENUM_STACK EQU 0xC0FC
+; Borrowed indices only. Original RHS owners stay in X32_VALUES, including
+; while target expressions call another sub or perform nested assignments.
+X32_ASSIGN_ORIGINAL EQU 0xC334
+X32_ASSIGN_ORIGIN_END EQU 0xC338
+X32_ASSIGN_ORIGIN_CURSOR EQU 0xC33C
+X32_ASSIGN_RHS_END EQU 0xC340
 
 run32_pack:
     LD HL,X32_RIGHT
@@ -226,6 +232,10 @@ run32_lassign:
     LD BC,4
     LDIR
     LD HL,X32_ASSIGN_LHS
+    LD DE,X32_ASSIGN_RHS_END
+    LD BC,4
+    LDIR
+    LD HL,X32_ASSIGN_LHS
     LD DE,X32_ASSIGN_CURSOR
     LD BC,4
     LDIR
@@ -239,10 +249,61 @@ run32_lassign:
     SBC HL,BC
     JP C,run32_mark_error
     LD (X32_ASSIGN_COUNT+2),HL
+    LD A,(X32_OP+2)
+    AND 2
+    JR Z,run32_assign_next
+run32_assign_freeze_late:
+    LD HL,X32_ASSIGN_BEGIN
+    LD DE,X32_LIST_BEGIN
+    LD BC,4
+    LDIR
+    LD HL,X32_ASSIGN_LHS
+    LD DE,X32_LIST_END
+    LD BC,4
+    LDIR
+    LD A,(X32_OP+2)
+    AND 1
+    JR Z,run32_assign_freeze_in_place
+    LD HL,X32_ASSIGN_BEGIN
+    LD DE,X32_ASSIGN_ORIGINAL
+    LD BC,4
+    LDIR
+    LD HL,X32_ASSIGN_LHS
+    LD DE,X32_ASSIGN_ORIGIN_END
+    LD BC,4
+    LDIR
+    LD HL,X32_ASSIGN_END
+    LD DE,X32_ASSIGN_RHS
+    LD BC,4
+    LDIR
+run32_assign_freeze_in_place:
+    CALL run32_freeze_range
+    RET C
+    LD A,(X32_OP+2)
+    AND 1
+    JR Z,run32_assign_next
+    LD HL,(X32_VALUES)
+    LD DE,(X32_VALUES+2)
+    CALL av32_length
+    RET C
+    LD (X32_ASSIGN_RHS_END),HL
+    LD (X32_ASSIGN_RHS_END+2),DE
 run32_assign_next:
     CALL run32_assign_target
     RET C
     JR Z,run32_assign_finished
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,run32_assign_writable
+    LD A,(X32_OP+2)
+    AND 1
+    JP Z,sv32_assign_readonly
+    CALL run32_rhs_next
+    RET C
+    JR run32_assign_next
+run32_assign_writable:
     LD A,1
     CALL alias32_resolve
     RET C
@@ -272,7 +333,7 @@ run32_assign_array:
     LD DE,X32_PACK_BEGIN
     LD BC,4
     LDIR
-    LD HL,X32_ASSIGN_LHS
+    LD HL,X32_ASSIGN_RHS_END
     LD DE,X32_PACK_END
     LD BC,4
     LDIR
@@ -292,13 +353,14 @@ run32_assign_replace_collection:
     LD HL,X32_RIGHT
     CALL run32_clear_owner
     RET C
-    LD HL,X32_ASSIGN_LHS
+    LD HL,X32_ASSIGN_RHS_END
     LD DE,X32_ASSIGN_RHS
     LD BC,4
     LDIR
     JR run32_assign_next
 ; Return the next LHS value, borrowing its owner still on the value stack.
-; End is signalled with Z, not an ID: ID 0 remains a readonly target error.
+; End is signalled with Z, not an ID. ID 0 is a placeholder only when the
+; compiler has selected the original-RHS form (flag bit 0).
 run32_assign_target:
     LD HL,(X32_ASSIGN_CURSOR)
     LD DE,(X32_ASSIGN_END)
@@ -337,14 +399,14 @@ run32_assign_target_get:
     RET
 run32_rhs_next:
     LD HL,(X32_ASSIGN_RHS)
-    LD DE,(X32_ASSIGN_LHS)
+    LD DE,(X32_ASSIGN_RHS_END)
     OR A
     SBC HL,DE
     LD A,H
     OR L
     JR NZ,run32_rhs_get
     LD HL,(X32_ASSIGN_RHS+2)
-    LD DE,(X32_ASSIGN_LHS+2)
+    LD DE,(X32_ASSIGN_RHS_END+2)
     OR A
     SBC HL,DE
     LD A,H
@@ -380,10 +442,33 @@ run32_assign_finished:
     LD DE,X32_ASSIGN_CURSOR
     LD BC,4
     LDIR
+    LD HL,X32_ASSIGN_ORIGINAL
+    LD DE,X32_ASSIGN_ORIGIN_CURSOR
+    LD BC,4
+    LDIR
 run32_assign_collect:
     CALL run32_assign_target
     RET C
     JR Z,run32_assign_collected
+    LD A,(X32_OP+2)
+    AND 1
+    JR Z,run32_assign_collect_value
+    CALL run32_assign_original_next
+    RET C
+    LD BC,(X32_ASSIGN_TARGET)
+    LD A,B
+    OR C
+    LD BC,(X32_ASSIGN_TARGET+2)
+    OR B
+    OR C
+    JR NZ,run32_assign_collect_target
+    CALL run32_enum_borrowed
+    RET C
+    JR run32_assign_collect
+run32_assign_collect_target:
+    LD HL,(X32_ASSIGN_TARGET)
+    LD DE,(X32_ASSIGN_TARGET+2)
+run32_assign_collect_value:
     XOR A
     CALL alias32_resolve
     RET C
@@ -395,13 +480,14 @@ run32_assign_collect:
     CP V32_AV
     JR Z,run32_assign_collect_array
     CP V32_HV
-    JP Z,run32_assign_collect_hash
+    JR Z,run32_assign_collect_hash_rest
     LD HL,(X32_ASSIGN_TARGET)
     LD DE,(X32_ASSIGN_TARGET+2)
     CALL run32_enum_borrowed
     RET C
     JR run32_assign_collect
 run32_assign_collect_array:
+    CALL run32_assign_original_rest
     LD HL,(X32_CONTAINER)
     LD DE,(X32_CONTAINER+2)
     CALL av32_length
@@ -411,6 +497,48 @@ run32_assign_collect_array:
     CALL run32_array_enumerate
     RET C
     JR run32_assign_collect
+run32_assign_collect_hash_rest:
+    CALL run32_assign_original_rest
+    JP run32_assign_collect_hash
+run32_assign_original_rest:
+    LD HL,X32_ASSIGN_ORIGIN_END
+    LD DE,X32_ASSIGN_ORIGIN_CURSOR
+    LD BC,4
+    LDIR
+    RET
+; Consume one original RHS slot, borrowing it without changing readonly or
+; aliases. An exhausted RHS supplies the shared undef ID and no new owner.
+run32_assign_original_next:
+    LD HL,(X32_ASSIGN_ORIGIN_CURSOR)
+    LD DE,(X32_ASSIGN_ORIGIN_END)
+    OR A
+    SBC HL,DE
+    LD A,H
+    OR L
+    JR NZ,run32_assign_original_get
+    LD HL,(X32_ASSIGN_ORIGIN_CURSOR+2)
+    LD DE,(X32_ASSIGN_ORIGIN_END+2)
+    OR A
+    SBC HL,DE
+    LD A,H
+    OR L
+    JP Z,av32_absent
+run32_assign_original_get:
+    LD HL,X32_ASSIGN_ORIGIN_CURSOR
+    LD DE,A32_INDEX
+    LD BC,4
+    LDIR
+    LD HL,(X32_VALUES)
+    LD DE,(X32_VALUES+2)
+    CALL av32_get
+    RET C
+    PUSH DE
+    PUSH HL
+    LD HL,X32_ASSIGN_ORIGIN_CURSOR
+    CALL run32_inc_cell
+    POP HL
+    POP DE
+    RET
 run32_assign_collected:
     CALL run32_assign_truncate
     RET C

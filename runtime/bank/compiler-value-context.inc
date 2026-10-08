@@ -7,6 +7,8 @@ CC32_CONTEXT_CHILD EQU 0xC378
 CC32_CONTEXT_NEXT EQU 0xC37C
 CC32_CONTEXT_COUNT EQU 0xC380
 CC32_CONTEXT_ERROR EQU 0xC384
+CC32_LIST_TARGET EQU 0xC38C
+CC32_HAS_DISCARD EQU 0xC38D
 
 context32_destroy:
     LD HL,(CC32_CONTEXT_WORK)
@@ -20,6 +22,20 @@ context32_destroy:
 ; DE:HL root, A context. OP views never survive a banked helper.
 context32_set:
     LD (CC32_CONTEXT_MODE),A
+    XOR A
+    LD (CC32_LIST_TARGET),A
+    LD (CC32_HAS_DISCARD),A
+    JR context32_root
+; Only list assignment admits the bare undef placeholder. Scalar updates
+; still reject it, and unrelated readonly constants never become targets.
+context32_list_target:
+    LD A,5
+    LD (CC32_CONTEXT_MODE),A
+    LD A,1
+    LD (CC32_LIST_TARGET),A
+    XOR A
+    LD (CC32_HAS_DISCARD),A
+context32_root:
     LD (CC32_TREE_ID),HL
     LD (CC32_TREE_ID+2),DE
 context32_ready:
@@ -270,6 +286,8 @@ context32_sem:
 ; are deliberately not traversed as targets.
 context32_lvalue:
     LD A,(CC32_TREE_CACHE)
+    CP 1
+    JP Z,context32_lvalue_undef
     CP 3
     JR Z,context32_lvalue_scalar
     CP 4
@@ -304,6 +322,27 @@ context32_lvalue:
     JP Z,context32_substr_target
     CP 54
     JR Z,context32_lvalue_list
+    LD A,1
+    LD (CC32_DIAGNOSTIC_KIND),A
+    LD A,MM_E_UNSUPPORTED
+    JP context32_failed
+context32_lvalue_undef:
+    LD A,(CC32_LIST_TARGET)
+    OR A
+    JR Z,context32_bad_undef
+    LD HL,CC32_TREE_CACHE+16
+    LD A,(HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    JR NZ,context32_bad_undef
+    LD A,1
+    LD (CC32_HAS_DISCARD),A
+    JP context32_next
+context32_bad_undef:
     LD A,1
     LD (CC32_DIAGNOSTIC_KIND),A
     LD A,MM_E_UNSUPPORTED
@@ -410,6 +449,19 @@ context32_substr_target:
     LD A,MM_E_UNSUPPORTED
     JP context32_failed
 context32_substr_alias:
+    LD A,(CC32_CONTEXT_MODE)
+    CP 5
+    JR NZ,context32_substr_writable
+    LD HL,(CC32_TREE_CACHE+8)
+    LD DE,(CC32_TREE_CACHE+10)
+    CALL op32_view
+    JP C,context32_failed
+    LD A,(HL)
+    CP 1
+    JP Z,context32_bad_undef
+    CP O32_DRAFT_IV
+    JP Z,context32_bad_undef
+context32_substr_writable:
     LD A,(CC32_TREE_CACHE+2)
     OR 1
     LD (CC32_TREE_CACHE+2),A

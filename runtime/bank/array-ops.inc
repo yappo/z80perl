@@ -35,6 +35,14 @@ run32_array_named:
     CALL run32_binding_write
     JR run32_array_value
 run32_array_named_read:
+    LD A,(X32_OP+2)
+    AND 4
+    JR Z,run32_array_existing_read
+    CALL run32_container_ref
+    RET C
+    CALL run32_pop_left
+    JR run32_array_value
+run32_array_existing_read:
     CALL run32_binding_read
 run32_array_value:
     RET C

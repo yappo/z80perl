@@ -1,5 +1,5 @@
 ; Collection expressions borrow managed binding IDs. List assignment
-; freezes RHS values before evaluating any target or subscript.
+; freezes RHS values after evaluating targets, immediately before writes.
 CC32_ASSIGN_LEFT EQU 0xC400
 CC32_ASSIGN_RIGHT EQU 0xC420
 CC32_COLLECTION_KIND EQU 0xC440
@@ -87,9 +87,29 @@ LD A,H
 OR L
 OR D
 OR E
-CALL Z,semantic32_empty
-RET C
+JR Z,semantic32_my_collection_empty
 JP semantic32_list_assignment
+; Uninitialized my @a / my %h remains a declaration result, so it can
+; become a target inside another list. Read contexts create the collection
+; then enumerate it; mode 5 converts the same node to AVREF/HVREF.
+semantic32_my_collection_empty:
+LD HL,CC32_ASSIGN_LEFT
+LD DE,CC32_SEM
+LD BC,28
+LDIR
+LD HL,(CC32_SEM+8)
+LD DE,(CC32_SEM+10)
+CALL op32_view
+RET C
+LD A,(HL)
+CP 55
+LD A,50
+JR Z,semantic32_my_collection_read
+LD A,69
+semantic32_my_collection_read:
+LD (HL),A
+XOR A
+RET
 semantic32_parent_assign:
 CALL semantic32_first
 RET C
@@ -184,8 +204,21 @@ LD HL,CC32_ASSIGN_LEFT
 LD DE,CC32_SEM
 LD BC,28
 LDIR
-CALL semantic32_lvalue
+LD HL,(CC32_SEM+8)
+LD DE,(CC32_SEM+10)
+CALL context32_list_target
 RET C
+; FREEZE keeps an extra original RHS range only when a placeholder may
+; return a borrowed value. The value stack owns both ranges across calls.
+LD HL,(CC32_ASSIGN_RIGHT+8)
+LD DE,(CC32_ASSIGN_RIGHT+10)
+CALL op32_view
+RET C
+INC HL
+INC HL
+LD A,(CC32_HAS_DISCARD)
+OR 2
+LD (HL),A
 CALL semantic32_prepend_mark
 RET C
 LD HL,CC32_SEM
@@ -216,17 +249,38 @@ LD BC,4
 LDIR
 LD A,58
 CALL semantic32_setup
+LD A,(CC32_HAS_DISCARD)
+OR 2
+LD (CC32_NODE+2),A
 JP semantic32_append
 semantic32_my_item:
 CALL semantic32_first
 RET C
 semantic32_my_item_loaded:
+XOR A
+JR semantic32_my_typed_item
+; B is the declaration's sigil (2 array, 4 hash), A its writable OP kind.
+semantic32_my_collection_item:
+LD (CC32_COLLECTION_KIND),A
+LD A,B
+LD (CC32_COLLECTION_SIGIL),A
+CALL semantic32_first
+RET C
+LD A,(CC32_COLLECTION_SIGIL)
+JR semantic32_my_typed_item_declare
+semantic32_my_typed_item:
+LD (CC32_COLLECTION_SIGIL),A
+LD A,5
+LD (CC32_COLLECTION_KIND),A
+XOR A
+semantic32_my_typed_item_declare:
+PUSH AF
 LD HL,(CC32_SEM)
 LD DE,(CC32_SEM+2)
-XOR A
+POP AF
 CALL symbol32_declare
 RET C
-LD A,5
+LD A,(CC32_COLLECTION_KIND)
 CALL semantic32_setup
 LD A,4
 LD (CC32_NODE+2),A

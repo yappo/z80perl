@@ -1,24 +1,24 @@
 # 現在の実装と記録の入口
 
-更新: **B8の追加高速化と最終検証を完了。ABI27/image `0cd712e1`が標準入口。** [完了レポート](development/b8-completion.md)と[保存成果](development/results/b8-final/README.md)を参照。標準入口は`runtime/bank/`と`tools/bank/cli.mjs`、文法は`grammar/perly-m20.y`。
+更新: **M22の実装・検証を完了し、成果を承認済み。標準入口はABI28/image `6bf9709a`。** 文法は`grammar/perly-m22.y`、実装は`runtime/bank/`、標準CLIは`tools/bank/cli.mjs`。[M22契約](m22-lists.md)と[実施記録](development/m22.md)を参照する。
 
-別checkoutの4,452試験が成功し、65生成物・35 ROMページ・実行用ソース1,006ファイルの一致を確認した。全1,706原本はB7と完全一致1,698件、参照識別番号の差2件、Perlに合わせたsortの比較回数の変更6件で、説明できない差は0件。容量17原本と固定性能7入力の出力・終了状態・所有関係も確認した。
+`(undef, my @properties)=@_`、myと既存変数を混在させたリスト代入、配列・ハッシュを含むmyリスト、末尾カンマを追加した。従来のリスト代入で、右辺をコピーする時点が左辺の副作用を反映していなかった誤りも修正した。解析と実行は引き続きZ80命令で行う。
 
-固定7入力は総T-stateでB7比4.37〜71.56倍、同じホストの実時間で4.40〜71.02倍に改善した。全1,706原本の総T-stateは1.81〜43.48倍、中央値4.51倍で、増加した入力は0件。固定Perlとの完全一致1,516件・参照識別番号の差2件・相違/参照未完了188件を区別する。追加の最適化は終了し、M22以降とmergeは次の指示を待つ。
+最終版で解析と統合の関連687件、分割ROM249件、CLI／Web27件が成功し、再構築のimage全byteと35 ROMページが一致した。600要素の代入・回収と、途中の確保失敗・保存／復帰も確認した。601個の数値を直接並べた入力は30億T-stateでも解析中であり、長い定数列の費用を残る課題として区別する。詳細な確認範囲と初回失敗は[M22記録](development/m22.md)を参照する。
 
-追加改善の途中版（stage29・stage38）やABI24のB8初版の結果は、[開発記録](development/bank-b8-tenfold.md)と各保存成果に残している。現在の処理系の版や検証結果には合算しない。
+B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ統合済み。B8の性能と別checkout検証は、当時のABI27についての[完了レポート](development/b8-completion.md)に保存している。過去の件数や性能値をM22の結果へ合算しない。
 
 ## 今読む文書
 
 | 知りたいこと | 入口 |
 |---|---|
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
-| 今回の実装・検証・残る制約 | [B8完了レポート](development/b8-completion.md) / [B7受け入れ記録](development/bank-b7.md) / [B6の起動・観測契約](memory-bank-b6.md) |
-| 対応する言語 | 下の対応表と[今回の契約変更](review-corrections.md) |
+| 今回の実装・検証・残る制約 | [M22実施記録](development/m22.md) / [B8完了レポート](development/b8-completion.md) / [B7受け入れ記録](development/bank-b7.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 対応する言語 | 下の対応表と[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
-| 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。実装は未着手 |
+| 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。M22は承認済み、M23以降は未着手 |
 | Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
@@ -35,17 +35,18 @@
 | sub | 名前付き・匿名sub、コード参照、捕捉、引数別名、list/scalar/void、wantarray | [M12](m12-closures.md)、[M15](m15-arguments.md) |
 | 配列・ハッシュ・参照 | AV/HV、要素、対応済み組み込み関数、デリファレンス、入れ子、参照数による解放 | [M14](m14-arrays.md)、[M17](m17-hashes.md)、[M18](m18-references.md) |
 | 文字列関数 | length/index/substr/join。substrの2/3引数は代入先・引数・foreach・参照経由でも更新可能 | [M19](m19-string-builtins.md)、[今回の追加](review-corrections.md) |
-| list演算 | map/grep、安定なsort。平坦なカンマ列は要素数に比例してMARKを消費しない | [M20](m20-list-operators.md)、[今回の追加](review-corrections.md) |
+| list演算 | map/grep、安定なsort。平坦なカンマ列は要素数に比例してMARKを消費しない。捨てる代入先、混合my、末尾カンマ | [M20](m20-list-operators.md)、[M22](m22-lists.md) |
 | 定数 | 対応式のZ80上の畳み込み、空プロトタイプの定数sub、属性を区別したコピー、中間領域の再利用 | [定数契約](constant-folding.md) |
 
 全Perl構文を受理するという意味ではない。UTF-8・浮動小数・文字列から数値への暗黙変換・正規表現・循環GC・package/our/local・モジュール読込・strict/warningsは未対応。Class::Accessor::Lite 0.08（C::A::L）の原本はまだ動かない。原本を加工した試作を原本の実行実績と数えない。
 
 ## 現在の進行
 
-B0〜B7とB8の追加改善・最終検証を完了した。最終機械語の実装は `ce6f84a`、成果は[PR #2](https://github.com/yappo/z80perl/pull/2)で管理する。ブランチは`codex/memory-controller`。M22以降とPRのmergeは今回の範囲に含めない。
+B0〜B8はmainへ統合済み。M22の成果と通常コミットは承認済み。続いてM23へ進む。
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
+| M22 | リスト構文と評価順を追加・修正し、承認済み。[契約](m22-lists.md) / [記録](development/m22.md) |
 | B0 | 試作88件・既存2108件と30成果物一致。[記録](development/bank-b0.md) |
 | B1 | 装置を実装し`248a34f`へ通常コミット・push。[記録](development/bank-b1.md) |
 | B2 | コード/表を18 ROMページへ移行。52件・言語1711件・875入力比較。`ab424ac`へ通常コミット・push。[記録](development/bank-b2.md) |
@@ -60,13 +61,13 @@ B8追加改善（ABI27）は、冒頭の最終検証結果と[保存成果](deve
 
 B8初版の[保存成果](development/results/bank-b8/README.md)には、その時点の原本比較・測定・再構築・失敗履歴を残した。当時の固定Perlとの分類はB7と同じ1,510一致・識別子の差2・相違/参照未完了194だった。
 
-現在の標準imageはABI27、35物理ROMページ、常駐部8,014 Bである。B8初版のABI24・31ページ・常駐部7,829 Bは当時の記録である。B7の33ページの受け入れ記録は当時の結果として残す。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
+現在の標準imageはABI28、35物理ROMページ、常駐部8,014 Bである。B8初版のABI24・31ページ・常駐部7,829 Bは当時の記録である。B7の33ページの受け入れ記録は当時の結果として残す。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
 
 B7では、旧容量制限17原本と性能測定7入力が固定Perlと一致し、所有者検査にも成功した。同一の代表5入力は、旧ABI21に対して総T-stateが約19.07〜42.11倍である。65,537 BのPVを解析した入力の動的RAMピークは360,448 Bだった。新checkoutの4,105試験と生成物一致、全1,706原本の比較を完了した。移行前との出力・終了一致1,703件、参照の識別子の差2件、旧誤りの修正1件で、未解決の移行差は0。固定Perlは一致1,510件、識別子の差2件、相違/参照未完了194件で、全互換とは扱わない。測定の定義と生結果への入口は[B7記録](development/bank-b7.md)を参照する。
 
 最終の[保存成果](development/results/bank-b7/README.md)に原本・測定・再構築・初回失敗の記録を残した。実ブラウザのファイル選択による復帰とdownload完了は未確認で、CLI/共有codec/Workerの検証済み範囲と区別する。
 
-B4の各imageの試験件数・途中の不具合・性能は[B4記録](development/bank-b4.md)と[保存成果](development/results/bank-b4/README.md)に残す。過去のimageでの成功数を、現在のABI27の結果へ繰り越さない。
+B4の各imageの試験件数・途中の不具合・性能は[B4記録](development/bank-b4.md)と[保存成果](development/results/bank-b4/README.md)に残す。過去のimageでの成功数を、現在のABI28の結果へ繰り越さない。
 
 直前の言語仕様はPR #1からmain `56ccc34`へ統合済み。修正の最終結果は[対応結果](reviews/z80perl-2026-09-29/completion.md)。メモリ基盤の目的・範囲と完了条件は[設計](perl-computer-memory-controller.md)・[実施計画](memory-bank-plan.md)を参照する。
 

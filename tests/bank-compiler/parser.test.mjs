@@ -5,16 +5,16 @@ import {execFileSync,spawnSync} from 'node:child_process';
 import {kernelFixture} from '../bank-b4/kernel-fixture.mjs';
 import {word} from '../bank-b4/fixture.mjs';
 import {load,save,finish} from '../bank-runtime/fixture.mjs';
-const report=JSON.parse(fs.readFileSync('build/m20/parser-report.json','utf8'));
-const c=fs.readFileSync('build/m20/parser.c','utf8');
+const report=JSON.parse(fs.readFileSync('build/bank/parser/parser-report.json','utf8'));
+const c=fs.readFileSync('build/bank/parser/parser.c','utf8');
 const translation=[...c.match(/\byytranslate\[\]\s*=\s*\{([^}]+)\}/s)[1].matchAll(/-?\d+/g)].map(m=>Number(m[0]));
 // The compiled native Bison parser is a test oracle only. Semantic actions
 // remain empty here; production actions and lexer will execute on the Z80.
 const source='#include <stdio.h>\n#include <stdlib.h>\nint yylex(void);\nvoid yyerror(const char *);\n'+c.replace('  switch (yyn)','  printf("%d,", yyn);\n  switch (yyn)')+`\nstatic int at=1, count;static char **args;\nint yylex(void){printf("-1,");return at<count?atoi(args[at++]):0;}\nvoid yyerror(const char *s){(void)s;}\nint main(int argc,char **argv){count=argc;args=argv;return yyparse();}\n`;
-fs.mkdirSync('build/bank/parser-oracle',{recursive:true});fs.writeFileSync('build/bank/parser-oracle/parser.c',source);
-execFileSync('cc',['-std=c99','-O1','build/bank/parser-oracle/parser.c','-o','build/bank/parser-oracle/parser']);
+fs.mkdirSync('build/bank/parser/parser-oracle',{recursive:true});fs.writeFileSync('build/bank/parser/parser-oracle/parser.c',source);
+execFileSync('cc',['-std=c99','-O1','build/bank/parser/parser-oracle/parser.c','-o','build/bank/parser/parser-oracle/parser']);
 const tokens=names=>names.map(n=>{const t=report.tokens['TOK_'+n];assert.ok(Number.isInteger(t),n);return t;});
-const oracle=stream=>{const r=spawnSync('build/bank/parser-oracle/parser',stream.map(t=>String(translation.indexOf(t))),{encoding:'utf8'});assert.ok([0,1].includes(r.status),r.stderr);const events=r.stdout.split(',').filter(Boolean).map(Number);return {status:r.status,events,reductions:events.filter(x=>x>=0)};};
+const oracle=stream=>{const r=spawnSync('build/bank/parser/parser-oracle/parser',stream.map(t=>String(translation.indexOf(t))),{encoding:'utf8'});assert.ok([0,1].includes(r.status),r.stderr);const events=r.stdout.split(',').filter(Boolean).map(Number);return {status:r.status,events,reductions:events.filter(x=>x>=0)};};
 function parse(stream,{repeatPending=false}={}){
  const init='LD HL,128\nCALL mm_init\nCALL mm_small_init\nCALL buf_init\nCALL vec_init\nCALL sv32_init\nCALL unit32_init\nCALL compile32_init';
  const f=kernelFixture(`${init}\nCALL unit32_new\nJP C,failed\n${save('0xE800')}\nCALL compile32_new\nJP C,failed\n${save('0xE804')}\n${load('0xE800')}\nCALL unit32_release\nJP C,failed\n${load('0xE804')}\nCALL compile32_view\nJP C,failed\nLD HL,tokens\nLD (0xE80C),HL
