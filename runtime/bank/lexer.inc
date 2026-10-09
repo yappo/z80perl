@@ -23,11 +23,15 @@ lexer32_inner:
     LD A,(CC32_LEX_QUOTE)
     OR A
     JR NZ,lexer32_piece_start
+    XOR A
+    LD (CC32_IN_TOKEN),A
     CALL lexer32_trivia
     LD A,(CC32_ERRNO)
     OR A
     JP NZ,parser32_sticky_error
 lexer32_piece_start:
+    LD A,1
+    LD (CC32_IN_TOKEN),A
     LD HL,CC32_POSITION
     LD DE,CC32_LEX_START
     LD BC,12
@@ -240,6 +244,8 @@ lexer32_text_token:
     LD A,(CC32_LEX_KIND)
     JP lexer32_emit
 lexer32_keyword_emit:
+    CP 253
+    JP Z,module32_source_end
     CP 255
     JP Z,lexer32_unsupported
     CP TOK_Q
@@ -498,6 +504,8 @@ lexer32_hopen_contexts:
     DB TOK_ARROW,TOK_DOLLAR,TOK_ATD,TOK_HASHD,TOK_HELEMVAR,TOK_STAR
 
 lexer32_keywords:
+    DB 7,253,"__END__"
+    DB 8,255,"__DATA__"
     DB 5,TOK_BLESS,"bless"
     DB 6,TOK_CALLER,"caller"
     DB 7,TOK_PACKAGE,"package"

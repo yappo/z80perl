@@ -12,6 +12,13 @@ CC32_DELTA EQU 0xC0DE
 MM_E_LEXICAL EQU 31
 
 source32_peek:
+    LD A,(CC32_SOURCE_END)
+    OR A
+    JR Z,source32_peek_active
+    XOR A
+    SCF
+    RET
+source32_peek_active:
     LD A,(CC32_ERRNO)
     OR A
     JP NZ,parser32_sticky_error
@@ -238,6 +245,8 @@ lexer32_skip_space:
 lexer32_trivia:
     CALL lexer32_space
     RET C
+    CP 61
+    JP Z,module32_pod
     CP 35
     RET NZ
 lexer32_comment:

@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-更新: **M25を実装・検証済み、成果確認待ち。標準入口はABI32/image `916f51fc`。** 文法は`grammar/perly-m25.y`、実装は`runtime/bank/`、標準CLIは`tools/bank/cli.mjs`。[M25契約](m25-objects-caller.md)と[実施記録](development/m25.md)を参照する。
+更新: **M25はmainの`aedc9f0`へコミット済み。M26は着手中。** 標準入口はABI32、文法は`grammar/perly-m25.y`、実装は`runtime/bank/`、標準CLIは`tools/bank/cli.mjs`。M26ではPOD／__END__を追加し、require/use/importの設計を進めている。[M26契約](m26-modules.md)と[実施記録](development/m26.md)を参照する。
 
 M24はmainの`8d3bcc8`へコミット済み。M25ではbless、参照先のクラス属性、クラス／オブジェクトのメソッド呼出し、callerを追加した。共有・再bless・解放、引数、公開例、保存復帰、別ソースの呼出元情報を検証した。
 
@@ -24,7 +24,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
-| 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。M25は成果確認待ち、M26以降は未着手 |
+| 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。M25はコミット済み、M26は着手中 |
 | Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
@@ -50,11 +50,12 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 ## 現在の進行
 
-B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`、M24は`8d3bcc8`へコミット済み。M25は成果確認待ち、未コミット。M26は未着手。
+B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`、M24は`8d3bcc8`へコミット済み。M25は`aedc9f0`へコミット済み。M26は着手中、未コミット。
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
-| M25 | オブジェクトとcallerを実装・検証済み、成果確認待ち。[契約](m25-objects-caller.md) / [記録](development/m25.md) |
+| M26 | POD／__END__を追加、モジュール読込み本体は設計中。[契約](m26-modules.md) / [記録](development/m26.md) |
+| M25 | `aedc9f0`へコミット済み。[契約](m25-objects-caller.md) / [記録](development/m25.md) |
 | M24 | `8d3bcc8`へコミット済み。[契約](m24-symbols-local.md) / [記録](development/m24.md) |
 | M23 | package・修飾名・ourを追加し、`da60b4d`へコミット済み。[契約](m23-packages.md) / [記録](development/m23.md) |
 | M22 | リスト構文と評価順を追加・修正し、`fe5bd38`へコミット済み。[契約](m22-lists.md) / [記録](development/m22.md) |
