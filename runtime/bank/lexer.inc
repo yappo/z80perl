@@ -461,7 +461,7 @@ lexer32_hash_context_scan:
     INC HL
     DJNZ lexer32_hash_context_scan
     LD HL,lexer32_hopen_contexts
-    LD B,5
+    LD B,6
 lexer32_hopen_context_scan:
     CP (HL)
     JR Z,lexer32_hopen
@@ -490,10 +490,11 @@ lexer32_hash_contexts:
     DB TOK_QUESTION,TOK_COLON,TOK_OR,TOK_DOR,TOK_AND,TOK_PRINT,TOK_PRINTP
 lexer32_hash_contexts_end:
 lexer32_hopen_contexts:
-    DB TOK_ARROW,TOK_DOLLAR,TOK_ATD,TOK_HASHD,TOK_HELEMVAR
+    DB TOK_ARROW,TOK_DOLLAR,TOK_ATD,TOK_HASHD,TOK_HELEMVAR,TOK_STAR
 
 lexer32_keywords:
     DB 7,TOK_PACKAGE,"package"
+    DB 5,TOK_LOCAL,"local"
     DB 3,TOK_OUR,"our"
     DB 11,254,"__PACKAGE__"
     DB 1,255,"m"

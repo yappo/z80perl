@@ -56,11 +56,15 @@ sv32_scalar_tag:
     RET Z
     CP V32_PV
     RET Z
+    CP V32_GV
+    RET Z
     CP V32_RV
     RET Z
     JP av32_type_error
 sv32_copy_retain:
     LD A,(V32_COPY_CACHE)
+    CP V32_GV
+    JP Z,glob32_copy_retain
     CP V32_PV
     JR Z,sv32_copy_retain_pv
     CP V32_RV

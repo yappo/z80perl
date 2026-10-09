@@ -177,6 +177,16 @@ LD BC,4
 LDIR
 LD A,57
 CALL semantic32_setup
+LD HL,(CC32_ASSIGN_LEFT+8)
+LD DE,(CC32_ASSIGN_LEFT+10)
+CALL op32_view
+RET C
+LD A,(HL)
+CP 96
+JR NZ,semantic32_store_ready
+LD A,2
+LD (CC32_NODE+2),A
+semantic32_store_ready:
 JP semantic32_append
 semantic32_assign_list:
 LD HL,CC32_SEM

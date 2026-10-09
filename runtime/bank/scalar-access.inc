@@ -69,6 +69,8 @@ scalar32_truth:
     RET Z
     CP V32_IV
     JR Z,scalar32_truth_iv
+    CP V32_GV
+    JR Z,scalar32_true
     CP V32_RV
     JR Z,scalar32_true
     CP 3
@@ -260,6 +262,11 @@ scalar32_reference_name:
     LD HL,scalar32_label_lvalue
     JR scalar32_refname_ready
 scalar32_reference_code:
+    CP V32_GV
+    JR NZ,scalar32_reference_cv
+    LD HL,scalar32_label_glob
+    JR scalar32_refname_ready
+scalar32_reference_cv:
     CP 3
     JR NZ,scalar32_reference_av
     LD HL,scalar32_label_code
@@ -327,6 +334,8 @@ scalar32_print:
     CALL scalar32_capture
     RET C
     LD A,(S32_CACHE)
+    CP V32_GV
+    JR Z,scalar32_print_pv
     CP V32_PV
     JR Z,scalar32_print_pv
     CALL scalar32_local
@@ -442,6 +451,8 @@ scalar32_string:
     CALL scalar32_capture
     RET C
     LD A,(S32_CACHE)
+    CP V32_GV
+    JP Z,glob32_string
     CP V32_PV
     JR NZ,scalar32_string_local
     CALL scalar32_pv_range
@@ -609,3 +620,6 @@ scalar32_key_failed:
 
 scalar32_label_lvalue:
     DB "LVALUE(0x",0
+
+scalar32_label_glob:
+    DB "GLOB(0x",0

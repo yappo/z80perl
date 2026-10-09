@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Bounded, read-only display of ABI 29. A CPU pause can interrupt a four-byte
+// Bounded, read-only display of ABI 30. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;
@@ -102,7 +102,7 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
     const x=context('X32',roots.M32_EXECUTION),c=context('CC32',roots.M32_COMPILER);
     if(x){const b=x.bytes,svList=id=>{const r=record('V32',id);return r?vector(u32(r.bytes,8)):null;};
       execution={id:x.id,page:x.page,unit:u32(b),currentOp:u32(b,8),nextOp:u32(b,12),busy:b[20],error:b[22],pad:u32(b,0x80),global:u32(b,0x84),arguments:u32(b,0x198),cv:u32(b,0x194),
-        values:svList(u32(b,4)),calls:vector(u32(b,0x190)),loops:vector(u32(b,0x2a8)),scopes:vector(u32(b,0x88)),marks:vector(u32(b,0xa0))};
+        values:svList(u32(b,4)),calls:vector(u32(b,0x190)),loops:vector(u32(b,0x2a8)),locals:vector(u32(b,s.X32_LOCALS-0xc000)),scopes:vector(u32(b,0x88)),marks:vector(u32(b,0xa0))};
       execution.sorts=(execution.loops?.rows??[]).flatMap(row=>{
         const frame=Uint8Array.from(row),stateId=u32(frame,60);
         if((frame[16]&11)!==10||!stateId||s.PM32_BYTES===undefined)return [];
@@ -126,7 +126,7 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
       namespaces.push({space,count:rows.length,recordBytes:rows.reduce((n,r)=>n+r.bytes.length,0),complete:result.complete});
       if(space==='BF')buffers=rows.map(r=>({id:r.id,length:u32(r.bytes,4),capacity:u32(r.bytes,8),pages:u32(r.bytes,16),small:!!(r.bytes[20]&1)}));
       if(space==='VC')vectors=rows.map(r=>({id:r.id,length:u32(r.bytes),capacity:u32(r.bytes,4),width:u16(r.bytes,12),bufferId:u32(r.bytes,8)}));
-      if(space==='V32')values=rows.map(r=>{const b=r.bytes,tag=b[0],pv=tag===2?buffer(u32(b,8),u32(b,12),Math.min(u32(b,16),160)):null;
+      if(space==='V32')values=rows.map(r=>{const b=r.bytes,tag=b[0],pv=[2,11].includes(tag)?buffer(u32(b,8),u32(b,12),Math.min(u32(b,16),160)):null;
         return {id:r.id,page:r.page,offset:r.offset,tag,flags:b[1],refcount:u32(b,4),payload:u32(b,8),extra:u32(b,28),position:u32(b,12),length:u32(b,16),aux:u32(b,20),iv:(u16(b,8)<<16)>>16,
           preview:pv?text(pv.bytes):null,items:[3,4,6,10].includes(tag)?vector(u32(b,8)):null};});
       if(space==='FN32')functions=rows.map(r=>{const b=r.bytes,anonymous=!!(u32(b,24)&1),nameId=u32(b,4),name=anonymous&&!nameId?null:buffer(nameId);return {id:r.id,unit:u32(b),name:name?text(name.bytes):anonymous?'(anonymous)':'?',entry:u32(b,12),root:u32(b,16),flags:u32(b,24),padLayout:u32(b,44)};});
@@ -140,7 +140,7 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
     if(raw.kind==='physical')return {kind:'physical',page:raw.page,offset:raw.offset,bytes:[...memory.peekPhysical(raw.page,raw.offset,Math.min(256,4096-raw.offset))]};
     throw Error('Unknown raw memory view');
   });
-  const valueKinds=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD'].map((kind,tag)=>{
+  const valueKinds=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB'].map((kind,tag)=>{
     const rows=values.filter(v=>v.tag===tag);
     return {kind,count:rows.length,recordBytes:rows.length*32,
       logicalStringBytes:tag===2?rows.reduce((n,v)=>n+v.length,0):0,

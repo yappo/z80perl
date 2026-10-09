@@ -286,6 +286,8 @@ context32_sem:
 ; are deliberately not traversed as targets.
 context32_lvalue:
     LD A,(CC32_TREE_CACHE)
+    CP 96
+    JP Z,context32_glob_target
     CP 1
     JP Z,context32_lvalue_undef
     CP 3
@@ -608,3 +610,10 @@ context32_tail_unspecified:
     OR 16
     LD (CC32_TREE_CACHE+2),A
     JP context32_write_next
+
+context32_glob_target:
+    LD A,(CC32_LIST_TARGET)
+    OR A
+    JP Z,context32_next
+    LD A,MM_E_UNSUPPORTED
+    JP context32_failed

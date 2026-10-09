@@ -1,0 +1,45 @@
+semantic32_local_scalar:
+    CALL semantic32_variable
+    JR semantic32_local_flag
+semantic32_local_array:
+    LD A,50
+    LD B,2
+    CALL semantic32_collection
+    JR semantic32_local_flag
+semantic32_local_hash:
+    LD A,69
+    LD B,4
+    CALL semantic32_collection
+semantic32_local_flag:
+    RET C
+    LD HL,(CC32_SYMBOL_BINDING)
+    LD DE,(CC32_SYMBOL_BINDING+2)
+    CALL binding32_read
+    RET C
+    LD A,(B32_CACHE+12)
+    AND 9
+    JP Z,semantic32_unsupported_target
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL op32_view
+    RET C
+    INC HL
+    INC HL
+    SET 4,(HL)
+    XOR A
+    RET
+
+semantic32_glob:
+    LD HL,2
+    CALL semantic32_rhs
+    RET C
+    XOR A
+    CALL context32_sem
+    RET C
+    LD A,96
+    CALL semantic32_setup
+    LD HL,NS32_PREFIX
+    LD DE,CC32_NODE+16
+    LD BC,4
+    LDIR
+    JP semantic32_append

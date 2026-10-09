@@ -54,12 +54,18 @@ run32_binding_search:
     JP Z,pad32_get
     JP pad32_ensure
 run32_binding_arguments:
+    LD A,(X32_OP+2)
+    AND 16
+    JP NZ,local32_arguments
     JP call32_arguments
 run32_binding_global:
     LD HL,B32_CACHE
     LD DE,H32_KEY
     LD BC,4
     LDIR
+    LD A,(X32_OP+2)
+    AND 16
+    JP NZ,local32_bind
     LD HL,(X32_GLOBAL_ID)
     LD DE,(X32_GLOBAL_ID+2)
     LD A,(X32_BIND_MODE)
@@ -306,12 +312,20 @@ run32_enter_count:
     LD DE,(X32_SCOPES+2)
     CALL vec_resize
     RET C
+    CALL local32_length
+    RET C
+    LD (LC32_CALL_COUNT),HL
+    LD (LC32_CALL_COUNT+2),DE
     LD HL,X32_SCOPE_INDEX
     LD DE,VC_INDEX
     LD BC,4
     LDIR
     LD HL,X32_SCOPE_ID
     LD DE,VC_ITEM
+    LD BC,4
+    LDIR
+    LD HL,LC32_CALL_COUNT
+    LD DE,VC_ITEM+4
     LD BC,4
     LDIR
     LD HL,(X32_SCOPES)
@@ -348,6 +362,10 @@ run32_leave_index:
     LD DE,PD32_SCOPE
     LD BC,4
     LDIR
+    LD HL,(VC_ITEM+4)
+    LD DE,(VC_ITEM+6)
+    CALL local32_restore
+    RET C
     LD HL,X32_UNIT_ID
     LD DE,PD32_UNIT
     LD BC,4

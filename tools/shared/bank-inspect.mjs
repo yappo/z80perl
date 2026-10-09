@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 28 inspection. This follows published physical directories;
+// Read-only ABI 30 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -81,6 +81,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   switch(b[0]){
    case 0:case 1:break;
    case 2:buf(payload,owner);break;
+   case 11:buf(payload,owner+' display');buf(u32(b,20),owner+' name');break;
    case 3:unit(u32(b,12),owner);sv(u32(b,28),owner+' first activation');for(const row of vector(payload))sv(u32(row,4),owner+' capture');break;
    case 4:for(const row of vector(payload))sv(u32(row),owner+' element');break;
    case 5:case 8:sv(payload,owner+' referent');break;
@@ -95,6 +96,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   unit(u32(bytes,4),`execution ${id}`);
   if(symbols.X32_IV_TEMP!==undefined)sv(u32(s,symbols.X32_IV_TEMP-0xc000),`execution ${id} integer temporary`);
   for(const at of [4,0x80,0x84,0x194,0x198,0x1a0,0x280])sv(u32(s,at),`execution ${id} field ${at}`);
+  if(symbols.X32_LOCALS!==undefined)for(const row of vector(u32(s,symbols.X32_LOCALS-0xc000))){buf(u32(row),`execution ${id} saved local name`);sv(u32(row,4),`execution ${id} saved local value`);}
   for(const frame of vector(u32(s,0x190)))for(const at of [8,12,16,36,48])sv(u32(frame,at),`execution ${id} call field ${at}`);
   for(const frame of vector(u32(s,symbols.X32_LOOPS-0xc000))){
    for(const at of [24,28])sv(u32(frame,at),`execution ${id} loop field ${at}`);

@@ -495,6 +495,8 @@ loop32_return_next:
     OR B
     OR C
     JP NZ,loop32_bad_state
+    CALL loop32_unwind
+    RET C
     CALL loop32_pop
     RET C
     JR loop32_return_next

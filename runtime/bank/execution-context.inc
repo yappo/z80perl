@@ -140,7 +140,7 @@ exec32_global_ready:
     JP C,exec32_new_pad_rollback
     LD (X32_GLOBAL),HL
     LD (X32_GLOBAL+2),DE
-    LD BC,4
+    LD BC,8
     CALL vec_new
     JP C,exec32_new_global_rollback
     LD (X32_SCOPE_VECTOR),HL

@@ -229,7 +229,7 @@ run32_store_order:
     LD (V32_SOURCE_ID+2),DE
     LD HL,(X32_TARGET)
     LD DE,(X32_TARGET+2)
-    CALL sv32_assign
+    CALL glob32_store_or_assign
     RET C
     LD HL,(X32_RIGHT)
     LD DE,(X32_RIGHT+2)

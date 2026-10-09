@@ -111,7 +111,7 @@ run32_next:
     LD A,L
     OR A
     JR Z,run32_bad_op
-    CP 95
+    CP 97
     JR NC,run32_bad_op
     DEC A
     LD L,A
@@ -141,6 +141,8 @@ run32_done:
     CALL run32_marks_done
     JR C,run32_failed
     CALL run32_scopes_done
+    JR C,run32_failed
+    CALL local32_restore_all
     JR C,run32_failed
     XOR A
     JR run32_return
@@ -289,9 +291,9 @@ run32_unported:
 ; The remaining entries are rejected while the language migration is in
 ; progress. The B4 phase cannot complete until all current OPs are connected.
 run32_handlers:
-    DW run32_const,run32_print,run32_variable,run32_variable,run32_declare,run32_assign
+    DW run32_const,run32_print,run32_gate_variable,run32_gate_variable,run32_gate_declare,run32_gate_assign
     DW run32_arithmetic,run32_arithmetic,run32_arithmetic,run32_arithmetic,run32_unary,run32_unary
-    DW run32_update,run32_update,run32_enter,run32_leave,run32_compare,run32_compare
+    DW run32_gate_update,run32_gate_update,run32_gate_enter,run32_gate_leave,run32_compare,run32_compare
     DW run32_compare,run32_compare,run32_compare,run32_compare,run32_gate_cond,run32_statement
     DW run32_gate_warn,run32_gate_die,run32_concat,run32_gate_interpolate,run32_discard,run32_gate_entersub
     DW run32_gate_return,run32_gate_leavesub,run32_gate_anoncode,run32_gate_callref,run32_logic,run32_logic
@@ -309,6 +311,8 @@ run32_handlers:
 ; The indirect dispatch target must live in the current code pair. These
 ; local tail stubs are linked to ordinary resident-gate calls, so handlers
 ; in other ROM pairs never expose a mapped CPU address in a managed OP.
+    DW run32_unported,run32_gate_glob
+
 run32_gate_rv2sv:
     JP run32_rv2sv
 run32_gate_rv2av:
@@ -376,3 +380,18 @@ run32_gate_list_step:
     JP run32_list_step
 run32_gate_list_capture:
     JP run32_list_capture
+run32_gate_assign:
+    JP run32_assign
+run32_gate_declare:
+    JP run32_declare
+run32_gate_enter:
+    JP run32_enter
+run32_gate_leave:
+    JP run32_leave
+run32_gate_update:
+    JP run32_update
+run32_gate_variable:
+    JP run32_variable
+
+run32_gate_glob:
+    JP run32_glob

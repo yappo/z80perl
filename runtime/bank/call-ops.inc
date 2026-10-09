@@ -5,7 +5,7 @@
 ; Frame: return OP0, unit4, pad8, CV12, args16, floor20, scopes24, marks28,
 ; want32:u8, unspecified33:u8, single-result34:u8, last36, function40,
 ; loop depth44 (reserved),
-; first-activation pad48 (owned), callsite52, reserved8.
+; first-activation pad48 (owned), callsite52, local save count56, reserved4.
 X32_CALLS EQU 0xC190
 X32_CODE EQU 0xC194
 X32_ARGS EQU 0xC198
@@ -339,6 +339,10 @@ call32_increment:
     RET
 
 call32_save:
+    CALL local32_length
+    RET C
+    LD (LC32_CALL_COUNT),HL
+    LD (LC32_CALL_COUNT+2),DE
     LD HL,VC_ITEM
     LD DE,VC_ITEM+1
     LD BC,63
@@ -398,6 +402,10 @@ call32_save:
     LD (VC_ITEM+33),A
     LD A,(X32_LAST_SINGLE)
     LD (VC_ITEM+34),A
+    LD HL,LC32_CALL_COUNT
+    LD DE,VC_ITEM+56
+    LD BC,4
+    LDIR
     LD HL,(X32_CALLS)
     LD DE,(X32_CALLS+2)
     JP vec_append
@@ -422,6 +430,10 @@ call32_restore:
     LD DE,X32_CALL_CACHE
     LD BC,64
     LDIR
+    LD HL,(X32_CALL_CACHE+56)
+    LD DE,(X32_CALL_CACHE+58)
+    CALL local32_restore
+    RET C
     LD HL,X32_CALL_INDEX
     LD DE,VC_COUNT
     LD BC,4
@@ -775,6 +787,8 @@ call32_destroy:
     RET C
     JP call32_destroy
 call32_destroy_done:
+    CALL local32_destroy
+    RET C
     CALL loop32_destroy
     RET C
     CALL named32_cleanup

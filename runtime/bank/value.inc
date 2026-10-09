@@ -21,6 +21,7 @@ V32_IV EQU 1
 V32_PV EQU 2
 V32_RV EQU 8
 V32_SUBSTR EQU 9
+V32_GV EQU 11
 
 sv32_init:
     PUSH IX
@@ -269,6 +270,8 @@ sv32_release_payload:
     JP Z,sv32_release_hv
     CP V32_AV
     JP Z,sv32_release_av
+    CP V32_GV
+    JP Z,glob32_release_payload
     CP V32_PV
     JR Z,sv32_release_pv
     CP V32_RV

@@ -182,6 +182,7 @@ namespace32_name:
     OR A
     JP NZ,namespace32_normalize
     LD A,(NS32_MODE)
+    AND 127
     CP 2
     JP Z,namespace32_original
     LD HL,(NS32_PREFIX)
@@ -235,7 +236,7 @@ namespace32_normalize:
     INC HL
     LD A,(HL)
     CP 58
-    JP NZ,lexer32_unsupported
+    JP NZ,namespace32_unsupported
     LD BC,2
     JR namespace32_strip
 namespace32_main_prefix:
@@ -279,13 +280,16 @@ namespace32_normalized:
     OR L
     OR D
     OR E
-    JP Z,lexer32_unsupported
+    JP Z,namespace32_unsupported
     ; A normalized range may start inside the original buffer. Materialize
     ; a flat name so persistent function metadata never assumes offset zero.
     JP namespace32_build
 namespace32_original:
     LD HL,(NS32_RAW)
     LD DE,(NS32_RAW+2)
+    LD A,(NS32_MODE)
+    AND 128
+    JP NZ,sv32_retain
     XOR A
     RET
 namespace32_special:
@@ -388,6 +392,14 @@ namespace32_publish_buffer:
     LD DE,(NS32_BUFFER+2)
     CALL buf_release
     RET C
+    LD A,(NS32_MODE)
+    AND 128
+    JR Z,namespace32_adopt
+    LD HL,(NS32_RESULT)
+    LD DE,(NS32_RESULT+2)
+    XOR A
+    RET
+namespace32_adopt:
     LD HL,CC32_TOKEN_VALUE
     LD DE,NS32_SAVED_TOKEN
     LD BC,4
@@ -531,3 +543,8 @@ namespace32_package_value:
 namespace32_package_emit:
     LD A,TOK_STRING
     JP lexer32_emit
+
+namespace32_unsupported:
+    LD A,MM_E_UNSUPPORTED
+    SCF
+    RET
