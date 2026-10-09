@@ -2,7 +2,7 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M24の文字列名によるCODE登録とlocalを実装しました。標準入口はABI30です。** [M24契約](docs/m24-symbols-local.md)、[実施記録](docs/development/m24.md)、[現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)を参照。Z80で解析から実行まで行う。
+**M25のbless・メソッド呼出し・callerを実装しました。標準入口はABI32です。** [M25契約](docs/m25-objects-caller.md)、[実施記録](docs/development/m25.md)、[現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)を参照。Z80で解析から実行まで行う。
 
 my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。将来の対象は **Class::Accessor::Lite 0.08（C::A::L）**。原本はまだ動かない。M22では`(undef, my @properties)=@_`などのリスト構文を追加した。M23では名前空間とourを追加した。M24では文字列名へのCODE登録・更新とlocalを追加した。[M25以降の計画](docs/post-m21-implementation-plan.md)は未着手。strict/warningsは後段の目標。
 
@@ -78,7 +78,8 @@ npm run test:bank-b6
 | M20 | `cf69518` | [リストの加工と整列](docs/development/m20.md) |
 | M21 | `c450633` | [統合検証とCPANへの接続](docs/development/m21.md) |
 | M22 | `fe5bd38` | [リスト構文と評価順](docs/development/m22.md) |
-| M24 | 成果確認待ち、未コミット | [CODE登録とlocal](docs/development/m24.md) |
+| M25 | 成果確認待ち、未コミット | [オブジェクトとcaller](docs/development/m25.md) |
+| M24 | `8d3bcc8` | [CODE登録とlocal](docs/development/m24.md) |
 | M23 | `da60b4d` | [packageとour](docs/development/m23.md) |
 
 現在の試験件数は旧段階の全試験の合計ではない。今も必要な契約・入力はM20で検証し、解除済みの制限を拒否する試験や過去バイナリ一致の試験は通常の試験から外している。当時の試験と数値は各記録に残す。

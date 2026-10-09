@@ -242,6 +242,8 @@ symbol32_qualified:
 symbol32_qualified_mode:
     LD HL,(NS32_SYMBOL_RAW)
     LD DE,(NS32_SYMBOL_RAW+2)
+    CALL stash32_compiler_symbol
+    JP C,symbol32_failed
     CALL namespace32_name
     JP C,symbol32_failed
     CALL symbol32_name

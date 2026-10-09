@@ -468,7 +468,7 @@ run32_ref:
     RET C
     LD A,(S32_CACHE)
     CP V32_RV
-    JR Z,run32_ref_name
+    JP Z,object32_ref
     XOR A
     JP run32_boolean
 run32_ref_name:

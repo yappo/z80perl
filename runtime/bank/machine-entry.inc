@@ -20,6 +20,7 @@ M32_FRAME_INDEX EQU 0xE7F0
 M32_RESULT EQU 0xE7F4
 M32_ROOTS_PTR EQU 0xE7F6
 M32_ROOT_OFFSET EQU 0xE7F8
+M32_STASH EQU 0xE7FC
 M32_PHASE EQU 0xE006
 MM_E_INPUT EQU 36
 
@@ -87,6 +88,10 @@ machine32_initialize:
     RET C
     LD (M32_GLOBAL),HL
     LD (M32_GLOBAL+2),DE
+    CALL hv32_new
+    JR C,machine32_initialize_failed
+    LD (M32_STASH),HL
+    LD (M32_STASH+2),DE
     LD BC,16
     CALL vec_new
     JR C,machine32_initialize_failed
@@ -96,6 +101,8 @@ machine32_initialize:
     RET
 machine32_initialize_failed:
     PUSH AF
+    LD HL,M32_STASH
+    CALL sv32_clear_owner
     LD HL,(M32_GLOBAL)
     LD DE,(M32_GLOBAL+2)
     CALL sv32_release
@@ -469,6 +476,9 @@ machine32_close_vector:
     LD (M32_FRAMES),HL
     LD (M32_FRAMES+2),HL
 machine32_close_global:
+    LD HL,M32_STASH
+    CALL sv32_clear_owner
+    RET C
     LD HL,(M32_GLOBAL)
     LD DE,(M32_GLOBAL+2)
     LD A,H

@@ -21,6 +21,8 @@ run32_glob:
     LDIR
     LD HL,(X32_RIGHT)
     LD DE,(X32_RIGHT+2)
+    CALL stash32_runtime_symbol
+    RET C
     LD A,128
     CALL namespace32_name
     RET C

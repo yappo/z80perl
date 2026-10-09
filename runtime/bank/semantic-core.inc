@@ -133,6 +133,20 @@ semantic32_setup:
     LDIR
     POP AF
     LD (CC32_NODE),A
+    CP 30
+    JR Z,semantic32_call_package
+    CP 34
+    JR Z,semantic32_call_package
+    CP 97
+    JR Z,semantic32_call_package
+    CP 98
+    JR NZ,semantic32_setup_done
+semantic32_call_package:
+    LD HL,(NS32_PACKAGE)
+    LD DE,(NS32_PACKAGE+2)
+    LD (CC32_NODE+24),HL
+    LD (CC32_NODE+26),DE
+semantic32_setup_done:
     XOR A
     RET
 semantic32_make:

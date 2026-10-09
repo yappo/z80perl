@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 30 inspection. This follows published physical directories;
+// Read-only ABI 32 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -60,10 +60,12 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
  if(machineRoots){
   unit(u32(memory.peekCpu(symbols.M32_UNIT,4)),'machine current unit');
   sv(u32(memory.peekCpu(symbols.M32_GLOBAL,4)),'machine global map');
+  sv(u32(memory.peekCpu(symbols.M32_STASH,4)),'machine package registry');
   for(const row of vector(u32(memory.peekCpu(symbols.M32_FRAMES,4))))unit(u32(row),'machine saved unit');
  }
  for(const {id,bytes:b} of all.get('VC').values())buf(u32(b,8),`vector ${id}`);
  for(const {id,bytes:b} of all.get('U32').values()){
+  sv(u32(b,52),`unit ${id} package registry`);
   sv(u32(b,12),`unit ${id} constant pool`);buf(u32(b,24),`unit ${id} source`);buf(u32(b,28),`unit ${id} name`);
   for(const [offset,space] of [[4,'O32'],[8,'T32'],[16,'B32'],[20,'FN32']])for(const slot of vector(u32(b,offset))){const child=u32(slot);if(child&&!all.get(space).has(child))problems.push(`unit ${id} holds missing ${space} ${child}`);}
  }
@@ -78,6 +80,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
  for(const {id,bytes:b} of all.get('FN32').values())buf(u32(b,4),`function ${id}`);
  for(const {id,bytes:b} of all.get('V32').values()){
   const owner=`SV ${id}`,payload=u32(b,8);
+  buf(u32(b,24),owner+' class');
   switch(b[0]){
    case 0:case 1:break;
    case 2:buf(payload,owner);break;

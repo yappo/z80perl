@@ -334,6 +334,8 @@ scalar32_print:
     CALL scalar32_capture
     RET C
     LD A,(S32_CACHE)
+    CP V32_RV
+    JP Z,object32_print
     CP V32_GV
     JR Z,scalar32_print_pv
     CP V32_PV
@@ -451,6 +453,8 @@ scalar32_string:
     CALL scalar32_capture
     RET C
     LD A,(S32_CACHE)
+    CP V32_RV
+    JP Z,object32_string
     CP V32_GV
     JP Z,glob32_string
     CP V32_PV

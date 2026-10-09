@@ -203,6 +203,19 @@ sv32_release_store:
     OR D
     OR E
     JR NZ,sv32_status_ok
+    PUSH HL
+    LD DE,17
+    ADD HL,DE
+    LD A,(HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    POP HL
+    CALL NZ,object32_release_class
+    RET C
     ; Refcount is zero. Link this record into a pending queue, then drain
     ; iteratively. Child release only enqueues while V32_ACTIVE is set.
     LD DE,17

@@ -1,6 +1,7 @@
 semantic32_variable:
     CALL semantic32_first
     RET C
+semantic32_variable_loaded:
     LD HL,(CC32_SEM)
     LD DE,(CC32_SEM+2)
     XOR A

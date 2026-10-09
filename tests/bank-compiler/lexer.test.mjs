@@ -42,7 +42,7 @@ const cases=[
  ['qw() "" q{}', ['LPAREN','RPAREN','QSTART','QEND',['STRING',''],'EOF']],
 ];
 for(const [source,expected] of cases)test(`Z80 lexer preserves token values for ${JSON.stringify(source)}`,()=>{const {out,error}=tokens(source);assert.equal(error,0);assert.deepEqual(brief(out),expected);assert.ok(out.filter(x=>x.value!==null&&x.name!=='INT').every(x=>x.readonly));});
-for(const k of ['length','index','substr','join','ref','exists','delete','scalar','push','unshift','defined','print'])test(`Z80 lexer distinguishes ${k} parenthesized call after trivia`,()=>{const {out,error}=tokens(`${k} #x\n (1)`);assert.equal(error,0);assert.equal(out[0].name,k.toUpperCase()+'P');});
+for(const k of ['bless','caller','length','index','substr','join','ref','exists','delete','scalar','push','unshift','defined','print'])test(`Z80 lexer distinguishes ${k} parenthesized call after trivia`,()=>{const {out,error}=tokens(`${k} #x\n (1)`);assert.equal(error,0);assert.equal(out[0].name,k.toUpperCase()+'P');});
 for(const source of ['00','01','0x10','1.0','1e2','2_000','$1','$!','@1','%1','@#x','**','..','<<','>>','::','&&=','||=','//=','m/x/','q(x)','qq(x)','qr{x}','"$a[0]"','"$a->x"','"@a"','"${a[0]}"'])test(`lexer rejects unsupported spelling ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,32);});
 for(const source of ["'unfinished",'"unfinished','"\\x"','q{unfinished','qw(a','"$','"${'])test(`lexer rejects unterminated or invalid quote ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,31);});
 for(const source of ['warn(1)','die(1)','map {} @a','sort {} @a'])test(`lexer retains syntax rejection for ${source}`,()=>{assert.equal(tokens(source).error,29);});

@@ -5,7 +5,8 @@
 ; Unit64: refcount0, OP-vector4, location-vector8, constants-AV12,
 ; binding-metadata-vector16, function-metadata-vector20, source-buffer24,
 ; source-name-buffer28, entry-OP32, root-OP36, flags40,
-; last-completed-function44 (borrowed), reserved48..63.
+; last-completed-function44 (borrowed), pad-layout48, stash-registry SV52,
+; reserved56..63.
 ; OP32 follows the B0 layout, except +28 is the unit's owning vector slot.
 ; Location16: unit ID, line, byte position, byte column (all u32).
 ; new -> owned unit ID; retain/release preserve DE:HL. new_op/new_location
@@ -115,8 +116,7 @@ unit32_new:
     LDIR
     POP HL
     POP DE
-    XOR A
-    RET
+    JP stash32_bind_unit
 unit32_new_rollback:
     LD (U32_ERRNO),A
     LD HL,(U32_OPS)
@@ -258,6 +258,10 @@ unit32_destroy_functions:
     CALL unit32_destroy_records
     RET C
 unit32_destroy_source:
+    LD HL,(U32_DROP_CACHE+52)
+    LD DE,(U32_DROP_CACHE+54)
+    CALL sv32_release
+    RET C
     LD HL,(U32_DROP_CACHE+48)
     LD DE,(U32_DROP_CACHE+50)
     CALL unit32_release_vector

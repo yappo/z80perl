@@ -111,7 +111,7 @@ run32_next:
     LD A,L
     OR A
     JR Z,run32_bad_op
-    CP 97
+    CP 100
     JR NC,run32_bad_op
     DEC A
     LD L,A
@@ -311,7 +311,7 @@ run32_handlers:
 ; The indirect dispatch target must live in the current code pair. These
 ; local tail stubs are linked to ordinary resident-gate calls, so handlers
 ; in other ROM pairs never expose a mapped CPU address in a managed OP.
-    DW run32_unported,run32_gate_glob
+    DW run32_unported,run32_gate_glob,run32_gate_bless,run32_gate_method,run32_gate_caller
 
 run32_gate_rv2sv:
     JP run32_rv2sv
@@ -395,3 +395,10 @@ run32_gate_variable:
 
 run32_gate_glob:
     JP run32_glob
+
+run32_gate_bless:
+    JP run32_bless
+run32_gate_method:
+    JP run32_method
+run32_gate_caller:
+    JP run32_caller

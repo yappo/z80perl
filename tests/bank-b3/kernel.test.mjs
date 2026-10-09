@@ -25,7 +25,7 @@ finished:\nXOR A\nOUT (0xF2),A\nHALT\nfailed:\nOUT (0xF2),A\nHALT`,'runtime/bank
 });
 
 test('managed runtime sections replace the transitional image and fit their ROM pairs',()=>{
-  assert.equal(image.abi,30);
+  assert.equal(image.abi,32);
   assert.equal(image.kernel.firstPage,0x8002);
   assert.equal(image.pages.length,2+image.kernel.sections.filter(s=>s.firstPage!==0x8000).length*2+image.parserTables.pageCount);
   for(const section of image.kernel.sections)assert.ok(section.bytes<8192);

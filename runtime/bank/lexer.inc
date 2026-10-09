@@ -167,6 +167,9 @@ lexer32_leading_name:
 lexer32_word:
     CALL lexer32_scan_word
     JP C,parser32_failed
+    LD A,(CC32_LEX_PREVIOUS)
+    CP TOK_ARROW
+    JP Z,lexer32_identifier
     LD A,(CC32_LEX_EXPECT_NAME)
     OR A
     JR NZ,lexer32_identifier
@@ -256,7 +259,7 @@ lexer32_keyword_emit:
     CP TOK_DIE
     JR Z,lexer32_diagnostic
     LD HL,lexer32_paren_keywords
-    LD B,13
+    LD B,(lexer32_paren_keywords_end-lexer32_paren_keywords)/2
 lexer32_paren_scan:
     CP (HL)
     JR Z,lexer32_paren_keyword
@@ -480,12 +483,14 @@ lexer32_brace_emit:
     POP AF
     JP lexer32_emit
 lexer32_paren_keywords:
+    DB TOK_BLESS,TOK_BLESSP,TOK_CALLER,TOK_CALLERP
     DB TOK_LENGTH,TOK_LENGTHP,TOK_INDEX,TOK_INDEXP,TOK_SUBSTR,TOK_SUBSTRP
     DB TOK_JOIN,TOK_JOINP,TOK_REF,TOK_REFP,TOK_EXISTS,TOK_EXISTSP
     DB TOK_DELETE,TOK_DELETEP,TOK_SCALAR,TOK_SCALARP,TOK_PUSH,TOK_PUSHP
     DB TOK_UNSHIFT,TOK_UNSHIFTP,TOK_DEFINED,TOK_DEFINEDP,TOK_PRINT,TOK_PRINTP
-    DB 255,255
+lexer32_paren_keywords_end:
 lexer32_hash_contexts:
+    DB TOK_BLESS
     DB TOK_EQUAL,TOK_COMMA,TOK_LPAREN,TOK_LBRACKET,TOK_PLUS,TOK_RETURN
     DB TOK_QUESTION,TOK_COLON,TOK_OR,TOK_DOR,TOK_AND,TOK_PRINT,TOK_PRINTP
 lexer32_hash_contexts_end:
@@ -493,6 +498,8 @@ lexer32_hopen_contexts:
     DB TOK_ARROW,TOK_DOLLAR,TOK_ATD,TOK_HASHD,TOK_HELEMVAR,TOK_STAR
 
 lexer32_keywords:
+    DB 5,TOK_BLESS,"bless"
+    DB 6,TOK_CALLER,"caller"
     DB 7,TOK_PACKAGE,"package"
     DB 5,TOK_LOCAL,"local"
     DB 3,TOK_OUR,"our"

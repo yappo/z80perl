@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Bounded, read-only display of ABI 30. A CPU pause can interrupt a four-byte
+// Bounded, read-only display of ABI 32. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;
@@ -87,11 +87,11 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
   const view=createDisplayReader(memory,s,limits),{record,buffer,vector,resident,attempt}=view;
   const root=name=>u32(resident(s[name],4));
   const initialized=machine.phases.length>0;
-  const roots=initialized?Object.fromEntries(['M32_UNIT','M32_COMPILER','M32_EXECUTION','M32_GLOBAL','M32_FRAMES'].map(n=>[n,root(n)])):{};
+  const roots=initialized?Object.fromEntries(['M32_UNIT','M32_COMPILER','M32_EXECUTION','M32_GLOBAL','M32_STASH','M32_FRAMES'].map(n=>[n,root(n)])):{};
   const units=[];let selectedUnit=null,ops=[],values=[],functions=[],namespaces=[],buffers=[],vectors=[],execution=null,compiler=null;
   if(initialized){
     const scanned=view.scan('U32');
-    for(const r of scanned.rows){const b=r.bytes,name=buffer(u32(b,28));units.push({id:r.id,page:r.page,offset:r.offset,refcount:u32(b),name:name?text(name.bytes):'?',nameBufferId:u32(b,28),entry:u32(b,32),root:u32(b,36),sourceId:u32(b,24),padLayout:u32(b,48)});}
+    for(const r of scanned.rows){const b=r.bytes,name=buffer(u32(b,28));units.push({id:r.id,page:r.page,offset:r.offset,refcount:u32(b),name:name?text(name.bytes):'?',nameBufferId:u32(b,28),entry:u32(b,32),root:u32(b,36),sourceId:u32(b,24),padLayout:u32(b,48),packageRegistry:u32(b,52)});}
     const id=unitId??roots.M32_UNIT;selectedUnit=units.find(u=>u.id===id)??null;
     const unit=id?record('U32',id):null;
     if(unit){const v=vector(u32(unit.bytes,4));for(const row of v?.rows??[]){const opId=u32(Uint8Array.from(row));if(!opId)continue;const r=record('O32',opId);if(!r)continue;const b=r.bytes,loc=u32(b,20)?record('T32',u32(b,20)):null;
@@ -128,7 +128,7 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
       if(space==='VC')vectors=rows.map(r=>({id:r.id,length:u32(r.bytes),capacity:u32(r.bytes,4),width:u16(r.bytes,12),bufferId:u32(r.bytes,8)}));
       if(space==='V32')values=rows.map(r=>{const b=r.bytes,tag=b[0],pv=[2,11].includes(tag)?buffer(u32(b,8),u32(b,12),Math.min(u32(b,16),160)):null;
         return {id:r.id,page:r.page,offset:r.offset,tag,flags:b[1],refcount:u32(b,4),payload:u32(b,8),extra:u32(b,28),position:u32(b,12),length:u32(b,16),aux:u32(b,20),iv:(u16(b,8)<<16)>>16,
-          preview:pv?text(pv.bytes):null,items:[3,4,6,10].includes(tag)?vector(u32(b,8)):null};});
+          classBufferId:u32(b,24),className:u32(b,24)?text(buffer(u32(b,24))?.bytes??[]):null,preview:pv?text(pv.bytes):null,items:[3,4,6,10].includes(tag)?vector(u32(b,8)):null};});
       if(space==='FN32')functions=rows.map(r=>{const b=r.bytes,anonymous=!!(u32(b,24)&1),nameId=u32(b,4),name=anonymous&&!nameId?null:buffer(nameId);return {id:r.id,unit:u32(b),name:name?text(name.bytes):anonymous?'(anonymous)':'?',entry:u32(b,12),root:u32(b,16),flags:u32(b,24),padLayout:u32(b,44)};});
     }
   }

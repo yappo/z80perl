@@ -213,6 +213,11 @@ namespace32_name:
     JP Z,namespace32_original
     JR namespace32_add_prefix
 namespace32_regular_special:
+    ; A method lookup stays in the invocant's package, even for names
+    ; such as ENV whose unqualified declaration belongs to main.
+    LD A,(NS32_MODE)
+    CP 132
+    JR Z,namespace32_add_prefix
     CALL namespace32_special
     JP Z,namespace32_original
 namespace32_add_prefix:
@@ -440,10 +445,17 @@ namespace32_copy_range:
     RET
 
 ; Change the default package after a complete declaration header. The raw
-; spelling supplies __PACKAGE__; the normalized prefix supplies identities.
+; spelling selects the stash; its first name supplies __PACKAGE__. The
+; declaration spelling supplies normalized symbol identities.
 namespace32_set:
+    PUSH DE
+    PUSH HL
+    CALL stash32_package
     LD (NS32_PACKAGE),HL
     LD (NS32_PACKAGE+2),DE
+    POP HL
+    POP DE
+    RET C
     LD A,2
     CALL namespace32_name
     RET C

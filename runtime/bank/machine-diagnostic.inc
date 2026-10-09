@@ -130,7 +130,7 @@ machine32_format_error:
     LD A,MM_E_UNSUPPORTED
 machine32_status_message:
     LD HL,machine32_internal_text
-    CP 37
+    CP 39
     JR NC,machine32_message
     ADD A,A
     LD E,A
@@ -210,7 +210,11 @@ machine32_messages:
     DW machine32_internal_text,machine32_internal_text,machine32_loop_text,machine32_sort_text
     DW machine32_parser_text,machine32_syntax_text,machine32_internal_text,machine32_lexical_text
     DW machine32_unsupported_text,machine32_internal_text,machine32_internal_text,machine32_internal_text
-    DW machine32_input_text
+    DW machine32_input_text,machine32_method_text,machine32_object_text
+machine32_method_text:
+    DB "Z80 undefined method",0
+machine32_object_text:
+    DB "Z80 invalid object or class",0
 machine32_internal_text:
     DB "Z80 runtime error",0
 machine32_capacity_text:
