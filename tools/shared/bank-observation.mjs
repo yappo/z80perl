@@ -82,26 +82,35 @@ export function locateCode(image,memory,address){
   return {address,...physical,section:section.section,symbol:matches[0]?.[0]??null,displacement:matches.length?local-matches[0][1]:null};
 }
 
-export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
+export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,...limits}={}){
   const s=image.kernel.symbols,memory=machine.memory,state=machine.cpu.getState();
   const view=createDisplayReader(memory,s,limits),{record,buffer,vector,resident,attempt}=view;
   const root=name=>u32(resident(s[name],4));
   const initialized=machine.phases.length>0;
   const roots=initialized?Object.fromEntries(['M32_UNIT','M32_COMPILER','M32_EXECUTION','M32_GLOBAL','M32_STASH','M32_FRAMES'].map(n=>[n,root(n)])):{};
+  function context(space,id){if(!id)return null;const r=record(space,id);return r?attempt(()=>({id,page:u16(r.bytes),bytes:view.read(u16(r.bytes),0,4096)})):null;}
+  const x=initialized?context('X32',roots.M32_EXECUTION):null;
+  function readOp(id,unit){const r=record('O32',id);if(!r)return null;const b=r.bytes,loc=u32(b,20)?record('T32',u32(b,20)):null;
+    return {id:r.id,page:r.page,offset:r.offset,kind:u16(b),flags:u16(b,2),next:u32(b,4),child:u32(b,8),sibling:u32(b,12),operand:u32(b,16),location:u32(b,20),aux:u32(b,24),ownerSlot:u32(b,28),unit,line:loc?u32(loc.bytes,4):null};}
+  // Resolve the stopped OP before bounded directory/owner scans. It may be
+  // in another compilation unit, or past the first page of displayed rows.
+  const activeOp=machine.phase!==1&&machine.phase!==2&&x&&u32(x.bytes,8)?readOp(u32(x.bytes,8),u32(x.bytes)):null;
+  const focus=followOp?activeOp:null;
+  const selectedId=focus?.unit??unitId??activeOp?.unit??roots.M32_UNIT;
+  const selectedRecord=initialized&&selectedId?record('U32',selectedId):null;
   const modulePage=initialized&&s.M32_MODULE_PAGE!==undefined?u16(resident(s.M32_MODULE_PAGE,2)):0;
   const modules=modulePage?attempt(()=>{const b=view.read(modulePage,0,48),catalogueId=u32(b),r=record('V32',catalogueId),v=r?vector(u32(r.bytes,8)):null;return {page:modulePage,catalogueId,frames:vector(u32(b,4)),resultId:u32(b,12),error:b[17],diagnosticWritten:!!b[18],entries:(v?.rows??[]).map(row=>{const x=Uint8Array.from(row),name=buffer(u32(x)),sv=record('V32',u32(x,4)),source=sv?buffer(u32(sv.bytes,8)):null;return {name:name?text(name.bytes):'?',sourceId:sv?u32(sv.bytes,8):null,length:source?.length??null};}),truncated:v?.truncated??false};}):null;
   const units=[];let selectedUnit=null,ops=[],values=[],functions=[],namespaces=[],buffers=[],vectors=[],execution=null,compiler=null;
   if(initialized){
     const scanned=view.scan('U32');
     for(const r of scanned.rows){const b=r.bytes,name=buffer(u32(b,28));units.push({id:r.id,page:r.page,offset:r.offset,refcount:u32(b),name:name?text(name.bytes):'?',nameBufferId:u32(b,28),entry:u32(b,32),root:u32(b,36),sourceId:u32(b,24),padLayout:u32(b,48),packageRegistry:u32(b,52)});}
-    const id=unitId??roots.M32_UNIT;selectedUnit=units.find(u=>u.id===id)??null;
-    const unit=id?record('U32',id):null;
-    if(unit){const v=vector(u32(unit.bytes,4));for(const row of v?.rows??[]){const opId=u32(Uint8Array.from(row));if(!opId)continue;const r=record('O32',opId);if(!r)continue;const b=r.bytes,loc=u32(b,20)?record('T32',u32(b,20)):null;
-      ops.push({id:r.id,page:r.page,offset:r.offset,kind:u16(b),flags:u16(b,2),next:u32(b,4),child:u32(b,8),sibling:u32(b,12),operand:u32(b,16),location:u32(b,20),aux:u32(b,24),ownerSlot:u32(b,28),unit:id,line:loc?u32(loc.bytes,4):null});}
+    const id=selectedId,unit=selectedRecord;selectedUnit=units.find(u=>u.id===id)??null;
+    if(!selectedUnit&&unit){const b=unit.bytes,name=buffer(u32(b,28));selectedUnit={id,entry:u32(b,32),root:u32(b,36),name:name?text(name.bytes):'?'};}
+    if(unit){const v=vector(u32(unit.bytes,4));for(const row of v?.rows??[]){const opId=u32(Uint8Array.from(row));if(!opId)continue;const op=readOp(opId,id);if(op)ops.push(op);}
       if(v?.truncated)view.issues.add('OP display limit reached');
     }
-    function context(space,id){if(!id)return null;const r=record(space,id);return r?attempt(()=>({id,page:u16(r.bytes),bytes:view.read(u16(r.bytes),0,4096)})):null;}
-    const x=context('X32',roots.M32_EXECUTION),c=context('CC32',roots.M32_COMPILER);
+    if(focus&&!ops.some(o=>o.id===focus.id)){if(ops.length>=view.stats().maxRows)ops.pop();ops.push(focus);}
+    const c=context('CC32',roots.M32_COMPILER);
     if(x){const b=x.bytes,svList=id=>{const r=record('V32',id);return r?vector(u32(r.bytes,8)):null;};
       execution={id:x.id,page:x.page,unit:u32(b),currentOp:u32(b,8),nextOp:u32(b,12),busy:b[20],error:b[22],pad:u32(b,0x80),global:u32(b,0x84),arguments:u32(b,0x198),cv:u32(b,0x194),
         moduleRequest:u32(b,0x810),moduleMode:!!b[0x814],values:svList(u32(b,4)),calls:vector(u32(b,0x190)),loops:vector(u32(b,0x2a8)),locals:vector(u32(b,s.X32_LOCALS-0xc000)),scopes:vector(u32(b,0x88)),marks:vector(u32(b,0xa0))};
@@ -149,7 +158,7 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
       vectorUsedBytes:rows.reduce((n,v)=>n+(v.items?.length??0)*(v.items?.width??0),0),
       vectorCapacityBytes:rows.reduce((n,v)=>n+(v.items?.capacity??0)*(v.items?.width??0),0)};
   });
-  return {initialized,roots,modules,units,selectedUnit,ops,values,functions,namespaces,buffers,vectors,valueKinds,execution,compiler,
+  return {initialized,roots,modules,units,selectedUnit,activeOp,ops,values,functions,namespaces,buffers,vectors,valueKinds,execution,compiler,
     issues:[...view.issues],observationBudget:view.stats(),rawMemory,
     pc:locateCode(image,memory,state.registers.pc),
     windows:memory.mapping.map((page,i)=>({address:i*4096,page,bytes:[...memory.peekPhysical(page,0,16)]})),

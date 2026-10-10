@@ -109,6 +109,10 @@ RET C
 JP semantic32_prepend_mark
 semantic32_empty:
 JP semantic32_wrap_list
+semantic32_empty_expression:
+CALL semantic32_first_location
+RET C
+JP semantic32_empty
 semantic32_scalar:
 CALL semantic32_second
 RET C
@@ -147,6 +151,8 @@ LD A,16
 LD (CC32_NODE+2),A
 JP semantic32_append
 semantic32_default:
+CALL semantic32_first_location
+RET C
 CALL symbol32_default
 RET C
 LD A,4

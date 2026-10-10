@@ -99,6 +99,10 @@ semantic32_anonymous_collection:
 LD (CC32_COLLECTION_KIND),A
 CALL semantic32_second
 RET C
+; The opening delimiter is the location of the generated collection and
+; wrappers, including the empty form. Existing element OPs keep their lines.
+CALL semantic32_first_location
+RET C
 LD HL,(CC32_SEM+8)
 LD DE,(CC32_SEM+10)
 LD A,H

@@ -14,7 +14,7 @@ const control={m16_last:0,m16_next:1,m16_redo:2};
 const short={m13_action_and:35,m13_action_or:36,m13_action_dor:37};
 const compound={m14_action_aadd:7,m14_action_asub:8,m14_action_amul:9,m14_action_adiv:10,m14_action_acat:27};
 direct.m13_action_select='select';
-Object.assign(direct,{m14_action_comma:'comma',m14_action_empty:'empty',m14_action_scalar:'scalar',m10_action_print_empty:'print_empty',m6_action_warn:'warn',m6_action_die:'die'});
+Object.assign(direct,{m14_action_comma:'comma',m14_action_empty:'empty_expression',m14_action_scalar:'scalar',m10_action_print_empty:'print_empty',m6_action_warn:'warn',m6_action_die:'die'});
 Object.assign(direct,{m14_action_parent_assign:'parent_assign',m14_action_my_item:'my_item',m14_action_my_more:'my_more',m14_action_my_list:'my_list'});
 const myItem={m22_action_my_array_item:[55,2],m22_action_my_hash_item:[71,4]};
 const collection={m14_action_array:[50,2],m14_action_last:[52,2],m17_action_hash:[69,4]};

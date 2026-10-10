@@ -190,6 +190,7 @@ semantic32_use_import:
     LD DE,(CC32_TOKEN_VALUE+2)
     LD (CC32_SEM),HL
     LD (CC32_SEM+2),DE
+    CALL semantic32_use_location
     LD A,1
     CALL semantic32_const_setup
     RET C
@@ -202,6 +203,7 @@ semantic32_use_import:
     LD DE,CC32_SEM
     LD BC,4
     LDIR
+    CALL semantic32_use_location
     LD A,1
     CALL semantic32_const_setup
     RET C
@@ -267,6 +269,16 @@ semantic32_use_save:
     JP semantic32_clear
 semantic32_import_text:
     DB "import"
+
+; Generated import/class constants and their LIST/MARK wrappers belong to
+; the use keyword. Reuse its borrowed T32 ID before constructing those OPs;
+; explicit argument expressions keep their own locations.
+semantic32_use_location:
+    LD HL,CC32_USE_LOCATION
+    LD DE,CC32_SEM+16
+    LD BC,4
+    LDIR
+    RET
 
 ; A published CV from another unit supplies its prototype and constant body.
 ; The local forward metadata remains the operand of ordinary runtime calls.

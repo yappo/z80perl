@@ -128,6 +128,8 @@ RET C
 LD A,(FN32_CACHE+24)
 AND 1
 RET Z
+CALL semantic32_first_location
+RET C
 LD A,33
 CALL semantic32_setup
 LD HL,CC32_SUB_ID
@@ -215,6 +217,8 @@ XOR A
 CALL compiler32_function
 RET C
 CALL semantic32_clear
+CALL semantic32_first_location
+RET C
 CALL semantic32_named_call_loaded
 RET C
 semantic32_refcall_loaded:
@@ -225,6 +229,10 @@ LDIR
 LD HL,3
 CALL semantic32_rhs
 RET C
+LD HL,CC32_CALLEE_SEM+16
+LD DE,CC32_SEM+16
+LD BC,4
+LDIR
 CALL semantic32_arguments
 RET C
 LD HL,CC32_SEM
@@ -258,6 +266,8 @@ CALL semantic32_setup
 JP semantic32_append
 semantic32_return_empty:
 CALL semantic32_clear
+CALL semantic32_first_location
+RET C
 CALL semantic32_empty
 RET C
 LD A,3
@@ -284,6 +294,8 @@ CALL semantic32_setup
 JP semantic32_leaf
 semantic32_default_pop:
 LD (CC32_COLLECTION_FLAGS),A
+CALL semantic32_first_location
+RET C
 LD HL,(CC32_FUNCTION)
 LD DE,(CC32_FUNCTION+2)
 LD A,H

@@ -109,6 +109,18 @@ semantic32_restore_right:
     LDIR
     XOR A
     RET
+; Copy only the location of this production's first token. Its token value
+; must not become an OP edge when constructing an implicit operand.
+semantic32_first_location:
+    LD HL,0
+    CALL compile32_rhs
+    RET C
+    LD HL,CC32_FRAME+20
+    LD DE,CC32_SEM+16
+    LD BC,4
+    LDIR
+    XOR A
+    RET
 ; A=kind; clear the rest of a fresh OP draft.
 semantic32_setup:
     PUSH AF
@@ -491,6 +503,8 @@ semantic32_quoted:
     CP 1
     RET Z
 semantic32_interpolation:
+    CALL semantic32_first_location
+    RET C
     LD A,28
     CALL semantic32_setup
     LD HL,CC32_SEM+12

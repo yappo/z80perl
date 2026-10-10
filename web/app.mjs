@@ -1,7 +1,9 @@
+import {sourceLocation} from './source-location.mjs';
 const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s??'—';
 const number=n=>Number.isFinite(n)?n.toLocaleString():'—',hex=(n,width=4)=>Number.isInteger(n)?'0x'+n.toString(16).toUpperCase().padStart(width,'0'):'—';
 const el=(tag,value,className)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(className)e.className=className;return e;};
 const worker=new Worker('./worker.js',{type:'module'}),encoder=new TextEncoder(),decoder=new TextDecoder();
+let followCurrentOp=false,lastFollowedOp=null,lastFollowedSource=null;
 let metadata,ready=false,result=null,status='loading',job=0,selected=0,selectedOp=null,view={},recordUrl=null,sources=[{name:'case.pl',bytes:encoder.encode('print "hello Z80\\n";')}];
 const states={loading:'準備中',ready:'実行できます',running:'実行中',paused:'一時停止',normal:'正常終了',abnormal:'異常終了',timeout:'実行上限',stopped:'停止',error:'エラー','machine-fault':'機械エラー','halt-without-exit':'終了通知なしのHALT'};
 const phases=['入力を準備','解析中','解析完了','OP実行中','単位の実行完了'];
@@ -34,16 +36,32 @@ function controls(){
   text('control-note',paused?'再開すると同じ機械の実行を続けます。電源リセットはCPUと入力位置を先頭へ戻します。':'「解析まで」で各入力のOPを確認できます。実行上限と搭載RAMは起動前に変更できます。');
 }
 function gutter(){
+  const position=sourceLocation(result,sources);
   const area=$('source'),count=area.value.split('\n').length,start=Math.floor(area.scrollTop/24),lines=[];
-  for(let i=start;i<Math.min(count,start+30);i++)lines.push(el('span',i+1,result?.compiler?.line===i+1?'active-line':''));
+  for(let i=start;i<Math.min(count,start+30);i++)lines.push(el('span',i+1,position?.sourceIndex===selected&&position.line===i+1?'active-line':''));
   const wrapper=el('div');wrapper.append(...lines);wrapper.style.transform=`translateY(${-area.scrollTop%24}px)`;$('line-numbers').replaceChildren(wrapper);
+}
+function followSource(){
+  const position=sourceLocation(result,sources);
+  text('source-position',position?`${position.kind}: ${position.name} · ${position.line?position.line+'行':'行情報なし'}`:'ASCII / Perl subset');
+  if(!position)return;
+  const key=`${job}:${result.tstates}:${position.unit}:${position.line}`;
+  if(key===lastFollowedSource)return;
+  lastFollowedSource=key;
+  if(selected!==position.sourceIndex){selected=position.sourceIndex;sourceEditor();}
+  const area=$('source'),lines=area.value.split('\n');
+  if(!position.line||position.line>lines.length){area.setSelectionRange(0,0);return;}
+  const start=lines.slice(0,position.line-1).reduce((n,line)=>n+line.length+1,0);
+  const scrollTop=area.scrollTop,top=18+(position.line-1)*24,bottom=top+24;
+  area.setSelectionRange(start,start+lines[position.line-1].length);
+  area.scrollTop=top<scrollTop?top:bottom>scrollTop+area.clientHeight?bottom-area.clientHeight:scrollTop;
 }
 function sourceEditor(){
   $('source-select').replaceChildren(...sources.map((s,i)=>{const o=el('option',`${i+1}. ${s.name}`);o.value=i;return o;}));$('source-select').value=selected;
   $('source-kind').value=sources[selected].kind??'run';$('source-name').value=sources[selected].name;$('source').value=decoder.decode(sources[selected].bytes);$('source').scrollTop=0;sourceInfo();
 }
 function sourceInfo(){text('source-size',`${number(sources[selected].bytes.length)} bytes · 全 ${number(sources.reduce((n,s)=>n+s.bytes.length,0))} bytes / ${sources.length} 入力`);gutter();controls();}
-function invalidate(){result=null;status='ready';selectedOp=null;view={};clearError();render();}
+function invalidate(){followCurrentOp=false;lastFollowedOp=null;lastFollowedSource=null;result=null;status='ready';selectedOp=null;view={};clearError();render();}
 $('source').addEventListener('input',()=>{sources[selected].bytes=encoder.encode($('source').value);invalidate();sourceInfo();});
 $('source').addEventListener('scroll',gutter);
 $('source-kind').addEventListener('change',()=>{sources[selected].kind=$('source-kind').value;invalidate();sourceInfo();});
@@ -55,8 +73,9 @@ $('source-files').addEventListener('change',async()=>{try{const list=await Promi
 $('sample').addEventListener('change',()=>{if($('sample').value==='modules'){sources=metadata.moduleExample.map(s=>({name:s.name,kind:s.kind,bytes:encoder.encode(s.text)}));selected=0;invalidate();sourceEditor();return;}sources[selected].bytes=encoder.encode(samples[$('sample').value]);invalidate();sourceEditor();});
 for(const id of ['ram-pages','max-tstates'])$(id).addEventListener('change',invalidate);
 function execute(mode){
-  clearError();
-  if(status==='paused'||status==='ready'&&result){post('resume',{mode});status='running';controls();return;}
+  clearError();followCurrentOp=mode==='op';lastFollowedOp=null;
+  if(followCurrentOp){view.unitId=null;view.followOp=true;selectedOp=null;$('unit-select').value='';}else view.followOp=false;
+  if(status==='paused'||status==='ready'&&result){post('resume',{mode,view});status='running';controls();return;}
   const maxTstates=Number($('max-tstates').value),ramPages=Number($('ram-pages').value);
   if(!Number.isSafeInteger(maxTstates)||maxTstates<1||!Number.isInteger(ramPages)||ramPages<17||ramPages>32768){showError('実行上限は正の安全な整数、RAMは17〜32768ページにしてください。');return;}
   result=null;selectedOp=null;view={};job++;status='running';controls();post('new',{sources,ramPages,maxTstates,mode});
@@ -64,7 +83,7 @@ function execute(mode){
 for(const [id,mode] of [['run','run'],['compile','compile'],['step','op'],['tstate','tstate'],['boundary','boundary']])$(id).addEventListener('click',()=>execute(mode));
 for(const id of ['pause','stop','reset'])$(id).addEventListener('click',()=>{clearError();post(id);});
 $('source').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!$('run').disabled){e.preventDefault();execute('run');}});
-$('unit-select').addEventListener('change',()=>{view.unitId=$('unit-select').value?Number($('unit-select').value):null;selectedOp=null;post('view',{view});});
+$('unit-select').addEventListener('change',()=>{followCurrentOp=false;view.followOp=false;view.unitId=$('unit-select').value?Number($('unit-select').value):null;selectedOp=null;post('view',{view});});
 $('raw-read').addEventListener('click',()=>{const kind=$('raw-kind').value,a=Number($('raw-address').value),offset=Number($('raw-offset').value);if(!Number.isInteger(a)||a<0||a>65535||!Number.isInteger(offset)||offset<0||offset>4095){showError('番地・ページは0〜65535、offsetは0〜4095です。');return;}view.raw=kind==='cpu'?{kind,address:a}:{kind,page:a,offset};post('view',{view});});
 function showRecord(name,contents,title,description){
   if(recordUrl)URL.revokeObjectURL(recordUrl);recordUrl=URL.createObjectURL(new Blob([contents],{type:'application/json'}));
@@ -74,15 +93,23 @@ function showRecord(name,contents,title,description){
 }
 $('save').addEventListener('click',()=>post('save'));
 $('restore-file').addEventListener('change',async()=>{const f=$('restore-file').files[0];if(!f)return;try{const saved=await f.text();job++;status='loading';result=null;controls();post('restore',{saved});}catch(e){showError(e.message);}$('restore-file').value='';});
-function selectTab(tab){for(const button of document.querySelectorAll('[role=tab]')){const yes=button===tab;button.setAttribute('aria-selected',String(yes));button.tabIndex=yes?0:-1;$(button.dataset.view).hidden=!yes;}}
+function selectTab(tab){for(const button of document.querySelectorAll('[role=tab]')){const yes=button===tab;button.setAttribute('aria-selected',String(yes));button.tabIndex=yes?0:-1;$(button.dataset.view).hidden=!yes;}if(tab.id==='tab-tree')revealCurrentOp(true);}
 for(const tab of document.querySelectorAll('[role=tab]')){tab.addEventListener('click',()=>selectTab(tab));tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...document.querySelectorAll('[role=tab]')],i=tabs.indexOf(tab),next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;selectTab(tabs[next]);tabs[next].focus();});}
+function revealCurrentOp(force=false){
+  if(!followCurrentOp||status!=='paused'||$('tree-view').hidden)return;
+  const node=$('op-tree').querySelector('.current');if(!node)return;
+  const key=`${job}:${result.tstates}:${result.execution.currentOp}`;
+  if(!force&&key===lastFollowedOp)return;
+  node.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});lastFollowedOp=key;
+}
 function renderTree(){
-  const r=result,host=$('op-tree');host.replaceChildren();
+  const r=result,host=$('op-tree'),top=host.scrollTop,left=host.scrollLeft;host.replaceChildren();
   if(!r?.ops.length){host.append(el('div','解析すると、この単位のOPを表示します。','empty-state'));text('op-detail','OPを選ぶと、接続先と物理位置を表示します。');text('execution-order','—');return;}
   const byId=new Map(r.ops.map(o=>[o.id,o])),seen=new Set(),pending=[{id:r.selectedUnit?.root,depth:0}],rows=[];
   while(pending.length&&rows.length<256){const {id,depth}=pending.pop(),o=byId.get(id);if(!o||seen.has(id))continue;seen.add(id);rows.push({o,depth});if(o.sibling)pending.push({id:o.sibling,depth});if(o.child)pending.push({id:o.child,depth:depth+1});}
   for(const o of r.ops)if(!seen.has(o.id))rows.push({o,depth:0});
-  for(const {o,depth} of rows){const b=el('button',undefined,'op-node'+(o.id===r.execution?.currentOp?' current':'')+(o.id===selectedOp?' selected':''));b.style.marginLeft=Math.min(depth,10)*12+'px';b.append(el('span','#'+o.id,'op-id'),el('span',opName(o),'op-name'),el('span',`operand ${o.operand}`,'op-preview'),el('span',`L${o.line??'?'}`,'line-label'));b.addEventListener('click',()=>{selectedOp=o.id;renderTree();});host.append(b);}
+  for(const {o,depth} of rows){const b=el('button',undefined,'op-node'+(o.id===r.execution?.currentOp?' current':'')+(o.id===selectedOp?' selected':''));b.dataset.opId=o.id;b.style.marginLeft=Math.min(depth,10)*12+'px';b.append(el('span','#'+o.id,'op-id'),el('span',opName(o),'op-name'),el('span',`operand ${o.operand}`,'op-preview'),el('span',`L${o.line??'?'}`,'line-label'));b.addEventListener('click',()=>{selectedOp=o.id;renderTree();});host.append(b);}
+  host.scrollTop=top;host.scrollLeft=left;
   const o=byId.get(selectedOp)??byId.get(r.execution?.currentOp);
   text('op-detail',o?`${opName(o)} ID ${o.id} · unit ${o.unit} · physical ${hex(o.page)}:${hex(o.offset,3)}\nchild #${o.child} / sibling #${o.sibling} / next #${o.next}\noperand ${o.operand} / aux ${o.aux} / flags ${hex(o.flags)} / owner slot ${o.ownerSlot}`:'ノードを選択してください。');
   const sequence=[],walked=new Set();let at=r.selectedUnit?.entry;while(at&&sequence.length<128&&!walked.has(at)){walked.add(at);sequence.push('#'+at);at=byId.get(at)?.next;}text('execution-order',sequence.join(' → ')+(at?' → …':''));
@@ -94,7 +121,11 @@ function render(){
   text('pc-symbol',r?`CPU ${hex(r.pc.address)} → 物理 ${hex(r.pc.page)}:${hex(r.pc.offset,3)} · ${r.pc.symbol??'シンボルなし'}${r.pc.displacement?' +'+hex(r.pc.displacement):''}`:'');
   text('observation-note',r?`表示は1種類256レコード・256 KiB読取りまで。命令途中では書換え途中の値を含みます。${r.issues.length?'\n今回の部分結果: '+r.issues.join(' / '):''}`:'');
   text('op-count',r?.ops.length??0);text('trace-count',r?.traceCount??0);text('token-count',r?.compiler?.token??'—');
-  const selectedUnit=$('unit-select').value;$('unit-select').replaceChildren(el('option','現在'),...(r?.units??[]).map(u=>{const o=el('option',`#${u.id} ${u.name}`);o.value=u.id;return o;}));$('unit-select').firstChild.value='';$('unit-select').value=selectedUnit;
+  const selectedUnit=$('unit-select').value,currentUnitId=r?.activeOp?.unit??r?.roots.M32_UNIT;
+  const currentUnit=r?.units.find(u=>u.id===currentUnitId)??(currentUnitId&&r?.selectedUnit?.id===currentUnitId?r.selectedUnit:null);
+  const currentLabel=currentUnit?`現在: #${currentUnit.id} ${currentUnit.name}`:currentUnitId?`現在: #${currentUnitId}`:'現在';
+  $('unit-select').replaceChildren(el('option',currentLabel),...(r?.units??[]).map(u=>{const o=el('option',`#${u.id} ${u.name}`);o.value=u.id;return o;}));$('unit-select').firstChild.value='';$('unit-select').value=selectedUnit;
+  text('tree-source',r?.selectedUnit?`表示中: #${r.selectedUnit.id} ${r.selectedUnit.name}`:'');
   const c=r?.compiler,x=r?.execution;
   rowTable('token-rows',c?[['compiler ID / physical page',`${c.id} / ${hex(c.page)}`],['unit / source buffer',`${c.unit} / ${c.source}`],['byte position / source length',`${c.position} / ${c.length}`],['line / byte column',`${c.line} / ${c.column}`],['token number',c.token],['parser state / rule',`${c.state} / ${c.rule}`],['status / busy / error',`${c.status} / ${c.busy} / ${c.error}`]]:[]);
   text('token-note',c?'値はZ80が保持する解析文脈の直接観測です。token履歴をホストで生成していません。':'現在の解析文脈はありません。解析完了後に文脈と元ソースバッファを解放します。');
@@ -122,7 +153,7 @@ function render(){
     `buffer: ${number(r.buffers.reduce((n,b)=>n+b.length,0))} B 長さ / ${number(r.buffers.reduce((n,b)=>n+b.capacity,0))} B 容量（読取済みのみ）`,
     ...r.vectors.slice(0,64).map(v=>`vector #${v.id}: ${number(v.length*v.width)} / ${number(v.capacity*v.width)} B · buffer #${v.bufferId}`)].join('\n'):'');
   $('phase-history').replaceChildren(...(r?.phases??[]).slice(-30).map(p=>el('li',`${phases[p.phase]??p.phase} @ ${number(p.tstates)} T`)));
-  renderTree();gutter();if(r?.fault)showError(r.fault);
+  followSource();renderTree();revealCurrentOp();gutter();if(r?.fault)showError(r.fault);
 }
 $('export').addEventListener('click',()=>{if(!result)return;showRecord('z80perl-observation.json',JSON.stringify({observation:result,sources:sources.map(s=>({name:s.name,kind:s.kind??'run',bytes:[...s.bytes]}))},null,2)+'\n','実行記録 · JSON','読取り専用の観測記録です。再開するには「機械を保存」を使ってください。');});
 $('close-record').addEventListener('click',()=>$('record-dialog').close());

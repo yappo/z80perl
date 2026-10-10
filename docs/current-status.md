@@ -1,6 +1,8 @@
 # 現在の実装と記録の入口
 
-更新: **M26のrequire/use/importを実装・検証済み。成果確認待ち。** 標準入口はABI34、文法は`grammar/perly-m26.y`、実装は`runtime/bank/`、標準CLIは`tools/bank/cli.mjs`。名前付き原本の登録、@INC検索、%INC、追加解析・実行・復帰、解析中のimport、途中保存復帰を接続した。POD部分はmainの`f3ad0b7`へコミット済みで、今回の読込み部分は未コミット。[M26契約](m26-modules.md)と[実施記録](development/m26.md)を参照する。
+承認済みの追加修正: WebのOP・ソース追従とファイル名表示に続き、use、shift、省略形・空の式・匿名値・引用の補助OPの位置情報の欠落をZ80側で修正した。現在のABI34/imageは`92b95327`。引用修正前の347件中346件成功、引用修正後の関連49件成功と実ブラウザの確認は[追従と位置情報の記録](development/web-op-follow.md)に区別して記録した。ユーザーの承認を受けmainへ通常コミットする。次はM27の統合受け入れであり、まだ着手していない。
+
+更新: **M26を`060c5fe`へコミット済み。** 標準入口はABI34、文法は`grammar/perly-m26.y`、実装は`runtime/bank/`、標準CLIは`tools/bank/cli.mjs`。名前付き原本の登録、@INC検索、%INC、追加解析・実行・復帰、解析中のimport、途中保存復帰を接続した。POD部分はmainの`f3ad0b7`へコミット済みで、読込み部分は`060c5fe`へコミット済み。[M26契約](m26-modules.md)と[実施記録](development/m26.md)を参照する。
 
 M24はmainの`8d3bcc8`へコミット済み。M25ではbless、参照先のクラス属性、クラス／オブジェクトのメソッド呼出し、callerを追加した。共有・再bless・解放、引数、公開例、保存復帰、別ソースの呼出元情報を検証した。
 
@@ -24,7 +26,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
-| 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。M25はコミット済み、M26は成果確認待ち |
+| 次の機能の提案 | [M22以降の計画](post-m21-implementation-plan.md)。M25はコミット済み、M26はコミット済み |
 | Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
@@ -51,7 +53,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 ## 現在の進行
 
-B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`、M24は`8d3bcc8`へコミット済み。M25は`aedc9f0`へコミット済み。M26はPOD部分を`f3ad0b7`へコミット済みで、読込み部分は未コミット。
+B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`、M24は`8d3bcc8`へコミット済み。M25は`aedc9f0`へコミット済み。M26はPOD部分を`f3ad0b7`へコミット済みで、読込み部分は`060c5fe`へコミット済み。
 
 | 段階 | 現在の状態と証拠 |
 |---|---|

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {sourceLocation} from '../../web/source-location.mjs';
 import {ExecutionSession,imageText,image,metadata,source,run,createDisplayReader,locateCode,s} from './fixture.mjs';
 
 test('display limits bound walks and bytes for huge lengths and partially published directories',async()=>{
@@ -49,4 +50,26 @@ test('a missing nonzero location still produces an observation issue',async()=>{
  const op=r.ops[0];a.machine.memory.load(op.page,op.offset+20,Uint8Array.of(255,255,255,255));
  const observed=a.observe();assert(observed.issues.includes('Managed ID is not published'));
  assert.equal(observed.stdout,r.stdout);assert.equal(observed.status,r.status);
+});
+
+test('OP following includes the stopped instruction beyond the row limit and across module calls',async()=>{
+ const sources=[source('use A ();my $n=0;while($n<2){print A::f(++$n);}print "done";'),{...source('package A;sub f{$_[0]+1}1;','lib/A.pm'),kind:'module'}];
+ const a=await ExecutionSession.create(metadata,imageText,sources);
+ let steps=0,foreign=false,truncated=false,returned=false,mainUnit=null;
+ while(!a.machine.done&&steps++<150){
+  a.start('op');while(a.status==='running')a.advance();
+  const mapping=[...a.memory.mapping],cpu=a.machine.cpu.getState();
+  const r=a.observe({followOp:true,maxRows:4});
+  assert.deepEqual(a.memory.mapping,mapping);assert.deepEqual(a.machine.cpu.getState(),cpu);
+  if(!r.execution?.currentOp)continue;
+  const current=r.ops.find(o=>o.id===r.execution.currentOp);assert(current,JSON.stringify({steps,current:r.execution.currentOp,issues:r.issues}));
+  assert.equal(current.unit,r.execution.unit);assert.equal(r.selectedUnit.id,r.execution.unit);assert(r.ops.length<=4);
+  assert.deepEqual(r.activeOp,current);
+  const location=sourceLocation(r,sources);assert.equal(location.name,r.selectedUnit.name);assert.equal(location.line,current.line);
+  assert.equal(sources[location.sourceIndex].name,r.selectedUnit.name);
+  if(r.selectedUnit.name==='case.pl'){mainUnit=r.selectedUnit.id;if(foreign)returned=true;}
+  else if(mainUnit){foreign=true;const manual=a.observe({unitId:mainUnit});assert.equal(manual.selectedUnit.id,mainUnit);assert.deepEqual(sourceLocation(manual,sources),location);}
+  if(r.issues.includes('OP display limit reached'))truncated=true;
+ }
+ assert.equal(a.status,'normal');assert.equal(a.observe().stdout,'23done');assert(foreign&&returned&&truncated);
 });

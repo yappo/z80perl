@@ -1,6 +1,6 @@
 # M21後の実施計画案：名前空間・オブジェクト・モジュールへ
 
-**M25をmainの`aedc9f0`へコミット済み。M26のPOD／__END__、require/use/importと標準入口は実装・検証済みで、成果確認待ち。** [M25の結果](development/m25.md)、[M26契約](m26-modules.md)と[実施記録](development/m26.md)を参照する。各Mで成果を確認してから次へ進む。対象は **Class::Accessor::Lite 0.08**のまま。根拠は [原本との差分](m21-cpan-gap.md)と [M21の実測](development/m21.md)。
+**M25はmainの`aedc9f0`、M26のモジュール読込みは`060c5fe`へコミット済み。続くWeb追従とOP位置情報の修正もユーザー承認済み。次はM27の統合受け入れで、未着手。** [M25の結果](development/m25.md)、[M26契約](m26-modules.md)と[実施記録](development/m26.md)を参照する。各Mで成果を確認してから次へ進む。対象は **Class::Accessor::Lite 0.08**のまま。根拠は [原本との差分](m21-cpan-gap.md)と [M21の実測](development/m21.md)。
 
 strict/warningsはユーザー指定に従って本当に後段へ置き、**この実装列には含めない**。原本のuse/no strictを無視する方法は採らない。そのため、以下だけで「Class::Accessor::Lite原本が動く」とは約束しない。原本実行を完成させる最後の段階は、その時点で別に合意する。
 

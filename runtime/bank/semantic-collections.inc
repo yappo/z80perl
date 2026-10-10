@@ -401,6 +401,8 @@ RET C
 JR semantic32_push_values
 semantic32_push_empty:
 CALL semantic32_clear
+CALL semantic32_first_location
+RET C
 CALL semantic32_empty
 RET C
 semantic32_push_values:

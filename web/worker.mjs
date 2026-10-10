@@ -32,13 +32,13 @@ onmessage=async({data})=>{
       const created=data.type==='restore'?await ExecutionSession.restore(metadata,imageText,data.saved):
         await ExecutionSession.create(metadata,imageText,data.sources,{maxTstates:data.maxTstates,ramPages:data.ramPages});
       if(job!==ticket)return;
-      session=created;
+      session=created;view={followOp:data.mode==='op'};
       if(data.type==='restore')send('restored',{sources:session.inputs.map(i=>({name:i.name,kind:i.kind,bytes:i.bytes})),ramPages:session.options.ramPages,maxTstates:session.options.maxTstates});
       else session.start(data.mode);
       snapshot();timer=setTimeout(pump,0);return;
     }
     if(data.job!==job||!session)return;
-    if(data.type==='resume'){cancel();session.start(data.mode);snapshot();timer=setTimeout(pump,0);}
+    if(data.type==='resume'){cancel();view={...view,...data.view,followOp:data.mode==='op'};if(view.followOp)view.unitId=null;session.start(data.mode);snapshot();timer=setTimeout(pump,0);}
     else if(data.type==='pause'){cancel();session.pause();snapshot();}
     else if(data.type==='stop'){cancel();session.stop();snapshot();}
     else if(data.type==='reset'){cancel();session.reset();view={};snapshot();}
