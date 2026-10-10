@@ -69,11 +69,11 @@ for(const [sources,code,stdout,stderr] of [
  assert.deepEqual(owners({machine:m,memory:m.memory,symbols:s}).problems,[]);
 });
 
-test('the unmodified Class::Accessor::Lite source is received fully and fails on unsupported syntax',()=>{
+test('the unmodified Class::Accessor::Lite source reaches its unimplemented strict module',()=>{
  const bytes=fs.readFileSync('build/m21/reference/Class/Accessor/Lite.pm'),sha=createHash('sha256').update(bytes).digest('hex');assert.equal(bytes.length,6801);assert.equal(sha,'75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1');
- const name='Class/Accessor/Lite.pm',f=fixture([{name,bytes}],`${call('machine32_enter')}\n${call('input32_unit')}\nloaded:\nNOP\nCALL machine32_compile\nLD (0xE818),A\nLD (M32_ERROR),A\nCALL machine32_diagnostic\nlive:\nNOP`,{pages:256});
+ const name='Class/Accessor/Lite.pm',f=fixture([{name,bytes}],`${call('machine32_enter')}\n${call('input32_unit')}\nloaded:\nNOP\nCALL machine32_compile\nCP 5\nCALL Z,module32_drive\nLD (0xE818),A\nLD (M32_ERROR),A\nCALL machine32_diagnostic\nlive:\nNOP`,{pages:256});
  pause(f,'LOADED');const v=owners(f),unit=v.get('U32',root(f,'M32_UNIT'));assert.deepEqual(Buffer.from(v.buffer(readU32(unit,24))),bytes);
- pause(f);const view=owners(f),compiler=view.compilers.find(c=>c.id===root(f,'M32_COMPILER')),status=f.memory.read(0xE818),stderr=Buffer.from(f.machine.stderr).toString();assert.notEqual(status,0);assert.notEqual(status,1);assert.equal(status,32);assert.equal(readU32(compiler.state,0x18),3);assert.equal(readU32(compiler.state,0x14),bytes.indexOf('use strict;')+4,'package is accepted; the unsupported use keyword is the next boundary');
+ pause(f);const view=owners(f),compiler=view.compilers.find(c=>c.id===root(f,'M32_COMPILER')),status=f.memory.read(0xE818),stderr=Buffer.from(f.machine.stderr).toString();assert.notEqual(status,0);assert.notEqual(status,1);assert.equal(status,39);assert.ok(readU32(compiler.state,0x14)>=bytes.indexOf('use strict;')+11);assert.match(stderr,/Can.t locate requested module in @INC/);
  const result={source:bytes.toString(),name,bytes:bytes.length,sha256:sha,status,stderr,line:readU32(compiler.state,0x18),position:readU32(compiler.state,0x14),inputPosition:f.machine.input.position,inputBytes:f.machine.input.bytes.length,tstates:f.machine.cpu.getState().tstates};assert.equal(result.inputPosition,result.inputBytes);release(f);result.finalTstates=f.machine.cpu.getState().tstates;
  fs.writeFileSync('build/bank/b5-cpan-original.json',JSON.stringify({imageSha256:createHash('sha256').update(fs.readFileSync('build/bank/runtime/image.json')).digest('hex'),...result},null,2)+'\n');console.log(JSON.stringify({...result,source:undefined}));
 });

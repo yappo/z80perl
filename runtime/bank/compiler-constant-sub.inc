@@ -100,6 +100,8 @@ fold32_named_call:
     AND 12
     CP 12
     JP NZ,fold32_skip
+    CALL module32_external_literal
+    RET C
     LD A,1
     CALL semantic32_setup
     LD HL,FN32_CACHE+32
@@ -115,6 +117,13 @@ fold32_named_call:
 ; The ordinary call keeps its metadata ID for runtime name lookup. Only the
 ; prototype/constant decision consults the publication chain.
 fold32_visible_definition:
+    CALL module32_visible_function
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET NZ
     LD HL,(CC32_FN_ID)
     LD DE,(CC32_FN_ID+2)
     CALL function32_read

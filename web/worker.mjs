@@ -33,7 +33,7 @@ onmessage=async({data})=>{
         await ExecutionSession.create(metadata,imageText,data.sources,{maxTstates:data.maxTstates,ramPages:data.ramPages});
       if(job!==ticket)return;
       session=created;
-      if(data.type==='restore')send('restored',{sources:session.inputs.map(i=>({name:i.name,bytes:i.bytes})),ramPages:session.options.ramPages,maxTstates:session.options.maxTstates});
+      if(data.type==='restore')send('restored',{sources:session.inputs.map(i=>({name:i.name,kind:i.kind,bytes:i.bytes})),ramPages:session.options.ramPages,maxTstates:session.options.maxTstates});
       else session.start(data.mode);
       snapshot();timer=setTimeout(pump,0);return;
     }

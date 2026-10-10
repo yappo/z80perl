@@ -97,6 +97,22 @@ named32_prepare:
     LDIR
 named32_scan:
     LD HL,(N32_SCAN_INDEX)
+    LD BC,(X32_PUBLISHED)
+    OR A
+    SBC HL,BC
+    LD HL,(N32_SCAN_INDEX+2)
+    LD BC,(X32_PUBLISHED+2)
+    SBC HL,BC
+    JR NZ,named32_scan_new
+    LD HL,(N32_SCAN_INDEX)
+    LD BC,(X32_PUBLISHED)
+    OR A
+    SBC HL,BC
+    LD A,H
+    OR L
+    JP Z,named32_scan_done
+named32_scan_new:
+    LD HL,(N32_SCAN_INDEX)
     LD DE,(N32_SCAN_INDEX+2)
     LD A,H
     OR L
@@ -186,6 +202,15 @@ named32_scan_done:
     CALL named32_cleanup
     RET C
 named32_ready:
+    LD HL,(X32_UNIT_ID)
+    LD DE,(X32_UNIT_ID+2)
+    CALL unit32_view
+    RET C
+    LD DE,44
+    ADD HL,DE
+    LD DE,X32_PUBLISHED
+    LD BC,4
+    LDIR
     LD A,1
     LD (X32_NAMED_BOOT),A
     XOR A

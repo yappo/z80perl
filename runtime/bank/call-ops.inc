@@ -555,6 +555,10 @@ run32_returnop:
     RET C
     OR A
     JP NZ,sort32_return
+    CALL module32_return_boundary
+    RET C
+    OR A
+    RET NZ
     CALL call32_top
     RET C
     CALL run32_mark_pop

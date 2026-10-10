@@ -1,7 +1,7 @@
 import {PerlComputer} from './perl-computer.mjs';
 import {loadBankImage} from './bank-image.mjs';
 import {ByteInput,encodeSources} from './byte-input.mjs';
-import {observeBank,u32} from './bank-observation.mjs';
+import {observeBank,u32,createDisplayReader} from './bank-observation.mjs';
 
 export const SESSION_VERSION=1;
 export const DEFAULT_TSTATES=1_000_000_000;
@@ -19,7 +19,7 @@ export function snapshotBoundary(machine){
 }
 
 async function prepare(metadata,imageText,sources,options){
-  if(metadata?.version!==SESSION_VERSION||metadata.machine!=='perl-computer'||metadata.abi!==32||typeof imageText!=='string')throw Error('Unsupported machine/metadata/ABI');
+  if(metadata?.version!==SESSION_VERSION||metadata.machine!=='perl-computer'||metadata.abi!==34||typeof imageText!=='string')throw Error('Unsupported machine/metadata/ABI');
   if(await sha256(imageText)!==metadata.imageSha256)throw Error('Runtime image SHA-256 mismatch');
   const image=JSON.parse(imageText);
   if(!image.kernel||image.kernel.minimumRamPages!==17||image.abi!==metadata.abi)throw Error('Unsupported runtime configuration');
@@ -29,12 +29,15 @@ async function prepare(metadata,imageText,sources,options){
   const memory=loadBankImage(image,{ramPages});
   if(!Array.isArray(sources)||!sources.length)throw Error('At least one named byte source is required');
   let end=0;const inputs=[];
-  for(const [index,source] of sources.entries()){
+  for(const source of sources)if(!['run','module'].includes(source?.kind??'run'))throw Error('Unknown source kind');
+  const ordered=[...sources.filter(s=>s.kind==='module'),...sources.filter(s=>s.kind!=='module')];
+  for(const [index,source] of ordered.entries()){
     if(typeof source?.name!=='string'||!(source.bytes instanceof Uint8Array))throw Error('Source requires a name and Uint8Array');
     const bytes=source.bytes.slice(),nameBytes=new TextEncoder().encode(source.name);
     if(nameBytes.length>0xffffffff||bytes.length>0xffffffff)throw Error('Source length exceeds u32');
-    end+=8+nameBytes.length+bytes.length;
-    inputs.push({index,name:source.name,bytes,sha256:await sha256(bytes),frameEnd:end});
+    const kind=source.kind??'run';
+    end+=9+nameBytes.length+bytes.length;
+    inputs.push({index,kind,name:source.name,bytes,sha256:await sha256(bytes),frameEnd:end});
   }
   return {metadata:structuredClone(metadata),image,imageText,inputs,memory,options:{ramPages,maxTstates,sliceTstates,traceLimit}};
 }
@@ -56,7 +59,15 @@ export class ExecutionSession {
     // Returning to an outer compiler emits phase 1 too. Its input cursor may
     // already be past an inner frame: never rebind a previously seen unit.
     if(!unitId||this.associations.some(a=>a.unitId===unitId))return;
-    const input=this.inputs.find(i=>i.frameEnd===m.input.position);
+    // Match the unit's actual retained bytes, not the FIFO cursor. require
+    // can compile the same registered source repeatedly without reading FIFO.
+    const size=this.inputs.reduce((n,i)=>Math.max(n,i.bytes.length+new TextEncoder().encode(i.name).length),0);
+    const view=createDisplayReader(m.memory,s,{maxBytes:Math.max(262144,size*4+65536),maxSteps:Math.max(8192,Math.ceil(size/4096)*20+1024)});
+    const unit=view.record('U32',unitId);if(!unit)return;
+    const name=view.buffer(u32(unit.bytes,28),0,size),data=view.buffer(u32(unit.bytes,24),0,size);
+    if(!name||!data||name.truncated||data.truncated)return;
+    const filename=new TextDecoder().decode(name.bytes);
+    const input=this.inputs.findLast(i=>i.frameEnd<=m.input.position&&i.name===filename&&equalBytes(i.bytes,data.bytes));
     if(input)this.associations.push({unitId,inputIndex:input.index,sha256:input.sha256,frameEnd:input.frameEnd,tstates:event.tstates});
   };
   start(mode='run'){
@@ -96,8 +107,8 @@ export class ExecutionSession {
     const machine=this.machine.snapshot();
     machine.memory.pages=machine.memory.pages.map(p=>({...p,bytes:hex(p.bytes)}));
     machine.input.bytes=hex(machine.input.bytes);machine.observation.writes=[...machine.observation.writes];
-    const payload={version:SESSION_VERSION,machineVersion:3,abi:32,imageSha256:this.metadata.imageSha256,
-      options:this.options,sources:this.inputs.map(i=>({name:i.name,bytes:hex(i.bytes),sha256:i.sha256})),
+    const payload={version:SESSION_VERSION,machineVersion:3,abi:34,imageSha256:this.metadata.imageSha256,
+      options:this.options,sources:this.inputs.map(i=>({name:i.name,kind:i.kind,bytes:hex(i.bytes),sha256:i.sha256})),
       associations:structuredClone(this.associations),machine};
     const data=JSON.stringify(payload);
     return JSON.stringify({format:'z80perl-machine-snapshot',version:SESSION_VERSION,sha256:await sha256(data),data})+'\n';
@@ -106,8 +117,8 @@ export class ExecutionSession {
     const envelope=JSON.parse(savedText);
     if(envelope?.format!=='z80perl-machine-snapshot'||envelope.version!==SESSION_VERSION||typeof envelope.data!=='string'||await sha256(envelope.data)!==envelope.sha256)throw Error('Invalid snapshot envelope or SHA-256');
     const p=JSON.parse(envelope.data);
-    if(p.version!==SESSION_VERSION||p.machineVersion!==3||p.abi!==32||p.imageSha256!==metadata.imageSha256||!Array.isArray(p.sources))throw Error('Snapshot machine/image/ABI mismatch');
-    const sources=p.sources.map(s=>({name:s.name,bytes:unhex(s.bytes)}));
+    if(p.version!==SESSION_VERSION||p.machineVersion!==3||p.abi!==34||p.imageSha256!==metadata.imageSha256||!Array.isArray(p.sources))throw Error('Snapshot machine/image/ABI mismatch');
+    const sources=p.sources.map(s=>({name:s.name,kind:s.kind,bytes:unhex(s.bytes)}));
     const session=await ExecutionSession.create(metadata,imageText,sources,p.options??{});
     if(session.inputs.some((i,n)=>i.sha256!==p.sources[n].sha256))throw Error('Snapshot source hash mismatch');
     const saved=p.machine;
@@ -121,11 +132,11 @@ export class ExecutionSession {
     if(!equalBytes(saved.input.bytes,session.machine.input.bytes))throw Error('Snapshot input differs from source frames');
     validateObservation(saved.observation,saved.cpu.tstates,session.options.traceLimit);
     saved.observation.writes=new Map(saved.observation.writes);
-    if(!Array.isArray(p.associations)||p.associations.length>sources.length)throw Error('Invalid source/unit associations');
-    const seen=new Set(),seenInput=new Set();
+    if(!Array.isArray(p.associations))throw Error('Invalid source/unit associations');
+    const seen=new Set();
     for(const a of p.associations){const i=session.inputs[a.inputIndex];
-      if(!integer(a.unitId,0xffffffff,1)||seen.has(a.unitId)||!i||seenInput.has(i.index)||i.frameEnd!==a.frameEnd||i.sha256!==a.sha256||a.frameEnd>saved.input.position||!integer(a.tstates,saved.cpu.tstates))throw Error('Invalid source/unit association');
-      seen.add(a.unitId);seenInput.add(i.index);
+      if(!integer(a.unitId,0xffffffff,1)||seen.has(a.unitId)||!i||i.frameEnd!==a.frameEnd||i.sha256!==a.sha256||a.frameEnd>saved.input.position||!integer(a.tstates,saved.cpu.tstates))throw Error('Invalid source/unit association');
+      seen.add(a.unitId);
     }
     session.machine=PerlComputer.restore(saved);session.memory=session.machine.memory;
     session.machine.options.observePhase=session.onPhase;session.associations=structuredClone(p.associations);

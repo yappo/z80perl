@@ -10,7 +10,7 @@ for(const [source,expected] of [['print 5/3;','1'],['print -5/3;','-1'],['print 
 test('generated tree and execution links use managed IDs for arithmetic and output',()=>{const r=compile('print $x+$y*$z;');assert.equal(r.compileError,0);assert.equal(r.runtimeError,0);assert.deepEqual(r.nodes.map(n=>n.kind),[53,4,4,4,9,7,2,29]);assert.equal(r.root,r.nodes.at(-1).id);const ids=new Set(r.nodes.map(n=>n.id));for(const n of r.nodes)for(const at of [4,8,12])assert.ok(!u32(n.bytes,at)||ids.has(u32(n.bytes,at)));});
 for(const source of ['print +;','(1','print 0x1;','print "\\x";'])test(`managed compiler rejects ${JSON.stringify(source)} before execution`,()=>{const r=compile(source);assert.notEqual(r.compileError,0);assert.equal(r.output,'');});
 for(const [name,budget] of [['O32_NAMESPACE',0],['O32_NAMESPACE',1],['V32_NAMESPACE',0]])test(`compiler releases partial graphs after ${budget} available ${name} identities`,()=>{const r=compile('print 1+2;',{before:set(name+'+4',budget?0x100000000-budget:0)});assert.equal(r.compileError,7);assert.equal(r.output,'');});
-test('grammar migration inventory accounts for every Bison action explicitly',()=>{const a=semanticActions();assert.equal(a.entries.length,256);assert.deepEqual(a.pending,[]);for(const name of new Set(a.entries))assert.equal(Number(a.implemented.includes(name))+Number(a.pending.includes(name)),1,name);});
+test('grammar migration inventory accounts for every Bison action explicitly',()=>{const a=semanticActions();assert.equal(a.entries.length,261);assert.deepEqual(a.pending,[]);for(const name of new Set(a.entries))assert.equal(Number(a.implemented.includes(name))+Number(a.pending.includes(name)),1,name);});
 for(const source of [
  'my $x=3; print $x;',
  'my $x; print defined $x;',

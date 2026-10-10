@@ -76,6 +76,30 @@ lexer32_eof:
     JP NZ,parser32_sticky_error
     XOR A
 lexer32_emit:
+    LD C,A
+    LD A,(CC32_USE_HEAD)
+    CP 1
+    JR Z,lexer32_use_name_token
+    CP 2
+    JR NZ,lexer32_use_token_done
+    LD A,C
+    CP TOK_INT
+    JP Z,lexer32_unsupported
+lexer32_use_token_done:
+    XOR A
+    LD (CC32_USE_HEAD),A
+    LD A,C
+    CP TOK_USE
+    JR NZ,lexer32_emit_ready
+    LD A,1
+    LD (CC32_USE_HEAD),A
+    LD A,C
+    JR lexer32_emit_ready
+lexer32_use_name_token:
+    LD A,2
+    LD (CC32_USE_HEAD),A
+    LD A,C
+lexer32_emit_ready:
     LD L,A
     LD H,0
     LD (CC32_TOKEN),HL
@@ -172,6 +196,10 @@ lexer32_word:
     CALL lexer32_scan_word
     JP C,parser32_failed
     LD A,(CC32_LEX_PREVIOUS)
+    CP TOK_USE
+    JP Z,lexer32_identifier
+    CP TOK_REQUIRE
+    JP Z,lexer32_require_word
     CP TOK_ARROW
     JP Z,lexer32_identifier
     LD A,(CC32_LEX_EXPECT_NAME)
@@ -504,6 +532,8 @@ lexer32_hopen_contexts:
     DB TOK_ARROW,TOK_DOLLAR,TOK_ATD,TOK_HASHD,TOK_HELEMVAR,TOK_STAR
 
 lexer32_keywords:
+    DB 3,TOK_USE,"use"
+    DB 7,TOK_REQUIRE,"require"
     DB 7,253,"__END__"
     DB 8,255,"__DATA__"
     DB 5,TOK_BLESS,"bless"
@@ -870,3 +900,19 @@ lexer32_ncmp:
     JP C,parser32_failed
     LD A,TOK_NCMP
     JP lexer32_emit
+
+; require accepts both a bare module name and q/qq expressions.
+lexer32_require_word:
+    LD A,(CC32_LEX_PREFIX_LENGTH)
+    CP 1
+    JR Z,lexer32_require_q
+    CP 2
+    JP NZ,lexer32_identifier
+    LD A,(CC32_LEX_PREFIX+1)
+    CP 113
+    JP NZ,lexer32_identifier
+lexer32_require_q:
+    LD A,(CC32_LEX_PREFIX)
+    CP 113
+    JP Z,lexer32_keyword
+    JP lexer32_identifier

@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 32 inspection. This follows published physical directories;
+// Read-only ABI 34 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -61,6 +61,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   unit(u32(memory.peekCpu(symbols.M32_UNIT,4)),'machine current unit');
   sv(u32(memory.peekCpu(symbols.M32_GLOBAL,4)),'machine global map');
   sv(u32(memory.peekCpu(symbols.M32_STASH,4)),'machine package registry');
+  if(symbols.M32_MODULE_PAGE!==undefined){const p=u16(memory.peekCpu(symbols.M32_MODULE_PAGE,2));if(p){const b=memory.peekPhysical(p,0,48);sv(u32(b),'machine source catalogue');buf(u32(b,32),'module pending source');buf(u32(b,36),'module pending name');sv(u32(b,40),'module pending PV');sv(u32(b,12),'module result');for(const row of vector(u32(b,4))){for(const at of [0,4,16,20,24])sv(u32(row,at),'module frame');unit(u32(row,8),'module caller unit');}const t=memory.peekPhysical(p,512,8);sv(u32(t),'module path temporary');sv(u32(t,4),'module path temporary');}}
   for(const row of vector(u32(memory.peekCpu(symbols.M32_FRAMES,4))))unit(u32(row),'machine saved unit');
  }
  for(const {id,bytes:b} of all.get('VC').values())buf(u32(b,8),`vector ${id}`);
@@ -97,6 +98,8 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
  }
  for(const {id,bytes,state:s} of contexts){
   unit(u32(bytes,4),`execution ${id}`);
+  if(symbols.X32_USE_ROOT_PAD!==undefined)sv(u32(s,symbols.X32_USE_ROOT_PAD-0xc000),`execution ${id} compile-time root pad`);
+  if(symbols.X32_REQUEST!==undefined)sv(u32(s,symbols.X32_REQUEST-0xc000),`execution ${id} module request`);
   if(symbols.X32_IV_TEMP!==undefined)sv(u32(s,symbols.X32_IV_TEMP-0xc000),`execution ${id} integer temporary`);
   for(const at of [4,0x80,0x84,0x194,0x198,0x1a0,0x280])sv(u32(s,at),`execution ${id} field ${at}`);
   if(symbols.X32_LOCALS!==undefined)for(const row of vector(u32(s,symbols.X32_LOCALS-0xc000))){buf(u32(row),`execution ${id} saved local name`);sv(u32(row,4),`execution ${id} saved local value`);}

@@ -26,7 +26,8 @@ for(const [source,code,text,line=1] of [
  assert.equal(m.cpu.getState().registers.sp,0xfffe);assert.equal(m.memory.read(0xf000),0);
  assert.deepEqual(checkBankOwnership(m.memory,s,{machineRoots:true}).problems,[]);
 });
-for(const bytes of [new Uint8Array(),Uint8Array.of(1,0,0),Uint8Array.of(1,0,0,0,3,0,0,0,65,66)])test('Z80 loader detects truncated software frame '+bytes.length,()=>{
+// kind=run, name length=1, source length=3, name A and only one source byte B.
+for(const bytes of [new Uint8Array(),Uint8Array.of(0,1,0),Uint8Array.of(0,1,0,0,0,3,0,0,0,65,66)])test('Z80 loader detects truncated software frame '+bytes.length,()=>{
  const m=new PerlComputer({memory:loadBankImage(image),input:new ByteInput(bytes),maxTstates:20_000_000,traceLimit:0}).run();
  assert.equal(m.fault,null);assert.equal(m.exitCode,36);assert.equal(Buffer.from(m.stderr).toString(),'Z80 truncated source input at case.pl line 1.\n');
  assert.equal(m.memory.mapping[8],8);

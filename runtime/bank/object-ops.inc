@@ -445,6 +445,9 @@ object32_method_class:
     RET C
     JP run32_call_value
 object32_missing_method:
+    LD A,(X32_OP+3)
+    AND 1
+    JP NZ,module32_missing_import
     LD A,MM_E_METHOD
     JP object32_failed
 
@@ -479,7 +482,7 @@ object32_caller_frame:
     OR L
     OR D
     OR E
-    JP Z,object32_caller_outside
+    JP Z,object32_caller_module
     CALL vec_length
     RET C
     LD BC,(OB32_INDEX)
@@ -490,13 +493,13 @@ object32_caller_frame:
     LD A,D
     AND E
     INC A
-    JP Z,object32_caller_outside
+    JP Z,object32_caller_module
 object32_caller_subtracted:
     LD A,H
     OR L
     OR D
     OR E
-    JP Z,object32_caller_outside
+    JP Z,object32_caller_module
     LD A,H
     OR L
     DEC HL
@@ -509,6 +512,7 @@ object32_caller_index:
     LD DE,(X32_CALLS+2)
     CALL vec_read
     RET C
+object32_caller_found:
     LD HL,VC_ITEM
     LD DE,OB32_FRAME
     LD BC,64
@@ -592,6 +596,11 @@ object32_caller_line:
     CALL sv32_make_iv
     RET C
     JP run32_push_owned
+object32_caller_module:
+    CALL module32_caller
+    RET C
+    OR A
+    JP NZ,object32_caller_found
 object32_caller_outside:
     LD A,(OB32_MODE)
     OR A

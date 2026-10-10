@@ -58,6 +58,53 @@ pad32_prepare_next:
 pad32_prepare_done:
     XOR A
     RET
+
+; Parsing may add bindings after a compile-time use has created this pad.
+; Preserve existing SV owners and append only the new layout suffix.
+pad32_extend:
+    CALL pad32_load
+    RET C
+    LD HL,(PD32_LAYOUT)
+    LD DE,(PD32_LAYOUT+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    CALL vec_length
+    RET C
+    LD (PD32_LAYOUT_LENGTH),HL
+    LD (PD32_LAYOUT_LENGTH+2),DE
+    LD HL,(C32_VECTOR)
+    LD DE,(C32_VECTOR+2)
+    CALL vec_length
+    RET C
+    LD (PD32_LAYOUT_INDEX),HL
+    LD (PD32_LAYOUT_INDEX+2),DE
+    LD BC,(PD32_LAYOUT_LENGTH)
+    OR A
+    SBC HL,BC
+    EX DE,HL
+    LD BC,(PD32_LAYOUT_LENGTH+2)
+    SBC HL,BC
+    JR C,pad32_extend_grow
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    JP mm_range
+pad32_extend_grow:
+    LD HL,PD32_LAYOUT_LENGTH
+    LD DE,VC_COUNT
+    LD BC,4
+    LDIR
+    LD HL,(C32_VECTOR)
+    LD DE,(C32_VECTOR+2)
+    CALL vec_resize
+    RET C
+    JP pad32_prepare_next
+
 ; Active OP slot, validated against the binding ID. Returns the same scratch
 ; contract as pad32_find. Only the indexed lookup replaces its linear scan.
 pad32_op_find:

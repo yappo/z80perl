@@ -65,7 +65,7 @@ machine32_initialize:
     LDIR
     LD HL,0x5038
     LD (0xE000),HL
-    LD HL,26
+    LD HL,34
     LD (0xE002),HL
     POP HL
     CALL mm_init
@@ -97,6 +97,8 @@ machine32_initialize:
     JR C,machine32_initialize_failed
     LD (M32_FRAMES),HL
     LD (M32_FRAMES+2),DE
+    CALL module32_init_globals
+    RET C
     XOR A
     RET
 machine32_initialize_failed:
@@ -117,10 +119,28 @@ machine32_initialize_failed:
 machine32_source:
     CALL input32_unit
     RET C
+    LD A,(M32_INPUT_KIND)
+    OR A
+    JP NZ,module32_register
     CALL machine32_compile
     RET C
-    JP machine32_execute
+    CP 5
+    JP Z,module32_drive
+    CALL machine32_execute
+    RET C
+    CP 5
+    JP Z,module32_drive
+    XOR A
+    RET
 machine32_compile:
+    CALL machine32_compile_new
+    RET C
+    CALL compiler32_parse
+    RET C
+    CP 5
+    RET Z
+    JP machine32_compile_finish
+machine32_compile_new:
     LD HL,(M32_EXECUTION)
     LD DE,(M32_EXECUTION+2)
     LD A,H
@@ -145,8 +165,8 @@ machine32_compile:
     RET C
     LD A,1
     CALL machine32_phase
-    CALL compiler32_parse
-    RET C
+    XOR A
+    RET
 machine32_compile_finish:
     LD HL,(M32_COMPILER)
     LD DE,(M32_COMPILER+2)
@@ -180,13 +200,32 @@ machine32_execute:
     OR D
     OR E
     JR NZ,machine32_busy
+    CALL machine32_execution_new
+    RET C
+    LD HL,(M32_EXECUTION)
+    LD DE,(M32_EXECUTION+2)
+    CALL exec32_view
+    RET C
+    LD HL,(M32_UNIT)
+    LD DE,(M32_UNIT+2)
+    CALL unit32_view
+    RET C
+    LD DE,32
+    ADD HL,DE
+    LD DE,X32_NEXT
+    LD BC,4
+    LDIR
+    CALL module32_execution_mode
+    RET C
+    JP machine32_resume
+machine32_execution_new:
     LD HL,(M32_EXECUTION)
     LD DE,(M32_EXECUTION+2)
     LD A,H
     OR L
     OR D
     OR E
-    JR NZ,machine32_busy
+    JP NZ,module32_extend_root_pad
     LD HL,(X32_GLOBAL_INPUT)
     PUSH HL
     LD HL,(X32_GLOBAL_INPUT+2)
@@ -205,12 +244,17 @@ machine32_execute:
     RET C
     LD (M32_EXECUTION),HL
     LD (M32_EXECUTION+2),DE
+    XOR A
+    RET
+machine32_resume:
     LD A,3
     CALL machine32_phase
     LD HL,(M32_EXECUTION)
     LD DE,(M32_EXECUTION+2)
     CALL exec32_run
     RET C
+    CP 5
+    RET Z
     LD A,4
     CALL machine32_phase
     XOR A
@@ -476,6 +520,8 @@ machine32_close_vector:
     LD (M32_FRAMES),HL
     LD (M32_FRAMES+2),HL
 machine32_close_global:
+    CALL module32_close
+    RET C
     LD HL,M32_STASH
     CALL sv32_clear_owner
     RET C
@@ -498,7 +544,7 @@ machine32_phase:
     OUT (0xF5),A
     RET
 
-; Read one software record: name length u32, source length u32, name bytes,
+; Read one software record: kind u8, name length u32, source length u32, name bytes,
 ; source bytes. The unit takes the buffer owners only after all reads succeed.
 input32_unit:
     LD HL,(M32_UNIT)
@@ -513,6 +559,11 @@ input32_unit:
     LD (M32_NAME+2),HL
     LD (M32_SOURCE),HL
     LD (M32_SOURCE+2),HL
+    CALL input32_byte
+    RET C
+    CP 2
+    JP NC,input32_eof
+    LD (M32_INPUT_KIND),A
     LD HL,M32_NAME_LENGTH
     LD B,8
 input32_header:

@@ -131,6 +131,8 @@ collect32_walk:
     JR Z,collect32_package
     CP 34
     JR Z,collect32_package
+    CP 100
+    JR Z,collect32_package
     CP 97
     JR Z,collect32_package
     CP 98

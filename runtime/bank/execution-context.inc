@@ -277,6 +277,12 @@ exec32_delete:
     LD HL,X32_IV_TEMP
     CALL sv32_clear_owner
     JP C,exec32_delete_return
+    LD HL,X32_USE_ROOT_PAD
+    CALL sv32_clear_owner
+    JP C,exec32_delete_return
+    LD HL,X32_REQUEST
+    CALL sv32_clear_owner
+    JP C,exec32_delete_return
     CALL call32_destroy
     JP C,exec32_delete_return
     LD HL,X32_UNIT_ID

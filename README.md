@@ -2,9 +2,9 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M25のbless・メソッド呼出し・callerを実装しました。標準入口はABI32です。** [M25契約](docs/m25-objects-caller.md)、[実施記録](docs/development/m25.md)、[現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)を参照。Z80で解析から実行まで行う。
+**require/use/importによるモジュール読込みをZ80で実装しました。標準入口はABI34です。** [M26契約](docs/m26-modules.md)、[実施記録](docs/development/m26.md)、[現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)を参照。Z80で解析から実行まで行う。
 
-my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。将来の対象は **Class::Accessor::Lite 0.08（C::A::L）**。原本はまだ動かない。M22では`(undef, my @properties)=@_`などのリスト構文を追加した。M23では名前空間とourを追加した。M24では文字列名へのCODE登録・更新とlocalを追加した。M25を`aedc9f0`へコミットし、[M26のモジュール読込み](docs/m26-modules.md)に着手中。strict/warningsは後段の目標。
+my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。将来の対象は **Class::Accessor::Lite 0.08（C::A::L）**。原本はまだ動かない。M22では`(undef, my @properties)=@_`などのリスト構文を追加した。M23では名前空間とourを追加した。M24では文字列名へのCODE登録・更新とlocalを追加した。M25を`aedc9f0`へコミットし、[M26のモジュール読込み](docs/m26-modules.md)を追加した。strict/warningsは後段の目標。
 
 ## Web console で試す
 
@@ -33,7 +33,17 @@ node tools/bank/cli.mjs examples/m21/records.pl --report build/result.json
 node tools/bank/cli.mjs first.pl second.pl --ram-pages 512 --max-tstates 5000000000
 ```
 
-同じ機械へ指定順にソースを渡す。各入力の字句解析・OP生成・実行はZ80が行い、前の単位が残したglobalやclosureを使用できる。これはrequire/useの実装ではない。詳細と保存・復帰の例は[B6契約](docs/memory-bank-b6.md)。
+同じ機械へ指定順にソースを渡す。各入力の字句解析・OP生成・実行はZ80が行い、前の単位が残したglobalやclosureを使用できる。主プログラムからrequire/useで呼ぶソースは、次のように別途登録する。詳細と保存・復帰の例は[B6契約](docs/memory-bank-b6.md)。
+
+`--module NAME=FILE`で読込み用ソースを登録する。Z80が`@INC`（初期値は`lib`）で名前を検索し、require/useされた時に解析・実行する。useのimportは主プログラムの解析中に実行される。Webのサンプル「複数モジュールとimport」でも同じ例を試せる。
+
+```sh
+node tools/bank/cli.mjs examples/m26/modules.pl \
+  --module lib/Counter.pm=examples/m26/lib/Counter.pm \
+  --module lib/Answers.pm=examples/m26/lib/Answers.pm
+```
+
+この例は`Counter:5:42`と、読み込んだ2つのパスを出力する。Webで独自のモジュールを追加するときは入力の用途を「読込み用に登録」にする。ホストのファイルを実行途中に自動探索する仕組みではなく、必要な原本を事前に渡す方式である。バージョン指定・@INCフック・strict/warningsは未対応。[M26の対応範囲](docs/m26-modules.md)を参照。
 
 ## 試験と記録
 
@@ -78,7 +88,7 @@ npm run test:bank-b6
 | M20 | `cf69518` | [リストの加工と整列](docs/development/m20.md) |
 | M21 | `c450633` | [統合検証とCPANへの接続](docs/development/m21.md) |
 | M22 | `fe5bd38` | [リスト構文と評価順](docs/development/m22.md) |
-| M26 | 着手中、未コミット | [読込みとコンパイル単位](docs/development/m26.md) |
+| M26 | POD部分`f3ad0b7`、モジュール読込みの追加は未コミット | [読込みとコンパイル単位](docs/development/m26.md) |
 | M25 | `aedc9f0`へコミット済み | [オブジェクトとcaller](docs/development/m25.md) |
 | M24 | `8d3bcc8` | [CODE登録とlocal](docs/development/m24.md) |
 | M23 | `da60b4d` | [packageとour](docs/development/m23.md) |

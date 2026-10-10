@@ -376,6 +376,15 @@ semantic32_combine:
 semantic32_program:
     CALL semantic32_first
     RET C
+    LD A,(CC32_MODULE)
+    OR A
+    JR Z,semantic32_program_ready
+    LD HL,(CC32_SEM+24)
+    LD DE,(CC32_SEM+26)
+    LD A,8
+    CALL context32_set
+    RET C
+semantic32_program_ready:
     LD HL,(CC32_UNIT_ID)
     LD DE,(CC32_UNIT_ID+2)
     CALL unit32_view

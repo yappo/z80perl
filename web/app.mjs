@@ -6,7 +6,7 @@ let metadata,ready=false,result=null,status='loading',job=0,selected=0,selectedO
 const states={loading:'準備中',ready:'実行できます',running:'実行中',paused:'一時停止',normal:'正常終了',abnormal:'異常終了',timeout:'実行上限',stopped:'停止',error:'エラー','machine-fault':'機械エラー','halt-without-exit':'終了通知なしのHALT'};
 const phases=['入力を準備','解析中','解析完了','OP実行中','単位の実行完了'];
 const samples={hello:'print "hello Z80\\n";',steps:'my $n=0;while($n<3){print ++$n,"\\n";}',error:'my $n = ;',escape:'print "one\\ntwo\\n";',closures:'sub counter { my $n=0; return sub {++$n} } my $c=counter(); print $c->(), ":", $c->();',die:"die 'hello'"};
-const opNames = ['?', 'CONST', 'PRINT', 'PADSV', 'GVSV', 'DECLARE', 'SASSIGN', 'ADD', 'SUBTRACT', 'MULTIPLY', 'DIVIDE', 'POSITIVE', 'NEGATE', 'INC', 'DEC', 'ENTER', 'LEAVE', 'EQ', 'NE', 'LT', 'LE', 'GT', 'GE', 'COND_EXPR', 'NULL', 'WARN', 'DIE', 'CONCAT', 'INTERPOLATE', 'DISCARD', 'ENTERSUB', 'RETURN', 'LEAVESUB', 'ANONCODE', 'CALLREF', 'AND', 'OR', 'DOR', 'NOT', 'DEFINED', 'NCMP', 'SEQ', 'SNE', 'SLT', 'SLE', 'SGT', 'SGE', 'SCMP', 'SELECT', 'JOIN', 'AV', 'AELEM', 'ALAST', 'MARK', 'LIST', 'AVREF', 'LVALUE', 'STORE', 'LASSIGN', 'FREEZE', 'APUSH', 'APOP', 'DUP', 'SCALAR', 'WANTARRAY', 'LOOP_ENTER', 'ITER', 'LOOP_EXIT', 'LOOP_CONTROL', 'HV', 'HELEM', 'HVREF', 'KEYS', 'VALUES', 'EXISTS', 'DELETE', 'RV2SV', 'RV2AV', 'RV2HV', 'REFGEN', 'ANONAV', 'ANONHV', 'REF', 'AELEM_REF', 'HELEM_REF', 'CODEREF', 'EXISTS_REF', 'DELETE_REF', 'LENGTH', 'INDEX', 'SUBSTR', 'STRING_JOIN', 'LIST_ENTER', 'LIST_STEP', 'LIST_CAPTURE', 'DRAFT_IV', 'GLOB', 'BLESS', 'METHOD', 'CALLER'];
+const opNames = ['?', 'CONST', 'PRINT', 'PADSV', 'GVSV', 'DECLARE', 'SASSIGN', 'ADD', 'SUBTRACT', 'MULTIPLY', 'DIVIDE', 'POSITIVE', 'NEGATE', 'INC', 'DEC', 'ENTER', 'LEAVE', 'EQ', 'NE', 'LT', 'LE', 'GT', 'GE', 'COND_EXPR', 'NULL', 'WARN', 'DIE', 'CONCAT', 'INTERPOLATE', 'DISCARD', 'ENTERSUB', 'RETURN', 'LEAVESUB', 'ANONCODE', 'CALLREF', 'AND', 'OR', 'DOR', 'NOT', 'DEFINED', 'NCMP', 'SEQ', 'SNE', 'SLT', 'SLE', 'SGT', 'SGE', 'SCMP', 'SELECT', 'JOIN', 'AV', 'AELEM', 'ALAST', 'MARK', 'LIST', 'AVREF', 'LVALUE', 'STORE', 'LASSIGN', 'FREEZE', 'APUSH', 'APOP', 'DUP', 'SCALAR', 'WANTARRAY', 'LOOP_ENTER', 'ITER', 'LOOP_EXIT', 'LOOP_CONTROL', 'HV', 'HELEM', 'HVREF', 'KEYS', 'VALUES', 'EXISTS', 'DELETE', 'RV2SV', 'RV2AV', 'RV2HV', 'REFGEN', 'ANONAV', 'ANONHV', 'REF', 'AELEM_REF', 'HELEM_REF', 'CODEREF', 'EXISTS_REF', 'DELETE_REF', 'LENGTH', 'INDEX', 'SUBSTR', 'STRING_JOIN', 'LIST_ENTER', 'LIST_STEP', 'LIST_CAPTURE', 'DRAFT_IV', 'GLOB', 'BLESS', 'METHOD', 'CALLER', 'REQUIRE'];
 const opName=op=>opNames[op?.kind]??'?';
 const valueName=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB'];
 const spaceName={U32:'コンパイル単位',O32:'OP',V32:'SV',VC:'可変長vector',BF:'byteバッファ',B32:'変数の名前',FN32:'関数情報',T32:'ソース位置',X32:'実行文脈',CC32:'解析文脈'};
@@ -25,7 +25,7 @@ function controls(){
   $('save').disabled=active||!result?.snapshot.available;
   $('export').disabled=!result;$('raw-read').disabled=!result;
   $('restore-file').disabled=!ready||active;
-  for(const id of ['sample','source-select','source-name','source-add','source-remove','source-files','ram-pages','max-tstates'])$(id).disabled=locked;
+  for(const id of ['sample','source-select','source-name','source-kind','source-add','source-remove','source-files','ram-pages','max-tstates'])$(id).disabled=locked;
   $('source').readOnly=locked;
   $('source-remove').disabled||=sources.length<2;
   text('status',states[status]??status);$('status-dot').className='status-dot '+status;
@@ -40,18 +40,19 @@ function gutter(){
 }
 function sourceEditor(){
   $('source-select').replaceChildren(...sources.map((s,i)=>{const o=el('option',`${i+1}. ${s.name}`);o.value=i;return o;}));$('source-select').value=selected;
-  $('source-name').value=sources[selected].name;$('source').value=decoder.decode(sources[selected].bytes);$('source').scrollTop=0;sourceInfo();
+  $('source-kind').value=sources[selected].kind??'run';$('source-name').value=sources[selected].name;$('source').value=decoder.decode(sources[selected].bytes);$('source').scrollTop=0;sourceInfo();
 }
 function sourceInfo(){text('source-size',`${number(sources[selected].bytes.length)} bytes · 全 ${number(sources.reduce((n,s)=>n+s.bytes.length,0))} bytes / ${sources.length} 入力`);gutter();controls();}
 function invalidate(){result=null;status='ready';selectedOp=null;view={};clearError();render();}
 $('source').addEventListener('input',()=>{sources[selected].bytes=encoder.encode($('source').value);invalidate();sourceInfo();});
 $('source').addEventListener('scroll',gutter);
+$('source-kind').addEventListener('change',()=>{sources[selected].kind=$('source-kind').value;invalidate();sourceInfo();});
 $('source-name').addEventListener('input',()=>{sources[selected].name=$('source-name').value;$('source-select').options[selected].textContent=`${selected+1}. ${sources[selected].name}`;invalidate();});
 $('source-select').addEventListener('change',()=>{selected=Number($('source-select').value);sourceEditor();});
 $('source-add').addEventListener('click',()=>{sources.push({name:`source-${sources.length+1}.pl`,bytes:new Uint8Array()});selected=sources.length-1;invalidate();sourceEditor();});
 $('source-remove').addEventListener('click',()=>{if(sources.length<2)return;sources.splice(selected,1);selected=Math.min(selected,sources.length-1);invalidate();sourceEditor();});
 $('source-files').addEventListener('change',async()=>{try{const list=await Promise.all([...$('source-files').files].map(async f=>({name:f.name,bytes:new Uint8Array(await f.arrayBuffer())})));sources.push(...list);selected=sources.length-1;invalidate();sourceEditor();$('source-files').value='';}catch(e){showError(e.message);}});
-$('sample').addEventListener('change',()=>{sources[selected].bytes=encoder.encode(samples[$('sample').value]);invalidate();sourceEditor();});
+$('sample').addEventListener('change',()=>{if($('sample').value==='modules'){sources=metadata.moduleExample.map(s=>({name:s.name,kind:s.kind,bytes:encoder.encode(s.text)}));selected=0;invalidate();sourceEditor();return;}sources[selected].bytes=encoder.encode(samples[$('sample').value]);invalidate();sourceEditor();});
 for(const id of ['ram-pages','max-tstates'])$(id).addEventListener('change',invalidate);
 function execute(mode){
   clearError();
@@ -102,7 +103,8 @@ function render(){
   for(const [id,v] of [['parser',c?.parser],['value',x?.values]]){text(id+'-bytes',v?`${number(v.length*v.width)} / ${number(v.capacity*v.width)} B`:'—');$(id+'-meter').max=Math.max(1,(v?.capacity??0)*(v?.width??0));$(id+'-meter').value=(v?.length??0)*(v?.width??0);}
   text('stack-values',x?.values?.rows.map(row=>'#'+read32(row)).join(' · ')||'空 / 未観測');
   rowTable('bank-rows',(r?.windows??[]).map(w=>[`${hex(w.address)}–${hex(w.address+4095)}`,hex(w.page),w.bytes.map(b=>b.toString(16).padStart(2,'0')).join(' ')]));
-  text('input-state',r?[`FIFO: ${number(r.input.position)} / ${number(r.input.length)} B`,...r.input.sources.map(i=>`${i.index+1}. ${i.name} · ${number(i.length)} B\n   sha256 ${i.sha256}\n   unit ID ${r.input.associations.find(a=>a.inputIndex===i.index)?.unitId??'未解析'}`)].join('\n'):'');
+  text('input-state',r?[`FIFO: ${number(r.input.position)} / ${number(r.input.length)} B`,...r.input.sources.map(i=>`${i.index+1}. ${i.name} · ${i.kind==='module'?'読込み用':'実行用'} · ${number(i.length)} B\n   sha256 ${i.sha256}\n   unit ID ${r.input.associations.filter(a=>a.inputIndex===i.index).map(a=>a.unitId).join(', ')||(i.kind==='module'?'登録済み・未解析':'未解析')}`)].join('\n'):'');
+  text('module-state',r?.modules?[`登録済みモジュール: ${r.modules.entries.length} 件`,...r.modules.entries.map(m=>`  ${m.name} · ${number(m.length)} B`),`読込みの入れ子: ${r.modules.frames?.length??'?'} 件`,...(r.modules.frames?.rows??[]).map((f,i)=>`  ${i+1}. 呼出元 unit #${read32(f,8)} / OP #${read32(f,12)}`)].join('\n'):'登録済みモジュールはありません。');
   const raw=r?.rawMemory,rawLines=[];if(raw){rawLines.push(raw.kind==='cpu'?`CPU ${hex(raw.address)}`:`physical page ${hex(raw.page)} + ${hex(raw.offset,3)}`);for(let i=0;i<raw.bytes.length;i+=16)rawLines.push(hex((raw.address??raw.offset)+i,raw.kind==='cpu'?4:3)+'  '+raw.bytes.slice(i,i+16).map(b=>b.toString(16).padStart(2,'0')).join(' '));}text('raw-memory',rawLines.join('\n'));
   for(const id of ['calls','loops','closures','variables'])$(id+'-panel').hidden=false;
   text('calls-state',x?[`execution ID ${x.id} / physical page ${hex(x.page)} / @_ SV #${x.arguments}`,
@@ -122,13 +124,13 @@ function render(){
   $('phase-history').replaceChildren(...(r?.phases??[]).slice(-30).map(p=>el('li',`${phases[p.phase]??p.phase} @ ${number(p.tstates)} T`)));
   renderTree();gutter();if(r?.fault)showError(r.fault);
 }
-$('export').addEventListener('click',()=>{if(!result)return;showRecord('z80perl-observation.json',JSON.stringify({observation:result,sources:sources.map(s=>({name:s.name,bytes:[...s.bytes]}))},null,2)+'\n','実行記録 · JSON','読取り専用の観測記録です。再開するには「機械を保存」を使ってください。');});
+$('export').addEventListener('click',()=>{if(!result)return;showRecord('z80perl-observation.json',JSON.stringify({observation:result,sources:sources.map(s=>({name:s.name,kind:s.kind??'run',bytes:[...s.bytes]}))},null,2)+'\n','実行記録 · JSON','読取り専用の観測記録です。再開するには「機械を保存」を使ってください。');});
 $('close-record').addEventListener('click',()=>$('record-dialog').close());
 $('copy-record').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('record-json').value);text('copy-status','コピーしました。');}catch{$('record-json').focus();$('record-json').select();text('copy-status','選択したJSONをコピーしてください。');}});
 worker.onmessage=({data})=>{
   if(data.type==='ready'){metadata=data.metadata;ready=true;status='ready';text('stage-label','ABI '+metadata.abi);text('stage-description','バンク付き実行環境');text('build-label',`Perl ${metadata.perl} · ${metadata.imageSha256.slice(0,12)}`);
     samples.integration=metadata.integrationExample;samples.list=metadata.example;samples.listSyntax=metadata.listSyntaxExample;samples.packages=metadata.packageExample;samples.symbols=metadata.symbolsExample;samples.objects=metadata.objectExample;
-    for(const [key,name] of [['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ'],['packages','package と our'],['symbols','CODE登録とlocal'],['objects','オブジェクトとメソッド']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
+    for(const [key,name] of [['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ'],['packages','package と our'],['symbols','CODE登録とlocal'],['objects','オブジェクトとメソッド'],['modules','複数モジュールとimport']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
   if(data.job!==job)return;
   if(data.type==='snapshot'){result=data.result;status=result.status;render();}
   else if(data.type==='restored'){sources=data.sources;selected=0;$('ram-pages').value=data.ramPages;$('max-tstates').value=data.maxTstates;sourceEditor();}

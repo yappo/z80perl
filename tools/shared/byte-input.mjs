@@ -22,16 +22,19 @@ export class ByteInput {
 }
 
 // Software framing consumed by the Z80 loader, not by the FIFO device:
-// u32 little-endian name length, u32 source length, then those two byte strings.
+// kind u8 (0=run, 1=module), u32 LE name/source lengths, then both byte strings.
 export function encodeSources(sources) {
   if (!Array.isArray(sources)) throw Error('Expected named byte sources');
   const frames = sources.map(source => {
     if (typeof source?.name !== 'string' || !(source.bytes instanceof Uint8Array)) throw Error('Source requires a name and Uint8Array');
+    const kind=source.kind??'run';
+    if(!['run','module'].includes(kind))throw Error('Unknown source kind');
     const name = new TextEncoder().encode(source.name), bytes = source.bytes;
     if (name.length > 0xffffffff || bytes.length > 0xffffffff) throw Error('Source length exceeds u32');
-    const frame = new Uint8Array(8 + name.length + bytes.length), view = new DataView(frame.buffer);
-    view.setUint32(0, name.length, true); view.setUint32(4, bytes.length, true);
-    frame.set(name, 8); frame.set(bytes, 8 + name.length); return frame;
+    const frame = new Uint8Array(9 + name.length + bytes.length), view = new DataView(frame.buffer);
+    frame[0]=Number(kind==='module');
+    view.setUint32(1, name.length, true); view.setUint32(5, bytes.length, true);
+    frame.set(name, 9); frame.set(bytes, 9 + name.length); return frame;
   });
   const result = new Uint8Array(frames.reduce((n, frame) => n + frame.length, 0));
   let at = 0; for (const frame of frames) { result.set(frame, at); at += frame.length; }

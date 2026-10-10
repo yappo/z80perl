@@ -51,10 +51,23 @@ compiler32_event:
 compiler32_reduce:
     CALL semantic32_dispatch
     RET C
-    JP parser32_reduce_done
+    CALL parser32_reduce_done
+    RET C
+    LD HL,(CC32_REQUEST)
+    LD DE,(CC32_REQUEST+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    LD A,5
+    OR A
+    RET
 compiler32_parse:
     CALL compiler32_step
     RET C
+    CP 5
+    RET Z
     CP 3
     JR NZ,compiler32_parse
     XOR A

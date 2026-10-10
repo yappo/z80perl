@@ -8,6 +8,21 @@ M32_KIND EQU 0xE7D0
 M32_FLAGS EQU 0xE7D1
 M32_FUNCTION_NAME EQU 0xE7D4
 machine32_diagnostic:
+    LD HL,(M32_MODULE_PAGE)
+    LD A,H
+    OR L
+    JR Z,machine32_diagnostic_current
+    CALL exec32_mapping
+    PUSH HL
+    CALL module32_map
+    LD A,(ML32_DIAG_DONE)
+    POP HL
+    PUSH AF
+    CALL exec32_map
+    POP AF
+    OR A
+    RET NZ
+machine32_diagnostic_current:
     LD A,(M32_ERROR)
     CP MM_E_DIE
     RET Z
@@ -26,6 +41,9 @@ machine32_diagnostic:
     LD DE,M32_OWNER
     LD BC,4
     LDIR
+    LD A,(M32_PHASE)
+    CP 1
+    JR Z,machine32_compile_location
     LD HL,(M32_EXECUTION)
     LD DE,(M32_EXECUTION+2)
     LD A,H
@@ -130,7 +148,7 @@ machine32_format_error:
     LD A,MM_E_UNSUPPORTED
 machine32_status_message:
     LD HL,machine32_internal_text
-    CP 39
+    CP 42
     JR NC,machine32_message
     ADD A,A
     LD E,A
@@ -211,6 +229,13 @@ machine32_messages:
     DW machine32_parser_text,machine32_syntax_text,machine32_internal_text,machine32_lexical_text
     DW machine32_unsupported_text,machine32_internal_text,machine32_internal_text,machine32_internal_text
     DW machine32_input_text,machine32_method_text,machine32_object_text
+    DW machine32_missing_module_text,machine32_false_module_text,machine32_reload_text
+machine32_missing_module_text:
+    DB "Can't locate requested module in @INC",0
+machine32_false_module_text:
+    DB "Module did not return a true value",0
+machine32_reload_text:
+    DB "Attempt to reload failed module aborted",0
 machine32_method_text:
     DB "Z80 undefined method",0
 machine32_object_text:

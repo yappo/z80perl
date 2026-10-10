@@ -7,13 +7,14 @@ try{
   for(let i=0;i<args.length;i++){
     const a=args[i];
     if(a==='--help'){
-      console.log('Usage: node tools/bank/cli.mjs [--ram-pages N] [--max-tstates N] [--report FILE] [-e SOURCE | FILE ...]\n       [--compile | --op | --boundary | --tstate] [--save FILE] [--restore FILE]\nInputs are named byte sources in argument order. -e uses case.pl. Output goes to stdout/stderr.\n--report saves read-only observation. With a pause mode, --save advances to the next supported instruction boundary.\n--restore resumes a saved machine; do not combine with sources, RAM or T-state configuration.\nDefault: 256 RAM pages, '+DEFAULT_TSTATES+' T-states.');process.exit(0);
+      console.log('Usage: node tools/bank/cli.mjs [--ram-pages N] [--max-tstates N] [--report FILE] [-e SOURCE | FILE ...]\n       [--compile | --op | --boundary | --tstate] [--save FILE] [--restore FILE]\nInputs are named byte sources in argument order. --module NAME=FILE registers original bytes before running inputs. -e uses case.pl. Output goes to stdout/stderr.\n--report saves read-only observation. With a pause mode, --save advances to the next supported instruction boundary.\n--restore resumes a saved machine; do not combine with sources, RAM or T-state configuration.\nDefault: 256 RAM pages, '+DEFAULT_TSTATES+' T-states.');process.exit(0);
     }else if(a==='--ram-pages'){options.ramPages=Number(take(i));i++;}
     else if(a==='--max-tstates'){options.maxTstates=Number(take(i));i++;}
     else if(a==='--report'){report=take(i);i++;}
     else if(a==='--save'){save=take(i);i++;}
     else if(a==='--restore'){restore=take(i);i++;}
     else if(['--compile','--op','--boundary','--tstate'].includes(a))mode=a.slice(2);
+    else if(a==='--module'){const spec=take(i),at=spec.indexOf('=');if(at<1||at===spec.length-1)throw Error('--module expects NAME=FILE');sources.push({name:spec.slice(0,at),bytes:fs.readFileSync(spec.slice(at+1)),kind:'module'});i++;}
     else if(a==='-e'){sources.push({name:'case.pl',bytes:Buffer.from(take(i))});i++;}
     else if(a.startsWith('-'))throw Error('Unknown option: '+a);
     else sources.push({name:a,bytes:fs.readFileSync(a)});

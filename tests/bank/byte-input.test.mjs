@@ -15,9 +15,15 @@ test('byte input snapshot owns detached bytes, restores cursor, and reset rewind
  r.reset();assert.equal(r.input(0xe0),1);
  for(const change of [s=>s.version=2,s=>s.position=-1,s=>s.position=3,s=>s.position=0.5,s=>s.bytes=[1,2]]){const s=d.snapshot();change(s);assert.throws(()=>ByteInput.restore(s));}
 });
-test('named input framing contains only byte lengths and original source bytes',()=>{
+test('named input framing contains the source role, byte lengths and original bytes',()=>{
  const bytes=Uint8Array.of(35,255,10),packed=encodeSources([{name:'a.pl',bytes},{name:'',bytes:new Uint8Array()}]);
- assert.deepEqual([...packed],[4,0,0,0,3,0,0,0,97,46,112,108,35,255,10,0,0,0,0,0,0,0,0]);
+ assert.deepEqual([...packed],[0,4,0,0,0,3,0,0,0,97,46,112,108,35,255,10,0,0,0,0,0,0,0,0,0]);
  assert.equal(bytes[1],255);assert.deepEqual(encodeSources([]),new Uint8Array());
  assert.throws(()=>encodeSources([{name:'a',bytes:[1]}]));
+});
+
+test('module input tags raw bytes without interpreting source',()=>{
+ const bytes=Uint8Array.of(255,0,65);const packed=encodeSources([{name:'X',kind:'module',bytes}]);
+ assert.deepEqual([...packed],[1,1,0,0,0,3,0,0,0,88,255,0,65]);
+ assert.throws(()=>encodeSources([{name:'X',kind:'other',bytes}]),/Unknown source kind/);
 });

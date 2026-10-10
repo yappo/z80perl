@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Bounded, read-only display of ABI 32. A CPU pause can interrupt a four-byte
+// Bounded, read-only display of ABI 34. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;
@@ -88,6 +88,8 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
   const root=name=>u32(resident(s[name],4));
   const initialized=machine.phases.length>0;
   const roots=initialized?Object.fromEntries(['M32_UNIT','M32_COMPILER','M32_EXECUTION','M32_GLOBAL','M32_STASH','M32_FRAMES'].map(n=>[n,root(n)])):{};
+  const modulePage=initialized&&s.M32_MODULE_PAGE!==undefined?u16(resident(s.M32_MODULE_PAGE,2)):0;
+  const modules=modulePage?attempt(()=>{const b=view.read(modulePage,0,48),catalogueId=u32(b),r=record('V32',catalogueId),v=r?vector(u32(r.bytes,8)):null;return {page:modulePage,catalogueId,frames:vector(u32(b,4)),resultId:u32(b,12),error:b[17],diagnosticWritten:!!b[18],entries:(v?.rows??[]).map(row=>{const x=Uint8Array.from(row),name=buffer(u32(x)),sv=record('V32',u32(x,4)),source=sv?buffer(u32(sv.bytes,8)):null;return {name:name?text(name.bytes):'?',sourceId:sv?u32(sv.bytes,8):null,length:source?.length??null};}),truncated:v?.truncated??false};}):null;
   const units=[];let selectedUnit=null,ops=[],values=[],functions=[],namespaces=[],buffers=[],vectors=[],execution=null,compiler=null;
   if(initialized){
     const scanned=view.scan('U32');
@@ -102,7 +104,7 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
     const x=context('X32',roots.M32_EXECUTION),c=context('CC32',roots.M32_COMPILER);
     if(x){const b=x.bytes,svList=id=>{const r=record('V32',id);return r?vector(u32(r.bytes,8)):null;};
       execution={id:x.id,page:x.page,unit:u32(b),currentOp:u32(b,8),nextOp:u32(b,12),busy:b[20],error:b[22],pad:u32(b,0x80),global:u32(b,0x84),arguments:u32(b,0x198),cv:u32(b,0x194),
-        values:svList(u32(b,4)),calls:vector(u32(b,0x190)),loops:vector(u32(b,0x2a8)),locals:vector(u32(b,s.X32_LOCALS-0xc000)),scopes:vector(u32(b,0x88)),marks:vector(u32(b,0xa0))};
+        moduleRequest:u32(b,0x810),moduleMode:!!b[0x814],values:svList(u32(b,4)),calls:vector(u32(b,0x190)),loops:vector(u32(b,0x2a8)),locals:vector(u32(b,s.X32_LOCALS-0xc000)),scopes:vector(u32(b,0x88)),marks:vector(u32(b,0xa0))};
       execution.sorts=(execution.loops?.rows??[]).flatMap(row=>{
         const frame=Uint8Array.from(row),stateId=u32(frame,60);
         if((frame[16]&11)!==10||!stateId||s.PM32_BYTES===undefined)return [];
@@ -147,7 +149,7 @@ export function observeBank(machine,image,{unitId=null,raw=null,...limits}={}){
       vectorUsedBytes:rows.reduce((n,v)=>n+(v.items?.length??0)*(v.items?.width??0),0),
       vectorCapacityBytes:rows.reduce((n,v)=>n+(v.items?.capacity??0)*(v.items?.width??0),0)};
   });
-  return {initialized,roots,units,selectedUnit,ops,values,functions,namespaces,buffers,vectors,valueKinds,execution,compiler,
+  return {initialized,roots,modules,units,selectedUnit,ops,values,functions,namespaces,buffers,vectors,valueKinds,execution,compiler,
     issues:[...view.issues],observationBudget:view.stats(),rawMemory,
     pc:locateCode(image,memory,state.registers.pc),
     windows:memory.mapping.map((page,i)=>({address:i*4096,page,bytes:[...memory.peekPhysical(page,0,16)]})),
