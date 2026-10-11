@@ -78,7 +78,13 @@ fold32_bare_token:
     RET C
     LD A,(FN32_CACHE+24)
     AND 2
+    JR NZ,fold32_bare_constant
+    LD A,(FN32_CACHE+24)
+    AND 8
     JP Z,lexer32_unsupported
+    LD A,TOK_BARECALL
+    JP lexer32_emit
+fold32_bare_constant:
     LD A,TOK_CONSTSUB
     JP lexer32_emit
 

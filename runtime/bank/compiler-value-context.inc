@@ -73,6 +73,18 @@ context32_next:
     CP 6
     JP NC,context32_argument
     LD A,(CC32_TREE_CACHE)
+    CP 112
+    JP Z,context32_flags
+    CP 111
+    JP Z,context32_repeat
+    CP 107
+    JP Z,context32_flags
+    CP 109
+    JP Z,context32_flags
+    CP 108
+    JP Z,context32_flags
+    CP 105
+    JP Z,context32_do
     CP 101
     JP Z,context32_call
     CP 98
@@ -128,10 +140,14 @@ context32_push:
     CALL compiler_work32_push
     POP IY
     RET
-context32_call:
+context32_call_write:
     LD A,(CC32_CONTEXT_MODE)
     LD (CC32_TREE_CACHE+2),A
-    JR context32_write_next
+    JP context32_write
+context32_call:
+    CALL context32_call_write
+    JP C,context32_failed
+    JP context32_next
 context32_list_block:
     LD A,(CC32_TREE_CACHE+2)
     AND 239
@@ -292,6 +308,10 @@ context32_sem:
 ; are deliberately not traversed as targets.
 context32_lvalue:
     LD A,(CC32_TREE_CACHE)
+    CP 107
+    JP Z,context32_slice_target
+    CP 108
+    JP Z,context32_slice_target
     CP 96
     JP Z,context32_glob_target
     CP 1
@@ -393,6 +413,12 @@ context32_lvalue_list:
 ; foreach form: an existing indexed value is writable before iteration.
 context32_argument:
     LD A,(CC32_TREE_CACHE)
+    CP 107
+    JP Z,context32_slice_argument
+    CP 109
+    JP Z,context32_list_slice_argument
+    CP 108
+    JP Z,context32_slice_argument
     CP 3
     JP Z,context32_lvalue_scalar
     CP 4
@@ -487,6 +513,8 @@ context32_substr_writable:
 CC32_CONTEXT_LAST EQU 0xC388
 context32_tail:
     LD A,(CC32_TREE_CACHE)
+    CP 104
+    JP Z,context32_do_expression
     CP 29
     JR Z,context32_tail_expression
     CP 65
@@ -501,6 +529,8 @@ context32_tail:
     AND 4
     JP NZ,context32_next
     LD A,(CC32_CONTEXT_MODE)
+    CP 11
+    JP NC,context32_branches
     CP 8
     JP Z,context32_branches
     LD A,(CC32_TREE_CACHE+2)
@@ -520,6 +550,9 @@ context32_tail_loop:
     JP C,context32_failed
     JP context32_next
 context32_tail_expression:
+    LD A,(CC32_CONTEXT_MODE)
+    CP 11
+    JP NC,context32_do_expression
     LD A,(CC32_CONTEXT_MODE)
     CP 8
     JR Z,context32_tail_sub_expression
@@ -551,6 +584,9 @@ context32_tail_expression_mode:
     JP C,context32_failed
     JP context32_next
 context32_tail_block:
+    LD A,(CC32_CONTEXT_MODE)
+    CP 11
+    JR NC,context32_tail_block_children
     LD A,(CC32_CONTEXT_MODE)
     CP 8
     JR Z,context32_tail_block_children
@@ -602,6 +638,9 @@ context32_tail_found:
     JP context32_next
 context32_tail_warn:
     LD A,(CC32_CONTEXT_MODE)
+    CP 11
+    JP NC,context32_next
+    LD A,(CC32_CONTEXT_MODE)
     CP 8
     JP Z,context32_next
     LD A,(CC32_TREE_CACHE+2)
@@ -609,6 +648,9 @@ context32_tail_warn:
     LD (CC32_TREE_CACHE+2),A
     JP context32_write_next
 context32_tail_unspecified:
+    LD A,(CC32_CONTEXT_MODE)
+    CP 11
+    JP NC,context32_next
     LD A,(CC32_CONTEXT_MODE)
     CP 8
     JP Z,context32_next

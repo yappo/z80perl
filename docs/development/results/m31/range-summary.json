@@ -1,0 +1,45 @@
+{
+  "abi": 39,
+  "imageSha256": "bc65e3aa57dc42ed505d460d1ee28fa6e2b10e3eda752f0f5201b6cf377f809d",
+  "romPages": 56,
+  "residentBytes": 8051,
+  "status": "M31 implementation and verification complete; awaiting user review; not committed",
+  "referencePerl": "5.44.0",
+  "tests": {
+    "passed": 464,
+    "failed": 0,
+    "scope": "M31, context, folding, reference/scalar/call operations, folding ownership, observation, Worker and kernel placement",
+    "log": "build/m31/flip-final-tests-3.log"
+  },
+  "rangeTestsIncluded": {
+    "fixedPerlCases": 32,
+    "saveRestore": 3,
+    "everyOpOwnership": 1,
+    "allocationFailure": 4,
+    "passed": 40
+  },
+  "previousAttempt": {
+    "passed": 463,
+    "failed": 1,
+    "reason": "Non-capturing anonymous CV prototypes must share range state",
+    "log": "build/m31/flip-final-tests-2.log"
+  },
+  "standardWebImageMatched": true,
+  "browser": {
+    "source": "my $x=1;\nmy $r=($x .. $x);\nprint $r, \":\", $r+2, \"\\n\";",
+    "stdout": "1E0:3\n",
+    "stderr": "",
+    "exitCode": 0,
+    "tstates": 4169521,
+    "rangeFlipFlopLocationShown": true,
+    "screenshot": "build/m31/range-web.png"
+  },
+  "capacity": "Long 601-constant and 260-END tests were verified on ABI38, retained in summary.json, and not rerun for scalar range changes",
+  "limits": [
+    "16-bit signed IV and counter wrap",
+    "ASCII",
+    "No implicit string-to-number conversion",
+    "File I/O does not yet update $.",
+    "Standalone ellipsis statement is separate and not implemented"
+  ]
+}

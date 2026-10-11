@@ -177,7 +177,14 @@ run32_logic_test:
     XOR 1
 run32_logic_or:
     OR A
+    JR NZ,run32_logic_selected
+    LD A,(X32_OP+2)
+    AND 16
     RET Z
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    JP run32_push_borrowed
+run32_logic_selected:
     LD HL,(X32_LEFT)
     LD DE,(X32_LEFT+2)
     CALL run32_push_borrowed

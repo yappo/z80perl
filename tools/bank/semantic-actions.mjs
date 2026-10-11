@@ -2,6 +2,14 @@ import fs from 'node:fs';
 // Build-time correspondence with grammar actions. Every not-yet-ported
 // action reports a checked error; no action silently becomes a no-op.
 const direct={
+ m31_do:"do",m31_range:"range",m31_range3:"range3",
+ m31_bare_arguments:"bare_arguments",m31_aand:"aand",m31_aor:"aor",m31_ador:"ador",
+ m31_ref_slice_base:"ref_slice_base",m31_href_slice_base:"href_slice_base",m31_array_slice:"array_slice",m31_hash_slice:"hash_slice",
+ m31_list_slice_base:"list_slice_base",m31_list_slice:"list_slice",
+ m31_parenthesized:"parenthesized",m31_repeat:"repeat",
+ m31_local_aslice:"local_aslice",m31_local_hslice:"local_hslice",m31_local_aelem:"local_aelem",
+ m31_aslice:"aslice",m31_hslice:"hslice",
+ m31_for_open:"for_open",m31_cfor:"cfor",m31_cfor_init:"cfor_init",m31_condition_true:"condition_true",m31_header_default:"header_open_default",
  m30_local_element:"local_element",
  m28_eval:"eval",m28_die_empty:"die_empty",
  m29_no:"no",m29_phase:"phase",
@@ -15,7 +23,7 @@ const unary={m3_action_negate:12,m13_action_not:38,m13_action_defined:39};
 const update={m14_action_preinc:[13,8,1],m14_action_predec:[14,8,1],m14_action_postinc:[13,10,0],m14_action_postdec:[14,10,0]};
 const control={m16_last:0,m16_next:1,m16_redo:2};
 const short={m13_action_and:35,m13_action_or:36,m13_action_dor:37};
-const compound={m14_action_aadd:7,m14_action_asub:8,m14_action_amul:9,m14_action_adiv:10,m14_action_acat:27};
+const compound={m31_arepeat:111,m14_action_aadd:7,m14_action_asub:8,m14_action_amul:9,m14_action_adiv:10,m14_action_acat:27};
 direct.m13_action_select='select';
 Object.assign(direct,{m14_action_comma:'comma',m14_action_empty:'empty_expression',m14_action_scalar:'scalar',m10_action_print_empty:'print_empty',m6_action_warn:'warn',m6_action_die:'die'});
 Object.assign(direct,{m14_action_parent_assign:'parent_assign',m14_action_my_item:'my_item',m14_action_my_more:'my_more',m14_action_my_list:'my_list'});

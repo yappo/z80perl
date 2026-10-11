@@ -131,6 +131,10 @@ collect32_walk:
     CALL collect32_push
     RET C
     LD A,(CC32_GC_CACHE)
+    CP 113
+    JR Z,collect32_package
+    CP 114
+    JR Z,collect32_package
     CP 30
     JR Z,collect32_package
     CP 34

@@ -71,7 +71,7 @@ local32_created:
     OR D
     OR E
     JR NZ,local32_vector
-    LD BC,16
+    LD BC,32
     CALL vec_new
     JP C,local32_failed
     LD (X32_LOCALS),HL
@@ -88,6 +88,22 @@ local32_vector:
     LD HL,0
     LD (VC_ITEM+12),HL
     LD (VC_ITEM+14),HL
+    LD (VC_ITEM+16),HL
+    LD (VC_ITEM+18),HL
+    LD (VC_ITEM+20),HL
+    LD (VC_ITEM+22),HL
+    LD (VC_ITEM+24),HL
+    LD (VC_ITEM+26),HL
+    LD (VC_ITEM+28),HL
+    LD (VC_ITEM+30),HL
+    LD A,(LC32_KIND)
+    CP 32
+    JR NZ,local32_record_ready
+    LD HL,LC32_ARRAY_INDEX
+    LD DE,VC_ITEM+12
+    LD BC,8
+    LDIR
+local32_record_ready:
     LD HL,(X32_LOCALS)
     LD DE,(X32_LOCALS+2)
     CALL vec_append
@@ -103,6 +119,8 @@ local32_vector:
     LD (LC32_OLD),HL
     LD (LC32_OLD+2),HL
     LD A,(LC32_KIND)
+    CP 32
+    JP Z,local32_install_array
     CP 16
     JP Z,local32_install_hash
     LD A,(LC32_KIND)
@@ -229,7 +247,7 @@ local32_last_index:
     OR L
     OR D
     OR E
-    JR Z,local32_restore_arguments
+    JP Z,local32_restore_nokey
     LD HL,(H32_VALUE)
     LD DE,(H32_VALUE+2)
     LD A,H

@@ -723,54 +723,18 @@ module32_caller_next:
     POP DE
     LD (ML32_CALL_VECTOR),HL
     LD (ML32_CALL_VECTOR+2),DE
-    LD A,H
-    OR L
-    OR D
-    OR E
-    CALL NZ,vec_length
+    PUSH DE
+    PUSH HL
+    LD HL,ML32_CALL_DEPTH
+    LD DE,CR32_DEPTH
+    LD BC,4
+    LDIR
+    POP HL
+    POP DE
+    CALL caller32_real_frame
     JP C,module32_runtime_return
-    LD BC,(ML32_CALL_DEPTH)
     OR A
-    SBC HL,BC
-    EX DE,HL
-    LD BC,(ML32_CALL_DEPTH+2)
-    SBC HL,BC
-    EX DE,HL
-    JR C,module32_caller_beyond
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JR Z,module32_caller_boundary
-    LD A,H
-    OR L
-    DEC HL
-    JR NZ,module32_caller_local_index
-    DEC DE
-module32_caller_local_index:
-    LD (VC_INDEX),HL
-    LD (VC_INDEX+2),DE
-    LD HL,(ML32_CALL_VECTOR)
-    LD DE,(ML32_CALL_VECTOR+2)
-    CALL vec_read
-    JP C,module32_runtime_return
-    LD A,1
-    OR A
-    JP module32_runtime_return
-module32_caller_beyond:
-    ; count-depth is negative: negate to obtain the remaining depth.
-    XOR A
-    SUB L
-    LD L,A
-    LD A,0
-    SBC A,H
-    LD H,A
-    LD A,0
-    SBC A,E
-    LD E,A
-    LD A,0
-    SBC A,D
-    LD D,A
+    JP NZ,module32_runtime_return
 module32_caller_boundary:
     PUSH DE
     PUSH HL

@@ -6,7 +6,7 @@
 ; binding-metadata-vector16, function-metadata-vector20, source-buffer24,
 ; source-name-buffer28, entry-OP32, root-OP36, flags40,
 ; last-completed-function44 (borrowed), pad-layout48, stash-registry SV52,
-; reserved56..63.
+; range-state pad SV56, reserved60..63.
 ; OP32 follows the B0 layout, except +28 is the unit's owning vector slot.
 ; Location32: unit ID, line, byte position, byte column, hints (all u32),
 ; warning state20 and hint hash24 (reserved for M40/M41), reserved28.
@@ -259,6 +259,10 @@ unit32_destroy_functions:
     CALL unit32_destroy_records
     RET C
 unit32_destroy_source:
+    LD HL,(U32_DROP_CACHE+56)
+    LD DE,(U32_DROP_CACHE+58)
+    CALL sv32_release
+    RET C
     LD HL,(U32_DROP_CACHE+52)
     LD DE,(U32_DROP_CACHE+54)
     CALL sv32_release

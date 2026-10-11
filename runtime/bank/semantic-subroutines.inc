@@ -138,15 +138,25 @@ LD DE,CC32_NODE+16
 LD BC,4
 LDIR
 JP semantic32_leaf
+semantic32_bare_arguments:
+LD BC,1
+JR semantic32_call_index
 semantic32_call:
+LD BC,2
+semantic32_call_index:
+PUSH BC
 CALL semantic32_first
+POP BC
 RET C
+PUSH BC
 LD HL,(CC32_SEM)
 LD DE,(CC32_SEM+2)
 XOR A
 CALL compiler32_function
+POP BC
 RET C
-LD HL,2
+LD H,B
+LD L,C
 CALL semantic32_rhs
 RET C
 LD HL,0

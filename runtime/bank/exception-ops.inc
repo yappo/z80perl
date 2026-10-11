@@ -21,7 +21,9 @@ exception32_enter:
     CALL call32_context
     RET C
     LD (X32_CALL_WANT),A
-    CALL exception32_clear_error
+    LD A,(X32_OP)
+    CP 105
+    CALL NZ,exception32_clear_error
     RET C
     LD HL,(X32_SCOPES)
     LD DE,(X32_SCOPES+2)
@@ -88,7 +90,12 @@ exception32_have_calls:
     RET C
     CALL call32_top
     RET C
+    LD A,(X32_OP)
+    CP 105
     LD A,1
+    JR NZ,exception32_kind_ready
+    LD A,6
+exception32_kind_ready:
     LD (VC_ITEM+60),A
     XOR A
     LD (VC_ITEM+62),A
@@ -116,6 +123,12 @@ exception32_have_calls:
     LD DE,X32_NEXT
     LD BC,4
     LDIR
+    XOR A
+    LD (X32_UNSPECIFIED),A
+    LD (X32_LAST_SINGLE),A
+    LD A,(X32_OP)
+    CP 105
+    RET Z
     LD A,(X32_CALL_WANT)
     LD (X32_WANT),A
     XOR A
@@ -161,6 +174,9 @@ exception32_scope_loop:
     RET C
     JR exception32_scope_loop
 exception32_scope_done:
+    LD A,(X32_CALL_CACHE+60)
+    CP 6
+    JR Z,exception32_do_restored
     LD HL,EX32_DEPTH
     CALL exception32_decrement
     LD HL,X32_EVAL_COUNT
@@ -174,6 +190,9 @@ exception32_decrement_byte:
     INC HL
     DJNZ exception32_decrement_byte
     JP run32_binding_bad
+exception32_do_restored:
+    XOR A
+    RET
 ; Assign through the scalar slot, preserving references and local semantics.
 exception32_store_error:
     CALL exception32_error_slot
@@ -397,8 +416,11 @@ exception32_unwind:
     CALL call32_top
     RET C
     LD A,(VC_ITEM+60)
+    CP 6
+    JR Z,exception32_unwind_do
     OR A
     JR NZ,exception32_found
+exception32_unwind_do:
     CALL call32_restore
     RET C
     JR exception32_unwind

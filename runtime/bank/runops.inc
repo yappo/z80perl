@@ -111,7 +111,7 @@ run32_next:
     LD A,L
     OR A
     JR Z,run32_bad_op
-    CP 104
+    CP 115
     JR NC,run32_bad_op
     DEC A
     LD L,A
@@ -204,6 +204,13 @@ exec32_prior_error:
     JR exec32_run_restore
 
 run32_cleanup:
+    LD HL,X32_SLICE_BASE
+    CALL run32_clear_owner
+    RET C
+    LD HL,X32_SLICE_INPUT
+    CALL run32_clear_owner
+    RET C
+run32_cleanup_values:
     LD HL,X32_LEFT
     CALL run32_clear_owner
     RET C
@@ -341,6 +348,29 @@ run32_handlers:
     DW run32_unported,run32_gate_glob,run32_gate_bless,run32_gate_method,run32_gate_caller,run32_gate_require
 
     DW run32_gate_eval,run32_gate_endeval,run32_gate_phase
+    DW run32_gate_do_capture,run32_gate_do,run32_gate_do_leave
+    DW run32_gate_slice,run32_gate_slice,run32_gate_slice,run32_gate_slice_base,run32_gate_repeat
+    DW run32_gate_range
+    DW run32_gate_flip
+    DW run32_gate_flop
+run32_gate_range:
+    JP flip32_range
+run32_gate_flip:
+    JP flip32_left
+run32_gate_flop:
+    JP flip32_right
+run32_gate_repeat:
+    JP repeat32_run
+run32_gate_slice_base:
+    JP slice32_base
+run32_gate_slice:
+    JP slice32_run
+run32_gate_do_capture:
+    JP do32_capture
+run32_gate_do:
+    JP exception32_enter
+run32_gate_do_leave:
+    JP do32_leave
 run32_gate_phase:
     JP run32_phase
 run32_gate_eval:

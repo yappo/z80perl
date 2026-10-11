@@ -290,6 +290,10 @@ run32_element_container:
     LD DE,0
     JP run32_push_borrowed
 run32_element_alias:
+    LD A,(X32_OP+2)
+    AND 16
+    CALL NZ,local32_array_element
+    RET C
     LD HL,X32_ELEMENT_INDEX
     LD DE,L32_INDEX
     LD BC,4

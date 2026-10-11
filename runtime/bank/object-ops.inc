@@ -470,42 +470,16 @@ object32_caller_depth:
     JP NZ,object32_caller_outside
     LD (OB32_INDEX),HL
 object32_caller_frame:
+    LD HL,(OB32_INDEX)
+    LD (CR32_DEPTH),HL
+    LD HL,0
+    LD (CR32_DEPTH+2),HL
     LD HL,(X32_CALLS)
     LD DE,(X32_CALLS+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JP Z,object32_caller_module
-    CALL vec_length
+    CALL caller32_real_frame
     RET C
-    LD BC,(OB32_INDEX)
     OR A
-    SBC HL,BC
-    JR NC,object32_caller_subtracted
-    DEC DE
-    LD A,D
-    AND E
-    INC A
     JP Z,object32_caller_module
-object32_caller_subtracted:
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JP Z,object32_caller_module
-    LD A,H
-    OR L
-    DEC HL
-    JR NZ,object32_caller_index
-    DEC DE
-object32_caller_index:
-    LD (VC_INDEX),HL
-    LD (VC_INDEX+2),DE
-    LD HL,(X32_CALLS)
-    LD DE,(X32_CALLS+2)
-    CALL vec_read
-    RET C
 object32_caller_found:
     LD HL,VC_ITEM
     LD DE,OB32_FRAME

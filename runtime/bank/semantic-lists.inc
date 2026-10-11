@@ -2,6 +2,7 @@
 ; aux caches its execution tail. Both are full-width OP IDs.
 CC32_LIST_CACHE EQU 0xC3A0
 CC32_OUTPUT_KIND EQU 0xC3C0
+CC32_LIST_EXTENDING EQU 0xC3C1
 semantic32_comma:
 CALL semantic32_first
 RET C
@@ -9,6 +10,8 @@ LD HL,2
 CALL semantic32_right
 RET C
 semantic32_combine_list:
+XOR A
+LD (CC32_LIST_EXTENDING),A
 LD HL,(CC32_SEM+8)
 LD DE,(CC32_SEM+10)
 CALL op32_view
@@ -53,6 +56,19 @@ CALL semantic32_wrap_list
 RET C
 JR semantic32_list_tail
 semantic32_list_extend:
+; Earlier children already have scalar-comma context. Only the previous
+; last child changes to void and the new last child needs scalar context.
+LD A,1
+LD (CC32_LIST_EXTENDING),A
+LD HL,(CC32_LIST_CACHE+16)
+LD DE,(CC32_LIST_CACHE+18)
+CALL context32_set
+RET C
+LD HL,(CC32_RIGHT+8)
+LD DE,(CC32_RIGHT+10)
+XOR A
+CALL context32_set
+RET C
 LD HL,CC32_RIGHT
 LD DE,CC32_EDGE_VALUE
 LD BC,4
@@ -99,6 +115,9 @@ LD DE,(CC32_SEM+8+2)
 LD A,24
 CALL semantic32_edge
 RET C
+LD A,(CC32_LIST_EXTENDING)
+OR A
+RET NZ
 XOR A
 JP context32_sem
 semantic32_wrap_list:
@@ -174,6 +193,18 @@ semantic32_discard_build:
     CALL op32_view
     RET C
     LD A,(HL)
+    CP 112
+    JP Z,semantic32_discard_marked
+    CP 111
+    JP Z,semantic32_discard_marked
+    CP 107
+    JP Z,semantic32_discard_marked
+    CP 109
+    JP Z,semantic32_discard_marked
+    CP 108
+    JP Z,semantic32_discard_marked
+    CP 105
+    JR Z,semantic32_discard_marked
     CP 101
     JR Z,semantic32_discard_marked
     CP 30

@@ -3,7 +3,25 @@
 semantic32_refgen:
 CALL semantic32_second
 RET C
+; scalar(EXPR) is an explicit single-value reference target, including
+; temporary range results. Preserve aliases inside it using argument mode;
+; do not treat the expression itself as an assignment destination.
+LD HL,(CC32_SEM+8)
+LD DE,(CC32_SEM+10)
+CALL op32_view
+RET C
+LD A,(HL)
+CP 63
+JR NZ,semantic32_refgen_lvalue
+LD DE,8
+ADD HL,DE
+CALL named32_read_id
+LD A,6
+CALL context32_set
+JR semantic32_refgen_ready
+semantic32_refgen_lvalue:
 CALL semantic32_lvalue
+semantic32_refgen_ready:
 RET C
 LD A,79
 JP semantic32_reference_append

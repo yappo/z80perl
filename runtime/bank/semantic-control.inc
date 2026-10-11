@@ -310,6 +310,8 @@ semantic32_post_mode:
     LD DE,CC32_THEN
     LD BC,28
     LDIR
+    CALL semantic32_do_postcheck
+    RET C
     LD HL,CC32_ELSE
     LD DE,CC32_ELSE+1
     LD BC,27
@@ -506,7 +508,12 @@ semantic32_while_links:
     LD A,(CC32_CONTROL_MODE)
     AND 2
     LD (CC32_NODE+2),A
+    LD A,(CC32_CONTROL_MODE)
+    AND 8
     LD HL,CC32_CONDITION
+    JR Z,semantic32_loop_initial_ready
+    LD HL,CC32_THEN
+semantic32_loop_initial_ready:
     LD DE,CC32_NODE+4
     LD BC,4
     LDIR
@@ -514,7 +521,12 @@ semantic32_while_links:
     LD DE,CC32_NODE+8
     LD BC,4
     LDIR
+    LD A,(CC32_CONTROL_MODE)
+    AND 4
     LD HL,CC32_CONDITION
+    JR Z,semantic32_while_next_ready
+    LD HL,CC32_CFOR_UPDATE
+semantic32_while_next_ready:
     LD DE,CC32_NODE+16
     LD BC,4
     LDIR

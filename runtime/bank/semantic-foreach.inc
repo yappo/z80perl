@@ -25,6 +25,7 @@ CALL semantic32_foreach_arguments
 RET C
 CALL scope32_enter
 RET C
+semantic32_for_scope_ready:
 LD A,(CC32_FOR_MODE)
 OR A
 JR Z,semantic32_for_default
@@ -245,3 +246,13 @@ LD (CC32_SEM+20),HL
 LD (CC32_SEM+22),HL
 XOR A
 RET
+
+semantic32_header_open_default:
+XOR A
+LD (CC32_FOR_MODE),A
+LD HL,1
+CALL semantic32_rhs
+RET C
+CALL semantic32_foreach_arguments
+RET C
+JP semantic32_for_scope_ready

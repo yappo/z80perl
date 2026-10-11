@@ -1,0 +1,38 @@
+import {reference} from './reference.mjs';
+export {reference};
+export const cases=[
+ ['flip-closure-no-captures','sub make{return sub{$_[0]..$_[1]}}my $a=make();my $b=make();print "[",scalar($a->(1,0)),"]", "[",scalar($b->(0,0)),"]", "[",scalar($a->(0,1)),"]";'],
+ ['flip-begin','sub f{$_[0]..$_[1]}BEGIN{print scalar f(1,0)}print ":",scalar f(0,1);'],
+ ['flip-two-ops','sub f{my $a=($_[0]..$_[1]);my $b=($_[2]...$_[3]);print "[",$a,":",$b,"]"}f(1,0,0,0);f(0,1,1,1);f(0,0,0,1);'],
+ ['flip-nested','for(my $i=0;$i<5;$i++){my $r=(($i==1 .. $i==2) ... ($i==3 .. $i==4));print "[",$r,"]"}'],
+ ['flip-do-context','sub f{do{$_[0]..$_[1]}}print scalar f(1,0),":",join(",",f(2,4)),":",scalar f(0,1);'],
+ ['flip-copy-update','my $a=1;my $r=($a..$a);my $s=$r;$s++;print $r,":",$s,":",($r eq "1E0"),":",($r==1);'],
+ ['scalar-reference-alias','my $x=2;my $r=\\scalar($x);$$r=7;print $x;my $n=\\scalar(2+3);print $$n;'],
+
+ ['flip-argument-write','sub f{print "[",$_[0],"]";$_[0]=7}for(my $i=0;$i<4;$i++){f(scalar($i==1 .. $i==3))}'],
+ ['flip-result-refs','my @a;for(my $i=0;$i<4;$i++){push @a,\\scalar($i==1 .. $i==3)}for(@a){print $$_,":"}'],
+ ['flip-endpoint-die','my $i=0;for(1..4){eval{my $r=(++$i==1 .. do{die "x\\n" if $i==1;1});print $r};print $@;$i++}'],
+ ['flip-endpoint-want','sub left{print defined(wantarray)?(wantarray?"L":"S"):"V";1}sub right{print defined(wantarray)?(wantarray?"L":"S"):"V";2}print left()..right();print scalar(left()...right());'],
+ ['flip-line-default','print scalar(0..0),":",defined($.)?"D":"U";'],
+ ['flip-constant-sub','sub left(){2}for(my $i=0;$i<4;$i++){$.=$i;print scalar(left()..(1+2)),":"}'],
+
+ ['flip-basic','for(my $i=0;$i<6;$i++){my $r=($i==1 .. $i==3);print "[",$r,"]";}'],
+ ['flip-three','for(my $i=0;$i<6;$i++){my $r=($i==1 ... $i==3);print "[",$r,"]";}'],
+ ['flip-same','for(my $i=0;$i<4;$i++){my $r=($i==1 .. $i==1);my $s=($i==1 ... $i==1);print "[",$r,":",$s,"]";}'],
+ ['flip-short','my $a=0;my $b=0;for(my $i=0;$i<6;$i++){my $r=(++$a==2 .. ++$b==3);print "[",$r,":",$a,":",$b,"]";}'],
+ ['flip-short-three','my $a=0;my $b=0;for(my $i=0;$i<6;$i++){my $r=(++$a==2 ... ++$b==3);print "[",$r,":",$a,":",$b,"]";}'],
+ ['flip-numeric','my $a=1;my $r=($a .. $a);my $s=$r;print $r,":",$r+2,":",length($r),":",$s;'],
+ ['flip-counter-copy','my @a;for(my $i=0;$i<5;$i++){my $r=($i==1 .. $i==3);push @a,$r}print join(":",@a);'],
+ ['flip-return-context','sub f{$_[0]..$_[1]}print scalar f(1,0),":",scalar f(0,1),":",join(",",f(2,4)),":",scalar f(0,0);'],
+ ['flip-recursive','sub f{my $n=shift;my $r=($n==1 .. $n==4);print $n,":",$r,";";if($n<4){f($n+1)}}f(1);f(2);'],
+ ['flip-closures','sub make{my $x=0;return sub{++$x==1 .. $x==3}}my $a=make();my $b=make();print scalar($a->()),":",scalar($a->()),":",scalar($b->());'],
+ ['flip-line','for(my $i=0;$i<6;$i++){$.=$i;my $r=(1..3);print "[",$r,"]"}'],
+ ['flip-line-three','for(my $i=0;$i<6;$i++){$.=$i;my $r=(1...1);print "[",$r,"]"}'],
+ ['flip-folded-line','for(my $i=0;$i<5;$i++){$.=$i;my $r=((1+1)..(2+1));print "[",$r,"]"}'],
+ ['flip-line-local','$.=3;{local $.=2;my $r=(2..2);print $r}print ":",$.;'],
+ ['flip-line-package','package A;$.=2;my $r=(2..2);print $r;package B;print ":",$.;'],
+ ['flip-restart','for(my $i=0;$i<6;$i++){my $r=($i==1||$i==4 .. $i==2||$i==5);print "[",$r,"]"}'],
+ ['flip-eval','for(my $i=0;$i<4;$i++){my $r=eval{$i==1 .. $i==2};print "[",$r,"]"}'],
+ ['flip-void','my $a=0;my $b=0;for(my $i=0;$i<4;$i++){(++$a==1 .. ++$b==3)}print $a,":",$b;'],
+ ['flip-list','print join(":",1..3),";",join(":",1...3);'],
+];

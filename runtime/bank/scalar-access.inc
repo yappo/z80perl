@@ -198,6 +198,13 @@ scalar32_magnitude:
     LD (S32_STARTED),A
     LD DE,1
     CALL scalar32_digit
+    LD A,(S32_CACHE+1)
+    AND 2
+    JR Z,scalar32_local_done
+    LD A,69
+    CALL scalar32_byte
+    LD A,48
+    CALL scalar32_byte
     JR scalar32_local_done
 scalar32_digit:
     LD C,48

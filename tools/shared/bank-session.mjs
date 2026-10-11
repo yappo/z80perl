@@ -19,7 +19,7 @@ export function snapshotBoundary(machine){
 }
 
 async function prepare(metadata,imageText,sources,options){
-  if(metadata?.version!==SESSION_VERSION||metadata.machine!=='perl-computer'||metadata.abi!==37||typeof imageText!=='string')throw Error('Unsupported machine/metadata/ABI');
+  if(metadata?.version!==SESSION_VERSION||metadata.machine!=='perl-computer'||metadata.abi!==39||typeof imageText!=='string')throw Error('Unsupported machine/metadata/ABI');
   if(await sha256(imageText)!==metadata.imageSha256)throw Error('Runtime image SHA-256 mismatch');
   const image=JSON.parse(imageText);
   if(!image.kernel||image.kernel.minimumRamPages!==17||image.abi!==metadata.abi)throw Error('Unsupported runtime configuration');
@@ -107,7 +107,7 @@ export class ExecutionSession {
     const machine=this.machine.snapshot();
     machine.memory.pages=machine.memory.pages.map(p=>({...p,bytes:hex(p.bytes)}));
     machine.input.bytes=hex(machine.input.bytes);machine.observation.writes=[...machine.observation.writes];
-    const payload={version:SESSION_VERSION,machineVersion:3,abi:37,imageSha256:this.metadata.imageSha256,
+    const payload={version:SESSION_VERSION,machineVersion:3,abi:39,imageSha256:this.metadata.imageSha256,
       options:this.options,sources:this.inputs.map(i=>({name:i.name,kind:i.kind,bytes:hex(i.bytes),sha256:i.sha256})),
       associations:structuredClone(this.associations),machine};
     const data=JSON.stringify(payload);
@@ -117,7 +117,7 @@ export class ExecutionSession {
     const envelope=JSON.parse(savedText);
     if(envelope?.format!=='z80perl-machine-snapshot'||envelope.version!==SESSION_VERSION||typeof envelope.data!=='string'||await sha256(envelope.data)!==envelope.sha256)throw Error('Invalid snapshot envelope or SHA-256');
     const p=JSON.parse(envelope.data);
-    if(p.version!==SESSION_VERSION||p.machineVersion!==3||p.abi!==37||p.imageSha256!==metadata.imageSha256||!Array.isArray(p.sources))throw Error('Snapshot machine/image/ABI mismatch');
+    if(p.version!==SESSION_VERSION||p.machineVersion!==3||p.abi!==39||p.imageSha256!==metadata.imageSha256||!Array.isArray(p.sources))throw Error('Snapshot machine/image/ABI mismatch');
     const sources=p.sources.map(s=>({name:s.name,kind:s.kind,bytes:unhex(s.bytes)}));
     const session=await ExecutionSession.create(metadata,imageText,sources,p.options??{});
     if(session.inputs.some((i,n)=>i.sha256!==p.sources[n].sha256))throw Error('Snapshot source hash mismatch');

@@ -128,6 +128,10 @@ LD DE,(CC32_SEM+10)
 CALL op32_view
 RET C
 LD A,(HL)
+CP 107
+JR Z,semantic32_assign_list
+CP 108
+JR Z,semantic32_assign_list
 CP 50
 JR Z,semantic32_assign_list
 CP 54

@@ -196,6 +196,31 @@ lexer32_leading_name:
     LD A,58
     JP lexer32_operator
 lexer32_word:
+    CALL source32_peek
+    CP 120
+    JR NZ,lexer32_word_scan
+    CALL lexer32_ahead
+    CP 48
+    JR C,lexer32_word_scan
+    CP 58
+    JR NC,lexer32_word_scan
+    LD A,(CC32_LEX_PREVIOUS)
+    LD HL,lexer32_repeat_contexts
+    LD B,lexer32_repeat_contexts_end-lexer32_repeat_contexts
+lexer32_repeat_scan:
+    CP (HL)
+    JR Z,lexer32_repeat_compact
+    INC HL
+    DJNZ lexer32_repeat_scan
+    JR lexer32_word_scan
+lexer32_repeat_compact:
+    CALL source32_take
+    LD A,TOK_REPEAT
+    JP lexer32_emit
+lexer32_repeat_contexts:
+    DB TOK_RPAREN,TOK_RBRACKET,TOK_RBRACE,TOK_INT,TOK_STRING,TOK_VAR,TOK_AVAR,TOK_HVAR,TOK_QEND
+lexer32_repeat_contexts_end:
+lexer32_word_scan:
     CALL lexer32_scan_word
     JP C,parser32_failed
     LD A,(CC32_LEX_PREVIOUS)
@@ -292,6 +317,16 @@ lexer32_keyword_missing:
     JP NZ,lexer32_identifier
     JP lexer32_general_word
 lexer32_keyword_emit:
+    CP TOK_REPEAT
+    JR NZ,lexer32_keyword_regular
+    CALL source32_peek
+    CP 61
+    LD A,TOK_REPEAT
+    JP NZ,lexer32_emit
+    CALL source32_take
+    LD A,TOK_AREPEAT
+    JP lexer32_emit
+lexer32_keyword_regular:
     CP TOK_BEGIN
     JR C,lexer32_keyword_ordinary
     CP TOK_END+1
@@ -413,7 +448,19 @@ lexer32_integer_suffix:
     CALL source32_peek
     JR C,lexer32_integer_ready
     CP 46
-    JP Z,lexer32_unsupported
+    JR NZ,lexer32_integer_word_suffix
+    CALL lexer32_ahead
+    CP 46
+    JP NZ,lexer32_unsupported
+    JR lexer32_integer_ready
+lexer32_integer_word_suffix:
+    CP 120
+    JR NZ,lexer32_integer_suffix_word
+    LD A,(CC32_LEX_LEADING_ZERO)
+    OR A
+    JP NZ,lexer32_unsupported
+    JR lexer32_integer_ready
+lexer32_integer_suffix_word:
     CALL lexer32_is_word
     JP C,lexer32_unsupported
 lexer32_integer_ready:
@@ -449,6 +496,8 @@ lexer32_sigil:
     JR Z,lexer32_deref
     CP 123
     JR Z,lexer32_deref
+    CP 46
+    JP Z,lexer32_exception_name
     CP 64
     JP Z,lexer32_exception_name
     CP 35
@@ -470,6 +519,8 @@ lexer32_variable_scan:
     CALL lexer32_scan_word
     JP C,parser32_failed
     LD A,(CC32_LEX_KIND)
+    CP TOK_AVAR
+    JR Z,lexer32_slice_variable
     CP TOK_VAR
     JR NZ,lexer32_variable_value
     CALL lexer32_trivia
@@ -479,6 +530,16 @@ lexer32_variable_scan:
     CALL source32_peek
     CP 123
     LD A,TOK_HELEMVAR
+    JR NZ,lexer32_variable_value
+    JR lexer32_variable_kind
+lexer32_slice_variable:
+    CALL lexer32_trivia
+    CP 91
+    LD A,TOK_ASLICE
+    JR Z,lexer32_variable_kind
+    CALL source32_peek
+    CP 123
+    LD A,TOK_HSLICE
     JR NZ,lexer32_variable_value
 lexer32_variable_kind:
     LD (CC32_LEX_KIND),A
@@ -491,8 +552,10 @@ lexer32_exception_name:
     JP NZ,lexer32_unsupported
     CALL lexer32_clear
     RET C
+    CALL source32_peek
+    PUSH AF
     CALL source32_take
-    LD A,64
+    POP AF
     CALL lexer32_append
     RET C
     LD A,TOK_VAR
@@ -546,7 +609,7 @@ lexer32_hash_context_scan:
     INC HL
     DJNZ lexer32_hash_context_scan
     LD HL,lexer32_hopen_contexts
-    LD B,6
+    LD B,lexer32_hopen_contexts_end-lexer32_hopen_contexts
 lexer32_hopen_context_scan:
     CP (HL)
     JR Z,lexer32_hopen
@@ -578,9 +641,12 @@ lexer32_hash_contexts:
     DB TOK_QUESTION,TOK_COLON,TOK_OR,TOK_DOR,TOK_AND,TOK_PRINT,TOK_PRINTP
 lexer32_hash_contexts_end:
 lexer32_hopen_contexts:
-    DB TOK_ARROW,TOK_DOLLAR,TOK_ATD,TOK_HASHD,TOK_HELEMVAR,TOK_STAR
+    DB TOK_ARROW,TOK_DOLLAR,TOK_ATD,TOK_HASHD,TOK_HELEMVAR,TOK_STAR,TOK_HSLICE
+lexer32_hopen_contexts_end:
 
 lexer32_keywords:
+    DB 1,TOK_REPEAT,"x"
+    DB 2,TOK_DO,"do"
     DB 4,TOK_EVAL,"eval"
     DB 3,TOK_USE,"use"
     DB 2,TOK_NO,"no"
@@ -894,7 +960,7 @@ lexer32_pair_47_47:
     JP C,parser32_failed
     CALL source32_peek
     CP 61
-    JP Z,lexer32_unsupported
+    JP Z,lexer32_assign_ador
     LD A,TOK_DOR
     JP lexer32_emit
 lexer32_pair_61_61:
@@ -930,7 +996,7 @@ lexer32_pair_38_38:
     JP C,parser32_failed
     CALL source32_peek
     CP 61
-    JP Z,lexer32_unsupported
+    JP Z,lexer32_assign_aand
     LD A,TOK_AND
     JP lexer32_emit
 lexer32_pair_124_124:
@@ -938,13 +1004,20 @@ lexer32_pair_124_124:
     JP C,parser32_failed
     CALL source32_peek
     CP 61
-    JP Z,lexer32_unsupported
+    JP Z,lexer32_assign_aor
     LD A,TOK_OR
     JP lexer32_emit
 lexer32_pair_42_42:
     JP lexer32_unsupported
 lexer32_pair_46_46:
-    JP lexer32_unsupported
+    CALL source32_take
+    CALL source32_peek
+    CP 46
+    LD A,TOK_RANGE
+    JP NZ,lexer32_emit
+    CALL source32_take
+    LD A,TOK_RANGE3
+    JP lexer32_emit
 lexer32_pair_60_60:
     JP lexer32_unsupported
 lexer32_pair_62_62:
@@ -980,3 +1053,21 @@ lexer32_phase_keywords:
     DB 4,TOK_INIT,"INIT"
     DB 3,TOK_END,"END"
     DB 0
+
+lexer32_assign_ador:
+    CALL source32_take
+    JP C,parser32_failed
+    LD A,TOK_ADOR
+    JP lexer32_emit
+
+lexer32_assign_aand:
+    CALL source32_take
+    JP C,parser32_failed
+    LD A,TOK_AAND
+    JP lexer32_emit
+
+lexer32_assign_aor:
+    CALL source32_take
+    JP C,parser32_failed
+    LD A,TOK_AOR
+    JP lexer32_emit

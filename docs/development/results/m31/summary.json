@@ -1,0 +1,60 @@
+{
+  "abi": 38,
+  "imageSha256": "350a20edf4fd52a4e91ebc23738163907d4317ddb4ebe4d824d44f4606988747",
+  "romPages": 54,
+  "residentBytes": 8051,
+  "status": "scalar range scope awaiting user decision",
+  "tests": [
+    {
+      "name": "M31, folding, M22 lists",
+      "passed": 245
+    },
+    {
+      "name": "existing contexts",
+      "passed": 57
+    },
+    {
+      "name": "observation and Worker",
+      "passed": 10
+    },
+    {
+      "name": "ROM kernel",
+      "passed": 4
+    },
+    {
+      "name": "explicit capacity",
+      "passed": 2
+    }
+  ],
+  "fixedPerlCases": 83,
+  "referencePerl": "5.44.0",
+  "capacity": {
+    "constants601": {
+      "sourceSha256": "c65e96cf62dd3d1e7e42af35ef380570e49f4a546544a289dad3e1c38381833c",
+      "tstates": 161050083,
+      "stdout": "600:1:600",
+      "stderr": "",
+      "exitCode": 0,
+      "termination": "normal",
+      "provenance": "Reconstructed from the M22 expression shape and recorded 2349-byte length; original hash equality not established."
+    },
+    "end260": {
+      "previousTstates": 3646479825,
+      "tstates": 1084695952,
+      "blocks": 260,
+      "ramPages": 256,
+      "sameSource": true,
+      "registeredCountChecked": true,
+      "allReleased": true
+    }
+  },
+  "browser": {
+    "sample": "examples/m31/basic-syntax.pl",
+    "tstates": 28961195,
+    "exitCode": 0,
+    "stdout": "5,2,1\nitem2,item0\ncount=5:2\n--------\na,b,a,b\nready\n",
+    "stderr": ""
+  },
+  "rebuildImageMatched": true,
+  "historicalStage": "ABI38 results before scalar range approval; superseded by range-summary.json without changing these measurements"
+}

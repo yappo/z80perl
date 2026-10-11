@@ -89,6 +89,23 @@ run32_pack_return:
     CALL call32_copy
     JR run32_pack_owned
 run32_pack_argument:
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,run32_pack_argument_present
+    ; A value-list undef is a value, not a writable hole in the new AV.
+    CALL sv32_new
+    RET C
+    PUSH DE
+    PUSH HL
+    LD HL,(V32_FRESH_VIEW)
+    INC HL
+    LD (HL),128
+    POP HL
+    POP DE
+    JR run32_pack_owned
+run32_pack_argument_present:
     PUSH DE
     PUSH HL
     CALL sv32_view

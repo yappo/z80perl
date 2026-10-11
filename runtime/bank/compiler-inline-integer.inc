@@ -90,11 +90,16 @@ draft32_binary_result:
     LD DE,(CC32_SEM+10)
     CALL op32_view
     RET C
+    CALL draft32_dirty
+    RET C
     LD (HL),O32_DRAFT_IV
     INC HL
     LD (HL),0
     INC HL
     LD (HL),64
+    INC HL
+    RES 6,(HL)
+    DEC HL
     LD DE,14
     ADD HL,DE
     LD BC,(CC32_INLINE_VALUE)
@@ -110,3 +115,28 @@ draft32_binary_result:
     LD BC,4
     LDIR
     JP semantic32_result
+
+; A previously prepared leaf can become a private integer draft again.
+; Move the materialization frontier back to its owning vector slot.
+draft32_dirty:
+    PUSH HL
+    LD DE,28
+    ADD HL,DE
+    CALL named32_read_id
+    PUSH DE
+    PUSH HL
+    LD BC,(CC32_PREPARED_OPS)
+    OR A
+    SBC HL,BC
+    EX DE,HL
+    LD BC,(CC32_PREPARED_OPS+2)
+    SBC HL,BC
+    POP HL
+    POP DE
+    JR NC,draft32_dirty_done
+    LD (CC32_PREPARED_OPS),HL
+    LD (CC32_PREPARED_OPS+2),DE
+draft32_dirty_done:
+    POP HL
+    XOR A
+    RET

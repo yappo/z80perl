@@ -381,6 +381,7 @@ module32_external_literal:
 CC32_USE_OPS EQU 0xC6FC
 CC32_USE_INDEX EQU 0xC9DC
 CC32_USE_COUNT EQU 0xC9E0
+CC32_PREPARED_OPS EQU 0xC9E4
 module32_prepare_fragment:
     LD HL,(CC32_UNIT_ID)
     LD DE,(CC32_UNIT_ID+2)
@@ -395,9 +396,19 @@ module32_prepare_fragment:
     RET C
     LD (CC32_USE_COUNT),HL
     LD (CC32_USE_COUNT+2),DE
-    LD HL,0
-    LD (CC32_USE_INDEX),HL
-    LD (CC32_USE_INDEX+2),HL
+    LD BC,(CC32_PREPARED_OPS)
+    OR A
+    SBC HL,BC
+    LD (CC32_USE_COUNT),HL
+    EX DE,HL
+    LD BC,(CC32_PREPARED_OPS+2)
+    SBC HL,BC
+    RET C
+    LD (CC32_USE_COUNT+2),HL
+    LD HL,CC32_PREPARED_OPS
+    LD DE,CC32_USE_INDEX
+    LD BC,4
+    LDIR
 module32_prepare_next:
     LD HL,(CC32_USE_COUNT)
     LD DE,(CC32_USE_COUNT+2)
@@ -435,8 +446,13 @@ module32_prepare_count:
     LD (CC32_USE_INDEX),HL
     LD A,H
     OR L
-    JR NZ,module32_prepare_next
+    JR NZ,module32_prepare_advance
     LD HL,(CC32_USE_INDEX+2)
     INC HL
     LD (CC32_USE_INDEX+2),HL
+module32_prepare_advance:
+    LD HL,CC32_USE_INDEX
+    LD DE,CC32_PREPARED_OPS
+    LD BC,4
+    LDIR
     JR module32_prepare_next

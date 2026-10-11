@@ -311,6 +311,13 @@ call32_capture_loop:
     LD DE,(X32_CALL_CAPTURES+2)
     CALL vec_read
     RET C
+    LD HL,(VC_ITEM)
+    LD DE,(VC_ITEM+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,call32_capture_advance
     LD HL,VC_ITEM
     LD DE,C32_BINDING
     LD BC,8
@@ -319,6 +326,7 @@ call32_capture_loop:
     LD DE,(X32_EXTRA+2)
     CALL pad32_set
     RET C
+call32_capture_advance:
     LD HL,X32_CALL_CAPTURE_INDEX
     CALL call32_increment
     JR call32_capture_loop
@@ -577,7 +585,7 @@ run32_returnop:
     RET C
     CALL call32_collect
     RET C
-    JP run32_leavesub
+    JP do32_return
 ; Copy the marked range into the current last result, then discard its stack
 ; owners. The return snapshot survives pad/argument teardown.
 call32_collect:
@@ -620,9 +628,13 @@ call32_collect_position:
     LD DE,(X32_VALUES+2)
     CALL av32_get
     RET C
+    LD A,(X32_OP)
+    CP 104
+    JR Z,call32_collect_raw
     XOR A
     CALL alias32_resolve
     RET C
+call32_collect_raw:
     CALL call32_copy
     RET C
     LD (X32_LAST),HL
@@ -652,7 +664,12 @@ call32_collect_many:
     LD DE,X32_PACK_BEGIN
     LD BC,8
     LDIR
+    LD A,(X32_OP)
+    CP 104
     LD A,3
+    JR NZ,call32_collect_clone_ready
+    LD A,2
+call32_collect_clone_ready:
     LD (X32_PACK_CLONE),A
     CALL run32_pack
     RET C
@@ -703,6 +720,9 @@ call32_return_ready:
     LD (X32_LAST+2),HL
     ; Perl supplies a writable temporary for an empty scalar return. Build
     ; it before tearing down the callee, like every other return snapshot.
+    LD A,(X32_OP)
+    CP 106
+    JR Z,call32_return_snapshot_ready
     LD A,(X32_CALL_WANT)
     CP 1
     JR NZ,call32_return_snapshot_ready
@@ -851,9 +871,13 @@ call32_record:
     LD A,(X32_WANT)
     OR A
     RET Z
+    LD A,(X32_OP)
+    CP 104
+    JR Z,call32_record_raw
     XOR A
     CALL alias32_resolve
     RET C
+call32_record_raw:
     CALL call32_copy
     RET C
     LD (X32_RECORD_TEMP),HL
@@ -879,6 +903,9 @@ call32_record_done:
 ; Constant CVs retain their compiled literal. Ordinary return values are
 ; detached mutable snapshots. The function record itself is unit-owned.
 call32_copy:
+    LD A,(X32_OP)
+    CP 104
+    JP Z,sv32_retain
     PUSH DE
     PUSH HL
     LD HL,(X32_FUNCTION)

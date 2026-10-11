@@ -143,6 +143,7 @@ run32_join_piece:
     LD A,(X32_JOIN_MODE)
     OR A
     JR NZ,run32_join_copy
+run32_join_piece_measure:
     LD HL,(X32_JOIN_LENGTH)
     LD DE,(X32_JOIN_RANGE+8)
     ADD HL,DE

@@ -220,6 +220,7 @@ cv32_capture_append:
     OR D
     OR E
     JP Z,mm_range
+cv32_capture_append_internal:
     LD HL,(C32_LENGTH)
     LD DE,(C32_LENGTH+2)
     INC HL

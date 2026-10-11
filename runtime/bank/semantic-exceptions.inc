@@ -47,9 +47,10 @@ semantic32_die_empty:
     RET C
     JP semantic32_diagnostic_loaded
 
-; The short special name has been materialized with its sigil. Inspect only
+; Returns 1 for $@, 2 for $., 0 for other names. Names include the sigil.
+; Inspect only
 ; this exact two-byte key; ordinary symbol names retain their existing flags.
-exception32_is_error_name:
+exception32_special_scalar_name:
     LD HL,(CC32_NAME_LENGTH)
     LD DE,2
     OR A
@@ -77,9 +78,15 @@ exception32_is_error_name:
     JR NZ,exception32_other_name
     INC HL
     LD A,(HL)
+    CP 46
+    JR Z,exception32_line_name
     CP 64
     JR NZ,exception32_other_name
     LD A,1
+    OR A
+    RET
+exception32_line_name:
+    LD A,2
     OR A
     RET
 exception32_other_name:
@@ -87,19 +94,23 @@ exception32_other_name:
     RET
 exception32_binding_flags:
     PUSH AF
-    CALL exception32_is_error_name
+    CALL exception32_special_scalar_name
     POP BC
     RET C
-    OR A
+    CP 1
+    JR Z,exception32_error_flags
     LD A,B
-    RET Z
+    OR A
+    RET
+exception32_error_flags:
+    LD A,B
     OR 32
     RET
 exception32_lexical_name:
     LD A,(CC32_SYMBOL_SIGIL)
     AND 16
     RET NZ
-    CALL exception32_is_error_name
+    CALL exception32_special_scalar_name
     RET C
     OR A
     RET Z
