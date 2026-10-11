@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 36 inspection. This follows published physical directories;
+// Read-only ABI 37 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -7,7 +7,7 @@ const pointer=(b,p=0)=>({page:u16(b,p),offset:u16(b,p+2)});
 export function inspectBankRecords(memory,symbols){
  const u32=readU32,all=new Map();
  const roots=['BF','VC','V32','U32','O32','T32','B32','FN32','X32','CC32'];
- const sizes={U32:64,FN32:64,T32:16};
+ const sizes={U32:64,FN32:64,T32:32};
  for(const name of roots){
   const records=new Map(),visited=new Set();
   function walk(p,depth,key){
@@ -106,10 +106,14 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   if(symbols.X32_REQUEST!==undefined)sv(u32(s,symbols.X32_REQUEST-0xc000),`execution ${id} module request`);
   if(symbols.X32_IV_TEMP!==undefined)sv(u32(s,symbols.X32_IV_TEMP-0xc000),`execution ${id} integer temporary`);
   for(const at of [4,0x80,0x84,0x194,0x198,0x1a0,0x280])sv(u32(s,at),`execution ${id} field ${at}`);
-  if(symbols.X32_LOCALS!==undefined)for(const row of vector(u32(s,symbols.X32_LOCALS-0xc000))){buf(u32(row),`execution ${id} saved local name`);sv(u32(row,4),`execution ${id} saved local value`);}
-  const calls=vector(u32(s,0x190)),evalCount=calls.filter(frame=>frame[60]===1).length;evalFrames+=evalCount;
+  if(symbols.X32_LOCALS!==undefined)for(const row of vector(u32(s,symbols.X32_LOCALS-0xc000))){buf(u32(row),`execution ${id} saved local name`);sv(u32(row,4),`execution ${id} saved local value`);sv(u32(row,8),`execution ${id} saved local hash`);}
+  if(symbols.HK32_FRAMES!==undefined){
+   for(const row of vector(u32(s,symbols.HK32_FRAMES-0xc000)))sv(u32(row),`execution ${id} suspended diagnostic`);
+   for(const name of ['HK32_VALUE','HK32_CODE','HK32_KEY'])sv(u32(s,symbols[name]-0xc000),`execution ${id} ${name}`);
+  }
+  const calls=vector(u32(s,0x190)),evalCount=calls.filter(frame=>(frame[60]===1||frame[60]===2)).length;evalFrames+=evalCount;
   if(symbols.X32_EVAL_COUNT!==undefined&&u32(s,symbols.X32_EVAL_COUNT-0xc000)!==evalCount)problems.push(`execution ${id} eval count disagrees with its frames`);
-  for(const frame of calls){if(frame[60]>1)problems.push(`execution ${id} has an invalid call frame kind`);for(const at of [8,12,16,36,48])sv(u32(frame,at),`execution ${id} call field ${at}`);}
+  for(const frame of calls){if(frame[60]>2)problems.push(`execution ${id} has an invalid call frame kind`);for(const at of [8,12,16,36,48])sv(u32(frame,at),`execution ${id} call field ${at}`);}
   for(const frame of vector(u32(s,symbols.X32_LOOPS-0xc000))){
    for(const at of [24,28])sv(u32(frame,at),`execution ${id} loop field ${at}`);
    if(frame[16]&8)for(const at of [48,56])sv(u32(frame,at),`execution ${id} list field ${at}`);

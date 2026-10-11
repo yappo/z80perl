@@ -33,6 +33,7 @@ export const sources=[
  'package A;sub f{my $p=caller(1);print $p;}package B;sub g{A::f();}package C;B::g();',
  'sub f{print defined scalar caller(8);}f();print defined scalar caller;',
  'my @a=caller;print scalar @a;print defined scalar caller(0);',
+ 'sub f{my @x=caller(0);print scalar @x;}f();',
  'package A;sub B::f{print scalar caller;}package C;B::f();',
  'package A;sub f{my $s=sub{print scalar caller;};$s->();}package B;A->f();',
  'package A;sub f{my @c=caller;print join(":",@c);}\npackage B;\nA->f();',
@@ -41,7 +42,7 @@ for(const source of sources)test('M25 stdout and ownership: '+source,()=>{
  const r=compile(source,{maxTstates:300_000_000,inspect(f){assert.deepEqual(checkBankOwnership(f.memory,f.symbols).problems,[]);}});
  assert.equal(r.compileError,0);assert.equal(r.runtimeError,0);assert.equal(r.output,perl(source).replaceAll(':-e:',':case.pl:'));
 });
-for(const source of ['bless 1,"A";', 'my $o=bless {},[];', 'my $o={};$o->f();', 'A->missing();','sub f{my @x=caller(0);}f();'])test('M25 rejected operation releases ownership: '+source,()=>{
+for(const source of ['bless 1,"A";', 'my $o=bless {},[];', 'my $o={};$o->f();', 'A->missing();'])test('M25 rejected operation releases ownership: '+source,()=>{
  const r=compile(source,{inspect(f){assert.deepEqual(checkBankOwnership(f.memory,f.symbols).problems,[]);}});
  assert.equal(r.compileError,0);assert.notEqual(r.runtimeError,0);
 });

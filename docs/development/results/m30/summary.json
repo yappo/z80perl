@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "baseCommit": "47e10c383d27d9be94dc7d72289bee8d06e3d50b",
+  "sourceFingerprint": "ff719d157f8f3c027c0420cbfeb5592daaeabb3216d149dc6d7e21b1c525ec75",
+  "submodule": "5555ce695c44b7c66ee4031f27ace641b07b0567",
+  "abi": 37,
+  "imageSha256": "c3e75bf3cc392ddee85ac218b1996480fe25425fccbf307f4ad103ab7a2b7b2a",
+  "romPages": 50,
+  "residentBytes": 8051,
+  "grammar": {
+    "path": "grammar/perly-m30.y",
+    "states": 510,
+    "tableBytes": 9088,
+    "conflicts": 0
+  },
+  "matchingImages": [
+    "build/m30/candidate23/image.json",
+    "build/bank/runtime/image.json",
+    "build/web/image.json"
+  ],
+  "fixedPerl": "5.44.0",
+  "referenceCases": 61,
+  "referenceInputsSha256": "fe077564419782310fb3ec6b3d44a9f243a72b63cd42bebca0d887400bd43aa0",
+  "results": [
+    {
+      "name": "focused23",
+      "tests": 178,
+      "pass": 178,
+      "fail": 0,
+      "durationMs": 198869.387084,
+      "logSha256": "b8888442db318c7577846d4444eef30e12645be5450ec827696dbc525222bbea"
+    },
+    {
+      "name": "snapshot23",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "durationMs": 7778.076916,
+      "logSha256": "510ce89d5bfa5d70bc849a44ce6e1400761e769c12887c81a3129547ba6e747b"
+    },
+    {
+      "name": "example23",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "durationMs": 14736.157167,
+      "logSha256": "d294c960974d380fe881ea1ccefaeaf01e2f18d9358cf34e609f2cf4d86ad4c0"
+    },
+    {
+      "name": "regression23",
+      "tests": 1014,
+      "pass": 1013,
+      "fail": 1,
+      "durationMs": 484249.052916,
+      "logSha256": "fea4516a762f66b468364e345efca70a477cbfc65934abc62266f87306434e27"
+    },
+    {
+      "name": "web23",
+      "tests": 105,
+      "pass": 102,
+      "fail": 3,
+      "durationMs": 350862.376209,
+      "logSha256": "f32fa508748df7cdde562661b55d0417c7f7310f4e3c66a444d78f6edd55b20b"
+    },
+    {
+      "name": "expectations23",
+      "tests": 4,
+      "pass": 3,
+      "fail": 1,
+      "durationMs": 8500.780541,
+      "logSha256": "af7be144e17625971356fe3cb66a15cf9e52c5c3e98095fa56015a51ddba0136"
+    },
+    {
+      "name": "expectations23-fixed",
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "durationMs": 7605.315084,
+      "logSha256": "fa91a1a18368b81c9175fbb4700146ec89e7300ba5bc0f194a1ae20507b26532"
+    }
+  ],
+  "notes": [
+    "Groups overlap; do not sum them as distinct inputs.",
+    "regression23 and web23 had four obsolete expectations; expectations23-fixed verifies the corrected tests.",
+    "expectations23 contains a missing quote introduced while editing a test; corrected before expectations23-fixed.",
+    "No full repository suite or separate checkout rebuild performed.",
+    "The 260 END long capacity test was not repeated."
+  ],
+  "browser": {
+    "sample": "呼出元と診断フック",
+    "status": "normal",
+    "exitCode": 0,
+    "tstates": 23038758,
+    "stdoutBytes": 119,
+    "stderrBytes": 0
+  },
+  "cpan": [
+    {
+      "name": "original",
+      "inputs": [
+        {
+          "name": "lib/Class/Accessor/Lite.pm",
+          "length": 6801,
+          "sha256": "75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1"
+        }
+      ],
+      "status": "abnormal",
+      "exitCode": 39,
+      "stdout": "",
+      "stderr": "Can't locate requested module in @INC at lib/Class/Accessor/Lite.pm line 3.\nBEGIN failed--compilation aborted at lib/Class/Accessor/Lite.pm line 3.\nCompilation failed in require at case.pl line 1.\nBEGIN failed--compilation aborted at case.pl line 1.\n",
+      "tstates": 23901132
+    },
+    {
+      "name": "with-original-strict",
+      "inputs": [
+        {
+          "name": "lib/Class/Accessor/Lite.pm",
+          "length": 6801,
+          "sha256": "75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1"
+        },
+        {
+          "name": "lib/strict.pm",
+          "length": 5491,
+          "sha256": "0872f18b118ef3a8b4a77449d43c16b98e6dbfd0c58b5ea310736d91b557d62e"
+        }
+      ],
+      "status": "abnormal",
+      "exitCode": 32,
+      "stdout": "",
+      "stderr": "Z80 unsupported syntax at lib/strict.pm line 11.\nCompilation failed in require at lib/Class/Accessor/Lite.pm line 3.\nBEGIN failed--compilation aborted at lib/Class/Accessor/Lite.pm line 3.\nCompilation failed in require at case.pl line 1.\nBEGIN failed--compilation aborted at case.pl line 1.\n",
+      "tstates": 32193308
+    },
+    {
+      "name": "original-carp",
+      "inputs": [
+        {
+          "name": "lib/Carp.pm",
+          "length": 35994,
+          "sha256": "f2e590a6925ed3574197edf157db4baf8e14cf074636839e0123b1f3b70efa75"
+        },
+        {
+          "name": "lib/strict.pm",
+          "length": 5491,
+          "sha256": "0872f18b118ef3a8b4a77449d43c16b98e6dbfd0c58b5ea310736d91b557d62e"
+        },
+        {
+          "name": "lib/warnings.pm",
+          "length": 58855,
+          "sha256": "732b1dfd9140f79d5a98f48f67beb70db5457bd7ab2612b114181e98f7af3d25"
+        }
+      ],
+      "status": "abnormal",
+      "exitCode": 32,
+      "stdout": "",
+      "stderr": "Z80 unsupported syntax at lib/Carp.pm line 3.\nCompilation failed in require at case.pl line 1.\n",
+      "tstates": 28228989
+    }
+  ],
+  "fixedPerlCpan": [
+    {
+      "name": "normal",
+      "code": "use Class::Accessor::Lite new=>1,rw=>[\"value\"];my $o=main->new(value=>7);print $o->value;",
+      "status": 0,
+      "stdout": "7",
+      "stderr": ""
+    },
+    {
+      "name": "readonly",
+      "code": "use Class::Accessor::Lite new=>1,ro=>[\"value\"];my $o=main->new(value=>7);$o->value(9);",
+      "status": 255,
+      "stdout": "",
+      "stderr": "'main' cannot access the value of 'value' on objects of class 'main' at case.pl line 1.\n"
+    },
+    {
+      "name": "writeonly",
+      "code": "use Class::Accessor::Lite new=>1,wo=>[\"value\"];my $o=main->new(value=>7);$o->value;",
+      "status": 255,
+      "stdout": "",
+      "stderr": "'main' cannot alter the value of 'value' on objects of class 'main' at case.pl line 1.\n"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-; Save stack entries own {name buffer, previous SV}. Restoring swaps the
+; Save stack entries own {name buffer, previous SV, target HV or zero}. Restoring swaps the
 ; symbol slot, never overwrites the old SV. The vector grows in managed RAM.
 X32_LOCALS EQU 0xC700
 LC32_KEY EQU 0xC704
@@ -9,6 +9,8 @@ LC32_INDEX EQU 0xC714
 LC32_CALL_COUNT EQU 0xC718
 LC32_ERROR EQU 0xC71C
 LC32_KIND EQU 0xC71D
+LC32_HASH EQU 0xC720
+LC32_RESTORE_HASH EQU 0xC724
 
 local32_length:
     LD HL,(X32_LOCALS)
@@ -69,7 +71,7 @@ local32_created:
     OR D
     OR E
     JR NZ,local32_vector
-    LD BC,8
+    LD BC,16
     CALL vec_new
     JP C,local32_failed
     LD (X32_LOCALS),HL
@@ -79,6 +81,13 @@ local32_vector:
     LD DE,VC_ITEM
     LD BC,8
     LDIR
+    LD HL,LC32_HASH
+    LD DE,VC_ITEM+8
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (VC_ITEM+12),HL
+    LD (VC_ITEM+14),HL
     LD HL,(X32_LOCALS)
     LD DE,(X32_LOCALS+2)
     CALL vec_append
@@ -93,6 +102,9 @@ local32_vector:
     LD (LC32_KEY+2),HL
     LD (LC32_OLD),HL
     LD (LC32_OLD+2),HL
+    LD A,(LC32_KIND)
+    CP 16
+    JP Z,local32_install_hash
     LD A,(LC32_KIND)
     CP 8
     JR Z,local32_install_arguments
@@ -141,6 +153,9 @@ local32_failed:
     SCF
     RET
 local32_clear:
+    LD HL,LC32_HASH
+    CALL sv32_clear_owner
+    RET C
     LD HL,LC32_NEW
     CALL sv32_clear_owner
     RET C
@@ -200,6 +215,10 @@ local32_last_index:
     LD DE,(X32_LOCALS+2)
     CALL vec_read
     RET C
+    LD HL,VC_ITEM+8
+    LD DE,LC32_RESTORE_HASH
+    LD BC,4
+    LDIR
     LD HL,VC_ITEM
     LD DE,H32_KEY
     LD BC,8
@@ -217,8 +236,9 @@ local32_last_index:
     OR L
     OR D
     OR E
-    LD HL,(X32_GLOBAL_ID)
-    LD DE,(X32_GLOBAL_ID+2)
+    PUSH AF
+    CALL local32_restore_container
+    POP AF
     JR Z,local32_remove
     CALL hv32_set
     RET C
@@ -258,6 +278,10 @@ local32_restored:
     LD DE,LC32_KEY
     LD BC,8
     LDIR
+    LD HL,VC_ITEM+8
+    LD DE,LC32_HASH
+    LD BC,4
+    LDIR
     LD HL,LC32_INDEX
     LD DE,VC_COUNT
     LD BC,4
@@ -290,5 +314,75 @@ local32_destroy:
     LD HL,0
     LD (X32_LOCALS),HL
     LD (X32_LOCALS+2),HL
+    XOR A
+    RET
+
+local32_restore_container:
+    LD HL,(LC32_RESTORE_HASH)
+    LD DE,(LC32_RESTORE_HASH+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET NZ
+    LD HL,(X32_GLOBAL_ID)
+    LD DE,(X32_GLOBAL_ID+2)
+    RET
+; The original element remains alive in the save stack. Local installs a
+; fresh scalar, including when the original was an existing undef scalar.
+local32_hash_element:
+    CALL run32_hash_query
+    PUSH DE
+    PUSH HL
+    CALL buf_retain_key
+    POP HL
+    POP DE
+    RET C
+    CALL sv32_retain
+    JP C,local32_failed
+    LD (LC32_HASH),HL
+    LD (LC32_HASH+2),DE
+    CALL hv32_get
+    JP C,local32_failed
+    CALL sv32_retain
+    JP C,local32_failed
+    LD (LC32_OLD),HL
+    LD (LC32_OLD+2),DE
+    LD A,16
+    LD (LC32_KIND),A
+    JP local32_make_value
+buf_retain_key:
+    LD HL,(H32_KEY)
+    LD DE,(H32_KEY+2)
+    PUSH DE
+    PUSH HL
+    CALL buf_retain
+    POP HL
+    POP DE
+    RET C
+    LD (LC32_KEY),HL
+    LD (LC32_KEY+2),DE
+    RET
+local32_install_hash:
+    ; The vector now owns the target HV; this local slot is a borrowed copy
+    ; until cleared below. Keep failure cleanup from releasing it twice.
+    LD HL,(LC32_HASH)
+    LD DE,(LC32_HASH+2)
+    LD BC,0
+    LD (LC32_HASH),BC
+    LD (LC32_HASH+2),BC
+    PUSH DE
+    PUSH HL
+    LD HL,LC32_NEW
+    LD DE,H32_VALUE
+    LD BC,4
+    LDIR
+    POP HL
+    POP DE
+    CALL hv32_set
+    JP C,local32_failed
+    LD HL,LC32_NEW
+    CALL sv32_clear_owner
+    RET C
     XOR A
     RET

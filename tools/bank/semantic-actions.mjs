@@ -2,6 +2,7 @@ import fs from 'node:fs';
 // Build-time correspondence with grammar actions. Every not-yet-ported
 // action reports a checked error; no action silently becomes a no-op.
 const direct={
+ m30_local_element:"local_element",
  m28_eval:"eval",m28_die_empty:"die_empty",
  m29_no:"no",m29_phase:"phase",
  m26_use:"use",m26_require:"require",m26_require_name:"require_name",

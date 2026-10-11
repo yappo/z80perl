@@ -597,3 +597,55 @@ bulk32_ordinary:
 bulk32_not_ordinary:
     OR A
     RET
+
+; Recognize pseudo-constants only after ordinary name/autoquote decisions.
+lexer32_source_constant:
+    LD A,(CC32_LEX_EXPECT_NAME)
+    OR A
+    JR NZ,lexer32_source_not_constant
+    LD A,(CC32_LEX_PREFIX_LENGTH)
+    CP 8
+    JR NZ,lexer32_source_not_constant
+    LD HL,CC32_LEX_PREFIX
+    LD DE,lexer32_file_word
+    LD B,8
+    CALL lexer32_source_match
+    JR Z,lexer32_source_file
+    LD HL,CC32_LEX_PREFIX
+    LD DE,lexer32_line_word
+    LD B,8
+    CALL lexer32_source_match
+    JR NZ,lexer32_source_not_constant
+    LD HL,(CC32_LEX_START+4)
+    LD (CC32_TOKEN_VALUE),HL
+    LD A,TOK_INT
+    JP lexer32_emit
+lexer32_source_file:
+    LD HL,(CC32_UNIT_ID)
+    LD DE,(CC32_UNIT_ID+2)
+    CALL unit32_view
+    RET C
+    LD DE,28
+    ADD HL,DE
+    CALL named32_read_id
+    CALL sv32_make_pv
+    RET C
+    CALL lexer32_constant
+    RET C
+    LD A,TOK_STRING
+    JP lexer32_emit
+lexer32_source_match:
+    LD A,(DE)
+    CP (HL)
+    RET NZ
+    INC HL
+    INC DE
+    DJNZ lexer32_source_match
+    RET
+lexer32_source_not_constant:
+    XOR A
+    RET
+lexer32_file_word:
+    DB "__FILE__"
+lexer32_line_word:
+    DB "__LINE__"

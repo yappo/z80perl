@@ -168,6 +168,16 @@ compiler32_function_create:
     RET C
     LD (CC32_FN_ID),HL
     LD (CC32_FN_ID+2),DE
+    CALL function32_view
+    RET C
+    LD DE,48
+    ADD HL,DE
+    EX DE,HL
+    LD HL,NS32_PACKAGE
+    LD BC,4
+    LDIR
+    LD HL,(CC32_FN_ID)
+    LD DE,(CC32_FN_ID+2)
     XOR A
     RET
 compiler32_anonymous:

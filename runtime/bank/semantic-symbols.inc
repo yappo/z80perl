@@ -12,6 +12,7 @@ semantic32_local_hash:
     CALL semantic32_collection
 semantic32_local_flag:
     RET C
+    CALL compiler32_hint_block
     LD HL,(CC32_SYMBOL_BINDING)
     LD DE,(CC32_SYMBOL_BINDING+2)
     CALL binding32_read
@@ -43,3 +44,20 @@ semantic32_glob:
     LD BC,4
     LDIR
     JP semantic32_append
+
+semantic32_local_element:
+    CALL compiler32_hint_block
+    LD A,70
+    LD B,4
+    CALL semantic32_element
+    RET C
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL op32_view
+    RET C
+    INC HL
+    INC HL
+    SET 4,(HL)
+    SET 0,(HL)
+    XOR A
+    RET

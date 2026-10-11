@@ -52,9 +52,11 @@ diagnostic32_marked:
     LD BC,4
     LDIR
 diagnostic32_output:
+    CALL hook32_lookup
+    RET C
     LD A,(X32_DIAG_FATAL)
     OR A
-    JR Z,diagnostic32_stream
+    JR Z,diagnostic32_hook_capture
     CALL exception32_reference
     RET C
     OR A
@@ -65,8 +67,15 @@ diagnostic32_output:
     OR L
     OR D
     OR E
-    JR Z,diagnostic32_stream
+    JR NZ,diagnostic32_protected_capture
+    CALL exception32_implicit_capture
+    JR Z,diagnostic32_hook_capture
+diagnostic32_protected_capture:
     CALL exception32_begin_message
+    RET C
+    JR diagnostic32_stream
+diagnostic32_hook_capture:
+    CALL hook32_capture
     RET C
 diagnostic32_stream:
     LD A,0xF1
@@ -181,6 +190,12 @@ diagnostic32_finish:
     CALL run32_floor
     CALL stack32_truncate
     RET C
+    CALL hook32_propagate_lookup
+    RET C
+    CALL hook32_start
+    RET C
+    OR A
+    RET NZ
     LD A,(X32_DIAG_FATAL)
     OR A
     JR Z,diagnostic32_continue

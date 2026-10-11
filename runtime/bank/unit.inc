@@ -8,7 +8,8 @@
 ; last-completed-function44 (borrowed), pad-layout48, stash-registry SV52,
 ; reserved56..63.
 ; OP32 follows the B0 layout, except +28 is the unit's owning vector slot.
-; Location16: unit ID, line, byte position, byte column (all u32).
+; Location32: unit ID, line, byte position, byte column, hints (all u32),
+; warning state20 and hint hash24 (reserved for M40/M41), reserved28.
 ; new -> owned unit ID; retain/release preserve DE:HL. new_op/new_location
 ; take a borrowed unit ID and return a record borrowed from that unit.
 ; op_delete takes OP ID plus U32_OWNER unit ID and clears its owning slot.
@@ -47,7 +48,7 @@ unit32_init:
     CALL record_init
     JR C,unit32_init_done
     LD IX,T32_NAMESPACE
-    LD HL,16
+    LD HL,32
     CALL record_init
     JR C,unit32_init_done
     CALL binding32_init

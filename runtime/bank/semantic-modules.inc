@@ -252,6 +252,7 @@ semantic32_use_arguments:
     LD A,98
     CALL semantic32_setup
     LD A,1
+    LD (CC32_NODE+2),A
     LD (CC32_NODE+3),A
     CALL semantic32_append
     RET C

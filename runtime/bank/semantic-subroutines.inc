@@ -46,6 +46,7 @@ semantic32_anon:
 LD HL,2
 LD BC,1
 semantic32_sub_finish:
+CALL compiler32_hint_block
 LD (CC32_COLLECTION_INDEX),BC
 CALL semantic32_rhs
 RET C

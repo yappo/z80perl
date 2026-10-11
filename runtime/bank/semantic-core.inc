@@ -162,6 +162,8 @@ semantic32_setup_done:
     XOR A
     RET
 semantic32_make:
+    CALL compiler32_location_hints
+    RET C
     CALL compiler32_new_op
     RET C
     LD (CC32_NEW_OP),HL

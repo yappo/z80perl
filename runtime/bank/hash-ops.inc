@@ -177,6 +177,10 @@ run32_helem_ready:
     LD DE,0
     JP run32_push_borrowed
 run32_helem_alias:
+    LD A,(X32_OP+2)
+    AND 16
+    CALL NZ,local32_hash_element
+    RET C
     CALL run32_hash_query
     CALL alias32_hash
     RET C

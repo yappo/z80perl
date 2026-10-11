@@ -448,6 +448,7 @@ namespace32_copy_range:
 ; spelling selects the stash; its first name supplies __PACKAGE__. The
 ; declaration spelling supplies normalized symbol identities.
 namespace32_set:
+    CALL compiler32_hint_block
     PUSH DE
     PUSH HL
     CALL stash32_package

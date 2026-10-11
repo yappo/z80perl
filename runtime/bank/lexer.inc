@@ -283,6 +283,10 @@ lexer32_text_token:
     LD A,(CC32_LEX_KIND)
     JP lexer32_emit
 lexer32_keyword_missing:
+    CALL lexer32_source_constant
+    RET C
+    OR A
+    RET NZ
     LD A,(CC32_LEX_EXPECT_NAME)
     OR A
     JP NZ,lexer32_identifier

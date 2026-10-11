@@ -25,6 +25,7 @@ symbol32_resolve:
     XOR A
     JR symbol32_begin
 symbol32_declare:
+    CALL compiler32_hint_block
     LD (CC32_SYMBOL_SIGIL),A
     LD A,1
 symbol32_begin:

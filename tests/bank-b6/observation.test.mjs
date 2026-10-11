@@ -32,7 +32,7 @@ test('raw CPU and physical views agree through mappings and do not remap',async(
   const map=a.machine.memory.mapping,cpu=a.observe({raw:{kind:'cpu',address:0x2000}}),physical=a.observe({raw:{kind:'physical',page:map[2],offset:0}});
   assert.deepEqual(cpu.rawMemory.bytes,physical.rawMemory.bytes);assert.deepEqual(a.machine.memory.mapping,map);
   assert(cpu.capacity.codeBytes>0&&cpu.capacity.tableBytes>0);assert(cpu.ops.every(o=>Number.isInteger(o.page)&&Number.isInteger(o.id)&&o.unit===cpu.selectedUnit.id));
-  for(const row of cpu.namespaces)assert.equal(row.recordBytes,row.count*({U32:64,FN32:64,T32:16}[row.space]??32));
+  for(const row of cpu.namespaces)assert.equal(row.recordBytes,row.count*({U32:64,FN32:64,T32:32}[row.space]??32));
 });
 
 test('absent OP locations, collected OP slots and anonymous names are valid display states',async()=>{

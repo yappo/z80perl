@@ -164,6 +164,13 @@ run32_failed:
     CALL run32_cleanup
     CALL exception32_runtime_error
     JR C,run32_catch_error
+    LD A,(HK32_RUNTIME_PENDING)
+    OR A
+    JR Z,run32_try_catch
+    XOR A
+    LD (HK32_RUNTIME_PENDING),A
+    JP run32_next
+run32_try_catch:
     CALL exception32_catch
     JR C,run32_catch_error
     OR A

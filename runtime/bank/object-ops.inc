@@ -461,12 +461,6 @@ run32_caller:
     LD A,(X32_OP+16)
     OR A
     JR Z,object32_caller_frame
-    LD A,(OB32_MODE)
-    OR A
-    JR Z,object32_caller_depth
-    LD A,MM_E_UNSUPPORTED
-    SCF
-    RET
 object32_caller_depth:
     CALL run32_pop_left
     RET C
@@ -517,6 +511,11 @@ object32_caller_found:
     LD DE,OB32_FRAME
     LD BC,64
     LDIR
+    CALL caller32_prepare_frame
+    RET C
+    LD A,(OB32_FRAME+60)
+    CP 4
+    JP NC,caller32_synthetic_source
     LD HL,(OB32_FRAME+52)
     LD DE,(OB32_FRAME+54)
     CALL op32_view
@@ -536,6 +535,11 @@ object32_caller_found:
     OR D
     OR E
     JR Z,object32_caller_main
+    CALL sv32_clone
+    RET C
+    CALL run32_push_owned
+    JR object32_caller_package_ready
+object32_caller_push_package:
     CALL sv32_clone
     RET C
     CALL run32_push_owned
@@ -591,11 +595,24 @@ object32_caller_file_ready:
     INC HL
     LD B,(HL)
 object32_caller_line:
+    LD A,(OB32_FRAME+60)
+    CP 4
+    JR C,object32_caller_line_ready
+    LD A,(OB32_FRAME+63)
+    CP 1
+    JR Z,object32_caller_line_ready
+    LD BC,0
+object32_caller_line_ready:
     LD H,B
     LD L,C
     CALL sv32_make_iv
     RET C
-    JP run32_push_owned
+    CALL run32_push_owned
+    RET C
+    LD A,(X32_OP+16)
+    OR A
+    RET Z
+    JP caller32_details
 object32_caller_module:
     CALL module32_caller
     RET C

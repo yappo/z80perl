@@ -85,6 +85,10 @@ collect32_function_next:
     LD DE,(FN32_CACHE+34)
     CALL collect32_constant
     RET C
+    LD HL,(FN32_CACHE+48)
+    LD DE,(FN32_CACHE+50)
+    CALL collect32_constant
+    RET C
     JR collect32_function_next
 collect32_walk:
     PUSH IY

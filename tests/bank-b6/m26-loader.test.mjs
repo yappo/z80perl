@@ -62,11 +62,11 @@ for(const [name,code,modules,marker] of [
  const modulesSeen=rb.input.associations.filter(r=>rb.input.sources[r.inputIndex].kind==='module');assert.ok(modulesSeen.length>=1);
  if(name==='reloaded')assert.equal(modulesSeen.length,2);
 });
-for(const code of ['use A 1;','use 5;','require 5;','no A;'])test('M26 rejects deferred version/pragma syntax '+code,async()=>{
+for(const code of ['use A 1;','use 5;','require 5;'])test('M26 rejects deferred version/pragma syntax '+code,async()=>{
  const a=await ExecutionSession.create(metadata,imageText,[source(code),{...source('print "bad";1;','lib/A.pm'),kind:'module'}]);const r=run(a);assert.equal(r.status,'abnormal');assert.equal(r.stdout,'');assert.deepEqual(checkBankOwnership(a.memory,a.image.kernel.symbols,{machineRoots:true}).problems,[]);
 });
 test('M26 a loaded source retains diagnostics and its own filename',async()=>{
- const a=await ExecutionSession.create(metadata,imageText,[source('require A;'),{...source('package A;\nmy ;','lib/A.pm'),kind:'module'}]);const r=run(a);assert.equal(r.exitCode,29);assert.equal(r.stderr,'Z80 syntax error at lib/A.pm line 2.\n');
+ const a=await ExecutionSession.create(metadata,imageText,[source('require A;'),{...source('package A;\nmy ;','lib/A.pm'),kind:'module'}]);const r=run(a);assert.equal(r.exitCode,29);assert.equal(r.stderr,'Z80 syntax error at lib/A.pm line 2.\nCompilation failed in require at case.pl line 1.\n');
  assert.deepEqual(checkBankOwnership(a.memory,a.image.kernel.symbols,{machineRoots:true}).problems,[]);
 });
 test('M26 public multi-module example agrees in the CLI and browser session',async()=>{
@@ -78,5 +78,9 @@ test('M26 public multi-module example agrees in the CLI and browser session',asy
 });
 
 test('M26 an absent module reached by use terminates once and releases temporary paths',async()=>{
- const a=await ExecutionSession.create(metadata,imageText,[source('use Missing;')]);const r=run(a);assert.equal(r.exitCode,39);assert.equal(r.stderr.split('\n').filter(Boolean).length,1);assert.deepEqual(checkBankOwnership(a.memory,a.image.kernel.symbols,{machineRoots:true}).problems,[]);
+ const a=await ExecutionSession.create(metadata,imageText,[source('use Missing;')]);const r=run(a);assert.equal(r.exitCode,39);assert.equal(r.stderr,"Can't locate requested module in @INC at case.pl line 1.\nBEGIN failed--compilation aborted at case.pl line 1.\n");assert.deepEqual(checkBankOwnership(a.memory,a.image.kernel.symbols,{machineRoots:true}).problems,[]);
+});
+
+test('M29 no loads a module without requiring an unimport method',async()=>{
+ const a=await ExecutionSession.create(metadata,imageText,[source('no A;'),{...source('print "loaded";1;','lib/A.pm'),kind:'module'}]);const r=run(a);assert.equal(r.status,'normal',r.stderr);assert.equal(r.stdout,'loaded');assert.deepEqual(checkBankOwnership(a.memory,a.image.kernel.symbols,{machineRoots:true}).problems,[]);
 });

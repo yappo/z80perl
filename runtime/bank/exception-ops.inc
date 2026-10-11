@@ -90,6 +90,8 @@ exception32_have_calls:
     RET C
     LD A,1
     LD (VC_ITEM+60),A
+    XOR A
+    LD (VC_ITEM+62),A
     LD HL,(X32_CALLS)
     LD DE,(X32_CALLS+2)
     CALL vec_write
@@ -127,9 +129,10 @@ exception32_leave:
     JP run32_leavesub
 exception32_success:
     LD A,(X32_CALL_CACHE+60)
-    OR A
-    RET Z
-    JP exception32_clear_error
+    CP 1
+    JP Z,exception32_clear_error
+    XOR A
+    RET
 ; Invoked with a copy of the frame in X32_CALL_CACHE, before owners change.
 exception32_restore:
     LD A,(X32_CALL_CACHE+60)
@@ -400,6 +403,8 @@ exception32_unwind:
     RET C
     JR exception32_unwind
 exception32_found:
+    CP 2
+    JP Z,exception32_propagate_failed
     LD A,(X32_WANT)
     LD (X32_EVAL_WANT),A
     CALL call32_restore
@@ -476,12 +481,9 @@ exception32_runtime_error:
     SCF
     RET
 exception32_runtime_language:
-    LD HL,(EX32_DEPTH)
-    LD DE,(EX32_DEPTH+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
+    ; DIE has already delivered its hook and, when uncaught, its output.
+    LD A,(X32_ERRNO)
+    CP MM_E_DIE
     RET Z
     LD HL,(EX32_VALUE)
     LD DE,(EX32_VALUE+2)
@@ -490,6 +492,25 @@ exception32_runtime_language:
     OR D
     OR E
     RET NZ
+    LD A,1
+    LD (X32_DIAG_FATAL),A
+    CALL hook32_lookup
+    RET C
+    LD HL,(HK32_CODE)
+    LD DE,(HK32_CODE+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,exception32_runtime_capture
+    LD HL,(EX32_DEPTH)
+    LD DE,(EX32_DEPTH+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+exception32_runtime_capture:
     CALL exception32_begin_message
     RET C
     CALL diagnostic32_location
@@ -529,19 +550,13 @@ exception32_format_runtime:
     CALL exec32_map
     PUSH BC
     POP AF
-    RET
+    RET C
+    JP hook32_runtime_start
 ; Called before a module loader formats or destroys the failed child.
 exception32_module_message:
     LD A,(M32_ERROR)
     CALL exception32_language_error
     JR NZ,exception32_module_uncaught
-    LD HL,(EX32_DEPTH)
-    LD DE,(EX32_DEPTH+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JR Z,exception32_module_uncaught
     LD HL,(EX32_VALUE)
     LD DE,(EX32_VALUE+2)
     LD A,H
@@ -549,6 +564,16 @@ exception32_module_message:
     OR D
     OR E
     JR NZ,exception32_module_pending
+    LD HL,(EX32_DEPTH)
+    LD DE,(EX32_DEPTH+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,exception32_module_capture
+    CALL exception32_implicit_capture
+    JR Z,exception32_module_uncaught
+exception32_module_capture:
     CALL exception32_begin_message
     RET C
     CALL machine32_diagnostic_current
@@ -583,6 +608,9 @@ exception32_module_catch:
     RET
 
 exception32_uncaught_die:
+    CALL exception32_implicit_capture
+    RET NZ
+exception32_emit_uncaught:
     LD HL,(EX32_DEPTH)
     LD DE,(EX32_DEPTH+2)
     LD A,H
@@ -621,6 +649,8 @@ exception32_default:
     OR A
     RET
 exception32_default_ref:
+    LD A,1
+    LD (HK32_PROPAGATE),A
     LD HL,(S32_ID)
     LD DE,(S32_ID+2)
     CALL sv32_clone
@@ -907,3 +937,44 @@ exception32_false_rethrow:
     JP exception32_end_message
 exception32_false_text:
     DB " did not return a true value",0
+
+exception32_propagate_failed:
+    ; G_EVAL|G_KEEPERR: keep $@ from the outer die, discard the method's
+    ; failing return and resume propagation with undef.
+    LD A,1
+    LD (HK32_RETURNING),A
+    CALL call32_restore
+    PUSH AF
+    XOR A
+    LD (HK32_RETURNING),A
+    POP AF
+    RET C
+    LD HL,EX32_VALUE
+    CALL sv32_clear_owner
+    RET C
+    LD HL,X32_RESULT
+    CALL sv32_clear_owner
+    RET C
+    CALL sv32_new
+    RET C
+    LD (X32_RESULT),HL
+    LD (X32_RESULT+2),DE
+    CALL hook32_resume
+    RET NC
+    CP MM_E_DIE
+    RET NZ
+    JP exception32_catch
+
+; require and compile-time fragments are protected by Perl's implicit eval.
+; The loader appends its context before the final diagnostic is emitted.
+exception32_implicit_capture:
+    LD HL,(M32_COMPILER)
+    LD DE,(M32_COMPILER+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET NZ
+    LD A,(X32_MODULE)
+    OR A
+    RET

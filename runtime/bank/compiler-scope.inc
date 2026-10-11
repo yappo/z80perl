@@ -2,6 +2,7 @@
 ; managed vector. Closing a scope affects name lookup, not runtime SVs.
 CC32_CLOSING_SCOPE EQU 0xC260
 CC32_SCOPE_COUNT EQU 0xC264
+CC32_HINTS EQU 0xCD70
 scope32_enter:
     LD HL,(CC32_SCOPE_SERIAL)
     LD DE,(CC32_SCOPE_SERIAL+2)
@@ -25,10 +26,16 @@ scope32_allocate:
     LD DE,VC_ITEM+4
     LD BC,8
     LDIR
+    LD HL,CC32_HINTS
+    LD DE,VC_ITEM+12
+    LD BC,4
+    LDIR
     LD HL,(CC32_SCOPES)
     LD DE,(CC32_SCOPES+2)
     CALL vec_append
     RET C
+    LD HL,CC32_HINTS+1
+    RES 0,(HL)
     LD HL,CC32_SCOPE_SERIAL
     LD DE,CC32_SCOPE
     LD BC,4
@@ -93,6 +100,16 @@ scope32_restore_parent:
     LD DE,(CC32_SCOPES+2)
     CALL vec_read
     RET C
+    LD A,(CC32_HINTS+1)
+    AND 1
+    LD B,A
+    LD A,(VC_ITEM+13)
+    OR B
+    LD (VC_ITEM+13),A
+    LD HL,VC_ITEM+12
+    LD DE,CC32_HINTS
+    LD BC,4
+    LDIR
     LD HL,VC_ITEM
     LD DE,CC32_SCOPE
     LD BC,4
@@ -113,5 +130,31 @@ semantic32_scope_enter:
     RET C
     LD (CC32_SEM),HL
     LD (CC32_SEM+2),DE
+    XOR A
+    RET
+
+; Perl's HINT_BLOCK_SCOPE is compile-time state, saved by each lexical scope.
+compiler32_hint_block:
+    PUSH HL
+    LD HL,CC32_HINTS+1
+    SET 0,(HL)
+    POP HL
+    RET
+compiler32_location_hints:
+    LD HL,(CC32_NODE+20)
+    LD DE,(CC32_NODE+22)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    CALL location32_view
+    RET C
+    LD DE,16
+    ADD HL,DE
+    EX DE,HL
+    LD HL,CC32_HINTS
+    LD BC,4
+    LDIR
     XOR A
     RET

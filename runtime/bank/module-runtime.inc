@@ -155,6 +155,9 @@ module32_drive_parse:
     CALL machine32_execute
 module32_drive_after_run:
     JP C,module32_drive_fail
+    PUSH AF
+    CALL hook32_module_completed
+    POP AF
     CP 5
     JP Z,module32_drive_request
     LD HL,(M32_COMPILER)
@@ -224,10 +227,31 @@ module32_drive_fail:
     LD (ML32_ERROR),A
     LD (ML32_CAUSE),A
     LD (M32_ERROR),A
+    CALL hook32_module_completed
+    JP C,module32_drive_catch_failed
+    OR A
+    JP NZ,module32_drive_unwind
     CALL exception32_module_message
     CALL C,module32_message_failed
     CALL exception32_use_rethrow
     CALL C,module32_message_failed
+    LD A,(M32_PHASE)
+    CP 3
+    JR NZ,module32_initial_message_ready
+    LD HL,(M32_COMPILER)
+    LD DE,(M32_COMPILER+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,module32_initial_message_ready
+    CALL hook32_unwind_fragment
+    JP C,module32_drive_catch_failed
+    CALL hook32_module_start
+    JP C,module32_drive_catch_failed
+    OR A
+    JP NZ,module32_drive_hook
+module32_initial_message_ready:
     CALL module32_map
     LD A,1
     LD (ML32_DIAG_DONE),A
@@ -262,11 +286,18 @@ module32_no_child_restore:
     LD A,MM_E_UNSUPPORTED
     LD (ML32_ERROR),A
     CALL module32_frame_pop
+    CALL hook32_module_start
+    JP C,module32_drive_catch_failed
+    OR A
+    JP NZ,module32_drive_hook
     CALL exception32_module_catch
     JR C,module32_drive_catch_failed
     OR A
     JR NZ,module32_drive_caught
     JR module32_drive_unwind
+module32_drive_hook:
+    CALL machine32_resume
+    JP module32_drive_after_run
 module32_drive_caught:
     CALL module32_map
     XOR A
@@ -292,6 +323,10 @@ module32_drive_catch_failed:
     POP AF
     LD (ML32_CAUSE),A
 module32_drive_error_done:
+    CALL exception32_emit_uncaught
+    CALL module32_map
+    LD A,1
+    LD (ML32_DIAG_DONE),A
     LD HL,ML32_RESULT
     CALL sv32_clear_owner
     LD A,(ML32_CAUSE)
@@ -591,6 +626,8 @@ module32_use_new_failed:
     POP DE
     CALL module32_use_pad
     JP C,module32_drive_fail
+    CALL caller32_use_begin
+    JP C,module32_drive_fail
     XOR A
     LD (X32_WANT),A
     CALL machine32_resume
@@ -606,6 +643,9 @@ module32_drive_use_done:
     JP C,module32_drive_fail
     CALL phase32_execution_done
     JP C,module32_drive_fail
+    LD HL,0
+    LD (X32_USE_LOCATION),HL
+    LD (X32_USE_LOCATION+2),HL
     CALL module32_restore_use_pad
     JP C,module32_drive_fail
     LD HL,0
@@ -732,6 +772,23 @@ module32_caller_beyond:
     SBC A,D
     LD D,A
 module32_caller_boundary:
+    PUSH DE
+    PUSH HL
+    LD HL,(ML32_CALL_EXEC)
+    LD DE,(ML32_CALL_EXEC+2)
+    CALL exec32_view
+    POP HL
+    POP DE
+    JP C,module32_runtime_return
+    CALL caller32_boundary
+    JP C,module32_runtime_return
+    OR A
+    JP NZ,module32_runtime_return
+    PUSH DE
+    PUSH HL
+    CALL module32_map
+    POP HL
+    POP DE
     LD (ML32_CALL_DEPTH),HL
     LD (ML32_CALL_DEPTH+2),DE
     LD HL,(ML32_CALL_MODULE)
@@ -776,6 +833,18 @@ module32_caller_outer_depth:
     LDIR
     JP module32_caller_next
 module32_caller_found_boundary:
+    ; A synthetic caller result, not a live execution call frame. Preserve
+    ; the requested require name before reformatting the module record.
+    LD HL,VC_ITEM
+    LD DE,VC_ITEM+44
+    LD BC,4
+    LDIR
+    LD A,3
+    LD (VC_ITEM+60),A
+    LD A,1
+    LD (VC_ITEM+61),A
+    XOR A
+    LD (VC_ITEM+62),A
     LD HL,VC_ITEM+8
     LD DE,VC_ITEM+4
     LD BC,4

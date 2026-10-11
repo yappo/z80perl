@@ -1,11 +1,11 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Bounded, read-only display of ABI 36. A CPU pause can interrupt a four-byte
+// Bounded, read-only display of ABI 37. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;
 export const u32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
 const pointer=(b,p=0)=>({page:u16(b,p),offset:u16(b,p+2)});
-const sizes={U32:64,FN32:64,T32:16};
+const sizes={U32:64,FN32:64,T32:32};
 const spaces=['U32','O32','V32','VC','BF','B32','FN32','T32','X32','CC32'];
 const text=b=>new TextDecoder().decode(b);
 

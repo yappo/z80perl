@@ -11,7 +11,7 @@ const fixture=body=>kernelFixture(body,{pages:256,maxTstates:200_000_000});
 const pause=f=>{f.machine.advance(f.machine.options.maxTstates,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols.LIVE);assert.equal(f.machine.done,false,JSON.stringify(f.machine.result()));};
 const free=f=>{f.machine.run();assert.equal(f.machine.exitCode,0,JSON.stringify(f.machine.result()));assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),239);};
 function ids(f,offset){const unit=record(f,'U32_NAMESPACE',storedId(f,0xE800),64),v=record(f,'VC_NAMESPACE',u32(unit,offset)),bytes=buffer(f,u32(v,8));return Array.from({length:u32(v)},(_,i)=>u32(bytes,i*4));}
-for(const [kind,count,offset,namespace,size] of [['op',2050,4,'O32_NAMESPACE',32],['location',1050,8,'T32_NAMESPACE',16]])test(`compiler-owned ${kind} storage spans pages, preserves high IDs and returns all allocation`,()=>{
+for(const [kind,count,offset,namespace,size] of [['op',2050,4,'O32_NAMESPACE',32],['location',1050,8,'T32_NAMESPACE',32]])test(`compiler-owned ${kind} storage spans pages, preserves high IDs and returns all allocation`,()=>{
  const f=fixture(`${setup}\n${set(namespace+'+4',0x1234fffe)}\nLD BC,${count}
 next_record:\nPUSH BC\nCALL compiler32_new_${kind}\nJP C,failed\n${save('0xE808')}\nPOP BC\nDEC BC\nLD A,B\nOR C\nJP NZ,next_record
 live:\nNOP\n${cleanup}\n${finish}`);

@@ -34,10 +34,23 @@ semantic32_phase:
     RET C
     LD A,(CC32_FRAME+4)
     LD (CC32_NODE+16),A
+    PUSH AF
+    LD HL,(CC32_SUB_ID)
+    LD DE,(CC32_SUB_ID+2)
+    CALL function32_view
+    LD DE,52
+    ADD HL,DE
+    POP AF
+    LD (HL),A
     CALL semantic32_append
     RET C
     LD HL,CC32_SEM+16
     LD DE,CC32_USE_LOCATION
     LD BC,4
     LDIR
-    JP semantic32_use_save
+    CALL semantic32_use_save
+    RET C
+    LD A,1
+    LD (CC32_PHASE_EVENT),A
+    XOR A
+    RET
