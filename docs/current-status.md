@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**M27の統合受け入れを完了し、成果確認待ち。** 自作のアクセサ生成器を複数クラスからuseし、生成・呼出し・保存復帰・全回収を検証した。別checkoutで9試験、7生成物と44 ROMページの一致を確認し、実ブラウザの公開例も成功した。ABI34/image `92b95327`を維持する。M27は未コミット、後続段階は未着手。[M27記録](development/m27.md)と[原本に残る課題・後続案](m27-cpan-gap.md)を参照。
+**M27をmainの`6e292c3`へコミット済み。M28の例外処理は承認済みで、実装は未着手。** ユーザーの依頼で[M28〜M42の長期実装計画案](post-m27-implementation-plan.md)をまとめた。長期計画はユーザー承認済みで、計画のコミット後にM28へ進む。数値仕様の変更は計画どおり別途判断する。M27では自作のアクセサ生成器、保存復帰・全回収を検証し、別checkoutで9試験、7生成物と44 ROMページの一致、実ブラウザの公開例を確認した。ABI34/image `92b95327`を維持する。[M27記録](development/m27.md)と[原本に残る課題](m27-cpan-gap.md)を参照。
 
 WebのOP・ソース追従と生成OPの位置情報修正は、mainの`f05111b`へコミット済み。引用修正前の347件中346件成功、引用修正後の関連49件成功と実ブラウザの確認は[追従と位置情報の記録](development/web-op-follow.md)に区別して記録した。
 
@@ -28,7 +28,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
-| 次の機能の提案 | [M27後の候補](m27-cpan-gap.md)。最初はブロックevalと例外捕捉を提案、未承認。[M22以降の計画](post-m21-implementation-plan.md)も参照 |
+| 次の機能の提案 | [M28〜M42の長期実装計画案](post-m27-implementation-plan.md)。M28の例外処理は承認済み。長期計画は承認済み、数値仕様の拡張は計画内の別途判断事項 |
 | Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
@@ -59,7 +59,8 @@ B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
-| M27 | 統合受け入れ完了・成果確認待ち。別checkoutで9試験・7生成物と44ページの一致、実ブラウザ成功。原本の未対応箇所と診断差を明示。[記録](development/m27.md) |
+| M28 | 例外処理の方針は承認済み。実装未着手。[長期計画](post-m27-implementation-plan.md) |
+| M27 | `6e292c3`へコミット済み。別checkoutで9試験・7生成物と44ページの一致、実ブラウザ成功。原本の未対応箇所と診断差を明示。[記録](development/m27.md) |
 | M26 | 全bank2,386件中2,385件成功。旧形式の試験原本1件を訂正し対象19件成功。CLI/Web81件と追加2件・分割ROM249件、44ページ再構築、実ブラウザ例を確認。[契約](m26-modules.md) / [記録](development/m26.md) |
 | M25 | `aedc9f0`へコミット済み。[契約](m25-objects-caller.md) / [記録](development/m25.md) |
 | M24 | `8d3bcc8`へコミット済み。[契約](m24-symbols-local.md) / [記録](development/m24.md) |
