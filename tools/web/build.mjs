@@ -1,5 +1,6 @@
 import {build} from 'esbuild';
 import fs from 'node:fs';
+import {moduleNames} from '../m27/inputs.mjs';
 import {execFileSync} from 'node:child_process';
 if(process.argv.length>2)throw Error('The standard console builds the current bank runtime; no ABI selection');
 execFileSync(process.execPath,['tools/bank/build.mjs'],{stdio:'inherit'});
@@ -10,5 +11,5 @@ for(const file of ['index.html','styles.css'])fs.copyFileSync('web/'+file,'build
 const bytes=fs.readFileSync('build/bank/runtime/image.json'),image=JSON.parse(bytes);
 fs.writeFileSync('build/web/image.json',bytes);
 fs.writeFileSync('build/web/runtime.json',JSON.stringify({...JSON.parse(fs.readFileSync('build/bank/runtime/runtime.json','utf8')),
-  example:fs.readFileSync('examples/m20/list-operators.pl','utf8'),integrationExample:fs.readFileSync('examples/m21/records.pl','utf8'),listSyntaxExample:fs.readFileSync('examples/m22/lists.pl','utf8'),packageExample:fs.readFileSync('examples/m23/packages.pl','utf8'),symbolsExample:fs.readFileSync('examples/m24/symbols.pl','utf8'),objectExample:fs.readFileSync('examples/m25/objects.pl','utf8'),moduleExample:[['modules.pl','run'],['lib/Counter.pm','module'],['lib/Answers.pm','module']].map(([name,kind])=>({name,kind,text:fs.readFileSync('examples/m26/'+name,'utf8')}))},null,2)+'\n');
+  example:fs.readFileSync('examples/m20/list-operators.pl','utf8'),integrationExample:fs.readFileSync('examples/m21/records.pl','utf8'),listSyntaxExample:fs.readFileSync('examples/m22/lists.pl','utf8'),packageExample:fs.readFileSync('examples/m23/packages.pl','utf8'),symbolsExample:fs.readFileSync('examples/m24/symbols.pl','utf8'),objectExample:fs.readFileSync('examples/m25/objects.pl','utf8'),accessorExample:[['accessors.pl','run'],...moduleNames.map(name=>['lib/'+name,'module'])].map(([name,kind])=>({name,kind,text:fs.readFileSync('examples/m27/'+name,'utf8')})),moduleExample:[['modules.pl','run'],['lib/Counter.pm','module'],['lib/Answers.pm','module']].map(([name,kind])=>({name,kind,text:fs.readFileSync('examples/m26/'+name,'utf8')}))},null,2)+'\n');
 console.log(`Web console built: ABI ${image.abi}, ${image.pages.length} ROM pages`);

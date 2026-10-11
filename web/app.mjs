@@ -70,7 +70,7 @@ $('source-select').addEventListener('change',()=>{selected=Number($('source-sele
 $('source-add').addEventListener('click',()=>{sources.push({name:`source-${sources.length+1}.pl`,bytes:new Uint8Array()});selected=sources.length-1;invalidate();sourceEditor();});
 $('source-remove').addEventListener('click',()=>{if(sources.length<2)return;sources.splice(selected,1);selected=Math.min(selected,sources.length-1);invalidate();sourceEditor();});
 $('source-files').addEventListener('change',async()=>{try{const list=await Promise.all([...$('source-files').files].map(async f=>({name:f.name,bytes:new Uint8Array(await f.arrayBuffer())})));sources.push(...list);selected=sources.length-1;invalidate();sourceEditor();$('source-files').value='';}catch(e){showError(e.message);}});
-$('sample').addEventListener('change',()=>{if($('sample').value==='modules'){sources=metadata.moduleExample.map(s=>({name:s.name,kind:s.kind,bytes:encoder.encode(s.text)}));selected=0;invalidate();sourceEditor();return;}sources[selected].bytes=encoder.encode(samples[$('sample').value]);invalidate();sourceEditor();});
+$('sample').addEventListener('change',()=>{if(['modules','accessors'].includes($('sample').value)){sources=metadata[$('sample').value==='accessors'?'accessorExample':'moduleExample'].map(s=>({name:s.name,kind:s.kind,bytes:encoder.encode(s.text)}));selected=0;invalidate();sourceEditor();return;}sources[selected].bytes=encoder.encode(samples[$('sample').value]);invalidate();sourceEditor();});
 for(const id of ['ram-pages','max-tstates'])$(id).addEventListener('change',invalidate);
 function execute(mode){
   clearError();followCurrentOp=mode==='op';lastFollowedOp=null;
@@ -161,7 +161,7 @@ $('copy-record').addEventListener('click',async()=>{try{await navigator.clipboar
 worker.onmessage=({data})=>{
   if(data.type==='ready'){metadata=data.metadata;ready=true;status='ready';text('stage-label','ABI '+metadata.abi);text('stage-description','バンク付き実行環境');text('build-label',`Perl ${metadata.perl} · ${metadata.imageSha256.slice(0,12)}`);
     samples.integration=metadata.integrationExample;samples.list=metadata.example;samples.listSyntax=metadata.listSyntaxExample;samples.packages=metadata.packageExample;samples.symbols=metadata.symbolsExample;samples.objects=metadata.objectExample;
-    for(const [key,name] of [['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ'],['packages','package と our'],['symbols','CODE登録とlocal'],['objects','オブジェクトとメソッド'],['modules','複数モジュールとimport']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
+    for(const [key,name] of [['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ'],['packages','package と our'],['symbols','CODE登録とlocal'],['objects','オブジェクトとメソッド'],['modules','複数モジュールとimport'],['accessors','モジュールからアクセサを生成']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
   if(data.job!==job)return;
   if(data.type==='snapshot'){result=data.result;status=result.status;render();}
   else if(data.type==='restored'){sources=data.sources;selected=0;$('ram-pages').value=data.ramPages;$('max-tstates').value=data.maxTstates;sourceEditor();}

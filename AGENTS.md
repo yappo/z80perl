@@ -1,5 +1,7 @@
 # このプロジェクトで維持する決定
 
+- M27統合受け入れ完了・成果確認待ち。ユーザーの「それして」によりM27を実施した。前の表示・位置情報修正はmainの`f05111b`へ通常コミット済み。ABI34/image `92b95327`を維持し、自作アクセサ生成器の複数クラス、CODE寿命、追加unit、保存復帰、全回収を検証した。別checkoutで最終9試験、7生成物と44 ROMページの一致、実ブラウザの公開例を確認。C::A::L原本はstrict未登録でstatus39、固定strict原本のBEGINでstatus32、Carp原本のuse 5.006でstatus32。import失敗時のBEGIN中断追加診断にも差が残る。契約`docs/m27-integration.md`、記録`docs/development/m27.md`、後続案`docs/m27-cpan-gap.md`、理由D169。次はブロックevalを候補として提示するが未承認・未着手。M27の自動commit/pushなし。CPU/ASM不変更、strict/warningsは後段、@ISA/AUTOLOADの要望を保持し、生成物はbuildだけへ置く。以下は過去の状態。
+
 - ユーザーが表示・位置情報の修正を承認し、mainへの通常コミットを指示した。ABI34/image `92b95327`のコード・試験・D166〜D168と作業記録をまとめる。次の段階は計画上のM27（モジュール機能の統合受け入れ）だが、今回の依頼は次の作業の説明まで。M27の実装・pushは開始しない。以下の未コミット表記は各時点の記録。
 
 - OP位置の横断点検: shift/popのAVREF/APOPに続き、空return、空push、暗黙の`$_`、空リスト・匿名collection・匿名sub・参照呼出し・空引用の位置欠落をZ80生成側で修正。D168、記録`docs/development/web-op-follow.md`。ABI34/image `408a6110`の347件中346件成功・空引用1件失敗を保存し、引用修正後`92b95327`では関連49件成功（全生成OPを調べる29入力を含む）。実ブラウザでCounter.pmのshiftが3行目・4行目を示すことを確認。未コミット、M27未着手。
