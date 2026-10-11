@@ -90,7 +90,10 @@ lexer32_use_token_done:
     LD (CC32_USE_HEAD),A
     LD A,C
     CP TOK_USE
+    JR Z,lexer32_use_start
+    CP TOK_NO
     JR NZ,lexer32_emit_ready
+lexer32_use_start:
     LD A,1
     LD (CC32_USE_HEAD),A
     LD A,C
@@ -198,10 +201,14 @@ lexer32_word:
     LD A,(CC32_LEX_PREVIOUS)
     CP TOK_USE
     JP Z,lexer32_identifier
+    CP TOK_NO
+    JP Z,lexer32_identifier
     CP TOK_REQUIRE
     JP Z,lexer32_require_word
     CP TOK_ARROW
     JP Z,lexer32_identifier
+    CP TOK_SUB
+    JR Z,lexer32_phase_keyword
     LD A,(CC32_LEX_EXPECT_NAME)
     OR A
     JR NZ,lexer32_identifier
@@ -218,12 +225,16 @@ lexer32_word_arrow:
     CALL lexer32_ahead
     CP 62
     JR Z,lexer32_word_string
+    JR lexer32_keyword
+lexer32_phase_keyword:
+    LD IX,lexer32_phase_keywords
+    JR lexer32_keyword_next
 lexer32_keyword:
     LD IX,lexer32_keywords
 lexer32_keyword_next:
     LD A,(IX+0)
     OR A
-    JR Z,lexer32_general_word
+    JR Z,lexer32_keyword_missing
     LD B,A
     LD A,(CC32_LEX_PREFIX_LENGTH)
     CP B
@@ -271,7 +282,26 @@ lexer32_text_token:
     JP C,parser32_failed
     LD A,(CC32_LEX_KIND)
     JP lexer32_emit
+lexer32_keyword_missing:
+    LD A,(CC32_LEX_EXPECT_NAME)
+    OR A
+    JP NZ,lexer32_identifier
+    JP lexer32_general_word
 lexer32_keyword_emit:
+    CP TOK_BEGIN
+    JR C,lexer32_keyword_ordinary
+    CP TOK_END+1
+    JR NC,lexer32_keyword_ordinary
+    LD C,A
+    SUB TOK_BEGIN-1
+    LD L,A
+    LD H,0
+    LD (CC32_TOKEN_VALUE),HL
+    XOR A
+    LD (CC32_LEX_EXPECT_NAME),A
+    LD A,C
+    JP lexer32_emit
+lexer32_keyword_ordinary:
     CP 253
     JP Z,module32_source_end
     CP 255
@@ -549,6 +579,12 @@ lexer32_hopen_contexts:
 lexer32_keywords:
     DB 4,TOK_EVAL,"eval"
     DB 3,TOK_USE,"use"
+    DB 2,TOK_NO,"no"
+    DB 5,TOK_BEGIN,"BEGIN"
+    DB 9,TOK_UNITCHECK,"UNITCHECK"
+    DB 5,TOK_CHECK,"CHECK"
+    DB 4,TOK_INIT,"INIT"
+    DB 3,TOK_END,"END"
     DB 7,TOK_REQUIRE,"require"
     DB 7,253,"__END__"
     DB 8,255,"__DATA__"
@@ -932,3 +968,11 @@ lexer32_require_q:
     CP 113
     JP Z,lexer32_keyword
     JP lexer32_identifier
+
+lexer32_phase_keywords:
+    DB 5,TOK_BEGIN,"BEGIN"
+    DB 9,TOK_UNITCHECK,"UNITCHECK"
+    DB 5,TOK_CHECK,"CHECK"
+    DB 4,TOK_INIT,"INIT"
+    DB 3,TOK_END,"END"
+    DB 0

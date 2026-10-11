@@ -124,7 +124,14 @@ CC32_USE_LOCATION EQU 0xC6BC
 CC32_USE_CLASS EQU 0xC6C0
 CC32_USE_ARGS EQU 0xC6C4
 CC32_USE_BODY EQU 0xC6E0
+CC32_NO_MODE EQU 0xC8FE
+semantic32_no:
+    LD A,1
+    JR semantic32_use_mode
 semantic32_use:
+    XOR A
+semantic32_use_mode:
+    LD (CC32_NO_MODE),A
     CALL semantic32_first
     RET C
     LD HL,CC32_SEM+16
@@ -175,12 +182,17 @@ semantic32_use:
     OR E
     JP Z,semantic32_use_ready
 semantic32_use_import:
+    LD A,(CC32_NO_MODE)
+    OR A
     LD HL,semantic32_import_text
-    LD DE,S32_BYTES
     LD BC,6
+    JR Z,semantic32_use_method
+    LD HL,semantic32_unimport_text
+    LD BC,8
+semantic32_use_method:
+    LD (S32_LOCAL_LENGTH),BC
+    LD DE,S32_BYTES
     LDIR
-    LD HL,6
-    LD (S32_LOCAL_LENGTH),HL
     CALL scalar32_local_pv
     RET C
     CALL lexer32_constant
@@ -262,6 +274,8 @@ semantic32_use_ready:
     LD BC,28
     LDIR
 semantic32_use_save:
+    XOR A
+    LD (CC32_PHASE_EVENT),A
     LD HL,CC32_SEM
     LD DE,CC32_REQUEST
     LD BC,4
@@ -269,6 +283,8 @@ semantic32_use_save:
     JP semantic32_clear
 semantic32_import_text:
     DB "import"
+semantic32_unimport_text:
+    DB "unimport"
 
 ; Generated import/class constants and their LIST/MARK wrappers belong to
 ; the use keyword. Reuse its borrowed T32 ID before constructing those OPs;

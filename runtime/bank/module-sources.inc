@@ -208,6 +208,8 @@ module32_close:
     PUSH HL
     LD HL,(M32_MODULE_PAGE)
     CALL exec32_map
+    CALL phase32_close
+    JR C,module32_return
     CALL module32_controller_close
     JR C,module32_return
     LD HL,ML32_CATALOG

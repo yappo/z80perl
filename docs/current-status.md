@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**承認されたM28〜M42の長期計画をmainの`aaf952c`へコミット済み。M28の実装・検証を完了し、成果確認待ち。M28の差分は未コミット。** ブロックeval、$@、dieの捕捉・再送出をZ80へ追加した。標準入口はABI35/image `bfe1e9aa`、46 ROMページ。文法は`grammar/perly-m28.y`。結果は[M28実施記録](development/m28.md)、契約は[M28例外処理](m28-exceptions.md)を参照。M29は成果確認後に進む。数値仕様の変更などは[承認済み長期計画](post-m27-implementation-plan.md)の判断手順を維持する。
+**M28をmainの`6c50fb1`へコミット済み。M29の実装・検証を完了し、成果確認待ち。** BEGIN・UNITCHECK・CHECK・INIT・ENDと一般のno/unimportをZ80へ接続した。最終版はABI36/image `c210d467`、48 ROMページ、文法は`grammar/perly-m29.y`。最終版の集中181件・CLI/Web/Worker17件、実ブラウザ公開例が成功した。直前版の既存回帰1,126件、260ブロックの全回収は版を分けて記録する。260ブロックは20億T-state上限では解析中に停止し、40億へ広げた同じ入力が約36.46億で完了した。結果は[M29実施記録](development/m29.md)、契約は[M29の実行時期](m29-phases.md)を参照。M29は未コミットで、M30は未着手。数値仕様などの別途判断は[承認済み長期計画](post-m27-implementation-plan.md)の手順を維持する。
 
 WebのOP・ソース追従と生成OPの位置情報修正は、mainの`f05111b`へコミット済み。引用修正前の347件中346件成功、引用修正後の関連49件成功と実ブラウザの確認は[追従と位置情報の記録](development/web-op-follow.md)に区別して記録した。
 
@@ -23,7 +23,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 知りたいこと | 入口 |
 |---|---|
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
-| 今回の実装・検証・残る制約 | [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 今回の実装・検証・残る制約 | [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[M24契約](m24-symbols-local.md)、[M23契約](m23-packages.md)、[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
@@ -38,6 +38,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 | 分野 | 現在の対応 | 詳細 |
 |---|---|---|
+| 実行時期 | BEGIN・UNITCHECK・CHECK・INIT・END、一般のno/unimport | [M29契約](m29-phases.md) |
 | 例外 | ブロックeval、$@、dieの捕捉・再送出、参照例外、localとモジュール境界からの復帰 | [M28契約](m28-exceptions.md) |
 | 値・名前 | undef、可変scalar、符号付き16ビットIV、共有中のPVはコピーを保持、ASCII。my・ourと非strictのglobal、package・修飾名・__PACKAGE__ | [M0仕様](language-spec.md)、[M8](m8-expressions.md)、[M9](m9-ownership.md)、[M23](m23-packages.md) |
 | シンボル・動的な退避 | `*{式}=CODE参照`、名前付きスロットの独立性、`local $x/@a/%h`と`local @_`、括弧付き複数指定 | [M24](m24-symbols-local.md) |
@@ -52,7 +53,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | list演算 | map/grep、安定なsort。平坦なカンマ列は要素数に比例してMARKを消費しない。捨てる代入先、混合my、末尾カンマ | [M20](m20-list-operators.md)、[M22](m22-lists.md) |
 | 定数 | 対応式のZ80上の畳み込み、空プロトタイプの定数sub、属性を区別したコピー、中間領域の再利用 | [定数契約](constant-folding.md) |
 
-全Perl構文を受理するという意味ではない。UTF-8・浮動小数・文字列から数値への暗黙変換・正規表現・循環GC・OSのファイル操作・strict/warningsは未対応。Class::Accessor::Lite 0.08（C::A::L）の原本はまだ動かない。3行目の`use strict`でstrict.pmが見つからずstatus39、固定strict.pm原本も登録すると、その7行目のBEGINでstatus32になる。Carp原本は3行目のバージョン指定でstatus32。[M27の測定](m27-cpan-gap.md)を参照。原本を加工した試作を原本の実行実績と数えない。
+全Perl構文を受理するという意味ではない。UTF-8・浮動小数・文字列から数値への暗黙変換・正規表現・循環GC・OSのファイル操作・strict/warningsは未対応。Class::Accessor::Lite 0.08（C::A::L）の原本はまだ動かない。3行目の`use strict`でstrict.pmが見つからずstatus39、固定strict.pm原本も登録すると、M29候補ではBEGINを通り、その11行目の未対応構文でstatus32になる。Carp原本は3行目のバージョン指定でstatus32。[M27の測定](m27-cpan-gap.md)と[M29での再測定](development/m29.md)を参照。原本を加工した試作を原本の実行実績と数えない。
 
 ## 現在の進行
 

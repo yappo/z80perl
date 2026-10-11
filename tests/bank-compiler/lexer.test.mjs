@@ -22,6 +22,8 @@ function tokens(source,{prepare='',afterToken='',...options}={}){
 }
 const brief=o=>o.map(({name,value})=>value===null?name:[name,value]);
 const cases=[
+ ['length==3', ['LENGTH','EQ',['INT',3],'EOF']],
+ ['(BEGIN=>1,END=>2)', ['LPAREN',['STRING','BEGIN'],'COMMA',['INT',1],'COMMA',['STRING','END'],'COMMA',['INT',2],'RPAREN','EOF']],
  ['my $x=42; print $x;', ['MY',['VAR','x'],'EQUAL',['INT',42],'SEMI','PRINT',['VAR','x'],'SEMI','EOF']],
  ['0 32767 32768 65535 65536 999999', [['INT',0],['INT',32767],['INT',-32768],['INT',-1],['INT',0],['INT',16959],'EOF']],
  ["'hello' '' 'a\\nb'",[['STRING','hello'],['STRING',''],['STRING','a\\nb'],'EOF']],

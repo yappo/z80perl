@@ -214,6 +214,9 @@ compile32_delete:
     SCF
     JP compile32_delete_return
 compile32_delete_ready:
+    LD HL,CC32_PHASE_VALUE
+    CALL sv32_clear_owner
+    JP C,compile32_delete_return
     CALL collect32_destroy
     JP C,compile32_delete_return
     CALL fold32_destroy

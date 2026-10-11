@@ -1038,7 +1038,14 @@ call32_create_loop:
     LDIR
     LD HL,(X32_PAD_ID)
     LD DE,(X32_PAD_ID+2)
+    LD A,(X32_OP+3)
+    AND 16
+    JR Z,call32_create_ordinary
+    CALL phase32_capture
+    JR call32_create_captured
+call32_create_ordinary:
     CALL pad32_ensure
+call32_create_captured:
     RET C
     LD (C32_VALUE),HL
     LD (C32_VALUE+2),DE

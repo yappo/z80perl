@@ -189,7 +189,7 @@ named32_scan_done:
     OR D
     OR E
     JP Z,named32_ready
-    CALL pad32_new
+    CALL phase32_named_seeds
     JP C,named32_failed
     LD (N32_SEEDS),HL
     LD (N32_SEEDS+2),DE
@@ -696,6 +696,9 @@ named32_declaration:
     RET Z
     LD (X32_TARGET),HL
     LD (X32_TARGET+2),DE
+    LD A,(X32_OP+2)
+    AND 1
+    JR Z,named32_declaration_remove
     CALL sv32_view
     RET C
     LD A,(HL)

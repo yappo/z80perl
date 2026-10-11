@@ -39,9 +39,7 @@ compiler32_next_event:
     JR NZ,compiler32_event
     CALL collect32_finish
     RET C
-    LD A,3
-    OR A
-    RET
+    JP phase32_compile_done
 compiler32_event:
     CP 2
     JR Z,compiler32_reduce

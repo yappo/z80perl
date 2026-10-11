@@ -25,10 +25,8 @@ for(const [name,code,ok] of cases)test('M27 integrated accessors: '+name,async()
  assert.equal(ref.status===0,ok,ref.stderr);
  const session=await ExecutionSession.create(metadata,imageText,sources(code)),r=run(session);
  assert.equal(r.status,ok?'normal':'abnormal',r.stderr);assert.equal(r.stdout,ref.stdout);
- // A dying compile-time import also gets Perl's BEGIN-aborted suffix. The
- // custom module's message and the absence of subsequent output are checked.
- if(name==='invalid-import-argument')assert(ref.stderr.startsWith(r.stderr)&&r.stderr==='accessor names must be an array reference\n');
- else assert.equal(r.stderr,ref.stderr);
+ // M29 also propagates the compile-time BEGIN-aborted suffix.
+ assert.equal(r.stderr,ref.stderr.replaceAll(' at -e line ',' at case.pl line '));
  const owners=checkBankOwnership(session.memory,session.image.kernel.symbols,{machineRoots:true});assert.deepEqual(owners.problems,[]);
  fs.mkdirSync('build/m27/cases',{recursive:true});
  fs.writeFileSync('build/m27/cases/'+name+'.json',JSON.stringify({status:r.status,stdout:r.stdout,stderr:r.stderr,reference:{status:ref.status,stdout:ref.stdout,stderr:ref.stderr},tstates:r.tstates,capacity:r.capacity,sourceUnits:r.input.associations,ownershipProblems:owners.problems},null,2)+'\n');

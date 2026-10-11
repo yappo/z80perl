@@ -658,6 +658,13 @@ exception32_use_rethrow_active:
     OR D
     OR E
     RET Z
+    LD HL,(M32_EXECUTION)
+    LD DE,(M32_EXECUTION+2)
+    CALL exec32_view
+    RET C
+    LD A,(X32_PHASE_KIND)
+    OR A
+    JR NZ,exception32_module_rethrow
     LD A,1
     JR exception32_module_rethrow
 exception32_require_rethrow:
@@ -670,7 +677,7 @@ exception32_module_rethrow:
     OR L
     OR D
     OR E
-    RET Z
+    JP Z,exception32_phase_uncaught
     LD (EX32_SAVED),HL
     LD (EX32_SAVED+2),DE
     LD HL,0
@@ -695,17 +702,55 @@ exception32_module_rethrow:
     LD HL,EX32_SAVED
     CALL sv32_clear_owner
     RET C
+    CALL exception32_phase_suffix
+    RET C
+    JP exception32_end_message
+exception32_phase_suffix:
     LD A,(EX32_MESSAGE_KIND)
     OR A
     LD HL,exception32_require_text
     JR Z,exception32_module_text
+    CP 1
     LD HL,exception32_use_text
+    JR Z,exception32_module_text
+    CP 2
+    LD HL,exception32_unitcheck_text
+    JR Z,exception32_phase_queue_text
+    CP 3
+    LD HL,exception32_check_text
+    JR Z,exception32_phase_queue_text
+    CP 4
+    LD HL,exception32_init_text
+    JR Z,exception32_phase_queue_text
+    LD HL,exception32_end_text
+exception32_phase_queue_text:
+    JP exception32_text
 exception32_module_text:
     CALL exception32_text
-    ; Reuse the formatter's suffix but not its stack/return handling.
-    CALL diagnostic32_suffix_only
+    JP diagnostic32_suffix_only
+exception32_phase_uncaught:
+    LD A,(M32_ERROR)
+    CALL exception32_language_error
+    RET NZ
+    LD HL,(M32_EXECUTION)
+    LD DE,(M32_EXECUTION+2)
+    CALL exec32_view
     RET C
-    JP exception32_end_message
+    CALL diagnostic32_location
+    RET C
+    CALL exception32_use_location
+    RET C
+    LD A,0xF1
+    LD (S32_PORT),A
+    JP exception32_phase_suffix
+exception32_unitcheck_text:
+    DB "UNITCHECK failed--call queue aborted.",10,0
+exception32_check_text:
+    DB "CHECK failed--call queue aborted.",10,0
+exception32_init_text:
+    DB "INIT failed--call queue aborted.",10,0
+exception32_end_text:
+    DB "END failed--call queue aborted.",10,0
 exception32_text:
     LD A,(HL)
     OR A
@@ -745,8 +790,11 @@ exception32_ensure_global:
 
 exception32_use_location:
     LD A,(EX32_MESSAGE_KIND)
-    OR A
-    RET Z
+    CP 1
+    JR Z,exception32_use_location_active
+    XOR A
+    RET
+exception32_use_location_active:
     CALL exec32_mapping
     PUSH HL
     LD HL,(M32_COMPILER)

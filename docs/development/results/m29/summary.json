@@ -1,0 +1,756 @@
+{
+  "baseCommit": "6c50fb18deaeaea7804152348e1f728695916f36",
+  "sourceFingerprint": "a70640f0a75685f8e9d098aa9ae4cd4dac10fbb98d0ee13d00607579bac26607",
+  "dependency": "5555ce695c44b7c66ee4031f27ace641b07b0567",
+  "dependencyClean": true,
+  "abi": 36,
+  "imageSha256": "c210d46727d53c78f922f9e06bfbaa428284c98ac96f7e3ff8097573d233298c",
+  "romPages": 48,
+  "residentBytes": 8051,
+  "parser": {
+    "YYFINAL": 4,
+    "YYLAST": 2878,
+    "YYNTOKENS": 136,
+    "YYNNTS": 66,
+    "YYNRULES": 271,
+    "YYNSTATES": 506,
+    "YYPACT_NINF": -455,
+    "YYTABLE_NINF": -1
+  },
+  "tests": [
+    {
+      "name": "tests11.log",
+      "imageSha256": "6d3e4db318a8cca744abb5498c4608bf4c7a10dc062c21862a66ba99099d0751",
+      "tests": 55,
+      "pass": 54,
+      "fail": 1,
+      "note": "54 pass; the 260-block input hit the original 2e9 T-state limit"
+    },
+    {
+      "name": "capacity11.log",
+      "imageSha256": "6d3e4db318a8cca744abb5498c4608bf4c7a10dc062c21862a66ba99099d0751",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "note": "Same input and RAM, 4e9 limit; Z80 records queue length before final execution and release"
+    },
+    {
+      "name": "regression11.log",
+      "imageSha256": "6d3e4db318a8cca744abb5498c4608bf4c7a10dc062c21862a66ba99099d0751",
+      "tests": 1126,
+      "pass": 1126,
+      "fail": 0,
+      "note": "Compiler, call/value/ownership, loader, exceptions and source locations"
+    },
+    {
+      "name": "web11.log",
+      "imageSha256": "6d3e4db318a8cca744abb5498c4608bf4c7a10dc062c21862a66ba99099d0751",
+      "tests": 39,
+      "pass": 38,
+      "fail": 1,
+      "note": "38 pass; one old M27 assertion expected the missing BEGIN failure suffix"
+    },
+    {
+      "name": "import-diagnostic11.log",
+      "imageSha256": "6d3e4db318a8cca744abb5498c4608bf4c7a10dc062c21862a66ba99099d0751",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "note": "Fixed Perl full diagnostic comparison replaces the old missing-suffix expectation"
+    },
+    {
+      "name": "phase-location11.log",
+      "imageSha256": "6d3e4db318a8cca744abb5498c4608bf4c7a10dc062c21862a66ba99099d0751",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "note": "All generated phase OPs retain source locations"
+    },
+    {
+      "name": "lexer-fallthrough11.log",
+      "imageSha256": "6d3e4db318a8cca744abb5498c4608bf4c7a10dc062c21862a66ba99099d0751",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "note": "Reproduces the keyword branch regression for length==3 before the final fix"
+    },
+    {
+      "name": "final12.log",
+      "imageSha256": "c210d46727d53c78f922f9e06bfbaa428284c98ac96f7e3ff8097573d233298c",
+      "tests": 181,
+      "pass": 181,
+      "fail": 0,
+      "note": "Final image: phase comparisons, release, lexer and source locations; long unchanged capacity/lexer cases are excluded"
+    },
+    {
+      "name": "entry12.log",
+      "imageSha256": "c210d46727d53c78f922f9e06bfbaa428284c98ac96f7e3ff8097573d233298c",
+      "tests": 17,
+      "pass": 17,
+      "fail": 0,
+      "note": "Final image: shared CLI/Web session and Worker"
+    }
+  ],
+  "capacity": {
+    "queued": 260,
+    "maxTstates": 4000000000,
+    "tstates": 3646479825,
+    "imageSha256": "6d3e4db318a8cca744abb5498c4608bf4c7a10dc062c21862a66ba99099d0751"
+  },
+  "originalModuleProbe": {
+    "imageSha256": "6d3e4db318a8cca744abb5498c4608bf4c7a10dc062c21862a66ba99099d0751",
+    "moduleVersion": "0.08",
+    "records": [
+      {
+        "name": "original",
+        "code": "use Class::Accessor::Lite new=>1,rw=>[\"value\"];my $o=main->new(value=>7);print $o->value;",
+        "inputs": [
+          {
+            "name": "lib/Class/Accessor/Lite.pm",
+            "length": 6801,
+            "sha256": "75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1"
+          }
+        ],
+        "status": "abnormal",
+        "exitCode": 39,
+        "stdout": "",
+        "stderr": "Can't locate requested module in @INC at lib/Class/Accessor/Lite.pm line 3.\nBEGIN failed--compilation aborted at lib/Class/Accessor/Lite.pm line 3.\nCompilation failed in require at case.pl line 1.\nBEGIN failed--compilation aborted at case.pl line 1.\n",
+        "tstates": 18631715,
+        "capacity": {
+          "ramPages": 256,
+          "ramBytes": 1048576,
+          "reservedPages": 17,
+          "freePages": 227,
+          "dynamicPages": 12,
+          "residentBytes": 8051,
+          "codeBytes": 97278,
+          "tableBytes": 14892
+        },
+        "associations": [
+          {
+            "unitId": 2,
+            "inputIndex": 1,
+            "sha256": "1cbc82a50c522a05ae9d27e0e8eca8597d2fbb6ba9ec7a22eeaa74725ddd9db2",
+            "frameEnd": 6941,
+            "tstates": 1427363
+          },
+          {
+            "unitId": 3,
+            "inputIndex": 0,
+            "sha256": "75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1",
+            "frameEnd": 6836,
+            "tstates": 4112480
+          }
+        ]
+      },
+      {
+        "name": "with-original-strict",
+        "code": "use Class::Accessor::Lite new=>1,rw=>[\"value\"];",
+        "inputs": [
+          {
+            "name": "lib/Class/Accessor/Lite.pm",
+            "length": 6801,
+            "sha256": "75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1"
+          },
+          {
+            "name": "lib/strict.pm",
+            "length": 5491,
+            "sha256": "0872f18b118ef3a8b4a77449d43c16b98e6dbfd0c58b5ea310736d91b557d62e"
+          }
+        ],
+        "status": "abnormal",
+        "exitCode": 32,
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at lib/strict.pm line 11.\nCompilation failed in require at lib/Class/Accessor/Lite.pm line 3.\nBEGIN failed--compilation aborted at lib/Class/Accessor/Lite.pm line 3.\nCompilation failed in require at case.pl line 1.\nBEGIN failed--compilation aborted at case.pl line 1.\n",
+        "tstates": 25457860,
+        "capacity": {
+          "ramPages": 256,
+          "ramBytes": 1048576,
+          "reservedPages": 17,
+          "freePages": 225,
+          "dynamicPages": 14,
+          "residentBytes": 8051,
+          "codeBytes": 97278,
+          "tableBytes": 14892
+        },
+        "associations": [
+          {
+            "unitId": 3,
+            "inputIndex": 2,
+            "sha256": "75b2675a9a142d01ca9ae9c0ede4713eba4ae3f037c3db90d34d70409ef79918",
+            "frameEnd": 12412,
+            "tstates": 2130372
+          },
+          {
+            "unitId": 4,
+            "inputIndex": 0,
+            "sha256": "75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1",
+            "frameEnd": 6836,
+            "tstates": 4816019
+          },
+          {
+            "unitId": 5,
+            "inputIndex": 1,
+            "sha256": "0872f18b118ef3a8b4a77449d43c16b98e6dbfd0c58b5ea310736d91b557d62e",
+            "frameEnd": 12349,
+            "tstates": 17531484
+          }
+        ]
+      },
+      {
+        "name": "original-carp",
+        "code": "require Carp;",
+        "inputs": [
+          {
+            "name": "lib/Carp.pm",
+            "length": 35994,
+            "sha256": "f2e590a6925ed3574197edf157db4baf8e14cf074636839e0123b1f3b70efa75"
+          },
+          {
+            "name": "lib/strict.pm",
+            "length": 5491,
+            "sha256": "0872f18b118ef3a8b4a77449d43c16b98e6dbfd0c58b5ea310736d91b557d62e"
+          },
+          {
+            "name": "lib/warnings.pm",
+            "length": 58855,
+            "sha256": "732b1dfd9140f79d5a98f48f67beb70db5457bd7ab2612b114181e98f7af3d25"
+          }
+        ],
+        "status": "abnormal",
+        "exitCode": 32,
+        "stdout": "",
+        "stderr": "Z80 unsupported syntax at lib/Carp.pm line 3.\nCompilation failed in require at case.pl line 1.\n",
+        "tstates": 26940528,
+        "capacity": {
+          "ramPages": 256,
+          "ramBytes": 1048576,
+          "reservedPages": 17,
+          "freePages": 203,
+          "dynamicPages": 36,
+          "residentBytes": 8051,
+          "codeBytes": 97278,
+          "tableBytes": 14892
+        },
+        "associations": [
+          {
+            "unitId": 4,
+            "inputIndex": 3,
+            "sha256": "d2d8be98012121944ddc0d6ce2dd73fadaf236b19e20c51ad5b89affddd569d5",
+            "frameEnd": 100435,
+            "tstates": 9089304
+          },
+          {
+            "unitId": 5,
+            "inputIndex": 0,
+            "sha256": "f2e590a6925ed3574197edf157db4baf8e14cf074636839e0123b1f3b70efa75",
+            "frameEnd": 36014,
+            "tstates": 10676925
+          }
+        ]
+      }
+    ],
+    "perlRecords": [
+      {
+        "name": "normal",
+        "code": "use Class::Accessor::Lite new=>1,rw=>[\"value\"];my $o=main->new(value=>7);print $o->value;",
+        "status": 0,
+        "stdout": "7",
+        "stderr": ""
+      },
+      {
+        "name": "readonly",
+        "code": "use Class::Accessor::Lite new=>1,ro=>[\"value\"];my $o=main->new(value=>7);$o->value(9);",
+        "status": 255,
+        "stdout": "",
+        "stderr": "'main' cannot access the value of 'value' on objects of class 'main' at case.pl line 1.\n"
+      },
+      {
+        "name": "writeonly",
+        "code": "use Class::Accessor::Lite new=>1,wo=>[\"value\"];my $o=main->new(value=>7);$o->value;",
+        "status": 255,
+        "stdout": "",
+        "stderr": "'main' cannot alter the value of 'value' on objects of class 'main' at case.pl line 1.\n"
+      }
+    ]
+  },
+  "comparisons": [
+    {
+      "name": "anonymous-parent",
+      "sourceSha256": "157dbbdcb250d778dfbc771e8389fcbac54054ef0a52b1ba56fc595d2cd7fd59",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "undefundefundef",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "sub-two-begin",
+      "sourceSha256": "f3e2e16973b75a5b222ef2035b704722767520d4755df5a11aaa9949925a46c5",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "8undef",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "captured-parent",
+      "sourceSha256": "71e0d5fa7a2d6247fc5c1f5538cd6c90591a055db6268ef749c9086e1a332bee",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "3",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "end-escape",
+      "sourceSha256": "1adad25b03818da41c5bbad6c502ba76e89baa3ea1e04aa07ab8f5fca448c3b1",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "45",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "begin-nested-local",
+      "sourceSha256": "99d3fbd434bddf1c5b946cf309f01696e157a739cb4c2b7f824a1d50d613cf22",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "2undef",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "caught-inner-eval",
+      "sourceSha256": "1436bda4a7f487e49bfb277293cfc528faac09e51182831fdb56370df1acb1ed",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "bad\nR",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "failed-module-queue",
+      "sourceSha256": "5ff156ffd0eb5f448731f4f6677449cceb1286765c57bdcd3573d76decb6a5d6",
+      "modules": {
+        "lib/A.pm": "3484adc659967e0343f4ee864e3ab20579d0321029ca2e9de0e784363098ff35"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "XE",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "initial-failed-module",
+      "sourceSha256": "e139d3eca6020d9c08a9b422e1470499e534bb405b4c2671600c02a58a0ca6a5",
+      "modules": {
+        "lib/A.pm": "8f97603e673d177af0adf17fe81672deb69808d0716916ce1dccb713fa266c1a"
+      },
+      "reference": {
+        "status": 255,
+        "stdout": "UCE",
+        "stderr": "bad\nBEGIN failed--compilation aborted at lib/A.pm line 1.\nCompilation failed in require at case.pl line 1.\nBEGIN failed--compilation aborted at case.pl line 1.\n"
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "syntax-tail",
+      "sourceSha256": "c4a595d4612350ebf261d56871a9bd5ad2e0476b58ab5228ffdbdf0cd63d5238",
+      "modules": {},
+      "reference": {
+        "status": 255,
+        "stdout": "UCE",
+        "stderr": "syntax error at case.pl line 1, near \"my ;\"\nExecution of case.pl aborted due to compilation errors.\n"
+      },
+      "comparison": "stdout and abnormal termination; Z80 syntax diagnostic retained"
+    },
+    {
+      "name": "init-load",
+      "sourceSha256": "104f709cfa692baeab3c1d802942923c1cb34267cb3f831b52312e7a4cfec928",
+      "modules": {
+        "lib/A.pm": "b9949b52bb06fba175c8cc9e255c0dc8ab216ecd49b7fec65e4c5c7f15c509be"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "UIRE",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "check-load",
+      "sourceSha256": "77b36b9e5c342854b27a67cb03def1207614078bb9a666ee9f4467c105019008",
+      "modules": {
+        "lib/A.pm": "3b8fddd24914b0696c535264b0c8ffe5f9e992dfedf14d1b6c9e6dd0ade32d67"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "UCcRE",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "no-caught",
+      "sourceSha256": "1998293c5218f70939a00b1c00f863b5b9ff5e491b3b986e7953cc6dc22dec97",
+      "modules": {
+        "lib/B.pm": "74a9af894556d7f595b972bcb551020d21cbed7cfac625953e0c173af936b165",
+        "lib/A.pm": "ab393917a9dae8832a817f8f62043f3924650c9ed2a767d9ef9fbafc891c63f1"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "bad\nBEGIN failed--compilation aborted at lib/B.pm line 1.\nCompilation failed in require at case.pl line 1.\n",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "order",
+      "sourceSha256": "4841e4782a1040f565d21355066dec70343c491a6bc43262a55cd733d013cf32",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "B1B2U2U1C2C1I1I2RE2E1",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "nested",
+      "sourceSha256": "0ebcc04dac3d1035f201a88f433a65f56cf3611925fbe7d0ae57ce34c859dada",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "innerouterrun",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "sub-prefix",
+      "sourceSha256": "7fba93adf182e8d80e466b16c7cdd00fcc7b5d708665beb318c38e66352f8252",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "BUCIRE",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "lexical",
+      "sourceSha256": "3ba7c2b3ea49c21364e27784c37b96c87e9518f32fa68e40a3a1679c8c76e7d1",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "99",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "lexical-initializer",
+      "sourceSha256": "f6b808880d1365e1211a0289e8172599578f95a7fd777485b21551215dd02dc5",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "33",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "lexical-block",
+      "sourceSha256": "1e39d4a18258352f37c5e1180cc765e85cdf447b52125b2146edc1d6e9a24e30",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "R3",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "void",
+      "sourceSha256": "7bd3928310f2b6da72b1293d6fc134ae204e6d9e1f621959d3cf51b9448cd264",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "BUCIE",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "package",
+      "sourceSha256": "1f54d98836b2057a577deda3fee1b8006aaf324b98b38467d9735c18aba2b322",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "21",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "begin-use",
+      "sourceSha256": "d8f7ca099e586bd0e1249cdf1eb9ded40746532d5e2a23b1e8d8e1485a8221c6",
+      "modules": {
+        "lib/A.pm": "1440a68e309b32036b275148158d0e3f3219cfe148d86bac13ccb7ffe7c2eadd"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "BUAFCIRE",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "runtime-require",
+      "sourceSha256": "6702e4525dbc56156678be36f3569c24bd5bd14f42ba46ed3cec3bbe9756b9e9",
+      "modules": {
+        "lib/A.pm": "96893c5e8a975ed56e22e13402df4817ac223ed03661bf7360c2a54840082539"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "RBUAXE",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "use-order",
+      "sourceSha256": "7f4897eca090e2586695274c3ec1eaa759f6a9193362021098fa890666b248b8",
+      "modules": {
+        "lib/A.pm": "ac1af2403d840bc04101c8ae81db7a1ddbdc3ccb8da5401a6564dff497db625c"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "BUAimportCIRE",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "no",
+      "sourceSha256": "751ecc5eb128c4493e28875a8f909ddd7e38c0ebb2a4c9610c6bbb0ff88add04",
+      "modules": {
+        "lib/A.pm": "6b4a4e5c5e2be97b5811a666f5fa19a3c6e5036c423e85c585a172507afd2d97"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "AA:x:yR",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "no-empty",
+      "sourceSha256": "2ad492f962d4045b86cd84843627d9b11926be01bcff496fca78aa44d6d02259",
+      "modules": {
+        "lib/A.pm": "e631804c99372b501d498339b7a46824399f8d5d8c94d71d8a712aa6c6ce9499"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "AR",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "no-missing",
+      "sourceSha256": "2318364c67cf2d554049b914cc272fd8e1359321b6bcc03a41fadc9e09f81003",
+      "modules": {
+        "lib/A.pm": "70a7430f95d1766c8a8276f2ae55319f50ce05f963c1256258c5ab2b3737309d"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "AR",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "no-twice",
+      "sourceSha256": "4b0bdb10bd4aaca94efdb3e453b09ac2fab72d9aaae8a2a819b5193040bb7112",
+      "modules": {
+        "lib/A.pm": "fb55cd0da92f2d87143c7aa4ecfd5bf1ac7355c89639b2009a62168104cc00e3"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "ANNR",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "end-require",
+      "sourceSha256": "53ccab404f3ea4711a57c7348a3dc3f72a5044e67dd4be0d936df826b8c2923e",
+      "modules": {
+        "lib/A.pm": "a298d470485e33cd6de4284738fe900eb3b4659fabde02b64115cd22e9aa2b51"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "RBUAEX",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "end-die",
+      "sourceSha256": "70d89a3a3b1629ac16a5473b5f08a8048a91d6b4cfe09fd73d2b65580e1ba2b0",
+      "modules": {},
+      "reference": {
+        "status": 22,
+        "stdout": "RE1",
+        "stderr": "bad\nEND failed--call queue aborted.\n"
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "uncaught",
+      "sourceSha256": "7c7d401d9b3761df7dbb6b69cba7f0181a423814fcd53633d6841ffe1bc51fab",
+      "modules": {},
+      "reference": {
+        "status": 255,
+        "stdout": "E",
+        "stderr": "bad\n"
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "begin-die",
+      "sourceSha256": "d76f64c3aed8c895b4b328c6f2fbd2af8bfa1058522beb4325a1ab4aad41b0fe",
+      "modules": {},
+      "reference": {
+        "status": 255,
+        "stdout": "E",
+        "stderr": "bad\nBEGIN failed--compilation aborted at case.pl line 1.\n"
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "unitcheck-die",
+      "sourceSha256": "8ade0a6e32a9b82d94ed9c449474f6d6e229172ff7c9dd0182719c047115e6e6",
+      "modules": {},
+      "reference": {
+        "status": 255,
+        "stdout": "UCE",
+        "stderr": "bad\nUNITCHECK failed--call queue aborted.\n"
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "check-die",
+      "sourceSha256": "30c469b8f398340958d0952fc2b5bfb2dcac45f6cc21a93b707e5730f9b30b69",
+      "modules": {},
+      "reference": {
+        "status": 255,
+        "stdout": "CE",
+        "stderr": "bad\nCHECK failed--call queue aborted.\n"
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "init-die",
+      "sourceSha256": "51069f96ae645f939bb6285ca5c15ea1ae68b05cb7f5e05845bcb907ed97f465",
+      "modules": {},
+      "reference": {
+        "status": 255,
+        "stdout": "E",
+        "stderr": "bad\nINIT failed--call queue aborted.\n"
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "caught-begin",
+      "sourceSha256": "5d446389a92d8a9224fb9c2c4594daeb2294853c5c9ae67ad89883b55bc72335",
+      "modules": {
+        "lib/A.pm": "a927f21d8e1aae5428ef98b462ce4409763c3ad5199ae359c5118de09e5f9cc7"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "caught:bad\nBEGIN failed--compilation aborted at lib/A.pm line 1.\nCompilation failed in require at case.pl line 1.\nE",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "caught-unitcheck",
+      "sourceSha256": "5d446389a92d8a9224fb9c2c4594daeb2294853c5c9ae67ad89883b55bc72335",
+      "modules": {
+        "lib/A.pm": "1b735c61ed8b5d915a80c3b801651fef2b1f267fad3b4744fd16d1cd9742e4ef"
+      },
+      "reference": {
+        "status": 0,
+        "stdout": "caught:bad\nUNITCHECK failed--call queue aborted.\nCompilation failed in require at case.pl line 1.\nE",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "in-sub",
+      "sourceSha256": "82ad158c33b9ec268bdd43a11105e5749694cf33386e5b4f122c3aaaf5ceca6c",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "7undef",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "end-in-sub",
+      "sourceSha256": "075471e37afb964f1682a6951ed8bb987bf2cdb9dea120baa14f688661231917",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "3",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    },
+    {
+      "name": "array-seed",
+      "sourceSha256": "af236893202c9381acebbb7dcae4aa1833f261757ecc64a1d9a0b3165058b148",
+      "modules": {},
+      "reference": {
+        "status": 0,
+        "stdout": "77",
+        "stderr": ""
+      },
+      "comparison": "stdout, stderr, normal/abnormal termination and ownership asserted by m29-phases.test.mjs"
+    }
+  ],
+  "example": {
+    "source": "examples/m29/phases.pl",
+    "sourceSha256": "067da9e5dcafa3be1d40a23aa3c54249974a8ac38ae7d83fa7e25154eaa44214",
+    "status": "normal",
+    "stdout": "BEGIN: 10\nUNITCHECK: source is ready\nCHECK: compilation is complete\nINIT: starting execution\nRUN: 11\ncaught error\nRUN: continued\nEND: count=11\n",
+    "stderr": "",
+    "tstates": 17030332
+  },
+  "browser": {
+    "sample": "初期化から終了まで",
+    "status": "normal",
+    "stdoutBytes": 143,
+    "stderrBytes": 0,
+    "tstates": 17027619,
+    "screenshot": "build/m29/browser.png"
+  },
+  "note": "Test groups overlap and are not summed. Unix numeric exit status is not equated with the Z80 status code. Raw logs and generated files remain under ignored build/m29."
+}

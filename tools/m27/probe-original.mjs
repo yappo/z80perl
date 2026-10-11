@@ -1,5 +1,6 @@
 // Read pinned original bytes without removing pragmas or substituting modules.
 import fs from 'node:fs';
+import path from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {ExecutionSession} from '../../build/bank/tools.mjs';
@@ -34,4 +35,6 @@ const perlRecords=[
 ].map(([name,code])=>({name,code,...reference(code,{module:true})}));
 assert.equal(perlRecords[0].status,0);assert.equal(perlRecords[0].stdout,'7');assert.equal(perlRecords[0].stderr,'');
 for(const row of perlRecords.slice(1))assert.notEqual(row.status,0);
-fs.writeFileSync('build/m27/original-gap.json',JSON.stringify({imageSha256:metadata.imageSha256,moduleVersion:lock.version,records,perlRecords},null,2)+'\n');
+const output=process.argv[2]??'build/m27/original-gap.json';
+fs.mkdirSync(path.dirname(output),{recursive:true});
+fs.writeFileSync(output,JSON.stringify({imageSha256:metadata.imageSha256,moduleVersion:lock.version,records,perlRecords},null,2)+'\n');

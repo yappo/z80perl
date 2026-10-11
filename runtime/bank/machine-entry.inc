@@ -40,7 +40,7 @@ machine32_boot_next:
     OR A
     JR NZ,machine32_boot_next
     XOR A
-    RET
+    JP phase32_finish
 machine32_boot_restore:
     LD (M32_ERROR),A
     LD (M32_RESULT),A
@@ -48,14 +48,12 @@ machine32_boot_restore:
     CALL machine32_restore
     RET C
     LD A,(M32_RESULT)
-    SCF
-    RET
+    JP phase32_finish
 machine32_boot_diagnostic:
     LD (M32_ERROR),A
     CALL machine32_diagnostic
     LD A,(M32_ERROR)
-    SCF
-    RET
+    JP phase32_finish
 machine32_initialize:
     PUSH HL
     LD HL,0xE000
@@ -65,7 +63,7 @@ machine32_initialize:
     LDIR
     LD HL,0x5038
     LD (0xE000),HL
-    LD HL,35
+    LD HL,36
     LD (0xE002),HL
     POP HL
     CALL mm_init
@@ -217,6 +215,7 @@ machine32_execute:
     LDIR
     CALL module32_execution_mode
     RET C
+    CALL phase32_main_started
     JP machine32_resume
 machine32_execution_new:
     LD HL,(M32_EXECUTION)

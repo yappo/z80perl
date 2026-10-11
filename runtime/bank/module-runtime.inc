@@ -242,11 +242,16 @@ module32_drive_unwind:
     LD A,(ML32_FRAME+33)
     OR A
     JR Z,module32_no_child_restore
+    CALL phase32_forget_unitchecks
+    CALL C,module32_message_failed
+    CALL module32_map
     LD A,(ML32_ERROR)
     CP MM_E_MODULE_FALSE
     JR Z,module32_restore_false
     CALL machine32_restore
     CALL exception32_require_rethrow
+    CALL C,module32_message_failed
+    CALL exception32_use_rethrow
     JR module32_restored_error
 module32_restore_false:
     CALL exception32_false_rethrow
@@ -555,6 +560,12 @@ module32_drive_use:
     LD DE,(M32_COMPILER+2)
     CALL compile32_view
     JP C,module32_drive_fail
+    LD A,(CC32_PHASE_EVENT)
+    CP 2
+    JR NZ,module32_drive_fragment
+    CALL phase32_drive
+    JP module32_drive_after_run
+module32_drive_fragment:
     CALL module32_prepare_fragment
     JP C,module32_drive_fail
     LD HL,(CC32_FUNCTION)
@@ -593,6 +604,8 @@ module32_drive_use_done:
     LD DE,(M32_EXECUTION+2)
     CALL exec32_view
     JP C,module32_drive_fail
+    CALL phase32_execution_done
+    JP C,module32_drive_fail
     CALL module32_restore_use_pad
     JP C,module32_drive_fail
     LD HL,0
@@ -602,6 +615,8 @@ module32_drive_use_done:
     LD DE,(M32_COMPILER+2)
     CALL compile32_view
     JP C,module32_drive_fail
+    XOR A
+    LD (CC32_PHASE_EVENT),A
     LD HL,0
     LD (CC32_REQUEST),HL
     LD (CC32_REQUEST+2),HL

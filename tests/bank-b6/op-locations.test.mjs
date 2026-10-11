@@ -5,6 +5,7 @@ import {ExecutionSession,metadata,imageText,source,run} from './fixture.mjs';
 import {checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
 
 const cases=[
+ ['phases','BEGIN {\n print "B";\n}\nUNITCHECK { print "U"; }\nCHECK { print "C"; }\nINIT { print "I"; }\nEND { print "E"; }\nprint "R";'],
  ['block-eval','my $x=eval {\n die "bad\\n";\n};\nprint $@;'],
  ['empty-eval','eval {};\nprint length $@;'],
  ['shift/pop','sub f {\n my $x=shift;\n my $y=pop();\n return $x+$y;\n}\nprint f(2,3);'],

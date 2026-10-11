@@ -27,6 +27,7 @@
     "build:bank": "node tools/bank/build.mjs",
     "test:bank": "npm run build:bank && node --test tests/bank/*.test.mjs tests/bank-b3/*.test.mjs tests/bank-b4/*.test.mjs tests/bank-runtime/*.test.mjs tests/bank-compiler/*.test.mjs tests/bank-b5/*.test.mjs tests/bank-b8/*.test.mjs && BANK_B4_LINKED=1 node --test tests/bank-b4/*.test.mjs",
     "test:bank:linked": "npm run build:bank && BANK_B4_LINKED=1 node --test tests/bank-b4/*.test.mjs tests/bank-runtime/*.test.mjs tests/bank-compiler/*.test.mjs",
+    "test:capacity:m29": "npm run build:bank && node --test tests/capacity/m29-phases.mjs",
     "test:bank-b5": "npm run build:bank && node --test tests/bank-b5/*.test.mjs",
     "run": "npm run build:bank && node tools/bank/cli.mjs",
     "test:bank-b6": "npm run build:web && node --test tests/bank-b6/*.test.mjs"
