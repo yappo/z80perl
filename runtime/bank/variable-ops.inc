@@ -63,6 +63,10 @@ run32_binding_global:
     LD DE,H32_KEY
     LD BC,4
     LDIR
+    LD A,(B32_CACHE+12)
+    AND 32
+    CALL NZ,exception32_ensure_global
+    RET C
     LD A,(X32_OP+2)
     AND 16
     JP NZ,local32_bind

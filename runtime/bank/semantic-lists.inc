@@ -131,6 +131,7 @@ semantic32_diagnostic:
 LD (CC32_OUTPUT_KIND),A
 CALL semantic32_second
 RET C
+semantic32_diagnostic_loaded:
 LD A,3
 CALL context32_sem
 RET C
@@ -173,6 +174,8 @@ semantic32_discard_build:
     CALL op32_view
     RET C
     LD A,(HL)
+    CP 101
+    JR Z,semantic32_discard_marked
     CP 30
     JR Z,semantic32_discard_marked
     CP 34

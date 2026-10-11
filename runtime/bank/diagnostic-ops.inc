@@ -52,8 +52,31 @@ diagnostic32_marked:
     LD BC,4
     LDIR
 diagnostic32_output:
+    LD A,(X32_DIAG_FATAL)
+    OR A
+    JR Z,diagnostic32_stream
+    CALL exception32_reference
+    RET C
+    OR A
+    JP NZ,diagnostic32_finish
+    LD HL,(EX32_DEPTH)
+    LD DE,(EX32_DEPTH+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,diagnostic32_stream
+    CALL exception32_begin_message
+    RET C
+diagnostic32_stream:
     LD A,0xF1
     LD (S32_PORT),A
+    LD A,(EX32_CAPTURE)
+    OR A
+    JR Z,diagnostic32_stream_ready
+    XOR A
+    LD (S32_PORT),A
+diagnostic32_stream_ready:
     XOR A
     LD (S32_LAST),A
     LD (S32_WRITTEN),A
@@ -100,10 +123,21 @@ diagnostic32_message_end:
     OR A
     LD HL,diagnostic32_warning
     JR Z,diagnostic32_default
+    CALL exception32_default
+    RET C
+    CP 2
+    JP Z,diagnostic32_finish
+    OR A
     LD HL,diagnostic32_died
+    JR Z,diagnostic32_default
+    LD HL,diagnostic32_propagated
 diagnostic32_default:
     CALL diagnostic32_text
 diagnostic32_suffix:
+    CALL diagnostic32_suffix_only
+    RET C
+    JP diagnostic32_finish
+diagnostic32_suffix_only:
     LD HL,(X32_DIAG_LINE)
     LD DE,(X32_DIAG_LINE+2)
     LD A,H
@@ -133,7 +167,13 @@ diagnostic32_line:
 diagnostic32_period:
     LD HL,diagnostic32_end
     CALL diagnostic32_text
+    XOR A
+    RET
 diagnostic32_finish:
+    LD A,(EX32_CAPTURE)
+    OR A
+    CALL NZ,exception32_end_message
+    RET C
     LD HL,X32_START
     LD DE,ST32_COUNT
     LD BC,4
@@ -144,6 +184,8 @@ diagnostic32_finish:
     LD A,(X32_DIAG_FATAL)
     OR A
     JR Z,diagnostic32_continue
+    CALL exception32_uncaught_die
+    RET C
     LD A,MM_E_DIE
     SCF
     RET
@@ -253,7 +295,7 @@ diagnostic32_divide_next:
     LD HL,(X32_DIAG_CURSOR)
 diagnostic32_digit_output:
     LD A,(HL)
-    OUT (0xF1),A
+    CALL exception32_emit_byte
     INC HL
     LD DE,X32_DIAG_DIGITS+10
     OR A
@@ -265,7 +307,7 @@ diagnostic32_text:
     LD A,(HL)
     OR A
     RET Z
-    OUT (0xF1),A
+    CALL exception32_emit_byte
     INC HL
     JR diagnostic32_text
 diagnostic32_warning:
@@ -280,3 +322,6 @@ diagnostic32_line_text:
     DB " line ",0
 diagnostic32_end:
     DB 46,10,0
+
+diagnostic32_propagated:
+    DB 9,"...propagated",0

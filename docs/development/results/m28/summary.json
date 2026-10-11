@@ -1,0 +1,99 @@
+{
+  "phase": "M28",
+  "state": "implemented; accepted by user for commit",
+  "planCommit": "aaf952c",
+  "abi": 35,
+  "imageSha256": "bfe1e9aa567d4c062f1c5fc875235b734d958aae9bf8c336aa6deff6e2c3d3f3",
+  "romPages": 46,
+  "residentBytes": 8051,
+  "sourceFingerprint": "6080184a05ff083559051c36130927a7d33e3f9d1dc952e00cde14268aa70e0b",
+  "dependencyCommit": "5555ce695c44b7c66ee4031f27ace641b07b0567",
+  "dependencyClean": true,
+  "parser": {
+    "states": 491,
+    "tableBytes": 8732,
+    "conflicts": 0
+  },
+  "fixedPerlComparisons": 50,
+  "checks": [
+    {
+      "name": "M28 exceptions and release",
+      "image": "bfe1e9aa",
+      "tests": 68,
+      "pass": 68,
+      "log": "build/m28/final-exceptions.log"
+    },
+    {
+      "name": "Additional failure during message construction and repeated capacity checks",
+      "image": "bfe1e9aa",
+      "tests": 3,
+      "pass": 3,
+      "newTests": 1,
+      "log": "build/m28/final-capacity-2.log"
+    },
+    {
+      "name": "Existing loader and input failures",
+      "image": "bfe1e9aa",
+      "tests": 25,
+      "pass": 25,
+      "log": "build/m28/final-loader.log"
+    },
+    {
+      "name": "Linked ROM components",
+      "image": "bfe1e9aa",
+      "tests": 249,
+      "pass": 249,
+      "log": "build/m28/linked.log"
+    },
+    {
+      "name": "Grammar inventory and diagnostic regression",
+      "image": "bfe1e9aa",
+      "tests": 19,
+      "pass": 19,
+      "log": "build/m28/final-inventory-diagnostic.log"
+    },
+    {
+      "name": "Initial broad regression",
+      "image": "3d71034d",
+      "tests": 2387,
+      "pass": 2385,
+      "fail": 2,
+      "failures": [
+        "Old grammar action count (261; now 263)",
+        "Uncaught long die captured unnecessarily; exceeded original T-state limit"
+      ],
+      "log": "build/m28/regression-first.log"
+    },
+    {
+      "name": "Browser/Worker suite with candidate but older default CLI image",
+      "image": "bfe1e9aa (CLI subprocesses used earlier image)",
+      "tests": 188,
+      "pass": 185,
+      "fail": 3,
+      "failures": [
+        "CLI source registration observation mismatch",
+        "CLI/browser machine state mismatch",
+        "CLI timeout threshold from different image"
+      ],
+      "log": "build/m28/final-web.log"
+    },
+    {
+      "name": "CLI/Web files with standard image aligned",
+      "image": "bfe1e9aa",
+      "tests": 59,
+      "pass": 59,
+      "log": "build/m28/standard-cli-web.log"
+    }
+  ],
+  "browser": {
+    "sample": "examples/m28/exceptions.pl",
+    "status": "normal",
+    "tstates": 34470688,
+    "executedOps": 177,
+    "stdoutBytes": 122,
+    "stderrBytes": 20,
+    "screenshot": "build/m28/browser-example.jpg"
+  },
+  "rebuild": "Candidate, standard rebuild and Web image bytes identical; not a new-checkout reproduction",
+  "note": "Checks overlap; do not sum them. Initial full regression was not rerun in full after fixes. Raw observations and generated images remain ignored under build."
+}

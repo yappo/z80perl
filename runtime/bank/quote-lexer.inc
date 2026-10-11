@@ -221,6 +221,16 @@ quote32_variable:
     CALL source32_peek
     JP C,source32_lexical_error
 quote32_variable_first:
+    CP 64
+    JR NZ,quote32_regular_name
+    CALL lexer32_clear
+    RET C
+    CALL source32_take
+    LD A,64
+    CALL lexer32_append
+    RET C
+    JR quote32_variable_scanned
+quote32_regular_name:
     CP 58
     JR Z,quote32_variable_scan
     CALL lexer32_identifier_start
@@ -228,6 +238,7 @@ quote32_variable_first:
 quote32_variable_scan:
     CALL lexer32_scan_word
     JP C,parser32_failed
+quote32_variable_scanned:
     LD A,(CC32_LEX_INTERP)
     OR A
     JR Z,quote32_variable_unbraced

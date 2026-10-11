@@ -349,6 +349,8 @@ scalar32_print:
     RET
 scalar32_emit:
     LD A,(S32_PORT)
+    OR A
+    JR Z,scalar32_emit_captured
     LD C,A
     LD B,0
 scalar32_emit_loop:
@@ -363,6 +365,18 @@ scalar32_emit_loop:
     INC HL
     DEC DE
     JR scalar32_emit_loop
+scalar32_emit_captured:
+    LD A,D
+    OR E
+    RET Z
+    LD A,(HL)
+    LD (S32_LAST),A
+    CALL exception32_emit_byte
+    LD A,1
+    LD (S32_WRITTEN),A
+    INC HL
+    DEC DE
+    JR scalar32_emit_captured
 scalar32_print_pv:
     CALL scalar32_pv_range
     RET C

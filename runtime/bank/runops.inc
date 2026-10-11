@@ -111,7 +111,7 @@ run32_next:
     LD A,L
     OR A
     JR Z,run32_bad_op
-    CP 101
+    CP 103
     JR NC,run32_bad_op
     DEC A
     LD L,A
@@ -162,7 +162,16 @@ run32_bad_op:
 run32_failed:
     LD (X32_ERRNO),A
     CALL run32_cleanup
+    CALL exception32_runtime_error
+    JR C,run32_catch_error
+    CALL exception32_catch
+    JR C,run32_catch_error
+    OR A
+    JP NZ,run32_next
     LD A,(X32_ERRNO)
+    JR run32_return
+run32_catch_error:
+    LD (X32_ERRNO),A
 run32_return:
     LD B,A
     XOR A
@@ -324,6 +333,11 @@ run32_handlers:
 ; in other ROM pairs never expose a mapped CPU address in a managed OP.
     DW run32_unported,run32_gate_glob,run32_gate_bless,run32_gate_method,run32_gate_caller,run32_gate_require
 
+    DW run32_gate_eval,run32_gate_endeval
+run32_gate_eval:
+    JP exception32_enter
+run32_gate_endeval:
+    JP exception32_leave
 run32_gate_rv2sv:
     JP run32_rv2sv
 run32_gate_rv2av:

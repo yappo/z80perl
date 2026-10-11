@@ -1,10 +1,10 @@
 # 現在の実装と記録の入口
 
-**M27をmainの`6e292c3`へコミット済み。M28の例外処理は承認済みで、実装は未着手。** ユーザーの依頼で[M28〜M42の長期実装計画案](post-m27-implementation-plan.md)をまとめた。長期計画はユーザー承認済みで、計画のコミット後にM28へ進む。数値仕様の変更は計画どおり別途判断する。M27では自作のアクセサ生成器、保存復帰・全回収を検証し、別checkoutで9試験、7生成物と44 ROMページの一致、実ブラウザの公開例を確認した。ABI34/image `92b95327`を維持する。[M27記録](development/m27.md)と[原本に残る課題](m27-cpan-gap.md)を参照。
+**承認されたM28〜M42の長期計画をmainの`aaf952c`へコミット済み。M28の実装・検証を完了し、成果確認待ち。M28の差分は未コミット。** ブロックeval、$@、dieの捕捉・再送出をZ80へ追加した。標準入口はABI35/image `bfe1e9aa`、46 ROMページ。文法は`grammar/perly-m28.y`。結果は[M28実施記録](development/m28.md)、契約は[M28例外処理](m28-exceptions.md)を参照。M29は成果確認後に進む。数値仕様の変更などは[承認済み長期計画](post-m27-implementation-plan.md)の判断手順を維持する。
 
 WebのOP・ソース追従と生成OPの位置情報修正は、mainの`f05111b`へコミット済み。引用修正前の347件中346件成功、引用修正後の関連49件成功と実ブラウザの確認は[追従と位置情報の記録](development/web-op-follow.md)に区別して記録した。
 
-更新: **M26を`060c5fe`へコミット済み。** 標準入口はABI34、文法は`grammar/perly-m26.y`、実装は`runtime/bank/`、標準CLIは`tools/bank/cli.mjs`。名前付き原本の登録、@INC検索、%INC、追加解析・実行・復帰、解析中のimport、途中保存復帰を接続した。POD部分はmainの`f3ad0b7`へコミット済みで、読込み部分は`060c5fe`へコミット済み。[M26契約](m26-modules.md)と[実施記録](development/m26.md)を参照する。
+過去の更新: **M26を`060c5fe`へコミット済み。** M26当時の標準入口はABI34、文法は`grammar/perly-m26.y`、実装は`runtime/bank/`、標準CLIは`tools/bank/cli.mjs`。名前付き原本の登録、@INC検索、%INC、追加解析・実行・復帰、解析中のimport、途中保存復帰を接続した。POD部分はmainの`f3ad0b7`へコミット済みで、読込み部分は`060c5fe`へコミット済み。[M26契約](m26-modules.md)と[実施記録](development/m26.md)を参照する。
 
 M24はmainの`8d3bcc8`へコミット済み。M25ではbless、参照先のクラス属性、クラス／オブジェクトのメソッド呼出し、callerを追加した。共有・再bless・解放、引数、公開例、保存復帰、別ソースの呼出元情報を検証した。
 
@@ -23,7 +23,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 知りたいこと | 入口 |
 |---|---|
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
-| 今回の実装・検証・残る制約 | [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 今回の実装・検証・残る制約 | [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[M24契約](m24-symbols-local.md)、[M23契約](m23-packages.md)、[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
@@ -38,6 +38,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 | 分野 | 現在の対応 | 詳細 |
 |---|---|---|
+| 例外 | ブロックeval、$@、dieの捕捉・再送出、参照例外、localとモジュール境界からの復帰 | [M28契約](m28-exceptions.md) |
 | 値・名前 | undef、可変scalar、符号付き16ビットIV、共有中のPVはコピーを保持、ASCII。my・ourと非strictのglobal、package・修飾名・__PACKAGE__ | [M0仕様](language-spec.md)、[M8](m8-expressions.md)、[M9](m9-ownership.md)、[M23](m23-packages.md) |
 | シンボル・動的な退避 | `*{式}=CODE参照`、名前付きスロットの独立性、`local $x/@a/%h`と`local @_`、括弧付き複数指定 | [M24](m24-symbols-local.md) |
 | オブジェクト | bless、再bless、クラス／オブジェクトのメソッド、文字列のメソッド名、caller。同一packageの別表記は最初の登録名を共有。継承等は未対応 | [M25](m25-objects-caller.md) |
@@ -59,7 +60,7 @@ B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
-| M28 | 例外処理の方針は承認済み。実装未着手。[長期計画](post-m27-implementation-plan.md) |
+| M28 | ABI35で実装・検証を完了、成果確認待ち・未コミット。固定Perl比較50入力、例外・保存復帰・全回収・確保失敗、標準CLI/Webと実ブラウザを検証。[記録](development/m28.md) / [長期計画](post-m27-implementation-plan.md) |
 | M27 | `6e292c3`へコミット済み。別checkoutで9試験・7生成物と44ページの一致、実ブラウザ成功。原本の未対応箇所と診断差を明示。[記録](development/m27.md) |
 | M26 | 全bank2,386件中2,385件成功。旧形式の試験原本1件を訂正し対象19件成功。CLI/Web81件と追加2件・分割ROM249件、44ページ再構築、実ブラウザ例を確認。[契約](m26-modules.md) / [記録](development/m26.md) |
 | M25 | `aedc9f0`へコミット済み。[契約](m25-objects-caller.md) / [記録](development/m25.md) |

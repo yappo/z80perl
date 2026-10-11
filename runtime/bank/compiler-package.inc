@@ -343,7 +343,7 @@ namespace32_not_special:
     OR A
     RET
 namespace32_special_names:
-    DB 1,"_",3,"ENV",3,"INC",3,"SIG",4,"ARGV",7,"ARGVOUT"
+    DB 1,"@",1,"_",3,"ENV",3,"INC",3,"SIG",4,"ARGV",7,"ARGVOUT"
     DB 5,"STDIN",6,"STDOUT",6,"STDERR",0
 namespace32_build:
     LD HL,(NS32_RANGE+8)

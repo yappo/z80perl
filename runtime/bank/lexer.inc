@@ -415,6 +415,8 @@ lexer32_sigil:
     JR Z,lexer32_deref
     CP 123
     JR Z,lexer32_deref
+    CP 64
+    JP Z,lexer32_exception_name
     CP 35
     JR NZ,lexer32_named_variable
     LD A,(CC32_LEX_KIND)
@@ -448,6 +450,18 @@ lexer32_variable_kind:
     LD (CC32_LEX_KIND),A
 lexer32_variable_value:
     LD A,(CC32_LEX_KIND)
+    JP lexer32_name_token
+lexer32_exception_name:
+    LD A,(CC32_LEX_KIND)
+    CP TOK_VAR
+    JP NZ,lexer32_unsupported
+    CALL lexer32_clear
+    RET C
+    CALL source32_take
+    LD A,64
+    CALL lexer32_append
+    RET C
+    LD A,TOK_VAR
     JP lexer32_name_token
 lexer32_deref:
     LD A,B
@@ -524,6 +538,7 @@ lexer32_paren_keywords:
     DB TOK_UNSHIFT,TOK_UNSHIFTP,TOK_DEFINED,TOK_DEFINEDP,TOK_PRINT,TOK_PRINTP
 lexer32_paren_keywords_end:
 lexer32_hash_contexts:
+    DB TOK_DIE
     DB TOK_BLESS
     DB TOK_EQUAL,TOK_COMMA,TOK_LPAREN,TOK_LBRACKET,TOK_PLUS,TOK_RETURN
     DB TOK_QUESTION,TOK_COLON,TOK_OR,TOK_DOR,TOK_AND,TOK_PRINT,TOK_PRINTP
@@ -532,6 +547,7 @@ lexer32_hopen_contexts:
     DB TOK_ARROW,TOK_DOLLAR,TOK_ATD,TOK_HASHD,TOK_HELEMVAR,TOK_STAR
 
 lexer32_keywords:
+    DB 4,TOK_EVAL,"eval"
     DB 3,TOK_USE,"use"
     DB 7,TOK_REQUIRE,"require"
     DB 7,253,"__END__"

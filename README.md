@@ -2,7 +2,7 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**require/use/importによるモジュール読込みをZ80で実装しました。標準入口はABI34です。** [M26契約](docs/m26-modules.md)、[実施記録](docs/development/m26.md)、[現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)を参照。Z80で解析から実行まで行う。
+**ブロックeval・$@・dieの捕捉と再送出をZ80で実装しました。標準入口はABI35です。** [M28契約](docs/m28-exceptions.md)、[実施記録](docs/development/m28.md)、[現行仕様・進行状態](docs/current-status.md)、[起動・入力・観測契約](docs/memory-bank-b6.md)を参照。Z80で解析から実行まで行う。
 
 my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。将来の対象は **Class::Accessor::Lite 0.08（C::A::L）**。原本はまだ動かない。M22では`(undef, my @properties)=@_`などのリスト構文を追加した。M23では名前空間とourを追加した。M24では文字列名へのCODE登録・更新とlocalを追加した。M25を`aedc9f0`へコミットし、[M26のモジュール読込み](docs/m26-modules.md)を追加した。strict/warningsは後段の目標。
 
@@ -16,7 +16,7 @@ npm ci
 npm start
 ```
 
-[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。複数の名前付きソース、stdout/stderr、単位ごとのOP tree、CPU/物理メモリ、管理ID、値と呼出し/反復の状態を観測できる。サンプルからclosureやmap/grep/sort、[レコード加工例](examples/m21/records.pl)、[リスト代入の例](examples/m22/lists.pl)、[packageとourの例](examples/m23/packages.pl)を選べる。
+[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。複数の名前付きソース、stdout/stderr、単位ごとのOP tree、CPU/物理メモリ、管理ID、値と呼出し/反復の状態を観測できる。サンプルからclosureやmap/grep/sort、[レコード加工例](examples/m21/records.pl)、[リスト代入の例](examples/m22/lists.pl)、[packageとourの例](examples/m23/packages.pl)、[例外を捕捉して継続する例](examples/m28/exceptions.pl)を選べる。
 
 既定RAMは256ページ（1 MiB）、実行上限は10億T-state。長い反復やsortには上限を増やす。「解析まで」「次のOP」「1 T-state」で止めて観測できる。表示は量を制限した部分結果であり、途中状態と完全な所有権検査を区別する。
 

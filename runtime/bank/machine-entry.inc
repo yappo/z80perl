@@ -65,7 +65,7 @@ machine32_initialize:
     LDIR
     LD HL,0x5038
     LD (0xE000),HL
-    LD HL,34
+    LD HL,35
     LD (0xE002),HL
     POP HL
     CALL mm_init
@@ -520,6 +520,8 @@ machine32_close_vector:
     LD (M32_FRAMES),HL
     LD (M32_FRAMES+2),HL
 machine32_close_global:
+    CALL exception32_cleanup
+    RET C
     CALL module32_close
     RET C
     LD HL,M32_STASH

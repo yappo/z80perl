@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 34 inspection. This follows published physical directories;
+// Read-only ABI 35 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -55,6 +55,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
  const counts={V32:new Map(),U32:new Map(),BF:new Map()},problems=[];
  const add=(type,id,owner)=>{if(!id)return;const c=counts[type];if(!all.get(type).has(id))problems.push(`${owner} holds missing ${type} ${id}`);c.set(id,(c.get(id)??0)+1);};
  const sv=(id,owner)=>add('V32',id,owner),unit=(id,owner)=>add('U32',id,owner),buf=(id,owner)=>add('BF',id,owner);
+ for(const name of ['EX32_VALUE','EX32_KEY','EX32_SAVED'])if(symbols[name]!==undefined)sv(u32(memory.peekCpu(symbols[name],4)),name);
  for(const id of unitRoots)unit(id,'external root');
  for(const id of valueRoots)sv(id,'external value root');
  if(machineRoots){
@@ -96,6 +97,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
    default:problems.push(`Unknown SV tag ${b[0]}`);
   }
  }
+ let evalFrames=0;
  for(const {id,bytes,state:s} of contexts){
   unit(u32(bytes,4),`execution ${id}`);
   if(symbols.X32_USE_ROOT_PAD!==undefined)sv(u32(s,symbols.X32_USE_ROOT_PAD-0xc000),`execution ${id} compile-time root pad`);
@@ -103,7 +105,9 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   if(symbols.X32_IV_TEMP!==undefined)sv(u32(s,symbols.X32_IV_TEMP-0xc000),`execution ${id} integer temporary`);
   for(const at of [4,0x80,0x84,0x194,0x198,0x1a0,0x280])sv(u32(s,at),`execution ${id} field ${at}`);
   if(symbols.X32_LOCALS!==undefined)for(const row of vector(u32(s,symbols.X32_LOCALS-0xc000))){buf(u32(row),`execution ${id} saved local name`);sv(u32(row,4),`execution ${id} saved local value`);}
-  for(const frame of vector(u32(s,0x190)))for(const at of [8,12,16,36,48])sv(u32(frame,at),`execution ${id} call field ${at}`);
+  const calls=vector(u32(s,0x190)),evalCount=calls.filter(frame=>frame[60]===1).length;evalFrames+=evalCount;
+  if(symbols.X32_EVAL_COUNT!==undefined&&u32(s,symbols.X32_EVAL_COUNT-0xc000)!==evalCount)problems.push(`execution ${id} eval count disagrees with its frames`);
+  for(const frame of calls){if(frame[60]>1)problems.push(`execution ${id} has an invalid call frame kind`);for(const at of [8,12,16,36,48])sv(u32(frame,at),`execution ${id} call field ${at}`);}
   for(const frame of vector(u32(s,symbols.X32_LOOPS-0xc000))){
    for(const at of [24,28])sv(u32(frame,at),`execution ${id} loop field ${at}`);
    if(frame[16]&8)for(const at of [48,56])sv(u32(frame,at),`execution ${id} list field ${at}`);
@@ -120,6 +124,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   }
   for(const at of [0x40,0x44,0x48,0x4c])if(u32(s,at))problems.push(`execution ${id} retains transient field ${at}`);
  }
+ if(symbols.EX32_DEPTH!==undefined&&u32(memory.peekCpu(symbols.EX32_DEPTH,4))!==evalFrames)problems.push('Machine eval count disagrees with retained execution frames');
  for(const {id,state:s} of compilers){unit(u32(s),`compiler ${id}`);buf(u32(s,0x10),`compiler ${id} source`);}
  for(const [type,owners] of Object.entries(counts))for(const {id,bytes} of all.get(type).values()){
   const actual=u32(bytes,type==='V32'?4:0),expected=owners.get(id)??0;

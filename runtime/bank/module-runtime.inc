@@ -224,24 +224,68 @@ module32_drive_fail:
     LD (ML32_ERROR),A
     LD (ML32_CAUSE),A
     LD (M32_ERROR),A
-    CALL machine32_diagnostic_current
+    CALL exception32_module_message
+    CALL C,module32_message_failed
+    CALL exception32_use_rethrow
+    CALL C,module32_message_failed
     CALL module32_map
     LD A,1
     LD (ML32_DIAG_DONE),A
     CALL module32_path_clear
 module32_drive_unwind:
+    CALL module32_map
     CALL module32_depth
     OR A
     JR Z,module32_drive_error_done
     CALL module32_frame_read
     CALL module32_inc_failed
-    LD A,MM_E_UNSUPPORTED
-    LD (ML32_ERROR),A
     LD A,(ML32_FRAME+33)
     OR A
-    CALL NZ,machine32_restore
+    JR Z,module32_no_child_restore
+    LD A,(ML32_ERROR)
+    CP MM_E_MODULE_FALSE
+    JR Z,module32_restore_false
+    CALL machine32_restore
+    CALL exception32_require_rethrow
+    JR module32_restored_error
+module32_restore_false:
+    CALL exception32_false_rethrow
+module32_restored_error:
+    CALL C,module32_message_failed
+    CALL module32_map
+module32_no_child_restore:
+    LD A,MM_E_UNSUPPORTED
+    LD (ML32_ERROR),A
     CALL module32_frame_pop
+    CALL exception32_module_catch
+    JR C,module32_drive_catch_failed
+    OR A
+    JR NZ,module32_drive_caught
     JR module32_drive_unwind
+module32_drive_caught:
+    CALL module32_map
+    XOR A
+    LD (ML32_DIAG_DONE),A
+    LD (ML32_ERROR),A
+    LD (ML32_CAUSE),A
+    CALL machine32_resume
+    JP module32_drive_after_run
+module32_message_failed:
+    LD (M32_ERROR),A
+    PUSH AF
+    CALL exception32_cleanup
+    CALL machine32_diagnostic_current
+    CALL module32_map
+    POP AF
+    LD (ML32_CAUSE),A
+    LD (ML32_ERROR),A
+    XOR A
+    RET
+module32_drive_catch_failed:
+    PUSH AF
+    CALL module32_map
+    POP AF
+    LD (ML32_CAUSE),A
 module32_drive_error_done:
     LD HL,ML32_RESULT
     CALL sv32_clear_owner

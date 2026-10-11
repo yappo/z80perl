@@ -51,6 +51,7 @@ MM_E_ARGUMENTS EQU 16
 MM_E_SCOPE EQU 17
 
 exec32_init:
+    CALL exception32_init
     XOR A
     LD (0xE4B9),A
     PUSH IX

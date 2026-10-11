@@ -132,6 +132,12 @@ machine32_format_error:
     CALL exec32_map
     LD A,0xF1
     LD (S32_PORT),A
+    LD A,(EX32_CAPTURE)
+    OR A
+    JR Z,machine32_sink_ready
+    XOR A
+    LD (S32_PORT),A
+machine32_sink_ready:
     LD A,(M32_ERROR)
     CP MM_E_UNDEFINED_SUB
     JR Z,machine32_undefined
@@ -215,7 +221,7 @@ machine32_text:
     LD A,(HL)
     OR A
     RET Z
-    OUT (0xF1),A
+    CALL exception32_emit_byte
     INC HL
     JR machine32_text
 machine32_messages:

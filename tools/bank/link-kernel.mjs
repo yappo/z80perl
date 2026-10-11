@@ -24,6 +24,7 @@ const groups=[
   ['object-ops','semantic-objects','stash'],
   ['module-runtime','semantic-modules'],
   ['module-paths'],
+  ['exception-ops','semantic-exceptions'],
 ];
 const entryNames=['module32_register','module32_open','module32_close','machine32_boot','machine32_initialize','machine32_enter','machine32_source','machine32_compile','machine32_compile_finish','machine32_execute','machine32_restore','machine32_commit','machine32_close','unit32_drop_source','input32_unit','mm_init','mm_page_alloc','mm_page_free','mm_small_init','mm_small_alloc','mm_small_free',
   'id_dir_init','id_dir_get','id_dir_put','id_dir_delete','id_namespace_init','id_new','id_get','id_remove',

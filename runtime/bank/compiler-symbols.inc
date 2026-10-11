@@ -327,6 +327,8 @@ symbol32_global_flags:
     LD A,(CC32_SYMBOL_SIGIL)
     OR B
     OR 1
+    CALL exception32_binding_flags
+    JP C,symbol32_failed
     LD (B32_FLAGS),A
     LD HL,0
     LD (B32_SCOPE),HL
@@ -336,6 +338,8 @@ symbol32_global_flags:
     JR symbol32_new
 symbol32_new_lexical:
     CALL symbol32_materialize_name
+    JP C,symbol32_failed
+    CALL exception32_lexical_name
     JP C,symbol32_failed
     LD A,(CC32_SYMBOL_SIGIL)
     AND 16

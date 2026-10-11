@@ -5,7 +5,7 @@
 ; Frame: return OP0, unit4, pad8, CV12, args16, floor20, scopes24, marks28,
 ; want32:u8, unspecified33:u8, single-result34:u8, last36, function40,
 ; loop depth44 (reserved),
-; first-activation pad48 (owned), callsite52, local save count56, reserved4.
+; first-activation pad48 (owned), callsite52, local save count56, frame kind60 (0 sub, 1 block eval), reserved3.
 X32_CALLS EQU 0xC190
 X32_CODE EQU 0xC194
 X32_ARGS EQU 0xC198
@@ -430,6 +430,8 @@ call32_restore:
     LD DE,X32_CALL_CACHE
     LD BC,64
     LDIR
+    CALL exception32_restore
+    RET C
     LD HL,(X32_CALL_CACHE+56)
     LD DE,(X32_CALL_CACHE+58)
     CALL local32_restore
@@ -714,6 +716,8 @@ call32_return_snapshot_ready:
     CALL stack32_truncate
     RET C
     CALL call32_restore
+    RET C
+    CALL exception32_success
     RET C
     LD A,(X32_CALL_WANT)
     CP 2
