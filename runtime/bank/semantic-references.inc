@@ -39,6 +39,7 @@ semantic32_reference_base:
 LD (CC32_COLLECTION_KIND),A
 CALL semantic32_first
 RET C
+semantic32_reference_base_loaded:
 CALL semantic32_deref_loaded
 RET C
 LD HL,(CC32_SEM+8)
@@ -56,6 +57,16 @@ RET C
 LD A,(CC32_COLLECTION_KIND)
 semantic32_reference_append:
 CALL semantic32_setup
+LD A,(CC32_NODE)
+CP 76
+JP C,semantic32_append
+CP 79
+JP NC,semantic32_append
+; Dynamic names are resolved in the package where the expression occurs.
+LD HL,NS32_PREFIX
+LD DE,CC32_NODE+24
+LD BC,4
+LDIR
 JP semantic32_append
 semantic32_vivify:
 LD HL,(CC32_SEM+8)

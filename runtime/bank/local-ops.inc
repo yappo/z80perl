@@ -97,6 +97,7 @@ local32_vector:
     LD (VC_ITEM+28),HL
     LD (VC_ITEM+30),HL
     LD A,(LC32_KIND)
+    LD (VC_ITEM+20),A
     CP 32
     JR NZ,local32_record_ready
     LD HL,LC32_ARRAY_INDEX
@@ -119,6 +120,8 @@ local32_record_ready:
     LD (LC32_OLD),HL
     LD (LC32_OLD+2),HL
     LD A,(LC32_KIND)
+    CP 64
+    JP Z,local32_install_glob
     CP 32
     JP Z,local32_install_array
     CP 16

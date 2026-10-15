@@ -8,7 +8,14 @@ LA32_COUNT EQU 0xC8EE
 LA32_STATE EQU 0xC8F2
 LA32_RULE EQU 0xC8F4
 LA32_LHS EQU 0xC8F6
+LA32_TOKEN EQU 0xEF40
 parser32_statement_position:
+    LD HL,TOK_PACKAGE
+    JR parser32_token_position
+parser32_term_position:
+    LD HL,TOK_INT
+parser32_token_position:
+    LD (LA32_TOKEN),HL
     CALL parser_stack32_length
     RET C
     LD (LA32_BASE),HL
@@ -42,7 +49,7 @@ lookahead32_loop:
     SBC HL,DE
     JR Z,lookahead32_default
     ADD HL,DE
-    LD DE,TOK_PACKAGE
+    LD DE,(LA32_TOKEN)
     ADD HL,DE
     CALL parser32_checked_table
     RET C

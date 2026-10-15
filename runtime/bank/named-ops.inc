@@ -63,7 +63,15 @@ named32_undefined:
     RET
 run32_coderef:
     CALL named32_lookup
+    JR NC,run32_coderef_ready
+    CP MM_E_UNDEFINED_SUB
+    SCF
+    RET NZ
+    LD HL,(X32_GLOBAL_ID)
+    LD DE,(X32_GLOBAL_ID+2)
+    CALL symbolref32_ensure_code
     RET C
+run32_coderef_ready:
     ; A code-reference expression gets its own scalar wrapper. Updating an
     ; argument made from that expression must not overwrite the named slot.
     CALL sv32_clone

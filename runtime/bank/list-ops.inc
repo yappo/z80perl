@@ -183,6 +183,10 @@ run32_lvalue:
     RET C
     JP run32_push_borrowed
 run32_store:
+    CALL globwarn32_before_store
+    RET C
+    OR A
+    RET NZ
     CALL run32_pop_right
     RET C
     CALL run32_pop_left

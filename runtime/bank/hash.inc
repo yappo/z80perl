@@ -179,6 +179,12 @@ hv32_read_entry:
     LD DE,(H32_VECTOR+2)
     JP vec_read
 hv32_get:
+    CALL global32_is_table
+    RET C
+    JR Z,hv32_raw_get
+    LD A,0
+    JP global32_access
+hv32_raw_get:
     CALL hv32_find
     RET C
     LD A,(H32_FOUND)
@@ -189,17 +195,29 @@ hv32_get:
     XOR A
     RET
 hv32_exists:
+    CALL global32_is_table
+    RET C
+    JR Z,hv32_raw_exists
+    LD A,4
+    JP global32_access
+hv32_raw_exists:
     CALL hv32_find
     RET C
     LD A,(H32_FOUND)
     OR A
     RET
 hv32_ensure:
+    CALL global32_is_table
+    RET C
+    JR Z,hv32_raw_ensure
+    LD A,2
+    JP global32_access
+hv32_raw_ensure:
     CALL hv32_mutable
     RET C
     LD HL,(H32_ID)
     LD DE,(H32_ID+2)
-    CALL hv32_get
+    CALL hv32_raw_get
     RET C
     LD A,H
     OR L
@@ -217,7 +235,7 @@ hv32_ensure_new:
     PUSH HL
     LD HL,(H32_ID)
     LD DE,(H32_ID+2)
-    CALL hv32_set
+    CALL hv32_raw_set
     LD (H32_ERRNO),A
     POP HL
     POP DE
@@ -228,6 +246,12 @@ hv32_ensure_new:
     SCF
     RET
 hv32_set:
+    CALL global32_is_table
+    RET C
+    JR Z,hv32_raw_set
+    LD A,1
+    JP global32_access
+hv32_raw_set:
     CALL hv32_mutable
     RET C
     CALL hv32_find_loaded
@@ -312,6 +336,12 @@ hv32_value_rollback:
     RET
 
 hv32_delete:
+    CALL global32_is_table
+    RET C
+    JR Z,hv32_raw_delete
+    LD A,3
+    JP global32_access
+hv32_raw_delete:
     CALL hv32_mutable
     RET C
     CALL hv32_find_loaded
@@ -383,6 +413,8 @@ hv32_delete_source:
     RET
 
 sv32_release_hv:
+    CALL package32_release_registry
+    RET C
     CALL sv32_payload_id
     LD (H32_DROP_VECTOR),HL
     LD (H32_DROP_VECTOR+2),DE

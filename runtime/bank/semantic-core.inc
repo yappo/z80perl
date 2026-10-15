@@ -285,6 +285,10 @@ semantic32_unary:
     LD (CC32_ACTION),A
     CALL semantic32_second
     RET C
+    CALL semantic32_defined_code
+    RET C
+    OR A
+    RET NZ
     LD A,(CC32_ACTION)
     CALL semantic32_setup
     JP semantic32_append

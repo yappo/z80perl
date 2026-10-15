@@ -238,8 +238,10 @@ LD DE,CC32_CALLEE_SEM
 LD BC,28
 LDIR
 LD HL,3
+semantic32_refcall_rhs:
 CALL semantic32_rhs
 RET C
+semantic32_refcall_arguments:
 LD HL,CC32_CALLEE_SEM+16
 LD DE,CC32_SEM+16
 LD BC,4
@@ -274,6 +276,10 @@ LD BC,4
 LDIR
 LD A,34
 CALL semantic32_setup
+LD HL,NS32_PREFIX
+LD DE,CC32_NODE+24
+LD BC,4
+LDIR
 JP semantic32_append
 semantic32_return_empty:
 CALL semantic32_clear

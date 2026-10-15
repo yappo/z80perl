@@ -1,6 +1,5 @@
-; A supported glob value owns a printable PV range and canonical name buffer.
-; Slots live in the shared symbol HV: sigil-prefixed data keys, bare CODE key.
-; Only CODE installation is enabled here; arbitrary glob aliases are deferred.
+; A GV owns its printable name, canonical name, and shared GP slot AV.
+; Static and symbolic data/CODE access uses the same GV and GP identities.
 G32_KEY EQU 0xC740
 G32_DISPLAY EQU 0xC744
 G32_CV EQU 0xC748
@@ -11,130 +10,51 @@ G32_ERROR EQU 0xC754
 run32_glob:
     CALL run32_pop_left
     RET C
-    CALL scalar32_string
+    XOR A
+    CALL alias32_resolve
     RET C
-    LD (X32_RIGHT),HL
-    LD (X32_RIGHT+2),DE
+    LD (X32_TARGET),HL
+    LD (X32_TARGET+2),DE
+    CALL sv32_view
+    RET C
+    LD A,(HL)
+    CP V32_RV
+    JR NZ,glob32_direct
+    CALL sv32_payload_id
+    LD (X32_TARGET),HL
+    LD (X32_TARGET+2),DE
+    CALL sv32_view
+    RET C
+    LD A,(HL)
+    CP V32_GV
+    JP NZ,av32_type_error
+glob32_direct:
+    CP V32_GV
+    JR Z,glob32_existing
     LD HL,X32_OP+16
     LD DE,NS32_PREFIX
     LD BC,4
     LDIR
-    LD HL,(X32_RIGHT)
-    LD DE,(X32_RIGHT+2)
-    CALL stash32_runtime_symbol
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    LD A,42
+    LD B,1
+    CALL symbolref32_lookup
     RET C
-    LD A,128
-    CALL namespace32_name
+    JR glob32_maybe_local
+glob32_existing:
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+glob32_maybe_local:
+    LD (X32_TARGET),HL
+    LD (X32_TARGET+2),DE
+    LD A,(X32_OP+2)
+    AND 16
+    CALL NZ,local32_glob
     RET C
-    LD (X32_EXTRA),HL
-    LD (X32_EXTRA+2),DE
-    CALL scalar32_key
-    RET C
-    LD (G32_CV),HL
-    LD (G32_CV+2),DE
-    CALL sv32_view
-    JP C,glob32_failed
-    CALL sv32_payload_id
-    PUSH DE
-    PUSH HL
-    CALL buf_retain
-    POP HL
-    POP DE
-    JP C,glob32_failed
-    LD (G32_KEY),HL
-    LD (G32_KEY+2),DE
-    LD HL,G32_CV
-    CALL sv32_clear_owner
-    JP C,glob32_failed
-    LD HL,(X32_EXTRA)
-    LD DE,(X32_EXTRA+2)
-    CALL namespace32_scan
-    JP C,glob32_failed
-    LD HL,(NS32_RANGE+8)
-    LD DE,(NS32_RANGE+10)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JP Z,glob32_bad_name
-    LD BC,7
-    LD A,(NS32_EXPLICIT)
-    OR A
-    JR Z,glob32_prefix_ready
-    LD BC,1
-glob32_prefix_ready:
-    LD (G32_PREFIX_BYTES),BC
-    ADD HL,BC
-    LD (G32_LENGTH),HL
-    EX DE,HL
-    LD BC,0
-    ADC HL,BC
-    JP C,glob32_overflow
-    LD (G32_LENGTH+2),HL
-    EX DE,HL
-    LD HL,(G32_LENGTH)
-    CALL buf_new
-    JP C,glob32_failed
-    LD (G32_DISPLAY),HL
-    LD (G32_DISPLAY+2),DE
-    LD BC,0
-    LD (BF_POS),BC
-    LD (BF_POS+2),BC
-    CALL buf_page
-    JP C,glob32_failed
-    LD A,L
-    OUT (0x9A),A
-    LD A,H
-    OUT (0x9B),A
-    LD HL,0xD000
-    ADD HL,DE
-    EX DE,HL
-    LD HL,glob32_prefix
-    LD BC,(G32_PREFIX_BYTES)
-    LDIR
-    LD HL,G32_KEY
-    LD DE,BF_SRC_ID
-    LD BC,4
-    LDIR
-    LD HL,G32_DISPLAY
-    LD DE,BF_DST_ID
-    LD BC,4
-    LDIR
-    LD HL,0
-    LD (BF_SRC_POS),HL
-    LD (BF_SRC_POS+2),HL
-    LD (BF_DST_POS+2),HL
-    LD HL,(G32_PREFIX_BYTES)
-    LD (BF_DST_POS),HL
-    LD HL,NS32_RANGE+8
-    LD DE,BF_COUNT
-    LD BC,4
-    LDIR
-    CALL buf_copy
-    JP C,glob32_failed
-    LD HL,(G32_DISPLAY)
-    LD DE,(G32_DISPLAY+2)
-    CALL sv32_make_pv
-    JP C,glob32_failed
-    LD (X32_RESULT),HL
-    LD (X32_RESULT+2),DE
-    CALL sv32_view
-    RET C
-    LD (HL),V32_GV
-    LD DE,20
-    ADD HL,DE
-    EX DE,HL
-    LD HL,G32_KEY
-    LD BC,4
-    LDIR
-    LD HL,0
-    LD (G32_KEY),HL
-    LD (G32_KEY+2),HL
-    CALL glob32_clear
-    RET C
-    LD HL,(X32_RESULT)
-    LD DE,(X32_RESULT+2)
-    JP run32_push_owned
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    JP run32_push_borrowed
 glob32_prefix:
     DB "*main::"
 glob32_bad_name:
@@ -181,7 +101,7 @@ glob32_clear_display:
     RET
 
 ; STORE's target and source are already resolved. A scalar holding a glob
-; keeps its own copy of the name; CODE installation changes only that slot.
+; keeps its own canonical name; installing an RV changes only its slot.
 glob32_store_or_assign:
     LD A,(X32_OP+2)
     AND 2
@@ -195,50 +115,177 @@ glob32_store_or_assign:
     LD DE,(X32_TARGET+2)
     JP sv32_assign
 glob32_install:
-    LD DE,20
+    LD DE,12
     ADD HL,DE
-    LD DE,H32_KEY
-    LD BC,4
-    LDIR
+    CALL named32_read_id
+    LD (G32_KEY),HL
+    LD (G32_KEY+2),DE
     LD HL,(V32_SOURCE_ID)
     LD DE,(V32_SOURCE_ID+2)
-    CALL sv32_view
-    RET C
-    LD A,(HL)
-    CP V32_RV
-    JP NZ,av32_type_error
-    CALL sv32_payload_id
-    CALL sv32_view
-    RET C
-    LD A,(HL)
-    CP V32_CV
-    JP NZ,av32_type_error
-    LD HL,(V32_SOURCE_ID)
-    LD DE,(V32_SOURCE_ID+2)
-    CALL sv32_clone
+    XOR A
+    CALL alias32_resolve
     RET C
     LD (G32_CV),HL
     LD (G32_CV+2),DE
-    LD (H32_VALUE),HL
-    LD (H32_VALUE+2),DE
-    LD HL,(X32_GLOBAL_ID)
-    LD DE,(X32_GLOBAL_ID+2)
-    CALL hv32_set
-    JP C,glob32_failed
-    JP glob32_clear
+    CALL sv32_view
+    RET C
+    LD A,(HL)
+    CP V32_GV
+    JP Z,glob32_share_gp
+    CP V32_RV
+    JP NZ,av32_type_error
+    CALL sv32_payload_id
+    LD (G32_CV),HL
+    LD (G32_CV+2),DE
+    CALL sv32_view
+    RET C
+    LD A,(HL)
+    CP V32_GV
+    JP Z,glob32_share_gp
+    LD B,0
+    CP V32_AV
+    JR NZ,glob32_install_hash
+    LD B,1
+glob32_install_hash:
+    CP V32_HV
+    JR NZ,glob32_install_code
+    LD B,2
+glob32_install_code:
+    CP V32_CV
+    JR NZ,glob32_install_data
+    LD B,3
+    LD HL,V32_SOURCE_ID
+    LD DE,G32_CV
+    PUSH BC
+    LD BC,4
+    LDIR
+    POP BC
+glob32_install_data:
+    LD L,B
+    LD H,0
+    LD (A32_INDEX),HL
+    LD HL,0
+    LD (A32_INDEX+2),HL
+    LD HL,G32_CV
+    LD DE,A32_VALUE
+    LD BC,4
+    LDIR
+    LD HL,(G32_KEY)
+    LD DE,(G32_KEY+2)
+    CALL av32_set
+    JR glob32_install_done
+; The name of the destination GV is stable; only its GP and display change.
+glob32_share_gp:
+    LD DE,8
+    ADD HL,DE
+    LD DE,G32_DISPLAY
+    LD BC,12
+    LDIR
+    LD HL,(G32_DISPLAY)
+    LD DE,(G32_DISPLAY+2)
+    CALL buf_retain
+    RET C
+    LD HL,(G32_CV)
+    LD DE,(G32_CV+2)
+    CALL sv32_retain
+    JR NC,glob32_share_retained
+    PUSH AF
+    LD HL,(G32_DISPLAY)
+    LD DE,(G32_DISPLAY+2)
+    CALL buf_release
+    POP AF
+    RET
+glob32_share_retained:
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    CALL sv32_view
+    RET C
+    LD DE,8
+    ADD HL,DE
+    PUSH HL
+    CALL named32_read_id
+    PUSH DE
+    PUSH HL
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    CALL sv32_view
+    LD DE,8
+    ADD HL,DE
+    EX DE,HL
+    LD HL,G32_DISPLAY
+    LD BC,12
+    LDIR
+    POP HL
+    POP DE
+    CALL buf_release
+    POP HL
+    RET C
+    LD HL,(G32_KEY)
+    LD DE,(G32_KEY+2)
+    CALL sv32_release
+glob32_install_done:
+    ; These are borrowed scratch fields during installation.
+    PUSH AF
+    LD HL,0
+    LD (G32_KEY),HL
+    LD (G32_KEY+2),HL
+    LD (G32_DISPLAY),HL
+    LD (G32_DISPLAY+2),HL
+    LD (G32_CV),HL
+    LD (G32_CV+2),HL
+    POP AF
+    RET
 
 ; Payload helpers are also called during iterative release. They must not
 ; overwrite glob handler scratch or recurse through Perl's execution stack.
 glob32_release_payload:
-    PUSH HL
-    LD DE,20
+    ; Snapshot all three owners before releasing children: sv32_release may
+    ; map a different record page even while its queue is already active.
+    LD DE,8
+    ADD HL,DE
+    LD B,2
+glob32_release_capture:
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    PUSH DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    PUSH DE
+    DJNZ glob32_release_capture
+    LD DE,4
     ADD HL,DE
     CALL named32_read_id
     CALL buf_release
+    POP DE
+    POP HL
+    JR C,glob32_release_discard
+    CALL sv32_release
+    POP DE
     POP HL
     RET C
-    JP sv32_release_pv
+    JP buf_release
+glob32_release_discard:
+    POP DE
+    POP HL
+    RET
 glob32_copy_retain:
+    LD HL,(V32_COPY_CACHE+12)
+    LD DE,(V32_COPY_CACHE+14)
+    CALL sv32_retain
+    RET C
+    CALL glob32_copy_buffers
+    RET NC
+    PUSH AF
+    LD HL,(V32_COPY_CACHE+12)
+    LD DE,(V32_COPY_CACHE+14)
+    CALL sv32_release
+    POP AF
+    RET
+glob32_copy_buffers:
     LD HL,(V32_COPY_CACHE+8)
     LD DE,(V32_COPY_CACHE+10)
     CALL buf_retain
@@ -257,3 +304,420 @@ glob32_string:
     LD HL,(S32_CACHE+8)
     LD DE,(S32_CACHE+10)
     JP sv32_make_pv
+
+G32_TEXT EQU 0xC758
+G32_RANGE EQU 0xC760
+G32_MODE EQU 0xC76C
+G32_INDEX EQU 0xC770
+G32_LAST_COLON EQU 0xC774
+; Runtime slot names are expressions too; inspect at most seven bytes and
+; compare complete names. Page-boundary names use the same buffer API.
+glob32_slot:
+    CALL run32_pop_right
+    RET C
+    CALL run32_pop_left
+    RET C
+    LD HL,(X32_RIGHT)
+    LD DE,(X32_RIGHT+2)
+    CALL scalar32_string
+    RET C
+    LD (X32_EXTRA),HL
+    LD (X32_EXTRA+2),DE
+    CALL sv32_view
+    RET C
+    LD DE,8
+    ADD HL,DE
+    LD DE,G32_RANGE
+    LD BC,12
+    LDIR
+    LD HL,(G32_RANGE+10)
+    LD A,H
+    OR L
+    JP NZ,glob32_slot_missing
+    LD HL,(G32_RANGE+8)
+    LD A,H
+    OR A
+    JP NZ,glob32_slot_missing
+    LD A,L
+    CP 8
+    JP NC,glob32_slot_missing
+    LD (G32_LENGTH),A
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    CALL sv32_view
+    RET C
+    LD A,(HL)
+    CP V32_GV
+    JP NZ,av32_type_error
+    LD A,(G32_LENGTH)
+    LD B,A
+    LD HL,G32_TEXT
+    OR A
+    JP Z,glob32_slot_missing
+ glob32_slot_read:
+    PUSH BC
+    PUSH HL
+    CALL glob32_read_byte
+    POP HL
+    POP BC
+    RET C
+    LD (HL),A
+    INC HL
+    DJNZ glob32_slot_read
+    XOR A
+    LD (HL),A
+    LD IX,glob32_slot_names
+    LD B,0
+glob32_slot_match:
+    LD A,(IX+0)
+    OR A
+    JR Z,glob32_slot_missing
+    LD C,A
+    INC IX
+    LD A,(G32_LENGTH)
+    CP C
+    JR NZ,glob32_slot_skip
+    PUSH BC
+    LD HL,G32_TEXT
+glob32_slot_compare:
+    LD A,(IX+0)
+    CP (HL)
+    JR NZ,glob32_slot_different
+    INC IX
+    INC HL
+    DEC C
+    JR NZ,glob32_slot_compare
+    POP BC
+    LD A,B
+    LD (G32_MODE),A
+    JP glob32_slot_selected
+glob32_slot_different:
+    POP DE
+    ; C is the remaining byte count, B remains the slot number.
+glob32_slot_skip:
+    INC IX
+    DEC C
+    JR NZ,glob32_slot_skip
+    INC B
+    JR glob32_slot_match
+glob32_slot_missing:
+    LD HL,0
+    LD DE,0
+    JP run32_push_borrowed
+glob32_slot_names:
+    DB 6,"SCALAR",5,"ARRAY",4,"HASH",4,"CODE",4,"GLOB",4,"NAME",7,"PACKAGE",0
+; G32_RANGE holds buffer, cursor, remaining length.
+glob32_read_byte:
+    LD HL,G32_RANGE+4
+    LD DE,BF_POS
+    LD BC,4
+    LDIR
+    LD HL,(G32_RANGE)
+    LD DE,(G32_RANGE+2)
+    CALL buf_page
+    RET C
+    LD A,L
+    OUT (0x9A),A
+    LD A,H
+    OUT (0x9B),A
+    LD HL,0xD000
+    ADD HL,DE
+    LD A,(HL)
+    PUSH AF
+    LD HL,G32_RANGE+4
+    CALL source32_increment
+    POP BC
+    RET C
+    LD A,B
+    OR A
+    RET
+glob32_slot_selected:
+    CP 4
+    JR Z,glob32_slot_self
+    JP NC,glob32_slot_name
+    LD L,A
+    LD H,0
+    LD (A32_INDEX),HL
+    LD HL,0
+    LD (A32_INDEX+2),HL
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    CALL sv32_view
+    RET C
+    LD DE,12
+    ADD HL,DE
+    CALL named32_read_id
+    LD (G32_KEY),HL
+    LD (G32_KEY+2),DE
+    CALL av32_get
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,glob32_slot_value
+    LD A,(G32_MODE)
+    OR A
+    JR NZ,glob32_slot_missing
+    CALL sv32_new
+    RET C
+    LD (X32_RECORD_TEMP),HL
+    LD (X32_RECORD_TEMP+2),DE
+    LD (A32_VALUE),HL
+    LD (A32_VALUE+2),DE
+    LD HL,(G32_KEY)
+    LD DE,(G32_KEY+2)
+    CALL av32_set
+    RET C
+    LD HL,(X32_RECORD_TEMP)
+    LD DE,(X32_RECORD_TEMP+2)
+glob32_slot_value:
+    LD A,(G32_MODE)
+    CP 3
+    JP Z,run32_push_borrowed
+    CALL sv32_make_rv
+    RET C
+    JP run32_push_owned
+glob32_slot_self:
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    CALL sv32_make_rv
+    RET C
+    JP run32_push_owned
+glob32_slot_name:
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    CALL sv32_view
+    RET C
+    LD DE,20
+    ADD HL,DE
+    CALL named32_read_id
+    CALL sv32_make_pv
+    RET C
+    LD (X32_RECORD_TEMP),HL
+    LD (X32_RECORD_TEMP+2),DE
+    CALL sv32_view
+    RET C
+    LD DE,8
+    ADD HL,DE
+    LD DE,G32_RANGE
+    LD BC,12
+    LDIR
+    LD HL,0
+    LD (G32_LAST_COLON),HL
+    LD (G32_LAST_COLON+2),HL
+glob32_name_scan:
+    LD HL,(G32_RANGE+4)
+    LD BC,(G32_RANGE+8)
+    OR A
+    SBC HL,BC
+    JR NZ,glob32_name_more
+    LD HL,(G32_RANGE+6)
+    LD BC,(G32_RANGE+10)
+    OR A
+    SBC HL,BC
+    JR Z,glob32_name_end
+glob32_name_more:
+    CALL glob32_read_byte
+    RET C
+    CP 58
+    JR NZ,glob32_name_scan
+    LD HL,G32_RANGE+4
+    LD DE,G32_LAST_COLON
+    LD BC,4
+    LDIR
+    JR glob32_name_scan
+glob32_name_end:
+    LD A,(G32_MODE)
+    CP 5
+    JR Z,glob32_name_tail
+    LD HL,(G32_LAST_COLON)
+    LD DE,(G32_LAST_COLON+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,glob32_name_package
+    LD HL,0x616D
+    LD (S32_BYTES),HL
+    LD HL,0x6E69
+    LD (S32_BYTES+2),HL
+    LD HL,4
+    LD (S32_LOCAL_LENGTH),HL
+    CALL scalar32_local_pv
+    RET C
+    JP run32_push_owned
+glob32_name_package:
+    LD BC,2
+    OR A
+    SBC HL,BC
+    LD (G32_RANGE+8),HL
+    EX DE,HL
+    LD BC,0
+    SBC HL,BC
+    LD (G32_RANGE+10),HL
+    LD HL,0
+    LD (G32_LAST_COLON),HL
+    LD (G32_LAST_COLON+2),HL
+    JR glob32_name_publish
+glob32_name_tail:
+    LD HL,(G32_RANGE+8)
+    LD DE,(G32_RANGE+10)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,glob32_name_nonempty
+    LD HL,0x616D
+    LD (S32_BYTES),HL
+    LD HL,0x6E69
+    LD (S32_BYTES+2),HL
+    LD HL,0x3A3A
+    LD (S32_BYTES+4),HL
+    LD HL,6
+    LD (S32_LOCAL_LENGTH),HL
+    CALL scalar32_local_pv
+    RET C
+    JP run32_push_owned
+glob32_name_nonempty:
+    LD HL,(G32_RANGE+8)
+    LD BC,(G32_LAST_COLON)
+    OR A
+    SBC HL,BC
+    LD (G32_RANGE+8),HL
+    LD HL,(G32_RANGE+10)
+    LD BC,(G32_LAST_COLON+2)
+    SBC HL,BC
+    LD (G32_RANGE+10),HL
+glob32_name_publish:
+    LD HL,(X32_RECORD_TEMP)
+    LD DE,(X32_RECORD_TEMP+2)
+    CALL sv32_view
+    RET C
+    LD DE,12
+    ADD HL,DE
+    EX DE,HL
+    LD HL,G32_LAST_COLON
+    LD BC,4
+    LDIR
+    LD HL,G32_RANGE+8
+    LD BC,4
+    LDIR
+    LD HL,(X32_RECORD_TEMP)
+    LD DE,(X32_RECORD_TEMP+2)
+    LD BC,0
+    LD (X32_RECORD_TEMP),BC
+    LD (X32_RECORD_TEMP+2),BC
+    JP run32_push_owned
+
+local32_glob:
+    CALL sv32_retain
+    RET C
+    LD (LC32_HASH),HL
+    LD (LC32_HASH+2),DE
+    CALL sv32_clone
+    JP C,local32_failed
+    LD (LC32_OLD),HL
+    LD (LC32_OLD+2),DE
+    CALL av32_new
+    JP C,local32_failed
+    LD (LC32_NEW),HL
+    LD (LC32_NEW+2),DE
+    LD A,64
+    LD (LC32_KIND),A
+    JP local32_created
+local32_install_glob:
+    LD HL,0
+    LD (LC32_HASH),HL
+    LD (LC32_HASH+2),HL
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    CALL sv32_view
+    RET C
+    LD DE,12
+    ADD HL,DE
+    PUSH HL
+    CALL named32_read_id
+    PUSH DE
+    PUSH HL
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    CALL sv32_view
+    LD DE,12
+    ADD HL,DE
+    EX DE,HL
+    LD HL,LC32_NEW
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (LC32_NEW),HL
+    LD (LC32_NEW+2),HL
+    POP HL
+    POP DE
+    CALL sv32_release
+    POP HL
+    RET
+local32_restore_glob:
+    LD HL,H32_VALUE
+    LD DE,V32_SOURCE_ID
+    LD BC,4
+    LDIR
+    LD HL,LC32_RESTORE_HASH
+    LD DE,X32_TARGET
+    LD BC,4
+    LDIR
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    CALL sv32_view
+    RET C
+    CALL glob32_install
+    RET C
+    JP local32_restored
+
+glob32_deref:
+    LD DE,12
+    ADD HL,DE
+    CALL named32_read_id
+    LD (G32_KEY),HL
+    LD (G32_KEY+2),DE
+    LD A,(X32_REF_TYPE)
+    OR A
+    LD B,0
+    JR Z,glob32_deref_index
+    CP V32_AV
+    LD B,1
+    JR Z,glob32_deref_index
+    INC B
+glob32_deref_index:
+    PUSH DE
+    PUSH HL
+    LD L,B
+    LD H,0
+    LD (A32_INDEX),HL
+    LD HL,0
+    LD (A32_INDEX+2),HL
+    POP HL
+    POP DE
+    CALL av32_get
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP NZ,symbolref32_deref_value
+    LD A,(X32_OP+2)
+    AND 1
+    JP Z,symbolref32_deref_value
+    CALL sv32_new
+    RET C
+    LD (X32_RECORD_TEMP),HL
+    LD (X32_RECORD_TEMP+2),DE
+    LD (A32_VALUE),HL
+    LD (A32_VALUE+2),DE
+    LD HL,(G32_KEY)
+    LD DE,(G32_KEY+2)
+    CALL av32_set
+    RET C
+    LD HL,(X32_RECORD_TEMP)
+    LD DE,(X32_RECORD_TEMP+2)
+    JP symbolref32_deref_value

@@ -86,8 +86,8 @@ for(const [an,kind] of [[80,76],[81,76],[80,78],[81,77]])test(`a wrong referent 
   const f=program([],[...anon(an,[]),op(kind),drop]);run(f,9);
 });
 
-for(const value of [3,'x'])for(const kind of [76,77,78])test(`symbolic or numeric dereference is rejected (value ${value}, OP ${kind})`,()=>{
-  const f=program([value],[constant(0),op(kind),drop]);run(f,9);
+for(const value of [3,'x'])for(const kind of [76,77,78])test(`symbolic or numeric name reads an absent package slot (value ${value}, OP ${kind})`,()=>{
+  const f=program([value],[constant(0),op(kind),drop]);run(f);
 });
 
 test('ref(nonref) retains the readonly canonical false attributes',()=>{

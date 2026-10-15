@@ -5,6 +5,9 @@ import {ExecutionSession,metadata,imageText,source,run} from './fixture.mjs';
 import {checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
 
 const cases=[
+ ['symbolic-calls','sub f{7}\nmy $n="f";\nmy $r=\\&{$n};\nprint &f(),$r->(),defined &f;\nsub forward{goto &f}\nprint forward();'],
+ ['glob-slots','our $x=3;\nmy $r=*x{SCALAR};\n{local *y;*y=*x;print $y}\nprint $$r;'],
+
  ['phases','BEGIN {\n print "B";\n}\nUNITCHECK { print "U"; }\nCHECK { print "C"; }\nINIT { print "I"; }\nEND { print "E"; }\nprint "R";'],
  ['block-eval','my $x=eval {\n die "bad\\n";\n};\nprint $@;'],
  ['empty-eval','eval {};\nprint length $@;'],

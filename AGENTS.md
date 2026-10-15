@@ -1,5 +1,10 @@
 # このプロジェクトで維持する決定
 
+- M33実装・検証完了、成果確認待ち: M32をmainの`2f3a7bd`へ通常コミット済み。ABI41/image `d28b2551`、62 ROMページ、常駐8,051 B。動的な名前・共有GV/GP・package表参照・`&sub`・`goto &sub`・定数再定義/prototype警告をZ80へ接続した。修正前594件中591成功、最終関連257件と別途統合3件・追加解放1件が成功。重複を合算せず、594件全体の修正後再実行とは数えない。固定Perl比較106入力、保存復帰7経路、確保失敗6か所、全回収7入力、200回転送のframe数1、標準/Web/再構築image一致、実ブラウザ公開例を確認した。package全体の別名化後の動的検索と数値名のregex特殊変数には既知差があり、契約に再現入力を記載。記録`docs/development/m33.md`、契約`docs/m33-symbols-forwarding.md`、理由D179。CPU/ASM/装置不変更。M33は未コミット。成果確認前の自動commit/push・M34開始はしない。以下は各時点の履歴。
+
+- 最新指示: M32をユーザーが承認し、mainの`2f3a7bd`へ通常コミット済み。承認済み長期計画のM33（動的な名前・型グロブ・package表・`&sub`・`goto &sub`）を開始する。契約`docs/m33-symbols-forwarding.md`と記録`docs/development/m33.md`に設計・一次資料・実測を残す。CPU/ASM/装置は変更せず、生成物はbuildへ置く。M33の完了後は成果確認を待ち、自動commit/push・M34開始はしない。以下は各時点の履歴。
+
+
 - M32実装・検証完了、成果確認待ち: M31をmainの`25fc583`へ通常コミット済み。ABI40/image `eb13a31f`、60 ROMページ、常駐8,051 B。bit演算/シフト、リテラル/byte escape、ord/chr/vec、sprintf/pack/unpackをZ80へ接続した。修正前の関連753件成功、最終修正後の164件成功（M32の86件を含む）。重複のある件数は合算しない。固定Perl比較58入力、公開例、保存復帰5件、確保失敗6件、16bit/未対応/配置/eval境界を確認した。parser stackと重なったM31範囲作業領域もC540へ移した。契約`docs/m32-byte-operations.md`、記録`docs/development/m32.md`、理由D178。CPU/ASM/装置不変更、生成物はbuild。M32は未コミット。成果確認前の自動commit/push・M33開始はしない。以下は各時点の履歴。
 
 - 最新指示: M31の成果をユーザーが承認し、mainの`25fc583`へコミットした。承認済み計画のM32を開始する。ビット演算・リテラル・byteエスケープ・ord/chr/vec・sprintf/pack/unpackの対応書式をZ80へ接続する。契約`docs/m32-byte-operations.md`、記録`docs/development/m32.md`。16ビットIV・ASCII・暗黙の文字列数値変換なしを維持し、幅による差と未対応書式を明記する。M32完了後は成果確認を待ち、自動commit/push・M33開始はしない。以下は各時点の履歴。

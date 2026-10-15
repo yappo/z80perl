@@ -87,11 +87,11 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   switch(b[0]){
    case 0:case 1:break;
    case 2:buf(payload,owner);break;
-   case 11:buf(payload,owner+' display');buf(u32(b,20),owner+' name');break;
+   case 11:sv(u32(b,12),owner+' glob slots');buf(payload,owner+' display');buf(u32(b,20),owner+' name');break;
    case 3:unit(u32(b,12),owner);sv(u32(b,28),owner+' first activation');for(const row of vector(payload))sv(u32(row,4),owner+' capture');break;
    case 4:for(const row of vector(payload))sv(u32(row),owner+' element');break;
    case 5:case 8:sv(payload,owner+' referent');break;
-   case 6:for(const row of vector(payload)){buf(u32(row),owner+' key');sv(u32(row,4),owner+' value');}break;
+   case 6:if(b[1]&8)sv(u32(b,12),owner+' package index');for(const row of vector(payload)){buf(u32(row),owner+' key');sv(u32(row,4),owner+' value');}break;
    case 7:sv(payload,owner+' container');buf(u32(b,12),owner+' key');break;
    case 9:sv(payload,owner+' target');sv(u32(b,20),owner+' cache');break;
    case 10:for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;
@@ -131,6 +131,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
     }
    }
   }
+  if(symbols.X32_CODE_ERROR_NAME!==undefined)sv(u32(s,symbols.X32_CODE_ERROR_NAME-0xc000),`execution ${id} missing function name`);
   for(const at of [0x40,0x44,0x48,0x4c])if(u32(s,at))problems.push(`execution ${id} retains transient field ${at}`);
  }
  if(symbols.EX32_DEPTH!==undefined&&u32(memory.peekCpu(symbols.EX32_DEPTH,4))!==evalFrames)problems.push('Machine eval count disagrees with retained execution frames');

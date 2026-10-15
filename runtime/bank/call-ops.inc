@@ -70,14 +70,20 @@ run32_call_value:
     XOR A
     CALL alias32_resolve
     RET C
+    LD (X32_TARGET),HL
+    LD (X32_TARGET+2),DE
     CALL sv32_view
     RET C
     LD A,(HL)
     OR A
     JR Z,run32_call_undef
+    CP V32_GV
+    JP Z,run32_call_glob
     CP V32_RV
     JR NZ,run32_call_symbolic
     CALL sv32_payload_id
+    CALL cv32_follow
+    JP C,run32_call_bad_reference
     LD (X32_LEFT),HL
     LD (X32_LEFT+2),DE
     ; Publish an owner in LEFT only after retain succeeds.
@@ -94,9 +100,39 @@ run32_call_undef:
     SCF
     RET
 run32_call_symbolic:
-    LD A,MM_E_CODE_SYMBOLIC
-    SCF
-    RET
+    LD HL,X32_OP+24
+    LD DE,NS32_PREFIX
+    LD BC,4
+    LDIR
+    LD HL,(X32_VALUES)
+    LD DE,(X32_VALUES+2)
+    LD BC,0
+    LD HL,X32_CALL_BEGIN
+    LD DE,A32_INDEX
+    LD BC,4
+    LDIR
+    LD HL,(X32_VALUES)
+    LD DE,(X32_VALUES+2)
+    CALL av32_get
+    RET C
+    LD B,0
+    XOR A
+    CALL symbolref32_lookup
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,named32_undefined
+    PUSH DE
+    PUSH HL
+    CALL sv32_view
+    LD A,(HL)
+    POP HL
+    POP DE
+    CP V32_RV
+    JP NZ,av32_type_error
+    JP run32_call_value
 run32_call_retained:
     CALL sv32_view
     RET C
@@ -123,6 +159,11 @@ run32_call_retained:
     LDIR
     LD HL,(X32_CALL_ENTRY)
     LD DE,(X32_CALL_ENTRY+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,run32_call_stub_undefined
     CALL unit32_check_op
     RET C
     LD HL,X32_LIST_BEGIN
@@ -145,6 +186,9 @@ run32_call_retained:
     RET C
     CALL named32_enter_seeds
     RET C
+    LD A,(X32_OP)
+    CP 129
+    JP Z,forward32_replace
     CALL call32_context
     RET C
     LD (X32_CALL_WANT),A
@@ -186,6 +230,7 @@ run32_call_vector:
     RET C
     CALL call32_save
     RET C
+call32_activate:
     ; Frame publication transfers the old roots. The checked CV is live;
     ; taking its seed-pad owner and switching roots need no allocation.
     CALL named32_take_seeds
@@ -237,6 +282,16 @@ run32_call_vector:
 ; its first write or reference, using the same path as an absent top-level @_.
 ; Full u32 endpoints matter: equal low words do not imply an empty range.
 call32_pack_arguments:
+    LD A,(X32_OP)
+    CP 129
+    JP Z,forward32_share_arguments
+    LD A,(X32_OP)
+    CP 128
+    JR NZ,call32_pack_explicit
+    LD A,(X32_OP+16)
+    OR A
+    JP Z,forward32_share_arguments
+call32_pack_explicit:
     LD HL,X32_RIGHT
     CALL sv32_clear_owner
     RET C
@@ -420,7 +475,12 @@ call32_save:
     LDIR
     LD A,(X32_CALL_WANT)
     LD (VC_ITEM+61),A
+    LD A,(X32_OP)
+    CP 128
     LD A,1
+    JR NZ,call32_hasargs_ready
+    LD A,(X32_OP+16)
+call32_hasargs_ready:
     LD (VC_ITEM+62),A
     LD HL,(X32_CALLS)
     LD DE,(X32_CALLS+2)
@@ -1130,3 +1190,41 @@ call32_prepare_pad:
     LD HL,(X32_EXTRA)
     LD DE,(X32_EXTRA+2)
     JP pad32_prepare
+
+MM_E_NOT_CODE_REFERENCE EQU 45
+run32_call_glob:
+    LD DE,12
+    ADD HL,DE
+    CALL named32_read_id
+    PUSH DE
+    PUSH HL
+    LD HL,3
+    LD (A32_INDEX),HL
+    LD HL,0
+    LD (A32_INDEX+2),HL
+    POP HL
+    POP DE
+    CALL av32_get
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,run32_call_glob_ready
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    JP symbolref32_error_glob
+run32_call_glob_ready:
+    JP run32_call_value
+run32_call_bad_reference:
+    CP V32_E_TYPE
+    SCF
+    RET NZ
+    LD A,MM_E_NOT_CODE_REFERENCE
+    SCF
+    RET
+
+run32_call_stub_undefined:
+    LD HL,(X32_CALL_FUNCTION)
+    LD DE,(X32_CALL_FUNCTION+2)
+    JP symbolref32_error_glob

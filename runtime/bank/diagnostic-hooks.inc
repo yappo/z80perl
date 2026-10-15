@@ -215,6 +215,8 @@ hook32_save_diagnostic:
     LD (VC_ITEM+8),A
     LD A,(EX32_HOOK_ACTIVE)
     LD (VC_ITEM+9),A
+    XOR A
+    LD (VC_ITEM+11),A
     LD HL,(HK32_FRAMES)
     LD DE,(HK32_FRAMES+2)
     CALL vec_append
@@ -303,6 +305,9 @@ hook32_last:
     OR A
     RET NZ
     LD (HK32_RESUME_KIND),A
+    LD HL,0
+    LD (GW32_OP),HL
+    LD (GW32_OP+2),HL
     LD HL,HK32_VALUE
     JP sv32_clear_owner
 hook32_resume:
@@ -351,6 +356,9 @@ hook32_restore_op:
     SCF
     RET
 hook32_warn_return:
+    LD A,(HK32_ROW+11)
+    OR A
+    JP NZ,globwarn32_hook_resume
     LD HL,HK32_VALUE
     CALL sv32_clear_owner
     RET C

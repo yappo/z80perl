@@ -174,11 +174,11 @@ lexer32_name_separator:
     CALL lexer32_append
     RET C
     CALL source32_peek
-    JP C,lexer32_unsupported
+    JP C,lexer32_word_done
     CP 58
     JR Z,lexer32_name_separator
     CALL lexer32_identifier_start
-    JP NC,lexer32_unsupported
+    JP NC,lexer32_word_done
     JR lexer32_scan_word_loop
 lexer32_name_no_separator:
     CALL lexer32_restore
@@ -480,6 +480,9 @@ lexer32_variable_scan:
     JR Z,lexer32_slice_variable
     CP TOK_VAR
     JR NZ,lexer32_variable_value
+    LD A,(CC32_LEX_PREVIOUS)
+    CP TOK_GLOBSTAR
+    JR Z,lexer32_variable_value
     CALL lexer32_trivia
     CP 91
     LD A,TOK_ELEMVAR
@@ -527,8 +530,7 @@ lexer32_refgen:
     LD A,TOK_REFGEN
     JP NZ,lexer32_emit
     CALL source32_take
-    LD A,1
-    LD (CC32_LEX_EXPECT_NAME),A
+    CALL symbollex32_expect_name
     LD A,TOK_CODEREF
     JP lexer32_emit
 lexer32_lbrace:
@@ -552,6 +554,14 @@ lexer32_block_check:
     JP Z,lexer32_syntax
     LD A,(CC32_LEX_PREVIOUS)
 lexer32_brace_context:
+    PUSH AF
+    LD HL,TOK_HOPEN
+    CALL parser32_token_position
+    POP BC
+    JP C,parser32_failed
+    OR A
+    JP NZ,lexer32_hopen
+    LD A,B
     CP TOK_SUB
     JR NZ,lexer32_brace_name_done
     XOR A
@@ -600,10 +610,11 @@ lexer32_hash_contexts:
     DB TOK_QUESTION,TOK_COLON,TOK_OR,TOK_DOR,TOK_AND,TOK_PRINT,TOK_PRINTP
 lexer32_hash_contexts_end:
 lexer32_hopen_contexts:
-    DB TOK_ARROW,TOK_DOLLAR,TOK_ATD,TOK_HASHD,TOK_HELEMVAR,TOK_STAR,TOK_HSLICE
+    DB TOK_ARROW,TOK_DOLLAR,TOK_ATD,TOK_HASHD,TOK_HELEMVAR,TOK_STAR,TOK_HSLICE,TOK_CODEREF,TOK_AMP,TOK_GLOBSTAR
 lexer32_hopen_contexts_end:
 
 lexer32_keywords:
+    DB 4,TOK_GOTO,"goto"
     DB 3,TOK_ORD,"ord"
     DB 3,TOK_CHR,"chr"
     DB 3,TOK_VEC,"vec"
@@ -743,6 +754,12 @@ lexer32_op_44:
     LD A,TOK_COMMA
     JP lexer32_emit
 lexer32_op_40:
+    LD A,(CC32_LEX_PREVIOUS)
+    CP TOK_SUB
+    JR NZ,lexer32_open_paren
+    XOR A
+    LD (CC32_LEX_EXPECT_NAME),A
+lexer32_open_paren:
     CALL source32_take
     JP C,parser32_failed
     LD A,TOK_LPAREN
@@ -803,6 +820,11 @@ lexer32_op_45:
     LD A,TOK_MINUS
     JP lexer32_emit
 lexer32_op_42:
+    LD HL,TOK_GLOBSTAR
+    CALL parser32_token_position
+    JP C,parser32_failed
+    OR A
+    JP NZ,symbollex32_glob
     CALL source32_take
     JP C,parser32_failed
     CALL source32_peek
@@ -876,7 +898,7 @@ lexer32_op_38:
     CALL source32_peek
     CP 38
     JP Z,lexer32_pair_38_38
-    JP bytelex32_and
+    JP symbollex32_amp
 lexer32_op_124:
     CALL source32_take
     JP C,parser32_failed

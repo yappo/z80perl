@@ -110,13 +110,19 @@ run32_vivify_ready:
     RET C
 run32_deref_present:
     LD A,(HL)
+    CP V32_GV
+    JP Z,glob32_deref
     CP V32_RV
-    JP NZ,av32_type_error
+    JP NZ,symbolref32_deref
+    LD A,(X32_OP+2)
+    AND 16
+    JP NZ,symbolref32_local_reference_error
     CALL sv32_payload_id
     LD (X32_CONTAINER),HL
     LD (X32_CONTAINER+2),DE
     CALL sv32_view
     RET C
+run32_deref_container:
     LD A,(X32_REF_TYPE)
     OR A
     JR Z,run32_deref_scalar

@@ -509,8 +509,37 @@ object32_caller_found:
     OR D
     OR E
     JR Z,object32_caller_main
+    ; Symbolic call OPs store a namespace prefix, including its final ::.
+    ; caller returns the package name without that separator.
+    PUSH DE
+    PUSH HL
+    LD HL,(OB32_FRAME+52)
+    LD DE,(OB32_FRAME+54)
+    CALL op32_view
+    LD A,(HL)
+    POP HL
+    POP DE
+    CP 34
+    JR Z,object32_caller_prefix
+    CP 128
+    JR Z,object32_caller_prefix
+    CP 129
+    JR Z,object32_caller_prefix
+    JR object32_caller_push_package
+object32_caller_prefix:
     CALL sv32_clone
     RET C
+    PUSH DE
+    PUSH HL
+    CALL sv32_view
+    LD DE,16
+    ADD HL,DE
+    PUSH HL
+    CALL exception32_decrement
+    POP HL
+    CALL exception32_decrement
+    POP HL
+    POP DE
     CALL run32_push_owned
     JR object32_caller_package_ready
 object32_caller_push_package:

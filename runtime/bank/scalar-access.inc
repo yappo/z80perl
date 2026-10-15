@@ -344,7 +344,7 @@ scalar32_print:
     CP V32_RV
     JP Z,object32_print
     CP V32_GV
-    JR Z,scalar32_print_pv
+    JP Z,global32_print_glob
     CP V32_PV
     JR Z,scalar32_print_pv
     CALL scalar32_local

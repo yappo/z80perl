@@ -6,6 +6,7 @@ M32_OWNER EQU 0xE7C8
 M32_LOCATION EQU 0xE7CC
 M32_KIND EQU 0xE7D0
 M32_FLAGS EQU 0xE7D1
+M32_FUNCTION_QUALIFIED EQU 0xE7D2
 M32_FUNCTION_NAME EQU 0xE7D4
 machine32_diagnostic:
     LD HL,(M32_MODULE_PAGE)
@@ -68,14 +69,7 @@ machine32_diagnostic_current:
     LD A,(M32_ERROR)
     CP MM_E_UNDEFINED_SUB
     JR NZ,machine32_read_location
-    LD HL,(X32_OP+16)
-    LD DE,(X32_OP+18)
-    CALL function32_read
-    JR C,machine32_read_location
-    LD HL,FN32_CACHE+4
-    LD DE,M32_FUNCTION_NAME
-    LD BC,4
-    LDIR
+    CALL symbolref32_diagnostic_name
     JR machine32_read_location
 machine32_compile_location:
     LD HL,(M32_COMPILER)
@@ -154,7 +148,7 @@ machine32_sink_ready:
     LD A,MM_E_UNSUPPORTED
 machine32_status_message:
     LD HL,machine32_internal_text
-    CP 42
+    CP 46
     JR NC,machine32_message
     ADD A,A
     LD E,A
@@ -176,11 +170,26 @@ machine32_type_error:
     LD HL,machine32_reference_text
     JR machine32_message
 machine32_undefined:
+    LD A,(M32_KIND)
+    CP 129
+    LD HL,machine32_goto_undefined_text
+    JR Z,machine32_undefined_prefix
     LD HL,machine32_undefined_text
+machine32_undefined_prefix:
     CALL machine32_text
+    LD A,(M32_FUNCTION_QUALIFIED)
+    OR A
+    JR NZ,machine32_undefined_name
+    LD HL,machine32_main_prefix
+    CALL machine32_text
+machine32_undefined_name:
     LD HL,(M32_FUNCTION_NAME)
     LD DE,(M32_FUNCTION_NAME+2)
     CALL scalar32_print_buffer
+    LD A,(M32_KIND)
+    CP 129
+    LD HL,machine32_empty_text
+    JR Z,machine32_message
     LD HL,machine32_called_text
     JR machine32_message
 machine32_loop_outside:
@@ -236,6 +245,15 @@ machine32_messages:
     DW machine32_unsupported_text,machine32_internal_text,machine32_internal_text,machine32_internal_text
     DW machine32_input_text,machine32_method_text,machine32_object_text
     DW machine32_missing_module_text,machine32_false_module_text,machine32_reload_text
+    DW machine32_goto_outside_text,machine32_goto_eval_text,machine32_local_reference_text,machine32_not_code_reference_text
+machine32_not_code_reference_text:
+    DB "Not a CODE reference",0
+machine32_local_reference_text:
+    DB "Can't localize through a reference",0
+machine32_goto_outside_text:
+    DB "Can't goto subroutine outside a subroutine",0
+machine32_goto_eval_text:
+    DB "Can't goto subroutine from an eval-block",0
 machine32_missing_module_text:
     DB "Can't locate requested module in @INC",0
 machine32_false_module_text:
@@ -289,7 +307,13 @@ machine32_symbolic_text:
 machine32_unspecified_text:
     DB "Z80 unspecified loop return value; use explicit return",0
 machine32_undefined_text:
-    DB "Undefined subroutine &main::",0
+    DB "Undefined subroutine &",0
+machine32_goto_undefined_text:
+    DB "Goto undefined subroutine &",0
+machine32_empty_text:
+    DB 0
+machine32_main_prefix:
+    DB "main::",0
 machine32_called_text:
     DB " called",0
 machine32_last_text:

@@ -4,7 +4,13 @@ import {fixture,add,call,pause,owners,release,root,readU32} from './fixture.mjs'
 import {measureCapacity} from '../../tools/bank/capacity.mjs';
 const module=(name,text)=>({name,kind:'module',bytes:Buffer.from(text)});
 const text=f=>Buffer.from(f.machine.stdout).toString();
-const inc=(f,v)=>{const global=v.vector(readU32(v.get('V32',root(f,'M32_GLOBAL')),8));const r=global.find(r=>Buffer.from(v.buffer(readU32(r))).toString()==='%INC');return v.vector(readU32(v.get('V32',readU32(r,4)),8)).map(r=>[Buffer.from(v.buffer(readU32(r))).toString(),v.get('V32',readU32(r,4))[0]]);};
+const inc=(f,v)=>{
+ const globals=v.vector(readU32(v.get('V32',root(f,'M32_GLOBAL')),8));
+ const row=globals.find(r=>Buffer.from(v.buffer(readU32(r))).toString()==='%INC');
+ const gv=v.get('V32',readU32(row,4)),gp=v.get('V32',readU32(gv,12));
+ const hashId=readU32(v.vector(readU32(gp,8))[2]);
+ return v.vector(readU32(v.get('V32',hashId),8)).map(r=>[Buffer.from(v.buffer(readU32(r))).toString(),v.get('V32',readU32(r,4))[0]]);
+};
 const failed=`${call('machine32_enter')}\nCALL machine32_source\nLD (0xE854),A\n${call('machine32_restore')}`;
 for(const [name,body,status,entry] of [['false','package A;sub f{3}$main::n++;0;',40,[]],['die','package A;sub f{3}$main::n++;die "bad\\n";',35,[['A.pm',0]]],['syntax','package A;sub f{3}my ;',29,[['A.pm',0]]]])test('M26 failure '+name+' preserves published definitions and cleans private owners',()=>{
  const f=fixture([module('lib/A.pm',body),'require A;','print A::f(),defined $n?$n:0;'],`${add}\n${failed}\n${add}\nlive:\nNOP`);

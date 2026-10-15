@@ -384,6 +384,8 @@ symbol32_new:
     JR C,symbol32_failed
     LD (CC32_SYMBOL_BINDING),HL
     LD (CC32_SYMBOL_BINDING+2),DE
+    CALL package32_register_binding
+    JR C,symbol32_failed
     LD A,(CC32_SYMBOL_MODE)
     CP 1
     JR NZ,symbol32_found

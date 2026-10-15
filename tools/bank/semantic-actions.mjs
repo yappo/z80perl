@@ -2,6 +2,9 @@ import fs from 'node:fs';
 // Build-time correspondence with grammar actions. Every not-yet-ported
 // action reports a checked error; no action silently becomes a no-op.
 const direct={
+ m33_local_sv:"local_sv",m33_local_av:"local_av",m33_local_hv:"local_hv",
+ m33_implicit_array_base:"implicit_array_base",m33_implicit_hash_base:"implicit_hash_base",m33_anon_prototype:"anon_prototype",m33_local_glob:"local_glob",m33_glob_named:"glob_named",m33_glob_dynamic:"glob_dynamic",m33_glob_slot:"glob_slot",
+ m33_dynamic_coderef:"dynamic_coderef",m33_amp_implicit:"amp_implicit",m33_amp_explicit:"amp_explicit",m33_goto:"goto",
  m32_ord:"ord",m32_ord_call:"ord_call",m32_ord_default:"ord_default",
  m32_chr:"chr",m32_chr_call:"chr_call",m32_chr_default:"chr_default",
  m32_vec:"vec",m32_vec_call:"vec_call",

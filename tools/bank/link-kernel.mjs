@@ -20,7 +20,7 @@ const groups=[
   ['machine-entry','machine-diagnostic','module-sources'],
   ['id-directory-mutation','id-record-cache-mutation'],
   ['sort-merge','sort-resume','sort-perl'],
-  ['variable-ops','local-ops','glob-ops'],
+  ['variable-ops','local-ops','glob-ops','glob-warnings'],
   ['object-ops','caller-ops','semantic-objects','stash'],
   ['module-runtime','semantic-modules'],
   ['module-paths'],
@@ -29,6 +29,7 @@ const groups=[
   ['diagnostic-hooks'],
   ['semantic-basic','basic-ops'],
   ['semantic-range','range-ops'],
+  ['global-symbols','package-symbols','symbolic-ops','symbol-lexer','semantic-symbolic','forward-ops'],
   ['byte-lexer','semantic-bytes','byte-ops','vec-ops','format-common','sprintf-ops','pack-ops'],
 ];
 const entryNames=['module32_register','module32_open','module32_close','machine32_boot','machine32_initialize','machine32_enter','machine32_source','machine32_compile','machine32_compile_finish','machine32_execute','machine32_restore','machine32_commit','machine32_close','unit32_drop_source','input32_unit','mm_init','mm_page_alloc','mm_page_free','mm_small_init','mm_small_alloc','mm_small_free',

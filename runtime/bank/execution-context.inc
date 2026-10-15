@@ -129,7 +129,7 @@ exec32_new:
     OR D
     OR E
     JR NZ,exec32_shared_global
-    CALL hv32_new
+    CALL global32_new
     JR exec32_global_ready
 exec32_shared_global:
     CALL hv32_load
@@ -274,6 +274,9 @@ exec32_delete:
     CALL exec32_mapping
     LD (X32_PAGE),HL
     CALL run32_cleanup
+    JP C,exec32_delete_return
+    LD HL,X32_CODE_ERROR_NAME
+    CALL sv32_clear_owner
     JP C,exec32_delete_return
     LD HL,X32_IV_TEMP
     CALL sv32_clear_owner

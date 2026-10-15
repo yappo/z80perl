@@ -53,6 +53,7 @@ export const sources=[
  'package A;$_=7;print map {$_+1} (1,2);print $_;',
  'if(0){package A;$x=1} $x=2;print $main::x,defined $A::x;',
  'package A;sub f{package B;return __PACKAGE__}print f(),__PACKAGE__;',
+ 'package A::;our $x=3;print $A::x,__PACKAGE__;',
 ];
 for(const source of sources)test('M23 package semantics match Perl 5.44.0: '+source,()=>{
  const r=compile(source,{maxTstates:300_000_000,inspect(f){assert.deepEqual(checkBankOwnership(f.memory,f.symbols).problems,[]);}});
@@ -60,7 +61,7 @@ for(const source of sources)test('M23 package semantics match Perl 5.44.0: '+sou
 });
 
 for(const source of [
- 'our undef;', 'my $A::x=1;', 'our $A::x;', 'package;', 'package A::;', 'package A 1;',
+ 'our undef;', 'my $A::x=1;', 'our $A::x;', 'package;', 'package A 1;',
  'package A { our $x=1;', 'package A;our ($x,1);',
 ])test('M23 rejects malformed or deferred syntax and releases partial state: '+source,()=>{
  const r=compile(source,{inspect(f){assert.deepEqual(checkBankOwnership(f.memory,f.symbols).problems,[]);}});

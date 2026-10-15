@@ -61,9 +61,14 @@ machine32_initialize:
     LD BC,2047
     LD (HL),0
     LDIR
+    LD HL,GS32_TABLE
+    LD DE,GS32_TABLE+1
+    LD BC,223
+    LD (HL),0
+    LDIR
     LD HL,0x5038
     LD (0xE000),HL
-    LD HL,40
+    LD HL,41
     LD (0xE002),HL
     POP HL
     CALL mm_init
@@ -82,7 +87,7 @@ machine32_initialize:
     RET C
     CALL compile32_init
     RET C
-    CALL hv32_new
+    CALL global32_new
     RET C
     LD (M32_GLOBAL),HL
     LD (M32_GLOBAL+2),DE

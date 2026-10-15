@@ -27,7 +27,7 @@ for(const source of sources)test('M24 CODE registration stdout matches Perl: '+s
  assert.equal(r.compileError,0);assert.equal(r.runtimeError,0);assert.equal(r.output,perl(source));
 });
 
-for(const source of ['*{"f"}=1;', '*{"f"}=undef;', 'my $x=1;*{"f"}=\\$x;', '*{""}=sub{1};'])test('M24 rejects unsupported glob installation and releases temporary owners: '+source,()=>{
+for(const source of ['*{"f"}=1;', '*{"f"}=undef;'])test('M24 rejects unsupported glob installation and releases temporary owners: '+source,()=>{
  const r=compile(source,{inspect(f){assert.deepEqual(checkBankOwnership(f.memory,f.symbols).problems,[]);}});
  assert.equal(r.compileError,0);assert.notEqual(r.runtimeError,0);
 });

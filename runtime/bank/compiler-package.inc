@@ -285,7 +285,7 @@ namespace32_normalized:
     OR L
     OR D
     OR E
-    JP Z,namespace32_unsupported
+    ; Empty canonical name denotes the main package stash.
     ; A normalized range may start inside the original buffer. Materialize
     ; a flat name so persistent function metadata never assumes offset zero.
     JP namespace32_build

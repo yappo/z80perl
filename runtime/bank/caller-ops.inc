@@ -70,6 +70,19 @@ caller32_name_ready:
     LD B,0
     CALL sv32_make_iv
     RET C
+    LD A,(OB32_FRAME+62)
+    OR A
+    JR NZ,caller32_hasargs_ready
+    LD A,(OB32_FRAME+60)
+    OR A
+    JR NZ,caller32_hasargs_ready
+    ; An ampersand call uses the canonical false; eval/require use IV zero.
+    PUSH HL
+    LD HL,(V32_FRESH_VIEW)
+    INC HL
+    LD (HL),1
+    POP HL
+caller32_hasargs_ready:
     CALL run32_push_owned
     RET C
     LD A,(OB32_FRAME+61)

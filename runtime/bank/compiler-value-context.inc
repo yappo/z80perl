@@ -73,6 +73,8 @@ context32_next:
     CP 6
     JP NC,context32_argument
     LD A,(CC32_TREE_CACHE)
+    CP 128
+    JP Z,context32_call
     CP 126
     JP Z,context32_flags
     CP 112

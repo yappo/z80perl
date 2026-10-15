@@ -35,7 +35,7 @@ test('return outside a sub is rejected without consuming an unrelated mark',()=>
  const f=program([],[mark,ret]);run(f,20);
 });
 
-for(const [value,error] of [[null,21],[4,22],['x',22]])test(`CALLREF rejects a non-code value ${value} before entering a frame`,()=>{
+for(const [value,error] of [[null,21],[4,24],['x',24]])test(`CALLREF reports an undefined symbolic function for ${value} before entering a frame`,()=>{
  const f=program([value],[constant(0),mark,op(34),drop,statement]);run(f,error);
 });
 
@@ -304,16 +304,21 @@ test('a never-invoked parent releases its first-activation pad when the environm
 });
 
 for(const namespace of ['V32_NAMESPACE','VC_NAMESPACE'])for(const budget of [1,3,5,6])test(`named capture initialization recovers ownership with a budget of ${budget} ${namespace} allocations`,()=>{
- const f=namedProgram([4],[mark,op(30),...print,constant(0),b(5,0,1),statement],[b(13,0),mark,b(3,0),ret],entry=>defineNamed('f',entry,{captures:[0],patch:[1]}),{bindingRows:[{name:'$n'}],before:set(namespace+'+4',0x100000000-budget)});run(f,namespace==='VC_NAMESPACE'&&budget===6?0:7);
+ const f=namedProgram([4],[mark,op(30),...print,constant(0),b(5,0,1),statement],[b(13,0),mark,b(3,0),ret],entry=>defineNamed('f',entry,{captures:[0],patch:[1]}),{bindingRows:[{name:'$n'}],before:set(namespace+'+4',0x100000000-budget)});run(f,7);
 });
 
 test('failure before call-frame publication preserves the named parent first-activation pad',()=>{
  const main=[mark,op(30),drop,statement],outer=[leave],inner=[b(13,0),mark,b(3,0),ret];
- const f=namedProgram([],main,[...outer,...inner],entry=>defineNamed('outer',entry,{owns:[0],patch:[1]})+'\n'+defineNamed('inner',entry+1,{parent:'0xE8A0',slot:0xE8A4,captures:[0]}),{bindingRows:[{name:'$n'}],before:set('VC_NAMESPACE+4',0x100000000-6)});
+ const f=namedProgram([],main,[...outer,...inner],entry=>defineNamed('outer',entry,{owns:[0],patch:[1]})+'\n'+defineNamed('inner',entry+1,{parent:'0xE8A0',slot:0xE8A4,captures:[0]}),{bindingRows:[{name:'$n'}]});
+ f.machine.advance(100_000_000,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols.CALL32_CONTEXT&&m.memory.locate(f.symbols.CALL32_CONTEXT).page===f.image.kernel.symbolPages.CALL32_CONTEXT+((f.symbols.CALL32_CONTEXT>>>12)-2));
+ assert.equal(f.machine.cpu.getState().registers.pc,f.symbols.CALL32_CONTEXT);
+ for(let i=0;i<4;i++)f.memory.write(f.symbols.VC_NAMESPACE+4+i,0);
  live(f);assert.equal(f.memory.read(0xE820),7);
  const context=record(f,'X32_NAMESPACE',storedId(f,0xE804)),globals=record(f,'V32_NAMESPACE',u32(context,16)),entries=record(f,'VC_NAMESPACE',u32(globals,8)),bytes=buffer(f,u32(entries,8));
  let parent;
- for(let i=0;i<u32(entries);i++)if(Buffer.from(buffer(f,u32(bytes,i*8))).toString()==='outer')parent=record(f,'V32_NAMESPACE',u32(record(f,'V32_NAMESPACE',u32(bytes,i*8+4)),8));
+ for(let i=0;i<u32(entries);i++)if(Buffer.from(buffer(f,u32(bytes,i*8))).toString()==='outer'){
+  const gv=record(f,'V32_NAMESPACE',u32(bytes,i*8+4)),gp=record(f,'V32_NAMESPACE',u32(gv,12)),v=record(f,'VC_NAMESPACE',u32(gp,8)),slots=buffer(f,u32(v,8)),rv=record(f,'V32_NAMESPACE',u32(slots,12));parent=record(f,'V32_NAMESPACE',u32(rv,8));
+ }
  assert.ok(parent);assert.notEqual(u32(parent,28),0);run(f,7);
 });
 

@@ -491,6 +491,14 @@ exception32_language_error:
     CP 40
     RET Z
     CP 41
+    RET Z
+    CP 42
+    RET Z
+    CP 43
+    RET Z
+    CP 44
+    RET Z
+    CP 45
     RET
 ; Current execution mapping is preserved around the machine's formatter.
 exception32_runtime_error:
@@ -553,14 +561,8 @@ exception32_runtime_capture:
     LD (M32_ERROR),A
     CP MM_E_UNDEFINED_SUB
     JR NZ,exception32_format_runtime
-    LD HL,(X32_OP+16)
-    LD DE,(X32_OP+18)
-    CALL function32_read
+    CALL symbolref32_diagnostic_name
     RET C
-    LD HL,FN32_CACHE+4
-    LD DE,M32_FUNCTION_NAME
-    LD BC,4
-    LDIR
 exception32_format_runtime:
     CALL exec32_mapping
     PUSH HL

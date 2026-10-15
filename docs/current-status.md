@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**M31はmainの`25fc583`へコミット済み。M32は実装・検証を完了し、成果確認待ち。** ABI40・60 ROMページ・文法`grammar/perly-m32.y`。bit演算・シフト・数値リテラル・byte escape・ord/chr/vec・sprintf/pack/unpackをZ80へ接続した。関連回帰753件が成功し、その後の最終修正はM32・定数畳み込み・ROM配置の164件で確認した。両結果は重複を含むため合算しない。[対応表](m32-byte-operations.md)と[実施記録](development/m32.md)に16ビット幅の差・未対応範囲・各版の結果を記録する。M32は未コミット。
+**M32はmainの`2f3a7bd`へコミット済み。M33は下記対応範囲の実装・検証を完了し、成果確認待ち。** ABI41・62 ROMページ・文法`grammar/perly-m33.y`。動的な名前、型グロブとスロット共有、package表、`&sub`と`goto &sub`、定数再定義とprototype不一致の警告をZ80へ接続した。[M33契約](m33-symbols-forwarding.md)と[記録](development/m33.md)に検証と既知差を残す。M33は未コミット。
 
 WebのOP・ソース追従と生成OPの位置情報修正は、mainの`f05111b`へコミット済み。引用修正前の347件中346件成功、引用修正後の関連49件成功と実ブラウザの確認は[追従と位置情報の記録](development/web-op-follow.md)に区別して記録した。
 
@@ -12,7 +12,7 @@ M25時点のABI32の解析・実行・管理値・複数unitの回帰1,739件、
 
 package名の共有を追加し、`package A; ... bless {}, "main::A"`のrefは固定Perlと同じ`A`を返す。最初に作られた名前、親package、解析時の宣言・修飾名、別ソースと保存復帰を扱う。`__PACKAGE__`とcallerにも共有名を使う。Perlのstash/GV/GP全体を実装したという意味ではない。
 
-型グロブによる定数subの差替えでは、Perlが出す再定義・prototype不一致の警告は未対応である。戻り値の比較成功と、この診断の差を区別する。型グロブ全体の別名化や要素へのlocalも対象外である。
+M33で、対応済みの空prototype付き定数subについて再定義・prototype不一致の警告を追加した。通常の変数・関数の型グロブ共有とlocalを扱う。package全体の別名化後の動的検索、および数値名の正規表現特殊変数には既知差が残る。再現入力と後続の扱いは[M33契約](m33-symbols-forwarding.md)を参照する。
 
 M22で判明した長い601定数列の解析費用には、M31で平坦リストの文脈更新を改善した。同じ式の形と2,349 Bの長さから再構成した入力は約1.61億T-stateで正常終了した。当時の原本ハッシュとの一致は未確認であり、厳密な同一入力の速度比は示さない。[M22記録](development/m22.md)と[M31記録](development/m31.md)を区別する。
 
@@ -23,7 +23,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 知りたいこと | 入口 |
 |---|---|
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
-| 今回の実装・検証・残る制約 | [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 今回の実装・検証・残る制約 | [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[M24契約](m24-symbols-local.md)、[M23契約](m23-packages.md)、[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
@@ -38,6 +38,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 | 分野 | 現在の対応 | 詳細 |
 |---|---|---|
+| M33で追加した仕組み | 動的な名前・型グロブ・package表参照・関数転送・対応prototypeの警告 | [M33契約](m33-symbols-forwarding.md) |
 | M32で追加した演算 | bit演算・シフト・各基数のリテラル・byte escape・ord/chr/vec・sprintf/pack/unpackの対応書式 | [M32契約](m32-byte-operations.md) |
 | M31で追加した構文 | C形式for、do、スライスと要素のlocal、リスト範囲とスカラー範囲、x/x=、短絡代入、宣言済みsubの括弧省略 | [M31契約](m31-basic-syntax.md) |
 | 診断・呼出元 | callerの深さ・11項目、`__FILE__`・`__LINE__`、`$SIG{__WARN__}`・`$SIG{__DIE__}`、空のdieのPROPAGATE | [M30契約](m30-diagnostics.md) |
@@ -64,7 +65,8 @@ B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
-| M32 | ABI40で実装・検証完了。成果確認待ち・未コミット。[記録](development/m32.md) |
+| M33 | ABI41で実装・検証完了。成果確認待ち・未コミット。[記録](development/m33.md) |
+| M32 | ABI40で実装・検証完了。mainの`2f3a7bd`へコミット済み。[記録](development/m32.md) |
 | M31 | ABI39で実装・検証完了。mainの`25fc583`へコミット済み。[記録](development/m31.md) |
 | M30 | `107eb49`へコミット済み。ABI37で実装・検証完了。[記録](development/m30.md) |
 | M29 | `47e10c3`へコミット済み。長時間容量試験を明示実行へ分離。[記録](development/m29.md) |

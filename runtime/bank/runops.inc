@@ -111,7 +111,7 @@ run32_next:
     LD A,L
     OR A
     JR Z,run32_bad_op
-    CP 127
+    CP 132
     JR NC,run32_bad_op
     DEC A
     LD L,A
@@ -356,6 +356,7 @@ run32_handlers:
     DW run32_gate_byte_binary,run32_gate_byte_binary,run32_gate_byte_binary
     DW run32_gate_byte_not,run32_gate_byte_shift,run32_gate_byte_shift
     DW run32_gate_ord,run32_gate_chr,run32_gate_vec,run32_gate_sprintf,run32_gate_pack,run32_gate_unpack
+    DW run32_gate_dynamic_coderef,run32_gate_amp_call,run32_gate_goto,run32_gate_glob_slot,run32_gate_defined_code
 run32_gate_byte_binary:
     JP byte32_binary
 run32_gate_byte_not:
@@ -372,6 +373,16 @@ run32_gate_sprintf:
     JP sprintf32_run
 run32_gate_pack:
     JP pack32_run
+run32_gate_dynamic_coderef:
+    JP symbolref32_coderef
+run32_gate_amp_call:
+    JP run32_callref
+run32_gate_defined_code:
+    JP symbolref32_defined_code
+run32_gate_glob_slot:
+    JP glob32_slot
+run32_gate_goto:
+    JP forward32_run
 run32_gate_unpack:
     JP unpack32_run
 run32_gate_range:
