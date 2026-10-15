@@ -1,0 +1,61 @@
+{
+  "abi": 40,
+  "imageSha256": "eb13a31fbf4a868465bc00d675e62c959a8e66ad0d9354dad7bf862e4b086546",
+  "romPages": 60,
+  "residentBytes": 8051,
+  "status": "M32 implementation and verification complete; awaiting user review; not committed",
+  "referencePerl": "5.44.0",
+  "finalTests": {
+    "passed": 164,
+    "failed": 0,
+    "log": "build/m32/final-byte-tests.log",
+    "scope": "M32, constant folding, ROM placement"
+  },
+  "m32Tests": {
+    "passed": 86,
+    "fixedPerlByteComparisons": 58,
+    "publicExample": 1,
+    "saveRestore": 5,
+    "allocationFailure": 6,
+    "signed16": 3,
+    "unsupported": 9,
+    "explicitBoundaries": 2,
+    "compilerPlacement": 1,
+    "failedFoldEval": 1
+  },
+  "precedingTests": {
+    "passed": 753,
+    "failed": 0,
+    "imagePrefix": "5e1a0212a531",
+    "log": "build/m32/final-tests.log",
+    "note": "Before final h/H punctuation, whitespace, and failed-fold fixes; overlaps final tests, do not sum"
+  },
+  "pageBoundary": {
+    "initialLimit": 100000000,
+    "initialTimedOutCases": [
+      "format-page",
+      "bit-page"
+    ],
+    "finalLimit": 300000000,
+    "inputsUnchanged": true,
+    "completed": true
+  },
+  "standardWebImageMatched": true,
+  "limits": [
+    "signed 16-bit IV",
+    "byte strings; no Unicode chr",
+    "no implicit PV to IV conversion",
+    "format subset in docs/m32-byte-operations.md",
+    "diagnostic wording not universally identical to Perl"
+  ],
+  "browser": {
+    "example": "examples/m32/bytes.pl",
+    "status": "normal",
+    "screenshot": "build/m32/web-example.png",
+    "exitCode": 0,
+    "tstates": 20230772,
+    "stdout": "mask=0402\nenabled=1\npacket=12340041ff\nfields=4660:0:65:255\nid=1234 byte=FF char=A\nflags=00001011\n",
+    "stderr": "",
+    "imagePrefix": "eb13a31fbf4a"
+  }
+}

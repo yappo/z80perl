@@ -3,12 +3,12 @@
 ; operand16 is the right entry, aux24 is FLOP. FLIP/FLOP operand16 borrows
 ; RANGE; aux24 is an optional constant-pool PV holding the $. global key.
 ; Runtime state never lives in these shared, immutable OP records.
-CC32_RANGE_ID EQU 0xCE00
-CC32_FLIP_ID EQU 0xCE04
-CC32_FLOP_ID EQU 0xCE08
-CC32_RANGE_FLAGS EQU 0xCE0C
-CC32_RANGE_KEY EQU 0xCE10
-CC32_RANGE_BUFFER EQU 0xCE14
+CC32_RANGE_ID EQU 0xC540
+CC32_FLIP_ID EQU 0xC544
+CC32_FLOP_ID EQU 0xC548
+CC32_RANGE_FLAGS EQU 0xC54C
+CC32_RANGE_KEY EQU 0xC550
+CC32_RANGE_BUFFER EQU 0xC554
 semantic32_range:
     XOR A
     JR semantic32_range_begin

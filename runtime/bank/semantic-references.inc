@@ -75,6 +75,8 @@ CP 83
 JP Z,semantic32_scalar_lvalue
 CP 84
 JP Z,semantic32_scalar_lvalue
+CP 123
+JP Z,semantic32_scalar_lvalue
 CP 90
 JP Z,semantic32_scalar_lvalue
 XOR A

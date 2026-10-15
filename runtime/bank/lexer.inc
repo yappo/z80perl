@@ -400,50 +400,7 @@ lexer32_diagnostic:
     LD A,(CC32_LEX_KIND)
     JP lexer32_emit
 lexer32_integer:
-    CP 48
-    LD A,0
-    JR NZ,lexer32_integer_start
-    INC A
-lexer32_integer_start:
-    LD (CC32_LEX_LEADING_ZERO),A
-    XOR A
-    LD (CC32_LEX_DIGITS),A
-    LD HL,0
-    LD (CC32_LEX_NUMBER),HL
-lexer32_integer_loop:
-    CALL source32_take
-    JP C,parser32_failed
-    SUB 48
-    LD C,A
-    LD B,0
-    LD HL,(CC32_LEX_NUMBER)
-    ADD HL,HL
-    LD D,H
-    LD E,L
-    ADD HL,HL
-    ADD HL,HL
-    ADD HL,DE
-    ADD HL,BC
-    LD (CC32_LEX_NUMBER),HL
-    LD A,(CC32_LEX_DIGITS)
-    CP 2
-    JR NC,lexer32_integer_peek
-    INC A
-    LD (CC32_LEX_DIGITS),A
-lexer32_integer_peek:
-    CALL source32_peek
-    JR C,lexer32_integer_end
-    CP 48
-    JR C,lexer32_integer_end
-    CP 58
-    JR C,lexer32_integer_loop
-lexer32_integer_end:
-    LD A,(CC32_LEX_LEADING_ZERO)
-    OR A
-    JR Z,lexer32_integer_suffix
-    LD A,(CC32_LEX_DIGITS)
-    CP 2
-    JP Z,lexer32_unsupported
+    JP bytelex32_integer
 lexer32_integer_suffix:
     CALL source32_peek
     JR C,lexer32_integer_ready
@@ -628,6 +585,8 @@ lexer32_brace_emit:
     POP AF
     JP lexer32_emit
 lexer32_paren_keywords:
+    DB TOK_ORD,TOK_ORDP,TOK_CHR,TOK_CHRP,TOK_VEC,TOK_VECP
+    DB TOK_SPRINTF,TOK_SPRINTFP,TOK_PACK,TOK_PACKP,TOK_UNPACK,TOK_UNPACKP
     DB TOK_BLESS,TOK_BLESSP,TOK_CALLER,TOK_CALLERP
     DB TOK_LENGTH,TOK_LENGTHP,TOK_INDEX,TOK_INDEXP,TOK_SUBSTR,TOK_SUBSTRP
     DB TOK_JOIN,TOK_JOINP,TOK_REF,TOK_REFP,TOK_EXISTS,TOK_EXISTSP
@@ -645,6 +604,12 @@ lexer32_hopen_contexts:
 lexer32_hopen_contexts_end:
 
 lexer32_keywords:
+    DB 3,TOK_ORD,"ord"
+    DB 3,TOK_CHR,"chr"
+    DB 3,TOK_VEC,"vec"
+    DB 7,TOK_SPRINTF,"sprintf"
+    DB 4,TOK_PACK,"pack"
+    DB 6,TOK_UNPACK,"unpack"
     DB 1,TOK_REPEAT,"x"
     DB 2,TOK_DO,"do"
     DB 4,TOK_EVAL,"eval"
@@ -722,6 +687,10 @@ lexer32_keywords:
     DB 0
 
 lexer32_operator:
+    CP 94
+    JP Z,bytelex32_xor
+    CP 126
+    JP Z,bytelex32_not
     CP 59
     JP Z,lexer32_op_59
     CP 44
@@ -907,14 +876,14 @@ lexer32_op_38:
     CALL source32_peek
     CP 38
     JP Z,lexer32_pair_38_38
-    JP lexer32_unsupported
+    JP bytelex32_and
 lexer32_op_124:
     CALL source32_take
     JP C,parser32_failed
     CALL source32_peek
     CP 124
     JP Z,lexer32_pair_124_124
-    JP lexer32_unsupported
+    JP bytelex32_or
 lexer32_pair_43_43:
     CALL source32_take
     JP C,parser32_failed
@@ -1019,9 +988,9 @@ lexer32_pair_46_46:
     LD A,TOK_RANGE3
     JP lexer32_emit
 lexer32_pair_60_60:
-    JP lexer32_unsupported
+    JP bytelex32_shl
 lexer32_pair_62_62:
-    JP lexer32_unsupported
+    JP bytelex32_shr
 lexer32_pair_58_58:
     JP lexer32_unsupported
 lexer32_ncmp:

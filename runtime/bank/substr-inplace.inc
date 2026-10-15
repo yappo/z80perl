@@ -29,6 +29,8 @@ substr32_try_inplace:
     LD (AW32_DIRECT),A
 substr32_inplace_uncached:
     INC HL
+    BIT 4,(HL)
+    JP NZ,substr32_inplace_fallback
     LD A,(HL)
     AND 15
     LD (AW32_ENTRY+12),A

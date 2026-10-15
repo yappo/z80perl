@@ -45,7 +45,7 @@ substr32_new:
     LD (HL),V32_SUBSTR
     INC HL
     LD A,(SB32_FLAGS)
-    AND 7
+    AND 31
     LD (HL),A
     LD DE,7
     ADD HL,DE
@@ -230,12 +230,18 @@ substr32_read_index:
     LD (AR32_VALUE),HL
     LD (AR32_VALUE+2),DE
 substr32_read_length:
+    CALL vec32_read_string
+    JP C,substr32_read_failed
     CALL substr32_pv_length
     JP C,substr32_read_failed
     LD HL,(AR32_CURRENT)
     LD DE,(AR32_CURRENT+2)
     CALL sv32_view
     JP C,substr32_read_failed
+    INC HL
+    BIT 4,(HL)
+    DEC HL
+    JR NZ,substr32_read_vec
     CALL substr32_load_range
     JR NC,substr32_read_slice
     CP MM_E_SUBSTR
@@ -248,6 +254,10 @@ substr32_read_slice:
     LD HL,(AR32_VALUE)
     LD DE,(AR32_VALUE+2)
     CALL pv32_slice
+    JP C,substr32_read_failed
+    JR substr32_read_cache
+substr32_read_vec:
+    CALL vec32_read_alias
     JP C,substr32_read_failed
 substr32_read_cache:
     LD (AR32_NEW),HL
@@ -341,7 +351,10 @@ substr32_write:
 substr32_write_general:
     LD HL,(V32_SOURCE_ID)
     LD DE,(V32_SOURCE_ID+2)
-    CALL scalar32_string
+    XOR A
+    CALL alias32_resolve
+    RET C
+    CALL sv32_clone
     RET C
     LD (AW32_REPL),HL
     LD (AW32_REPL+2),DE
@@ -363,7 +376,7 @@ substr32_write_inward:
     BIT 7,(HL)
     JP NZ,substr32_write_readonly
     LD A,(HL)
-    AND 15
+    AND 31
     LD (AW32_ENTRY+12),A
     LD DE,7
     ADD HL,DE
@@ -409,6 +422,13 @@ substr32_write_source:
     JP C,substr32_write_failed
     LD (AW32_SOURCE),HL
     LD (AW32_SOURCE+2),DE
+    LD A,(AW32_ENTRY+12)
+    AND 16
+    JR NZ,substr32_write_vec
+    CALL vec32_replacement_string
+    JP C,substr32_write_failed
+    LD HL,(AW32_SOURCE)
+    LD DE,(AW32_SOURCE+2)
     CALL substr32_pv_length
     JP C,substr32_write_failed
     LD HL,AW32_ENTRY+4
@@ -443,6 +463,11 @@ substr32_write_source:
     LD (AW32_NEW+2),DE
     CALL substr32_write_metadata
     JP C,substr32_write_failed
+    JR substr32_write_append
+substr32_write_vec:
+    CALL vec32_write_value
+    JP C,substr32_write_failed
+substr32_write_append:
     LD HL,AW32_ENTRY
     LD DE,VC_ITEM
     LD BC,16

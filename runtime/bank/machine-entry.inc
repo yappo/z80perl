@@ -63,7 +63,7 @@ machine32_initialize:
     LDIR
     LD HL,0x5038
     LD (0xE000),HL
-    LD HL,39
+    LD HL,40
     LD (0xE002),HL
     POP HL
     CALL mm_init

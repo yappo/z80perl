@@ -204,6 +204,9 @@ run32_update_old_value:
 run32_update_clone:
     LD HL,(X32_TARGET)
     LD DE,(X32_TARGET+2)
+    XOR A
+    CALL alias32_resolve
+    RET C
     CALL sv32_clone
 run32_update_snapshot:
     RET C

@@ -73,6 +73,8 @@ context32_next:
     CP 6
     JP NC,context32_argument
     LD A,(CC32_TREE_CACHE)
+    CP 126
+    JP Z,context32_flags
     CP 112
     JP Z,context32_flags
     CP 111
@@ -346,6 +348,8 @@ context32_lvalue:
     JR Z,context32_lvalue_element
     CP 84
     JR Z,context32_lvalue_element
+    CP 123
+    JP Z,context32_substr_alias
     CP 90
     JP Z,context32_substr_target
     CP 54
@@ -423,6 +427,8 @@ context32_argument:
     JP Z,context32_lvalue_scalar
     CP 4
     JP Z,context32_lvalue_scalar
+    CP 123
+    JP Z,context32_substr_alias
     CP 90
     JP Z,context32_substr_target
     CP 54

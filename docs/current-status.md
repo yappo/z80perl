@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**M30はmainの`107eb49`へコミット済み。M31はスカラー範囲を含む実装・検証を終え、成果確認待ち。** C形式のfor、doブロック、配列・hash・リストのスライス、両文脈の範囲演算子、x/x=、短絡代入、宣言済みsubの括弧省略をZ80へ接続した。ABI39・56 ROMページ・文法`grammar/perly-m31.y`。最終版の関連回帰464件が成功し、実ブラウザの実行とOP表示も確認した。M31は未コミット。[契約](m31-basic-syntax.md)、[範囲演算子の調査と設計](m31-range-operators.md)、[実施記録](development/m31.md)に対応範囲と各版の試験結果を記録する。
+**M31はmainの`25fc583`へコミット済み。M32は実装・検証を完了し、成果確認待ち。** ABI40・60 ROMページ・文法`grammar/perly-m32.y`。bit演算・シフト・数値リテラル・byte escape・ord/chr/vec・sprintf/pack/unpackをZ80へ接続した。関連回帰753件が成功し、その後の最終修正はM32・定数畳み込み・ROM配置の164件で確認した。両結果は重複を含むため合算しない。[対応表](m32-byte-operations.md)と[実施記録](development/m32.md)に16ビット幅の差・未対応範囲・各版の結果を記録する。M32は未コミット。
 
 WebのOP・ソース追従と生成OPの位置情報修正は、mainの`f05111b`へコミット済み。引用修正前の347件中346件成功、引用修正後の関連49件成功と実ブラウザの確認は[追従と位置情報の記録](development/web-op-follow.md)に区別して記録した。
 
@@ -23,7 +23,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 知りたいこと | 入口 |
 |---|---|
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
-| 今回の実装・検証・残る制約 | [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 今回の実装・検証・残る制約 | [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[M24契約](m24-symbols-local.md)、[M23契約](m23-packages.md)、[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
@@ -38,6 +38,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 | 分野 | 現在の対応 | 詳細 |
 |---|---|---|
+| M32で追加した演算 | bit演算・シフト・各基数のリテラル・byte escape・ord/chr/vec・sprintf/pack/unpackの対応書式 | [M32契約](m32-byte-operations.md) |
 | M31で追加した構文 | C形式for、do、スライスと要素のlocal、リスト範囲とスカラー範囲、x/x=、短絡代入、宣言済みsubの括弧省略 | [M31契約](m31-basic-syntax.md) |
 | 診断・呼出元 | callerの深さ・11項目、`__FILE__`・`__LINE__`、`$SIG{__WARN__}`・`$SIG{__DIE__}`、空のdieのPROPAGATE | [M30契約](m30-diagnostics.md) |
 | 実行時期 | BEGIN・UNITCHECK・CHECK・INIT・END、一般のno/unimport | [M29契約](m29-phases.md) |
@@ -63,7 +64,8 @@ B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
-| M31 | ABI39で実装・検証完了。成果確認待ち・未コミット。[記録](development/m31.md) |
+| M32 | ABI40で実装・検証完了。成果確認待ち・未コミット。[記録](development/m32.md) |
+| M31 | ABI39で実装・検証完了。mainの`25fc583`へコミット済み。[記録](development/m31.md) |
 | M30 | `107eb49`へコミット済み。ABI37で実装・検証完了。[記録](development/m30.md) |
 | M29 | `47e10c3`へコミット済み。長時間容量試験を明示実行へ分離。[記録](development/m29.md) |
 | M28 | `6c50fb1`へコミット済み。ABI35で実装・検証を完了。固定Perl比較50入力、例外・保存復帰・全回収・確保失敗、標準CLI/Webと実ブラウザを検証。[記録](development/m28.md) / [長期計画](post-m27-implementation-plan.md) |
@@ -87,7 +89,7 @@ B8追加改善（ABI27）は、冒頭の最終検証結果と[保存成果](deve
 
 B8初版の[保存成果](development/results/bank-b8/README.md)には、その時点の原本比較・測定・再構築・失敗履歴を残した。当時の固定Perlとの分類はB7と同じ1,510一致・識別子の差2・相違/参照未完了194だった。
 
-現在の標準imageはABI39、56物理ROMページ、常駐部8,051 Bである。B8初版のABI24・31ページ・常駐部7,829 Bは当時の記録である。B7の33ページの受け入れ記録は当時の結果として残す。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
+現在の標準imageはABI40、60物理ROMページ、常駐部8,051 Bである。B8初版のABI24・31ページ・常駐部7,829 Bは当時の記録である。B7の33ページの受け入れ記録は当時の結果として残す。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
 
 B7では、旧容量制限17原本と性能測定7入力が固定Perlと一致し、所有者検査にも成功した。同一の代表5入力は、旧ABI21に対して総T-stateが約19.07〜42.11倍である。65,537 BのPVを解析した入力の動的RAMピークは360,448 Bだった。新checkoutの4,105試験と生成物一致、全1,706原本の比較を完了した。移行前との出力・終了一致1,703件、参照の識別子の差2件、旧誤りの修正1件で、未解決の移行差は0。固定Perlは一致1,510件、識別子の差2件、相違/参照未完了194件で、全互換とは扱わない。測定の定義と生結果への入口は[B7記録](development/bank-b7.md)を参照する。
 

@@ -2,6 +2,13 @@ import fs from 'node:fs';
 // Build-time correspondence with grammar actions. Every not-yet-ported
 // action reports a checked error; no action silently becomes a no-op.
 const direct={
+ m32_ord:"ord",m32_ord_call:"ord_call",m32_ord_default:"ord_default",
+ m32_chr:"chr",m32_chr_call:"chr_call",m32_chr_default:"chr_default",
+ m32_vec:"vec",m32_vec_call:"vec_call",
+ m32_sprintf:"sprintf",m32_sprintf_call:"sprintf_call",
+ m32_pack:"pack",m32_pack_call:"pack_call",
+ m32_unpack:"unpack",m32_unpack_call:"unpack_call",
+
  m31_do:"do",m31_range:"range",m31_range3:"range3",
  m31_bare_arguments:"bare_arguments",m31_aand:"aand",m31_aor:"aor",m31_ador:"ador",
  m31_ref_slice_base:"ref_slice_base",m31_href_slice_base:"href_slice_base",m31_array_slice:"array_slice",m31_hash_slice:"hash_slice",
@@ -18,12 +25,12 @@ const direct={
  m24_glob:"glob",m24_local_scalar:"local_scalar",m24_local_array:"local_array",m24_local_hash:"local_hash",
  m23_header_our:"header_our",m23_package_statement:"package_statement",m23_package_enter:"package_enter",m23_package_block:"package_block",
  m23_our_scalar:"our_scalar",m23_our_array:"our_array",m23_our_hash:"our_hash",m23_our_list:"our_list",m2_action_none:'none',m3_action_first:'first',m3_action_second:'second',m4_action_program:'program',m4_action_sequence:'sequence',m3_action_const:'const',m13_action_undef:'undef',m3_action_positive:'second',m10_action_print:'print',m10_action_print_call:'print_call',m11_action_discard:'discard',m10_action_quote_parts:'quote_parts',m10_action_quoted:'quoted',m13_action_simple_done:'simple_done',m3_action_variable:'variable',m13_action_my:'my',m14_action_assign:'assign',m4_action_scope_enter:'scope_enter',m4_action_block:'block',m16_action_bare:'bare',m13_action_condition:'condition',m4_action_if:'if',m16_action_unless:'unless',m16_action_while:'while',m16_action_until:'until',m16_post_if:'post_if',m16_post_unless:'post_unless',m16_post_while:'post_while',m16_post_until:'post_until'};
-const binary={m3_action_add:7,m3_action_subtract:8,m3_action_multiply:9,m3_action_divide:10,m10_action_concat:27,m13_action_eq:17,m13_action_ne:18,m13_action_lt:19,m13_action_le:20,m13_action_gt:21,m13_action_ge:22,m13_action_ncmp:40,m13_action_seq:41,m13_action_sne:42,m13_action_slt:43,m13_action_sle:44,m13_action_sgt:45,m13_action_sge:46,m13_action_scmp:47};
-const unary={m3_action_negate:12,m13_action_not:38,m13_action_defined:39};
+const binary={m32_band:115,m32_bor:116,m32_bxor:117,m32_shl:119,m32_shr:120,m3_action_add:7,m3_action_subtract:8,m3_action_multiply:9,m3_action_divide:10,m10_action_concat:27,m13_action_eq:17,m13_action_ne:18,m13_action_lt:19,m13_action_le:20,m13_action_gt:21,m13_action_ge:22,m13_action_ncmp:40,m13_action_seq:41,m13_action_sne:42,m13_action_slt:43,m13_action_sle:44,m13_action_sgt:45,m13_action_sge:46,m13_action_scmp:47};
+const unary={m32_bnot:118,m3_action_negate:12,m13_action_not:38,m13_action_defined:39};
 const update={m14_action_preinc:[13,8,1],m14_action_predec:[14,8,1],m14_action_postinc:[13,10,0],m14_action_postdec:[14,10,0]};
 const control={m16_last:0,m16_next:1,m16_redo:2};
 const short={m13_action_and:35,m13_action_or:36,m13_action_dor:37};
-const compound={m31_arepeat:111,m14_action_aadd:7,m14_action_asub:8,m14_action_amul:9,m14_action_adiv:10,m14_action_acat:27};
+const compound={m32_aband:115,m32_abor:116,m32_abxor:117,m32_ashl:119,m32_ashr:120,m31_arepeat:111,m14_action_aadd:7,m14_action_asub:8,m14_action_amul:9,m14_action_adiv:10,m14_action_acat:27};
 direct.m13_action_select='select';
 Object.assign(direct,{m14_action_comma:'comma',m14_action_empty:'empty_expression',m14_action_scalar:'scalar',m10_action_print_empty:'print_empty',m6_action_warn:'warn',m6_action_die:'die'});
 Object.assign(direct,{m14_action_parent_assign:'parent_assign',m14_action_my_item:'my_item',m14_action_my_more:'my_more',m14_action_my_list:'my_list'});

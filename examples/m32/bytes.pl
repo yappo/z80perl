@@ -1,0 +1,13 @@
+my $mask = "";
+vec($mask, 2, 1) = 1;
+vec($mask, 9, 1) = 1;
+print "mask=", unpack("H*", $mask), "\n";
+print "enabled=", vec($mask, 9, 1), "\n";
+my $packet = pack("nC3", 0x1234, 0, 65, 255);
+print "packet=", unpack("H*", $packet), "\n";
+my @fields = unpack("nC3", $packet);
+print "fields=", join(":", @fields), "\n";
+print sprintf("id=%04X byte=%02X char=%c\n", $fields[0], $fields[3], 65);
+my $flags = 0b1010;
+$flags |= 0b0001;
+print "flags=", sprintf("%08b", $flags), "\n";

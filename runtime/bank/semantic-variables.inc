@@ -94,6 +94,8 @@ semantic32_scalar_lvalue:
     JP Z,semantic32_lvalue
     CP 84
     JP Z,semantic32_lvalue
+    CP 123
+    JP Z,semantic32_lvalue
     CP 90
     JP Z,semantic32_lvalue
     JP semantic32_unsupported_target

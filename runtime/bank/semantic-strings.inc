@@ -113,6 +113,8 @@ semantic32_check_assignment:
     CALL op32_view
     RET C
     LD A,(HL)
+    CP 123
+    JR Z,semantic32_check_substr_assignment
     CP 90
     JR Z,semantic32_check_substr_assignment
     XOR A

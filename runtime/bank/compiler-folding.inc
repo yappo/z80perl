@@ -38,6 +38,15 @@ fold32_fragment:
     CP 40
     JR Z,fold32_kind
     LD C,0
+    CP 124
+    JR Z,fold32_kind
+    CP 125
+    JR Z,fold32_kind
+    CP 115
+    JR C,fold32_older_kind
+    CP 123
+    JR C,fold32_kind
+fold32_older_kind:
     CP 27
     JR Z,fold32_kind
     CP 88
@@ -230,7 +239,8 @@ fold32_restore:
     LD HL,(CC32_FOLD_CONTEXT)
     LD DE,(CC32_FOLD_CONTEXT+2)
     CALL exec32_run
-    RET C
+    JR C,fold32_byte_failure
+fold32_value_ready:
     CALL exec32_mapping
     PUSH HL
     LD HL,(CC32_FOLD_CONTEXT)
@@ -388,6 +398,26 @@ fold32_pop_failed:
     PUSH BC
     POP AF
     RET
+; A failed optional byte/format fold must remain a runtime OP, so eval can
+; catch the error at its original execution point. Resource failures still
+; abort compilation; they are not interpreted as language-level failures.
+fold32_byte_failure:
+    LD B,A
+    LD A,(CC32_FOLD_KIND)
+    CP 115
+    JR C,fold32_byte_propagate
+    CP 126
+    JR NC,fold32_byte_propagate
+    LD A,B
+    CP MM_E_UNSUPPORTED
+    JP Z,fold32_destroy
+    CP 9
+    JP Z,fold32_destroy
+fold32_byte_propagate:
+    LD A,B
+    SCF
+    RET
+
 fold32_load_id:
     LD C,(HL)
     INC HL

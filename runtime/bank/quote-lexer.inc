@@ -189,13 +189,13 @@ quote32_double_escape:
     LD B,A
     LD A,(CC32_LEX_BRACED)
     OR A
-    JP Z,source32_lexical_error
+    JP Z,bytelex32_escape
     LD A,B
     CP 123
     JR Z,quote32_append
     CP 125
     JR Z,quote32_append
-    JP source32_lexical_error
+    JP bytelex32_escape
 quote32_lf:
     LD A,10
     JR quote32_append
