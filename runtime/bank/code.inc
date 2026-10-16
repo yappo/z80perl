@@ -268,6 +268,10 @@ cv32_duplicate:
     RET
 
 sv32_release_cv:
+    INC HL
+    BIT 6,(HL)
+    DEC HL
+    RET NZ
     LD DE,8
     ADD HL,DE
     LD DE,C32_DROP_VECTOR

@@ -69,6 +69,7 @@ av32_load:
 av32_mutable:
     CALL av32_load
     RET C
+    CALL inheritance34_mutating
     INC HL
     BIT 7,(HL)
     DEC HL

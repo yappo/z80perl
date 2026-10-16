@@ -106,6 +106,7 @@ glob32_store_or_assign:
     LD A,(X32_OP+2)
     AND 2
     JP Z,sv32_assign
+    CALL inheritance34_glob_mutating
     CALL sv32_view
     RET C
     LD A,(HL)

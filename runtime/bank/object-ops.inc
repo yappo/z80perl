@@ -324,7 +324,7 @@ run32_method:
     RET C
     LD A,(S32_CACHE)
     CP V32_RV
-    JP Z,object32_bad
+    JP Z,object34_code_method
     LD HL,(S32_ID)
     LD DE,(S32_ID+2)
     CALL scalar32_key
@@ -377,73 +377,7 @@ object32_method_object:
     LD (OB32_NAME),HL
     LD (OB32_NAME+2),DE
 object32_method_class:
-    LD HL,(OB32_NAME)
-    LD DE,(OB32_NAME+2)
-    LD A,130
-    CALL namespace32_name
-    JP C,object32_failed
-    PUSH DE
-    PUSH HL
-    LD HL,OB32_NAME
-    CALL sv32_clear_owner
-    POP HL
-    POP DE
-    JP C,object32_failed
-    LD (OB32_NAME),HL
-    LD (OB32_NAME+2),DE
-    LD HL,0x3A3A
-    LD (S32_BYTES),HL
-    LD HL,2
-    LD (S32_LOCAL_LENGTH),HL
-    CALL scalar32_local_pv
-    JP C,object32_failed
-    LD (OB32_TEMP),HL
-    LD (OB32_TEMP+2),DE
-    LD (P32_OTHER),HL
-    LD (P32_OTHER+2),DE
-    LD HL,(OB32_NAME)
-    LD DE,(OB32_NAME+2)
-    CALL pv32_concat
-    JP C,object32_failed
-    LD (OB32_RESULT),HL
-    LD (OB32_RESULT+2),DE
-    LD (NS32_PREFIX),HL
-    LD (NS32_PREFIX+2),DE
-    LD HL,(OB32_TEXT)
-    LD DE,(OB32_TEXT+2)
-    LD A,132
-    CALL namespace32_name
-    JP C,object32_failed
-    PUSH DE
-    PUSH HL
-    LD HL,OB32_NAME
-    CALL sv32_clear_owner
-    POP HL
-    POP DE
-    JP C,object32_failed
-    LD (OB32_NAME),HL
-    LD (OB32_NAME+2),DE
-    CALL sv32_view
-    JP C,object32_failed
-    CALL sv32_payload_id
-    LD (H32_KEY),HL
-    LD (H32_KEY+2),DE
-    LD HL,(X32_GLOBAL_ID)
-    LD DE,(X32_GLOBAL_ID+2)
-    CALL hv32_get
-    JP C,object32_failed
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JR Z,object32_missing_method
-    PUSH DE
-    PUSH HL
-    CALL object32_clear
-    POP HL
-    POP DE
-    RET C
-    JP run32_call_value
+    JP object34_resolve
 object32_missing_method:
     LD A,(X32_OP+3)
     AND 1

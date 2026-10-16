@@ -91,7 +91,7 @@ sv32_copy_into:
     LD DE,-3
     ADD HL,DE
     LD A,(HL)
-    AND 63
+    AND 15
     LD B,A
     LD A,(V32_COPY_FLAGS)
     OR B
@@ -113,6 +113,7 @@ sv32_assign:
     BIT 7,(HL)
     DEC HL
     JR NZ,sv32_assign_readonly
+    CALL inheritance34_mutating
     LD A,(HL)
     CP V32_SUBSTR
     JP Z,substr32_write
@@ -131,7 +132,8 @@ sv32_assign:
     LD DE,(V32_DEST_ID+2)
     CALL sv32_view
     RET C
-    XOR A
+    LD A,(V32_OLD_CACHE+1)
+    AND 48
     LD (V32_COPY_FLAGS),A
     CALL sv32_copy_into
     LD HL,V32_OLD_CACHE

@@ -5,6 +5,7 @@ semantic32_package_statement:
     LD HL,(CC32_FRAME+4)
     LD DE,(CC32_FRAME+6)
     CALL namespace32_set
+    CALL NC,package34_declare
     RET C
     JP semantic32_clear
 semantic32_package_enter:
@@ -16,7 +17,9 @@ semantic32_package_enter:
     RET C
     LD HL,(CC32_FRAME+4)
     LD DE,(CC32_FRAME+6)
-    JP namespace32_set
+    CALL namespace32_set
+    RET C
+    JP package34_declare
 semantic32_package_block:
     LD HL,5
     LD (CC32_BLOCK_CLOSE),HL

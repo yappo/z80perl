@@ -68,7 +68,7 @@ machine32_initialize:
     LDIR
     LD HL,0x5038
     LD (0xE000),HL
-    LD HL,41
+    LD HL,42
     LD (0xE002),HL
     POP HL
     CALL mm_init
@@ -88,6 +88,7 @@ machine32_initialize:
     CALL compile32_init
     RET C
     CALL global32_new
+    CALL NC,universal34_install
     RET C
     LD (M32_GLOBAL),HL
     LD (M32_GLOBAL+2),DE

@@ -44,6 +44,7 @@ collection32_distinct:
     CP V32_HV
     JP NZ,av32_type_error
 collection32_type:
+    CALL inheritance34_mutating
     LD (CT32_TAG),A
     INC HL
     BIT 7,(HL)

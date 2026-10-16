@@ -136,6 +136,10 @@ run32_call_symbolic:
 run32_call_retained:
     CALL sv32_view
     RET C
+    INC HL
+    BIT 6,(HL)
+    DEC HL
+    JP NZ,universal34_call
     LD A,(HL)
     CP V32_CV
     JP NZ,av32_type_error

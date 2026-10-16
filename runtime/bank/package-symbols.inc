@@ -637,3 +637,116 @@ package32_disconnect_root:
     POP HL
     POP DE
     JP av32_set
+
+; A package declaration creates its stash even if it has no variables or
+; subs. Preserve parser namespace scratch; use the prefix already interned
+; by namespace32_set, and publish through the normal package-HV path.
+package34_declare:
+    LD HL,(M32_GLOBAL)
+    LD DE,(M32_GLOBAL+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    LD HL,NS32_RAW
+    LD B,43
+package34_save:
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    PUSH DE
+    DJNZ package34_save
+    CALL package34_declare_inner
+    PUSH AF
+    POP BC
+    LD (PG32_ERROR),BC
+    LD HL,NS32_RAW+85
+    LD B,43
+package34_restore:
+    POP DE
+    LD (HL),D
+    DEC HL
+    LD (HL),E
+    DEC HL
+    DJNZ package34_restore
+    LD BC,(PG32_ERROR)
+    PUSH BC
+    POP AF
+    RET
+package34_declare_inner:
+    LD HL,0
+    LD (NS32_RANGE+8),HL
+    LD (NS32_RANGE+10),HL
+    LD HL,(NS32_PREFIX)
+    LD DE,(NS32_PREFIX+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,package34_size
+    CALL sv32_view
+    RET C
+    LD DE,8
+    ADD HL,DE
+    LD DE,NS32_RANGE
+    LD BC,12
+    LDIR
+package34_size:
+    LD HL,(NS32_RANGE+8)
+    LD DE,(NS32_RANGE+10)
+    INC HL
+    LD A,H
+    OR L
+    JR NZ,package34_allocate
+    INC DE
+package34_allocate:
+    CALL buf_new
+    RET C
+    PUSH DE
+    PUSH HL
+    LD (NS32_BUFFER),HL
+    LD (NS32_BUFFER+2),DE
+    LD (BF_DST_ID),HL
+    LD (BF_DST_ID+2),DE
+    LD HL,0
+    LD (BF_DST_POS),HL
+    LD (BF_DST_POS+2),HL
+    LD (BF_COUNT+2),HL
+    INC HL
+    LD (BF_COUNT),HL
+    LD A,37
+    LD (BF_FILL),A
+    CALL buf_fill
+    JR C,package34_drop_key
+    LD HL,(NS32_RANGE+8)
+    LD DE,(NS32_RANGE+10)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,package34_ensure
+    LD HL,NS32_RANGE
+    CALL namespace32_copy_range
+    LD HL,1
+    LD (BF_DST_POS),HL
+    LD HL,0
+    LD (BF_DST_POS+2),HL
+    CALL buf_copy
+    JR C,package34_drop_key
+package34_ensure:
+    LD HL,NS32_BUFFER
+    LD DE,H32_KEY
+    LD BC,4
+    LDIR
+    LD HL,(M32_GLOBAL)
+    LD DE,(M32_GLOBAL+2)
+    CALL hv32_ensure
+package34_drop_key:
+    POP HL
+    POP DE
+    PUSH AF
+    CALL buf_release
+    POP AF
+    RET

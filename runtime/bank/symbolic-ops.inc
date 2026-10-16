@@ -430,6 +430,11 @@ symbolref32_defined_code:
     RET C
     CALL sv32_view
     RET C
+    INC HL
+    BIT 6,(HL)
+    DEC HL
+    LD A,1
+    JP NZ,run32_boolean
     LD DE,16
     ADD HL,DE
     CALL named32_read_id

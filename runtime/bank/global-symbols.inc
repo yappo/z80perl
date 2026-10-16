@@ -77,6 +77,7 @@ global32_save_array_scratch:
     PUSH DE
     DJNZ global32_save_array_scratch
     CALL global32_access_inner
+    CALL NC,inheritance34_watch_global
     LD (GS32_ERROR),A
     LD (GS32_RESULT),HL
     LD (GS32_RESULT+2),DE

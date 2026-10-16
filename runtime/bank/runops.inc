@@ -122,7 +122,12 @@ run32_next:
     INC HL
     LD D,(HL)
     EX DE,HL
+    XOR A
+    LD (IS34_DIRTY),A
+    LD (IS34_CHECK),A
     CALL run32_dispatch
+    JR C,run32_failed
+    CALL inheritance34_validate
     JR C,run32_failed
     CALL run32_cleanup
     JR C,run32_failed

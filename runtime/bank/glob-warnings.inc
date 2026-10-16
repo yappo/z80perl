@@ -213,7 +213,8 @@ globwarn32_function:
     CALL sv32_view
     RET C
     INC HL
-    BIT 5,(HL)
+    LD A,(HL)
+    AND 96
     DEC HL
     JR NZ,globwarn32_stub_flags
     LD DE,20

@@ -233,8 +233,11 @@ run32_update_write:
     JR NZ,run32_update_general
     ; The earlier write-resolution checked readonly. An IV owns no payload
     ; reference, so replacing its two bytes cannot release another object.
+    CALL inheritance34_mutating
     INC HL
-    LD (HL),0
+    LD A,(HL)
+    AND 48
+    LD (HL),A
     LD DE,7
     ADD HL,DE
     LD (HL),C

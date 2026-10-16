@@ -67,9 +67,16 @@ machine32_diagnostic_current:
     LD BC,4
     LDIR
     LD A,(M32_ERROR)
+    CP 46
+    JR Z,machine34_capture_message
+    CP 47
+    JR Z,machine34_capture_message
     CP MM_E_UNDEFINED_SUB
     JR NZ,machine32_read_location
     CALL symbolref32_diagnostic_name
+    JR machine32_read_location
+machine34_capture_message:
+    CALL inheritance34_message_buffer
     JR machine32_read_location
 machine32_compile_location:
     LD HL,(M32_COMPILER)
@@ -147,6 +154,10 @@ machine32_sink_ready:
     JR Z,machine32_message
     LD A,MM_E_UNSUPPORTED
 machine32_status_message:
+    CP 46
+    JP Z,inheritance34_diagnostic
+    CP 47
+    JP Z,universal34_diagnostic
     LD HL,machine32_internal_text
     CP 46
     JR NC,machine32_message
@@ -346,3 +357,32 @@ machine32_line_text:
     DB " line ",0
 machine32_end_text:
     DB 46,10,0
+
+inheritance34_diagnostic:
+    LD HL,inheritance34_error_prefix
+    CALL machine32_text
+    LD HL,(M32_FUNCTION_NAME)
+    LD DE,(M32_FUNCTION_NAME+2)
+    CALL scalar32_print_buffer
+    LD HL,inheritance34_error_suffix
+    JP machine32_message
+universal34_diagnostic:
+    LD HL,(M32_FUNCTION_NAME)
+    LD DE,(M32_FUNCTION_NAME+2)
+    CALL scalar32_print_buffer
+    LD HL,machine32_empty_text
+    JP machine32_message
+inheritance34_error_prefix:
+    DB "Recursive inheritance detected in package '",0
+inheritance34_error_suffix:
+    DB "'",0
+
+inheritance34_message_buffer:
+    LD HL,(X32_CODE_ERROR_NAME)
+    LD DE,(X32_CODE_ERROR_NAME+2)
+    CALL sv32_view
+    RET C
+    CALL sv32_payload_id
+    LD (M32_FUNCTION_NAME),HL
+    LD (M32_FUNCTION_NAME+2),DE
+    RET
