@@ -9,6 +9,7 @@ V32_NAMESPACE EQU 0xE140
 V32_ARGUMENT EQU 0xE150
 V32_PENDING EQU 0xE154
 V32_ACTIVE EQU 0xE158
+V32_DRAIN_ERROR EQU 0xE159
 V32_DROPPING EQU 0xE15C
 V32_TARGET EQU 0xE160
 V32_NUMBER EQU 0xE164
@@ -125,6 +126,16 @@ sv32_retain:
     PUSH HL
     CALL sv32_view
     JR C,sv32_owner_return
+    LD A,(HL)
+    CP V32_CV
+    JR NZ,sv32_retain_count
+    INC HL
+    BIT 4,(HL)
+    DEC HL
+    JR Z,sv32_retain_count
+    CALL cv35_before_retain
+    JR C,sv32_owner_return
+sv32_retain_count:
     LD DE,4
     ADD HL,DE
     PUSH HL
@@ -202,7 +213,7 @@ sv32_release_store:
     OR C
     OR D
     OR E
-    JR NZ,sv32_status_ok
+    JP NZ,sv35_release_live
     PUSH HL
     LD DE,17
     ADD HL,DE
@@ -214,8 +225,8 @@ sv32_release_store:
     INC HL
     OR (HL)
     POP HL
-    CALL NZ,object32_release_class
-    RET C
+    JP NZ,destroy35_release_and_queue
+sv32_queue:
     ; Refcount is zero. Link this record into a pending queue, then drain
     ; iteratively. Child release only enqueues while V32_ACTIVE is set.
     LD DE,17
@@ -234,6 +245,7 @@ sv32_release_store:
     XOR A
     RET
 sv32_drain_start:
+    LD (V32_DRAIN_ERROR),A
     INC A
     LD (V32_ACTIVE),A
 sv32_drain:
@@ -268,6 +280,10 @@ sv32_drain:
 sv32_drain_done:
     XOR A
     LD (V32_ACTIVE),A
+    LD A,(V32_DRAIN_ERROR)
+    OR A
+    RET Z
+    SCF
     RET
 sv32_release_payload:
     LD A,(HL)
@@ -302,8 +318,9 @@ sv32_release_pv:
     CALL sv32_payload_id
     JP buf_release
 sv32_release_rv:
-    CALL sv32_payload_id
-    JP sv32_release
+    LD DE,8
+    ADD HL,DE
+    JP sv32_clear_owner
 ; HL=view -> DE:HL=payload.
 sv32_payload_id:
     LD DE,8
@@ -422,3 +439,26 @@ sv32_clear_owner:
     LD H,B
     LD L,C
     JP sv32_release
+
+; Only an internally cached CV at 2->1 drops a conditional unit owner.
+sv35_release_live:
+    LD A,B
+    OR D
+    OR E
+    RET NZ
+    LD A,C
+    CP 1
+    JP NZ,sv32_status_ok
+    LD DE,7
+    OR A
+    SBC HL,DE
+    LD A,(HL)
+    CP V32_CV
+    JP NZ,sv32_status_ok
+    INC HL
+    BIT 4,(HL)
+    RET Z
+    LD DE,11
+    ADD HL,DE
+    CALL named32_read_id
+    JP unit32_release

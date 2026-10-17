@@ -1,12 +1,13 @@
 ; Compiled-unit ownership, independent of an execution or parser context.
 ; A unit owns its OP/location records and a private AV of literal constants.
 ; OP edges and locations borrow from that unit. A runtime/closure must retain
-; the unit while using its OPs. Function metadata never owns a live CV back.
+; the unit while using its OPs. Main anonymous prototypes use conditional
+; CV-to-unit owners; nested prototypes belong to their defining CV.
 ; Unit64: refcount0, OP-vector4, location-vector8, constants-AV12,
 ; binding-metadata-vector16, function-metadata-vector20, source-buffer24,
 ; source-name-buffer28, entry-OP32, root-OP36, flags40,
 ; last-completed-function44 (borrowed), pad-layout48, stash-registry SV52,
-; range-state pad SV56, reserved60..63.
+; range-state pad SV56, main anonymous-prototype pad SV60.
 ; OP32 follows the B0 layout, except +28 is the unit's owning vector slot.
 ; Location32: unit ID, line, byte position, byte column, hints (all u32),
 ; warning state20 and hint hash24 (reserved for M40/M41), reserved28.
@@ -180,10 +181,24 @@ unit32_count_overflow:
 unit32_release:
     PUSH DE
     PUSH HL
+    CALL cv35_maybe_detach
+    PUSH AF
+    CALL unit32_release_count
+    POP BC
+    JR C,unit32_release_return
+    LD A,B
+    OR A
+    JR Z,unit32_release_return
+    SCF
+unit32_release_return:
+    POP HL
+    POP DE
+    RET
+unit32_release_count:
     LD (U32_DROP_ID),HL
     LD (U32_DROP_ID+2),DE
     CALL unit32_view
-    JR C,unit32_count_return
+    RET C
     LD C,(HL)
     INC HL
     LD B,(HL)
@@ -211,15 +226,14 @@ unit32_count_store:
     OR C
     OR D
     OR E
-    JR NZ,unit32_count_ok
+    RET NZ
     DEC HL
     DEC HL
     DEC HL
     LD DE,U32_DROP_CACHE
     LD BC,64
     LDIR
-    CALL unit32_destroy
-    JR unit32_count_return
+    JP unit32_destroy
 
 unit32_destroy:
     LD HL,(U32_DROP_CACHE+4)
@@ -727,3 +741,42 @@ unit32_release_vector:
     OR E
     RET Z
     JP vec_delete
+
+; Cache teardown is needed only at the final external unit release.
+cv35_maybe_detach:
+    PUSH DE
+    PUSH HL
+    CALL unit32_view
+    JR C,cv35_detach_check_done
+    LD A,(HL)
+    DEC A
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    JR NZ,cv35_detach_check_ok
+    LD DE,37
+    ADD HL,DE
+    BIT 7,(HL)
+    JR NZ,cv35_detach_check_ok
+    LD DE,20
+    ADD HL,DE
+    LD A,(HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    JR Z,cv35_detach_check_ok
+    POP HL
+    POP DE
+    JP cv35_detach_unit
+cv35_detach_check_ok:
+    XOR A
+cv35_detach_check_done:
+    POP HL
+    POP DE
+    RET

@@ -4,7 +4,10 @@
 ; u32 length, not a truncated language IV. Reads never materialize a hole.
 ; array(DE:HL AV, L32_INDEX:u32, L32_NEGATIVE:0/1) -> owned alias.
 ; hash(DE:HL HV, H32_KEY) -> owned alias.
-; resolve(DE:HL value, A=0 read/1 write/2 raw read (stop at substr)) -> borrowed resolved SV ID.
+; resolve(DE:HL value, A=0 read/1 write/2 raw read/5 prepare lvalue)
+; -> borrowed resolved SV ID. Preparing an element materializes missing slots
+; but does not write the final scalar: a readonly RV may still be dereferenced.
+; Actual assignment/vivification uses mode 1 and checks its destination.
 ; Successful resolve also leaves L32_VIEW pointing at its last validated SV.
 ; That borrowed view expires on the next window-A mapping or destruction.
 ; resolve follows deferred elements without CPU recursion. A language value
@@ -109,6 +112,8 @@ alias32_resolve_next:
     RET C
     LD (L32_VIEW),HL
     LD A,(L32_MODE)
+    BIT 2,A
+    JR NZ,alias32_readable
     AND 1
     JR Z,alias32_readable
     INC HL
@@ -215,22 +220,30 @@ sv32_release_halias:
     LD DE,8
     ADD HL,DE
     LD C,(HL)
+    LD (HL),0
     INC HL
     LD B,(HL)
+    LD (HL),0
     INC HL
     LD E,(HL)
+    LD (HL),0
     INC HL
     LD D,(HL)
+    LD (HL),0
     INC HL
     PUSH DE
     PUSH BC
     LD C,(HL)
+    LD (HL),0
     INC HL
     LD B,(HL)
+    LD (HL),0
     INC HL
     LD E,(HL)
+    LD (HL),0
     INC HL
     LD D,(HL)
+    LD (HL),0
     LD H,B
     LD L,C
     CALL buf_release

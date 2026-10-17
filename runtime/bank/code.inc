@@ -1,7 +1,9 @@
 ; A CV is an SV subtype. A Perl code reference is an ordinary RV to that CV;
-; copying the RV shares the CV and its captured scalar identities. A CV owns
-; its compiled unit and a vector of {binding ID:u32, SV ID:u32}. Unit metadata
-; borrows function IDs and never holds a CV owner back.
+; copying the RV shares the CV and its captured scalar identities. Ordinary
+; CVs own their unit. A prototype (flag bit 4) owns its unit only when its
+; refcount exceeds the one internal table owner. Captures are {binding, SV}.
+; Key 0 owns a private range-state pad whose +28 owns a child-prototype table;
+; closures clone their captured scalars but share that child table.
 ; CV fields: payload8=captures-vector, position12=unit, length16=entry OP,
 ; aux20=function-metadata ID (borrowed from the unit). Refcount/release link
 ; use the common SV layout, so deep closure destruction uses the same queue.
@@ -282,10 +284,27 @@ sv32_release_cv:
     LD DE,C32_DROP_SEEDS
     LD BC,4
     LDIR
-    LD HL,(C32_DROP_SEEDS)
-    LD DE,(C32_DROP_SEEDS+2)
-    CALL sv32_release
+    CALL cv35_drop_children
     RET C
+    ; Remove the published seed owner before releasing its referent.
+    LD HL,(V32_DROPPING)
+    LD DE,(V32_DROPPING+2)
+    CALL sv32_raw_view
+    LD DE,28
+    ADD HL,DE
+    CALL sv32_clear_owner
+    RET C
+    LD HL,(V32_DROPPING)
+    LD DE,(V32_DROPPING+2)
+    CALL sv32_raw_view
+    LD DE,12
+    ADD HL,DE
+    LD B,4
+    XOR A
+cv32_drop_unit_owner:
+    LD (HL),A
+    INC HL
+    DJNZ cv32_drop_unit_owner
     LD HL,(C32_DROP_UNIT)
     LD DE,(C32_DROP_UNIT+2)
     CALL unit32_release
@@ -332,12 +351,16 @@ cv32_drop_value:
     ADD HL,DE
     PUSH BC
     LD C,(HL)
+    LD (HL),0
     INC HL
     LD B,(HL)
+    LD (HL),0
     INC HL
     LD E,(HL)
+    LD (HL),0
     INC HL
     LD D,(HL)
+    LD (HL),0
     INC HL
     PUSH HL
     LD H,B

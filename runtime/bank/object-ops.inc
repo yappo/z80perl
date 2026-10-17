@@ -209,6 +209,8 @@ object32_bless_store:
     LD HL,OB32_KEY
     LD BC,4
     LDIR
+    LD A,1
+    LD (DG35_NEEDED),A
     CALL object32_clear
     RET C
     LD HL,(X32_LEFT)
@@ -348,7 +350,7 @@ run32_method:
     CP V32_RV
     JR Z,object32_method_object
     OR A
-    JP Z,object32_bad
+    JP Z,autoload35_bad_undefined
     CP V32_PV
     JR NZ,object32_method_class_scalar
     LD HL,(S32_CACHE+16)
@@ -357,7 +359,7 @@ run32_method:
     OR L
     OR D
     OR E
-    JP Z,object32_bad
+    JP Z,autoload35_bad_empty
 object32_method_class_scalar:
     LD HL,(S32_ID)
     LD DE,(S32_ID+2)
@@ -371,7 +373,7 @@ object32_method_object:
     OR L
     OR D
     OR E
-    JP Z,object32_bad
+    JP Z,autoload35_bad_reference
     CALL sv32_make_pv
     JP C,object32_failed
     LD (OB32_NAME),HL

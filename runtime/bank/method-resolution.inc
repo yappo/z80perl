@@ -120,6 +120,18 @@ mro34_key_join:
     RET C
     PUSH DE
     PUSH HL
+    LD HL,MR34_TEMP
+    CALL sv32_clear_owner
+    POP HL
+    POP DE
+    RET C
+    LD (MR34_TEMP),HL
+    LD (MR34_TEMP+2),DE
+    LD A,130
+    CALL namespace32_name
+    RET C
+    PUSH DE
+    PUSH HL
     LD HL,MR34_KEY
     CALL sv32_clear_owner
     POP HL
@@ -721,6 +733,7 @@ mro34_resolve:
     LD (MR34_CLASS+2),DE
     CALL mro34_prepare
     RET C
+mro34_resolve_prepared:
     LD A,(MR34_SKIP)
     OR A
     JR NZ,mro34_resolve_parents
@@ -786,34 +799,7 @@ mro34_universal_text:
     DB "UNIVERSAL"
 
 object34_resolve:
-    CALL mro34_init
-    LD HL,OB32_NAME
-    LD DE,MR34_CLASS
-    LD BC,4
-    LDIR
-    LD HL,OB32_TEXT
-    LD DE,MR34_METHOD
-    LD BC,4
-    LDIR
-    LD HL,0
-    LD (OB32_NAME),HL
-    LD (OB32_NAME+2),HL
-    LD (OB32_TEXT),HL
-    LD (OB32_TEXT+2),HL
-    CALL mro34_resolve
-    JP C,mro34_failed
-    LD (MR34_FOUND),HL
-    LD (MR34_FOUND+2),DE
-    CALL mro34_clear
-    RET C
-    LD HL,(MR34_FOUND)
-    LD DE,(MR34_FOUND+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JP Z,object32_missing_method
-    JP run32_call_value
+    JP autoload35_method
 ; CODE references in method position bypass class lookup and even accept
 ; unblessed invocants. The invocant remains the first user argument.
 object34_code_method:

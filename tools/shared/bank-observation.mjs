@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Bounded, read-only display of ABI 42. A CPU pause can interrupt a four-byte
+// Bounded, read-only display of ABI 43. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;
@@ -78,7 +78,9 @@ export function locateCode(image,memory,address){
   const kernel=image.kernel.sections.find(s=>s.firstPage===section.firstPage);
   const residentKernel=section.section==='resident'&&kernel&&local>=kernel.codeOrigin;
   const table=section.section==='resident'&&!residentKernel?image.symbols:kernel?.codeSymbols;
-  const matches=Object.entries(table??{}).filter(([,a])=>a>=section.origin&&a<section.origin+section.bytes&&a<=local).sort((a,b)=>b[1]-a[1]);
+  // Labels retain emission order. If a data-end marker and the next routine
+  // share an address, use the later declaration: it names the actual entry.
+  const matches=Object.entries(table??{}).reverse().filter(([,a])=>a>=section.origin&&a<section.origin+section.bytes&&a<=local).sort((a,b)=>b[1]-a[1]);
   return {address,...physical,section:section.section,symbol:matches[0]?.[0]??null,displacement:matches.length?local-matches[0][1]:null};
 }
 
@@ -103,7 +105,7 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
   const units=[];let selectedUnit=null,ops=[],values=[],functions=[],namespaces=[],buffers=[],vectors=[],execution=null,compiler=null;
   if(initialized){
     const scanned=view.scan('U32');
-    for(const r of scanned.rows){const b=r.bytes,name=buffer(u32(b,28));units.push({id:r.id,page:r.page,offset:r.offset,refcount:u32(b),name:name?text(name.bytes):'?',nameBufferId:u32(b,28),entry:u32(b,32),root:u32(b,36),sourceId:u32(b,24),padLayout:u32(b,48),packageRegistry:u32(b,52)});}
+    for(const r of scanned.rows){const b=r.bytes,name=buffer(u32(b,28));units.push({id:r.id,page:r.page,offset:r.offset,refcount:u32(b),name:name?text(name.bytes):'?',nameBufferId:u32(b,28),entry:u32(b,32),root:u32(b,36),sourceId:u32(b,24),padLayout:u32(b,48),packageRegistry:u32(b,52),anonymousPrototypes:u32(b,60)});}
     const id=selectedId,unit=selectedRecord;selectedUnit=units.find(u=>u.id===id)??null;
     if(!selectedUnit&&unit){const b=unit.bytes,name=buffer(u32(b,28));selectedUnit={id,entry:u32(b,32),root:u32(b,36),name:name?text(name.bytes):'?'};}
     if(unit){const v=vector(u32(unit.bytes,4));for(const row of v?.rows??[]){const opId=u32(Uint8Array.from(row));if(!opId)continue;const op=readOp(opId,id);if(op)ops.push(op);}
@@ -138,11 +140,22 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
       if(space==='BF')buffers=rows.map(r=>({id:r.id,length:u32(r.bytes,4),capacity:u32(r.bytes,8),pages:u32(r.bytes,16),small:!!(r.bytes[20]&1)}));
       if(space==='VC')vectors=rows.map(r=>({id:r.id,length:u32(r.bytes),capacity:u32(r.bytes,4),width:u16(r.bytes,12),bufferId:u32(r.bytes,8)}));
       if(space==='V32')values=rows.map(r=>{const b=r.bytes,tag=b[0],pv=[2,11].includes(tag)?buffer(u32(b,8),tag===11?0:u32(b,12),Math.min(u32(b,16),160)):null;
-        return {id:r.id,page:r.page,offset:r.offset,tag,flags:b[1],refcount:u32(b,4),payload:u32(b,8),extra:u32(b,28),position:u32(b,12),length:u32(b,16),nativeMethod:tag===3&&(b[1]&64)?([null,'UNIVERSAL::isa','UNIVERSAL::can','UNIVERSAL::VERSION'][u32(b,20)]??'unknown'):null,aliasKind:tag===9?(b[1]&16?'vec':'substr'):null,aux:u32(b,20),iv:(u16(b,8)<<16)>>16,
-          classBufferId:u32(b,24),className:u32(b,24)?attempt(()=>{const name=buffer(u32(b,24));return name?text(name.bytes):null;}):null,preview:pv?text(pv.bytes):null,items:[3,4,6,10].includes(tag)?vector(u32(b,8)):null};});
+        return {id:r.id,page:r.page,offset:r.offset,tag,flags:b[1],refcount:u32(b,4),payload:u32(b,8),extra:u32(b,28),position:u32(b,12),length:u32(b,16),cachedPrototype:tag===3&&!!(b[1]&16),childPrototypes:tag===10?u32(b,28):0,nativeMethod:tag===3&&(b[1]&64)?([null,'UNIVERSAL::isa','UNIVERSAL::can','UNIVERSAL::VERSION','UNIVERSAL::DOES'][u32(b,20)]??'unknown'):null,aliasKind:tag===9?(b[1]&16?'vec':'substr'):null,aux:u32(b,20),iv:(u16(b,8)<<16)>>16,
+          pendingRelease:u32(b,4)===0,classBufferId:u32(b,4)?u32(b,24):0,className:u32(b,4)&&u32(b,24)?attempt(()=>{const name=buffer(u32(b,24));return name?text(name.bytes):null;}):null,preview:pv?text(pv.bytes):null,items:[3,4,6,10].includes(tag)?vector(u32(b,8)):null};});
       if(space==='FN32')functions=rows.map(r=>{const b=r.bytes,anonymous=!!(u32(b,24)&1),nameId=u32(b,4),name=anonymous&&!nameId?null:buffer(nameId);return {id:r.id,unit:u32(b),name:name?text(name.bytes):anonymous?'(anonymous)':'?',entry:u32(b,12),root:u32(b,16),flags:u32(b,24),padLayout:u32(b,44)};});
     }
   }
+  const destructors=initialized&&s.DT35_ROOT!==undefined?attempt(()=>{
+    const rows=[],seen=new Set();let d=resident(s.DT35_ROOT,128);
+    while(u16(d)&&rows.length<view.stats().maxRows){
+      const page=u16(d);if(seen.has(page))throw Error('Destructor snapshot cycle');seen.add(page);
+      const saved=view.read(page,0,4096);
+      rows.push({page,objectId:u32(d,4),classId:u32(d,8),argumentId:u32(d,16),
+        suspendedUnit:u32(saved,s.M32_UNIT-0xe000),suspendedExecution:u32(saved,s.M32_EXECUTION-0xe000)});
+      d=saved.slice(0xa00,0xa80);
+    }
+    if(u16(d))view.issues.add('Destructor display limit reached');return rows;
+  }):[];
   const ramPages=memory.profile.ranges.find(r=>r.kind==='ram').count;
   const free=initialized?u16(resident(s.MM_FREE_COUNT,2)):null;
   let rawMemory=null;
@@ -158,7 +171,7 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
       vectorUsedBytes:rows.reduce((n,v)=>n+(v.items?.length??0)*(v.items?.width??0),0),
       vectorCapacityBytes:rows.reduce((n,v)=>n+(v.items?.capacity??0)*(v.items?.width??0),0)};
   });
-  return {initialized,roots,modules,units,selectedUnit,activeOp,ops,values,functions,namespaces,buffers,vectors,valueKinds,execution,compiler,
+  return {initialized,roots,modules,destructors,units,selectedUnit,activeOp,ops,values,functions,namespaces,buffers,vectors,valueKinds,execution,compiler,
     issues:[...view.issues],observationBudget:view.stats(),rawMemory,
     pc:locateCode(image,memory,state.registers.pc),
     windows:memory.mapping.map((page,i)=>({address:i*4096,page,bytes:[...memory.peekPhysical(page,0,16)]})),

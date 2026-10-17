@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**M33はmainの`39a6863`へコミット済み。M34の継承と共通メソッドの実装・検証を完了し、成果確認待ち。** ABI42・62 ROMページ・文法`grammar/perly-m33.y`。@ISA、既定DFS、多重継承、SUPER、isa/can/VERSION、CODE参照によるメソッド呼出しを追加した。[M34契約](m34-inheritance.md)と[記録](development/m34.md)を参照。M34は未コミット。
+**M34はmainの`d6ac517`へコミット済み。M35は匿名CV管理の修正も含めて実装・検証を完了し、成果確認待ち。** ABI43・image `9cfbb552`・62 ROMページ・常駐8,129 B・文法`grammar/perly-m33.y`。[M35契約](m35-autoload-destroy.md)・[記録](development/m35.md)に対応範囲、検証結果、残る制約を記載した。M35は未コミット、M36は未着手。
 
 WebのOP・ソース追従と生成OPの位置情報修正は、mainの`f05111b`へコミット済み。引用修正前の347件中346件成功、引用修正後の関連49件成功と実ブラウザの確認は[追従と位置情報の記録](development/web-op-follow.md)に区別して記録した。
 
@@ -23,7 +23,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 知りたいこと | 入口 |
 |---|---|
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
-| 今回の実装・検証・残る制約 | [M34実施記録](development/m34.md) / [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 今回の実装・検証・残る制約 | [M35実施記録](development/m35.md) / [M34実施記録](development/m34.md) / [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[M24契約](m24-symbols-local.md)、[M23契約](m23-packages.md)、[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
@@ -47,7 +47,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 例外 | ブロックeval、$@、dieの捕捉・再送出、参照例外、localとモジュール境界からの復帰 | [M28契約](m28-exceptions.md) |
 | 値・名前 | undef、可変scalar、符号付き16ビットIV、共有中のPVはコピーを保持、ASCII。my・ourと非strictのglobal、package・修飾名・__PACKAGE__ | [M0仕様](language-spec.md)、[M8](m8-expressions.md)、[M9](m9-ownership.md)、[M23](m23-packages.md) |
 | シンボル・動的な退避 | `*{式}=CODE参照`、名前付きスロットの独立性、`local $x/@a/%h`と`local @_`、ハッシュ要素のlocal、括弧付き複数指定 | [M24](m24-symbols-local.md) |
-| オブジェクト | bless、再bless、クラス／オブジェクトのメソッド、文字列のメソッド名、caller。同一packageの別表記は最初の登録名を共有。継承等は未対応 | [M25](m25-objects-caller.md) |
+| オブジェクト | bless、再bless、クラス／オブジェクトのメソッド、文字列のメソッド名、caller。同一packageの別表記は最初の登録名を共有。継承・共通メソッドはM34、AUTOLOAD・DESTROYはM35で追加 | [M25](m25-objects-caller.md) |
 | モジュール | 名前付き原本の事前登録、require/use/import、@INC/%INC、POD・__END__。読込み中・import中の保存復帰 | [M26](m26-modules.md) |
 | 算術・式 | 複数変数の四則、演算ごとの折り返し、ゼロ方向の除算、比較、短絡、三項、代入・増減 | [M13](m13-expressions.md) |
 | 出力・文字列 | print、warn、die、連結、変数展開、q/qq/qwの対応済み区切り | [M6](m6-diagnostics.md)、[M10](m10-strings.md)、[M14](m14-arrays.md) |

@@ -240,38 +240,39 @@ glob32_install_done:
 ; Payload helpers are also called during iterative release. They must not
 ; overwrite glob handler scratch or recurse through Perl's execution stack.
 glob32_release_payload:
-    ; Snapshot all three owners before releasing children: sv32_release may
-    ; map a different record page even while its queue is already active.
+    LD DE,20
+    ADD HL,DE
+    CALL glob35_take_id
+    CALL buf_release
+    RET C
+    LD HL,(V32_DROPPING)
+    LD DE,(V32_DROPPING+2)
+    CALL sv32_raw_view
+    LD DE,12
+    ADD HL,DE
+    CALL sv32_clear_owner
+    RET C
+    LD HL,(V32_DROPPING)
+    LD DE,(V32_DROPPING+2)
+    CALL sv32_raw_view
     LD DE,8
     ADD HL,DE
-    LD B,2
-glob32_release_capture:
-    LD E,(HL)
-    INC HL
-    LD D,(HL)
-    INC HL
-    PUSH DE
-    LD E,(HL)
-    INC HL
-    LD D,(HL)
-    INC HL
-    PUSH DE
-    DJNZ glob32_release_capture
-    LD DE,4
-    ADD HL,DE
-    CALL named32_read_id
-    CALL buf_release
-    POP DE
-    POP HL
-    JR C,glob32_release_discard
-    CALL sv32_release
-    POP DE
-    POP HL
-    RET C
+    CALL glob35_take_id
     JP buf_release
-glob32_release_discard:
-    POP DE
-    POP HL
+glob35_take_id:
+    LD C,(HL)
+    LD (HL),0
+    INC HL
+    LD B,(HL)
+    LD (HL),0
+    INC HL
+    LD E,(HL)
+    LD (HL),0
+    INC HL
+    LD D,(HL)
+    LD (HL),0
+    LD H,B
+    LD L,C
     RET
 glob32_copy_retain:
     LD HL,(V32_COPY_CACHE+12)

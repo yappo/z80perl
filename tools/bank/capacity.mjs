@@ -1,3 +1,4 @@
+import {inspectDestructors} from '../shared/bank-destructors.mjs';
 import {readDirectoryHeader} from '../shared/bank-directory.mjs';
 import {inspectBankRecords,readU32 as u32} from '../shared/bank-inspect.mjs';
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
@@ -46,6 +47,7 @@ export function measureCapacity(memory,symbols) {
   buffers.push({id,length,capacity,small,pages:u32(b,16)});
  }
  if(symbols.M32_MODULE_PAGE!==undefined){const p=u16(resident(symbols.M32_MODULE_PAGE,2));if(p)page(p,'module control');}
+ for(const d of inspectDestructors(memory,symbols)){page(d.page,'suspended destructor');const p=u16(d.read(symbols.M32_MODULE_PAGE,2));if(p)page(p,'suspended module control');}
  for(const name of ['X32','CC32'])for(const r of all.get(name).values())page(u16(r.bytes),name+' state');
  let headers=0,tail=0,freeSlotBytes=0,usedSlotBytes=0,padding=0;
  const classes=[];

@@ -96,6 +96,8 @@ forward32_real_sub:
     LD (X32_CALL_WANT),A
     LD A,(VC_ITEM+62)
     LD (FW32_HASARGS),A
+    LD A,(VC_ITEM+35)
+    LD (FW35_RETURN),A
     LD HL,X32_FLOOR
     LD DE,X32_CALL_BEGIN
     LD BC,4
@@ -130,6 +132,8 @@ forward32_real_sub:
     RET C
     LD A,(FW32_HASARGS)
     LD (VC_ITEM+62),A
+    LD A,(FW35_RETURN)
+    LD (VC_ITEM+35),A
     LD HL,(X32_CALLS)
     LD DE,(X32_CALLS+2)
     CALL vec_write

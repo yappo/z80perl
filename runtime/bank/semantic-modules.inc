@@ -333,6 +333,11 @@ module32_visible_function:
     LD A,(HL)
     CP 3
     JR NZ,module32_no_visible
+    INC HL
+    LD A,(HL)
+    AND 96
+    DEC HL
+    JR NZ,module32_no_visible
     LD DE,20
     ADD HL,DE
     CALL named32_read_id

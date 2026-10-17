@@ -359,17 +359,21 @@ av32_drop_loop:
     LD (A32_DROP_INDEX+2),HL
 av32_drop_chunk:
     POP HL
-    ; The pending-release flag guarantees child release only changes the
-    ; SV window A; it cannot drain a child vector and remap window D here.
+    ; A nested DESTROY saves and restores window D and release scratch.
+    ; Clear each consumed owner before invoking any child destructor.
 av32_drop_element:
     PUSH BC
     LD C,(HL)
+    LD (HL),0
     INC HL
     LD B,(HL)
+    LD (HL),0
     INC HL
     LD E,(HL)
+    LD (HL),0
     INC HL
     LD D,(HL)
+    LD (HL),0
     INC HL
     PUSH HL
     LD H,B

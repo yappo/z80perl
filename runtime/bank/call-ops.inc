@@ -123,7 +123,7 @@ run32_call_symbolic:
     OR L
     OR D
     OR E
-    JP Z,named32_undefined
+    JP Z,autoload35_function
     PUSH DE
     PUSH HL
     CALL sv32_view
@@ -823,6 +823,8 @@ call32_return_snapshot_ready:
     RET NZ
     CALL exception32_success
     RET C
+    CALL does35_resume
+    RET C
     LD A,(X32_CALL_WANT)
     CP 2
     JR NZ,call32_return_single
@@ -1090,8 +1092,8 @@ call32_calls_done:
     RET Z
     JP run32_binding_bad
 
-; ANONCODE creates a new CV for the current activation. Compile metadata has
-; binding identities; the runtime CV retains the current pad's scalar owners.
+; ANONCODE reuses a non-capturing CV; capturing closures retain this
+; activation's scalar owners in a new CV.
 X32_CREATE_VECTOR EQU 0xC228
 X32_CREATE_INDEX EQU 0xC22C
 X32_CREATE_COUNT EQU 0xC230
@@ -1113,18 +1115,32 @@ run32_anoncode:
     LD DE,X32_CREATE_VECTOR
     LD BC,4
     LDIR
-    LD HL,(X32_OP+16)
-    LD DE,(X32_OP+18)
-    CALL cv32_from_function
-    RET C
-    LD (X32_LEFT),HL
-    LD (X32_LEFT+2),DE
     LD HL,(X32_CREATE_VECTOR)
     LD DE,(X32_CREATE_VECTOR+2)
     CALL vec_length
     RET C
     LD (X32_CREATE_COUNT),HL
     LD (X32_CREATE_COUNT+2),DE
+    CALL cv35_prototype
+    RET C
+    LD HL,(X32_CREATE_COUNT)
+    LD DE,(X32_CREATE_COUNT+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,call35_create_fresh
+    LD HL,(C35_PROTO)
+    LD DE,(C35_PROTO+2)
+    CALL sv32_retain
+    RET C
+    LD (X32_LEFT),HL
+    LD (X32_LEFT+2),DE
+    JP call32_create_done
+call35_create_fresh:
+    CALL cv35_clone
+    RET C
+call35_create_captures:
     LD HL,0
     LD (X32_CREATE_INDEX),HL
     LD (X32_CREATE_INDEX+2),HL
@@ -1217,7 +1233,7 @@ run32_call_glob:
     JR NZ,run32_call_glob_ready
     LD HL,(X32_TARGET)
     LD DE,(X32_TARGET+2)
-    JP symbolref32_error_glob
+    JP autoload35_stub
 run32_call_glob_ready:
     JP run32_call_value
 run32_call_bad_reference:
@@ -1231,4 +1247,4 @@ run32_call_bad_reference:
 run32_call_stub_undefined:
     LD HL,(X32_CALL_FUNCTION)
     LD DE,(X32_CALL_FUNCTION+2)
-    JP symbolref32_error_glob
+    JP autoload35_stub

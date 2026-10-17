@@ -40,7 +40,7 @@ machine32_boot_next:
     OR A
     JR NZ,machine32_boot_next
     XOR A
-    JP phase32_finish
+    JP destroy35_finish
 machine32_boot_restore:
     LD (M32_ERROR),A
     LD (M32_RESULT),A
@@ -48,12 +48,12 @@ machine32_boot_restore:
     CALL machine32_restore
     RET C
     LD A,(M32_RESULT)
-    JP phase32_finish
+    JP destroy35_finish
 machine32_boot_diagnostic:
     LD (M32_ERROR),A
     CALL machine32_diagnostic
     LD A,(M32_ERROR)
-    JP phase32_finish
+    JP destroy35_finish
 machine32_initialize:
     PUSH HL
     LD HL,0xE000
@@ -66,9 +66,19 @@ machine32_initialize:
     LD BC,223
     LD (HL),0
     LDIR
+    LD HL,DT35_ROOT
+    LD DE,DT35_ROOT+1
+    LD BC,DT35_BYTES-1
+    LD (HL),0
+    LDIR
+    LD HL,DG35_ACTIVE
+    LD DE,DG35_ACTIVE+1
+    LD BC,15
+    LD (HL),0
+    LDIR
     LD HL,0x5038
     LD (0xE000),HL
-    LD HL,42
+    LD HL,43
     LD (0xE002),HL
     POP HL
     CALL mm_init
@@ -493,6 +503,8 @@ machine32_root_clear_byte:
 ; the global map. Call only with inactive compiler/execution helpers.
 machine32_close:
     CALL machine32_idle
+    RET C
+    CALL destroy35_global
     RET C
     LD HL,12
     CALL exec32_map

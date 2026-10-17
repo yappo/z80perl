@@ -1,5 +1,6 @@
+import {inspectDestructors} from './bank-destructors.mjs';
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 39 inspection. This follows published physical directories;
+// Read-only ABI 43 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -52,23 +53,36 @@ export function inspectBankRecords(memory,symbols){
 // their stored refcounts. Transient handler scratch is intentionally excluded.
 export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],machineRoots=false}={}){
  const view=inspectBankRecords(memory,symbols),{all,get,vector,contexts,compilers}=view,u32=readU32;
+ const destructors=inspectDestructors(memory,symbols),suspended=new Set(destructors.map(d=>u32(d.read(symbols.M32_EXECUTION,4))));
  const counts={V32:new Map(),U32:new Map(),BF:new Map()},problems=[];
  const add=(type,id,owner)=>{if(!id)return;const c=counts[type];if(!all.get(type).has(id))problems.push(`${owner} holds missing ${type} ${id}`);c.set(id,(c.get(id)??0)+1);};
  const sv=(id,owner)=>add('V32',id,owner),unit=(id,owner)=>add('U32',id,owner),buf=(id,owner)=>add('BF',id,owner);
  for(const name of ['EX32_VALUE','EX32_KEY','EX32_SAVED'])if(symbols[name]!==undefined)sv(u32(memory.peekCpu(symbols[name],4)),name);
  for(const id of unitRoots)unit(id,'external root');
  for(const id of valueRoots)sv(id,'external value root');
+ const moduleOwners=p=>{if(p){const b=memory.peekPhysical(p,0,48);sv(u32(b),'source catalogue');buf(u32(b,32),'module pending source');buf(u32(b,36),'module pending name');sv(u32(b,40),'module pending PV');sv(u32(b,12),'module result');for(const row of vector(u32(b,4))){for(const at of [0,4,16,20,24])sv(u32(row,at),'module frame');unit(u32(row,8),'module caller unit');}if(symbols.PH32_QUEUE!==undefined){for(const row of vector(u32(memory.peekPhysical(p,768,4))))sv(u32(row),'phase queue');sv(u32(memory.peekPhysical(p,796,4)),'phase pending');}const t=memory.peekPhysical(p,512,8);sv(u32(t),'module path temporary');sv(u32(t,4),'module path temporary');}};
  if(machineRoots){
   unit(u32(memory.peekCpu(symbols.M32_UNIT,4)),'machine current unit');
   sv(u32(memory.peekCpu(symbols.M32_GLOBAL,4)),'machine global map');
   sv(u32(memory.peekCpu(symbols.M32_STASH,4)),'machine package registry');
-  if(symbols.M32_MODULE_PAGE!==undefined){const p=u16(memory.peekCpu(symbols.M32_MODULE_PAGE,2));if(p){const b=memory.peekPhysical(p,0,48);sv(u32(b),'machine source catalogue');buf(u32(b,32),'module pending source');buf(u32(b,36),'module pending name');sv(u32(b,40),'module pending PV');sv(u32(b,12),'module result');for(const row of vector(u32(b,4))){for(const at of [0,4,16,20,24])sv(u32(row,at),'module frame');unit(u32(row,8),'module caller unit');}if(symbols.PH32_QUEUE!==undefined){for(const row of vector(u32(memory.peekPhysical(p,768,4))))sv(u32(row),'phase queue');sv(u32(memory.peekPhysical(p,796,4)),'phase pending');}const t=memory.peekPhysical(p,512,8);sv(u32(t),'module path temporary');sv(u32(t,4),'module path temporary');}}
+  if(symbols.M32_MODULE_PAGE!==undefined)moduleOwners(u16(memory.peekCpu(symbols.M32_MODULE_PAGE,2)));
   for(const row of vector(u32(memory.peekCpu(symbols.M32_FRAMES,4))))unit(u32(row),'machine saved unit');
+ }
+ for(const d of destructors){
+  for(const at of [4,8,16])sv(u32(d.state,at),`destructor ${d.page} field ${at}`);
+  for(const name of ['EX32_VALUE','EX32_KEY','EX32_SAVED'])sv(u32(d.read(symbols[name],4)),`suspended ${name}`);
+  if(machineRoots){
+   unit(u32(d.read(symbols.M32_UNIT,4)),'suspended machine unit');
+   moduleOwners(u16(d.read(symbols.M32_MODULE_PAGE,2)));
+   for(const row of vector(u32(d.read(symbols.M32_FRAMES,4)))){unit(u32(row),'suspended saved unit');suspended.add(u32(row,8));}
+  }
  }
  for(const {id,bytes:b} of all.get('VC').values())buf(u32(b,8),`vector ${id}`);
  for(const {id,bytes:b} of all.get('U32').values()){
+  if(b[40]&128)unit(id,`unit ${id} cache teardown`);
   sv(u32(b,52),`unit ${id} package registry`);
   sv(u32(b,56),`unit ${id} range state`);
+  sv(u32(b,60),`unit ${id} anonymous prototypes`);
   sv(u32(b,12),`unit ${id} constant pool`);buf(u32(b,24),`unit ${id} source`);buf(u32(b,28),`unit ${id} name`);
   for(const [offset,space] of [[4,'O32'],[8,'T32'],[16,'B32'],[20,'FN32']])for(const slot of vector(u32(b,offset))){const child=u32(slot);if(child&&!all.get(space).has(child))problems.push(`unit ${id} holds missing ${space} ${child}`);}
  }
@@ -80,21 +94,21 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
     problems.push(`our binding ${id} has an invalid package target`);
   }
  }
- for(const {id,bytes:b} of all.get('FN32').values())buf(u32(b,4),`function ${id}`);
+ for(const {id,bytes:b} of all.get('FN32').values()){buf(u32(b,4),`function ${id}`);}
  for(const {id,bytes:b} of all.get('V32').values()){
   const owner=`SV ${id}`,payload=u32(b,8);
-  buf(u32(b,24),owner+' class');
+  if(u32(b,4))buf(u32(b,24),owner+' class'); // Zero-ref records use +24 for the release queue.
   switch(b[0]){
    case 0:case 1:break;
    case 2:buf(payload,owner);break;
    case 11:sv(u32(b,12),owner+' glob slots');buf(payload,owner+' display');buf(u32(b,20),owner+' name');break;
-   case 3:unit(u32(b,12),owner);sv(u32(b,28),owner+' first activation');for(const row of vector(payload))sv(u32(row,4),owner+' capture');break;
+   case 3:if(!(b[1]&16)||u32(b,4)>1)unit(u32(b,12),owner);sv(u32(b,28),owner+' first activation');for(const row of vector(payload))sv(u32(row,4),owner+' capture');break;
    case 4:for(const row of vector(payload))sv(u32(row),owner+' element');break;
    case 5:case 8:sv(payload,owner+' referent');break;
    case 6:if(b[1]&8)sv(u32(b,12),owner+' package index');for(const row of vector(payload)){buf(u32(row),owner+' key');sv(u32(row,4),owner+' value');}break;
    case 7:sv(payload,owner+' container');buf(u32(b,12),owner+' key');break;
    case 9:sv(payload,owner+' target');sv(u32(b,20),owner+' cache');break;
-   case 10:for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;
+   case 10:sv(u32(b,28),owner+' child prototypes');for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;
    default:problems.push(`Unknown SV tag ${b[0]}`);
   }
  }
@@ -132,10 +146,24 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
    }
   }
   if(symbols.X32_CODE_ERROR_NAME!==undefined)sv(u32(s,symbols.X32_CODE_ERROR_NAME-0xc000),`execution ${id} missing function name`);
-  for(const at of [0x40,0x44,0x48,0x4c])if(u32(s,at))problems.push(`execution ${id} retains transient field ${at}`);
+  for(const at of [0x40,0x44,0x48,0x4c])if(u32(s,at)){if(suspended.has(id))sv(u32(s,at),`suspended execution ${id} transient ${at}`);else problems.push(`execution ${id} retains transient field ${at}`);}
  }
- if(symbols.EX32_DEPTH!==undefined&&u32(memory.peekCpu(symbols.EX32_DEPTH,4))!==evalFrames)problems.push('Machine eval count disagrees with retained execution frames');
+ const evalDepth=symbols.EX32_DEPTH===undefined?0:u32(memory.peekCpu(symbols.EX32_DEPTH,4))+destructors.reduce((n,d)=>n+u32(d.read(symbols.EX32_DEPTH,4)),0);
+ if(symbols.EX32_DEPTH!==undefined&&evalDepth!==evalFrames+destructors.length)problems.push('Machine eval count disagrees with retained execution frames');
  for(const {id,state:s} of compilers){if(symbols.CC32_PHASE_VALUE!==undefined)sv(u32(s,symbols.CC32_PHASE_VALUE-0xc000),`compiler ${id} phase reference`);unit(u32(s),`compiler ${id}`);buf(u32(s,0x10),`compiler ${id} source`);}
+ // A zero-ref SV must still be on an active release queue (possibly in
+ // a suspended callback). Merely counting zero owners must not hide a leak.
+ const releasing=new Set();
+ const releaseRoots=read=>{
+  if(!symbols.V32_ACTIVE||!read(symbols.V32_ACTIVE,1)[0])return;
+  const dropping=u32(read(symbols.V32_DROPPING,4));if(dropping)releasing.add(dropping);
+  let id=u32(read(symbols.V32_PENDING,4));const seen=new Set();
+  while(id){if(seen.has(id)){problems.push('SV release queue cycle');break;}seen.add(id);releasing.add(id);
+   const b=all.get('V32').get(id)?.bytes;if(!b){problems.push(`Release queue holds missing SV ${id}`);break;}id=u32(b,24);
+  }
+ };
+ releaseRoots((a,n)=>memory.peekCpu(a,n));for(const d of destructors)releaseRoots(d.read);
+ for(const {id,bytes} of all.get('V32').values())if(!u32(bytes,4)&&!releasing.has(id))problems.push(`SV ${id} has zero references outside an active release queue`);
  for(const [type,owners] of Object.entries(counts))for(const {id,bytes} of all.get(type).values()){
   const actual=u32(bytes,type==='V32'?4:0),expected=owners.get(id)??0;
   if(actual!==expected)problems.push(`${type} ${id}: refcount ${actual}, counted owners ${expected}`);

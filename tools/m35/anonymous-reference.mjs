@@ -1,0 +1,15 @@
+export const cases=[
+ ['code-destruction','package A;sub DESTROY{print $_[0]->()}package main;my $r=bless sub{7},"A";$r=undef;print "E";'],
+ ['reuse','sub f{sub{7}}my $a=f();my $b=f();print $a eq $b?1:0;'],
+ ['capture','my $x=1;sub f{my $x=shift;sub{$x}}my $a=f(3);my $b=f(4);print $a eq $b?1:0,":",$a->(),$b->();'],
+ ['top-capture','my $x=1;my @a;for(1..2){push @a,sub{$x}}print $a[0] eq $a[1]?1:0;'],
+ ['nested-prototype','sub f{my $x=shift;sub{$x;sub{7}}}my $a=f(3);my $b=f(4);print $a->() eq $b->()?1:0;'],
+ ['blessing-shared','sub f{sub{7}}my $a=bless f(),"A";my $b=f();print ref($b);'],
+ ['capture-destroy','package A;sub DESTROY{print $_[0]->()}package main;my $n=7;my $r=bless sub{$n},"A";$r=undef;print "E";'],
+ ['parent-replaced','package A;sub DESTROY{print "D"}package main;sub f{sub{7}}my $r=bless f(),"A";$r=undef;*f=sub{8};print "E";'],
+ ['nested-parent-replaced','package A;sub DESTROY{print "D"}package main;sub f{my $x=1;sub{$x;sub{7}}}my $a=f();my $r=bless $a->(),"A";$r=undef;$a=undef;*f=sub{8};print "E";'],
+ ['live-child-after-parent','sub f{sub{sub{7}}}my $a=f();*f=sub{8};my $b=$a->();$a=undef;print $b->();'],
+ ['live-clone-after-parent','sub f{my $x=1;sub{$x;sub{7}}}my $a=f();*f=sub{8};my $b=$a->();$a=undef;print $b->();'],
+ ['unused-no-destroy' ,'package A;sub DESTROY{print "bad"}package main;if(0){bless sub{7},"A"}print "E";'],
+ ['capture-lifetime','package A;sub DESTROY{print "D"}package main;sub f{my $x=bless {},"A";sub{$x}}my $f=f();print "A";$f=undef;print "E";'],
+];

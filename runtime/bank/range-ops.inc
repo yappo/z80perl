@@ -214,30 +214,6 @@ flip32_state:
     OR D
     OR E
     JR Z,flip32_main_state
-    ; Perl reuses non-capturing anonymous prototypes. This runtime creates
-    ; RV/CV wrappers separately, so share their state through the unit's OP
-    ; table instead. Capturing closures and named CVs retain per-CV state.
-    LD HL,(X32_FUNCTION)
-    LD DE,(X32_FUNCTION+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JR Z,flip32_cv_state
-    CALL function32_read
-    RET C
-    LD A,(FN32_CACHE+24)
-    AND 1
-    JR Z,flip32_cv_state
-    LD HL,(FN32_CACHE+20)
-    LD DE,(FN32_CACHE+22)
-    CALL vec_length
-    RET C
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JP Z,flip32_main_state
 flip32_cv_state:
     LD HL,(X32_CODE)
     LD DE,(X32_CODE+2)

@@ -188,6 +188,9 @@ run32_helem_alias:
     LD (X32_EXTRA+2),DE
     LD A,(X32_OP+2)
     AND 1
+    JR Z,run32_helem_resolve
+    LD A,5
+run32_helem_resolve:
     CALL alias32_resolve
     RET C
     LD A,H

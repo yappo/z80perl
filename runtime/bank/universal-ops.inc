@@ -110,7 +110,7 @@ universal34_install_error:
     SCF
     RET
 universal34_names:
-    DB 14,"UNIVERSAL::isa",14,"UNIVERSAL::can",18,"UNIVERSAL::VERSION",0
+    DB 14,"UNIVERSAL::isa",14,"UNIVERSAL::can",18,"UNIVERSAL::VERSION",15,"UNIVERSAL::DOES",0
 
 ; Native dispatch happens after run32_call_value has retained the CV in LEFT.
 ; The standard argument pack preserves lvalue aliases and &sub's shared @_.
@@ -125,6 +125,7 @@ universal34_call:
     LD (UN34_WANT),A
     XOR A
     LD (UN34_GOTO),A
+    LD (UN35_RETURN),A
     LD HL,X32_LIST_BEGIN
     LD DE,X32_PACK_BEGIN
     LD BC,8
@@ -205,6 +206,8 @@ universal34_read_args:
     LD A,(UN34_NATIVE)
     CP 3
     JP Z,universal34_version
+    CP 4
+    JP Z,does35_start
     LD HL,(UN34_INVOCANT)
     LD DE,(UN34_INVOCANT+2)
     CALL scalar32_capture
@@ -522,8 +525,8 @@ universal34_undef:
     CALL sv32_new
     JP C,universal34_failed
 universal34_result:
-    LD (UN34_RESULT),HL
-    LD (UN34_RESULT+2),DE
+    CALL does35_native_result
+    JP C,universal34_failed
     CALL mro34_clear
     JP C,universal34_failed
     LD A,(UN34_GOTO)
@@ -581,6 +584,10 @@ universal34_arguments:
     LD HL,universal34_can_usage
     LD BC,universal34_can_usage_end-universal34_can_usage
     CP 2
+    JR Z,universal34_usage
+    LD HL,universal35_does_usage
+    LD BC,universal35_does_usage_end-universal35_does_usage
+    CP 4
     JR Z,universal34_usage
     LD HL,universal34_version_usage
     LD BC,universal34_version_usage_end-universal34_version_usage
@@ -935,6 +942,8 @@ universal34_tail_frame:
     RET C
     JR universal34_tail_frame
 universal34_tail_sub:
+    LD A,(VC_ITEM+35)
+    LD (UN35_RETURN),A
     LD A,(VC_ITEM+61)
     LD (UN34_WANT),A
     CALL loop32_return_loops
@@ -945,3 +954,7 @@ universal34_no_version_prefix:
     DB " does not define $"
 universal34_no_version_suffix:
     DB "::VERSION--version check failed"
+
+universal35_does_usage:
+    DB "Usage: invocant->DOES(kind)"
+universal35_does_usage_end:

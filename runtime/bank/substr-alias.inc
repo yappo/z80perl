@@ -69,29 +69,19 @@ substr32_new_failed:
     SCF
     RET
 
-; HL=dead SV view. Save both IDs before any mapping changes. Child releases
-; enqueue under the existing active destructor; the chain is never recursive.
+ ; Child callbacks can run immediately. Remove each published owner just
+; before releasing it; leave the other field visible until its own release.
 sv32_release_substr:
-    PUSH HL
-    CALL sv32_payload_id
-    EX (SP),HL
-    PUSH DE
     LD DE,20
     ADD HL,DE
-    LD C,(HL)
-    INC HL
-    LD B,(HL)
-    INC HL
-    LD E,(HL)
-    INC HL
-    LD D,(HL)
-    LD H,B
-    LD L,C
-    CALL sv32_release
-    POP DE
-    POP HL
+    CALL sv32_clear_owner
     RET C
-    JP sv32_release
+    LD HL,(V32_DROPPING)
+    LD DE,(V32_DROPPING+2)
+    CALL sv32_raw_view
+    LD DE,8
+    ADD HL,DE
+    JP sv32_clear_owner
 
 ; Load a substring range from its view, source length in SB32_LENGTH.
 substr32_load_range:

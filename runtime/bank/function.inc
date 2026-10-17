@@ -1,5 +1,6 @@
 ; Compile-time function definitions. The unit owns these records and their
-; capture-binding vectors. A live CV owns the unit, never the reverse.
+; capture-binding vectors. CV prototypes are owned by runtime tables, not
+; by these metadata records; their conditional unit ownership is in code.inc.
 ; Function64: unit0 (borrowed), name-buffer4 (owned, zero for anonymous),
 ; parent-function8 (borrowed), entry OP12, root OP16, captures-vector20,
 ; flags24 (anonymous1, empty prototype2, constant4, body complete8,

@@ -85,8 +85,11 @@ run32_entersub:
     LD BC,4
     LDIR
     CALL named32_lookup
-    RET C
-    JP run32_call_value
+    JP NC,run32_call_value
+    CP MM_E_UNDEFINED_SUB
+    SCF
+    RET NZ
+    JP autoload35_named
 
 ; Prepare only the last complete definition of each name in this unit.
 ; This table is private until its CVs and captures have been constructed.

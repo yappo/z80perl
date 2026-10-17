@@ -76,9 +76,13 @@ test('OP following includes the stopped instruction beyond the row limit and acr
 
 // Pauses may catch a class buffer ID before its descriptor is published.
 test('an unavailable class name reports a partial observation without throwing',async()=>{
- const a=await ExecutionSession.create(metadata,imageText,[source('my $x=bless {},"Example";')]),r=run(a);
- const object=r.values.find(v=>v.className==='Example');assert(object);
+ const a=await ExecutionSession.create(metadata,imageText,[source('my $x=bless {},"Example";print 7;')]);
+ run(a,'compile');let object;
+ // M35 shutdown removes object references. Inspect the living object at an
+ // OP boundary rather than requiring it to survive global destruction.
+ for(let step=0;step<30&&!object;step++)object=run(a,'op').values.find(v=>v.className==='Example');
+ assert(object);assert.equal(a.status,'paused');
  a.memory.load(object.page,object.offset+24,Uint8Array.of(255,255,255,255));
  const observed=a.observe();assert.equal(observed.values.find(v=>v.id===object.id).className,null);
- assert(observed.issues.includes('Managed ID is not published'));assert.equal(observed.status,'normal');
+ assert(observed.issues.includes('Managed ID is not published'));assert.equal(observed.status,'paused');
 });

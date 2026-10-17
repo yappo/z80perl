@@ -1,0 +1,797 @@
+DT35_CALL_UNIT EQU 0xEE30
+DT35_CALL_OP EQU 0xEE34
+
+; The released object's refcount is zero. Pin it while Perl receives the
+; readonly temporary RV; the pin prevents recursive zero-ref destruction.
+; Return A=1 when a reference escaped, A=0 when ordinary release continues.
+; On either path HL is restored to the descriptor's refcount high byte.
+destroy35_release:
+    PUSH HL
+    LD DE,-3
+    ADD HL,DE
+    LD (HL),1
+    POP HL
+destroy35_pinned:
+    CALL destroy35_save
+    JP C,destroy35_no_snapshot
+    CALL destroy35_setup
+    JP C,destroy35_failed
+destroy35_callback_run:
+    CALL destroy35_invoke
+    JR NC,destroy35_callback_done
+    PUSH AF
+    CALL exception32_language_error
+    POP BC
+    JR Z,destroy35_callback_done
+    LD A,B
+    LD (DT35_ERROR),A
+
+destroy35_callback_done:
+    CALL destroy35_reblessed
+    JR NC,destroy35_rebless_checked
+    LD (DT35_ERROR),A
+destroy35_rebless_checked:
+    LD A,(DT35_FLAGS)
+    OR A
+    JP Z,destroy35_class_ready
+    LD HL,(M32_EXECUTION)
+    LD DE,(M32_EXECUTION+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,destroy35_drop_begin
+    CALL exec32_view
+    CALL NC,autoload35_clear
+    JR NC,destroy35_drop_begin
+    LD (DT35_ERROR),A
+destroy35_drop_begin:
+    CALL destroy35_drop_machine
+    JR NC,destroy35_drop_ready
+    LD (DT35_ERROR),A
+destroy35_drop_ready:
+    CALL exception32_cleanup
+    JR NC,destroy35_exception_ready
+    LD (DT35_ERROR),A
+destroy35_exception_ready:
+    LD HL,DT35_REFERENCE
+    CALL sv32_clear_owner
+    JR NC,destroy35_reference_ready
+    LD (DT35_ERROR),A
+destroy35_reference_ready:
+    LD HL,DT35_CLASS
+    CALL sv32_clear_owner
+    JR NC,destroy35_class_ready
+    LD (DT35_ERROR),A
+destroy35_class_ready:
+    LD A,(DT35_ERROR)
+    OR A
+    JR NZ,destroy35_restore_error
+    LD A,(DT35_FLAGS)
+    BIT 1,A
+    JR Z,destroy35_restore_ok
+    RES 1,A
+    LD (DT35_FLAGS),A
+    CALL destroy35_module_setup
+    JP C,destroy35_failed
+    CALL destroy35_new_execution
+    JP C,destroy35_failed
+    JP destroy35_callback_run
+destroy35_restore_ok:
+    XOR A
+    JR destroy35_restore_parent
+destroy35_restore_error:
+    LD A,(DT35_ERROR)
+    OR A
+    JR Z,destroy35_restore_parent
+    SCF
+destroy35_restore_parent:
+    CALL destroy35_restore
+    PUSH AF
+    LD HL,(V32_ARGUMENT)
+    LD DE,(V32_ARGUMENT+2)
+    CALL sv32_raw_view
+    LD DE,4
+    ADD HL,DE
+    ; At least the temporary pin remains. No ordinary decrement may enqueue
+    ; this object until its callback has completely returned.
+    LD B,4
+destroy35_unpin:
+    LD A,(HL)
+    DEC (HL)
+    OR A
+    JR NZ,destroy35_unpinned
+    INC HL
+    DJNZ destroy35_unpin
+destroy35_unpinned:
+    LD HL,(V32_ARGUMENT)
+    LD DE,(V32_ARGUMENT+2)
+    CALL cv35_after_unpin
+    JR NC,destroy35_pin_owner_ready
+    POP BC
+    PUSH AF
+destroy35_pin_owner_ready:
+    LD HL,(V32_ARGUMENT)
+    LD DE,(V32_ARGUMENT+2)
+    CALL sv32_raw_view
+    LD DE,4
+    ADD HL,DE
+    LD A,(HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    JR Z,destroy35_dead
+    CALL destroy35_forced
+    JR Z,destroy35_live
+    CALL object32_release_class
+    PUSH HL
+    LD DE,17
+    ADD HL,DE
+    LD B,4
+    XOR A
+destroy35_unbless:
+    LD (HL),A
+    INC HL
+    DJNZ destroy35_unbless
+    POP HL
+destroy35_live:
+    LD A,(DG35_ACTIVE)
+    OR A
+    JR Z,destroy35_live_return
+    CALL destroy35_forced
+    JR NZ,destroy35_live_return
+    PUSH HL
+    CALL destroy35_resurrection_error
+    POP HL
+    POP BC
+    LD A,MM_E_DEAD_OBJECT
+    SCF
+    RET
+destroy35_live_return:
+    POP BC
+    PUSH BC
+    POP AF
+    RET C
+    LD A,1
+    OR A
+    RET
+destroy35_dead:
+    CALL object32_release_class
+    POP BC
+    PUSH BC
+    POP AF
+    RET
+
+destroy35_failed:
+    LD (DT35_ERROR),A
+    JP destroy35_callback_done
+
+destroy35_no_snapshot:
+    PUSH AF
+    LD HL,(V32_ARGUMENT)
+    LD DE,(V32_ARGUMENT+2)
+    CALL sv32_raw_view
+    LD DE,4
+    ADD HL,DE
+    JP destroy35_unpin
+
+; The saved machine and release queue continue to own their objects in the
+; snapshot. The callback has independent compiler/call/module stacks.
+destroy35_setup:
+    LD HL,(M32_MODULE_PAGE)
+    LD (DT35_PARENT_MODULE),HL
+    LD HL,(M32_EXECUTION)
+    LD DE,(M32_EXECUTION+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,destroy35_no_callsite
+    CALL exec32_view
+    RET C
+    LD HL,X32_UNIT_ID
+    LD DE,DT35_CALL_UNIT
+    LD BC,4
+    LDIR
+    LD HL,X32_CURRENT
+    LD DE,DT35_CALL_OP
+    LD BC,4
+    LDIR
+    JR destroy35_hide_parent
+
+destroy35_no_callsite:
+    LD HL,M32_UNIT
+    LD DE,DT35_CALL_UNIT
+    LD BC,4
+    LDIR
+
+destroy35_hide_parent:
+    LD A,1
+    LD (DT35_FLAGS),A
+    LD HL,0
+    LD (M32_UNIT),HL
+    LD (M32_UNIT+2),HL
+    LD (M32_COMPILER),HL
+    LD (M32_COMPILER+2),HL
+    LD (M32_EXECUTION),HL
+    LD (M32_EXECUTION+2),HL
+    LD (M32_FRAMES),HL
+    LD (M32_FRAMES+2),HL
+    LD (M32_MODULE_PAGE),HL
+    LD (V32_PENDING),HL
+    LD (V32_PENDING+2),HL
+    LD (V32_DROPPING),HL
+    LD (V32_DROPPING+2),HL
+    XOR A
+    LD (V32_ACTIVE),A
+    LD (V32_DRAIN_ERROR),A
+    LD (ST32_ACTIVE),A
+    LD (0xE4BA),A
+    LD HL,GS32_TABLE
+    LD DE,GS32_TABLE+1
+    LD BC,255
+    LD (HL),0
+    LDIR
+    CALL exception32_init
+    LD HL,1
+    LD (EX32_DEPTH),HL
+    CALL destroy35_module_setup
+    RET C
+destroy35_new_execution:
+    ; require/BEGIN inside DESTROY uses the ordinary machine save stack.
+    ; Its outer counterpart is suspended in the snapshot, not shared here.
+    LD BC,16
+    CALL vec_new
+    RET C
+    LD (M32_FRAMES),HL
+    LD (M32_FRAMES+2),DE
+    LD HL,(DT35_CALL_UNIT)
+    LD DE,(DT35_CALL_UNIT+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,destroy35_empty_unit
+    CALL unit32_retain
+    JR destroy35_unit_ready
+destroy35_empty_unit:
+    CALL unit32_new
+destroy35_unit_ready:
+    RET C
+    LD (M32_UNIT),HL
+    LD (M32_UNIT+2),DE
+    CALL machine32_execution_new
+    RET C
+    LD HL,(M32_EXECUTION)
+    LD DE,(M32_EXECUTION+2)
+    CALL exec32_view
+    RET C
+    LD A,1
+    LD (X32_NAMED_BOOT),A
+    LD (X32_EVALUATING),A
+    LD HL,0
+    LD (X32_NEXT),HL
+    LD (X32_NEXT+2),HL
+    LD HL,DT35_CALL_OP
+    LD DE,X32_CURRENT
+    LD BC,4
+    LDIR
+    LD HL,(DT35_CALL_OP)
+    LD DE,(DT35_CALL_OP+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,destroy35_op_ready
+    CALL op32_view
+    RET C
+    LD DE,X32_OP
+    LD BC,32
+    LDIR
+destroy35_op_ready:
+    LD HL,30
+    LD (X32_OP),HL
+    LD HL,1
+    LD (X32_OP+2),HL
+    CALL run32_floor
+    JP stack32_enter
+
+destroy35_invoke:
+    LD HL,(DT35_OBJECT)
+    LD DE,(DT35_OBJECT+2)
+    CALL object32_class
+    RET C
+    CALL sv32_make_pv
+    RET C
+    LD (DT35_CLASS),HL
+    LD (DT35_CLASS+2),DE
+    CALL sv32_retain
+    RET C
+    LD (OB32_NAME),HL
+    LD (OB32_NAME+2),DE
+    LD HL,destroy35_method
+    LD DE,S32_BYTES
+    LD BC,7
+    LDIR
+    LD HL,7
+    LD (S32_LOCAL_LENGTH),HL
+    CALL scalar32_local_pv
+    RET C
+    LD (OB32_TEXT),HL
+    LD (OB32_TEXT+2),DE
+    LD HL,(DT35_OBJECT)
+    LD DE,(DT35_OBJECT+2)
+    CALL sv32_make_rv
+    RET C
+    LD (DT35_REFERENCE),HL
+    LD (DT35_REFERENCE+2),DE
+    CALL sv32_view
+    INC HL
+    SET 7,(HL)
+    CALL run32_mark
+    RET C
+    LD HL,(DT35_REFERENCE)
+    LD DE,(DT35_REFERENCE+2)
+    CALL run32_push_borrowed
+    RET C
+    CALL run32_mark_top
+    RET C
+    LD HL,X32_LIST_BEGIN
+    LD DE,X32_CALL_BEGIN
+    LD BC,4
+    LDIR
+    LD A,2
+    CALL autoload35_method_mode
+    RET C
+    OR A
+    RET Z
+    CALL run32_cleanup
+    RET C
+    CALL machine32_resume
+    RET C
+    CP 5
+    RET NZ
+    JP module32_drive
+
+; A callback's controller shares the source catalogue and transfers the
+; phase-queue owner, but has independent require frames and working fields.
+destroy35_module_setup:
+    LD HL,(DT35_PARENT_MODULE)
+    LD A,H
+    OR L
+    RET Z
+    CALL exec32_map
+    LD HL,(ML32_CATALOG)
+    LD DE,(ML32_CATALOG+2)
+    PUSH DE
+    PUSH HL
+    CALL mm_page_alloc
+    JR C,destroy35_module_alloc_failed
+    LD (M32_MODULE_PAGE),HL
+    CALL exec32_map
+    CALL context32_clear_page
+    POP HL
+    POP DE
+    CALL sv32_retain
+    RET C
+    LD (ML32_CATALOG),HL
+    LD (ML32_CATALOG+2),DE
+    LD HL,(DT35_PARENT_MODULE)
+    CALL exec32_map
+    LD HL,(PH32_QUEUE)
+    LD DE,(PH32_QUEUE+2)
+    LD BC,0
+    LD (PH32_QUEUE),BC
+    LD (PH32_QUEUE+2),BC
+    PUSH DE
+    PUSH HL
+    CALL module32_map
+    POP HL
+    POP DE
+    LD (PH32_QUEUE),HL
+    LD (PH32_QUEUE+2),DE
+    XOR A
+    RET
+destroy35_module_alloc_failed:
+    POP HL
+    POP DE
+    RET
+
+destroy35_drop_machine:
+    LD HL,M32_UNIT
+    CALL machine32_drop_roots
+    RET C
+    LD HL,(M32_FRAMES)
+    LD DE,(M32_FRAMES+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,destroy35_module_finish
+    CALL vec_length
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,destroy35_frames_done
+    CALL machine32_restore
+    RET C
+    JR destroy35_drop_machine
+destroy35_frames_done:
+    LD HL,(M32_FRAMES)
+    LD DE,(M32_FRAMES+2)
+    CALL vec_delete
+    RET C
+    LD HL,0
+    LD (M32_FRAMES),HL
+    LD (M32_FRAMES+2),HL
+
+destroy35_module_finish:
+    LD HL,(M32_MODULE_PAGE)
+    LD A,H
+    OR L
+    RET Z
+    CALL exec32_map
+    LD HL,(DT35_PARENT_MODULE)
+    LD A,H
+    OR L
+    JR Z,destroy35_module_adopt
+    LD HL,(PH32_QUEUE)
+    LD DE,(PH32_QUEUE+2)
+    LD BC,0
+    LD (PH32_QUEUE),BC
+    LD (PH32_QUEUE+2),BC
+    PUSH DE
+    PUSH HL
+    LD HL,(DT35_PARENT_MODULE)
+    CALL exec32_map
+    POP HL
+    POP DE
+    LD (PH32_QUEUE),HL
+    LD (PH32_QUEUE+2),DE
+    JP module32_close
+
+destroy35_module_adopt:
+    ; A first require/phase registration created the controller in callback.
+    ; Publish it into the saved outer roots instead of discarding its queue.
+    LD HL,(DT35_ROOT)
+    LD A,L
+    OUT (0x9A),A
+    LD A,H
+    OUT (0x9B),A
+    LD HL,(M32_MODULE_PAGE)
+    LD (0xD7BE),HL
+    LD (DT35_PARENT_MODULE),HL
+    LD HL,0
+    LD (M32_MODULE_PAGE),HL
+    XOR A
+    RET
+
+destroy35_method:
+    DB "DESTROY"
+
+; Keep error reporting separate from reclaiming the released value.
+destroy35_release_and_queue:
+    CALL destroy35_release
+    JR C,destroy35_release_error
+    OR A
+    RET NZ
+    JP sv32_queue
+destroy35_release_error:
+    PUSH AF
+    PUSH HL
+    LD DE,-3
+    ADD HL,DE
+    LD A,(HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    POP HL
+    CALL Z,sv32_queue
+    POP BC
+    RET C
+    PUSH BC
+    POP AF
+    ; The parent container must finish consuming its remaining children.
+    ; Propagate the first callback failure when the outer release queue drains.
+    LD B,A
+    LD A,(V32_ACTIVE)
+    OR A
+    LD A,B
+    JR Z,destroy35_release_return_error
+    LD A,(V32_DRAIN_ERROR)
+    OR A
+    JR NZ,destroy35_release_deferred
+    LD A,B
+    LD (V32_DRAIN_ERROR),A
+destroy35_release_deferred:
+    XOR A
+    RET
+destroy35_release_return_error:
+    SCF
+    RET
+
+; Reblessing during DESTROY invokes the destructor of the new class too.
+; Compare class bytes, not fresh PV IDs (main's display PV may be rebuilt).
+destroy35_reblessed:
+    LD HL,(DT35_CLASS)
+    LD DE,(DT35_CLASS+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    LD A,(DT35_ERROR)
+    OR A
+    RET NZ
+    LD HL,(M32_EXECUTION)
+    LD DE,(M32_EXECUTION+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    CALL exec32_view
+    RET C
+    CALL mro34_clear
+    RET C
+    LD HL,(DT35_OBJECT)
+    LD DE,(DT35_OBJECT+2)
+    CALL object32_class
+    RET C
+    CALL sv32_make_pv
+    RET C
+    LD (MR34_METHOD),HL
+    LD (MR34_METHOD+2),DE
+    LD HL,(DT35_CLASS)
+    LD DE,(DT35_CLASS+2)
+    CALL universal34_equal
+    PUSH AF
+    LD HL,MR34_METHOD
+    CALL sv32_clear_owner
+    POP AF
+    RET C
+    OR A
+    RET NZ
+    LD A,(DT35_FLAGS)
+    OR 2
+    LD (DT35_FLAGS),A
+    RET
+
+; Global cleanup calls destructors while the package/CODE roots still live.
+; It unblesses the processed objects; later ownership-only close reclaims
+; their containers without executing DESTROY a second time.
+DG35_ACTIVE EQU 0xEE80
+DG35_SCAN EQU 0xEE84
+DG35_NEEDED EQU 0xEE88
+MM_E_DEAD_OBJECT EQU 48
+DG35_TARGET EQU 0xEE8C
+DG35_PASS EQU 0xEE90
+
+destroy35_finish:
+    CALL phase32_finish
+    PUSH AF
+    CALL destroy35_global
+    POP BC
+    RET C
+    PUSH BC
+    POP AF
+    RET
+
+destroy35_global:
+    LD A,(DG35_NEEDED)
+    OR A
+    RET Z
+    LD A,(DG35_ACTIVE)
+    OR A
+    RET NZ
+    LD HL,(M32_GLOBAL)
+    LD DE,(M32_GLOBAL+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    LD A,1
+    LD (DG35_ACTIVE),A
+    XOR A
+    LD (DG35_PASS),A
+    LD HL,0
+    LD (DG35_TARGET),HL
+    LD (DG35_TARGET+2),HL
+destroy35_global_restart:
+    LD HL,1
+    LD (DG35_SCAN),HL
+    LD HL,0
+    LD (DG35_SCAN+2),HL
+
+destroy35_global_next:
+    LD HL,(DG35_SCAN)
+    LD DE,(DG35_SCAN+2)
+    LD BC,(V32_NAMESPACE+4)
+    OR A
+    SBC HL,BC
+    EX DE,HL
+    LD BC,(V32_NAMESPACE+6)
+    SBC HL,BC
+    JP NC,destroy35_global_pass_done
+    LD HL,(DG35_SCAN)
+    LD DE,(DG35_SCAN+2)
+    CALL sv32_raw_view
+    JR NC,destroy35_global_value
+    CP MM_E_ABSENT
+    JR NZ,destroy35_global_error
+    JR destroy35_global_advance
+
+destroy35_global_value:
+    LD A,(DG35_PASS)
+    OR A
+    JP Z,destroy35_global_reference
+    LD DE,4
+    ADD HL,DE
+    LD A,(HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    JR Z,destroy35_global_advance
+    LD DE,17
+    ADD HL,DE
+    LD A,(HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    JR Z,destroy35_global_advance
+    LD HL,DG35_SCAN
+    LD DE,V32_ARGUMENT
+    LD BC,4
+    LDIR
+    LD HL,DG35_SCAN
+    LD DE,DG35_TARGET
+    LD BC,4
+    LDIR
+    LD HL,(DG35_SCAN)
+    LD DE,(DG35_SCAN+2)
+    CALL sv32_retain
+    JR C,destroy35_global_error
+    CALL destroy35_pinned
+    JR C,destroy35_global_error
+
+destroy35_global_advance:
+    LD HL,DG35_SCAN
+    CALL source32_increment
+    JR C,destroy35_global_error
+    JP destroy35_global_next
+
+destroy35_global_pass_done:
+    LD A,(DG35_PASS)
+    OR A
+    JR NZ,destroy35_global_done
+    INC A
+    LD (DG35_PASS),A
+    JP destroy35_global_restart
+
+; Perl's first shutdown pass severs strong RVs to objects. Only objects
+; still reachable through other kinds of owners need the final curse pass.
+destroy35_global_reference:
+    LD A,(HL)
+    CP V32_RV
+    JP NZ,destroy35_global_advance
+    CALL sv32_payload_id
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,destroy35_global_advance
+    PUSH DE
+    PUSH HL
+    CALL object32_class
+    LD A,H
+    OR L
+    OR D
+    OR E
+    POP HL
+    POP DE
+    JP Z,destroy35_global_advance
+    PUSH DE
+    PUSH HL
+    LD HL,(DG35_SCAN)
+    LD DE,(DG35_SCAN+2)
+    CALL sv32_raw_view
+    LD (HL),0
+    LD DE,8
+    ADD HL,DE
+    XOR A
+    LD B,4
+destroy35_global_clear_ref:
+    LD (HL),A
+    INC HL
+    DJNZ destroy35_global_clear_ref
+    POP HL
+    POP DE
+    CALL sv32_release
+    JP C,destroy35_global_error
+    JP destroy35_global_advance
+
+destroy35_global_done:
+    XOR A
+    LD (DG35_ACTIVE),A
+    LD (DG35_NEEDED),A
+    LD HL,0
+    LD (DG35_TARGET),HL
+    LD (DG35_TARGET+2),HL
+    RET
+
+destroy35_global_error:
+    LD B,A
+    XOR A
+    LD (DG35_ACTIVE),A
+    LD A,B
+    SCF
+    RET
+
+destroy35_forced:
+    PUSH HL
+    LD A,(DG35_ACTIVE)
+    OR A
+    JR Z,destroy35_forced_done
+    LD HL,V32_ARGUMENT
+    LD DE,DG35_TARGET
+    LD B,4
+
+destroy35_forced_compare:
+    LD A,(DE)
+    CP (HL)
+    JR NZ,destroy35_forced_no
+    INC HL
+    INC DE
+    DJNZ destroy35_forced_compare
+    LD A,1
+    OR A
+    JR destroy35_forced_done
+
+destroy35_forced_no:
+    XOR A
+
+destroy35_forced_done:
+    POP HL
+    RET
+
+; This fatal shutdown condition is not an exception thrown by DESTROY.
+; Stream the diagnostic through the ordinary stderr device, outside its eval.
+destroy35_resurrection_error:
+    LD HL,destroy35_resurrection_prefix
+    CALL destroy35_stderr_text
+    LD HL,(V32_ARGUMENT)
+    LD DE,(V32_ARGUMENT+2)
+    CALL object32_class
+    LD A,0xF1
+    LD (S32_PORT),A
+    CALL scalar32_print_buffer
+    LD HL,destroy35_resurrection_suffix
+    JP destroy35_stderr_text
+
+destroy35_stderr_text:
+    LD A,(HL)
+    OR A
+    RET Z
+    OUT (0xF1),A
+    INC HL
+    JR destroy35_stderr_text
+
+destroy35_resurrection_prefix:
+    DB "DESTROY created new reference to dead object '",0
+destroy35_resurrection_suffix:
+    DB "' during global destruction.",10,0

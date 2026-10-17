@@ -455,12 +455,16 @@ hv32_drop_chunk:
 hv32_drop_pair:
     PUSH BC
     LD C,(HL)
+    LD (HL),0
     INC HL
     LD B,(HL)
+    LD (HL),0
     INC HL
     LD E,(HL)
+    LD (HL),0
     INC HL
     LD D,(HL)
+    LD (HL),0
     INC HL
     PUSH HL
     LD H,B
@@ -469,12 +473,16 @@ hv32_drop_pair:
     POP HL
     JR C,hv32_drop_error
     LD C,(HL)
+    LD (HL),0
     INC HL
     LD B,(HL)
+    LD (HL),0
     INC HL
     LD E,(HL)
+    LD (HL),0
     INC HL
     LD D,(HL)
+    LD (HL),0
     INC HL
     PUSH HL
     LD H,B
