@@ -287,6 +287,8 @@ sv32_drain_done:
     RET
 sv32_release_payload:
     LD A,(HL)
+    CP V32_CAPTURE
+    RET Z
     OR A
     RET Z
     CP V32_IV
@@ -299,6 +301,8 @@ sv32_release_payload:
     JP Z,sv32_release_hv
     CP V32_AV
     JP Z,sv32_release_av
+    CP V32_REGEX
+    JP Z,regex36_release
     CP V32_GV
     JP Z,glob32_release_payload
     CP V32_PV

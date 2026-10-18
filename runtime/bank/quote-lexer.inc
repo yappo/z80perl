@@ -231,6 +231,11 @@ quote32_variable_first:
     RET C
     JR quote32_variable_scanned
 quote32_regular_name:
+    CP 48
+    JR C,quote32_identifier
+    CP 58
+    JP C,regexlex36_quote_number
+quote32_identifier:
     CP 58
     JR Z,quote32_variable_scan
     CALL lexer32_identifier_start

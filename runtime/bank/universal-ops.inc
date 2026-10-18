@@ -110,7 +110,7 @@ universal34_install_error:
     SCF
     RET
 universal34_names:
-    DB 14,"UNIVERSAL::isa",14,"UNIVERSAL::can",18,"UNIVERSAL::VERSION",15,"UNIVERSAL::DOES",0
+    DB 14,"UNIVERSAL::isa",14,"UNIVERSAL::can",18,"UNIVERSAL::VERSION",15,"UNIVERSAL::DOES",15,"Regexp::DESTROY",0
 
 ; Native dispatch happens after run32_call_value has retained the CV in LEFT.
 ; The standard argument pack preserves lvalue aliases and &sub's shared @_.
@@ -157,6 +157,8 @@ universal34_tail_ready:
     LD (UN34_COUNT),HL
     LD (UN34_COUNT+2),DE
     LD A,(UN34_NATIVE)
+    CP 5
+    JP Z,universal34_undef
     CP 3
     JR Z,universal34_version_count
     LD A,D
@@ -456,6 +458,11 @@ universal34_type_name:
     RET C
     LD A,(HL)
     LD HL,universal34_scalar
+    CP V32_REGEX
+    JR NZ,universal34_type_regular
+    LD HL,universal36_regexp
+    JR universal34_type_selected
+universal34_type_regular:
     CP V32_CV
     JR Z,universal34_type_code
     CP V32_AV
@@ -548,6 +555,15 @@ universal34_result:
     CALL vec_resize
     JP C,universal34_failed
 universal34_push_result:
+    LD A,(UN34_NATIVE)
+    CP 5
+    JR NZ,universal36_have_result
+    LD A,(UN34_WANT)
+    CP 2
+    JR NZ,universal36_have_result
+    LD HL,UN34_RESULT
+    JP sv32_clear_owner
+universal36_have_result:
     LD HL,(UN34_RESULT)
     LD DE,(UN34_RESULT+2)
     LD BC,0
@@ -958,3 +974,6 @@ universal34_no_version_suffix:
 universal35_does_usage:
     DB "Usage: invocant->DOES(kind)"
 universal35_does_usage_end:
+
+universal36_regexp:
+    DB "Regexp(",0

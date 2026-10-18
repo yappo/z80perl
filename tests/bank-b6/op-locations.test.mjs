@@ -5,6 +5,9 @@ import {ExecutionSession,metadata,imageText,source,run} from './fixture.mjs';
 import {checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
 
 const cases=[
+ ['regex-list-expression','my @a=grep\n /a/,\n ("a","b");\nmy @b=map\n /(.)/,\n @a;\nprint @b;'],
+ ['regex','my $r=qr/(a)/;\nmy $s="a";\nprint $s =~ $r?1:0;\nprint $1;\nprint "b" !~ /b/?1:0;'],
+ ['empty-regex','print "a" =~ //?1:0;\nmy $r=qr//;\nprint ref($r);'],
  ['symbolic-calls','sub f{7}\nmy $n="f";\nmy $r=\\&{$n};\nprint &f(),$r->(),defined &f;\nsub forward{goto &f}\nprint forward();'],
  ['glob-slots','our $x=3;\nmy $r=*x{SCALAR};\n{local *y;*y=*x;print $y}\nprint $$r;'],
 

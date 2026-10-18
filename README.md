@@ -2,7 +2,7 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M34をmainの`d6ac517`へコミットし、M35のAUTOLOAD・DESTROY・DOESと匿名CV管理の修正を実装・検証しました。成果確認待ちで、M35は未コミットです。標準入口はABI43です。** [M35の対応範囲と確認事項](docs/m35-autoload-destroy.md)、[実施記録](docs/development/m35.md)、[現行仕様・進行状態](docs/current-status.md)を参照してください。
+**M35をmainの`efc673b`へコミットし、M36の正規表現を実装しました。実装・検証を完了して成果確認待ちで、M36は未コミットです。標準入口はABI44です。** [M36の対応範囲](docs/m36-regular-expressions.md)、[実施記録](docs/development/m36.md)、[現行仕様・進行状態](docs/current-status.md)を参照してください。
 
 my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。将来の対象は **Class::Accessor::Lite 0.08（C::A::L）**。原本はまだ動かない。M22では`(undef, my @properties)=@_`などのリスト構文を追加した。M23では名前空間とourを追加した。M24では文字列名へのCODE登録・更新とlocalを追加した。M25を`aedc9f0`へコミットし、[M26のモジュール読込み](docs/m26-modules.md)を追加した。strict/warningsは後段の目標。
 
@@ -16,7 +16,7 @@ npm ci
 npm start
 ```
 
-[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。複数の名前付きソース、stdout/stderr、単位ごとのOP tree、CPU/物理メモリ、管理ID、値と呼出し/反復の状態を観測できる。サンプルの「AUTOLOADとDESTROY」では[M35の実行例](examples/m35/autoload-destroy.pl)を試せる。「継承と共通メソッド」では[M34の実行例](examples/m34/inheritance.pl)を試せる。「シンボル表と関数への転送」では[M33の実行例](examples/m33/symbols-forwarding.pl)を試せる。「ビット演算とバイト列」では[M32の実行例](examples/m32/bytes.pl)を試せる。「for・do・スライス・範囲・繰り返し」では[M31の実行例](examples/m31/basic-syntax.pl)を試せる。「呼出元と診断フック」では[M30の実行例](examples/m30/diagnostics.pl)を試せる。ほかにclosureやmap/grep/sort、[レコード加工例](examples/m21/records.pl)、[リスト代入の例](examples/m22/lists.pl)、[packageとourの例](examples/m23/packages.pl)、[例外を捕捉して継続する例](examples/m28/exceptions.pl)、[初期化から終了までの例](examples/m29/phases.pl)を選べる。
+[http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。複数の名前付きソース、stdout/stderr、単位ごとのOP tree、CPU/物理メモリ、管理ID、値と呼出し/反復の状態を観測できる。サンプルの「正規表現と捕捉」では[M36の実行例](examples/m36/regular-expressions.pl)を試せる。「AUTOLOADとDESTROY」では[M35の実行例](examples/m35/autoload-destroy.pl)を試せる。「継承と共通メソッド」では[M34の実行例](examples/m34/inheritance.pl)を試せる。「シンボル表と関数への転送」では[M33の実行例](examples/m33/symbols-forwarding.pl)を試せる。「ビット演算とバイト列」では[M32の実行例](examples/m32/bytes.pl)を試せる。「for・do・スライス・範囲・繰り返し」では[M31の実行例](examples/m31/basic-syntax.pl)を試せる。「呼出元と診断フック」では[M30の実行例](examples/m30/diagnostics.pl)を試せる。ほかにclosureやmap/grep/sort、[レコード加工例](examples/m21/records.pl)、[リスト代入の例](examples/m22/lists.pl)、[packageとourの例](examples/m23/packages.pl)、[例外を捕捉して継続する例](examples/m28/exceptions.pl)、[初期化から終了までの例](examples/m29/phases.pl)を選べる。
 
 既定RAMは256ページ（1 MiB）、実行上限は10億T-state。長い反復やsortには上限を増やす。「解析まで」「次のOP」「1 T-state」で止めて観測できる。表示は量を制限した部分結果であり、途中状態と完全な所有権検査を区別する。
 

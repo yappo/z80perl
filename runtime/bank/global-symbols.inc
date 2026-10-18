@@ -122,6 +122,8 @@ global32_restore_array_scratch:
     RET
 
 global32_access_inner:
+    CALL regex36_global_mode
+    RET C
     ; Decode the sigil without allocating a key on the common path.
     LD HL,(GS32_INPUT_KEY)
     LD DE,(GS32_INPUT_KEY+2)
@@ -558,6 +560,10 @@ global32_display_prefix:
 ; $@ is a defined empty PV even when its GV is created during compilation.
 ; Other scalars remain undef; a later explicit assignment of undef is kept.
 global32_new_scalar:
+    CALL regex36_number_key
+    RET C
+    OR A
+    JP NZ,regex36_capture_new
     LD A,(GS32_SLOT)
     OR A
     JP NZ,sv32_new

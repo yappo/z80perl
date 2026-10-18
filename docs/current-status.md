@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**M34はmainの`d6ac517`へコミット済み。M35は匿名CV管理の修正も含めて実装・検証を完了し、成果確認待ち。** ABI43・image `9cfbb552`・62 ROMページ・常駐8,129 B・文法`grammar/perly-m33.y`。[M35契約](m35-autoload-destroy.md)・[記録](development/m35.md)に対応範囲、検証結果、残る制約を記載した。M35は未コミット、M36は未着手。
+**M35はmainの`efc673b`へコミット済み。M36の正規表現は実装・検証を完了し、成果確認待ち。** 標準実装はABI44/image `aeba60a2`。[M36契約](m36-regular-expressions.md)・[記録](development/m36.md)を参照。
 
 WebのOP・ソース追従と生成OPの位置情報修正は、mainの`f05111b`へコミット済み。引用修正前の347件中346件成功、引用修正後の関連49件成功と実ブラウザの確認は[追従と位置情報の記録](development/web-op-follow.md)に区別して記録した。
 
@@ -12,7 +12,7 @@ M25時点のABI32の解析・実行・管理値・複数unitの回帰1,739件、
 
 package名の共有を追加し、`package A; ... bless {}, "main::A"`のrefは固定Perlと同じ`A`を返す。最初に作られた名前、親package、解析時の宣言・修飾名、別ソースと保存復帰を扱う。`__PACKAGE__`とcallerにも共有名を使う。Perlのstash/GV/GP全体を実装したという意味ではない。
 
-M33で、対応済みの空prototype付き定数subについて再定義・prototype不一致の警告を追加した。通常の変数・関数の型グロブ共有とlocalを扱う。package全体の別名化後の動的検索、および数値名の正規表現特殊変数には既知差が残る。再現入力と後続の扱いは[M33契約](m33-symbols-forwarding.md)を参照する。
+M33で、対応済みの空prototype付き定数subについて再定義・prototype不一致の警告を追加した。通常の変数・関数の型グロブ共有とlocalを扱う。package全体の別名化後の動的検索には既知差が残る。数値名の正規表現特殊変数はM36で捕捉状態と読み取り専用属性を接続した。再現入力と後続の扱いは[M33契約](m33-symbols-forwarding.md)を参照する。
 
 M22で判明した長い601定数列の解析費用には、M31で平坦リストの文脈更新を改善した。同じ式の形と2,349 Bの長さから再構成した入力は約1.61億T-stateで正常終了した。当時の原本ハッシュとの一致は未確認であり、厳密な同一入力の速度比は示さない。[M22記録](development/m22.md)と[M31記録](development/m31.md)を区別する。
 
@@ -23,7 +23,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 知りたいこと | 入口 |
 |---|---|
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
-| 今回の実装・検証・残る制約 | [M35実施記録](development/m35.md) / [M34実施記録](development/m34.md) / [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 今回の実装・検証・残る制約 | [M36実施記録](development/m36.md) / [M35実施記録](development/m35.md) / [M34実施記録](development/m34.md) / [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[M24契約](m24-symbols-local.md)、[M23契約](m23-packages.md)、[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
@@ -38,6 +38,8 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 | 分野 | 現在の対応 | 詳細 |
 |---|---|---|
+| M36で追加した仕組み | m/qr・=~/!~・捕捉と保存復元・式形式map/grep。ASCIIの対応構文をZ80で解析・照合 | [M36契約](m36-regular-expressions.md) |
+| M35で追加した仕組み | AUTOLOAD・DESTROY・DOES・匿名CVの原型と寿命 | [M35契約](m35-autoload-destroy.md) |
 | M34で追加した仕組み | @ISA・既定DFS・多重継承・SUPER・isa/can/VERSION・CODE参照のメソッド呼出し | [M34契約](m34-inheritance.md) |
 | M33で追加した仕組み | 動的な名前・型グロブ・package表参照・関数転送・対応prototypeの警告 | [M33契約](m33-symbols-forwarding.md) |
 | M32で追加した演算 | bit演算・シフト・各基数のリテラル・byte escape・ord/chr/vec・sprintf/pack/unpackの対応書式 | [M32契約](m32-byte-operations.md) |
@@ -58,7 +60,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | list演算 | map/grep、安定なsort。平坦なカンマ列は要素数に比例してMARKを消費しない。捨てる代入先、混合my、末尾カンマ | [M20](m20-list-operators.md)、[M22](m22-lists.md) |
 | 定数 | 対応式のZ80上の畳み込み、空プロトタイプの定数sub、属性を区別したコピー、中間領域の再利用 | [定数契約](constant-folding.md) |
 
-全Perl構文を受理するという意味ではない。UTF-8・浮動小数・文字列から数値への暗黙変換・正規表現・循環GC・OSのファイル操作・strict/warningsは未対応。Class::Accessor::Lite 0.08（C::A::L）の原本はまだ動かない。3行目の`use strict`でstrict.pmが見つからずstatus39、固定strict.pm原本も登録すると、M30でもBEGINを通り、その11行目の未対応構文でstatus32になる。Carp原本は3行目のバージョン指定でstatus32。[M27の測定](m27-cpan-gap.md)と[M30での再測定](development/m30.md)を参照。原本を加工した試作を原本の実行実績と数えない。
+全Perl構文を受理するという意味ではない。UTF-8・浮動小数・文字列から数値への暗黙変換・高度な正規表現構文・循環GC・OSのファイル操作・strict/warningsは未対応。Class::Accessor::Lite 0.08（C::A::L）の原本はまだ動かない。M36の最終imageでは、strict.pm未登録時はC::A::L 3行目でstatus39。固定strict原本を登録すると、先頭の正規表現を越えて58行目の二重引用符内の配列展開でstatus32になる。Carp原本は3行目のバージョン指定でstatus32。[M36の再確認](development/m36.md)を参照。原本を加工した試作を原本の実行実績と数えない。
 
 ## 現在の進行
 

@@ -241,6 +241,9 @@ object32_ref:
     RET C
     JP run32_push_owned
 object32_print:
+    CALL regex36_is_reference
+    RET C
+    JP NZ,regex36_print
     CALL object32_captured_class
     RET C
     LD A,H
@@ -262,6 +265,9 @@ object32_print_plain:
     LD DE,(S32_LOCAL_LENGTH)
     JP scalar32_emit
 object32_string:
+    CALL regex36_is_reference
+    RET C
+    JP NZ,regex36_string
     CALL object32_captured_class
     RET C
     LD A,H

@@ -226,7 +226,23 @@ globwarn32_function:
     OR E
     JP NZ,function32_read
 globwarn32_stub_flags:
+    LD A,(HL)
+    CP V32_CV
+    JR NZ,globwarn36_plain_stub
+    PUSH HL
+    INC HL
+    BIT 6,(HL)
+    POP HL
+    JR Z,globwarn36_plain_stub
+    LD DE,20
+    ADD HL,DE
+    LD A,(HL)
+    CP 5
+    LD A,2
+    JR Z,globwarn36_stub_flags_ready
+globwarn36_plain_stub:
     XOR A
+globwarn36_stub_flags_ready:
     LD (FN32_CACHE+24),A
     LD HL,0
     LD (FN32_CACHE+32),HL

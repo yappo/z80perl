@@ -2,6 +2,7 @@ import fs from 'node:fs';
 // Build-time correspondence with grammar actions. Every not-yet-ported
 // action reports a checked error; no action silently becomes a no-op.
 const direct={
+ m36_match_literal:"regex_match_literal",m36_qr:"regex_qr",m36_bind:"regex_bind",m36_notbind:"regex_notbind",
  m33_local_sv:"local_sv",m33_local_av:"local_av",m33_local_hv:"local_hv",
  m33_implicit_array_base:"implicit_array_base",m33_implicit_hash_base:"implicit_hash_base",m33_anon_prototype:"anon_prototype",m33_local_glob:"local_glob",m33_glob_named:"glob_named",m33_glob_dynamic:"glob_dynamic",m33_glob_slot:"glob_slot",
  m33_dynamic_coderef:"dynamic_coderef",m33_amp_implicit:"amp_implicit",m33_amp_explicit:"amp_explicit",m33_goto:"goto",
@@ -54,6 +55,7 @@ const defaultPop={m15_action_pop:0,m15_action_shift:1};
 direct.m20_action_sort='sort';
 Object.assign(direct,{fold_action_sub:'constant_sub',fold_prototype:'prototype',fold_bare_call:'bare_call'});
 const listOperator={m20_action_map:0,m20_action_grep:1,m20_action_sort_block:2};
+Object.assign(direct,{m36_list_expression:'list_expression',m36_map_expression:'map_expression',m36_grep_expression:'grep_expression'});
 const reference={m18_action_deref_sv:[76,'deref'],m18_action_deref_av:[77,'deref'],m18_action_deref_hv:[78,'deref'],m18_action_array_base:[77,'reference_base'],m18_action_hash_base:[78,'reference_base'],m18_action_aindex:[83,'reference_index'],m18_action_hindex:[84,'reference_index'],m18_action_anon_av:[80,'anonymous_collection'],m18_action_anon_hv:[81,'anonymous_collection']};
 export function semanticActions(){
  const entries=[...fs.readFileSync('build/bank/parser/parser-actions.inc','utf8').matchAll(/\bDW (\w+)/g)].map(m=>m[1]);

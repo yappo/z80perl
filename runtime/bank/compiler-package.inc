@@ -298,6 +298,14 @@ namespace32_original:
     XOR A
     RET
 namespace32_special:
+    LD A,(NS32_HEAD)
+    CP 49
+    JR C,namespace32_special_normal
+    CP 58
+    JR NC,namespace32_special_normal
+    XOR A
+    RET
+namespace32_special_normal:
     LD HL,(NS32_RANGE+10)
     LD A,H
     OR L

@@ -503,6 +503,8 @@ exception32_language_error:
     CP 46
     RET Z
     CP 47
+    RET Z
+    CP MM_E_REGEX
     RET
 ; Current execution mapping is preserved around the machine's formatter.
 exception32_runtime_error:

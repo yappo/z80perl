@@ -872,6 +872,8 @@ local32_install_array:
     JP sv32_clear_owner
 local32_restore_nokey:
     LD A,(VC_ITEM+20)
+    CP 128
+    JP Z,regex36_restore
     CP 64
     JP Z,local32_restore_glob
     LD HL,(LC32_RESTORE_HASH)

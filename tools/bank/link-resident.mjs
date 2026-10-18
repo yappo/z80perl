@@ -18,5 +18,5 @@ BOOT_DESCRIPTOR:\nDW 0x4D42,1,4096,0,256,0x8000,64,16\n`;
   for(const row of assembled.listing)for(let i=0;i<row.bytes.length;i++){const at=row.address+i;pages[at>>>12].bytes[at&4095]=row.bytes[i];}
   fs.mkdirSync(output,{recursive:true});fs.writeFileSync(output+'/resident.asm',source);writeArtifacts(assembled,output+'/resident');
   const address=symbols.BOOT_DESCRIPTOR;
-  return {version:1,abi:43,entry:0,bootProfile:{page:0x8000+(address>>>12),offset:address&4095,cpuAddress:address,bytes:16},placements:[{section:'resident',firstPage:0x8000,origin:0,bytes}],symbols,pages};
+  return {version:1,abi:44,entry:0,bootProfile:{page:0x8000+(address>>>12),offset:address&4095,cpuAddress:address,bytes:16},placements:[{section:'resident',firstPage:0x8000,origin:0,bytes}],symbols,pages};
 }

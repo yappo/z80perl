@@ -41,6 +41,8 @@ symbol32_begin:
     LD (NS32_PENDING_OUR+2),BC
     CALL namespace32_scan
     JP C,symbol32_failed
+    CALL regex36_lexical_name
+    JP C,symbol32_failed
     LD A,(NS32_EXPLICIT)
     OR A
     JR Z,symbol32_unqualified

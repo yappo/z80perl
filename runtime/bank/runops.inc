@@ -111,7 +111,7 @@ run32_next:
     LD A,L
     OR A
     JR Z,run32_bad_op
-    CP 132
+    CP 135
     JR NC,run32_bad_op
     DEC A
     LD L,A
@@ -362,6 +362,11 @@ run32_handlers:
     DW run32_gate_byte_not,run32_gate_byte_shift,run32_gate_byte_shift
     DW run32_gate_ord,run32_gate_chr,run32_gate_vec,run32_gate_sprintf,run32_gate_pack,run32_gate_unpack
     DW run32_gate_dynamic_coderef,run32_gate_amp_call,run32_gate_goto,run32_gate_glob_slot,run32_gate_defined_code
+    DW run36_gate_qr,run36_gate_match,run32_noop
+run36_gate_qr:
+    JP run36_qr
+run36_gate_match:
+    JP run36_match
 run32_gate_byte_binary:
     JP byte32_binary
 run32_gate_byte_not:

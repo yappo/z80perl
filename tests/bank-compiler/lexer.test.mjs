@@ -38,14 +38,20 @@ const cases=[
  ['sub f { return 1 } f() \\&f', ['SUB',['IDENT','f'],'LBRACE','RETURN',['INT',1],'RBRACE',['IDENT','f'],'LPAREN','RPAREN','CODEREF',['IDENT','f'],'EOF']],
  ['sub { print 1 }', ['SUB','LBRACE','PRINT',['INT',1],'RBRACE','EOF']],
  ['my $x=+{a=>1}; $x->{a}', ['MY',['VAR','x'],'EQUAL','PLUS','ANONHASH',['STRING','a'],'COMMA',['INT',1],'RBRACE','SEMI',['VAR','x'],'ARROW','HOPEN',['STRING','a'],'RBRACE','EOF']],
- ['+ ++ += - -- -= -> * *= / /= // . .=', ['PLUS','INC','AADD','MINUS','DEC','ASUB','ARROW','STAR','AMUL','SLASH','ADIV','DOR','DOT','ACAT','EOF']],
+ // This fixture does not feed tokens back into the parser. Context-dependent
+ // *, / and // are covered by complete programs in m36-language.test.mjs.
+ ['+ ++ += - -- -= -> . .=', ['PLUS','INC','AADD','MINUS','DEC','ASUB','ARROW','DOT','ACAT','EOF']],
+ ['$1', [['VAR','1'],'EOF']],
+ ['m/x/', ['MSTART',['STRING','x'],'REND','EOF']],
+ ['qr{x}', ['QRSTART',['STRING','x'],'REND','EOF']],
+ ['**', ['GLOBSTAR','GLOBSTAR','EOF']],
  ['= == != ! < <= <=> > >= && || ? :', ['EQUAL','EQ','NE','NOT','LT','LE','NCMP','GT','GE','AND','OR','QUESTION','COLON','EOF']],
  ['print #comment\n (1); #end', ['PRINTP','LPAREN',['INT',1],'RPAREN','SEMI','EOF']],
  ['qw() "" q{}', ['LPAREN','RPAREN','QSTART','QEND',['STRING',''],'EOF']],
 ];
 for(const [source,expected] of cases)test(`Z80 lexer preserves token values for ${JSON.stringify(source)}`,()=>{const {out,error}=tokens(source);assert.equal(error,0);assert.deepEqual(brief(out),expected);assert.ok(out.filter(x=>x.value!==null&&x.name!=='INT').every(x=>x.readonly));});
 for(const k of ['bless','caller','length','index','substr','join','ref','exists','delete','scalar','push','unshift','defined','print'])test(`Z80 lexer distinguishes ${k} parenthesized call after trivia`,()=>{const {out,error}=tokens(`${k} #x\n (1)`);assert.equal(error,0);assert.equal(out[0].name,k.toUpperCase()+'P');});
-for(const source of ['1.0','1e2','$1','$!','@1','%1','@#x','**','::','m/x/','q(x)','qq(x)','qr{x}','"$a[0]"','"$a->x"','"@a"','"${a[0]}"'])test(`lexer rejects unsupported spelling ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,32);});
+for(const source of ['1.0','1e2','$!','@1','%1','@#x','::','q(x)','qq(x)','"$a[0]"','"$a->x"','"@a"','"${a[0]}"'])test(`lexer rejects unsupported spelling ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,32);});
 for(const source of ['0xGG','0b2','09',"'unfinished",'"unfinished','q{unfinished','qw(a','"$','"${'])test(`lexer rejects unterminated or invalid quote ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,31);});
 for(const source of ['warn(1)','die(1)','map {} @a','sort {} @a'])test(`lexer retains syntax rejection for ${source}`,()=>{assert.equal(tokens(source).error,29);});
 test('location records retain line, byte position and column through comments',()=>{const {out,error}=tokens('#x\nmy\t$a = 1;');assert.equal(error,0);assert.deepEqual(out.slice(0,4).map(t=>[t.line,t.position,t.column]),[[2,3,1],[2,6,4],[2,9,7],[2,11,9]]);});

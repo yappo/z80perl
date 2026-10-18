@@ -51,6 +51,9 @@ MM_E_ARGUMENTS EQU 16
 MM_E_SCOPE EQU 17
 
 exec32_init:
+    LD HL,0
+    LD (RG36_STATE),HL
+    LD (RG36_STATE+2),HL
     CALL exception32_init
     XOR A
     LD (0xE4B9),A

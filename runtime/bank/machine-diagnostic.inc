@@ -154,6 +154,9 @@ machine32_sink_ready:
     JR Z,machine32_message
     LD A,MM_E_UNSUPPORTED
 machine32_status_message:
+    CP MM_E_REGEX
+    LD HL,machine36_regex_text
+    JP Z,machine32_message
     CP 46
     JP Z,inheritance34_diagnostic
     CP 47
@@ -386,3 +389,6 @@ inheritance34_message_buffer:
     LD (M32_FUNCTION_NAME),HL
     LD (M32_FUNCTION_NAME+2),DE
     RET
+
+machine36_regex_text:
+    DB "Z80 invalid or unsupported regular expression",0

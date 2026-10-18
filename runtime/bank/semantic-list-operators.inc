@@ -7,16 +7,52 @@ CC32_LIST_ENTER EQU 0xC52C
 CC32_LIST_STEP EQU 0xC530
 semantic32_list_operator:
 LD (CC32_LIST_MODE),A
+LD HL,2
+LD (CC32_LIST_ENTER),HL
+JR semantic36_list_body
+semantic32_map_expression:
+XOR A
+JR semantic36_expression_mode
+semantic32_grep_expression:
+LD A,1
+semantic36_expression_mode:
+LD (CC32_LIST_MODE),A
+LD HL,3
+LD (CC32_LIST_ENTER),HL
+semantic36_list_body:
 CALL semantic32_second
 RET C
 LD HL,CC32_SEM
 LD DE,CC32_LIST_BODY
 LD BC,28
 LDIR
-LD HL,2
+LD HL,(CC32_LIST_ENTER)
 CALL semantic32_rhs
 RET C
 JR semantic32_list_operator_build
+; Expression-form map/grep has an implicit scope for each evaluation,
+; including match state and local values. Reuse the ordinary block tree.
+semantic32_list_expression:
+CALL semantic32_first
+RET C
+LD HL,CC32_SEM
+LD DE,CC32_BLOCK_SCOPE
+LD BC,4
+LDIR
+CALL semantic32_second
+RET C
+LD A,1
+CALL context32_sem
+RET C
+CALL semantic32_discard_build
+RET C
+LD HL,CC32_SEM
+LD DE,CC32_BLOCK_BODY
+LD BC,28
+LDIR
+LD HL,1
+LD (CC32_BLOCK_CLOSE),HL
+JP semantic32_block_loaded
 semantic32_sort:
 LD A,2
 LD (CC32_LIST_MODE),A

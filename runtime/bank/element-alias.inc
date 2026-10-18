@@ -122,6 +122,8 @@ alias32_resolve_next:
     JP NZ,sv32_assign_readonly
 alias32_readable:
     LD A,(HL)
+    CP V32_CAPTURE
+    JP Z,regex36_capture_read
     CP V32_SUBSTR
     JR Z,alias32_resolve_substr
     CP V32_ALIAS

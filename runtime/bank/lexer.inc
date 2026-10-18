@@ -17,6 +17,9 @@ lexer32_inner:
     LD HL,0
     LD (CC32_TOKEN_VALUE),HL
     LD (CC32_TOKEN_VALUE+2),HL
+    LD A,(RL36_ACTIVE)
+    OR A
+    JR NZ,lexer32_piece_start
     LD A,(CC32_LEX_QW)
     OR A
     JR NZ,lexer32_piece_start
@@ -38,6 +41,9 @@ lexer32_piece_start:
     LDIR
     CALL lexer32_location
     JP C,parser32_failed
+    LD A,(RL36_ACTIVE)
+    OR A
+    JP NZ,regexlex36_next
     LD A,(CC32_LEX_QW)
     OR A
     JP NZ,quote32_qw_next
@@ -237,6 +243,10 @@ lexer32_word_scan:
     LD A,(CC32_LEX_EXPECT_NAME)
     OR A
     JR NZ,lexer32_identifier
+    CALL regexlex36_hash_delimiter
+    JP C,parser32_failed
+    OR A
+    JP NZ,lexer32_keyword
     CALL lexer32_trivia
     CP 61
     JR Z,lexer32_word_arrow
@@ -341,6 +351,10 @@ lexer32_keyword_regular:
     LD A,C
     JP lexer32_emit
 lexer32_keyword_ordinary:
+    CP TOK_MSTART
+    JP Z,regexlex36_keyword
+    CP TOK_QRSTART
+    JP Z,regexlex36_keyword
     CP 253
     JP Z,module32_source_end
     CP 255
@@ -468,6 +482,11 @@ lexer32_sigil:
     CALL source32_peek
     JP C,source32_lexical_error
 lexer32_named_variable:
+    CP 48
+    JR C,lexer32_variable_identifier
+    CP 58
+    JP C,regexlex36_number_name
+lexer32_variable_identifier:
     CP 58
     JR Z,lexer32_variable_scan
     CALL lexer32_identifier_start
@@ -614,6 +633,8 @@ lexer32_hopen_contexts:
 lexer32_hopen_contexts_end:
 
 lexer32_keywords:
+    DB 1,TOK_MSTART,"m"
+    DB 2,TOK_QRSTART,"qr"
     DB 4,TOK_GOTO,"goto"
     DB 3,TOK_ORD,"ord"
     DB 3,TOK_CHR,"chr"
@@ -835,6 +856,9 @@ lexer32_op_42:
     LD A,TOK_STAR
     JP lexer32_emit
 lexer32_op_47:
+    CALL regexlex36_slash
+    RET C
+    RET NZ
     CALL source32_take
     JP C,parser32_failed
     CALL source32_peek
@@ -858,6 +882,8 @@ lexer32_op_61:
     CALL source32_take
     JP C,parser32_failed
     CALL source32_peek
+    CP 126
+    JP Z,regexlex36_bind
     CP 61
     JP Z,lexer32_pair_61_61
     CP 62
@@ -868,6 +894,8 @@ lexer32_op_33:
     CALL source32_take
     JP C,parser32_failed
     CALL source32_peek
+    CP 126
+    JP Z,regexlex36_notbind
     CP 61
     JP Z,lexer32_pair_33_61
     LD A,TOK_NOT

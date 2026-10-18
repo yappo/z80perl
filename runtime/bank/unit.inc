@@ -577,9 +577,8 @@ unit32_constant:
     LD DE,(U32_VALUE+2)
     CALL sv32_view
     RET C
-    LD A,(HL)
-    CP 3
-    JP NC,av32_type_error
+    CALL regex36_constant_type
+    RET C
     LD HL,(U32_VALUE)
     LD DE,(U32_VALUE+2)
     CALL sv32_clone_readonly
@@ -638,9 +637,8 @@ unit32_adopt_constant:
     JP Z,mm_range
     CALL sv32_view
     RET C
-    LD A,(HL)
-    CP 3
-    JP NC,av32_type_error
+    CALL regex36_constant_type
+    RET C
     PUSH HL
     LD DE,4
     ADD HL,DE

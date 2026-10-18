@@ -1,6 +1,6 @@
 import {inspectDestructors} from './bank-destructors.mjs';
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 43 inspection. This follows published physical directories;
+// Read-only ABI 44 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -58,6 +58,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
  const add=(type,id,owner)=>{if(!id)return;const c=counts[type];if(!all.get(type).has(id))problems.push(`${owner} holds missing ${type} ${id}`);c.set(id,(c.get(id)??0)+1);};
  const sv=(id,owner)=>add('V32',id,owner),unit=(id,owner)=>add('U32',id,owner),buf=(id,owner)=>add('BF',id,owner);
  for(const name of ['EX32_VALUE','EX32_KEY','EX32_SAVED'])if(symbols[name]!==undefined)sv(u32(memory.peekCpu(symbols[name],4)),name);
+ if(symbols.RG36_STATE!==undefined)sv(u32(memory.peekCpu(symbols.RG36_STATE,4)),'current regex match');
  for(const id of unitRoots)unit(id,'external root');
  for(const id of valueRoots)sv(id,'external value root');
  const moduleOwners=p=>{if(p){const b=memory.peekPhysical(p,0,48);sv(u32(b),'source catalogue');buf(u32(b,32),'module pending source');buf(u32(b,36),'module pending name');sv(u32(b,40),'module pending PV');sv(u32(b,12),'module result');for(const row of vector(u32(b,4))){for(const at of [0,4,16,20,24])sv(u32(row,at),'module frame');unit(u32(row,8),'module caller unit');}if(symbols.PH32_QUEUE!==undefined){for(const row of vector(u32(memory.peekPhysical(p,768,4))))sv(u32(row),'phase queue');sv(u32(memory.peekPhysical(p,796,4)),'phase pending');}const t=memory.peekPhysical(p,512,8);sv(u32(t),'module path temporary');sv(u32(t,4),'module path temporary');}};
@@ -99,8 +100,9 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   const owner=`SV ${id}`,payload=u32(b,8);
   if(u32(b,4))buf(u32(b,24),owner+' class'); // Zero-ref records use +24 for the release queue.
   switch(b[0]){
-   case 0:case 1:break;
+   case 0:case 1:case 13:break;
    case 2:buf(payload,owner);break;
+   case 12:sv(u32(b,12),owner+' regex source');sv(u32(b,20),owner+' regex prototype');if(payload&&!all.get('VC').has(payload))problems.push(owner+' holds missing regex program');break;
    case 11:sv(u32(b,12),owner+' glob slots');buf(payload,owner+' display');buf(u32(b,20),owner+' name');break;
    case 3:if(!(b[1]&16)||u32(b,4)>1)unit(u32(b,12),owner);sv(u32(b,28),owner+' first activation');for(const row of vector(payload))sv(u32(row,4),owner+' capture');break;
    case 4:for(const row of vector(payload))sv(u32(row),owner+' element');break;

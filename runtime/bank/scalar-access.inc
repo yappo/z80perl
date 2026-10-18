@@ -274,6 +274,11 @@ scalar32_reference_code:
     LD HL,scalar32_label_glob
     JR scalar32_refname_ready
 scalar32_reference_cv:
+    CP V32_REGEX
+    JR NZ,scalar32_reference_regular_cv
+    LD HL,scalar32_label_regex
+    JR scalar32_refname_ready
+scalar32_reference_regular_cv:
     CP 3
     JR NZ,scalar32_reference_av
     LD HL,scalar32_label_code
@@ -328,6 +333,8 @@ scalar32_hex_digit:
     JP scalar32_byte
 scalar32_label_scalar:
     DB "SCALAR(0x",0
+scalar32_label_regex:
+    DB "Regexp(0x",0
 scalar32_label_code:
     DB "CODE(0x",0
 scalar32_label_array:

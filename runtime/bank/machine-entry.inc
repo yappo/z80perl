@@ -537,6 +537,8 @@ machine32_close_vector:
     LD (M32_FRAMES),HL
     LD (M32_FRAMES+2),HL
 machine32_close_global:
+    CALL regex36_state_cleanup
+    RET C
     CALL exception32_cleanup
     RET C
     CALL module32_close

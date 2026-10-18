@@ -332,9 +332,8 @@ collect32_constant_next:
     LD (CC32_GC_OP+2),DE
     CALL sv32_view
     RET C
-    LD A,(HL)
-    CP 3
-    JP NC,av32_type_error
+    CALL regex36_constant_type
+    RET C
     INC HL
     BIT 5,(HL)
     RES 5,(HL)

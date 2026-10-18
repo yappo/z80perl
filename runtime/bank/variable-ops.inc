@@ -69,7 +69,7 @@ run32_binding_global:
     RET C
     LD A,(X32_OP+2)
     AND 16
-    JP NZ,local32_bind
+    JP NZ,regex36_local
     LD HL,(X32_GLOBAL_ID)
     LD DE,(X32_GLOBAL_ID+2)
     LD A,(X32_BIND_MODE)

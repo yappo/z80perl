@@ -255,6 +255,12 @@ fold32_warn_definition_ready:
     OR L
     OR D
     OR E
+    CALL Z,fold36_native_definition
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
     RET Z
     LD A,(FN32_CACHE+24)
     BIT 3,A
@@ -300,7 +306,7 @@ fold32_warn_name_ready:
     JR Z,fold32_warn_constant
     LD HL,fold32_msg_proto
     CALL fold32_text
-    CALL fold32_print_name
+    CALL fold36_print_prototype_name
     RET C
     LD A,(CC32_SUB_OLD_FLAGS)
     AND 2
@@ -387,7 +393,7 @@ fold32_text:
     INC HL
     JR fold32_text
 fold32_msg_proto:
-    DB "Prototype mismatch: sub main::",0
+    DB "Prototype mismatch: sub ",0
 fold32_msg_none:
     DB " () vs none",0
 fold32_msg_empty:
