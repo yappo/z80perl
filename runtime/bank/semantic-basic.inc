@@ -142,6 +142,7 @@ semantic32_short_assign:
 semantic32_do:
     CALL semantic32_second
     RET C
+semantic38_do_loaded:
     LD HL,CC32_SEM
     LD DE,CC32_EVAL_BODY
     LD BC,28

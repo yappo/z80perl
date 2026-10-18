@@ -227,6 +227,8 @@ compile32_delete_ready:
     JP C,compile32_delete_return
     CALL tree32_destroy
     JP C,compile32_delete_return
+    CALL regex38_destroy
+    JP C,compile32_delete_return
     CALL lexer32_destroy
     JP C,compile32_delete_return
     CALL exec32_mapping

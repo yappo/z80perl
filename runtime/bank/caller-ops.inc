@@ -107,6 +107,9 @@ caller32_want_ready:
     LD A,(OB32_FRAME+60)
     CP 3
     JR Z,caller32_require
+    LD A,(OB32_FRAME+35)
+    BIT 6,A
+    JR NZ,caller38_eval_text
     CALL caller32_undef
     RET C
     CALL caller32_undef
@@ -123,6 +126,16 @@ caller32_require:
     CALL sv32_make_iv
     RET C
     CALL run32_push_owned
+    RET C
+    JR caller32_hints
+caller38_eval_text:
+    LD HL,(OB32_FRAME+44)
+    LD DE,(OB32_FRAME+46)
+    CALL sv32_clone
+    RET C
+    CALL run32_push_owned
+    RET C
+    CALL caller32_undef
     RET C
 caller32_hints:
     LD A,(OB32_FRAME+60)

@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**M36はmainの`be2b4bd`へコミット済み。M37の置換・分割・連続照合は実装・検証を完了し、成果確認待ち。** 標準実装はABI45/image `fb91771c`。対応範囲は[M37契約](m37-string-matching.md)、検証の版と結果は[開発記録](development/m37.md)を参照。M37は未コミット、M38は未着手。
+**M37はmainの`f461de5`へコミット済み。M38の文字列evalと動的コード生成は実装・検証を完了し、成果確認待ち。** ABI46/image `14e9777d`で関連129件が成功し、実ブラウザと再構築の一致を確認した。対応範囲は[M38契約](m38-string-eval.md)、検証の版と結果は[開発記録](development/m38.md)を参照。M38は未コミット、M39は未着手。
 
 WebのOP・ソース追従と生成OPの位置情報修正は、mainの`f05111b`へコミット済み。引用修正前の347件中346件成功、引用修正後の関連49件成功と実ブラウザの確認は[追従と位置情報の記録](development/web-op-follow.md)に区別して記録した。
 
@@ -23,7 +23,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 知りたいこと | 入口 |
 |---|---|
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
-| 今回の実装・検証・残る制約 | [M37実施記録](development/m37.md) / [M36実施記録](development/m36.md) / [M35実施記録](development/m35.md) / [M34実施記録](development/m34.md) / [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 今回の実装・検証・残る制約 | [M38実施記録](development/m38.md) / [M37実施記録](development/m37.md) / [M36実施記録](development/m36.md) / [M35実施記録](development/m35.md) / [M34実施記録](development/m34.md) / [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[M24契約](m24-symbols-local.md)、[M23契約](m23-packages.md)、[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
@@ -38,6 +38,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 | 分野 | 現在の対応 | 詳細 |
 |---|---|---|
+| M38で追加した仕組み | 文字列eval、外側の変数との共有、生成したsubの保持、s///e・複数のe、生成ソースへの表示追従 | [M38契約](m38-string-eval.md) |
 | M36で追加した仕組み | m/qr・=~/!~・捕捉と保存復元・式形式map/grep。ASCIIの対応構文をZ80で解析・照合 | [M36契約](m36-regular-expressions.md) |
 | M37で追加した仕組み | /g・/c・pos・\G、s/tr/y・split、全体一致・前後・捕捉位置、引用内の配列展開 | [M37契約](m37-string-matching.md) |
 | M35で追加した仕組み | AUTOLOAD・DESTROY・DOES・匿名CVの原型と寿命 | [M35契約](m35-autoload-destroy.md) |
@@ -69,7 +70,8 @@ B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
-| M37 | ABI45で実装・検証完了。成果確認待ち・未コミット。[記録](development/m37.md) |
+| M37 | ユーザー承認後にmainの`f461de5`へコミット済み。[記録](development/m37.md) |
+| M38 | ABI46で実装・検証完了、成果確認待ち。最終関連129件成功、未コミット。[記録](development/m38.md) |
 | M36 | mainの`be2b4bd`へコミット済み。[記録](development/m36.md) |
 | M35 | mainの`efc673b`へコミット済み。[記録](development/m35.md) |
 | M34 | ABI42で実装・検証完了。mainの`d6ac517`へコミット済み。[記録](development/m34.md) |

@@ -131,6 +131,8 @@ collect32_walk:
     CALL collect32_push
     RET C
     LD A,(CC32_GC_CACHE)
+    CP 140
+    JP Z,collect38_eval
     CP 137
     JP Z,collect37_replacement
     CP 127
@@ -334,7 +336,9 @@ collect32_constant_next:
     LD (CC32_GC_OP+2),DE
     CALL sv32_view
     RET C
-    CALL regex36_constant_type
+    LD A,(HL)
+    CP V32_PAD
+    CALL NZ,regex36_constant_type
     RET C
     INC HL
     BIT 5,(HL)
@@ -454,3 +458,10 @@ collect37_replacement:
     CALL collect32_push
     RET C
     JP collect32_walk
+
+collect38_eval:
+    LD HL,(CC32_GC_CACHE+16)
+    LD DE,(CC32_GC_CACHE+18)
+    CALL collect32_constant
+    RET C
+    JP collect32_package

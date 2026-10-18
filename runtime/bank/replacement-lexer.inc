@@ -42,7 +42,7 @@ regex37_stage_token:
     LD A,(RL37_STAGE)
     CP 2
     LD A,TOK_RSEP
-    JP Z,lexer32_emit
+    JP Z,regex38_separator
     LD A,(RL36_KIND)
     JP lexer32_emit
 regex37_separator:
@@ -68,8 +68,7 @@ regex37_reuse_delimiter:
     LD (RL36_DEPTH+2),HL
     XOR A
     LD (RL36_PENDING),A
-    LD A,TOK_RSEP
-    JP lexer32_emit
+    JP regex38_separator
 regex37_escape:
     LD A,(RL37_STAGE)
     CP 2

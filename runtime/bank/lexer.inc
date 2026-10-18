@@ -52,6 +52,7 @@ lexer32_piece_start:
     JP NZ,quote32_next
     CALL source32_peek
     JP C,lexer32_eof
+lexer38_character:
     CP 39
     JP Z,quote32_open
     CP 34
@@ -77,6 +78,8 @@ lexer32_nonnumber:
     JP C,lexer32_word
     JP lexer32_operator
 lexer32_eof:
+    JP regex38_eof
+lexer38_plain_eof:
     LD A,(CC32_ERRNO)
     OR A
     JP NZ,parser32_sticky_error
@@ -566,6 +569,15 @@ lexer32_deref:
 lexer32_refgen:
     CALL source32_take
     CALL source32_peek
+    LD B,A
+    LD A,(RC38_ACTIVE_CLOSE)
+    OR A
+    JR Z,lexer38_reference
+    CP B
+    LD A,B
+    JP Z,lexer38_character
+lexer38_reference:
+    LD A,B
     CP 38
     LD A,TOK_REFGEN
     JP NZ,lexer32_emit

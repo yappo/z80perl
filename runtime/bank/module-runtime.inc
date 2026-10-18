@@ -44,10 +44,7 @@ module32_execution_mode:
     LD DE,40
     ADD HL,DE
     LD A,(HL)
-    AND 1
-    LD (X32_MODULE),A
-    LD (X32_WANT),A
-    XOR A
+    CALL eval38_execution_mode
 module32_mode_return:
     JP module32_runtime_return
 module32_return_boundary:
@@ -93,6 +90,9 @@ module32_drive:
 module32_drive_request:
     CALL module32_capture
     JP C,module32_drive_fail
+    CALL eval38_kind
+    JP C,module32_drive_fail
+    JP NZ,module38_eval_request
     CALL module32_inc_check
     JP C,module32_drive_fail
     OR A
@@ -101,6 +101,7 @@ module32_drive_request:
     JP C,module32_drive_fail
     CALL module32_inc_publish
     JP C,module32_drive_fail
+module38_enter_child:
     CALL machine32_enter
     JP C,module32_drive_fail
     CALL module32_map
@@ -108,6 +109,9 @@ module32_drive_request:
     LD (ML32_FRAME+33),A
     CALL module32_frame_write
     JP C,module32_drive_fail
+    CALL eval38_kind
+    JP C,module32_drive_fail
+    JP NZ,module38_eval_open
     LD HL,(ML32_FRAME+4)
     LD DE,(ML32_FRAME+6)
     CALL sv32_view
@@ -122,6 +126,7 @@ module32_drive_request:
     LD DE,40
     ADD HL,DE
     LD (HL),1
+module38_compile_child:
     CALL machine32_compile_new
     JP C,module32_drive_fail
     LD A,1
@@ -144,6 +149,15 @@ module32_drive_request:
     OR D
     OR E
     CALL NZ,namespace32_set
+    JP C,module32_drive_fail
+    CALL exec32_mapping
+    PUSH HL
+    CALL eval38_kind
+    POP HL
+    PUSH AF
+    CALL exec32_map
+    POP AF
+    CALL NZ,eval38_seed
     JP C,module32_drive_fail
 module32_drive_parse:
     CALL compiler32_parse
@@ -171,6 +185,9 @@ module32_drive_after_run:
     JP C,module32_drive_fail
     OR A
     JP Z,module32_drive_done
+    CALL eval38_kind
+    JP C,module32_drive_fail
+    JP NZ,module38_eval_complete
     LD HL,(M32_EXECUTION)
     LD DE,(M32_EXECUTION+2)
     CALL exec32_view
@@ -272,8 +289,14 @@ module32_drive_unwind:
     LD A,(ML32_ERROR)
     CP MM_E_MODULE_FALSE
     JR Z,module32_restore_false
+    LD A,(ML32_FRAME+32)
+    PUSH AF
     CALL machine32_restore
-    CALL exception32_require_rethrow
+    POP BC
+    JR C,module32_restored_error
+    LD A,B
+    OR A
+    CALL Z,exception32_require_rethrow
     CALL C,module32_message_failed
     CALL exception32_use_rethrow
     JR module32_restored_error
@@ -286,7 +309,7 @@ module32_no_child_restore:
     LD A,MM_E_UNSUPPORTED
     LD (ML32_ERROR),A
     CALL module32_frame_pop
-    CALL hook32_module_start
+    CALL module38_unwind_hook
     JP C,module32_drive_catch_failed
     OR A
     JP NZ,module32_drive_hook
@@ -364,6 +387,12 @@ module32_capture_ready:
     LD DE,(M32_EXECUTION+2)
     CALL exec32_view
     RET C
+    LD HL,VC_ITEM+16
+    LD DE,VC_ITEM+17
+    LD BC,20
+    LD (HL),0
+    LDIR
+    CALL eval38_capture
     LD HL,X32_REQUEST
     LD DE,VC_ITEM
     LD BC,4
@@ -387,6 +416,14 @@ module32_capture_ready:
     LDIR
     LD DE,ML32_FRAME+8
     LD BC,12
+    LDIR
+    LD HL,VC_ITEM+16
+    LD DE,ML32_FRAME+32
+    LD BC,1
+    LDIR
+    LD HL,VC_ITEM+20
+    LD DE,ML32_FRAME+40
+    LD BC,13
     LDIR
     LD HL,(ML32_FRAME+8)
     LD DE,(ML32_FRAME+10)
@@ -776,6 +813,15 @@ module32_caller_module_index:
     LD DE,(ML32_FRAMES+2)
     CALL vec_read
     JP C,module32_runtime_return
+    LD A,(VC_ITEM+32)
+    OR A
+    JR Z,module38_caller_require
+    LD HL,VC_ITEM+36
+    LD DE,ML32_CALL_EXEC
+    LD BC,4
+    LDIR
+    JP module32_caller_next
+module38_caller_require:
     LD HL,(ML32_CALL_DEPTH)
     LD DE,(ML32_CALL_DEPTH+2)
     LD A,H
@@ -1020,3 +1066,37 @@ module32_restore_use_pad:
     LD (X32_USE_ROOT_PAD+2),HL
     XOR A
     RET
+
+module38_eval_request:
+    JP module38_enter_child
+module38_eval_open:
+    CALL eval38_open
+    JP C,module32_drive_fail
+    LD HL,(M32_UNIT)
+    LD DE,(M32_UNIT+2)
+    CALL unit32_view
+    JP C,module32_drive_fail
+    LD DE,40
+    ADD HL,DE
+    LD (HL),3
+    JP module38_compile_child
+module38_eval_complete:
+    CALL eval38_complete
+    JP C,module32_drive_fail
+    CALL machine32_resume
+    JP module32_drive_after_run
+
+; A runtime die already invoked __DIE__ in the generated execution.
+; Crossing an eval boundary does not create require's additional diagnostic.
+module38_unwind_hook:
+    RET C
+    LD A,(ML32_FRAME+32)
+    OR A
+    JR Z,module38_unwind_hook_start
+    LD A,(ML32_CAUSE)
+    CP MM_E_DIE
+    JR NZ,module38_unwind_hook_start
+    XOR A
+    RET
+module38_unwind_hook_start:
+    JP hook32_module_start

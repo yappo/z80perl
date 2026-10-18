@@ -3,12 +3,12 @@ const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s??'—';
 const number=n=>Number.isFinite(n)?n.toLocaleString():'—',hex=(n,width=4)=>Number.isInteger(n)?'0x'+n.toString(16).toUpperCase().padStart(width,'0'):'—';
 const el=(tag,value,className)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(className)e.className=className;return e;};
 const worker=new Worker('./worker.js',{type:'module'}),encoder=new TextEncoder(),decoder=new TextDecoder();
-let followCurrentOp=false,lastFollowedOp=null,lastFollowedSource=null;
+let followCurrentOp=false,lastFollowedOp=null,lastFollowedSource=null,generatedSource=null;
 let metadata,ready=false,result=null,status='loading',job=0,selected=0,selectedOp=null,view={},recordUrl=null,sources=[{name:'case.pl',bytes:encoder.encode('print "hello Z80\\n";')}];
 const states={loading:'準備中',ready:'実行できます',running:'実行中',paused:'一時停止',normal:'正常終了',abnormal:'異常終了',timeout:'実行上限',stopped:'停止',error:'エラー','machine-fault':'機械エラー','halt-without-exit':'終了通知なしのHALT'};
 const phases=['入力を準備','解析中','解析完了','OP実行中','単位の実行完了'];
 const samples={hello:'print "hello Z80\\n";',steps:'my $n=0;while($n<3){print ++$n,"\\n";}',error:'my $n = ;',escape:'print "one\\ntwo\\n";',closures:'sub counter { my $n=0; return sub {++$n} } my $c=counter(); print $c->(), ":", $c->();',die:"die 'hello'"};
-const opNames = ['?', 'CONST', 'PRINT', 'PADSV', 'GVSV', 'DECLARE', 'SASSIGN', 'ADD', 'SUBTRACT', 'MULTIPLY', 'DIVIDE', 'POSITIVE', 'NEGATE', 'INC', 'DEC', 'ENTER', 'LEAVE', 'EQ', 'NE', 'LT', 'LE', 'GT', 'GE', 'COND_EXPR', 'NULL', 'WARN', 'DIE', 'CONCAT', 'INTERPOLATE', 'DISCARD', 'ENTERSUB', 'RETURN', 'LEAVESUB', 'ANONCODE', 'CALLREF', 'AND', 'OR', 'DOR', 'NOT', 'DEFINED', 'NCMP', 'SEQ', 'SNE', 'SLT', 'SLE', 'SGT', 'SGE', 'SCMP', 'SELECT', 'JOIN', 'AV', 'AELEM', 'ALAST', 'MARK', 'LIST', 'AVREF', 'LVALUE', 'STORE', 'LASSIGN', 'FREEZE', 'APUSH', 'APOP', 'DUP', 'SCALAR', 'WANTARRAY', 'LOOP_ENTER', 'ITER', 'LOOP_EXIT', 'LOOP_CONTROL', 'HV', 'HELEM', 'HVREF', 'KEYS', 'VALUES', 'EXISTS', 'DELETE', 'RV2SV', 'RV2AV', 'RV2HV', 'REFGEN', 'ANONAV', 'ANONHV', 'REF', 'AELEM_REF', 'HELEM_REF', 'CODEREF', 'EXISTS_REF', 'DELETE_REF', 'LENGTH', 'INDEX', 'SUBSTR', 'STRING_JOIN', 'LIST_ENTER', 'LIST_STEP', 'LIST_CAPTURE', 'DRAFT_IV', 'GLOB', 'BLESS', 'METHOD', 'CALLER', 'REQUIRE', 'ENTERTRY', 'LEAVETRY', 'PHASE', 'DO_CAPTURE', 'ENTERDO', 'LEAVEDO', 'ASLICE', 'HSLICE', 'LSLICE', 'SLICE_SOURCE', 'REPEAT', 'RANGE', 'FLIP', 'FLOP', 'BIT_AND', 'BIT_OR', 'BIT_XOR', 'COMPLEMENT', 'LEFT_SHIFT', 'RIGHT_SHIFT', 'ORD', 'CHR', 'VEC', 'SPRINTF', 'PACK', 'UNPACK', 'RV2CV', 'AMP_CALL', 'GOTO', 'GLOB_SLOT', 'DEFINED_CV', 'REGCOMP', 'MATCH', 'REGEX_VALUE', 'POS', 'SPLIT', 'SUBST', 'SUBSTCONT', 'TRANS'];
+const opNames = ['?', 'CONST', 'PRINT', 'PADSV', 'GVSV', 'DECLARE', 'SASSIGN', 'ADD', 'SUBTRACT', 'MULTIPLY', 'DIVIDE', 'POSITIVE', 'NEGATE', 'INC', 'DEC', 'ENTER', 'LEAVE', 'EQ', 'NE', 'LT', 'LE', 'GT', 'GE', 'COND_EXPR', 'NULL', 'WARN', 'DIE', 'CONCAT', 'INTERPOLATE', 'DISCARD', 'ENTERSUB', 'RETURN', 'LEAVESUB', 'ANONCODE', 'CALLREF', 'AND', 'OR', 'DOR', 'NOT', 'DEFINED', 'NCMP', 'SEQ', 'SNE', 'SLT', 'SLE', 'SGT', 'SGE', 'SCMP', 'SELECT', 'JOIN', 'AV', 'AELEM', 'ALAST', 'MARK', 'LIST', 'AVREF', 'LVALUE', 'STORE', 'LASSIGN', 'FREEZE', 'APUSH', 'APOP', 'DUP', 'SCALAR', 'WANTARRAY', 'LOOP_ENTER', 'ITER', 'LOOP_EXIT', 'LOOP_CONTROL', 'HV', 'HELEM', 'HVREF', 'KEYS', 'VALUES', 'EXISTS', 'DELETE', 'RV2SV', 'RV2AV', 'RV2HV', 'REFGEN', 'ANONAV', 'ANONHV', 'REF', 'AELEM_REF', 'HELEM_REF', 'CODEREF', 'EXISTS_REF', 'DELETE_REF', 'LENGTH', 'INDEX', 'SUBSTR', 'STRING_JOIN', 'LIST_ENTER', 'LIST_STEP', 'LIST_CAPTURE', 'DRAFT_IV', 'GLOB', 'BLESS', 'METHOD', 'CALLER', 'REQUIRE', 'ENTERTRY', 'LEAVETRY', 'PHASE', 'DO_CAPTURE', 'ENTERDO', 'LEAVEDO', 'ASLICE', 'HSLICE', 'LSLICE', 'SLICE_SOURCE', 'REPEAT', 'RANGE', 'FLIP', 'FLOP', 'BIT_AND', 'BIT_OR', 'BIT_XOR', 'COMPLEMENT', 'LEFT_SHIFT', 'RIGHT_SHIFT', 'ORD', 'CHR', 'VEC', 'SPRINTF', 'PACK', 'UNPACK', 'RV2CV', 'AMP_CALL', 'GOTO', 'GLOB_SLOT', 'DEFINED_CV', 'REGCOMP', 'MATCH', 'REGEX_VALUE', 'POS', 'SPLIT', 'SUBST', 'SUBSTCONT', 'TRANS', 'ENTEREVAL'];
 const opName=op=>opNames[op?.kind]??'?';
 const valueName=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB','REGEXP','CAPTURE','POS'];
 const spaceName={U32:'コンパイル単位',O32:'OP',V32:'SV',VC:'可変長vector',BF:'byteバッファ',B32:'変数の名前',FN32:'関数情報',T32:'ソース位置',X32:'実行文脈',CC32:'解析文脈'};
@@ -28,7 +28,8 @@ function controls(){
   $('export').disabled=!result;$('raw-read').disabled=!result;
   $('restore-file').disabled=!ready||active;
   for(const id of ['sample','source-select','source-name','source-kind','source-add','source-remove','source-files','ram-pages','max-tstates'])$(id).disabled=locked;
-  $('source').readOnly=locked;
+  $('source').readOnly=locked||!!generatedSource;
+  if(generatedSource)for(const id of ['source-name','source-kind','source-remove'])$(id).disabled=true;
   $('source-remove').disabled||=sources.length<2;
   text('status',states[status]??status);$('status-dot').className='status-dot '+status;
   text('status-detail',result?`${phases[result.phase]??'待機'} · ${number(result.tstates)} T-state`:ready?'image の検証が完了しました':'image を検証しています');
@@ -38,7 +39,7 @@ function controls(){
 function gutter(){
   const position=sourceLocation(result,sources);
   const area=$('source'),count=area.value.split('\n').length,start=Math.floor(area.scrollTop/24),lines=[];
-  for(let i=start;i<Math.min(count,start+30);i++)lines.push(el('span',i+1,position?.sourceIndex===selected&&position.line===i+1?'active-line':''));
+  for(let i=start;i<Math.min(count,start+30);i++)lines.push(el('span',i+1,(generatedSource?position?.unit===generatedSource.unit:position?.sourceIndex===selected)&&position.line===i+1?'active-line':''));
   const wrapper=el('div');wrapper.append(...lines);wrapper.style.transform=`translateY(${-area.scrollTop%24}px)`;$('line-numbers').replaceChildren(wrapper);
 }
 function followSource(){
@@ -48,7 +49,9 @@ function followSource(){
   const key=`${job}:${result.tstates}:${position.unit}:${position.line}`;
   if(key===lastFollowedSource)return;
   lastFollowedSource=key;
-  if(selected!==position.sourceIndex){selected=position.sourceIndex;sourceEditor();}
+  if(position.generated){
+    if(generatedSource?.unit!==position.unit)sourceEditor(position.generated);
+  }else if(generatedSource||selected!==position.sourceIndex){selected=position.sourceIndex;sourceEditor();}
   const area=$('source'),lines=area.value.split('\n');
   if(!position.line||position.line>lines.length){area.setSelectionRange(0,0);return;}
   const start=lines.slice(0,position.line-1).reduce((n,line)=>n+line.length+1,0);
@@ -56,17 +59,20 @@ function followSource(){
   area.setSelectionRange(start,start+lines[position.line-1].length);
   area.scrollTop=top<scrollTop?top:bottom>scrollTop+area.clientHeight?bottom-area.clientHeight:scrollTop;
 }
-function sourceEditor(){
+function sourceEditor(generated=null){
+  generatedSource=generated;
   $('source-select').replaceChildren(...sources.map((s,i)=>{const o=el('option',`${i+1}. ${s.name}`);o.value=i;return o;}));$('source-select').value=selected;
-  $('source-kind').value=sources[selected].kind??'run';$('source-name').value=sources[selected].name;$('source').value=decoder.decode(sources[selected].bytes);$('source').scrollTop=0;sourceInfo();
+  const display=generatedSource??sources[selected];
+  if(generatedSource){const option=el('option',generatedSource.name+' · 生成されたソース');option.value='generated';$('source-select').append(option);$('source-select').value='generated';}
+  $('source-kind').value=display.kind??'run';$('source-name').value=display.name;$('source').value=generatedSource?generatedSource.text:decoder.decode(display.bytes);$('source').scrollTop=0;sourceInfo();
 }
-function sourceInfo(){text('source-size',`${number(sources[selected].bytes.length)} bytes · 全 ${number(sources.reduce((n,s)=>n+s.bytes.length,0))} bytes / ${sources.length} 入力`);gutter();controls();}
+function sourceInfo(){text('source-size',`${generatedSource?'生成ソース（読取り専用）'+(generatedSource.truncated?'・表示は先頭64 KiBまで':'')+' · ':''}${number(generatedSource?.length??sources[selected].bytes.length)} bytes · 全 ${number(sources.reduce((n,s)=>n+s.bytes.length,0))} bytes / ${sources.length} 入力`);gutter();controls();}
 function invalidate(){followCurrentOp=false;lastFollowedOp=null;lastFollowedSource=null;result=null;status='ready';selectedOp=null;view={};clearError();render();}
 $('source').addEventListener('input',()=>{sources[selected].bytes=encoder.encode($('source').value);invalidate();sourceInfo();});
 $('source').addEventListener('scroll',gutter);
 $('source-kind').addEventListener('change',()=>{sources[selected].kind=$('source-kind').value;invalidate();sourceInfo();});
 $('source-name').addEventListener('input',()=>{sources[selected].name=$('source-name').value;$('source-select').options[selected].textContent=`${selected+1}. ${sources[selected].name}`;invalidate();});
-$('source-select').addEventListener('change',()=>{selected=Number($('source-select').value);sourceEditor();});
+$('source-select').addEventListener('change',()=>{if($('source-select').value==='generated')return;selected=Number($('source-select').value);sourceEditor();});
 $('source-add').addEventListener('click',()=>{sources.push({name:`source-${sources.length+1}.pl`,bytes:new Uint8Array()});selected=sources.length-1;invalidate();sourceEditor();});
 $('source-remove').addEventListener('click',()=>{if(sources.length<2)return;sources.splice(selected,1);selected=Math.min(selected,sources.length-1);invalidate();sourceEditor();});
 $('source-files').addEventListener('change',async()=>{try{const list=await Promise.all([...$('source-files').files].map(async f=>({name:f.name,bytes:new Uint8Array(await f.arrayBuffer())})));sources.push(...list);selected=sources.length-1;invalidate();sourceEditor();$('source-files').value='';}catch(e){showError(e.message);}});
@@ -161,8 +167,8 @@ $('close-record').addEventListener('click',()=>$('record-dialog').close());
 $('copy-record').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('record-json').value);text('copy-status','コピーしました。');}catch{$('record-json').focus();$('record-json').select();text('copy-status','選択したJSONをコピーしてください。');}});
 worker.onmessage=({data})=>{
   if(data.type==='ready'){metadata=data.metadata;ready=true;status='ready';text('stage-label','ABI '+metadata.abi);text('stage-description','バンク付き実行環境');text('build-label',`Perl ${metadata.perl} · ${metadata.imageSha256.slice(0,12)}`);
-    samples.integration=metadata.integrationExample;samples.list=metadata.example;samples.listSyntax=metadata.listSyntaxExample;samples.packages=metadata.packageExample;samples.symbols=metadata.symbolsExample;samples.objects=metadata.objectExample;samples.exceptions=metadata.exceptionExample;samples.phases=metadata.phaseExample;samples.diagnostics=metadata.diagnosticsExample;samples.basicSyntax=metadata.basicSyntaxExample;samples.bytes=metadata.byteOperationsExample;samples.symbolForwarding=metadata.symbolForwardingExample;samples.inheritance=metadata.inheritanceExample;samples.autoloadDestroy=metadata.autoloadDestroyExample;samples.regex=metadata.regexExample;samples.stringMatching=metadata.stringMatchingExample;
-    for(const [key,name] of [['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ'],['packages','package と our'],['symbols','CODE登録とlocal'],['objects','オブジェクトとメソッド'],['modules','複数モジュールとimport'],['accessors','モジュールからアクセサを生成'],['exceptions','例外を捕捉して継続'],['phases','初期化から終了まで'],['diagnostics','呼出元と診断フック'],['basicSyntax','for・do・スライス・範囲・繰り返し'],['bytes','ビット演算とバイト列'],['symbolForwarding','シンボル表と関数への転送'],['inheritance','継承と共通メソッド'],['autoloadDestroy','AUTOLOADとDESTROY'],['regex','正規表現と捕捉'],['stringMatching','置換・分割・連続照合']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
+    samples.integration=metadata.integrationExample;samples.list=metadata.example;samples.listSyntax=metadata.listSyntaxExample;samples.packages=metadata.packageExample;samples.symbols=metadata.symbolsExample;samples.objects=metadata.objectExample;samples.exceptions=metadata.exceptionExample;samples.phases=metadata.phaseExample;samples.diagnostics=metadata.diagnosticsExample;samples.basicSyntax=metadata.basicSyntaxExample;samples.bytes=metadata.byteOperationsExample;samples.symbolForwarding=metadata.symbolForwardingExample;samples.inheritance=metadata.inheritanceExample;samples.autoloadDestroy=metadata.autoloadDestroyExample;samples.regex=metadata.regexExample;samples.stringMatching=metadata.stringMatchingExample;samples.dynamicCode=metadata.dynamicCodeExample;
+    for(const [key,name] of [['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ'],['packages','package と our'],['symbols','CODE登録とlocal'],['objects','オブジェクトとメソッド'],['modules','複数モジュールとimport'],['accessors','モジュールからアクセサを生成'],['exceptions','例外を捕捉して継続'],['phases','初期化から終了まで'],['diagnostics','呼出元と診断フック'],['basicSyntax','for・do・スライス・範囲・繰り返し'],['bytes','ビット演算とバイト列'],['symbolForwarding','シンボル表と関数への転送'],['inheritance','継承と共通メソッド'],['autoloadDestroy','AUTOLOADとDESTROY'],['regex','正規表現と捕捉'],['stringMatching','置換・分割・連続照合'],['dynamicCode','文字列evalと動的コード']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
   if(data.job!==job)return;
   if(data.type==='snapshot'){result=data.result;status=result.status;render();}
   else if(data.type==='restored'){sources=data.sources;selected=0;$('ram-pages').value=data.ramPages;$('max-tstates').value=data.maxTstates;sourceEditor();}

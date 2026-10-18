@@ -5,6 +5,9 @@ export function sourceLocation(result,sources){
   const parsing=result.phase===1||result.phase===2;
   const position=parsing?result.compiler:result.activeOp;
   if(!position)return null;
+  const generated=result.generatedSource;
+  if(generated?.unit===position.unit)return {sourceIndex:null,unit:position.unit,name:generated.name,generated,
+    line:Number.isInteger(position.line)&&position.line>0?position.line:null,kind:parsing?'解析':'実行'};
   const association=result.input.associations.find(a=>a.unitId===position.unit);
   if(!association)return null;
   const ordered=sources.map((s,index)=>({kind:s.kind??'run',index}));

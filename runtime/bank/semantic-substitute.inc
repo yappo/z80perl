@@ -16,6 +16,7 @@ semantic32_substitute:
     LD A,138
     CALL semantic32_reference_append
     RET C
+semantic38_substitute_ready:
     LD HL,CC32_SEM
     LD DE,CC37_REPLACEMENT
     LD BC,4

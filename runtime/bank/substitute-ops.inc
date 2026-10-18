@@ -417,6 +417,21 @@ run37_substitute_continue:
     RET C
     LD (X32_RESULT),HL
     LD (X32_RESULT+2),DE
+    ; Freeze each result before the next match mutates the same lvalue.
+    XOR A
+    CALL alias32_resolve
+    RET C
+    CALL scalar32_string
+    RET C
+    PUSH DE
+    PUSH HL
+    LD HL,X32_RESULT
+    CALL sv32_clear_owner
+    POP HL
+    POP DE
+    RET C
+    LD (X32_RESULT),HL
+    LD (X32_RESULT+2),DE
     CALL substitute37_piece
     RET C
     LD HL,X32_RESULT

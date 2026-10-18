@@ -2,9 +2,9 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M36をmainの`be2b4bd`へコミットし、M37の置換・分割・連続照合を実装しました。M37は実装・検証を完了して成果確認待ちです。標準入口はABI45です。** [M37の対応範囲](docs/m37-string-matching.md)、[実施記録](docs/development/m37.md)、[現行仕様・進行状態](docs/current-status.md)を参照してください。
+**M37をmainの`f461de5`へコミットし、M38の文字列evalと動的コード生成の実装・検証を完了しました。M38は成果確認待ちです。標準入口はABI46です。** [M38の対応範囲](docs/m38-string-eval.md)、[実施記録](docs/development/m38.md)、[現行仕様・進行状態](docs/current-status.md)を参照してください。
 
-Webサンプル「置換・分割・連続照合」で[M37の公開例](examples/m37/string-matching.pl)を試せます。
+Webサンプル「文字列evalと動的コード」で[M38の公開例](examples/m38/dynamic-code.pl)を試せます。
 
 my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。将来の対象は **Class::Accessor::Lite 0.08（C::A::L）**。原本はまだ動かない。M22では`(undef, my @properties)=@_`などのリスト構文を追加した。M23では名前空間とourを追加した。M24では文字列名へのCODE登録・更新とlocalを追加した。M25を`aedc9f0`へコミットし、[M26のモジュール読込み](docs/m26-modules.md)を追加した。strict/warningsは後段の目標。
 

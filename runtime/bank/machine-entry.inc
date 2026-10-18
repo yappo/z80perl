@@ -205,7 +205,7 @@ machine32_compile_finish:
     CALL exec32_map
     LD HL,(M32_UNIT)
     LD DE,(M32_UNIT+2)
-    JP unit32_drop_source
+    JP eval38_drop_source
 machine32_execute:
     LD HL,(M32_COMPILER)
     LD DE,(M32_COMPILER+2)

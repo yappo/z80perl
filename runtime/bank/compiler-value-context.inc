@@ -93,6 +93,8 @@ context32_next:
     JP Z,context32_flags
     CP 105
     JP Z,context32_do
+    CP 140
+    JP Z,context32_call
     CP 101
     JP Z,context32_call
     CP 98

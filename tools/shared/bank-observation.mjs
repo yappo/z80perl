@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Bounded, read-only display of ABI 44. A CPU pause can interrupt a four-byte
+// Bounded, read-only display of ABI 46. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;
@@ -99,6 +99,12 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
   const activeOp=machine.phase!==1&&machine.phase!==2&&x&&u32(x.bytes,8)?readOp(u32(x.bytes,8),u32(x.bytes)):null;
   const focus=followOp?activeOp:null;
   const selectedId=focus?.unit??unitId??activeOp?.unit??roots.M32_UNIT;
+  const sourceUnitId=(machine.phase===1||machine.phase===2)?roots.M32_UNIT:activeOp?.unit;
+  const generatedSource=sourceUnitId?attempt(()=>{
+    const unit=record('U32',sourceUnitId);if(!unit||!(unit.bytes[40]&2))return null;
+    const name=buffer(u32(unit.bytes,28)),data=buffer(u32(unit.bytes,24),0,65536);
+    return name&&data?{unit:sourceUnitId,name:text(name.bytes),text:text(data.bytes),length:data.length,truncated:data.truncated}:null;
+  }):null;
   const selectedRecord=initialized&&selectedId?record('U32',selectedId):null;
   const modulePage=initialized&&s.M32_MODULE_PAGE!==undefined?u16(resident(s.M32_MODULE_PAGE,2)):0;
   const modules=modulePage?attempt(()=>{const b=view.read(modulePage,0,48),catalogueId=u32(b),r=record('V32',catalogueId),v=r?vector(u32(r.bytes,8)):null;return {page:modulePage,catalogueId,frames:vector(u32(b,4)),resultId:u32(b,12),error:b[17],diagnosticWritten:!!b[18],entries:(v?.rows??[]).map(row=>{const x=Uint8Array.from(row),name=buffer(u32(x)),sv=record('V32',u32(x,4)),source=sv?buffer(u32(sv.bytes,8)):null;return {name:name?text(name.bytes):'?',sourceId:sv?u32(sv.bytes,8):null,length:source?.length??null};}),truncated:v?.truncated??false};}):null;
@@ -173,7 +179,7 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
       vectorUsedBytes:rows.reduce((n,v)=>n+(v.items?.length??0)*(v.items?.width??0),0),
       vectorCapacityBytes:rows.reduce((n,v)=>n+(v.items?.capacity??0)*(v.items?.width??0),0)};
   });
-  return {initialized,roots,modules,destructors,regex,units,selectedUnit,activeOp,ops,values,functions,namespaces,buffers,vectors,valueKinds,execution,compiler,
+  return {initialized,roots,modules,destructors,regex,units,selectedUnit,activeOp,generatedSource,ops,values,functions,namespaces,buffers,vectors,valueKinds,execution,compiler,
     issues:[...view.issues],observationBudget:view.stats(),rawMemory,
     pc:locateCode(image,memory,state.registers.pc),
     windows:memory.mapping.map((page,i)=>({address:i*4096,page,bytes:[...memory.peekPhysical(page,0,16)]})),

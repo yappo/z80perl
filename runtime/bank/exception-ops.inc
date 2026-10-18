@@ -105,6 +105,9 @@ exception37_old_kind:
     LD A,6
 exception32_kind_ready:
     LD (VC_ITEM+60),A
+    LD A,(X32_OP)
+    CP 140
+    CALL Z,eval38_caller_frame
     XOR A
     LD (VC_ITEM+62),A
     LD HL,(X32_CALLS)

@@ -148,6 +148,14 @@ quote32_escape:
     CALL source32_take
     JP C,source32_lexical_error
     LD (CC32_LEX_CHAR),A
+    LD B,A
+    LD A,(RC38_ACTIVE_CLOSE)
+    OR A
+    JR Z,quote38_regular_escape
+    CP B
+    LD A,B
+    JP Z,quote32_append
+quote38_regular_escape:
     LD A,(CC32_LEX_QUOTE)
     CP 1
     JR Z,quote32_double_escape
