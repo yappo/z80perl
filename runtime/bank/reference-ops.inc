@@ -151,6 +151,8 @@ run32_deref_container:
     JP run32_hash_enumerate
 run32_deref_scalar:
     LD A,(HL)
+    CP V32_POS
+    JP Z,run32_avref_push
     CP V32_CAPTURE
     JP Z,run32_avref_push
     CP V32_SUBSTR

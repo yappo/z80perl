@@ -315,6 +315,9 @@ call32_pack_nonempty:
     JP run32_pack
 ; Call OP flags: scalar0, void1, inherit2, list3, list-or-void4.
 call32_context:
+    LD A,(X32_OP)
+    CP 137
+    JR Z,call32_context_scalar
     LD A,(X32_OP+2)
     OR A
     JR Z,call32_context_scalar
@@ -510,6 +513,8 @@ call32_restore:
     LD DE,X32_CALL_CACHE
     LD BC,64
     LDIR
+    CALL substitute37_restore
+    RET C
     CALL hook32_restore
     RET C
     CALL exception32_restore

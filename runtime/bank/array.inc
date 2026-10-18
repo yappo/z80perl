@@ -64,6 +64,10 @@ av32_load:
     LD (A32_VECTOR),HL
     LD (A32_VECTOR+2),DE
     POP HL
+    INC HL
+    BIT 6,(HL)
+    DEC HL
+    JP NZ,regex37_array_view
     XOR A
     RET
 av32_mutable:

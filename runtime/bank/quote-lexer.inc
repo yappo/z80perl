@@ -49,6 +49,9 @@ quote32_next:
     CALL lexer32_clear
     JP C,parser32_failed
 quote32_scan:
+    LD A,(RL36_ACTIVE)
+    OR A
+    JP NZ,regexlex36_scan
     CALL source32_peek
     JP C,source32_lexical_error
     CALL quote32_bulk
@@ -61,7 +64,7 @@ quote32_scan:
     JR NZ,quote32_take
     LD A,(CC32_LEX_CHAR)
     CP 64
-    JP Z,lexer32_unsupported
+    JP Z,quote32_variable
     CP 36
     JP Z,quote32_variable
 quote32_take:
@@ -209,6 +212,12 @@ quote32_variable:
     CALL quote32_has_bytes
     JP NZ,quote32_string
     CALL source32_take
+    CP 64
+    LD A,TOK_VAR
+    JR NZ,quote37_scalar
+    LD A,TOK_AVAR
+quote37_scalar:
+    LD (CC32_LEX_KIND),A
     XOR A
     LD (CC32_LEX_INTERP),A
     CALL source32_peek
@@ -221,12 +230,24 @@ quote32_variable:
     CALL source32_peek
     JP C,source32_lexical_error
 quote32_variable_first:
+    CP 34
+    JR Z,quote37_special
+    CP 38
+    JR Z,quote37_special
+    CP 39
+    JR Z,quote37_special
+    CP 96
+    JR Z,quote37_special
+    CP 43
+    JR Z,quote37_special
+    CP 45
+    JR Z,quote37_special
     CP 64
     JR NZ,quote32_regular_name
+quote37_special:
     CALL lexer32_clear
     RET C
     CALL source32_take
-    LD A,64
     CALL lexer32_append
     RET C
     JR quote32_variable_scanned
@@ -259,8 +280,6 @@ quote32_variable_unbraced:
     JP Z,lexer32_unsupported
     CP 123
     JP Z,lexer32_unsupported
-    CP 39
-    JP Z,lexer32_unsupported
     CP 58
     JR Z,quote32_variable_colon
     CP 45
@@ -274,7 +293,7 @@ quote32_variable_colon:
     CP 58
     JP Z,lexer32_unsupported
 quote32_variable_done:
-    LD A,TOK_VAR
+    LD A,(CC32_LEX_KIND)
     JP lexer32_name_token
 quote32_qw_open:
     CALL lexer32_space

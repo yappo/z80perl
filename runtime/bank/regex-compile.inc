@@ -558,6 +558,9 @@ regex36_escape:
     JP Z,regex36_hex
     CP 48
     JP Z,regex36_nul_escape
+    LD C,19
+    CP 71
+    JP Z,regex36_atom_emit
     LD C,6
     CP 65
     JP Z,regex36_atom_emit

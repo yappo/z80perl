@@ -23,7 +23,27 @@ RM36_FRAME EQU 0xC120
 RM36_BYTE EQU 0xC140
 RM36_MODE EQU 0xC141
 RM36_WORD EQU 0xC142
+; External parameters are copied before any callback can run. The local
+; copy belongs to this matcher invocation and survives alternative retries.
+R37_FROM EQU 0xEEB0
+R37_GPOS EQU 0xEEB4
+R37_SKIP EQU 0xEEB8
+RM37_FROM EQU 0xC150
+RM37_GPOS EQU 0xC154
+RM37_SKIP EQU 0xC158
 regex36_match:
+    PUSH HL
+    PUSH DE
+    LD HL,0
+    LD (R37_FROM),HL
+    LD (R37_FROM+2),HL
+    LD (R37_GPOS),HL
+    LD (R37_GPOS+2),HL
+    XOR A
+    LD (R37_SKIP),A
+    POP DE
+    POP HL
+regex37_match:
     PUSH IX
     PUSH IY
     PUSH DE
@@ -54,6 +74,14 @@ regex36_match:
     LD DE,0xC001
     LD BC,0x15F
     LD (HL),0
+    LDIR
+    LD HL,R37_FROM
+    LD DE,RM37_FROM
+    LD BC,9
+    LDIR
+    LD HL,R37_FROM
+    LD DE,RM36_START
+    LD BC,4
     LDIR
     POP HL
     LD (R36_PAGE),HL
@@ -100,6 +128,14 @@ regex36_match:
     CALL match36_first
     JP C,match36_done
 match36_attempt:
+    LD HL,(R36_SOURCE+8)
+    LD DE,(RM36_START)
+    OR A
+    SBC HL,DE
+    LD HL,(R36_SOURCE+10)
+    LD DE,(RM36_START+2)
+    SBC HL,DE
+    JP C,match36_done_ok
     CALL match36_find_candidate
     JP C,match36_done
     OR A
@@ -508,6 +544,19 @@ match36_found_start:
     LD (RM36_CAP+2),DE
     JP match36_loop
 match36_matched:
+    LD A,(RM37_SKIP)
+    OR A
+    JR Z,match37_accept
+    LD HL,(R36_POS)
+    LD DE,(RM37_FROM)
+    OR A
+    SBC HL,DE
+    JR NZ,match37_accept
+    LD HL,(R36_POS+2)
+    LD DE,(RM37_FROM+2)
+    SBC HL,DE
+    JP Z,match36_fail
+match37_accept:
     LD BC,8
     CALL vec_new
     JP C,match36_done
@@ -676,8 +725,21 @@ match36_no_page:
 ; Read subject byte; SEEN distinguishes end from an embedded NUL.
 match36_peek:
     JP regex36_raw
+match37_gpos:
+    LD HL,(R36_POS)
+    LD DE,(RM37_GPOS)
+    OR A
+    SBC HL,DE
+    JP NZ,match36_false
+    LD HL,(R36_POS+2)
+    LD DE,(RM37_GPOS+2)
+    SBC HL,DE
+    JP NZ,match36_false
+    JP match36_true
 match36_atom:
     LD A,(RM36_NODE)
+    CP 19
+    JP Z,match37_gpos
     CP 4
     JP Z,match36_bol
     CP 5

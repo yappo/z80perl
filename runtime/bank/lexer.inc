@@ -351,6 +351,10 @@ lexer32_keyword_regular:
     LD A,C
     JP lexer32_emit
 lexer32_keyword_ordinary:
+    CP TOK_TSTART
+    JP Z,regexlex36_keyword
+    CP TOK_SSTART
+    JP Z,regexlex36_keyword
     CP TOK_MSTART
     JP Z,regexlex36_keyword
     CP TOK_QRSTART
@@ -467,6 +471,18 @@ lexer32_sigil:
     JR Z,lexer32_deref
     CP 123
     JR Z,lexer32_deref
+    CP 38
+    JP Z,lexer32_exception_name
+    CP 39
+    JP Z,lexer32_exception_name
+    CP 96
+    JP Z,lexer32_exception_name
+    CP 43
+    JP Z,regex37_offset_name
+    CP 45
+    JP Z,regex37_offset_name
+    CP 34
+    JP Z,lexer32_exception_name
     CP 46
     JP Z,lexer32_exception_name
     CP 64
@@ -482,6 +498,10 @@ lexer32_sigil:
     CALL source32_peek
     JP C,source32_lexical_error
 lexer32_named_variable:
+    CP 43
+    JP Z,regex37_offset_name
+    CP 45
+    JP Z,regex37_offset_name
     CP 48
     JR C,lexer32_variable_identifier
     CP 58
@@ -494,6 +514,7 @@ lexer32_variable_identifier:
 lexer32_variable_scan:
     CALL lexer32_scan_word
     JP C,parser32_failed
+lexer32_variable_classify:
     LD A,(CC32_LEX_KIND)
     CP TOK_AVAR
     JR Z,lexer32_slice_variable
@@ -614,6 +635,8 @@ lexer32_brace_emit:
     POP AF
     JP lexer32_emit
 lexer32_paren_keywords:
+    DB TOK_SPLIT,TOK_SPLITP
+    DB TOK_POS,TOK_POSP
     DB TOK_ORD,TOK_ORDP,TOK_CHR,TOK_CHRP,TOK_VEC,TOK_VECP
     DB TOK_SPRINTF,TOK_SPRINTFP,TOK_PACK,TOK_PACKP,TOK_UNPACK,TOK_UNPACKP
     DB TOK_BLESS,TOK_BLESSP,TOK_CALLER,TOK_CALLERP
@@ -633,6 +656,11 @@ lexer32_hopen_contexts:
 lexer32_hopen_contexts_end:
 
 lexer32_keywords:
+    DB 5,TOK_SPLIT,"split"
+    DB 3,TOK_POS,"pos"
+    DB 2,TOK_TSTART,"tr"
+    DB 1,TOK_TSTART,"y"
+    DB 1,TOK_SSTART,"s"
     DB 1,TOK_MSTART,"m"
     DB 2,TOK_QRSTART,"qr"
     DB 4,TOK_GOTO,"goto"
@@ -1090,3 +1118,11 @@ lexer32_assign_aor:
     JP C,parser32_failed
     LD A,TOK_AOR
     JP lexer32_emit
+
+regex37_offset_name:
+    CALL lexer32_clear
+    RET C
+    CALL source32_take
+    CALL lexer32_append
+    RET C
+    JP lexer32_variable_classify

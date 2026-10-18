@@ -174,6 +174,9 @@ substr32_inplace_commit:
     RET C
     INC HL
     LD (HL),0
+    INC HL
+    INC HL
+    LD (HL),0
 substr32_flat_publish:
     LD HL,(AW32_DEST)
     LD DE,(AW32_DEST+2)

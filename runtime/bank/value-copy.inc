@@ -103,6 +103,12 @@ sv32_copy_into:
     LD BC,16
     LDIR
     POP HL
+    PUSH HL
+    INC HL
+    INC HL
+    INC HL
+    LD (HL),0
+    POP HL
     RET
 sv32_assign:
     LD (V32_DEST_ID),HL
@@ -115,10 +121,28 @@ sv32_assign:
     JR NZ,sv32_assign_readonly
     CALL inheritance34_mutating
     LD A,(HL)
+    CP V32_POS
+    JP Z,pos37_write
     CP V32_SUBSTR
     JP Z,substr32_write
     CALL sv32_scalar_tag
     RET C
+    PUSH HL
+    LD HL,(V32_DEST_ID)
+    LD DE,(V32_SOURCE_ID)
+    OR A
+    SBC HL,DE
+    LD B,H
+    LD C,L
+    LD HL,(V32_DEST_ID+2)
+    LD DE,(V32_SOURCE_ID+2)
+    SBC HL,DE
+    LD A,H
+    OR L
+    OR B
+    OR C
+    POP HL
+    JP Z,sv37_self_assign
     LD DE,V32_OLD_CACHE
     LD BC,24
     LDIR
@@ -146,4 +170,10 @@ sv32_assign:
 sv32_assign_readonly:
     LD A,V32_E_READONLY
     SCF
+    RET
+
+sv37_self_assign:
+    LD HL,(V32_DEST_ID)
+    LD DE,(V32_DEST_ID+2)
+    XOR A
     RET

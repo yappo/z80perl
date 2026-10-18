@@ -25,7 +25,7 @@ for(const [name,code,label,phase,mode] of snapshots)test('M36 saves and resumes 
 for(const [name,code,pc,space] of [
  ['program','my $p="a";print "a" =~ $p;','REGEX36_COMPILE','VC_NAMESPACE'],
  ['regex-value','my $p="a";print "a" =~ $p;','REGEX36_NEW','V32_NAMESPACE'],
- ['arena','print "a" =~ /a/;','REGEX36_MATCH','VC_NAMESPACE'],
+ ['arena','print "a" =~ /a/;','REGEX37_MATCH','VC_NAMESPACE'],
  ['result','print "a" =~ /a/;','MATCH36_MATCHED','VC_NAMESPACE'],
  ['capture-state','print "a" =~ /(a)/;','REGEX36_PUBLISH','V32_NAMESPACE'],
  ['qr-object','my $r=qr/a/;print "a" =~ $r;','REGEX36_QR_OBJECT','V32_NAMESPACE'],

@@ -238,7 +238,10 @@ run32_update_write:
     LD A,(HL)
     AND 48
     LD (HL),A
-    LD DE,7
+    INC HL
+    INC HL
+    LD (HL),0
+    LD DE,5
     ADD HL,DE
     LD (HL),C
     INC HL

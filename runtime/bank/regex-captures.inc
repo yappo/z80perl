@@ -42,6 +42,11 @@ regex36_number_start:
     JP NZ,regex36_not_number
     CALL regex36_key_byte
     RET C
+    CALL regex37_scalar_key
+    RET C
+    OR A
+    RET NZ
+    LD A,(RG36_DIGIT)
     CP 49
     JP C,regex36_not_number
     CP 58
@@ -154,7 +159,16 @@ regex36_global_mode:
     CALL regex36_number_key
     RET C
     OR A
+    JR NZ,quote37_global_magic
+    CALL quote37_separator_key
+    RET C
+    OR A
+    JR NZ,quote37_global_magic
+    CALL regex37_array_key
+    RET C
+    OR A
     RET Z
+quote37_global_magic:
     LD A,2
     LD (GS32_MODE),A
     XOR A
@@ -190,31 +204,28 @@ regex36_capture_read:
 regex36_capture_value:
     LD HL,(L32_VIEW)
     CALL sv32_payload_id
-    INC HL
-    LD A,H
-    OR L
-    JR NZ,regex36_capture_index2
-    INC DE
-regex36_capture_index2:
-    INC HL
-    LD A,H
-    OR L
-    JR NZ,regex36_capture_index_ready
-    INC DE
-regex36_capture_index_ready:
+    ; Ordinary capture n is slot 6+n; negative selectors name metadata.
     LD A,D
-    OR E
-    OR H
-    OR L
-    JP Z,alias32_read_absent
-    ; FFFFFFFF and FFFFFFFE must not wrap to metadata slots.
-    LD A,D
-    OR E
-    OR H
-    JR NZ,regex36_capture_get
+    AND E
+    AND H
+    INC A
+    JR NZ,regex37_capture_number
     LD A,L
-    CP 3
-    JP C,alias32_read_absent
+    CP 255
+    LD HL,4
+    JR Z,regex37_capture_meta
+    CP 254
+    LD HL,5
+    JR Z,regex37_capture_meta
+    JP alias32_read_absent
+regex37_capture_number:
+    LD BC,6
+    ADD HL,BC
+    JR NC,regex36_capture_get
+    INC DE
+    JR regex36_capture_get
+regex37_capture_meta:
+    LD DE,0
 regex36_capture_get:
     LD (A32_INDEX),HL
     LD (A32_INDEX+2),DE
@@ -304,6 +315,8 @@ regex36_publish:
     LD DE,(X32_LEFT+2)
     CALL regex36_state_append
     JP C,regex36_publish_error
+    CALL regex37_metadata
+    JP C,regex36_publish_error
     LD HL,(RX36_MATCH)
     LD DE,(RX36_MATCH+2)
     CALL vec_length
@@ -334,6 +347,8 @@ regex36_publish_next:
     LD DE,(RX36_LENGTH+2)
     SBC HL,DE
     JR C,regex36_publish_next
+    CALL regex37_repeated_publish
+    JP NZ,regex37_replace_state
     ; Transfer the previous shared state into the save stack atomically
     ; with respect to resource failure. The old state is intact on failure.
     LD HL,(X32_LOCALS)
@@ -364,6 +379,7 @@ regex36_publish_save:
     LD DE,(X32_LOCALS+2)
     CALL vec_append
     JP C,regex36_publish_error
+regex37_transfer_state:
     LD HL,RX36_NEW_STATE
     LD DE,RG36_STATE
     LD BC,4
@@ -699,3 +715,28 @@ fold36_print_prototype_name:
     CALL sv32_release
     POP AF
     RET
+
+; An internal /g loop needs one enclosing-scope save, not one save per match.
+; The flag is in the execution copy of MATCH, never in the immutable OP.
+regex37_repeated_publish:
+    LD A,(X32_OP)
+    CP 138
+    JR Z,regex37_publish_repeat
+    CP 133
+    JR NZ,regex37_publish_first
+    LD HL,X32_OP+2
+    BIT 7,(HL)
+    JR NZ,regex37_publish_repeat
+    SET 7,(HL)
+regex37_publish_first:
+    XOR A
+    RET
+regex37_publish_repeat:
+    LD A,1
+    OR A
+    RET
+regex37_replace_state:
+    LD HL,RG36_STATE
+    CALL sv32_clear_owner
+    JP C,regex36_publish_error
+    JP regex37_transfer_state

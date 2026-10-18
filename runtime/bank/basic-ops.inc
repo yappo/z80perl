@@ -39,8 +39,11 @@ do32_return:
     RET
 do32_return_frame:
     LD A,(VC_ITEM+60)
+    CP 7
+    JR Z,substitute37_return_frame
     CP 6
     JP NZ,run32_leavesub
+substitute37_return_frame:
     LD HL,X32_EXTRA
     CALL sv32_clear_owner
     RET C
@@ -104,6 +107,8 @@ caller32_real_next:
     CALL vec_read
     RET C
     LD A,(VC_ITEM+60)
+    CP 7
+    JR Z,caller32_real_next
     CP 6
     JR Z,caller32_real_next
     LD HL,(CR32_DEPTH)

@@ -1,0 +1,150 @@
+; tr lists are literal text. Decode and validate them while compiling, then
+; retain one readonly 512-byte map instead of evaluating the lists at runtime.
+semantic32_translate:
+    LD HL,4
+    CALL compile32_rhs
+    RET C
+    LD A,(CC32_FRAME+4)
+    LD (CC37_SUBST_FLAGS),A
+    LD HL,3
+    CALL semantic37_translate_literal
+    RET C
+    LD (TR37_INPUT+8),HL
+    LD (TR37_INPUT+10),DE
+    LD HL,1
+    CALL semantic37_translate_literal
+    RET C
+    LD (TR37_INPUT),HL
+    LD (TR37_INPUT+2),DE
+    LD (TR37_INPUT+4),HL
+    LD (TR37_INPUT+6),DE
+    LD A,(CC37_SUBST_FLAGS)
+    LD (TR37_INPUT+12),A
+    LD A,1
+    LD (TR37_INPUT+13),A
+    CALL translate37_bytes
+    RET C
+    CALL semantic37_translate_constant
+    RET C
+    LD A,(TR37_IDENTITY_OUT)
+    LD B,A
+    LD A,(CC37_SUBST_FLAGS)
+    OR B
+    LD (CC37_SUBST_FLAGS),A
+    CALL symbol32_default
+    RET C
+    LD A,139
+    CALL semantic32_setup
+    LD A,1
+    LD (CC32_NODE+2),A
+    LD HL,CC32_SYMBOL_BINDING
+    LD DE,CC32_NODE+16
+    LD BC,4
+    LDIR
+    LD A,(CC37_SUBST_FLAGS)
+    LD (CC32_NODE+24),A
+    JP semantic32_append
+semantic37_translate_literal:
+    CALL semantic32_rhs
+    RET C
+    LD HL,(CC32_SEM+12)
+    LD DE,(CC32_SEM+14)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,semantic37_translate_empty
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL op32_view
+    RET C
+    LD A,(HL)
+    CP 1
+    JP NZ,semantic32_syntax
+    LD DE,16
+    ADD HL,DE
+    JP named32_read_id
+semantic37_translate_empty:
+    CALL semantic32_first_location
+    RET C
+    LD HL,0
+    LD (S32_LOCAL_LENGTH),HL
+    CALL scalar32_local_pv
+    RET C
+    CALL semantic37_translate_constant
+    RET C
+    LD HL,(CC32_NODE+16)
+    LD DE,(CC32_NODE+18)
+    RET
+semantic37_translate_constant:
+    LD (U32_VALUE),HL
+    LD (U32_VALUE+2),DE
+    PUSH DE
+    PUSH HL
+    CALL sv32_view
+    INC HL
+    SET 7,(HL)
+    LD HL,(CC32_UNIT_ID)
+    LD DE,(CC32_UNIT_ID+2)
+    CALL unit32_adopt_constant
+    JR NC,semantic37_translate_adopted
+    POP HL
+    POP DE
+    PUSH AF
+    CALL sv32_release
+    POP AF
+    RET
+semantic37_translate_adopted:
+    LD A,1
+    CALL semantic32_setup
+    POP HL
+    LD (CC32_NODE+16),HL
+    POP HL
+    LD (CC32_NODE+18),HL
+    JP semantic32_leaf
+semantic37_bind_translate:
+    INC HL
+    INC HL
+    BIT 0,(HL)
+    JP Z,semantic32_regex_binary_build
+    LD (HL),0
+    DEC HL
+    DEC HL
+    LD (HL),134
+    LD DE,24
+    ADD HL,DE
+    LD A,(HL)
+    LD (CC37_SUBST_FLAGS),A
+    BIT 6,A
+    JR Z,semantic37_translate_bind
+    LD A,(CC36_REGEX_MODE)
+    AND 2
+    JP NZ,semantic32_syntax
+semantic37_translate_bind:
+    CALL semantic32_first
+    RET C
+    LD A,(CC37_SUBST_FLAGS)
+    AND 192
+    LD A,5
+    JR Z,semantic37_translate_target_context
+    INC A
+semantic37_translate_target_context:
+    CALL context32_sem
+    RET C
+    LD A,139
+    CALL semantic32_binary
+    RET C
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL op32_view
+    RET C
+    INC HL
+    INC HL
+    LD A,(CC36_REGEX_MODE)
+    LD (HL),A
+    LD DE,22
+    ADD HL,DE
+    LD A,(CC37_SUBST_FLAGS)
+    LD (HL),A
+    XOR A
+    RET

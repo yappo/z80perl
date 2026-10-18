@@ -221,14 +221,37 @@ run36_match:
     RET C
     LD A,(X32_OP+2)
     AND 1
-    JR NZ,run36_implicit
+    JP NZ,run36_implicit
     CALL run32_pop_left
     RET C
-    JR run36_subject
+    JP run36_subject
 run36_implicit:
-    CALL run32_binding_read
+    LD A,(X32_OP+2)
+    AND 8
+    JR Z,run37_implicit_read
+    LD A,1
+    CALL regex37_implicit_target
+    JR run37_implicit_ready
+run37_implicit_read:
+    XOR A
+    CALL regex37_implicit_target
+run37_implicit_ready:
     RET C
 run36_subject:
+    PUSH DE
+    PUSH HL
+    LD HL,X32_RIGHT
+    CALL sv32_clear_owner
+    POP HL
+    POP DE
+    RET C
+    LD A,2
+    CALL alias32_resolve
+    RET C
+    CALL sv32_retain
+    RET C
+    LD (X32_RIGHT),HL
+    LD (X32_RIGHT+2),DE
     CALL scalar32_string
     RET C
     LD (X32_RESULT),HL
@@ -243,6 +266,9 @@ run36_subject:
     LD HL,0
     LD (X32_RESULT),HL
     LD (X32_RESULT+2),HL
+    CALL regex37_prepare
+    RET C
+run37_match_next:
     LD HL,(X32_EXTRA)
     LD DE,(X32_EXTRA+2)
     CALL sv32_view
@@ -250,7 +276,7 @@ run36_subject:
     CALL sv32_view
     CALL sv32_payload_id
     LD BC,X32_LEFT
-    CALL regex36_match
+    CALL regex37_match
     RET C
     LD (RX36_MATCH),HL
     LD (RX36_MATCH+2),DE
@@ -258,19 +284,21 @@ run36_subject:
     OR L
     OR D
     OR E
-    JR Z,run36_no_match
+    JP Z,run36_no_match
+    CALL regex37_advance
+    JP C,run36_match_finish
     CALL regex36_publish
     JP C,run36_match_finish
     LD A,(X32_OP+2)
     AND 2
-    JR NZ,run36_match_false
+    JP NZ,run36_match_false
     CALL run32_list_context
-    JR C,run36_match_finish
-    JR Z,run36_match_true
+    JP C,run36_match_finish
+    JP Z,run36_match_true
     LD HL,(RX36_MATCH)
     LD DE,(RX36_MATCH+2)
     CALL vec_length
-    JR C,run36_match_finish
+    JP C,run36_match_finish
     LD (RX36_LENGTH),HL
     LD (RX36_LENGTH+2),DE
     DEC HL
@@ -278,8 +306,15 @@ run36_subject:
     OR L
     OR D
     OR E
-    JR Z,run36_match_true
+    JP NZ,run37_capture_groups
+    LD A,(X32_OP+2)
+    AND 8
+    JP Z,run36_match_true
+    LD HL,0
+    JP run37_capture_begin
+run37_capture_groups:
     LD HL,1
+run37_capture_begin:
     LD (RX36_INDEX),HL
     LD HL,0
     LD (RX36_INDEX+2),HL
@@ -291,7 +326,7 @@ run36_capture_loop:
     LD HL,(RX36_MATCH)
     LD DE,(RX36_MATCH+2)
     CALL vec_get
-    JR C,run36_match_finish
+    JP C,run36_match_finish
     LD DE,RX36_RANGE
     LD BC,8
     LDIR
@@ -302,7 +337,7 @@ run36_capture_loop:
     AND D
     AND E
     INC A
-    JR Z,run36_capture_undef
+    JP Z,run36_capture_undef
     LD (P32_OFFSET),HL
     LD (P32_OFFSET+2),DE
     LD HL,(RX36_RANGE+4)
@@ -317,18 +352,18 @@ run36_capture_loop:
     LD HL,(X32_LEFT)
     LD DE,(X32_LEFT+2)
     CALL pv32_slice
-    JR C,run36_match_finish
+    JP C,run36_match_finish
     CALL run32_push_owned
-    JR run36_capture_next
+    JP run36_capture_next
 run36_capture_undef:
     LD HL,0
     LD DE,0
     CALL run32_push_borrowed
 run36_capture_next:
-    JR C,run36_match_finish
+    JP C,run36_match_finish
     LD HL,RX36_INDEX
     CALL run32_inc_cell
-    JR C,run36_match_finish
+    JP C,run36_match_finish
     LD HL,(RX36_INDEX)
     LD DE,(RX36_LENGTH)
     OR A
@@ -336,24 +371,32 @@ run36_capture_next:
     LD HL,(RX36_INDEX+2)
     LD DE,(RX36_LENGTH+2)
     SBC HL,DE
-    JR C,run36_capture_loop
-    XOR A
-    JR run36_match_finish
+    JP C,run36_capture_loop
+    LD A,(X32_OP+2)
+    AND 8
+    JP Z,run36_match_empty
+    LD HL,(RX36_MATCH)
+    LD DE,(RX36_MATCH+2)
+    CALL vec_delete
+    RET C
+    JP run37_match_next
 run36_no_match:
+    CALL regex37_failed
+    JP C,run36_match_finish
     LD A,(X32_OP+2)
     AND 2
-    JR NZ,run36_match_true
+    JP NZ,run36_match_true
     CALL run32_list_context
-    JR C,run36_match_finish
-    JR NZ,run36_match_empty
+    JP C,run36_match_finish
+    JP NZ,run36_match_empty
 run36_match_false:
     XOR A
     CALL run32_boolean
-    JR run36_match_finish
+    JP run36_match_finish
 run36_match_true:
     LD A,1
     CALL run32_boolean
-    JR run36_match_finish
+    JP run36_match_finish
 run36_match_empty:
     XOR A
 run36_match_finish:

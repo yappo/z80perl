@@ -1,6 +1,6 @@
 import {inspectDestructors} from './bank-destructors.mjs';
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 44 inspection. This follows published physical directories;
+// Read-only ABI 45 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -109,7 +109,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
    case 5:case 8:sv(payload,owner+' referent');break;
    case 6:if(b[1]&8)sv(u32(b,12),owner+' package index');for(const row of vector(payload)){buf(u32(row),owner+' key');sv(u32(row,4),owner+' value');}break;
    case 7:sv(payload,owner+' container');buf(u32(b,12),owner+' key');break;
-   case 9:sv(payload,owner+' target');sv(u32(b,20),owner+' cache');break;
+   case 14:case 9:sv(payload,owner+' target');sv(u32(b,20),owner+' cache');break;
    case 10:sv(u32(b,28),owner+' child prototypes');for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;
    default:problems.push(`Unknown SV tag ${b[0]}`);
   }
@@ -132,7 +132,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   }
   const calls=vector(u32(s,0x190)),evalCount=calls.filter(frame=>(frame[60]===1||frame[60]===2)).length;evalFrames+=evalCount;
   if(symbols.X32_EVAL_COUNT!==undefined&&u32(s,symbols.X32_EVAL_COUNT-0xc000)!==evalCount)problems.push(`execution ${id} eval count disagrees with its frames`);
-  for(const frame of calls){if(frame[60]>2&&frame[60]!==6)problems.push(`execution ${id} has an invalid call frame kind`);for(const at of [8,12,16,36,48])sv(u32(frame,at),`execution ${id} call field ${at}`);}
+  for(const frame of calls){if(frame[60]===7)sv(u32(frame,44),`execution ${id} substitution state`);if(frame[60]>2&&frame[60]!==6&&frame[60]!==7)problems.push(`execution ${id} has an invalid call frame kind`);for(const at of [8,12,16,36,48])sv(u32(frame,at),`execution ${id} call field ${at}`);}
   for(const frame of vector(u32(s,symbols.X32_LOOPS-0xc000))){
    for(const at of [24,28])sv(u32(frame,at),`execution ${id} loop field ${at}`);
    if(frame[16]&8)for(const at of [48,56])sv(u32(frame,at),`execution ${id} list field ${at}`);

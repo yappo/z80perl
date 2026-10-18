@@ -131,6 +131,8 @@ collect32_walk:
     CALL collect32_push
     RET C
     LD A,(CC32_GC_CACHE)
+    CP 137
+    JP Z,collect37_replacement
     CP 127
     JR Z,collect32_package
     CP 128
@@ -445,3 +447,10 @@ collect32_destroy:
     LD (CC32_GC_WORK+2),HL
     XOR A
     RET
+
+collect37_replacement:
+    LD HL,(CC32_GC_CACHE+24)
+    LD DE,(CC32_GC_CACHE+26)
+    CALL collect32_push
+    RET C
+    JP collect32_walk

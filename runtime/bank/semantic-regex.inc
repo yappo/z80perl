@@ -23,6 +23,7 @@ semantic32_regex_literal:
     XOR 1
     LD (CC32_NODE+2),A
     LD A,(CC36_REGEX_FLAGS)
+    AND 15
     LD (CC32_NODE+16),A
     CALL semantic32_append
     RET C
@@ -33,7 +34,10 @@ semantic32_regex_literal:
     RET C
     LD A,133
     CALL semantic32_setup
-    LD A,5
+    LD A,(CC36_REGEX_FLAGS)
+    AND 48
+    SRL A
+    OR 5
     LD (CC32_NODE+2),A
     LD HL,CC32_SYMBOL_BINDING
     LD DE,CC32_NODE+16
@@ -55,6 +59,10 @@ semantic32_regex_binary:
     CALL op32_view
     RET C
     LD A,(HL)
+    CP 139
+    JP Z,semantic37_bind_translate
+    CP 137
+    JP Z,semantic37_bind_substitute
     CP 133
     JR NZ,semantic32_regex_binary_build
     INC HL
@@ -63,14 +71,24 @@ semantic32_regex_binary:
     JR Z,semantic32_regex_binary_build
     ; Bind the regex operator to the supplied left operand. It no longer
     ; evaluates an implicit $_; this node only forwards its compiled value.
+    LD B,(HL)
     LD (HL),0
     DEC HL
     DEC HL
     LD (HL),134
+    LD A,B
+    AND 24
+    LD B,A
     LD A,(CC36_REGEX_MODE)
+    OR B
     OR 4
     LD (CC36_REGEX_MODE),A
 semantic32_regex_binary_build:
+    CALL semantic32_first
+    RET C
+    LD A,6
+    CALL context32_sem
+    RET C
     LD A,133
     CALL semantic32_binary
     RET C
@@ -102,6 +120,7 @@ semantic36_static_const:
     ADD HL,DE
     CALL named32_read_id
     LD A,(CC36_REGEX_FLAGS)
+    AND 15
     CALL regex36_new
     RET C
     LD (U32_VALUE),HL
@@ -139,3 +158,62 @@ semantic36_static_failed:
     CALL sv32_release
     POP AF
     RET
+
+semantic32_pos:
+    LD HL,1
+    JR semantic37_pos_rhs
+semantic32_pos_call:
+    LD HL,2
+semantic37_pos_rhs:
+    CALL semantic32_rhs
+    RET C
+    LD A,6
+    CALL context32_sem
+    RET C
+    JR semantic37_pos_build
+semantic32_pos_default:
+    CALL semantic32_default
+    RET C
+semantic37_pos_build:
+    LD A,6
+    CALL context32_sem
+    RET C
+    LD A,135
+    JP semantic32_reference_append
+
+; Interpolated arrays use the ordinary list-context array OP and JOIN.
+; The separator is the normal special scalar $", resolved at runtime.
+CC37_ARRAY_QUOTE EQU 0xC594
+semantic32_quote_array:
+    LD A,50
+    LD B,2
+    CALL semantic32_collection
+    RET C
+    LD A,3
+    CALL context32_sem
+    RET C
+    LD HL,CC32_SEM
+    LD DE,CC37_ARRAY_QUOTE
+    LD BC,32
+    LDIR
+    LD A,34
+    CALL symbol32_literal_global
+    RET C
+    LD A,4
+    CALL semantic32_setup
+    LD HL,CC32_SYMBOL_BINDING
+    LD DE,CC32_NODE+16
+    LD BC,4
+    LDIR
+    CALL semantic32_leaf
+    RET C
+    LD HL,CC37_ARRAY_QUOTE
+    LD DE,CC32_RIGHT
+    LD BC,32
+    LDIR
+    CALL semantic32_combine
+    RET C
+    CALL semantic32_prepend_mark
+    RET C
+    LD A,91
+    JP semantic32_reference_append

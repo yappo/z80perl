@@ -311,6 +311,8 @@ sv32_release_payload:
     JR Z,sv32_release_rv
     CP V32_ALIAS
     JR Z,sv32_release_rv
+    CP V32_POS
+    JP Z,sv32_release_substr
     CP V32_SUBSTR
     JP Z,sv32_release_substr
     CP V32_HALIAS

@@ -22,6 +22,8 @@ regexlex36_keyword:
     LD A,(RL36_KIND)
 regexlex36_open:
     LD (RL36_KIND),A
+    CALL regex37_stage_init
+regex37_delimiter_start:
     CALL source32_peek
     JP C,source32_lexical_error
     CALL lexer32_is_word
@@ -62,8 +64,7 @@ regexlex36_delimiter:
     LD (RL36_ACTIVE),A
     CALL source32_take
     JP C,parser32_failed
-    LD A,(RL36_KIND)
-    JP lexer32_emit
+    JP regex37_stage_open
 regexlex36_next:
     LD A,(RL36_PENDING)
     OR A
@@ -74,6 +75,14 @@ regexlex36_scan:
     CALL source32_peek
     JP C,source32_lexical_error
     LD B,A
+    LD A,(RL36_KIND)
+    CP TOK_TSTART
+    LD A,B
+    JP Z,regexlex36_take
+    LD A,(RL37_SINGLE)
+    OR A
+    LD A,B
+    JP NZ,regexlex36_take
     LD A,(RL36_CLOSE)
     CP 39
     LD A,B
@@ -81,7 +90,7 @@ regexlex36_scan:
     CP 36
     JP Z,regexlex36_dollar
     CP 64
-    JP Z,lexer32_unsupported
+    JP Z,quote32_variable
 regexlex36_take:
     CALL source32_take
     JP C,parser32_failed
@@ -131,6 +140,8 @@ regexlex36_byte:
     JP C,parser32_failed
     JP regexlex36_scan
 regexlex36_escape:
+    JP regex37_escape
+regex36_escape_raw:
     LD A,92
     CALL lexer32_append
     JP C,parser32_failed
@@ -149,14 +160,53 @@ regexlex36_dollar:
     CP 58
     JP C,quote32_variable
 regexlex36_dollar_name:
+    CP 38
+    JP Z,quote32_variable
+    CP 39
+    JP Z,quote32_variable
+    CP 96
+    JP Z,quote32_variable
+    CP 34
+    JP Z,quote32_variable
     CP 123
     JP Z,quote32_variable
     CALL lexer32_identifier_start
     JP C,quote32_variable
     JP regexlex36_take
 regexlex36_end:
+    LD A,(RL37_STAGE)
+    CP 1
+    JP Z,regex37_separator
+regex37_end_flags:
     CALL source32_peek
     JR C,regexlex36_finish
+    LD B,A
+    LD A,(RL36_KIND)
+    CP TOK_TSTART
+    JP Z,regex37_trans_flags
+    CP TOK_SSTART
+    LD A,B
+    JR NZ,regex37_match_flags
+    LD B,16
+    CP 103
+    JR Z,regexlex36_modifier
+    LD B,64
+    CP 114
+    JR Z,regexlex36_modifier
+    JP regex37_normal_flags
+regex37_match_flags:
+    LD B,A
+    LD A,(RL36_KIND)
+    CP TOK_MSTART
+    LD A,B
+    JR NZ,regex37_normal_flags
+    LD B,16
+    CP 103
+    JR Z,regexlex36_modifier
+    LD B,32
+    CP 99
+    JR Z,regexlex36_modifier
+regex37_normal_flags:
     LD B,1
     CP 105
     JR Z,regexlex36_modifier
@@ -185,12 +235,15 @@ regexlex36_modifier_store:
     LD (RL36_FLAGS),A
     CALL source32_take
     JP C,parser32_failed
-    JR regexlex36_end
+    JP regex37_end_flags
 regexlex36_finish:
     XOR A
     LD (RL36_ACTIVE),A
     LD (RL36_PENDING),A
+    LD A,(RL37_LITERAL)
+    LD B,A
     LD A,(RL36_FLAGS)
+    OR B
     LD L,A
     LD H,0
     LD (CC32_TOKEN_VALUE),HL
@@ -217,8 +270,13 @@ regexlex36_hash_delimiter:
     CP 1
     JR NZ,regexlex36_hash_qr
     LD A,(CC32_LEX_PREFIX)
+    CP 115
+    JR Z,regex37_hash_yes
+    CP 121
+    JR Z,regex37_hash_yes
     CP 109
     JR NZ,regexlex36_not_hash
+regex37_hash_yes:
     LD A,1
     OR A
     RET
@@ -226,8 +284,11 @@ regexlex36_hash_qr:
     CP 2
     JR NZ,regexlex36_not_hash
     LD A,(CC32_LEX_PREFIX)
+    CP 116
+    JR Z,regex37_hash_second_r
     CP 113
     JR NZ,regexlex36_not_hash
+regex37_hash_second_r:
     LD A,(CC32_LEX_PREFIX+1)
     CP 114
     JR NZ,regexlex36_not_hash

@@ -22,7 +22,7 @@ exception32_enter:
     RET C
     LD (X32_CALL_WANT),A
     LD A,(X32_OP)
-    CP 105
+    CALL substitute37_frame_kind
     CALL NZ,exception32_clear_error
     RET C
     LD HL,(X32_SCOPES)
@@ -91,6 +91,14 @@ exception32_have_calls:
     CALL call32_top
     RET C
     LD A,(X32_OP)
+    CP 137
+    JR NZ,exception37_old_kind
+    LD HL,0
+    LD (VC_ITEM+44),HL
+    LD (VC_ITEM+46),HL
+    LD A,7
+    JR exception32_kind_ready
+exception37_old_kind:
     CP 105
     LD A,1
     JR NZ,exception32_kind_ready
@@ -127,7 +135,7 @@ exception32_kind_ready:
     LD (X32_UNSPECIFIED),A
     LD (X32_LAST_SINGLE),A
     LD A,(X32_OP)
-    CP 105
+    CALL substitute37_frame_kind
     RET Z
     LD A,(X32_CALL_WANT)
     LD (X32_WANT),A
@@ -175,6 +183,8 @@ exception32_scope_loop:
     JR exception32_scope_loop
 exception32_scope_done:
     LD A,(X32_CALL_CACHE+60)
+    CP 7
+    JR Z,exception32_do_restored
     CP 6
     JR Z,exception32_do_restored
     LD HL,EX32_DEPTH
@@ -416,6 +426,8 @@ exception32_unwind:
     CALL call32_top
     RET C
     LD A,(VC_ITEM+60)
+    CP 7
+    JR Z,exception32_unwind_do
     CP 6
     JR Z,exception32_unwind_do
     OR A

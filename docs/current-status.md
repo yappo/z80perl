@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**M35はmainの`efc673b`へコミット済み。M36の正規表現は実装・検証を完了し、成果確認待ち。** 標準実装はABI44/image `aeba60a2`。[M36契約](m36-regular-expressions.md)・[記録](development/m36.md)を参照。
+**M36はmainの`be2b4bd`へコミット済み。M37の置換・分割・連続照合は実装・検証を完了し、成果確認待ち。** 標準実装はABI45/image `fb91771c`。対応範囲は[M37契約](m37-string-matching.md)、検証の版と結果は[開発記録](development/m37.md)を参照。M37は未コミット、M38は未着手。
 
 WebのOP・ソース追従と生成OPの位置情報修正は、mainの`f05111b`へコミット済み。引用修正前の347件中346件成功、引用修正後の関連49件成功と実ブラウザの確認は[追従と位置情報の記録](development/web-op-follow.md)に区別して記録した。
 
@@ -23,7 +23,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 知りたいこと | 入口 |
 |---|---|
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
-| 今回の実装・検証・残る制約 | [M36実施記録](development/m36.md) / [M35実施記録](development/m35.md) / [M34実施記録](development/m34.md) / [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 今回の実装・検証・残る制約 | [M37実施記録](development/m37.md) / [M36実施記録](development/m36.md) / [M35実施記録](development/m35.md) / [M34実施記録](development/m34.md) / [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[M24契約](m24-symbols-local.md)、[M23契約](m23-packages.md)、[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
@@ -39,6 +39,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 分野 | 現在の対応 | 詳細 |
 |---|---|---|
 | M36で追加した仕組み | m/qr・=~/!~・捕捉と保存復元・式形式map/grep。ASCIIの対応構文をZ80で解析・照合 | [M36契約](m36-regular-expressions.md) |
+| M37で追加した仕組み | /g・/c・pos・\G、s/tr/y・split、全体一致・前後・捕捉位置、引用内の配列展開 | [M37契約](m37-string-matching.md) |
 | M35で追加した仕組み | AUTOLOAD・DESTROY・DOES・匿名CVの原型と寿命 | [M35契約](m35-autoload-destroy.md) |
 | M34で追加した仕組み | @ISA・既定DFS・多重継承・SUPER・isa/can/VERSION・CODE参照のメソッド呼出し | [M34契約](m34-inheritance.md) |
 | M33で追加した仕組み | 動的な名前・型グロブ・package表参照・関数転送・対応prototypeの警告 | [M33契約](m33-symbols-forwarding.md) |
@@ -60,7 +61,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | list演算 | map/grep、安定なsort。平坦なカンマ列は要素数に比例してMARKを消費しない。捨てる代入先、混合my、末尾カンマ | [M20](m20-list-operators.md)、[M22](m22-lists.md) |
 | 定数 | 対応式のZ80上の畳み込み、空プロトタイプの定数sub、属性を区別したコピー、中間領域の再利用 | [定数契約](constant-folding.md) |
 
-全Perl構文を受理するという意味ではない。UTF-8・浮動小数・文字列から数値への暗黙変換・高度な正規表現構文・循環GC・OSのファイル操作・strict/warningsは未対応。Class::Accessor::Lite 0.08（C::A::L）の原本はまだ動かない。M36の最終imageでは、strict.pm未登録時はC::A::L 3行目でstatus39。固定strict原本を登録すると、先頭の正規表現を越えて58行目の二重引用符内の配列展開でstatus32になる。Carp原本は3行目のバージョン指定でstatus32。[M36の再確認](development/m36.md)を参照。原本を加工した試作を原本の実行実績と数えない。
+全Perl構文を受理するという意味ではない。UTF-8・浮動小数・文字列から数値への暗黙変換・高度な正規表現構文・循環GC・OSのファイル操作・strict/warningsは未対応。Class::Accessor::Lite 0.08（C::A::L）の原本はまだ動かない。M37では、strict.pm未登録時はC::A::L 3行目でstatus39。固定strict原本を登録すると、58行目の配列展開を越えて65行目の`$^H`でstatus32になる。Carp原本は3行目のバージョン指定でstatus32。[M37の再確認](development/m37.md)を参照。原本を加工した試作を原本の実行実績と数えない。
 
 ## 現在の進行
 
@@ -68,7 +69,10 @@ B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
-| M34 | ABI42で実装・検証完了。成果確認待ち・未コミット。[記録](development/m34.md) |
+| M37 | ABI45で実装・検証完了。成果確認待ち・未コミット。[記録](development/m37.md) |
+| M36 | mainの`be2b4bd`へコミット済み。[記録](development/m36.md) |
+| M35 | mainの`efc673b`へコミット済み。[記録](development/m35.md) |
+| M34 | ABI42で実装・検証完了。mainの`d6ac517`へコミット済み。[記録](development/m34.md) |
 | M33 | ABI41で実装・検証完了。mainの`39a6863`へコミット済み。[記録](development/m33.md) |
 | M32 | ABI40で実装・検証完了。mainの`2f3a7bd`へコミット済み。[記録](development/m32.md) |
 | M31 | ABI39で実装・検証完了。mainの`25fc583`へコミット済み。[記録](development/m31.md) |

@@ -264,8 +264,11 @@ scalar32_reference_name:
     RET C
     LD A,(HL)
     LD HL,scalar32_label_scalar
+    CP V32_POS
+    JR Z,scalar37_lvalue_name
     CP V32_SUBSTR
     JR NZ,scalar32_reference_code
+scalar37_lvalue_name:
     LD HL,scalar32_label_lvalue
     JR scalar32_refname_ready
 scalar32_reference_code:
