@@ -5,6 +5,7 @@ PS37_ALIAS EQU 0xC5F8
 PS37_TARGET EQU 0xC5FC
 PS37_NUMBER EQU 0xEEBC
 PS37_LENGTH EQU 0xEEC0
+PS39_NEGATIVE EQU 0xC56D
 run37_pos:
     CALL run32_pop_left
     RET C
@@ -71,10 +72,9 @@ pos37_read:
     JR Z,pos37_read_undef
     LD DE,25
     ADD HL,DE
-    LD C,(HL)
-    INC HL
-    LD B,(HL)
-    CALL sv32_make_iv
+    CALL named32_read_id
+    CALL n39_from_u32
+    CALL n39_make
     RET C
     JR pos37_read_cache
 pos37_read_undef:
@@ -136,9 +136,11 @@ pos37_write:
 pos37_write_defined:
     LD HL,(V32_SOURCE_ID)
     LD DE,(V32_SOURCE_ID+2)
-    CALL scalar32_number
+    CALL n39_magnitude32
     RET C
     LD (PS37_NUMBER),HL
+    LD (PS37_NUMBER+2),DE
+    LD (PS39_NEGATIVE),A
     LD HL,(PS37_TARGET)
     LD DE,(PS37_TARGET+2)
     CALL scalar32_string
@@ -154,17 +156,16 @@ pos37_write_defined:
     POP DE
     CALL sv32_release
     RET C
-    LD HL,(PS37_NUMBER)
-    BIT 7,H
+    LD A,(PS39_NEGATIVE)
+    OR A
     JR Z,pos37_positive
-    CALL scalar32_negate
-    EX DE,HL
     LD HL,(PS37_LENGTH)
+    LD DE,(PS37_NUMBER)
     OR A
     SBC HL,DE
     LD (PS37_NUMBER),HL
     LD HL,(PS37_LENGTH+2)
-    LD DE,0
+    LD DE,(PS37_NUMBER+2)
     SBC HL,DE
     LD (PS37_NUMBER+2),HL
     JR NC,pos37_store
@@ -173,17 +174,18 @@ pos37_write_defined:
     LD (PS37_NUMBER+2),HL
     JR pos37_store
 pos37_positive:
-    LD DE,0
-    LD (PS37_NUMBER+2),DE
-    LD DE,(PS37_LENGTH+2)
-    LD A,D
-    OR E
-    JR NZ,pos37_store
-    LD DE,(PS37_LENGTH)
+    LD HL,(PS37_LENGTH)
+    LD DE,(PS37_NUMBER)
     OR A
     SBC HL,DE
-    JR C,pos37_store
-    LD (PS37_NUMBER),DE
+    LD HL,(PS37_LENGTH+2)
+    LD DE,(PS37_NUMBER+2)
+    SBC HL,DE
+    JR NC,pos37_store
+    LD HL,PS37_LENGTH
+    LD DE,PS37_NUMBER
+    LD BC,4
+    LDIR
 pos37_store:
     LD HL,(PS37_TARGET)
     LD DE,(PS37_TARGET+2)

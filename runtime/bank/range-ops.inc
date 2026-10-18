@@ -48,7 +48,7 @@ flip32_range:
     RET NZ
     CALL flip32_state
     RET C
-    LD DE,10
+    LD DE,16
     ADD HL,DE
     LD A,(HL)
     OR A
@@ -85,16 +85,13 @@ flip32_start:
     RET C
     LD DE,8
     ADD HL,DE
-    LD (HL),0
-    INC HL
-    LD (HL),0
-    INC HL
+    CALL u64_zero
     LD (HL),1
     LD A,(RF32_OP+2)
     AND 1
     RET Z
-    DEC HL
-    DEC HL
+    LD DE,-8
+    ADD HL,DE
     LD (HL),1
     CALL flip32_exit
     RET C
@@ -111,23 +108,24 @@ flip32_right:
     RET C
     LD DE,8
     ADD HL,DE
-    LD E,(HL)
-    INC HL
-    LD D,(HL)
-    INC DE
-    LD (HL),D
-    DEC HL
-    LD (HL),E
-    LD (RF32_COUNT),DE
-    INC HL
-    INC HL
+    PUSH HL
+    CALL u64_increment
+    POP HL
+    PUSH HL
+    EX DE,HL
+    LD HL,N39_R
+    CALL u64_copy
+    POP HL
+    LD DE,8
+    ADD HL,DE
     LD A,(RF32_FINAL)
     OR A
     JR Z,flip32_result
     LD (HL),0
 flip32_result:
-    LD BC,(RF32_COUNT)
-    CALL sv32_make_iv
+    XOR A
+    LD (N39_R+8),A
+    CALL n39_make
     RET C
     LD (X32_RESULT),HL
     LD (X32_RESULT+2),DE
@@ -185,16 +183,24 @@ flip32_line_test:
     LD DE,(X32_GLOBAL_ID+2)
     CALL hv32_get
     RET C
-    CALL scalar32_number
+    CALL n39_load
     RET C
-    LD (RF32_COUNT),HL
+    LD HL,N39_ORIGINAL_B
+    LD DE,N39_R
+    CALL n39_copy_slot
     LD HL,(X32_LEFT)
     LD DE,(X32_LEFT+2)
-    CALL scalar32_number
+    CALL n39_load
     RET C
-    LD DE,(RF32_COUNT)
+    LD HL,N39_A
+    LD DE,N39_R
+    CALL n39_copy_slot
+    LD HL,N39_B
+    LD DE,N39_ORIGINAL_B
+    CALL n39_copy_slot
+    CALL n39_compare
+    LD A,C
     OR A
-    SBC HL,DE
     JR Z,flip32_line_equal
     XOR A
     RET
@@ -287,7 +293,7 @@ flip32_table_ready:
     LD (RF32_STATE+2),DE
     CALL sv32_view
     RET C
-    LD (HL),V32_IV
+    LD (HL),V32_IV64
     XOR A
     RET
 flip32_unit_field:

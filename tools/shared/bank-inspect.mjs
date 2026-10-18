@@ -1,6 +1,6 @@
 import {inspectDestructors} from './bank-destructors.mjs';
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 46 inspection. This follows published physical directories;
+// Read-only ABI 48 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -54,6 +54,7 @@ export function inspectBankRecords(memory,symbols){
 export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],machineRoots=false}={}){
  const view=inspectBankRecords(memory,symbols),{all,get,vector,contexts,compilers}=view,u32=readU32;
  const destructors=inspectDestructors(memory,symbols),suspended=new Set(destructors.map(d=>u32(d.read(symbols.M32_EXECUTION,4))));
+ const numericCaches=new Set();
  const counts={V32:new Map(),U32:new Map(),BF:new Map()},problems=[];
  const add=(type,id,owner)=>{if(!id)return;const c=counts[type];if(!all.get(type).has(id))problems.push(`${owner} holds missing ${type} ${id}`);c.set(id,(c.get(id)??0)+1);};
  const sv=(id,owner)=>add('V32',id,owner),unit=(id,owner)=>add('U32',id,owner),buf=(id,owner)=>add('BF',id,owner);
@@ -100,8 +101,8 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   const owner=`SV ${id}`,payload=u32(b,8);
   if(u32(b,4))buf(u32(b,24),owner+' class'); // Zero-ref records use +24 for the release queue.
   switch(b[0]){
-   case 0:case 1:case 13:break;
-   case 2:buf(payload,owner);break;
+   case 0:case 1:case 13:case 15:case 16:case 17:break;
+   case 2:buf(payload,owner);if(u32(b,20)){buf(u32(b,20),owner+' numeric cache');numericCaches.add(u32(b,20));}break;
    case 12:sv(u32(b,12),owner+' regex source');sv(u32(b,20),owner+' regex prototype');if(payload&&!all.get('VC').has(payload))problems.push(owner+' holds missing regex program');break;
    case 11:sv(u32(b,12),owner+' glob slots');buf(payload,owner+' display');buf(u32(b,20),owner+' name');break;
    case 3:if(!(b[1]&16)||u32(b,4)>1)unit(u32(b,12),owner);sv(u32(b,28),owner+' first activation');for(const row of vector(payload))sv(u32(row,4),owner+' capture');break;
@@ -113,6 +114,12 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
    case 10:sv(u32(b,28),owner+' child prototypes');for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;
    default:problems.push(`Unknown SV tag ${b[0]}`);
   }
+ }
+ for(const id of numericCaches){
+  if(!all.get('BF').has(id))continue;
+  const bytes=view.buffer(id);
+  if(bytes.length!==24){problems.push(`Numeric cache ${id} has invalid size`);continue;}
+  buf(u32(bytes),`numeric cache ${id} original bytes`);
  }
  let evalFrames=0;
  for(const {id,bytes,state:s} of contexts){

@@ -517,36 +517,30 @@ merge32_pair:
     LD A,(MG32_MODE)
     CP 3
     JR NC,merge32_string
-    LD HL,(MG32_LEFT)
-    LD DE,(MG32_LEFT+2)
-    CALL scalar32_number
-    RET C
-    LD (MG32_IV),HL
     LD HL,(MG32_RIGHT)
     LD DE,(MG32_RIGHT+2)
-    CALL scalar32_number
+    CALL n39_load
     RET C
-    LD DE,(MG32_IV)
-    LD A,D
-    XOR H
-    JP P,merge32_numeric_same_sign
-    BIT 7,D
-    LD A,1
-    JR NZ,merge32_order
-    INC A
-    JR merge32_order
-merge32_numeric_same_sign:
-    EX DE,HL
-    OR A
-    SBC HL,DE
-    LD A,1
-    JR C,merge32_order
-    LD A,H
-    OR L
-    LD A,0
-    JR Z,merge32_order
-    LD A,2
-    JR merge32_order
+    LD HL,N39_ORIGINAL_B
+    LD DE,N39_R
+    CALL n39_copy_slot
+    LD HL,(MG32_LEFT)
+    LD DE,(MG32_LEFT+2)
+    CALL n39_load
+    RET C
+    LD HL,N39_A
+    LD DE,N39_R
+    CALL n39_copy_slot
+    LD HL,N39_B
+    LD DE,N39_ORIGINAL_B
+    CALL n39_copy_slot
+    CALL n39_compare
+    LD A,C
+    CP 3
+    JR NZ,merge39_ordered
+    XOR A
+merge39_ordered:
+    JP merge32_order
 merge32_string:
     LD HL,X32_RESULT
     CALL sv32_clear_owner

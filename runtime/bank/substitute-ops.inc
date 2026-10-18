@@ -537,9 +537,8 @@ substitute37_no_change:
     AND 2
     JR NZ,substitute37_negated
     LD HL,(SB37_COUNT)
-    LD B,H
-    LD C,L
-    CALL substitute37_count_value
+    LD DE,(SB37_COUNT+2)
+    CALL substitute39_count_value
     RET C
     JR substitute37_return_value
 substitute37_negated:
@@ -578,10 +577,17 @@ substitute37_return_value:
     JP run32_push_owned
 
 substitute37_count_value:
-    LD A,B
-    OR C
+    LD H,B
+    LD L,C
+    LD DE,0
+substitute39_count_value:
+    LD A,H
+    OR L
+    OR D
+    OR E
     PUSH AF
-    CALL sv32_make_iv
+    CALL n39_from_u32
+    CALL n39_make
     POP BC
     RET C
     BIT 6,C

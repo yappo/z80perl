@@ -617,8 +617,13 @@ lexer32_source_constant:
     CALL lexer32_source_match
     JR NZ,lexer32_source_not_constant
     LD HL,(CC32_LEX_START+4)
-    LD (CC32_TOKEN_VALUE),HL
-    LD A,TOK_INT
+    LD DE,(CC32_LEX_START+6)
+    CALL n39_from_u32
+    CALL n39_make
+    RET C
+    CALL lexer32_constant
+    RET C
+    LD A,TOK_NUMBER
     JP lexer32_emit
 lexer32_source_file:
     LD HL,(CC32_UNIT_ID)

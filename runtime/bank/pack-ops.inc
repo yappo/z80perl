@@ -150,8 +150,9 @@ pack32_numeric_count:
 pack32_numeric_item:
     CALL format32_arg
     RET C
-    CALL scalar32_number
+    CALL n39_integer
     RET C
+    LD HL,(N39_R)
     LD (PB32_NUMBER),HL
     LD A,(PB32_KIND)
     CP 110
@@ -518,9 +519,18 @@ unpack32_unsigned_byte:
     LD L,A
     LD H,0
 unpack32_number:
-    LD B,H
-    LD C,L
-    CALL sv32_make_iv
+    LD A,(PB32_KIND)
+    CP 99
+    JR Z,unpack39_signed
+    CP 115
+    JR Z,unpack39_signed
+    LD DE,0
+    CALL n39_from_u32
+    JR unpack39_make
+unpack39_signed:
+    CALL n39_from_i16
+unpack39_make:
+    CALL n39_make
     RET C
     CALL run32_push_owned
     RET C

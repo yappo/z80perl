@@ -310,17 +310,19 @@ slice32_decrement_cell:
     RET
 
 X32_REPEAT_COUNT EQU 0xCCB8
-X32_REPEAT_LEFT EQU 0xCCBA
+X32_REPEAT_LEFT EQU 0xCCBC
 repeat32_run:
     CALL run32_pop_right
     RET C
-    CALL scalar32_number
+    CALL n39_magnitude32
     RET C
-    BIT 7,H
+    OR A
     JR Z,repeat32_positive
     LD HL,0
+    LD DE,0
 repeat32_positive:
     LD (X32_REPEAT_COUNT),HL
+    LD (X32_REPEAT_COUNT+2),DE
     LD HL,X32_RIGHT
     CALL run32_clear_owner
     RET C
@@ -355,17 +357,31 @@ repeat32_string:
     LD (X32_JOIN_OFFSET+2),HL
     XOR A
     LD (X32_JOIN_MODE),A
-    LD BC,(X32_REPEAT_COUNT)
-repeat32_measure:
-    LD A,B
-    OR C
-    JR Z,repeat32_allocate
-    PUSH BC
-    CALL run32_join_piece_measure
-    POP BC
-    RET C
-    DEC BC
-    JR repeat32_measure
+    LD HL,N39_A
+    CALL u64_zero
+    LD HL,N39_B
+    CALL u64_zero
+    LD HL,X32_REPEAT_COUNT
+    LD DE,N39_A
+    LD BC,4
+    LDIR
+    LD HL,X32_JOIN_RANGE+8
+    LD DE,N39_B
+    LD BC,4
+    LDIR
+    CALL u64_multiply
+    LD HL,N39_P+4
+    LD B,12
+    XOR A
+repeat39_measure_check:
+    OR (HL)
+    INC HL
+    DJNZ repeat39_measure_check
+    JP NZ,mm_range
+    LD HL,N39_P
+    LD DE,X32_JOIN_LENGTH
+    LD BC,4
+    LDIR
 repeat32_allocate:
     LD HL,(X32_JOIN_LENGTH)
     LD DE,(X32_JOIN_LENGTH+2)
@@ -381,15 +397,57 @@ repeat32_allocate:
     LD DE,(X32_JOIN_BUFFER+2)
     CALL buf_release
     RET C
-    LD HL,(X32_REPEAT_COUNT)
-    LD (X32_REPEAT_LEFT),HL
-repeat32_copy_next:
-    LD HL,(X32_REPEAT_LEFT)
+    LD HL,(X32_JOIN_LENGTH)
+    LD DE,(X32_JOIN_LENGTH+2)
     LD A,H
     OR L
+    OR D
+    OR E
     JR Z,repeat32_string_done
-    DEC HL
+    ; Copy one instance, then double the initialized prefix. This handles
+    ; wide counts without one buffer lookup per source repetition.
+    CALL run32_join_copy
+    RET C
+    LD HL,X32_JOIN_BUFFER
+    LD DE,X32_JOIN_RANGE
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (X32_JOIN_RANGE+4),HL
+    LD (X32_JOIN_RANGE+6),HL
+repeat32_copy_next:
+    LD HL,(X32_JOIN_LENGTH)
+    LD DE,(X32_JOIN_OFFSET)
+    OR A
+    SBC HL,DE
     LD (X32_REPEAT_LEFT),HL
+    LD HL,(X32_JOIN_LENGTH+2)
+    LD DE,(X32_JOIN_OFFSET+2)
+    SBC HL,DE
+    LD (X32_REPEAT_LEFT+2),HL
+    LD DE,(X32_REPEAT_LEFT)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,repeat32_string_done
+    LD HL,X32_REPEAT_LEFT
+    LD DE,X32_JOIN_RANGE+8
+    LD BC,4
+    LDIR
+    LD HL,(X32_REPEAT_LEFT)
+    LD DE,(X32_JOIN_OFFSET)
+    OR A
+    SBC HL,DE
+    LD HL,(X32_REPEAT_LEFT+2)
+    LD DE,(X32_JOIN_OFFSET+2)
+    SBC HL,DE
+    JR C,repeat39_copy_chunk
+    LD HL,X32_JOIN_OFFSET
+    LD DE,X32_JOIN_RANGE+8
+    LD BC,4
+    LDIR
+repeat39_copy_chunk:
     CALL run32_join_copy
     RET C
     JR repeat32_copy_next
@@ -421,13 +479,15 @@ repeat32_list:
     RET C
     LD (X32_SLICE_LENGTH),HL
     LD (X32_SLICE_LENGTH+2),DE
-repeat32_list_again:
-    LD HL,(X32_REPEAT_COUNT)
     LD A,H
     OR L
+    OR D
+    OR E
     RET Z
-    DEC HL
-    LD (X32_REPEAT_COUNT),HL
+repeat32_list_again:
+    LD HL,X32_REPEAT_COUNT
+    CALL format32_dec
+    RET Z
     LD HL,0
     LD (X32_SLICE_INDEX),HL
     LD (X32_SLICE_INDEX+2),HL
@@ -456,7 +516,7 @@ repeat32_list_next:
     JR repeat32_list_next
 
 X32_RANGE_FROM EQU 0xCCC0
-X32_RANGE_TO EQU 0xCCC2
+X32_RANGE_TO EQU 0xCCC8
 range32_run:
     CALL run32_list_context
     RET C
@@ -472,40 +532,57 @@ range32_run:
     JP Z,range32_strings
     LD HL,(X32_RIGHT)
     LD DE,(X32_RIGHT+2)
-    CALL scalar32_number
+    CALL n39_integer
     RET C
-    LD (X32_RANGE_TO),HL
+    LD A,(N39_R+8)
+    OR A
+    JP NZ,mm_range
+    LD HL,X32_RANGE_TO
+    LD DE,N39_R
+    CALL u64_copy
     LD HL,(X32_LEFT)
     LD DE,(X32_LEFT+2)
-    CALL scalar32_number
+    CALL n39_integer
     RET C
-    LD (X32_RANGE_FROM),HL
-    LD DE,(X32_RANGE_TO)
-    LD A,H
-    XOR 128
-    LD H,A
-    LD A,D
-    XOR 128
-    LD D,A
+    LD A,(N39_R+8)
     OR A
-    SBC HL,DE
-    JR Z,range32_next
-    RET NC
+    JP NZ,mm_range
+    LD HL,X32_RANGE_FROM
+    LD DE,N39_R
+    CALL u64_copy
+range39_test:
+    LD HL,N39_A
+    LD DE,X32_RANGE_FROM
+    CALL u64_copy
+    LD HL,N39_B
+    LD DE,X32_RANGE_TO
+    CALL u64_copy
+    XOR A
+    LD (N39_A+8),A
+    LD (N39_B+8),A
+    CALL n39_compare
+    LD A,C
+    CP 2
+    JR NZ,range32_next
+    XOR A
+    RET
 range32_next:
-    LD BC,(X32_RANGE_FROM)
-    CALL sv32_make_iv
+    LD HL,N39_R
+    LD DE,X32_RANGE_FROM
+    CALL u64_copy
+    XOR A
+    LD (N39_R+8),A
+    CALL n39_make
     RET C
     CALL run32_push_owned
     RET C
-    LD HL,(X32_RANGE_FROM)
-    LD DE,(X32_RANGE_TO)
-    OR A
-    SBC HL,DE
+    LD HL,X32_RANGE_FROM
+    LD DE,X32_RANGE_TO
+    CALL u64_compare
     RET Z
-    LD HL,(X32_RANGE_FROM)
-    INC HL
-    LD (X32_RANGE_FROM),HL
-    JR range32_next
+    LD HL,X32_RANGE_FROM
+    CALL u64_increment
+    JR range39_test
 
 ; ASCII string ranges use Perl's alphabetic prefix / decimal suffix carry.
 ; Every result owns an immutable byte range. Increment copies before writing.

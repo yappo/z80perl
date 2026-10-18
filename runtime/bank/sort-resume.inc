@@ -29,7 +29,7 @@ merge32_resume:
     LD DE,(LP32_FRAME+58)
     CALL av32_get
     RET C
-    CALL scalar32_number
+    CALL n39_integer_order
     RET C
 merge32_resume_order:
     LD (SO32_ORDER),HL

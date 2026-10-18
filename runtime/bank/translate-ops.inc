@@ -142,7 +142,10 @@ translate37_boolean:
     RET C
     JP run32_push_owned
 translate37_number:
-    CALL sv32_make_iv
+    LD HL,(TR37_COUNT_OUT)
+    LD DE,(TR37_COUNT_OUT+2)
+    CALL n39_from_u32
+    CALL n39_make
     RET C
     JP run32_push_owned
 translate37_return_copy:

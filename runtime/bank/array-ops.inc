@@ -243,28 +243,36 @@ run32_array_advance:
     JP run32_array_next
 run32_array_number:
     LD HL,(X32_ARRAY_LENGTH)
-    JP run32_number
+    LD DE,(X32_ARRAY_LENGTH+2)
+    JP run39_count
 run32_alast:
     CALL run32_array_read
     RET C
     LD HL,(X32_ARRAY_LENGTH)
-    DEC HL
+    LD DE,(X32_ARRAY_LENGTH+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,run39_alast_nonempty
+    LD HL,-1
     JP run32_number
+run39_alast_nonempty:
+    LD A,H
+    OR L
+    JR NZ,run39_alast_decrement
+    DEC DE
+run39_alast_decrement:
+    DEC HL
+    JP run39_count
 run32_element:
     CALL run32_pop_left
     RET C
-    CALL scalar32_number
+    CALL n39_magnitude32
     RET C
-    XOR A
-    BIT 7,H
-    JR Z,run32_element_magnitude
-    CALL scalar32_negate
-    LD A,1
-run32_element_magnitude:
     LD (X32_ELEMENT_NEGATIVE),A
     LD (X32_ELEMENT_INDEX),HL
-    LD HL,0
-    LD (X32_ELEMENT_INDEX+2),HL
+    LD (X32_ELEMENT_INDEX+2),DE
     LD A,(X32_OP+2)
     AND 3
     JR Z,run32_element_read

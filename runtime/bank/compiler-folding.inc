@@ -1,7 +1,6 @@
 ; Constant evaluation uses the same Z80 OP handlers and ownership as normal
 ; execution. A compiler owns one private execution context, never user state.
-; The eligibility scan completes before any handler runs; division by zero,
-; undef numeric operands and dynamic fragments remain runtime expressions.
+; The eligibility scan completes before any handler runs; division by zero and dynamic fragments remain runtime expressions.
 CC32_FOLD_CONTEXT EQU 0xC600
 CC32_FOLD_KIND EQU 0xC604
 CC32_FOLD_NUMERIC EQU 0xC605
@@ -113,7 +112,63 @@ fold32_check_op:
     JR Z,fold32_check_value
     LD A,(HL)
     CP 1
-    JR NZ,fold32_skip
+    JR Z,fold32_check_value
+    CP V32_PV
+    JR NZ,fold39_check_wide
+    LD A,(CC32_FOLD_KIND)
+    CP 12
+    JR Z,fold39_complex_unary
+    JR fold39_check_numeric
+fold39_check_wide:
+    CP V32_IV64
+    JR C,fold32_skip
+    CP V32_NV+1
+    JR NC,fold32_skip
+    JR fold39_check_numeric
+fold39_complex_unary:
+    LD A,1
+    LD (CC32_FOLD_IV_COMPLEX),A
+    JP fold32_check_next
+fold39_check_numeric:
+    ; Wide and string constants use the ordinary numeric conversion, so
+    ; constant evaluation has the same precision and readonly result.
+    LD HL,(CC32_FOLD_CURSOR)
+    LD DE,(CC32_FOLD_CURSOR+2)
+    CALL draft32_view
+    RET C
+    LD DE,16
+    ADD HL,DE
+    CALL fold32_load_id
+    CALL n39_load
+    RET C
+    LD A,(S32_CACHE)
+    CP V32_PV
+    JR NZ,fold39_numeric_valid
+    LD A,(N39_PARSE_VALID)
+    CP 2
+    JP NZ,fold32_skip
+fold39_numeric_valid:
+    LD HL,N39_R
+    LD B,7
+    XOR A
+fold39_nonzero:
+    OR (HL)
+    INC HL
+    DJNZ fold39_nonzero
+    LD C,A
+    LD A,(N39_R+8)
+    CP 2
+    LD A,(HL)
+    JR NZ,fold39_integer_nonzero
+    AND 127
+fold39_integer_nonzero:
+    OR C
+    LD L,A
+    LD H,0
+    LD (CC32_FOLD_LAST),HL
+    LD A,1
+    LD (CC32_FOLD_IV_COMPLEX),A
+    JR fold32_check_next
 fold32_check_value:
     LD DE,8
     ADD HL,DE
@@ -363,14 +418,9 @@ fold32_clear_edges:
 ; All operands have already been checked as literal IVs. A flat unary or
 ; binary expression needs neither a separate runops context nor value stack.
 fold32_integer:
-    LD HL,(CC32_FOLD_IV_LEFT)
-    LD DE,(CC32_FOLD_IV_RIGHT)
-    LD A,(CC32_FOLD_KIND)
-    CALL iv32_arithmetic
+    CALL n39_fold_inputs
     RET C
-    LD B,H
-    LD C,L
-    CALL sv32_make_iv
+    CALL n39_make
     RET C
     LD (CC32_FOLD_VALUE),HL
     LD (CC32_FOLD_VALUE+2),DE

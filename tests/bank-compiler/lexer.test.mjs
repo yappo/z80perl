@@ -14,7 +14,7 @@ function tokens(source,{prepare='',afterToken='',...options}={}){
   const kind=f.memory.read(f.symbols.CC32_TOKEN),name=Object.entries(f.symbols).find(([k,v])=>k.startsWith('TOK_')&&v===kind)?.[0].slice(4),id=storedId(f,f.symbols.CC32_TOKEN_VALUE),loc=record(f,'T32_NAMESPACE',storedId(f,f.symbols.CC32_TOKEN_LOCATION),16);
   let value=null,readonly=false;
   if(name==='INT'){value=(id<<16)>>16;}
-  else if(id){const v=record(f,'V32_NAMESPACE',id);readonly=!!(v[1]&128);value=v[0]===2?Buffer.from(pv(f,id)).toString('latin1'):(u32(v,8)<<16)>>16;}
+  else if(id){const v=record(f,'V32_NAMESPACE',id);readonly=!!(v[1]&128);value=v[0]===2?Buffer.from(pv(f,id)).toString('latin1'):v[0]>=15?Number(v[0]===17?Buffer.from(v).readDoubleLE(8):v[0]===16?Buffer.from(v).readBigUInt64LE(8):Buffer.from(v).readBigInt64LE(8)):(u32(v,8)<<16)>>16;}
   out.push({name,value,readonly,id,line:u32(loc,4),position:u32(loc,8),column:u32(loc,12)});
   assert.ok(out.length<1000);f.machine.advance(1);
  }
@@ -25,7 +25,7 @@ const cases=[
  ['length==3', ['LENGTH','EQ',['INT',3],'EOF']],
  ['(BEGIN=>1,END=>2)', ['LPAREN',['STRING','BEGIN'],'COMMA',['INT',1],'COMMA',['STRING','END'],'COMMA',['INT',2],'RPAREN','EOF']],
  ['my $x=42; print $x;', ['MY',['VAR','x'],'EQUAL',['INT',42],'SEMI','PRINT',['VAR','x'],'SEMI','EOF']],
- ['0 32767 32768 65535 65536 999999', [['INT',0],['INT',32767],['INT',-32768],['INT',-1],['INT',0],['INT',16959],'EOF']],
+ ['0 32767 32768 65535 65536 999999', [['INT',0],['INT',32767],['NUMBER',32768],['NUMBER',65535],['NUMBER',65536],['NUMBER',999999],'EOF']],
  ["'hello' '' 'a\\nb'",[['STRING','hello'],['STRING',''],['STRING','a\\nb'],'EOF']],
  ['"hello $x!"',['QSTART',['STRING','hello '],['VAR','x'],['STRING','!'],'QEND','EOF']],
  ['"${a}x$a:ok"',['QSTART',['VAR','a'],['STRING','x'],['VAR','a'],['STRING',':ok'],'QEND','EOF']],
@@ -51,7 +51,7 @@ const cases=[
 ];
 for(const [source,expected] of cases)test(`Z80 lexer preserves token values for ${JSON.stringify(source)}`,()=>{const {out,error}=tokens(source);assert.equal(error,0);assert.deepEqual(brief(out),expected);assert.ok(out.filter(x=>x.value!==null&&x.name!=='INT').every(x=>x.readonly));});
 for(const k of ['bless','caller','length','index','substr','join','ref','exists','delete','scalar','push','unshift','defined','print'])test(`Z80 lexer distinguishes ${k} parenthesized call after trivia`,()=>{const {out,error}=tokens(`${k} #x\n (1)`);assert.equal(error,0);assert.equal(out[0].name,k.toUpperCase()+'P');});
-for(const source of ['1.0','1e2','$!','@1','%1','@#x','::','q(x)','qq(x)','"$a[0]"','"$a->x"','"@a"','"${a[0]}"'])test(`lexer rejects unsupported spelling ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,32);});
+for(const source of ['$!','@1','%1','@#x','::','q(x)','qq(x)','"$a[0]"','"$a->x"','"${a[0]}"'])test(`lexer rejects unsupported spelling ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,32);});
 for(const source of ['0xGG','0b2','09',"'unfinished",'"unfinished','q{unfinished','qw(a','"$','"${'])test(`lexer rejects unterminated or invalid quote ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,31);});
 for(const source of ['warn(1)','die(1)','map {} @a','sort {} @a'])test(`lexer retains syntax rejection for ${source}`,()=>{assert.equal(tokens(source).error,29);});
 test('location records retain line, byte position and column through comments',()=>{const {out,error}=tokens('#x\nmy\t$a = 1;');assert.equal(error,0);assert.deepEqual(out.slice(0,4).map(t=>[t.line,t.position,t.column]),[[2,3,1],[2,6,4],[2,9,7],[2,11,9]]);});
@@ -68,7 +68,7 @@ for(const source of ['"abc"'])test(`one available SV identity suffices for liter
 
 test('short lexer text needs no scratch vector identity',()=>{const {error}=tokens('$a',{prepare:set('VC_NAMESPACE+4',0)});assert.equal(error,0);});
 
-for(const source of ['1','1 2 32768 65535 65536'])test(`integer tokens need no SV identity: ${source}`,()=>{
+for(const source of ['1','1 2 32767'])test(`integer tokens need no SV identity: ${source}`,()=>{
  const {error,f}=tokens(source,{prepare:set('V32_NAMESPACE+4',0)});assert.equal(error,0);
 });
 
@@ -109,3 +109,7 @@ for(const [source,expected] of [
 ])test('M23 lexer reads qualified names: '+source,()=>{const r=tokens(source);assert.equal(r.error,0);assert.deepEqual(brief(r.out),expected);});
 
 for(const source of ['..','...','&&=','||=','//=','x','x=','2x3','(2)x3'])test(`M31 lexer accepts ${source}`,()=>{assert.equal(tokens(source).error,0);});
+
+for(const input of ['1.0','1e2','32768'])test('M39 wide token owns a numeric scalar: '+input,()=>{const {out,error}=tokens(input);assert.equal(error,0);assert.equal(out[0].name,'NUMBER');assert.equal(out[0].value,Number(input));assert(out[0].readonly);assert.equal(tokens(input,{prepare:set('V32_NAMESPACE+4',0)}).error,7);});
+
+test("M37 interpolation accepts an array token",()=>{assert.equal(tokens('"@a"').error,0);});

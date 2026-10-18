@@ -173,9 +173,8 @@ regex37_offsets_next:
     AND E
     INC A
     JR Z,regex37_offset_absent
-    LD B,H
-    LD C,L
-    CALL sv32_make_iv
+    CALL n39_from_u32
+    CALL n39_make
     RET C
     PUSH DE
     PUSH HL

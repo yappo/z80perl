@@ -119,7 +119,11 @@ sprintf32_unsigned:
     LD (SP32_BASE),A
     CALL format32_arg
     RET C
-    CALL scalar32_number
+    CALL n39_load
+    RET C
+    CALL sprintf39_special
+    JP Z,sprintf39_special_output
+    CALL n39_truncate
     RET C
     JR sprintf32_number
 sprintf32_signed:
@@ -127,11 +131,17 @@ sprintf32_signed:
     LD (SP32_BASE),A
     CALL format32_arg
     RET C
-    CALL scalar32_number
+    CALL n39_load
     RET C
-    BIT 7,H
+    CALL sprintf39_special
+    JP Z,sprintf39_special_output
+    CALL n39_truncate
+    RET C
+    LD A,(N39_R+7)
+    BIT 7,A
     JR Z,sprintf32_plus
-    CALL scalar32_negate
+    LD HL,N39_R
+    CALL u64_negate
     LD A,45
     JR sprintf32_sign
 sprintf32_plus:
@@ -147,11 +157,10 @@ sprintf32_plus:
 sprintf32_sign:
     LD (SP32_SIGN),A
 sprintf32_number:
-    LD (SP32_NUMBER),HL
-    LD DE,SP32_BUFFER+20
+    LD DE,SP32_BUFFER+64
     LD (SP32_PTR),DE
-    LD A,H
-    OR L
+    LD HL,N39_R
+    CALL u64_iszero
     JR NZ,sprintf32_digit_loop
     LD A,(SP32_FLAGS)
     BIT 5,A
@@ -163,12 +172,9 @@ sprintf32_number:
     OR D
     OR E
     JR Z,sprintf32_digits_done
-    LD HL,0
 sprintf32_digit_loop:
-    LD A,(SP32_BASE)
-    LD C,A
-    CALL format32_divide
-    LD (SP32_NUMBER),HL
+    CALL sprintf39_divide
+    LD E,A
     CP 10
     JR C,sprintf32_decimal_digit
     LD B,87
@@ -190,9 +196,8 @@ sprintf32_digit_store:
     LD HL,(SP32_DIGITS)
     INC HL
     LD (SP32_DIGITS),HL
-    LD HL,(SP32_NUMBER)
-    LD A,H
-    OR L
+    LD HL,N39_R
+    CALL u64_iszero
     JR NZ,sprintf32_digit_loop
 sprintf32_digits_done:
     LD HL,(SP32_DIGITS)
@@ -448,25 +453,24 @@ sprintf32_count:
 sprintf32_star:
     CALL format32_arg
     RET C
-    CALL scalar32_number
+    CALL n39_magnitude32
     RET C
-    BIT 7,H
+    OR A
     JR Z,sprintf32_star_store
     LD A,(SP32_FLAGS)
     BIT 5,A
     JR NZ,sprintf32_negative_precision
     OR 1
     LD (SP32_FLAGS),A
-    CALL scalar32_negate
     JR sprintf32_star_store
 sprintf32_negative_precision:
     AND 223
     LD (SP32_FLAGS),A
     LD HL,0
+    LD DE,0
 sprintf32_star_store:
     LD (FM32_COUNT),HL
-    LD HL,0
-    LD (FM32_COUNT+2),HL
+    LD (FM32_COUNT+2),DE
     XOR A
     RET
 ; Unsigned 16-bit division by C (2/8/10/16). Returns HL quotient, A/E remainder.
@@ -487,3 +491,49 @@ format32_divide_next:
     LD A,E
     OR A
     RET
+
+; sprintf integer conversions preserve the spelling of Inf/NaN. They do
+; not apply the saturating conversion used by bit and pack operations.
+sprintf39_special:
+    LD A,(N39_R+8)
+    CP 2
+    RET NZ
+    LD A,(N39_R+7)
+    AND 127
+    CP 127
+    RET NZ
+    LD A,(N39_R+6)
+    AND 240
+    CP 240
+    RET
+sprintf39_special_output:
+    LD HL,N39_A
+    LD DE,N39_R
+    CALL n39_copy_slot
+    CALL n39_format
+    RET C
+    LD HL,S32_BYTES
+    LD DE,SP32_BUFFER
+    LD BC,(S32_LOCAL_LENGTH)
+    LD (SP32_DIGITS),BC
+    LD (SP32_LENGTH),BC
+    LD (SP32_PTR),DE
+    LDIR
+    LD A,(SP32_BUFFER)
+    CP 45
+    JR Z,sprintf39_special_padding
+    LD A,(SP32_FLAGS)
+    BIT 1,A
+    LD A,43
+    JR NZ,sprintf39_special_sign
+    LD A,(SP32_FLAGS)
+    BIT 2,A
+    LD A,32
+    JR Z,sprintf39_special_padding
+sprintf39_special_sign:
+    LD (SP32_SIGN),A
+    LD HL,(SP32_LENGTH)
+    INC HL
+    LD (SP32_LENGTH),HL
+sprintf39_special_padding:
+    JP sprintf32_number_padding

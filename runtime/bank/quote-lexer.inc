@@ -238,6 +238,10 @@ quote37_scalar:
     CALL source32_peek
     JP C,source32_lexical_error
 quote32_variable_first:
+    CP 93
+    JR Z,quote37_special
+    CP 94
+    JP Z,quote39_control_name
     CP 34
     JR Z,quote37_special
     CP 38
@@ -418,3 +422,16 @@ quote32_qw_closed:
     LD (CC32_LEX_QW),A
     LD A,TOK_RPAREN
     JP lexer32_emit
+
+quote39_control_name:
+    CALL source32_take
+    CALL source32_peek
+    CP 86
+    JP NZ,lexer32_unsupported
+    CALL source32_take
+    CALL lexer32_clear
+    RET C
+    LD A,22
+    CALL lexer32_append
+    RET C
+    JP quote32_variable_scanned

@@ -178,9 +178,8 @@ run32_update_target:
     RET C
     LD (X32_TARGET),HL
     LD (X32_TARGET+2),DE
-    CALL scalar32_number
+    CALL scalar32_capture
     RET C
-    LD (X32_NUMBER),HL
     LD A,(X32_OP+2)
     AND 2
     JR Z,run32_update_number
@@ -213,47 +212,40 @@ run32_update_snapshot:
     LD (X32_EXTRA),HL
     LD (X32_EXTRA+2),DE
 run32_update_number:
-    LD HL,(X32_NUMBER)
-    LD A,(X32_OP)
-    CP 13
-    JR NZ,run32_decrement
-    INC HL
-    JR run32_update_write
-run32_decrement:
-    DEC HL
-run32_update_write:
-    PUSH HL
+    CALL n39_string_increment
+    RET C
+    OR A
+    LD HL,(X32_RESULT)
+    LD DE,(X32_RESULT+2)
+    JR NZ,run39_update_store
     LD HL,(X32_TARGET)
     LD DE,(X32_TARGET+2)
-    CALL sv32_view
-    POP BC
+    CALL n39_load
     RET C
-    LD A,(HL)
-    CP V32_IV
-    JR NZ,run32_update_general
-    ; The earlier write-resolution checked readonly. An IV owns no payload
-    ; reference, so replacing its two bytes cannot release another object.
-    CALL inheritance34_mutating
-    INC HL
-    LD A,(HL)
-    AND 48
-    LD (HL),A
-    INC HL
-    INC HL
-    LD (HL),0
-    LD DE,5
-    ADD HL,DE
-    LD (HL),C
-    INC HL
-    LD (HL),B
-    JR run32_update_result
-run32_update_general:
-    LD H,B
-    LD L,C
-    LD B,H
-    LD C,L
-    CALL sv32_make_iv
+    LD HL,N39_A
+    LD DE,N39_R
+    CALL n39_copy_slot
+    LD HL,N39_B
+    CALL u64_zero
+    LD A,1
+    LD (N39_B),A
+    XOR A
+    LD (N39_B+8),A
+    LD A,(X32_OP)
+    CP 13
+    LD A,7
+    JR Z,run39_update_compute
+    INC A
+run39_update_compute:
+    CALL n39_operation
     RET C
+    CALL run39_update_numeric_target
+    RET C
+    OR A
+    JR NZ,run32_update_result
+    CALL n39_make
+    RET C
+run39_update_store:
     LD (X32_RESULT),HL
     LD (X32_RESULT+2),DE
     LD (V32_SOURCE_ID),HL
@@ -407,4 +399,66 @@ run32_scopes_done:
 run32_scope_error:
     LD A,MM_E_SCOPE
     SCF
+    RET
+
+; Retain B8's allocation-free numeric update. The result still comes from
+; the common 64-bit operation. Only scalars with no payload owner use this
+; path; PVs and aliases continue through the ordinary assignment machinery.
+run39_update_numeric_target:
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    CALL sv32_view
+    RET C
+    LD A,(HL)
+    OR A
+    JR Z,run39_update_numeric_ready
+    CP V32_IV
+    JR Z,run39_update_numeric_ready
+    SUB V32_IV64
+    CP 3
+    JR C,run39_update_numeric_ready
+    XOR A
+    RET
+run39_update_numeric_ready:
+    INC HL
+    BIT 7,(HL)
+    JP NZ,sv32_assign_readonly
+    DEC HL
+    CALL inheritance34_mutating
+    PUSH HL
+    CALL n39_small
+    LD A,1
+    LD B,2
+    JR Z,run39_update_numeric_kind
+    LD A,(N39_R+8)
+    ADD A,V32_IV64
+    LD B,8
+run39_update_numeric_kind:
+    POP HL
+    LD (HL),A
+    INC HL
+    LD A,(HL)
+    AND 48
+    LD (HL),A
+    XOR A
+    INC HL
+    LD (HL),A
+    INC HL
+    LD (HL),A
+    LD DE,5
+    ADD HL,DE
+    PUSH HL
+    LD C,16
+run39_update_numeric_zero:
+    LD (HL),A
+    INC HL
+    DEC C
+    JR NZ,run39_update_numeric_zero
+    POP DE
+    LD C,B
+    LD B,0
+    LD HL,N39_R
+    LDIR
+    LD A,1
+    OR A
     RET

@@ -127,7 +127,9 @@ run32_next:
     LD (IS34_CHECK),A
     CALL run32_dispatch
     JR C,run32_failed
-    CALL inheritance34_validate
+    LD A,(IS34_DIRTY)
+    OR A
+    CALL NZ,inheritance34_validate
     JR C,run32_failed
     CALL run32_cleanup
     JR C,run32_failed

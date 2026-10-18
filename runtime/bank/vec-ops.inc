@@ -30,9 +30,15 @@ vec32_run:
     LD (VG32_BITS),A
     CALL run32_pop_left
     RET C
-    CALL scalar32_number
+    CALL n39_magnitude32
     RET C
-    LD (VG32_NUMBER),HL
+    OR A
+    JR Z,vec39_index_ready
+    LD HL,65535
+    LD DE,65535
+vec39_index_ready:
+    LD (VG32_POS),HL
+    LD (VG32_POS+2),DE
     CALL run32_pop
     RET C
     LD (X32_RESULT),HL
@@ -40,10 +46,11 @@ vec32_run:
     ; Resolve an element only for an actual write, retaining its identity.
     LD (VG32_TARGET),HL
     LD (VG32_TARGET+2),DE
-    LD HL,(VG32_NUMBER)
-    LD (SB32_OFFSET),HL
+    LD HL,VG32_POS
+    LD DE,SB32_OFFSET
+    LD BC,4
+    LDIR
     LD HL,0
-    LD (SB32_OFFSET+2),HL
     LD (SB32_COUNT),HL
     LD (SB32_COUNT+2),HL
     LD A,(VG32_BITS)
@@ -79,7 +86,7 @@ vec32_position:
     XOR A
     LD (VG32_NEGATIVE),A
     LD (VG32_SHIFT),A
-    LD HL,(VG32_POS)
+    LD HL,(VG32_POS+2)
     BIT 7,H
     JR Z,vec32_positive
     LD A,1
@@ -88,58 +95,70 @@ vec32_positive:
     LD A,(VG32_BITS)
     CP 16
     JR Z,vec32_word
+    LD A,255
+    LD (VG32_MASK),A
+    LD A,(VG32_BITS)
     CP 8
-    JR Z,vec32_byte
+    RET Z
+    LD C,3
+    CP 1
+    JR Z,vec39_subbyte
+    LD C,2
+    CP 2
+    JR Z,vec39_subbyte
+    LD C,1
+vec39_subbyte:
     LD B,A
-    LD A,L
+    DEC A
+    LD A,(VG32_POS)
     AND 7
     LD E,A
-    LD D,0
     LD A,B
     CP 4
-    JR Z,vec32_four
+    JR Z,vec39_four
     CP 2
-    JR Z,vec32_two
-    LD A,E
-    LD (VG32_SHIFT),A
+    JR Z,vec39_two
     LD A,1
     LD (VG32_MASK),A
-    SRL H
-    RR L
-    SRL H
-    RR L
-    JR vec32_subbyte
-vec32_two:
+    LD A,E
+    JR vec39_shift_store
+vec39_two:
+    LD A,3
+    LD (VG32_MASK),A
     LD A,E
     AND 3
     ADD A,A
-    LD (VG32_SHIFT),A
-    LD A,3
+    JR vec39_shift_store
+vec39_four:
+    LD A,15
     LD (VG32_MASK),A
-    SRL H
-    RR L
-    JR vec32_subbyte
-vec32_four:
     LD A,E
     AND 1
     ADD A,A
     ADD A,A
+vec39_shift_store:
     LD (VG32_SHIFT),A
-    LD A,15
-    LD (VG32_MASK),A
-vec32_subbyte:
-    SRL H
-    RR L
-    JR vec32_position_done
+vec39_index_shift:
+    LD HL,VG32_POS+3
+    SRL (HL)
+    DEC HL
+    RR (HL)
+    DEC HL
+    RR (HL)
+    DEC HL
+    RR (HL)
+    DEC C
+    JR NZ,vec39_index_shift
+    RET
 vec32_word:
-    ADD HL,HL
-vec32_byte:
-    LD A,255
-    LD (VG32_MASK),A
-vec32_position_done:
-    LD (VG32_POS),HL
-    LD HL,0
-    LD (VG32_POS+2),HL
+    LD HL,VG32_POS
+    SLA (HL)
+    INC HL
+    RL (HL)
+    INC HL
+    RL (HL)
+    INC HL
+    RL (HL)
     RET
 ; HL alias view, AR32_VALUE is already a converted PV. Return owned IV.
 vec32_read_alias:
@@ -172,8 +191,11 @@ vec32_read_alias:
     RET C
     LD C,A
     LD A,(VG32_BYTE)
-    LD B,A
-    JP sv32_make_iv
+    LD H,A
+    LD L,C
+    LD DE,0
+    CALL n39_from_u32
+    JP n39_make
 vec32_read_byte:
     LD A,(VG32_SHIFT)
     LD B,A
@@ -242,8 +264,9 @@ vec32_write_value:
     JP NZ,byte32_unsupported
     LD HL,(AW32_REPL)
     LD DE,(AW32_REPL+2)
-    CALL scalar32_number
+    CALL n39_integer
     RET C
+    LD HL,(N39_R)
     LD (VG32_NUMBER),HL
     LD HL,(AW32_SOURCE)
     LD DE,(AW32_SOURCE+2)

@@ -13,13 +13,13 @@ for(const values of [
  const f=program(values,op(values));run(f);assert.equal(stdout(f),perl('print index('+values.map(literal).join(',')+');'));assert.equal(f.memory.mapping[6],6);
 });
 
-for(const length of [4095,4096,4097,32768,32769,65535,65536,65537,70001])test(`CPIR scans ${length} bytes and returns a wrapping IV without truncating the search position`,()=>{
- const values=[{length,byte:65,tailByte:90},'Z'];const f=program(values,op(values));run(f);assert.equal(stdout(f),String(((length-1+32768)%65536)-32768));assert.equal(f.memory.mapping[6],6);
+for(const length of [4095,4096,4097,32768,32769,65535,65536,65537,70001])test(`CPIR scans ${length} bytes and returns the full index without truncating the search position`,()=>{
+ const values=[{length,byte:65,tailByte:90},'Z'];const f=program(values,op(values));run(f);assert.equal(stdout(f),String(length-1));assert.equal(f.memory.mapping[6],6);
 });
 
 const patches=entries=>`${load('0xE900')}\nCALL sv32_view\nCALL sv32_payload_id\n${save('BF_DST_ID')}\n${entries.map(([offset,byte])=>`${set('BF_DST_POS',offset)}\n${set('BF_COUNT',1)}\nLD A,${byte}\nLD (BF_FILL),A\nCALL buf_fill\nJP C,failed`).join('\n')}`;
 for(const offset of [4094,4095,4096,65534,65535,65536])test(`a multi-byte candidate at ${offset} can cross a page or 64 KiB boundary`,()=>{
- const values=[{length:offset+3,byte:65},'ZX'];const f=program(values,op(values),{before:patches([[offset,90],[offset+1,88]])});run(f);assert.equal(stdout(f),String(((offset+32768)%65536)-32768));assert.equal(f.memory.mapping[6],6);assert.equal(f.memory.mapping[7],7);
+ const values=[{length:offset+3,byte:65},'ZX'];const f=program(values,op(values),{before:patches([[offset,90],[offset+1,88]])});run(f);assert.equal(stdout(f),String(offset));assert.equal(f.memory.mapping[6],6);assert.equal(f.memory.mapping[7],7);
 });
 
 test('a failed candidate near a page end advances to a later candidate without losing its position',()=>{
@@ -44,6 +44,6 @@ for(const count of [0,1,4,256,65538])test(`invalid INDEX argument count ${count}
  const f=program([],[{kind:89,operand:count}]);run(f,16);assert.equal(f.memory.mapping[6],6);
 });
 
-for(const values of [['abc','a','1'],['abc','a']])test(`INDEX restores its window on a type or allocation error: ${JSON.stringify(values)}`,()=>{
- const f=program(values,op(values),values.length===2?{before:set('V32_NAMESPACE+4',0xFFFFFFFF)}:{});run(f,values.length===2?7:9);assert.equal(f.memory.mapping[6],6);
+for(const values of [['abc','a','1'],['abc','a']])test(`INDEX restores its window after numeric string conversion or allocation failure: ${JSON.stringify(values)}`,()=>{
+ const f=program(values,op(values),values.length===2?{before:set('V32_NAMESPACE+4',0xFFFFFFFF)}:{});run(f,values.length===2?7:0);if(values.length===3)assert.equal(stdout(f),"-1");assert.equal(f.memory.mapping[6],6);
 });

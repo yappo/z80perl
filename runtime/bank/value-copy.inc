@@ -54,6 +54,12 @@ sv32_scalar_tag:
     RET Z
     CP V32_IV
     RET Z
+    CP V32_IV64
+    RET Z
+    CP V32_UV64
+    RET Z
+    CP V32_NV
+    RET Z
     CP V32_PV
     RET Z
     CP V32_GV
@@ -74,13 +80,29 @@ sv32_copy_retain:
 sv32_copy_retain_pv:
     LD HL,(V32_COPY_CACHE+8)
     LD DE,(V32_COPY_CACHE+10)
-    JP buf_retain
+    CALL buf_retain
+    RET C
+    LD HL,(V32_COPY_CACHE+20)
+    LD DE,(V32_COPY_CACHE+22)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    CALL buf_retain
+    RET NC
+    PUSH AF
+    LD HL,(V32_COPY_CACHE+8)
+    LD DE,(V32_COPY_CACHE+10)
+    CALL buf_release
+    POP AF
+    RET
 sv32_copy_retain_rv:
     LD HL,(V32_COPY_CACHE+8)
     LD DE,(V32_COPY_CACHE+10)
     JP sv32_retain
 ; HL=destination view. Child owner was already retained. Copy only fields
-; 0..3 and 8..23; the refcount at 4 and release link at 24 remain unchanged.
+; 0..3 and 8..23; refcount at 4 and class at 24 remain unchanged.
 sv32_copy_into:
     PUSH HL
     EX DE,HL

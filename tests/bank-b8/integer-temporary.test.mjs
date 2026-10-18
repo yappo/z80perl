@@ -16,5 +16,5 @@ for(const source of [
   const view=checkBankOwnership(f.memory,f.symbols);assert.deepEqual(view.problems,[]);
   for(const {state} of view.contexts){const id=readU32(state,f.symbols.X32_IV_TEMP-0xc000);if(id)assert.ok(view.all.get('V32').has(id));}
  }});assert.equal(r.compileError,0);assert.equal(r.runtimeError,0);
- if(source.includes('32767'))assert.equal(r.output,'-32768-232766');else assert.equal(r.output,perl(source));
+ assert.equal(r.output,perl(source));
 });

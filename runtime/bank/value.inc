@@ -1,7 +1,8 @@
-; B4 value-storage layer, not yet the language runtime entry.
+; Managed value storage shared by compiler and language execution.
 ; SV32: tag:u8 flags:u8 reserved:u16 refcount:u32 payload:u32 start:u32
-; length:u32 aux:u32 pending-release:u32 reserved:u32 (32 bytes).
-; IDs and owners are u32, IV payload remains signed 16-bit.
+; length:u32 aux:u32 class-or-release-link:u32 tag-specific:u32 (32 bytes).
+; PV aux owns its optional numeric cache; +28 holds regex position state.
+; IDs and owners are u32. Compact IV uses 2 bytes; IV64/UV64/NV use 8.
 ; retain/release preserve DE:HL, IX/IY; view maps window A and returns HL.
 ; Public views must not survive another value view or value destruction.
 
@@ -18,6 +19,9 @@ V32_ERRNO EQU 0xE16C
 V32_FRESH_VIEW EQU 0xE16E
 V32_ZERO EQU 0xE180
 V32_BYTES EQU 32
+V32_IV64 EQU 15
+V32_UV64 EQU 16
+V32_NV EQU 17
 V32_IV EQU 1
 V32_PV EQU 2
 V32_RV EQU 8
@@ -293,6 +297,12 @@ sv32_release_payload:
     RET Z
     CP V32_IV
     RET Z
+    CP V32_IV64
+    RET Z
+    CP V32_UV64
+    RET Z
+    CP V32_NV
+    RET Z
     CP V32_CV
     JP Z,sv32_release_cv
     CP V32_PAD
@@ -321,8 +331,7 @@ sv32_release_payload:
     SCF
     RET
 sv32_release_pv:
-    CALL sv32_payload_id
-    JP buf_release
+    JP nc39_release_pv
 sv32_release_rv:
     LD DE,8
     ADD HL,DE

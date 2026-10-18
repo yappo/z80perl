@@ -113,8 +113,7 @@ machine32_initialize:
     LD (M32_FRAMES+2),DE
     CALL module32_init_globals
     RET C
-    XOR A
-    RET
+    JP version39_globals
 machine32_initialize_failed:
     PUSH AF
     LD HL,M32_STASH

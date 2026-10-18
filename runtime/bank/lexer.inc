@@ -67,6 +67,16 @@ lexer38_character:
     JP Z,lexer32_lbrace
     CP 92
     JP Z,lexer32_refgen
+    CP 46
+    JR NZ,lexer39_digit_start
+    CALL lexer32_ahead
+    CP 48
+    JR C,lexer39_dot_operator
+    CP 58
+    JP C,lexer39_number
+lexer39_dot_operator:
+    LD A,46
+lexer39_digit_start:
     CP 48
     JR C,lexer32_nonnumber
     CP 58
@@ -93,7 +103,11 @@ lexer32_emit:
     JR NZ,lexer32_use_token_done
     LD A,C
     CP TOK_INT
-    JP Z,lexer32_unsupported
+    JP Z,lexer39_module_version_token
+    CP TOK_NUMBER
+    JP Z,lexer39_module_version_token
+    CP TOK_VSTRING
+    JP Z,lexer39_module_version_token
 lexer32_use_token_done:
     XOR A
     LD (CC32_USE_HEAD),A
@@ -108,6 +122,13 @@ lexer32_use_start:
     LD A,C
     JR lexer32_emit_ready
 lexer32_use_name_token:
+    LD A,C
+    CP TOK_INT
+    JP Z,lexer39_version_token
+    CP TOK_NUMBER
+    JP Z,lexer39_version_token
+    CP TOK_VSTRING
+    JP Z,lexer39_version_token
     LD A,2
     LD (CC32_USE_HEAD),A
     LD A,C
@@ -206,6 +227,15 @@ lexer32_leading_name:
     JP lexer32_operator
 lexer32_word:
     CALL source32_peek
+    CP 118
+    JR NZ,lexer39_word_plain
+    CALL lexer32_ahead
+    CP 48
+    JR C,lexer39_word_plain
+    CP 58
+    JP C,lexer39_vstring
+lexer39_word_plain:
+    CALL source32_peek
     CP 120
     JR NZ,lexer32_word_scan
     CALL lexer32_ahead
@@ -227,7 +257,7 @@ lexer32_repeat_compact:
     LD A,TOK_REPEAT
     JP lexer32_emit
 lexer32_repeat_contexts:
-    DB TOK_RPAREN,TOK_RBRACKET,TOK_RBRACE,TOK_INT,TOK_STRING,TOK_VAR,TOK_AVAR,TOK_HVAR,TOK_QEND
+    DB TOK_RPAREN,TOK_RBRACKET,TOK_RBRACE,TOK_INT,TOK_NUMBER,TOK_VSTRING,TOK_STRING,TOK_VAR,TOK_AVAR,TOK_HVAR,TOK_QEND
 lexer32_repeat_contexts_end:
 lexer32_word_scan:
     CALL lexer32_scan_word
@@ -421,7 +451,7 @@ lexer32_diagnostic:
     LD A,(CC32_LEX_KIND)
     JP lexer32_emit
 lexer32_integer:
-    JP bytelex32_integer
+    JP lexer39_number
 lexer32_integer_suffix:
     CALL source32_peek
     JR C,lexer32_integer_ready
@@ -488,6 +518,10 @@ lexer32_sigil:
     JP Z,lexer32_exception_name
     CP 46
     JP Z,lexer32_exception_name
+    CP 93
+    JP Z,lexer32_exception_name
+    CP 94
+    JP Z,lexer39_control_name
     CP 64
     JP Z,lexer32_exception_name
     CP 35

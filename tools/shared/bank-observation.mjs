@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Bounded, read-only display of ABI 46. A CPU pause can interrupt a four-byte
+// Bounded, read-only display of ABI 48. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;
@@ -8,6 +8,18 @@ const pointer=(b,p=0)=>({page:u16(b,p),offset:u16(b,p+2)});
 const sizes={U32:64,FN32:64,T32:32};
 const spaces=['U32','O32','V32','VC','BF','B32','FN32','T32','X32','CC32'];
 const text=b=>new TextDecoder().decode(b);
+
+// Observation only: never feed host numeric conversions back to execution.
+// JSON stores exact 64-bit integers as decimal strings, not JS Numbers.
+export function numericValue(bytes) {
+  const tag=bytes[0];
+  if(tag<15||tag>17)return null;
+  const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  const hex=Array.from(bytes.slice(8,16),n=>n.toString(16).padStart(2,'0')).join('');
+  const number=tag===17?data.getFloat64(8,true):null;
+  const text=tag===15?data.getBigInt64(8,true).toString():tag===16?data.getBigUint64(8,true).toString():Object.is(number,-0)?'-0':String(number);
+  return {kind:['IV64','UV64','NV'][tag-15],text,hex};
+}
 
 export function createDisplayReader(memory,symbols,{maxBytes=262144,maxSteps=8192,maxRows=256}={}) {
   for(const n of [maxBytes,maxSteps,maxRows])if(!Number.isSafeInteger(n)||n<1)throw Error('Invalid observation budget');
@@ -146,7 +158,7 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
       if(space==='BF')buffers=rows.map(r=>({id:r.id,length:u32(r.bytes,4),capacity:u32(r.bytes,8),pages:u32(r.bytes,16),small:!!(r.bytes[20]&1)}));
       if(space==='VC')vectors=rows.map(r=>({id:r.id,length:u32(r.bytes),capacity:u32(r.bytes,4),width:u16(r.bytes,12),bufferId:u32(r.bytes,8)}));
       if(space==='V32')values=rows.map(r=>{const b=r.bytes,tag=b[0],pv=[2,11].includes(tag)?buffer(u32(b,8),tag===11?0:u32(b,12),Math.min(u32(b,16),160)):null;
-        return {id:r.id,page:r.page,offset:r.offset,tag,flags:b[1],refcount:u32(b,4),payload:u32(b,8),extra:u32(b,28),position:u32(b,12),length:u32(b,16),cachedPrototype:tag===3&&!!(b[1]&16),childPrototypes:tag===10?u32(b,28):0,nativeMethod:tag===3&&(b[1]&64)?([null,'UNIVERSAL::isa','UNIVERSAL::can','UNIVERSAL::VERSION','UNIVERSAL::DOES','Regexp::DESTROY'][u32(b,20)]??'unknown'):null,aliasKind:tag===9?(b[1]&16?'vec':'substr'):null,aux:u32(b,20),iv:(u16(b,8)<<16)>>16,
+        return {id:r.id,page:r.page,offset:r.offset,tag,flags:b[1],refcount:u32(b,4),payload:u32(b,8),extra:u32(b,28),position:u32(b,12),length:u32(b,16),cachedPrototype:tag===3&&!!(b[1]&16),childPrototypes:tag===10?u32(b,28):0,nativeMethod:tag===3&&(b[1]&64)?([null,'UNIVERSAL::isa','UNIVERSAL::can','UNIVERSAL::VERSION','UNIVERSAL::DOES','Regexp::DESTROY','version::normal','version::numify','version::stringify','version::new','version::parse'][u32(b,20)]??'unknown'):null,aliasKind:tag===9?(b[1]&16?'vec':'substr'):null,aux:u32(b,20),numeric:numericValue(b),iv:(u16(b,8)<<16)>>16,
           pendingRelease:u32(b,4)===0,classBufferId:u32(b,4)?u32(b,24):0,className:u32(b,4)&&u32(b,24)?attempt(()=>{const name=buffer(u32(b,24));return name?text(name.bytes):null;}):null,preview:pv?text(pv.bytes):null,items:[3,4,6,10,12].includes(tag)?vector(u32(b,8)):null};});
       if(space==='FN32')functions=rows.map(r=>{const b=r.bytes,anonymous=!!(u32(b,24)&1),nameId=u32(b,4),name=anonymous&&!nameId?null:buffer(nameId);return {id:r.id,unit:u32(b),name:name?text(name.bytes):anonymous?'(anonymous)':'?',entry:u32(b,12),root:u32(b,16),flags:u32(b,24),padLayout:u32(b,44)};});
     }
@@ -172,7 +184,7 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
   });
   const regexPage=s.R36_ACTIVE_PAGE===undefined?0:u16(resident(s.R36_ACTIVE_PAGE,2));
   const regex=regexPage?attempt(()=>{const b=view.read(regexPage,0,160),mode=resident(s.R36_ACTIVE_MODE,1)[0];return mode===3?{page:regexPage,mode:'translate',position:u32(b,84),sourceLength:u32(b,8),program:null,arena:null}:{page:regexPage,mode:mode===1?'compile':'match',position:u32(b,12),sourceLength:u32(b,8),program:u32(b,16),arena:u32(b,128)};}):null;
-  const valueKinds=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB','REGEXP','CAPTURE','POS'].map((kind,tag)=>{
+  const valueKinds=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB','REGEXP','CAPTURE','POS','IV64','UV64','NV'].map((kind,tag)=>{
     const rows=values.filter(v=>v.tag===tag);
     return {kind,count:rows.length,recordBytes:rows.length*32,
       logicalStringBytes:tag===2?rows.reduce((n,v)=>n+v.length,0):0,

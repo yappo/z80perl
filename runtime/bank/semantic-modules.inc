@@ -125,6 +125,8 @@ CC32_USE_CLASS EQU 0xC6C0
 CC32_USE_ARGS EQU 0xC6C4
 CC32_USE_BODY EQU 0xC6E0
 CC32_NO_MODE EQU 0xC8FE
+CC39_USE_VERSION EQU 0xC570
+CC39_CHECK_VERSION EQU 0xC574
 semantic32_no:
     LD A,1
     JR semantic32_use_mode
@@ -132,6 +134,22 @@ semantic32_use:
     XOR A
 semantic32_use_mode:
     LD (CC32_NO_MODE),A
+    XOR A
+    LD (CC39_CHECK_VERSION),A
+    LD HL,0
+    LD (CC39_USE_VERSION),HL
+    LD (CC39_USE_VERSION+2),HL
+    LD A,(CC32_RULE_LENGTH)
+    CP 4
+    JR NZ,semantic39_use_header
+    LD HL,2
+    CALL semantic32_rhs
+    RET C
+    LD HL,CC32_SEM
+    LD DE,CC39_USE_VERSION
+    LD BC,4
+    LDIR
+semantic39_use_header:
     CALL semantic32_first
     RET C
     LD HL,CC32_SEM+16
@@ -145,7 +163,8 @@ semantic32_use_mode:
     LD DE,CC32_USE_CLASS
     LD BC,4
     LDIR
-    LD HL,2
+    LD HL,(CC32_RULE_LENGTH)
+    DEC HL
     CALL semantic32_rhs
     RET C
     LD HL,CC32_SEM
@@ -160,6 +179,17 @@ semantic32_use_mode:
     LD DE,CC32_USE_BODY
     LD BC,28
     LDIR
+    LD HL,(CC39_USE_VERSION)
+    LD DE,(CC39_USE_VERSION+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,semantic39_use_import_check
+    LD A,1
+    LD (CC39_CHECK_VERSION),A
+    JR semantic32_use_import
+semantic39_use_import_check:
     ; An explicit empty list skips import; absent arguments call import.
     LD HL,(CC32_USE_ARGS+8)
     LD DE,(CC32_USE_ARGS+10)
@@ -182,6 +212,11 @@ semantic32_use_mode:
     OR E
     JP Z,semantic32_use_ready
 semantic32_use_import:
+    LD A,(CC39_CHECK_VERSION)
+    OR A
+    LD HL,semantic39_version_text
+    LD BC,7
+    JR NZ,semantic32_use_method
     LD A,(CC32_NO_MODE)
     OR A
     LD HL,semantic32_import_text
@@ -229,6 +264,34 @@ semantic32_use_method:
     LDIR
     CALL semantic32_combine_list
     RET C
+    LD A,(CC39_CHECK_VERSION)
+    OR A
+    JR Z,semantic39_import_args
+    LD HL,CC32_SEM
+    LD DE,CC32_CALLEE_SEM
+    LD BC,28
+    LDIR
+    CALL semantic32_clear
+    LD HL,CC39_USE_VERSION
+    LD DE,CC32_SEM
+    LD BC,4
+    LDIR
+    CALL semantic32_use_location
+    LD A,1
+    CALL semantic32_const_setup
+    RET C
+    LD HL,CC32_SEM
+    LD DE,CC32_RIGHT
+    LD BC,28
+    LDIR
+    LD HL,CC32_CALLEE_SEM
+    LD DE,CC32_SEM
+    LD BC,28
+    LDIR
+    CALL semantic32_combine_list
+    RET C
+    JR semantic32_use_arguments
+semantic39_import_args:
     LD HL,(CC32_USE_ARGS+8)
     LD DE,(CC32_USE_ARGS+10)
     LD A,H
@@ -253,6 +316,8 @@ semantic32_use_arguments:
     CALL semantic32_setup
     LD A,1
     LD (CC32_NODE+2),A
+    LD A,(CC39_CHECK_VERSION)
+    XOR 1
     LD (CC32_NODE+3),A
     CALL semantic32_append
     RET C
@@ -268,7 +333,16 @@ semantic32_use_arguments:
     LDIR
     CALL semantic32_combine
     RET C
-    JR semantic32_use_save
+    LD A,(CC39_CHECK_VERSION)
+    OR A
+    JR Z,semantic32_use_save
+    XOR A
+    LD (CC39_CHECK_VERSION),A
+    LD HL,CC32_SEM
+    LD DE,CC32_USE_BODY
+    LD BC,28
+    LDIR
+    JP semantic39_use_import_check
 semantic32_use_ready:
     LD HL,CC32_USE_BODY
     LD DE,CC32_SEM
@@ -282,6 +356,8 @@ semantic32_use_save:
     LD BC,4
     LDIR
     JP semantic32_clear
+semantic39_version_text:
+    DB "VERSION"
 semantic32_import_text:
     DB "import"
 semantic32_unimport_text:

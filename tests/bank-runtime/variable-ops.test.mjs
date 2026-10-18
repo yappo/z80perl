@@ -37,7 +37,7 @@ test('the first global assignment creates the scalar, and later reads and update
   run(f);assert.equal(stdout(f),perl('$x=7;print $x;print ++$x;print $x;'));
 });
 
-for(const [kind,initial,expected] of [[13,null,'01'],[14,null,'-1'],[13,32767,'32767-32768'],[14,-32768,'-3276832767']])test(`postfix ${kind===13?'increment':'decrement'} preserves the old ${initial} value`,()=>{
+for(const [kind,initial,expected] of [[13,null,'01'],[14,null,'-1'],[13,32767,'3276732768'],[14,-32768,'-32768-32769']])test(`postfix ${kind===13?'increment':'decrement'} preserves the old ${initial} value`,()=>{
   const f=program([initial],[constant(0),binding(5,0,1),binding(kind,0,6),...print,binding(3),...print,finish],{bindingRows});
   run(f);assert.equal(stdout(f),expected);
   if(initial===null)assert.equal(stdout(f),perl(`my $x;print $x${kind===13?'++':'--'};print $x;`));

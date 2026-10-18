@@ -110,7 +110,7 @@ universal34_install_error:
     SCF
     RET
 universal34_names:
-    DB 14,"UNIVERSAL::isa",14,"UNIVERSAL::can",18,"UNIVERSAL::VERSION",15,"UNIVERSAL::DOES",15,"Regexp::DESTROY",0
+    DB 14,"UNIVERSAL::isa",14,"UNIVERSAL::can",18,"UNIVERSAL::VERSION",15,"UNIVERSAL::DOES",15,"Regexp::DESTROY",15,"version::normal",15,"version::numify",18,"version::stringify",12,"version::new",14,"version::parse",0
 
 ; Native dispatch happens after run32_call_value has retained the CV in LEFT.
 ; The standard argument pack preserves lvalue aliases and &sub's shared @_.
@@ -159,6 +159,8 @@ universal34_tail_ready:
     LD A,(UN34_NATIVE)
     CP 5
     JP Z,universal34_undef
+    CP 6
+    JP NC,version39_native_count
     CP 3
     JR Z,universal34_version_count
     LD A,D
@@ -206,6 +208,8 @@ universal34_read_args:
     LD (UN34_ARG),HL
     LD (UN34_ARG+2),DE
     LD A,(UN34_NATIVE)
+    CP 6
+    JP NC,version39_native
     CP 3
     JP Z,universal34_version
     CP 4
@@ -651,24 +655,31 @@ universal34_version:
     LD A,(S32_CACHE)
     OR A
     JR Z,universal34_no_version
-    LD HL,(UN34_VERSION)
-    LD DE,(UN34_VERSION+2)
-    CALL universal34_integer_version
-    JP C,universal34_failed
-    LD (UN34_NUMBER),HL
     LD A,(UN34_COUNT)
     CP 1
     JR Z,universal34_version_ok
+    LD HL,(UN34_VERSION)
+    LD DE,(UN34_VERSION+2)
+    CALL version39_parse
+    JP C,universal34_failed
+    LD (VR39_LEFT),HL
+    LD (VR39_LEFT+2),DE
     LD HL,(UN34_ARG)
     LD DE,(UN34_ARG+2)
-    CALL universal34_integer_version
+    CALL version39_parse
+    JR NC,universal39_version_compare
+    PUSH AF
+    CALL version39_compare_clear
+    POP AF
+    JP universal34_failed
+universal39_version_compare:
+    LD (VR39_RIGHT),HL
+    LD (VR39_RIGHT+2),DE
+    CALL version39_compare
     JP C,universal34_failed
-    LD (UN34_REQUIRED),HL
-    LD DE,(UN34_NUMBER)
-    EX DE,HL
-    OR A
-    SBC HL,DE
-    JR C,universal34_version_low
+    LD A,C
+    CP 1
+    JR Z,universal34_version_low
 universal34_version_ok:
     LD HL,(UN34_VERSION)
     LD DE,(UN34_VERSION+2)
@@ -729,77 +740,6 @@ universal34_version_low:
     CALL universal34_message_value
     JP C,universal34_failed
     JP universal34_message_error
-; Version conversion is explicit here only. Decimal fractions and version
-; objects remain M39 work; no general string-to-number coercion is added.
-universal34_integer_version:
-    CALL scalar32_capture
-    RET C
-    LD A,(S32_CACHE)
-    CP V32_IV
-    JR Z,universal34_integer_iv
-    CP V32_PV
-    JP NZ,universal34_version_unsupported
-    LD HL,(S32_CACHE+18)
-    LD A,H
-    OR L
-    JP NZ,universal34_version_unsupported
-    LD HL,(S32_CACHE+16)
-    LD A,H
-    OR A
-    JP NZ,universal34_version_unsupported
-    LD A,L
-    OR A
-    JP Z,universal34_version_unsupported
-    CP 6
-    JP NC,universal34_version_unsupported
-    LD (UN34_DIGIT+1),A
-    LD HL,S32_CACHE+8
-    LD DE,G32_RANGE
-    LD BC,12
-    LDIR
-    LD HL,0
-    LD (UN34_DECIMAL),HL
-universal34_integer_digit:
-    CALL glob32_read_byte
-    RET C
-    SUB 48
-    JP C,universal34_version_unsupported
-    CP 10
-    JP NC,universal34_version_unsupported
-    LD (UN34_DIGIT),A
-    LD HL,(UN34_DECIMAL)
-    ADD HL,HL
-    JP C,universal34_version_unsupported
-    LD D,H
-    LD E,L
-    ADD HL,HL
-    JP C,universal34_version_unsupported
-    ADD HL,HL
-    JP C,universal34_version_unsupported
-    ADD HL,DE
-    JP C,universal34_version_unsupported
-    LD A,(UN34_DIGIT)
-    LD E,A
-    LD D,0
-    ADD HL,DE
-    JP C,universal34_version_unsupported
-    BIT 7,H
-    JP NZ,universal34_version_unsupported
-    LD (UN34_DECIMAL),HL
-    LD A,(UN34_DIGIT+1)
-    DEC A
-    LD (UN34_DIGIT+1),A
-    JR NZ,universal34_integer_digit
-    OR A
-    RET
-universal34_integer_iv:
-    LD HL,(S32_CACHE+8)
-    BIT 7,H
-    RET Z
-universal34_version_unsupported:
-    LD A,MM_E_UNSUPPORTED
-    SCF
-    RET
 universal34_error_start:
     LD HL,(MR34_CLASS)
     LD DE,(MR34_CLASS+2)

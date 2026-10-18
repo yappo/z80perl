@@ -18,7 +18,10 @@ run32_require:
     RET C
     LD A,(S32_CACHE)
     CP V32_PV
-    JP NZ,module32_unsupported
+    JP NZ,run39_require_version
+    LD A,(S32_CACHE+1)
+    AND 8
+    JP NZ,run39_require_version
     LD HL,(X32_LEFT)
     LD DE,(X32_LEFT+2)
     CALL scalar32_string

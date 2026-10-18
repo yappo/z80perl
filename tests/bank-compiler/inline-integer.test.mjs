@@ -4,7 +4,7 @@ import {compile} from './compile-fixture.mjs';
 import {set} from '../bank-runtime/fixture.mjs';
 import {record,u32,buffer} from '../bank-b4/inspect.mjs';
 for(const [source,expected] of [
- ['print 0,":",32768,":",65535,":",65536;','0:-32768:-1:0'],
+ ['print 0,":",32768,":",65535,":",65536;','0:32768:65535:65536'],
  ['my @a=(1,2+3,6*7);my %h=(a=>11);print @a,$h{a};','154211'],
  ['sub K (){43}print K()+1,K();','4443'],
  ['print 0&&(1/0),1||(1/0);','01'],

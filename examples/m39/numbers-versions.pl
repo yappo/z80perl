@@ -1,0 +1,11 @@
+use 5.006;
+my $n = 32767;
+print "integer: ", ++$n, ":", 18446744073709551615, "\n";
+print "division: ", 5 / 3, "\n";
+my $text = "12.5";
+print "numeric string: ", $text + 3, ":", $text, "\n";
+print "bits: ", 1 << 40, "\n";
+print "version: ", $], ":", $^V, ":", ref($^V), "\n";
+my $version = version->new("1.002003");
+print "module version: ", $version->normal(), "\n";
+print "generated: ", eval "1.25 + 32768", "\n";

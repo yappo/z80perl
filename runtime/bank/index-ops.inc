@@ -117,23 +117,25 @@ run32_index_inner:
     LD A,2
     CALL run32_string_arg
     RET C
-    CALL scalar32_number
+    CALL n39_magnitude32
     RET C
-    BIT 7,H
+    OR A
     JR NZ,run32_index_clamp
     LD (X32_INDEX_POSITION),HL
+    LD (X32_INDEX_POSITION+2),DE
 run32_index_clamp:
-    LD HL,(X32_INDEX_HAY+10)
-    LD A,H
-    OR L
-    JR NZ,run32_index_empty
     LD HL,(X32_INDEX_HAY+8)
     LD DE,(X32_INDEX_POSITION)
     OR A
     SBC HL,DE
+    LD HL,(X32_INDEX_HAY+10)
+    LD DE,(X32_INDEX_POSITION+2)
+    SBC HL,DE
     JR NC,run32_index_empty
-    LD HL,(X32_INDEX_HAY+8)
-    LD (X32_INDEX_POSITION),HL
+    LD HL,X32_INDEX_HAY+8
+    LD DE,X32_INDEX_POSITION
+    LD BC,4
+    LDIR
 run32_index_empty:
     LD HL,(X32_INDEX_NEEDLE+8)
     LD DE,(X32_INDEX_NEEDLE+10)
@@ -268,7 +270,11 @@ run32_index_compare:
     JP run32_index_next
 run32_index_found:
     LD HL,(X32_INDEX_POSITION)
-    JP run32_string_number
+    LD DE,(X32_INDEX_POSITION+2)
+    CALL n39_from_u32
+    CALL n39_make
+    RET C
+    JP run32_string_return
 run32_index_missing:
     LD HL,65535
     JP run32_string_number

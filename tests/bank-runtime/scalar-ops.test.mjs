@@ -5,7 +5,7 @@ import {word} from '../bank-b4/fixture.mjs';
 import {record,buffer,u32,storedId} from '../bank-b4/inspect.mjs';
 import {options,load,save,set,init,finish,constant,output,perl,program,run} from './fixture.mjs';
 
-for(const [kind,left,right,result] of [[7,32767,1,-32768],[7,-32768,-1,32767],[8,-32768,1,32767],[8,1,-2,3],[9,300,300,24464],[9,-32768,-1,-32768],[10,5,3,1],[10,-5,3,-1],[10,5,-3,-1],[10,-32768,-1,-32768],[10,-32768,1,-32768],[10,32767,-32768,0]])test(`runops executes managed arithmetic OP ${kind}: ${left}, ${right}`,()=>{
+for(const [kind,left,right,result] of [[7,32767,1,32768],[7,-32768,-1,-32769],[8,-32768,1,-32769],[8,1,-2,3],[9,300,300,90000],[9,-32768,-1,32768],[10,5,3,"1.66666666666667"],[10,-5,3,"-1.66666666666667"],[10,5,-3,"-1.66666666666667"],[10,-32768,-1,32768],[10,-32768,1,-32768],[10,32767,-32768,"-0.999969482421875"]])test(`runops executes managed arithmetic OP ${kind}: ${left}, ${right}`,()=>{
   const f=program([left,right],[constant(0),constant(1),{kind},...output]);run(f);assert.equal(Buffer.from(f.machine.stdout).toString(),String(result));assert.equal(f.machine.traceCount,6);
 });
 
@@ -13,7 +13,7 @@ for(const [kind,left,right,expected] of [[17,1,1,'1'],[17,1,2,''],[18,1,2,'1'],[
   const f=program([left,right],[constant(0),constant(1),{kind},...output]);run(f);assert.equal(Buffer.from(f.machine.stdout).toString(),expected);
 });
 
-for(const [kind,value,expected] of [[11,null,'0'],[12,-32768,'-32768'],[12,3,'-3'],[38,0,'1'],[38,1,''],[39,null,''],[39,0,'1']])test(`runops executes unary OP ${kind} with ${value}`,()=>{
+for(const [kind,value,expected] of [[11,null,'0'],[12,-32768,'32768'],[12,3,'-3'],[38,0,'1'],[38,1,''],[39,null,''],[39,0,'1']])test(`runops executes unary OP ${kind} with ${value}`,()=>{
   const f=program([value],[constant(0),{kind},...output]);run(f);assert.equal(Buffer.from(f.machine.stdout).toString(),expected);
 });
 
@@ -60,7 +60,7 @@ test('concatenation converts operands and outputs the entire result across a 64 
   const f=program([{length:65537,byte:65},-12],[constant(0),constant(1),{kind:27},...output]);run(f);assert.equal(Buffer.from(f.machine.stdout).toString(),'A'.repeat(65537)+'-12');
 });
 
-for(const [input,length] of [['',0],[-32768,6],[null,''],[{length:32768,byte:65},-32768],[{length:65537,byte:65},1]])test(`length preserves undef or returns a wrapping 16-bit IV for ${JSON.stringify(input)}`,()=>{
+for(const [input,length] of [['',0],[-32768,6],[null,''],[{length:32768,byte:65},32768],[{length:65537,byte:65},65537]])test(`length preserves undef or returns the full length for ${JSON.stringify(input)}`,()=>{
   const f=program([input],[constant(0),{kind:88},...output]);run(f);assert.equal(Buffer.from(f.machine.stdout).toString(),String(length));
   if(typeof input!=='object'||input===null)assert.equal(perl(`my $x = ${input===null?'undef':JSON.stringify(input)}; print length $x;`),String(length));
 });
@@ -69,8 +69,8 @@ test('length undef remains undefined when consumed by DEFINED, matching fixed Pe
   const f=program([null],[constant(0),{kind:88},{kind:39},...output]);run(f);assert.equal(Buffer.from(f.machine.stdout).toString(),perl('my $x; print defined(length $x);'));
 });
 
-test('a string used as an arithmetic operand remains a type error and leaves no owners behind',()=>{
-  const f=program(['1',2],[constant(0),constant(1),{kind:7},...output]);run(f,9);assert.deepEqual(f.machine.stdout,[]);
+test('a numeric string used in arithmetic converts without leaving owners behind',()=>{
+  const f=program(['1',2],[constant(0),constant(1),{kind:7},...output]);run(f);assert.equal(Buffer.from(f.machine.stdout).toString(),"3");
 });
 
 for(const [left,right,flags] of [[1,1,128],[1,2,129]])test(`dynamic comparison result keeps readonly and false-string flags ${flags}`,()=>{

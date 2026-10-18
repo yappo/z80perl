@@ -173,7 +173,9 @@ destroy35_restore_work:
     LD BC,DT35_BYTES
     LDIR
     XOR A
-    LD (ID_TEMP_VALID),A
+    ; Keep the current SV leaf cache with its current namespace root. It
+    ; may own an empty radix leaf awaiting the final-SV prune. Invalidating
+    ; only its valid byte would leave that physical allocation unreachable.
     LD (0xE4BA),A
     LD A,(0xdb00)
     OUT (0x8a),A
@@ -253,6 +255,9 @@ destroy35_persistent:
     DW CC32_NAMESPACE
     DB 16
     DW 0xD760
+    DW ID_TEMP_PAGE
+    DB 8
+    DW 0xD900
     DW ID_CACHE_LIVE
     DB 1
     DW 0xD92C

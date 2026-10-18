@@ -1,9 +1,8 @@
 ; Language-facing scalar access. Inputs are borrowed SV IDs (DE:HL).
-; Number reads only tag and the two IV bytes (S32_CACHE holds tag only).
-; Number: HL signed IV; truth: A=0/1; print: S32_PORT=F0/F1.
-; string: owned mutable PV, including decimal conversion of IV/undef.
-; Element aliases are resolved before inspecting their values. No string to
-; number conversion is introduced. All entry points preserve IX/IY.
+; Full numeric conversion lives in numeric-value.inc; scalar32_number is the
+; checked signed16 adapter for explicitly bounded byte formats and metadata.
+; truth: A=0/1; print: S32_PORT=F0/F1; string: owned immutable-byte PV snapshot.
+; Element aliases are resolved first. Public entries preserve IX/IY.
 ; Page views are consumed before another mapping change. Window 6 is restored.
 S32_ID EQU 0xE4C0
 S32_CACHE EQU 0xE4C4
@@ -37,29 +36,7 @@ scalar32_capture:
     RET
 
 scalar32_number:
-    XOR A
-    CALL alias32_resolve
-    RET C
-    LD (S32_ID),HL
-    LD (S32_ID+2),DE
-    LD HL,(L32_VIEW)
-    LD A,(HL)
-    LD (S32_CACHE),A
-    OR A
-    JR Z,scalar32_zero_number
-    CP V32_IV
-    JP NZ,av32_type_error
-    LD DE,8
-    ADD HL,DE
-    LD E,(HL)
-    INC HL
-    LD D,(HL)
-    EX DE,HL
-    XOR A
-    RET
-scalar32_zero_number:
-    LD HL,0
-    RET
+    JP n39_i16
 
 scalar32_truth:
     CALL scalar32_capture
@@ -67,6 +44,8 @@ scalar32_truth:
     LD A,(S32_CACHE)
     OR A
     RET Z
+    CP V32_IV64
+    JP NC,n39_truth
     CP V32_IV
     JR Z,scalar32_truth_iv
     CP V32_GV
@@ -168,6 +147,8 @@ scalar32_local:
     LD A,(S32_CACHE)
     OR A
     JP Z,scalar32_local_done
+    CP V32_IV64
+    JP NC,n39_local
     CP V32_IV
     JR Z,scalar32_decimal
     CP V32_RV

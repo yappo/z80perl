@@ -29,6 +29,10 @@ fold32_binary_draft:
     OR E
     JR Z,fold32_draft_skip
 fold32_draft_ready:
+    CALL n39_fold_inputs
+    RET C
+    CALL n39_small
+    JP NZ,fold32_draft_skip
     XOR A
     LD (CC32_FOLD_TOKEN_OWNER),A
     CALL draft32_binary_result

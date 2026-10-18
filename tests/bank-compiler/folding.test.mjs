@@ -4,7 +4,7 @@ import {compile} from './compile-fixture.mjs';
 import {perl,set} from '../bank-runtime/fixture.mjs';
 import {record,u32,buffer} from '../bank-b4/inspect.mjs';
 const cases=[
- ['arithmetic','print 1+2*3,":",-9/2,":",+(3+4);','7:-4:7',true],
+ ['arithmetic','print 1+2*3,":",-9/2,":",+(3+4);','7:-4.5:7'],
  ['strings','print "ab"."cd",length("hello"),join("-","a",1,"b");','abcd5a-1-b'],
  ['boolean','print "[",!1,"]",!0,defined(1),"a" eq "b",2<3;','[]111'],
  ['selection','print 0&&2,1&&2,0||2,1||2,0?3:4,1?3:4,0//3,undef//3;','02214303'],
@@ -54,7 +54,7 @@ for(const expression of ['43','!1','1<2','defined(1)','0?2:3','1&&3'])test('mana
  const r=compile(`sub f {$_[0]++} f(${expression});`);assert.equal(r.compileError,0);assert.equal(r.runtimeError,10);
 });
 for(const source of ['sub F (){43} F(1);'])test('managed prototype rejects arguments '+source,()=>{const r=compile(source);assert.equal(r.compileError,29);});
-for(const [source,expected] of [['if(0){print "x"+1;}print "ok";',0],['print 1/(1-1);',14],['print "1"+2;',9]])test('managed folding defers errors '+source,()=>{const r=compile(source);assert.equal(r.compileError,0);assert.equal(r.runtimeError,expected);});
+for(const [source,expected] of [['if(0){print "x"+1;}print "ok";',0],['print 1/(1-1);',14],['print "1"+2;',0]])test('managed folding defers errors '+source,()=>{const r=compile(source);assert.equal(r.compileError,0);assert.equal(r.runtimeError,expected);});
 for(const expression of ['1+2','-43','length("abcd")','join("-","a","b")','!0','!1','1<2','"a" eq "b"'])test('managed folded flags '+expression,()=>{
  const r=compile('print '+expression+';',{inspect(f,{nodes}){return nodes.filter(n=>n.kind===1&&u32(n.bytes,16)).map(n=>record(f,'V32_NAMESPACE',u32(n.bytes,16))[1]);}});assert.equal(r.compileError,0);assert.equal(r.runtimeError,0);assert.equal(r.observed.length,1);assert.equal(r.observed[0]&192,/^(1<|!|"a")/.test(expression)?128:192);
 });

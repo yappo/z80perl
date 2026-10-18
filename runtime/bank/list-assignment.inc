@@ -229,7 +229,7 @@ run32_apush_result:
     LD DE,(X32_CONTAINER+2)
     CALL av32_length
     RET C
-    JP run32_number
+    JP run39_count
 
 run32_lassign:
     CALL run32_mark_pop
@@ -572,7 +572,8 @@ run32_assign_scalar:
     CALL run32_assign_truncate
     RET C
     LD HL,(X32_ASSIGN_COUNT)
-    JP run32_number
+    LD DE,(X32_ASSIGN_COUNT+2)
+    JP run39_count
 run32_assign_truncate:
     LD HL,X32_ASSIGN_BEGIN
     LD DE,ST32_COUNT

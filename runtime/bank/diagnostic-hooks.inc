@@ -487,8 +487,10 @@ hook32_propagate_arguments:
     RET C
     CALL run32_push_owned
     RET C
-    LD BC,(X32_DIAG_LINE)
-    CALL sv32_make_iv
+    LD HL,(X32_DIAG_LINE)
+    LD DE,(X32_DIAG_LINE+2)
+    CALL n39_from_u32
+    CALL n39_make
     RET C
     JP run32_push_owned
 hook32_propagate_return:

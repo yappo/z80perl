@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fixture,add,pause,owners,release} from './fixture.mjs';
+import {fixture,add,pause,owners,release,readU32} from './fixture.mjs';
 import {cases} from '../../tools/m35/destructor-reference.mjs';
 for(const name of ['data','nested','resurrection','rebless','local','closure-owner','global','unwind'])test('M35 reclaims all records after '+name,()=>{
  const code=cases.find(c=>c[0]===name)[1],f=fixture([code],add+'\nlive:\nNOP',{pages:256});pause(f);owners(f);release(f);
@@ -52,7 +52,9 @@ test('M35 snapshot page exhaustion releases the pinned object and permits full c
  JR NZ,return_pages
  `;
  const f=fixture([code],body,{pages:128});pause(f);const v=owners(f);
- const object=[...v.all.get('V32').values()].find(r=>r.bytes[24]||r.bytes[25]||r.bytes[26]||r.bytes[27]);assert(object);
+ // The fixture's A object is the empty blessed HV. M39 also creates
+ // the non-empty global version object during startup.
+ const object=[...v.all.get('V32').values()].find(r=>r.bytes[0]===f.symbols.V32_HV&&readU32(r.bytes,24)&&v.vector(readU32(r.bytes,8)).length===0);assert(object);
  const reference=[...v.all.get('V32').values()].find(r=>r.bytes[0]===8&&new DataView(r.bytes.buffer,r.bytes.byteOffset).getUint32(8,true)===object.id);assert(reference);
  for(let i=0;i<4;i++)f.memory.write(0xE850+i,Math.floor(reference.id/256**i)&255);
  release(f);assert.equal(f.memory.read(0xE854),1);assert.equal(Buffer.from(f.machine.stdout).toString(),'');

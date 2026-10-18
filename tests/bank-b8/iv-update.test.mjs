@@ -7,6 +7,6 @@ for(const [kind,flags,expected,error] of [[13,0,32768,0],[14,0,32766,0],[13,2,32
  const f=program([],[{kind,binding:0,flags},...(flags&12?[{kind:29}]:[]),{kind:24}],{bindingRows:[{name:'$x'}],before});
  f.machine.advance(100_000_000,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols.LIVE);
  assert.equal(f.machine.done,false);assert.equal(f.memory.read(0xE820),error);
- const value=record(f,'V32_NAMESPACE',storedId(f,0xE830));assert.equal(value[0],1);assert.equal(value[1],0);assert.equal(u32(value,8),expected);assert.equal(u32(value,4),1);
+ const value=record(f,'V32_NAMESPACE',storedId(f,0xE830));assert.equal(value[0],expected>32767?15:1);assert.equal(value[1],0);assert.equal(u32(value,8),expected);assert.equal(u32(value,4),1);
  run(f,error);
 });

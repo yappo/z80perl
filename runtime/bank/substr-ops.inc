@@ -32,34 +32,27 @@ run32_substr:
     LD A,1
     CALL run32_string_arg
     RET C
-    CALL scalar32_number
+    CALL n39_magnitude32
     RET C
-    BIT 7,H
-    JR Z,run32_sub_offset
-    CALL scalar32_negate
-    LD A,1
     LD (X32_SUB_FLAGS),A
-run32_sub_offset:
     LD (X32_SUB_OFFSET),HL
+    LD (X32_SUB_OFFSET+2),DE
     LD A,(X32_OP+16)
     CP 3
     JR C,run32_sub_source
     LD A,2
     CALL run32_string_arg
     RET C
-    CALL scalar32_number
+    CALL n39_magnitude32
     RET C
+    ADD A,A
+    LD B,A
     LD A,(X32_SUB_FLAGS)
+    OR B
     OR 4
     LD (X32_SUB_FLAGS),A
-    BIT 7,H
-    JR Z,run32_sub_length
-    CALL scalar32_negate
-    LD A,(X32_SUB_FLAGS)
-    OR 2
-    LD (X32_SUB_FLAGS),A
-run32_sub_length:
     LD (X32_SUB_COUNT),HL
+    LD (X32_SUB_COUNT+2),DE
 run32_sub_source:
     LD A,(X32_OP+2)
     AND 1

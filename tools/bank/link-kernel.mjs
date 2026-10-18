@@ -18,7 +18,7 @@ const groups=[
   ['compiler-functions','semantic-subroutines','compiler-folding','compiler-integer-draft','compiler-inline-integer','compiler-constant-sub'],
   ['compiler-work','compiler-collect','compiler-package','semantic-package','semantic-symbols','regex-compile'],
   ['machine-entry','machine-diagnostic','module-sources'],
-  ['id-directory-mutation','id-record-cache-mutation'],
+  ['id-directory-mutation','id-record-cache-mutation','translate-ops'],
   ['sort-merge','sort-resume','sort-perl'],
   ['variable-ops','local-ops','glob-ops','glob-warnings'],
   ['object-ops','caller-ops','semantic-objects','stash','method-resolution'],
@@ -30,7 +30,9 @@ const groups=[
   ['semantic-basic','basic-ops'],
   ['semantic-range','range-ops','inheritance-mutation','universal-ops','autoload-ops'],
   ['global-symbols','package-symbols','symbolic-ops','symbol-lexer','semantic-symbolic','forward-ops'],
-  ['translate-ops'],
+  ['version-values','version-runtime','version-objects'],
+  ['numeric64','numeric-float','numeric-operations','numeric-compare','numeric-convert','numeric-bit','numeric-update','numeric-value','numeric-cache'],
+  ['numeric-decimal-core','numeric-format','numeric-parse','numeric-lexer','numeric-integer-parse'],
   ['semantic-eval','string-eval','eval-replacement-lexer','semantic-eval-replacement'],
   ['byte-lexer','semantic-bytes','byte-ops','vec-ops','format-common','sprintf-ops','pack-ops'],
 ];
@@ -91,6 +93,23 @@ export function validateLocalHelper(name,rows,owners,localNames){
     }
   }
   if(rows.at(-1)?.code.toUpperCase()!=='RET')throw Error('Local helper must end in RET: '+name);
+}
+
+// Shrink only when the assembled relative displacement is representable.
+export function relaxKernelLoops(body,listing,symbols){
+  for(let j=0;j<listing.length;j++){
+    const row=listing[j],m=row.source.match(/^DJNZ (kernel_loop_\w+)$/i);
+    if(!m)continue;
+    const target=listing[j+2]?.source.match(/^JP (\w+)$/i)?.[1];
+    if(!target)throw Error('Malformed DJNZ trampoline');
+    const displacement=symbols[target.toUpperCase()]-(row.address+2);
+    if(!Number.isInteger(displacement))throw Error('Missing DJNZ target');
+    if(displacement < -128 || displacement > 127)continue;
+    const label=m[1],old=`DJNZ ${label}\nJP ${label}_skip\n${label}:\nJP ${target}\n${label}_skip:`;
+    if(!body.includes(old))throw Error('Missing DJNZ trampoline source');
+    body=body.replace(old,`DJNZ ${target}`);
+  }
+  return body;
 }
 
 // Cross-group tail branches use CALL+RET: restore the source mapping before
@@ -171,15 +190,22 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
     return out.join('\n');
   });
   let values=Object.fromEntries([...owners].map(([name])=>[name,0x2000])),assembled=[],sources=[];
-  for(let pass=0;pass<4;pass++){
+  for(let pass=0;pass<32;pass++){
     sources=generated.map((body,group)=>{
       const imports=[...owners].filter(([name,owner])=>owner!==group&&!localIo.has(name)).map(([name])=>name+' EQU '+values[name]);
       return 'ORG '+(group===0?'0x0200':'0x2000')+'\nkernel_bank_call EQU '+image.symbols.BANK_CALL+'\nkernel_bank_call_known EQU '+image.symbols.BANK_CALL_KNOWN+'\n'+constants.join('\n')+'\n'+imports.join('\n')+'\n'+body+'\n';
     });
     assembled=sources.map((source,i)=>assembleSource(source,'runtime/bank/kernel-'+i+'.asm'));
     const tables=assembled.map(symbolsOf),next=Object.fromEntries([...owners].map(([name,owner])=>[name,tables[owner][name]]));
-    if(JSON.stringify(values)===JSON.stringify(next)){values=next;break;}
-    values=next;if(pass===3)throw Error('Kernel addresses did not converge');
+    // Relax only proven in-range local loops. Shrinking preserves the range
+    // of already relaxed branches; far loops retain their trampoline.
+    let relaxed=false;
+    for(const [group,im] of assembled.entries()){
+      const body=relaxKernelLoops(generated[group],im.listing,tables[group]);
+      if(body!==generated[group]){generated[group]=body;relaxed=true;}
+    }
+    if(!relaxed&&JSON.stringify(values)===JSON.stringify(next)){values=next;break;}
+    values=next;if(pass===31)throw Error('Kernel addresses did not converge');
   }
   for(const t of transfers)if(t.from&&!(values[t.target]>=0x2000&&values[t.target]<0x4000))throw Error('Known gate target outside code pair: '+t.target);
   const sections=assembled.map((im,i)=>{

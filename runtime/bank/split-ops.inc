@@ -12,6 +12,7 @@ run37_split:
     RET C
     LD HL,0
     LD (SP37_LIMIT),HL
+    LD (SP37_LIMIT+2),HL
     LD (SP37_BEGIN),HL
     LD (SP37_BEGIN+2),HL
     LD (SP37_FIELDS),HL
@@ -35,9 +36,21 @@ run37_split:
     LD A,2
     CALL run32_string_arg
     RET C
-    CALL scalar32_number
+    CALL n39_magnitude32
     RET C
+    OR A
+    JR Z,split39_positive_limit
+    LD HL,65535
+    LD DE,65535
+    JR split39_store_limit
+split39_positive_limit:
+    BIT 7,D
+    JR Z,split39_store_limit
+    LD HL,65535
+    LD DE,32767
+split39_store_limit:
     LD (SP37_LIMIT),HL
+    LD (SP37_LIMIT+2),DE
 split37_subject:
     LD A,1
     CALL run32_string_arg
@@ -164,15 +177,32 @@ split37_nonempty:
     JP split37_result
 split37_limit:
     LD HL,(SP37_LIMIT)
+    LD DE,(SP37_LIMIT+2)
     LD A,H
     OR L
+    OR D
+    OR E
     JR Z,split37_empty_check
-    BIT 7,H
+    BIT 7,D
     JR NZ,split37_empty_check
+    LD A,H
+    OR L
+    JR NZ,split39_decrement_limit
+    DEC DE
+split39_decrement_limit:
     DEC HL
-    LD DE,(SP37_FIELDS)
+    LD BC,(SP37_FIELDS)
     OR A
+    SBC HL,BC
+    LD B,H
+    LD C,L
+    EX DE,HL
+    LD DE,(SP37_FIELDS+2)
     SBC HL,DE
+    LD A,H
+    OR L
+    OR B
+    OR C
     JP Z,split37_tail_match
 split37_empty_check:
     LD A,(R37_SKIP)
@@ -268,8 +298,11 @@ split37_result:
     LD (SP37_COUNT),HL
     LD (SP37_COUNT+2),DE
     LD HL,(SP37_LIMIT)
+    LD DE,(SP37_LIMIT+2)
     LD A,H
     OR L
+    OR D
+    OR E
     JR NZ,split37_context
     LD HL,SP37_KEEP
     LD DE,SP37_COUNT
@@ -279,8 +312,10 @@ split37_context:
     CALL run32_list_context
     RET C
     JR NZ,split37_list
-    LD BC,(SP37_COUNT)
-    CALL sv32_make_iv
+    LD HL,(SP37_COUNT)
+    LD DE,(SP37_COUNT+2)
+    CALL n39_from_u32
+    CALL n39_make
     RET C
     JP run32_push_owned
 split37_list:

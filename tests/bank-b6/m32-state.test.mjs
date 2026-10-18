@@ -23,10 +23,10 @@ for(const [name,code,op,field,value] of items.filter(x=>x[0]!=='vec'))test('M32 
  a.machine.run();assert.equal(a.machine.exitCode,7);assert.equal(a.machine.fault,null);assert.deepEqual(checkBankOwnership(a.memory,s,{machineRoots:true}).problems,[]);
 });
 for(const [code,out] of [
- ['print ~0,":",-1>>1,":",1<<16,":",1<<-16;','-1:32767:0:0'],
- ['print 0xffff,":",0x10000,":",sprintf("%u",-1),":",unpack("n",pack("n",-1));','-1:0:65535:-1'],
- ['my $s="";vec($s,32767,16)=0x1234;print length($s),":",vec($s,32767,16);','0:4660'],
-])test('M32 explicit signed16 boundary: '+code,async()=>{
+ ['print ~0,":",-1>>1,":",1<<16,":",1<<-16;','18446744073709551615:9223372036854775807:65536:0'],
+ ['print 0xffff,":",0x10000,":",sprintf("%u",-1),":",unpack("n",pack("n",-1));','65535:65536:18446744073709551615:65535'],
+ ['my $s="";vec($s,32767,16)=0x1234;print length($s),":",vec($s,32767,16);','65536:4660'],
+])test('M39 widens the former M32 signed16 boundary: '+code,async()=>{
  const a=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:100_000_000});const r=run(a);assert.equal(r.status,'normal',r.stderr);assert.equal(r.stdout,out);assert.deepEqual(checkBankOwnership(a.memory,s,{machineRoots:true}).problems,[]);
 });
 for(const code of ['print chr(256);','print "\\x{100}";','print vec("A",0,32);','my $s="A";vec($s,-1,8)=2;','print sprintf("%f",1);','print sprintf(q{%2$d},1);','print pack("L",1);','print unpack("U","A");','print "1"&1;'])test('M32 rejects unsupported byte operation: '+code,async()=>{

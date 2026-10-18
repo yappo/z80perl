@@ -522,6 +522,12 @@ regex36_print:
 ; Preserve the caller's window A and its view (or local copy) in HL.
 regex36_constant_type:
     LD A,(HL)
+    CP V32_IV64
+    JR Z,regex36_constant_valid
+    CP V32_UV64
+    JR Z,regex36_constant_valid
+    CP V32_NV
+    JR Z,regex36_constant_valid
     CP 3
     JR C,regex36_constant_valid
     CP V32_RV

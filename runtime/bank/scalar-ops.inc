@@ -17,57 +17,12 @@ run32_dup:
     RET C
     JP run32_push_borrowed
 run32_unary:
-    CALL run32_pop_left
-    RET C
-    CALL scalar32_number
-    RET C
-    LD A,(X32_OP)
-    CALL iv32_arithmetic
-    RET C
-    JP run32_number
+    JP run39_unary
 run32_arithmetic:
-    CALL run32_pop_right
-    RET C
-    CALL scalar32_number
-    RET C
-    LD (X32_NUMBER),HL
-    CALL run32_pop_left
-    RET C
-    CALL scalar32_number
-    RET C
-    LD DE,(X32_NUMBER)
-    LD A,(X32_OP)
-    CALL iv32_arithmetic
-    RET C
-    JP run32_number
+    JP run39_arithmetic
 
 run32_compare:
-    CALL run32_pop_right
-    RET C
-    CALL scalar32_number
-    RET C
-    LD (X32_NUMBER),HL
-    CALL run32_pop_left
-    RET C
-    CALL scalar32_number
-    RET C
-    LD DE,(X32_NUMBER)
-    LD A,H
-    XOR D
-    JP M,run32_compare_sign
-    OR A
-    SBC HL,DE
-    LD C,0
-    JR Z,run32_order_ready
-    JR C,run32_order_less
-run32_order_greater:
-    LD C,2
-    JR run32_order_ready
-run32_compare_sign:
-    BIT 7,H
-    JR Z,run32_order_greater
-run32_order_less:
-    LD C,1
+    JP run39_compare
 run32_order_ready:
     LD A,(X32_OP)
     CP 41
@@ -371,20 +326,28 @@ run32_length_defined:
     CALL sv32_view
     LD DE,16
     ADD HL,DE
-    LD C,(HL)
-    INC HL
-    LD B,(HL)
-    PUSH BC
+    CALL named32_read_id
+    PUSH DE
+    PUSH HL
     LD HL,X32_RESULT
     CALL run32_clear_owner
     POP HL
+    POP DE
     RET C
-    ; Perl IVs in this machine are signed 16-bit, even when the underlying
-    ; PV length is u32. Only this language result wraps, never its storage.
-    JP run32_number
+    JP run39_count
 run32_string_compare:
     CALL run32_strings
     RET C
+    CALL version39_compare_possible
+    RET C
+    OR A
+    JR Z,run39_plain_string_order
+    PUSH BC
+    CALL run32_strings_release
+    POP BC
+    RET C
+    JP run32_order_ready
+run39_plain_string_order:
     CALL run32_string_order
     RET C
     LD C,A

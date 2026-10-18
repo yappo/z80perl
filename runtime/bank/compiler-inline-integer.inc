@@ -80,11 +80,7 @@ draft32_failed:
 ; The left OP is private to this expression; its original SV, if any, is not
 ; mutated. Disconnected OPs and token SVs remain owned until ordinary sweep.
 draft32_binary_result:
-    LD HL,(CC32_FOLD_IV_LEFT)
-    LD DE,(CC32_FOLD_IV_RIGHT)
-    LD A,(CC32_FOLD_KIND)
-    CALL iv32_arithmetic
-    RET C
+    LD HL,(N39_R)
     LD (CC32_INLINE_VALUE),HL
     LD HL,(CC32_SEM+8)
     LD DE,(CC32_SEM+10)

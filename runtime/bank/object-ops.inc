@@ -241,6 +241,9 @@ object32_ref:
     RET C
     JP run32_push_owned
 object32_print:
+    CALL version39_is_object
+    RET C
+    JP NZ,version39_print
     CALL regex36_is_reference
     RET C
     JP NZ,regex36_print
@@ -265,6 +268,9 @@ object32_print_plain:
     LD DE,(S32_LOCAL_LENGTH)
     JP scalar32_emit
 object32_string:
+    CALL version39_is_object
+    RET C
+    JP NZ,version39_string
     CALL regex36_is_reference
     RET C
     JP NZ,regex36_string
@@ -400,22 +406,24 @@ run32_caller:
     LD (OB32_MODE),A
     LD HL,0
     LD (OB32_INDEX),HL
+    LD (OB32_INDEX+2),HL
     LD A,(X32_OP+16)
     OR A
     JR Z,object32_caller_frame
 object32_caller_depth:
     CALL run32_pop_left
     RET C
-    CALL scalar32_number
+    CALL n39_magnitude32
     RET C
-    BIT 7,H
+    OR A
     JP NZ,object32_caller_outside
     LD (OB32_INDEX),HL
+    LD (OB32_INDEX+2),DE
 object32_caller_frame:
-    LD HL,(OB32_INDEX)
-    LD (CR32_DEPTH),HL
-    LD HL,0
-    LD (CR32_DEPTH+2),HL
+    LD HL,OB32_INDEX
+    LD DE,CR32_DEPTH
+    LD BC,4
+    LDIR
     LD HL,(X32_CALLS)
     LD DE,(X32_CALLS+2)
     CALL caller32_real_frame
@@ -524,21 +532,24 @@ object32_caller_file_ready:
     RET C
     CALL run32_push_owned
     RET C
+    LD HL,1
+    LD (OB32_INDEX),HL
+    LD HL,0
+    LD (OB32_INDEX+2),HL
     LD HL,(OB32_KEY)
     LD DE,(OB32_KEY+2)
     LD A,H
     OR L
     OR D
     OR E
-    LD BC,1
     JR Z,object32_caller_line
     CALL location32_view
     RET C
     LD DE,4
     ADD HL,DE
-    LD C,(HL)
-    INC HL
-    LD B,(HL)
+    LD DE,OB32_INDEX
+    LD BC,4
+    LDIR
 object32_caller_line:
     LD A,(OB32_FRAME+60)
     CP 4
@@ -546,11 +557,14 @@ object32_caller_line:
     LD A,(OB32_FRAME+63)
     CP 1
     JR Z,object32_caller_line_ready
-    LD BC,0
+    LD HL,0
+    LD (OB32_INDEX),HL
+    LD (OB32_INDEX+2),HL
 object32_caller_line_ready:
-    LD H,B
-    LD L,C
-    CALL sv32_make_iv
+    LD HL,(OB32_INDEX)
+    LD DE,(OB32_INDEX+2)
+    CALL n39_from_u32
+    CALL n39_make
     RET C
     CALL run32_push_owned
     RET C

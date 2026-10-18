@@ -17,8 +17,15 @@ byte32_binary:
     RET C
     CALL scalar32_capture
     RET C
+    CALL n39_save_right
     LD A,(S32_CACHE)
     LD (BY32_MODE),A
+    LD A,(S32_CACHE+1)
+    AND 4
+    JR Z,byte39_right_flags_ready
+    LD A,1
+    LD (BY32_MODE),A
+byte39_right_flags_ready:
     LD HL,S32_CACHE+8
     LD DE,BY32_RIGHT
     LD BC,12
@@ -29,6 +36,9 @@ byte32_binary:
     RET C
     LD A,(S32_CACHE)
     CP V32_PV
+    JR NZ,byte32_numeric
+    LD A,(S32_CACHE+1)
+    AND 4
     JR NZ,byte32_numeric
     LD A,(BY32_MODE)
     CP V32_PV
@@ -68,19 +78,7 @@ byte32_right_length:
     LDIR
     JR byte32_string_start
 byte32_numeric:
-    LD HL,(X32_RIGHT)
-    LD DE,(X32_RIGHT+2)
-    CALL scalar32_number
-    RET C
-    LD (BY32_NUMBER),HL
-    LD HL,(X32_LEFT)
-    LD DE,(X32_LEFT+2)
-    CALL scalar32_number
-    RET C
-    LD DE,(BY32_NUMBER)
-    LD A,(X32_OP)
-    CALL byte32_integer
-    JP run32_number
+    JP byte39_numeric
 byte32_integer:
     CP 119
     JR NC,byte32_shift
@@ -175,6 +173,8 @@ byte32_numeric_pop:
     RET C
     CALL run32_pop_left
     RET C
+    CALL n39_capture_inputs
+    RET C
     JP byte32_numeric
 byte32_not:
     CALL run32_pop_left
@@ -183,13 +183,11 @@ byte32_not:
     RET C
     LD A,(S32_CACHE)
     CP V32_PV
-    JR Z,byte32_not_string
-    LD HL,(X32_LEFT)
-    LD DE,(X32_LEFT+2)
-    CALL scalar32_number
-    RET C
-    CALL byte32_complement
-    JP run32_number
+    JP NZ,byte39_not
+    LD A,(S32_CACHE+1)
+    AND 4
+    JP NZ,byte39_not
+    JR byte32_not_string
 byte32_not_string:
     LD HL,S32_CACHE+8
     LD DE,BY32_LEFT
