@@ -16,6 +16,7 @@ H32_OLD_KEY EQU 0xE31C
 H32_OLD_VALUE EQU 0xE320
 H32_FOUND EQU 0xE324
 H32_ERRNO EQU 0xE325
+H40_FLAGS EQU 0xE326
 H32_DROP_VECTOR EQU 0xE330
 H32_DROP_INDEX EQU 0xE334
 H32_DROP_COUNT EQU 0xE338
@@ -59,20 +60,34 @@ hv32_load:
     LD A,(HL)
     CP V32_HV
     JP NZ,av32_type_error
+    INC HL
+    LD A,(HL)
+    LD (H40_FLAGS),A
+    DEC HL
     PUSH HL
     CALL sv32_payload_id
     LD (H32_VECTOR),HL
     LD (H32_VECTOR+2),DE
     POP HL
-    XOR A
-    RET
+    INC HL
+    BIT 6,(HL)
+    DEC HL
+    RET Z
+    JP hints40_hash_load
 hv32_mutable:
     CALL hv32_load
     RET C
     INC HL
     BIT 7,(HL)
     DEC HL
-    RET Z
+    JR NZ,hv32_readonly
+    INC HL
+    BIT 6,(HL)
+    DEC HL
+    CALL NZ,hints40_mutating
+    XOR A
+    RET
+hv32_readonly:
     LD A,V32_E_READONLY
     SCF
     RET
@@ -192,8 +207,7 @@ hv32_raw_get:
     JP Z,av32_absent
     LD HL,(H32_OLD_VALUE)
     LD DE,(H32_OLD_VALUE+2)
-    XOR A
-    RET
+    JP hash40_watch_element
 hv32_exists:
     CALL global32_is_table
     RET C
@@ -224,8 +238,7 @@ hv32_raw_ensure:
     OR D
     OR E
     JR Z,hv32_ensure_new
-    XOR A
-    RET
+    JP hash40_watch_element
 hv32_ensure_new:
     CALL sv32_new
     RET C
@@ -242,7 +255,7 @@ hv32_ensure_new:
     CALL sv32_release
     LD A,(H32_ERRNO)
     OR A
-    RET Z
+    JP Z,hash40_watch_element
     SCF
     RET
 hv32_set:
@@ -343,6 +356,8 @@ hv32_delete:
     JP global32_access
 hv32_raw_delete:
     CALL hv32_mutable
+    RET C
+    CALL hints40_hash_delete
     RET C
     CALL hv32_find_loaded
     RET C
@@ -503,3 +518,10 @@ hv32_drop_done:
     LD HL,(H32_DROP_VECTOR)
     LD DE,(H32_DROP_VECTOR+2)
     JP vec_delete
+
+; The ordinary hash path pays only a byte test, no bank call or extra view.
+hash40_watch_element:
+    LD A,(H40_FLAGS)
+    AND 96
+    RET Z
+    JP hints40_watch_element

@@ -31,6 +31,9 @@ run32_glob:
 glob32_direct:
     CP V32_GV
     JR Z,glob32_existing
+    LD A,42
+    CALL hints40_check_refs
+    RET C
     LD HL,X32_OP+16
     LD DE,NS32_PREFIX
     LD BC,4
@@ -162,6 +165,18 @@ glob32_install_code:
     LDIR
     POP BC
 glob32_install_data:
+    PUSH BC
+    LD A,1
+    INC B
+hints40_glob_slot_mask:
+    DEC B
+    JR Z,hints40_glob_slot_ready
+    ADD A,A
+    JR hints40_glob_slot_mask
+hints40_glob_slot_ready:
+    CALL hints40_glob_import
+    POP BC
+    RET C
     LD L,B
     LD H,0
     LD (A32_INDEX),HL
@@ -177,6 +192,16 @@ glob32_install_data:
     JR glob32_install_done
 ; The name of the destination GV is stable; only its GP and display change.
 glob32_share_gp:
+    PUSH HL
+    LD A,7
+    CALL hints40_glob_import
+    POP HL
+    RET C
+    ; The helper may remap the value window; reacquire the source view.
+    LD HL,(G32_CV)
+    LD DE,(G32_CV+2)
+    CALL sv32_view
+    RET C
     LD DE,8
     ADD HL,DE
     LD DE,G32_DISPLAY
@@ -723,3 +748,112 @@ glob32_deref_index:
     LD HL,(X32_RECORD_TEMP)
     LD DE,(X32_RECORD_TEMP+2)
     JP symbolref32_deref_value
+
+; GV+28 is a per-slot import mask. Assignment from a different package marks
+; that slot; sharing the GP never shares or clears these destination flags.
+G40_MASK EQU 0xC75C
+hints40_glob_import:
+    LD (G40_MASK),A
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    CALL sv32_view
+    RET C
+    LD DE,20
+    ADD HL,DE
+    CALL named32_read_id
+    LD (G32_RANGE),HL
+    LD (G32_RANGE+2),DE
+    CALL buf_length
+    RET C
+    LD (G32_RANGE+8),HL
+    LD (G32_RANGE+10),DE
+    LD HL,0
+    LD (G32_RANGE+4),HL
+    LD (G32_RANGE+6),HL
+    LD (G32_LAST_COLON),HL
+    LD (G32_LAST_COLON+2),HL
+hints40_glob_scan:
+    LD HL,(G32_RANGE+4)
+    LD DE,(G32_RANGE+8)
+    OR A
+    SBC HL,DE
+    LD HL,(G32_RANGE+6)
+    LD DE,(G32_RANGE+10)
+    SBC HL,DE
+    JR NC,hints40_glob_compare
+    CALL glob32_read_byte
+    RET C
+    CP 58
+    JR NZ,hints40_glob_scan
+    LD HL,G32_RANGE+4
+    LD DE,G32_LAST_COLON
+    LD BC,4
+    LDIR
+    JR hints40_glob_scan
+hints40_glob_compare:
+    LD HL,(X32_OP+24)
+    LD DE,(X32_OP+26)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,hints40_glob_prefix
+    LD HL,(G32_LAST_COLON)
+    LD DE,(G32_LAST_COLON+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    JR hints40_glob_mark
+hints40_glob_prefix:
+    CALL sv32_view
+    RET C
+    LD DE,8
+    ADD HL,DE
+    LD DE,NS32_PREFIX_RANGE
+    LD BC,12
+    LDIR
+    LD HL,(NS32_PREFIX_RANGE+8)
+    LD DE,(G32_LAST_COLON)
+    OR A
+    SBC HL,DE
+    JR NZ,hints40_glob_mark
+    LD HL,(NS32_PREFIX_RANGE+10)
+    LD DE,(G32_LAST_COLON+2)
+    SBC HL,DE
+    JR NZ,hints40_glob_mark
+    LD HL,G32_RANGE
+    LD DE,BF_SRC_ID
+    LD BC,4
+    LDIR
+    LD HL,NS32_PREFIX_RANGE
+    LD DE,BF_DST_ID
+    LD BC,4
+    LDIR
+    LD DE,BF_DST_POS
+    LD BC,4
+    LDIR
+    LD HL,G32_LAST_COLON
+    LD DE,BF_COUNT
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (BF_SRC_POS),HL
+    LD (BF_SRC_POS+2),HL
+    CALL buf_compare
+    RET C
+    OR A
+    RET Z
+hints40_glob_mark:
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    CALL sv32_view
+    RET C
+    LD DE,28
+    ADD HL,DE
+    LD A,(G40_MASK)
+    OR (HL)
+    LD (HL),A
+    XOR A
+    RET

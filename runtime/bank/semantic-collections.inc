@@ -123,6 +123,7 @@ CALL NZ,semantic32_wrap_list
 RET C
 JR semantic32_assign_list
 semantic32_assignment:
+CALL compiler32_hint_block
 LD HL,(CC32_SEM+8)
 LD DE,(CC32_SEM+10)
 CALL op32_view
@@ -273,7 +274,9 @@ RET C
 semantic32_my_item_loaded:
 XOR A
 JR semantic32_my_typed_item
-; B is the declaration's sigil (2 array, 4 hash), A its writable OP kind.
+; A list declaration begins as an array/hash read. Assignment context
+; later converts it to AVREF/HVREF, as with an individual declaration.
+; B is the sigil (2 array, 4 hash), A the read OP kind.
 semantic32_my_collection_item:
 LD (CC32_COLLECTION_KIND),A
 LD A,B

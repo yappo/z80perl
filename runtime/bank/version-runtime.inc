@@ -16,6 +16,8 @@ run39_require_version:
     RET C
     LD (VR39_RIGHT),HL
     LD (VR39_RIGHT+2),DE
+    CALL hints40_version_components
+    JR C,version39_require_failed
     CALL version39_current
     JR C,version39_require_failed
     LD (X32_EXTRA),HL
@@ -31,7 +33,7 @@ run39_require_version:
     JR NZ,version39_no_check
     LD A,C
     CP 1
-    JP NZ,run32_true
+    JP NZ,hints40_version_accepted
     JR version39_require_error
 version39_no_check:
     LD A,C

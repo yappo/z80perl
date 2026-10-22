@@ -100,6 +100,9 @@ run32_call_undef:
     SCF
     RET
 run32_call_symbolic:
+    XOR A
+    CALL hints40_check_refs
+    RET C
     LD HL,X32_OP+24
     LD DE,NS32_PREFIX
     LD BC,4

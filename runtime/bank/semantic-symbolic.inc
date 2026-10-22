@@ -35,6 +35,12 @@ semantic32_amp_implicit:
     RET C
     LD B,0
 semantic32_amp_finish:
+    PUSH BC
+    LD HL,(CC32_CALLEE_SEM+8)
+    LD DE,(CC32_CALLEE_SEM+10)
+    CALL hints40_called_coderef
+    POP BC
+    RET C
     LD HL,(CC32_SEM+8)
     LD DE,(CC32_SEM+10)
     PUSH BC
@@ -49,6 +55,10 @@ semantic32_amp_finish:
     RET
 semantic32_goto:
     CALL semantic32_second
+    RET C
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL hints40_called_coderef
     RET C
     XOR A
     CALL context32_sem
@@ -168,6 +178,23 @@ semantic32_local_symbolic:
     INC HL
     INC HL
     SET 4,(HL)
+    SET 0,(HL)
+    XOR A
+    RET
+
+; Dynamic CODE lookup is allowed for \&{name}, but a subsequent &call/goto
+; resolves under strict refs. Named CODE references remain unaffected.
+hints40_called_coderef:
+    CALL op32_view
+    RET C
+    LD A,(HL)
+    CP 127
+    JR Z,hints40_called_dynamic
+    XOR A
+    RET
+hints40_called_dynamic:
+    INC HL
+    INC HL
     SET 0,(HL)
     XOR A
     RET

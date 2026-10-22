@@ -156,6 +156,14 @@ regex36_global_mode:
     LD A,(GS32_MODE)
     OR A
     RET NZ
+    CALL hints40_hash_key
+    RET C
+    OR A
+    JR NZ,quote37_global_magic
+    CALL hints40_scalar_key
+    RET C
+    OR A
+    JR NZ,quote37_global_magic
     CALL regex36_number_key
     RET C
     OR A

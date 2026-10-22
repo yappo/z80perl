@@ -137,43 +137,74 @@ caller38_eval_text:
     RET C
     CALL caller32_undef
     RET C
+CR40_HINT_HASH EQU 0xCC9C
 caller32_hints:
-    LD A,(OB32_FRAME+60)
-    CP 4
-    JR C,caller32_hints_callsite
-    LD BC,256
-    JR caller32_hints_ready
-caller32_hints_callsite:
+    LD HL,0
+    LD (CR40_HINT_HASH),HL
+    LD (CR40_HINT_HASH+2),HL
     LD HL,(OB32_FRAME+52)
     LD DE,(OB32_FRAME+54)
+    LD A,(OB32_FRAME+60)
+    CP 4
+    JR NC,caller40_hint_location
     CALL op32_view
     RET C
     LD DE,20
     ADD HL,DE
     CALL named32_read_id
+caller40_hint_location:
     LD A,H
     OR L
     OR D
     OR E
-    LD BC,0
-    JR Z,caller32_hints_ready
+    JR Z,caller40_hints_zero
     CALL location32_view
     RET C
-    LD DE,16
+    LD DE,24
     ADD HL,DE
-    LD C,(HL)
-    INC HL
-    LD B,(HL)
+    PUSH HL
+    CALL named32_read_id
+    LD (CR40_HINT_HASH),HL
+    LD (CR40_HINT_HASH+2),DE
+    POP HL
+    LD DE,-8
+    ADD HL,DE
+    CALL named32_read_id
+    JR caller32_hints_ready
+caller40_hints_zero:
+    LD HL,0
+    LD DE,0
 caller32_hints_ready:
-    CALL sv32_make_iv
+    CALL n39_from_u32
+    CALL n39_make
     RET C
     CALL run32_push_owned
     RET C
-    ; No lexical warning setting or hint hash exists before M40/M41.
-    ; The corresponding location fields are reserved and remain empty.
+    ; Lexical warning masks are connected in M41.
     CALL caller32_undef
     RET C
-    JP caller32_undef
+    LD HL,(CR40_HINT_HASH)
+    LD DE,(CR40_HINT_HASH+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,caller32_undef
+    XOR A
+    CALL hints40_hash_clone
+    RET C
+    LD (OB32_TEMP),HL
+    LD (OB32_TEMP+2),DE
+    CALL sv32_make_rv
+    RET C
+    PUSH DE
+    PUSH HL
+    LD HL,OB32_TEMP
+    CALL sv32_clear_owner
+    POP HL
+    POP DE
+    RET C
+    JP run32_push_owned
 caller32_undef:
     CALL sv32_new
     RET C

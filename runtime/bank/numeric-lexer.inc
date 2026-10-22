@@ -392,12 +392,16 @@ lexer39_control_name:
     CALL source32_take
     CALL source32_peek
     CP 86
+    JR Z,lexer40_control_ok
+    CP 72
     JP NZ,lexer32_unsupported
+lexer40_control_ok:
+    AND 31
+    PUSH AF
     CALL source32_take
     CALL lexer32_clear
+    POP AF
     RET C
-    LD A,22
     CALL lexer32_append
     RET C
-    LD A,TOK_VAR
-    JP lexer32_name_token
+    JP lexer32_variable_classify

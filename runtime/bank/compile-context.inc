@@ -98,7 +98,7 @@ compile32_source_ready:
     JP C,compile32_source_rollback
     LD (CC32_STACK),HL
     LD (CC32_STACK+2),DE
-    LD BC,16
+    LD BC,32
     CALL vec_new
     JP C,compile32_stack_rollback
     LD (CC32_SCOPE_VECTOR),HL
@@ -216,6 +216,8 @@ compile32_delete:
     SCF
     JP compile32_delete_return
 compile32_delete_ready:
+    CALL hints40_destroy
+    JP C,compile32_delete_return
     LD HL,CC32_PHASE_VALUE
     CALL sv32_clear_owner
     JP C,compile32_delete_return

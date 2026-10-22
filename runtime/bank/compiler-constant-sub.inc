@@ -81,7 +81,7 @@ fold32_bare_token:
     JR NZ,fold32_bare_constant
     LD A,(FN32_CACHE+24)
     AND 8
-    JP Z,lexer32_unsupported
+    JP Z,hints40_bareword
     LD A,TOK_BARECALL
     JP lexer32_emit
 fold32_bare_constant:

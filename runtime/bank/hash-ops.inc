@@ -5,6 +5,7 @@ X32_HASH_INDEX EQU 0xC104
 X32_HASH_KEY EQU 0xC108
 X32_HASH_VALUE EQU 0xC10C
 X32_HASH_MODE EQU 0xC110
+X40_HASH_HINT EQU 0xC111
 
 run32_hash_read:
     LD A,V32_HV
@@ -52,6 +53,9 @@ run32_hash_enumerate:
     LD DE,(X32_CONTAINER+2)
     CALL hv32_load
     RET C
+    LD A,(H40_FLAGS)
+    AND 96
+    LD (X40_HASH_HINT),A
     LD HL,H32_VECTOR
     LD DE,X32_HASH_VECTOR
     LD BC,4
@@ -85,6 +89,16 @@ run32_hash_value:
     LD A,(X32_HASH_MODE)
     CP 1
     JR Z,run32_hash_advance
+    ; values/foreach must expose the same magical slot as a keyed lookup.
+    LD A,(X40_HASH_HINT)
+    OR A
+    JR Z,run40_hash_value_ready
+    CALL run32_hash_query
+    CALL hv32_get
+    RET C
+    LD (X32_HASH_VALUE),HL
+    LD (X32_HASH_VALUE+2),DE
+run40_hash_value_ready:
     LD HL,(X32_HASH_VALUE)
     LD DE,(X32_HASH_VALUE+2)
     LD A,H
@@ -188,7 +202,12 @@ run32_helem_alias:
     LD (X32_EXTRA+2),DE
     LD A,(X32_OP+2)
     AND 1
-    JR Z,run32_helem_resolve
+    JR NZ,run40_helem_write
+    LD A,(X32_OP+2)
+    AND 2
+    ; Potential lvalues (arguments and substr) keep magical element identity.
+    JR run32_helem_resolve
+run40_helem_write:
     LD A,5
 run32_helem_resolve:
     CALL alias32_resolve

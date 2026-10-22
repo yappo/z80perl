@@ -45,8 +45,12 @@ local32_bind:
     JP C,local32_failed
     LD (LC32_OLD),HL
     LD (LC32_OLD+2),DE
+    CALL hints40_local_scalar
+    JP C,local32_failed
 local32_make_value:
     LD A,(LC32_KIND)
+    CP 128
+    JR Z,local40_scalar
     CP 8
     JR Z,local32_array
     CP 2
@@ -54,6 +58,9 @@ local32_make_value:
     CP 4
     JR Z,local32_hash
     CALL sv32_new
+    JR local32_created
+local40_scalar:
+    CALL hints40_new
     JR local32_created
 local32_array:
     CALL av32_new
@@ -64,6 +71,8 @@ local32_created:
     JP C,local32_failed
     LD (LC32_NEW),HL
     LD (LC32_NEW+2),DE
+    CALL hints40_local_hash
+    JP C,local32_failed
     LD HL,(X32_LOCALS)
     LD DE,(X32_LOCALS+2)
     LD A,H
@@ -105,6 +114,14 @@ local32_vector:
     LD BC,8
     LDIR
 local32_record_ready:
+    LD A,(LC32_KIND)
+    CP 128
+    JR NZ,local40_record_saved
+    LD HL,LC40_HINTS
+    LD DE,VC_ITEM+24
+    LD BC,4
+    LDIR
+local40_record_saved:
     LD HL,(X32_LOCALS)
     LD DE,(X32_LOCALS+2)
     CALL vec_append
@@ -119,6 +136,8 @@ local32_record_ready:
     LD (LC32_KEY+2),HL
     LD (LC32_OLD),HL
     LD (LC32_OLD+2),HL
+    CALL hints40_local_zero
+    JP C,local32_failed
     LD A,(LC32_KIND)
     CP 64
     JP Z,local32_install_glob
@@ -236,6 +255,8 @@ local32_last_index:
     LD DE,(X32_LOCALS+2)
     CALL vec_read
     RET C
+    CALL hints40_local_restore
+    RET C
     LD HL,VC_ITEM+8
     LD DE,LC32_RESTORE_HASH
     LD BC,4
@@ -261,6 +282,8 @@ local32_last_index:
     CALL local32_restore_container
     POP AF
     JR Z,local32_remove
+    CALL hints40_local_element_set
+    RET C
     CALL hv32_set
     RET C
     JR local32_restored
@@ -400,6 +423,8 @@ local32_install_hash:
     LDIR
     POP HL
     POP DE
+    CALL hints40_local_element_set
+    JP C,local32_failed
     CALL hv32_set
     JP C,local32_failed
     LD HL,LC32_NEW

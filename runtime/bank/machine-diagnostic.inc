@@ -67,6 +67,11 @@ machine32_diagnostic_current:
     LD BC,4
     LDIR
     LD A,(M32_ERROR)
+    CP MM_E_STRICT_REFS
+    JR NZ,machine40_other_error
+    CALL hints40_capture_ref_error
+    JR machine32_read_location
+machine40_other_error:
     CP 46
     JR Z,machine34_capture_message
     CP 47
@@ -88,6 +93,7 @@ machine32_compile_location:
     JR Z,machine32_filename
     CALL compile32_view
     JR C,machine32_format_error
+    CALL hints40_capture_error
     LD A,(CC32_DIAGNOSTIC_KIND)
     LD (M32_KIND),A
     LD HL,CC32_LINE
@@ -154,6 +160,17 @@ machine32_sink_ready:
     JR Z,machine32_message
     LD A,MM_E_UNSUPPORTED
 machine32_status_message:
+    CP 56
+    JR NC,machine40_status_regular
+    CP 53
+    JP NC,hints40_version_diagnostic
+machine40_status_regular:
+    CP MM_E_STRICT_REFS
+    JP Z,hints40_refs_diagnostic
+    CP MM_E_STRICT_VARS
+    JP Z,hints40_diagnostic
+    CP MM_E_STRICT_SUBS
+    JP Z,hints40_diagnostic
     CP MM_E_REGEX
     LD HL,machine36_regex_text
     JP Z,machine32_message
@@ -240,6 +257,8 @@ machine32_line_number:
     LDIR
     CALL diagnostic32_decimal
     LD HL,machine32_end_text
+    CALL machine32_text
+    JP hints40_error_footer
 machine32_text:
     LD A,(HL)
     OR A

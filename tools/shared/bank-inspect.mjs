@@ -1,6 +1,6 @@
 import {inspectDestructors} from './bank-destructors.mjs';
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 48 inspection. This follows published physical directories;
+// Read-only ABI 49 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -88,6 +88,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   sv(u32(b,12),`unit ${id} constant pool`);buf(u32(b,24),`unit ${id} source`);buf(u32(b,28),`unit ${id} name`);
   for(const [offset,space] of [[4,'O32'],[8,'T32'],[16,'B32'],[20,'FN32']])for(const slot of vector(u32(b,offset))){const child=u32(slot);if(child&&!all.get(space).has(child))problems.push(`unit ${id} holds missing ${space} ${child}`);}
  }
+ for(const {id,bytes:b} of all.get('T32').values())if(symbols.CC40_HASH!==undefined)sv(u32(b,24),`location ${id} hint snapshot`);
  for(const {id,bytes:b} of all.get('B32').values()){
   buf(u32(b),`binding ${id}`);
   if(b[12]&16){
@@ -110,6 +111,8 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
    case 5:case 8:sv(payload,owner+' referent');break;
    case 6:if(b[1]&8)sv(u32(b,12),owner+' package index');for(const row of vector(payload)){buf(u32(row),owner+' key');sv(u32(row,4),owner+' value');}break;
    case 7:sv(payload,owner+' container');buf(u32(b,12),owner+' key');break;
+   case 19:sv(payload,owner+' hints value');buf(u32(b,12),owner+' hints key');break;
+   case 18:sv(u32(b,20),owner+' hints read cache');break;
    case 14:case 9:sv(payload,owner+' target');sv(u32(b,20),owner+' cache');break;
    case 10:sv(u32(b,28),owner+' child prototypes');for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;
    default:problems.push(`Unknown SV tag ${b[0]}`);
@@ -159,7 +162,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
  }
  const evalDepth=symbols.EX32_DEPTH===undefined?0:u32(memory.peekCpu(symbols.EX32_DEPTH,4))+destructors.reduce((n,d)=>n+u32(d.read(symbols.EX32_DEPTH,4)),0);
  if(symbols.EX32_DEPTH!==undefined&&evalDepth!==evalFrames+destructors.length)problems.push('Machine eval count disagrees with retained execution frames');
- for(const {id,state:s} of compilers){if(symbols.CC32_PHASE_VALUE!==undefined)sv(u32(s,symbols.CC32_PHASE_VALUE-0xc000),`compiler ${id} phase reference`);unit(u32(s),`compiler ${id}`);buf(u32(s,0x10),`compiler ${id} source`);}
+ for(const {id,state:s} of compilers){if(symbols.CC40_HASH!==undefined){sv(u32(s,symbols.CC40_HASH-0xc000),`compiler ${id} hints hash`);sv(u32(s,symbols.CC40_SNAPSHOT-0xc000),`compiler ${id} hints snapshot`);for(const row of vector(u32(s,8))){sv(u32(row,16),`compiler ${id} scope hash`);sv(u32(row,20),`compiler ${id} scope snapshot`);}}if(symbols.CC32_PHASE_VALUE!==undefined)sv(u32(s,symbols.CC32_PHASE_VALUE-0xc000),`compiler ${id} phase reference`);unit(u32(s),`compiler ${id}`);buf(u32(s,0x10),`compiler ${id} source`);}
  // A zero-ref SV must still be on an active release queue (possibly in
  // a suspended callback). Merely counting zero owners must not hide a leak.
  const releasing=new Set();

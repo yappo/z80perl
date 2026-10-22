@@ -321,10 +321,14 @@ sv32_release_payload:
     JR Z,sv32_release_rv
     CP V32_ALIAS
     JR Z,sv32_release_rv
+    CP V32_HINT
+    JP Z,hints40_release
     CP V32_POS
     JP Z,sv32_release_substr
     CP V32_SUBSTR
     JP Z,sv32_release_substr
+    CP V32_HELEM
+    JP Z,sv32_release_halias
     CP V32_HALIAS
     JP Z,sv32_release_halias
     LD A,MM_E_CORRUPT

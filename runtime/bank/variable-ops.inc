@@ -56,7 +56,11 @@ run32_binding_search:
 run32_binding_arguments:
     LD A,(X32_OP+2)
     AND 16
+    JR Z,run40_arguments_existing
+    LD A,(X32_OP)
+    CP 51
     JP NZ,local32_arguments
+run40_arguments_existing:
     JP call32_arguments
 run32_binding_global:
     LD HL,B32_CACHE
@@ -69,7 +73,15 @@ run32_binding_global:
     RET C
     LD A,(X32_OP+2)
     AND 16
+    JR Z,run40_global_existing
+    ; Element local saves that one slot in its OP handler. Do not also
+    ; localize the entire named container while looking it up.
+    LD A,(X32_OP)
+    CP 51
+    JR Z,run40_global_existing
+    CP 70
     JP NZ,regex36_local
+run40_global_existing:
     LD HL,(X32_GLOBAL_ID)
     LD DE,(X32_GLOBAL_ID+2)
     LD A,(X32_BIND_MODE)

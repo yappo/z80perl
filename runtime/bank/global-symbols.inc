@@ -281,7 +281,7 @@ global32_new_array:
     CALL regex37_array_new
     JR global32_new_slot_ready
 global32_new_hash:
-    CALL hv32_new
+    CALL hints40_hash_new
 global32_new_slot_ready:
     RET C
     LD (GS32_NEW_VALUE),HL
@@ -560,6 +560,10 @@ global32_display_prefix:
 ; $@ is a defined empty PV even when its GV is created during compilation.
 ; Other scalars remain undef; a later explicit assignment of undef is kept.
 global32_new_scalar:
+    CALL hints40_scalar_key
+    RET C
+    OR A
+    JP NZ,hints40_new
     CALL quote37_separator_key
     RET C
     OR A

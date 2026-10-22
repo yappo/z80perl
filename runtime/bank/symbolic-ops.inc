@@ -180,6 +180,8 @@ symbolref32_clear:
     RET
 
 symbolref32_deref:
+    CALL hints40_refs_deref
+    RET C
     LD HL,X32_OP+24
     LD DE,NS32_PREFIX
     LD BC,4
@@ -252,6 +254,13 @@ symbolref32_coderef:
     JR Z,symbolref32_code_ready
     CP V32_GV
     JR Z,symbolref32_glob_code
+    LD A,(X32_OP+2)
+    AND 1
+    JR Z,symbolref40_code_permitted
+    XOR A
+    CALL hints40_check_refs
+    RET C
+symbolref40_code_permitted:
     LD HL,X32_OP+24
     LD DE,NS32_PREFIX
     LD BC,4

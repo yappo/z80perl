@@ -49,6 +49,10 @@ run32_deref:
     LD A,(HL)
     OR A
     JR NZ,run32_deref_present
+    LD A,(X32_OP+2)
+    AND 1
+    CALL Z,hints40_refs_deref
+    RET C
     ; Reading an undefined whole array/hash produces undef (or an empty
     ; list), without vivification. Arrow access and collection lvalues set
     ; bit 0 and require a real container. Scalar dereference vivifies.
@@ -151,6 +155,10 @@ run32_deref_container:
     JP run32_hash_enumerate
 run32_deref_scalar:
     LD A,(HL)
+    CP V32_HELEM
+    JP Z,run32_avref_push
+    CP V32_HINT
+    JP Z,run32_avref_push
     CP V32_POS
     JP Z,run32_avref_push
     CP V32_CAPTURE

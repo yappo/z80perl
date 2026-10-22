@@ -115,6 +115,7 @@ semantic32_assign:
 ; HL=RHS index. Compiler temporaries are stored before any banked helper.
 CC32_UPDATE_FLAGS EQU 0xC22E
 semantic32_update:
+    CALL compiler32_hint_block
     LD (CC32_ACTION),A
     LD A,B
     LD (CC32_UPDATE_FLAGS),A

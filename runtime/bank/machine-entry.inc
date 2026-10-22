@@ -191,6 +191,7 @@ machine32_compile_finish:
     LD A,(CC32_STATUS)
     CP 3
     JR NZ,machine32_busy
+    CALL hints40_compile_finish
     LD A,2
     CALL machine32_phase
     LD HL,(M32_COMPILER)

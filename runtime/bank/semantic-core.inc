@@ -145,6 +145,8 @@ semantic32_setup:
     LDIR
     POP AF
     LD (CC32_NODE),A
+    CP 57
+    JR Z,semantic40_store_package
     CP 30
     JR Z,semantic32_call_package
     CP 34
@@ -158,6 +160,12 @@ semantic32_call_package:
     LD DE,(NS32_PACKAGE+2)
     LD (CC32_NODE+24),HL
     LD (CC32_NODE+26),DE
+    JR semantic32_setup_done
+semantic40_store_package:
+    LD HL,NS32_PREFIX
+    LD DE,CC32_NODE+24
+    LD BC,4
+    LDIR
 semantic32_setup_done:
     XOR A
     RET

@@ -225,6 +225,8 @@ eval38_seed:
     LD DE,EV38_ARGS
     LD BC,4
     LDIR
+    CALL hints40_eval_seed
+    RET C
     CALL machine32_execution_new
     RET C
     CALL exec32_mapping

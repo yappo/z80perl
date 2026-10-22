@@ -519,6 +519,18 @@ exception32_language_error:
     RET Z
     CP 47
     RET Z
+    CP 53
+    RET Z
+    CP 54
+    RET Z
+    CP 55
+    RET Z
+    CP MM_E_STRICT_VARS
+    RET Z
+    CP MM_E_STRICT_SUBS
+    RET Z
+    CP MM_E_STRICT_REFS
+    RET Z
     CP MM_E_REGEX
     RET
 ; Current execution mapping is preserved around the machine's formatter.
@@ -580,6 +592,9 @@ exception32_runtime_capture:
     LD (M32_FLAGS),A
     LD A,(X32_ERRNO)
     LD (M32_ERROR),A
+    CP MM_E_STRICT_REFS
+    CALL Z,hints40_capture_ref_error
+    LD A,(X32_ERRNO)
     CP 46
     JR Z,exception34_message
     CP 47
@@ -728,6 +743,15 @@ EX32_SAVED EQU 0xF5F4
 ; The previous error remains owned while the new diagnostic is assembled.
 EX32_MESSAGE_KIND EQU 0xF5F8
 exception32_use_rethrow:
+    ; Version-policy errors occur after the implicit BEGIN has succeeded.
+    LD A,(M32_ERROR)
+    CP 53
+    JR C,exception40_use_regular
+    CP 56
+    JR NC,exception40_use_regular
+    XOR A
+    RET
+exception40_use_regular:
     LD A,(M32_PHASE)
     CP 3
     JR Z,exception32_use_rethrow_active

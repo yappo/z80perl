@@ -83,6 +83,8 @@ collection32_type:
     XOR A
     RET
 collection32_exchange:
+    CALL hints40_exchange_target
+    RET C
     CALL collection32_check
     RET C
     LD HL,(CT32_TARGET)
@@ -105,8 +107,7 @@ collection32_exchange:
     LD HL,CT32_TARGET_VECTOR
     LD BC,4
     LDIR
-    XOR A
-    RET
+    JP hints40_hash_replaced
 av32_insert_owned:
     CALL collection32_check
     RET C

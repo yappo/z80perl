@@ -236,10 +236,13 @@ symbol32_global_fallback:
     OR L
     OR D
     OR E
-    JR Z,symbol32_qualified
+    JR Z,symbol40_unqualified_global
     LD (CC32_SYMBOL_BINDING),HL
     LD (CC32_SYMBOL_BINDING+2),DE
     JR symbol32_alias_read
+symbol40_unqualified_global:
+    CALL hints40_check_vars
+    JP C,symbol32_failed
 symbol32_qualified:
     LD A,1
 symbol32_qualified_mode:

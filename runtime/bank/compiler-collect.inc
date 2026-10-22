@@ -135,6 +135,8 @@ collect32_walk:
     JP Z,collect38_eval
     CP 137
     JP Z,collect37_replacement
+    CP 57
+    JR Z,collect32_package
     CP 127
     JR Z,collect32_package
     CP 128
