@@ -304,6 +304,22 @@ fold32_warn_name_ready:
     XOR B
     AND 2
     JR Z,fold32_warn_constant
+    LD A,70
+    LD B,1
+    CALL warning41_compile_enabled
+    RET C
+    LD HL,(CC32_SUB_BODY+4)
+    LD DE,(CC32_SUB_BODY+6)
+    PUSH AF
+    CALL op32_view
+    LD DE,20
+    ADD HL,DE
+    CALL fold32_load_id
+    POP AF
+    CALL warning41_compile_begin
+    RET C
+    OR A
+    JR Z,fold32_warn_constant
     LD HL,fold32_msg_proto
     CALL fold32_text
     CALL fold36_print_prototype_name
@@ -324,19 +340,49 @@ fold32_warn_proto_tail:
     CALL fold32_load_id
     CALL fold32_warning_location
     RET C
+    CALL warning41_compile_finish
+    RET C
 fold32_warn_constant:
     LD A,(CC32_SUB_OLD_FLAGS)
     AND 4
-    RET Z
+    JR Z,fold41_regular_redefinition
     LD A,(CC32_SUB_FLAGS)
     AND 4
     JR Z,fold32_redefined
+    LD A,38
+    LD B,0
+    CALL warning41_compile_enabled
+    RET C
+    OR A
+    JR NZ,fold32_redefined
     CALL fold32_compare_constants
     RET C
     OR A
     RET Z
 fold32_redefined:
+    LD A,38
+    LD B,1
+    CALL warning41_compile_enabled
+    RET C
+    JR fold41_redefinition_begin
+fold41_regular_redefinition:
+    LD A,38
+    LD B,0
+    CALL warning41_compile_enabled
+    RET C
+fold41_redefinition_begin:
+    LD HL,(CC32_SUB_LINE)
+    LD DE,(CC32_SUB_LINE+2)
+    CALL warning41_compile_begin
+    RET C
+    OR A
+    RET Z
+    LD A,(CC32_SUB_OLD_FLAGS)
+    AND 4
+    LD HL,fold41_msg_subroutine
+    JR Z,fold41_redefinition_text
     LD HL,fold32_msg_constant
+fold41_redefinition_text:
     CALL fold32_text
     CALL fold32_print_name
     RET C
@@ -344,7 +390,9 @@ fold32_redefined:
     CALL fold32_text
     LD HL,(CC32_SUB_LINE)
     LD DE,(CC32_SUB_LINE+2)
-    JP fold32_warning_location
+    CALL fold32_warning_location
+    RET C
+    JP warning41_compile_finish
 fold32_print_name:
     LD HL,(CC32_SUB_NAME)
     LD DE,(CC32_SUB_NAME+2)
@@ -389,7 +437,7 @@ fold32_text:
     LD A,(HL)
     OR A
     RET Z
-    OUT (0xF1),A
+    CALL exception32_emit_byte
     INC HL
     JR fold32_text
 fold32_msg_proto:
@@ -398,6 +446,8 @@ fold32_msg_none:
     DB " () vs none",0
 fold32_msg_empty:
     DB ": none vs ()",0
+fold41_msg_subroutine:
+    DB "Subroutine ",0
 fold32_msg_constant:
     DB "Constant subroutine ",0
 fold32_msg_redefined:

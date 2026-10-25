@@ -96,6 +96,4 @@ tree32_failed:
 semantic32_condition:
     CALL semantic32_first
     RET C
-    LD HL,(CC32_SEM+8)
-    LD DE,(CC32_SEM+10)
-    JP tree32_condition
+    JP symbol32_introduce

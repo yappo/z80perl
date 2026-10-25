@@ -258,8 +258,24 @@ lexer39_overflow_warning:
     LD A,(BL32_BASE)
     CP 10
     RET Z
-    LD A,0xF1
-    LD (S32_PORT),A
+    LD A,30
+    LD B,1
+    CALL warning41_compile_enabled
+    RET C
+    LD HL,(CC32_TOKEN_LOCATION)
+    LD DE,(CC32_TOKEN_LOCATION+2)
+    CALL warning41_compile_begin
+    RET C
+    OR A
+    RET Z
+    LD HL,N39_R
+    LD DE,CC41_SAVED_NUMBER
+    LD BC,9
+    LDIR
+    LD HL,CC32_SEM
+    LD DE,CC41_SAVED_SEM
+    LD BC,28
+    LDIR
     LD HL,lexer39_overflow_prefix
     CALL lexer39_warning_text
     LD A,(BL32_BASE)
@@ -274,7 +290,21 @@ lexer39_overflow_name:
     CALL lexer39_warning_text
     LD HL,(CC32_TOKEN_LOCATION)
     LD DE,(CC32_TOKEN_LOCATION+2)
-    JP fold32_warning_location
+    CALL fold32_warning_location
+    RET C
+    CALL warning41_compile_finish
+    RET C
+    LD HL,CC41_SAVED_SEM
+    LD DE,CC32_SEM
+    LD BC,28
+    LDIR
+    LD HL,CC41_SAVED_NUMBER
+    LD DE,N39_R
+    LD BC,9
+    LDIR
+    XOR A
+    RET
+CC41_SAVED_NUMBER EQU 0xC9DC
 lexer39_overflow_prefix:
     DB "Integer overflow in ",0
 lexer39_hex_name:
@@ -288,7 +318,7 @@ lexer39_warning_text:
     LD A,(HL)
     OR A
     RET Z
-    OUT (0xF1),A
+    CALL exception32_emit_byte
     INC HL
     JR lexer39_warning_text
 
@@ -389,19 +419,49 @@ lexer39_vdone:
     JP lexer32_emit
 
 lexer39_control_name:
+    CALL lexer41_control_first
+    RET C
+    JP lexer32_variable_classify
+
+; Keep ${expr} dereferences intact; only ^ immediately after { selects the
+; control-variable spelling. The token name uses Perl's control byte.
+lexer41_braced_sigil:
+    PUSH BC
+    CALL lexer32_ahead
+    POP BC
+    CP 94
+    JP NZ,lexer32_deref
+    CALL source32_take
+    CALL lexer41_control_first
+    RET C
+    CALL lexer41_control_tail
+    RET C
+    CALL source32_take
+    JP lexer32_variable_classify
+lexer41_control_first:
     CALL source32_take
     CALL source32_peek
-    CP 86
-    JR Z,lexer40_control_ok
-    CP 72
-    JP NZ,lexer32_unsupported
-lexer40_control_ok:
+    JP C,source32_lexical_error
+    CP 65
+    JP C,lexer32_unsupported
+    CP 91
+    JP NC,lexer32_unsupported
     AND 31
     PUSH AF
     CALL source32_take
     CALL lexer32_clear
-    POP AF
+    POP BC
     RET C
+    LD A,B
+    JP lexer32_append
+lexer41_control_tail:
+    CALL source32_peek
+    JP C,source32_lexical_error
+    CP 125
+    RET Z
+    CALL lexer32_is_word
+    JP NC,lexer32_unsupported
+    CALL source32_take
     CALL lexer32_append
     RET C
-    JP lexer32_variable_classify
+    JR lexer41_control_tail

@@ -139,7 +139,7 @@ fold39_check_numeric:
     LD DE,16
     ADD HL,DE
     CALL fold32_load_id
-    CALL n39_load
+    CALL fold41_number
     RET C
     LD A,(S32_CACHE)
     CP V32_PV
@@ -572,3 +572,19 @@ fold32_const_operand:
     LD A,1
     OR A
     RET
+
+; Eligibility inspection must not mark a malformed PV as already converted.
+; Otherwise declining to fold it would suppress its later numeric warning.
+fold41_number:
+    CALL scalar32_capture
+    RET C
+    LD A,(S32_CACHE)
+    CP V32_PV
+    JP NZ,n39_load_cache
+    LD HL,S32_CACHE+8
+    LD DE,N39_ORIGINAL_A
+    LD BC,12
+    LDIR
+    XOR A
+    LD (N39_PARSE_MODE),A
+    JP n39_parse

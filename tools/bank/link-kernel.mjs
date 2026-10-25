@@ -10,7 +10,7 @@ const groups=[
   ['scalar-access','runops','integer-temporary','integer-arithmetic','scalar-ops','list-ops','array-ops','list-assignment','hash-ops'],
   ['reference-ops','string-ops','index-ops','substr-range','substr-ops','substr-alias','substr-inplace'],
   ['call-ops','named-ops','diagnostic-ops','does-ops'],
-  ['loop-ops','list-block-ops','sort-ops'],
+  ['loop-ops','list-block-ops','sort-ops','warning-numeric','warning-print'],
   ['compile-context','compiler-storage','parser-table-readers','parser-table-access','parser-engine','parser-lookahead','semantic-action-table','semantic-core','compiler-engine'],
   ['source-reader','lexer-storage','lexer-name-cache','lexer','quote-lexer','module-trivia'],
   ['compiler-symbols','compiler-pad-layout','semantic-variables','compiler-scope','compiler-tree','semantic-control','semantic-expressions'],
@@ -33,7 +33,7 @@ const groups=[
   ['version-values','version-runtime','version-objects','lexical-hints','lexical-hash','lexical-hash-elements'],
   ['numeric64','numeric-float','numeric-operations','numeric-compare','numeric-convert','numeric-bit','numeric-update','numeric-value','numeric-cache'],
   ['numeric-decimal-core','numeric-format','numeric-parse','numeric-lexer','numeric-integer-parse'],
-  ['semantic-eval','string-eval','eval-replacement-lexer','semantic-eval-replacement'],
+  ['warning-state','warning-syntax','warning-category','warning-compile','semantic-eval','string-eval','eval-replacement-lexer','semantic-eval-replacement'],
   ['byte-lexer','semantic-bytes','byte-ops','vec-ops','format-common','sprintf-ops','pack-ops'],
 ];
 const entryNames=['module32_register','module32_open','module32_close','machine32_boot','machine32_initialize','machine32_enter','machine32_source','machine32_compile','machine32_compile_finish','machine32_execute','machine32_restore','machine32_commit','machine32_close','unit32_drop_source','input32_unit','mm_init','mm_page_alloc','mm_page_free','mm_small_init','mm_small_alloc','mm_small_free',

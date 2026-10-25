@@ -213,6 +213,13 @@ diagnostic32_continue:
     CALL call32_record
     RET C
     LD A,(X32_OP+2)
+    AND 4
+    JR Z,diagnostic41_legacy_statement
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    JP run32_push_borrowed
+diagnostic41_legacy_statement:
+    LD A,(X32_OP+2)
     AND 32
     JR Z,diagnostic32_statement
     LD HL,(X32_LEFT)

@@ -233,6 +233,12 @@ slice32_index_value:
     CALL run32_element
     JR slice32_item_done
 slice32_hash:
+    LD A,(X32_OP+3)
+    AND 2
+    JR Z,slice41_hash_read
+    CALL run32_delete
+    JR slice32_item_done
+slice41_hash_read:
     CALL run32_helem
 slice32_item_done:
     RET C

@@ -28,13 +28,35 @@ quote32_keyword_mode:
     LD (CC32_LEX_QUOTE),A
     CALL lexer32_space
     JP C,source32_lexical_error
+    CALL lexer32_is_word
+    JP C,lexer32_unsupported
+    CP 32
+    JP C,lexer32_unsupported
+    LD B,A
     CP 123
-    JP NZ,lexer32_unsupported
-    CALL source32_take
     LD A,125
+    JR Z,quote41_delimiter
+    LD A,B
+    CP 40
+    LD A,41
+    JR Z,quote41_delimiter
+    LD A,B
+    CP 91
+    LD A,93
+    JR Z,quote41_delimiter
+    LD A,B
+    CP 60
+    LD A,62
+    JR Z,quote41_delimiter
+    LD A,B
+    LD B,0
+quote41_delimiter:
     LD (CC32_LEX_CLOSE),A
-    LD A,1
+    LD A,B
+    ; Zero for an unpaired delimiter; otherwise the actual opening byte.
     LD (CC32_LEX_BRACED),A
+    CALL source32_take
+    JP C,parser32_failed
     LD HL,1
     LD (CC32_LEX_DEPTH),HL
     LD HL,0
@@ -72,14 +94,22 @@ quote32_take:
     JP C,parser32_failed
     LD (CC32_LEX_CHAR),A
     CP 92
-    JP Z,quote32_escape
+    JR NZ,quote41_not_backslash
+    LD A,(CC32_LEX_CLOSE)
+    CP 92
+    JP Z,quote32_closed
+    JP quote32_escape
+quote41_not_backslash:
     LD A,(CC32_LEX_BRACED)
     OR A
     JR Z,quote32_simple_close
+    LD B,A
     LD A,(CC32_LEX_CHAR)
-    CP 123
+    CP B
     JR Z,quote32_open_brace
-    CP 125
+    LD B,A
+    LD A,(CC32_LEX_CLOSE)
+    CP B
     JR NZ,quote32_append_char
     CALL quote32_decrement
     JR Z,quote32_closed
@@ -169,9 +199,8 @@ quote38_regular_escape:
     LD A,(CC32_LEX_BRACED)
     OR A
     JR Z,quote32_preserve_escape
-    LD A,B
-    CP 123
-    JR Z,quote32_append
+    CP B
+    JR Z,quote32_append_char
 quote32_preserve_escape:
     LD A,(CC32_LEX_CHAR)
     PUSH AF
@@ -200,12 +229,14 @@ quote32_double_escape:
     LD B,A
     LD A,(CC32_LEX_BRACED)
     OR A
-    JP Z,bytelex32_escape
+    JR Z,quote41_escape_close
+    CP B
+    JR Z,quote32_append_char
+quote41_escape_close:
+    LD A,(CC32_LEX_CLOSE)
+    CP B
+    JR Z,quote32_append_char
     LD A,B
-    CP 123
-    JR Z,quote32_append
-    CP 125
-    JR Z,quote32_append
     JP bytelex32_escape
 quote32_lf:
     LD A,10
@@ -239,6 +270,8 @@ quote37_scalar:
     JP C,source32_lexical_error
 quote32_variable_first:
     CP 93
+    JR Z,quote37_special
+    CP 47
     JR Z,quote37_special
     CP 94
     JP Z,quote39_control_name
@@ -424,19 +457,12 @@ quote32_qw_closed:
     JP lexer32_emit
 
 quote39_control_name:
-    CALL source32_take
-    CALL source32_peek
-    CP 86
-    JR Z,quote40_control_ok
-    CP 72
-    JP NZ,lexer32_unsupported
-quote40_control_ok:
-    AND 31
-    PUSH AF
-    CALL source32_take
-    CALL lexer32_clear
-    POP AF
+    CALL lexer41_control_first
     RET C
-    CALL lexer32_append
+    LD A,(CC32_LEX_INTERP)
+    OR A
+    JR Z,quote41_control_ready
+    CALL lexer41_control_tail
     RET C
+quote41_control_ready:
     JP quote32_variable_scanned

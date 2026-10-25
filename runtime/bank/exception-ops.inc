@@ -743,6 +743,12 @@ EX32_SAVED EQU 0xF5F4
 ; The previous error remains owned while the new diagnostic is assembled.
 EX32_MESSAGE_KIND EQU 0xF5F8
 exception32_use_rethrow:
+    CALL warning41_is_compile_fragment
+    OR A
+    JR Z,exception41_regular_use
+    XOR A
+    RET
+exception41_regular_use:
     ; Version-policy errors occur after the implicit BEGIN has succeeded.
     LD A,(M32_ERROR)
     CP 53

@@ -1,5 +1,5 @@
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Bounded, read-only display of ABI 49. A CPU pause can interrupt a four-byte
+// Bounded, read-only display of ABI 50. A CPU pause can interrupt a four-byte
 // publication, so missing/partial records are observations, not VM corruption
 // verdicts. The strict ownership checker remains in bank-inspect.mjs.
 export const u16=(b,p=0)=>b[p]+b[p+1]*256;
@@ -199,7 +199,7 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
   });
   const regexPage=s.R36_ACTIVE_PAGE===undefined?0:u16(resident(s.R36_ACTIVE_PAGE,2));
   const regex=regexPage?attempt(()=>{const b=view.read(regexPage,0,160),mode=resident(s.R36_ACTIVE_MODE,1)[0];return mode===3?{page:regexPage,mode:'translate',position:u32(b,84),sourceLength:u32(b,8),program:null,arena:null}:{page:regexPage,mode:mode===1?'compile':'match',position:u32(b,12),sourceLength:u32(b,8),program:u32(b,16),arena:u32(b,128)};}):null;
-  const valueKinds=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB','REGEXP','CAPTURE','POS','IV64','UV64','NV','HINTS','HINTELEM'].map((kind,tag)=>{
+  const valueKinds=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB','REGEXP','CAPTURE','POS','IV64','UV64','NV','HINTS','HINTELEM','WARNINGS'].map((kind,tag)=>{
     const rows=values.filter(v=>v.tag===tag);
     return {kind,count:rows.length,recordBytes:rows.length*32,
       logicalStringBytes:tag===2?rows.reduce((n,v)=>n+v.length,0):0,

@@ -31,9 +31,13 @@ run32_glob:
 glob32_direct:
     CP V32_GV
     JR Z,glob32_existing
+    LD A,(X32_OP+2)
+    AND 1
+    JR NZ,glob41_named
     LD A,42
     CALL hints40_check_refs
     RET C
+glob41_named:
     LD HL,X32_OP+16
     LD DE,NS32_PREFIX
     LD BC,4

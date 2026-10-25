@@ -230,11 +230,24 @@ destroy35_hide_parent:
     LD (V32_DRAIN_ERROR),A
     LD (ST32_ACTIVE),A
     LD (0xE4BA),A
+    ; Warning globals remain shared while the destructor runs.
+    LD HL,(W41_RUNTIME)
+    PUSH HL
+    LD HL,(W41_RUNTIME+2)
+    PUSH HL
+    LD A,(W41_GLOBAL)
+    PUSH AF
     LD HL,GS32_TABLE
     LD DE,GS32_TABLE+1
     LD BC,255
     LD (HL),0
     LDIR
+    POP AF
+    LD (W41_GLOBAL),A
+    POP HL
+    LD (W41_RUNTIME+2),HL
+    POP HL
+    LD (W41_RUNTIME),HL
     CALL exception32_init
     LD HL,1
     LD (EX32_DEPTH),HL

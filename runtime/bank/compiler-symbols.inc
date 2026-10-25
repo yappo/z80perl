@@ -176,6 +176,8 @@ symbol32_compare:
     LDIR
     JP symbol32_find
 symbol32_lexical_found:
+    CALL warning41_unavailable
+    JP C,symbol32_failed
     LD A,(B32_CACHE+12)
     AND 16
     JP NZ,symbol32_alias_found

@@ -142,6 +142,8 @@ caller32_hints:
     LD HL,0
     LD (CR40_HINT_HASH),HL
     LD (CR40_HINT_HASH+2),HL
+    LD (CR41_WARNING),HL
+    LD (CR41_WARNING+2),HL
     LD HL,(OB32_FRAME+52)
     LD DE,(OB32_FRAME+54)
     LD A,(OB32_FRAME+60)
@@ -167,7 +169,14 @@ caller40_hint_location:
     LD (CR40_HINT_HASH),HL
     LD (CR40_HINT_HASH+2),DE
     POP HL
-    LD DE,-8
+    LD DE,-4
+    ADD HL,DE
+    PUSH HL
+    CALL named32_read_id
+    LD (CR41_WARNING),HL
+    LD (CR41_WARNING+2),DE
+    POP HL
+    LD DE,-4
     ADD HL,DE
     CALL named32_read_id
     JR caller32_hints_ready
@@ -180,8 +189,11 @@ caller32_hints_ready:
     RET C
     CALL run32_push_owned
     RET C
-    ; Lexical warning masks are connected in M41.
-    CALL caller32_undef
+    LD HL,(CR41_WARNING)
+    LD DE,(CR41_WARNING+2)
+    CALL warning41_copy
+    RET C
+    CALL run32_push_owned
     RET C
     LD HL,(CR40_HINT_HASH)
     LD DE,(CR40_HINT_HASH+2)

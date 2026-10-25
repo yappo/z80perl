@@ -82,7 +82,17 @@ semantic32_glob_named:
     LDIR
     CALL semantic32_leaf
     RET C
-    JR semantic32_glob_loaded
+    CALL semantic32_glob_loaded
+    RET C
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL op32_view
+    RET C
+    INC HL
+    INC HL
+    SET 0,(HL)
+    XOR A
+    RET
 semantic32_glob_dynamic:
     CALL semantic32_second
     RET C

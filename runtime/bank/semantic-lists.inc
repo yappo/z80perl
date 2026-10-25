@@ -167,7 +167,7 @@ LD BC,4
 LDIR
 LD A,(CC32_OUTPUT_KIND)
 CALL semantic32_setup
-LD A,16
+LD A,20
 LD (CC32_NODE+2),A
 JP semantic32_append
 semantic32_default:

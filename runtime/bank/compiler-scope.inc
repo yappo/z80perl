@@ -18,7 +18,7 @@ scope32_allocate:
     LD HL,CC32_SCOPE_SERIAL
     CALL source32_increment
     RET C
-    CALL hints40_scope_enter
+    CALL warning41_scope_enter
     RET C
     LD HL,CC32_SCOPE
     LD DE,VC_ITEM
@@ -34,11 +34,12 @@ scope32_allocate:
     LDIR
     LD HL,(CC40_VERSION)
     LD (VC_ITEM+24),HL
+    CALL warning41_scope_row
     LD HL,(CC32_SCOPES)
     LD DE,(CC32_SCOPES+2)
     CALL vec_append
-    JP C,hints40_scope_rollback
-    CALL hints40_scope_published
+    JP C,warning41_scope_rollback
+    CALL warning41_scope_published
     LD HL,CC32_HINTS+1
     RES 0,(HL)
     LD HL,CC32_SCOPE_SERIAL
@@ -127,7 +128,7 @@ scope32_restore_parent:
     LDIR
     LD HL,(VC_ITEM+24)
     LD (CC40_VERSION),HL
-    CALL hints40_scope_leave
+    CALL warning41_scope_leave
     RET C
     LD HL,CC32_SCOPE_COUNT
     LD DE,VC_COUNT
@@ -178,4 +179,6 @@ compiler32_location_hints:
     LD (HL),D
     LD DE,-5
     ADD HL,DE
-    JP hints40_location_owner
+    CALL hints40_location_owner
+    RET C
+    JP warning41_location

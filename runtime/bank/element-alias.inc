@@ -124,6 +124,8 @@ alias32_readable:
     LD A,(HL)
     CP V32_HELEM
     JP Z,hints40_element_resolve
+    CP V32_WARNING
+    JP Z,warning41_resolve
     CP V32_HINT
     JP Z,hints40_resolve
     CP V32_POS

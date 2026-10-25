@@ -222,6 +222,9 @@ destroy35_ports:
     DB 0x8A,0x90,0x92,0x94,0x96,0x98
 ; source:u16, size:u8, snapshot address:u16.
 destroy35_persistent:
+    DW W41_RUNTIME
+    DB 5
+    DW 0xD8B8
     DW MM_RAM_COUNT
     DB 6
     DW 0xD020

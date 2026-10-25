@@ -81,6 +81,7 @@ machine32_initialize:
     LD HL,43
     LD (0xE002),HL
     POP HL
+    CALL warning41_init
     CALL mm_init
     RET C
     CALL mm_small_init
@@ -537,6 +538,9 @@ machine32_close_vector:
     LD (M32_FRAMES),HL
     LD (M32_FRAMES+2),HL
 machine32_close_global:
+    LD HL,W41_RUNTIME
+    CALL sv32_clear_owner
+    RET C
     CALL regex36_state_cleanup
     RET C
     CALL exception32_cleanup

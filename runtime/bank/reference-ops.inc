@@ -157,6 +157,8 @@ run32_deref_scalar:
     LD A,(HL)
     CP V32_HELEM
     JP Z,run32_avref_push
+    CP V32_WARNING
+    JP Z,run32_avref_push
     CP V32_HINT
     JP Z,run32_avref_push
     CP V32_POS

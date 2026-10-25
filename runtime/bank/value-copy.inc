@@ -145,6 +145,8 @@ sv32_assign:
     LD A,(HL)
     CP V32_HELEM
     JP Z,hints40_element_write
+    CP V32_WARNING
+    JP Z,warning41_write
     CP V32_HINT
     JP Z,hints40_write
     CP V32_POS

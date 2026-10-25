@@ -11,7 +11,7 @@ HK32_RESUME_KIND EQU 0xCC56
 HK32_SAVED_FLAGS EQU 0xCC57
 HK32_RUNTIME_PENDING EQU 0xCC58
 HK32_PROPAGATE EQU 0xCC59
-HK32_ROW EQU 0xCC60
+HK32_ROW EQU 0xCD80
 HK32_INDEX EQU 0xCC70
 HK32_RESUME_OP EQU 0xCC74
 EX32_HOOK_ACTIVE EQU 0xF5EE
@@ -160,7 +160,7 @@ hook32_start:
     OR D
     OR E
     JR NZ,hook32_have_frames
-    LD BC,16
+    LD BC,32
     CALL vec_new
     RET C
     LD (HK32_FRAMES),HL
@@ -203,6 +203,12 @@ hook32_arguments_ready:
     CALL run32_call_value
     RET C
 hook32_save_diagnostic:
+    XOR A
+    LD HL,VC_ITEM
+    LD DE,VC_ITEM+1
+    LD BC,31
+    LD (HL),A
+    LDIR
     LD HL,EX32_VALUE
     LD DE,VC_ITEM
     LD BC,4
@@ -279,7 +285,7 @@ hook32_last:
     RET C
     LD HL,VC_ITEM
     LD DE,HK32_ROW
-    LD BC,16
+    LD BC,32
     LDIR
     LD HL,HK32_INDEX
     LD DE,VC_COUNT
@@ -308,6 +314,10 @@ hook32_last:
     LD HL,0
     LD (GW32_OP),HL
     LD (GW32_OP+2),HL
+    LD (WN41_OP),HL
+    LD (WN41_OP+2),HL
+    LD (WP41_OP),HL
+    LD (WP41_OP+2),HL
     LD HL,HK32_VALUE
     JP sv32_clear_owner
 hook32_resume:
@@ -357,6 +367,10 @@ hook32_restore_op:
     RET
 hook32_warn_return:
     LD A,(HK32_ROW+11)
+    CP 3
+    JP Z,warning41_print_hook_resume
+    CP 2
+    JP Z,warning41_hook_resume
     OR A
     JP NZ,globwarn32_hook_resume
     LD HL,HK32_VALUE

@@ -331,6 +331,7 @@ scalar32_label_ref:
 scalar32_print:
     CALL scalar32_capture
     RET C
+scalar32_print_captured:
     LD A,(S32_CACHE)
     CP V32_RV
     JP Z,object32_print

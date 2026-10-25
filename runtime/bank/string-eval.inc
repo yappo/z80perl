@@ -319,6 +319,10 @@ eval38_seed_local:
     RET C
     LD (EV38_NEW),HL
     LD (EV38_NEW+2),DE
+    CALL warning41_seed_unavailable
+    RET C
+    LD HL,(EV38_NEW)
+    LD DE,(EV38_NEW+2)
     CALL binding32_view
     RET C
     LD DE,24
@@ -595,4 +599,25 @@ eval38_caller_frame:
     LD DE,VC_ITEM+44
     LD BC,4
     LDIR
+    RET
+
+warning41_seed_unavailable:
+    LD A,(EV38_FLAGS)
+    AND 16
+    RET NZ
+    LD HL,(EV38_VALUE)
+    LD DE,(EV38_VALUE+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET NZ
+    LD HL,(EV38_NEW)
+    LD DE,(EV38_NEW+2)
+    CALL binding32_view
+    RET C
+    LD DE,12
+    ADD HL,DE
+    SET 5,(HL)
+    XOR A
     RET

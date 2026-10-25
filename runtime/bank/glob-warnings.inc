@@ -133,10 +133,15 @@ globwarn32_different_cv:
     LDIR
     LD A,(GW32_OLD_FLAGS)
     AND 4
-    JR Z,globwarn32_prototype
+    JR Z,globwarn41_regular
     LD A,(GW32_NEW_FLAGS)
     AND 4
     JR Z,globwarn32_constant
+    LD A,38
+    CALL warning41_enabled
+    RET C
+    OR A
+    JP NZ,globwarn32_constant
     LD HL,(GW32_OLD_CONSTANT)
     LD DE,(GW32_OLD_CONSTANT+2)
     CALL scalar32_string
@@ -153,6 +158,18 @@ globwarn32_different_cv:
     RET C
     OR A
     JR Z,globwarn32_prototype
+    JR globwarn32_constant
+globwarn41_regular:
+    LD A,(GW32_LOCAL)
+    OR A
+    JR NZ,globwarn32_prototype
+    LD A,3
+    LD (GW32_STAGE),A
+    CALL globwarn32_message
+    RET C
+    OR A
+    RET NZ
+    JR globwarn32_prototype
 globwarn32_constant:
     LD A,1
     LD (GW32_STAGE),A
@@ -284,13 +301,38 @@ globwarn32_get:
     JP alias32_resolve
 
 globwarn32_message:
-    XOR A
+    LD A,(GW32_STAGE)
+    CP 3
+    LD A,38
+    JR Z,globwarn41_regular_mode
+    LD A,(GW32_STAGE)
+    CP 2
+    LD A,38
+    JR NZ,globwarn41_default_mode
+    LD A,70
+globwarn41_default_mode:
+    CALL warning41_enabled_d
+    JR globwarn41_mode
+globwarn41_regular_mode:
+    CALL warning41_enabled
+globwarn41_mode:
+    RET C
+    OR A
+    RET Z
+    DEC A
     LD (X32_DIAG_FATAL),A
     CALL diagnostic32_location
     RET C
     CALL hook32_lookup
     RET C
+    LD A,(X32_DIAG_FATAL)
+    OR A
+    JR Z,globwarn41_capture_warn
+    CALL exception32_begin_message
+    JR globwarn41_capture_done
+globwarn41_capture_warn:
     CALL hook32_capture
+globwarn41_capture_done:
     RET C
     LD A,0xF1
     LD (S32_PORT),A
@@ -301,6 +343,9 @@ globwarn32_message:
     LD (S32_PORT),A
 globwarn32_text_ready:
     LD A,(GW32_STAGE)
+    CP 3
+    LD HL,globwarn41_subroutine_text
+    JR Z,globwarn32_prefix
     CP 1
     LD HL,globwarn32_constant_text
     JR Z,globwarn32_prefix
@@ -333,9 +378,9 @@ globwarn32_name_length:
     CALL scalar32_print_buffer_range
     RET C
     LD A,(GW32_STAGE)
-    CP 1
+    CP 2
     LD HL,globwarn32_redefined_text
-    JR Z,globwarn32_suffix
+    JR NZ,globwarn32_suffix
     LD A,(GW32_OLD_FLAGS)
     AND 2
     LD HL,globwarn32_none_text
@@ -352,7 +397,16 @@ globwarn32_suffix:
     CALL hook32_start
     RET C
     OR A
+    JR NZ,globwarn41_hook_started
+    LD A,(X32_DIAG_FATAL)
+    OR A
     RET Z
+    CALL exception32_uncaught_die
+    RET C
+    LD A,MM_E_DIE
+    SCF
+    RET
+globwarn41_hook_started:
     ; The hook frame retains the continuation, not a raw CPU return address.
     LD HL,(HK32_FRAMES)
     LD DE,(HK32_FRAMES+2)
@@ -474,3 +528,6 @@ globwarn32_local_match:
     LD (GW32_LOCAL),A
     OR A
     RET
+
+globwarn41_subroutine_text:
+    DB "Subroutine ",0

@@ -17,11 +17,23 @@ run32_dup:
     RET C
     JP run32_push_borrowed
 run32_unary:
+    CALL warning41_numeric_pair
+    RET C
+    OR A
+    RET NZ
     JP run39_unary
 run32_arithmetic:
+    CALL warning41_numeric_pair
+    RET C
+    OR A
+    RET NZ
     JP run39_arithmetic
 
 run32_compare:
+    CALL warning41_numeric_pair
+    RET C
+    OR A
+    RET NZ
     JP run39_compare
 run32_order_ready:
     LD A,(X32_OP)
@@ -154,6 +166,10 @@ run32_jump_operand:
 
 ; Fixed and marked argument lists share the checked [start,end) output path.
 run32_print:
+    CALL warning41_print_resume
+    RET C
+    OR A
+    JP NZ,run32_print_start
     LD A,(X32_OP+2)
     AND 16
     JP NZ,run32_print_marked
@@ -225,7 +241,13 @@ run32_print_value:
     LD DE,(X32_VALUES+2)
     CALL av32_get
     RET C
-    CALL scalar32_print
+    CALL warning41_print_value
+    RET C
+    CP 2
+    RET Z
+    OR A
+    JP NZ,run32_print_next
+    CALL scalar32_print_captured
     RET C
     LD HL,(X32_INDEX)
     INC HL
@@ -288,6 +310,10 @@ run32_strings_release:
     LD HL,X32_EXTRA
     JP run32_clear_owner
 run32_concat:
+    CALL warning41_numeric_pair
+    RET C
+    OR A
+    RET NZ
     CALL run32_strings
     RET C
     LD HL,X32_EXTRA
@@ -336,6 +362,10 @@ run32_length_defined:
     RET C
     JP run39_count
 run32_string_compare:
+    CALL warning41_numeric_pair
+    RET C
+    OR A
+    RET NZ
     CALL run32_strings
     RET C
     CALL version39_compare_possible

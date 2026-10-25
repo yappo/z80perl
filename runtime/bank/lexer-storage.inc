@@ -503,6 +503,12 @@ bulk32_copy:
     JR Z,bulk32_copied
     CP 64
     JR Z,bulk32_copied
+    CP 40
+    JR Z,bulk32_copied
+    CP 91
+    JR Z,bulk32_copied
+    CP 60
+    JR Z,bulk32_copied
     CP 123
     JR Z,bulk32_copied
     CP 125
@@ -587,6 +593,12 @@ bulk32_ordinary:
     CP 36
     JR Z,bulk32_not_ordinary
     CP 64
+    JR Z,bulk32_not_ordinary
+    CP 40
+    JR Z,bulk32_not_ordinary
+    CP 91
+    JR Z,bulk32_not_ordinary
+    CP 60
     JR Z,bulk32_not_ordinary
     CP 123
     JR Z,bulk32_not_ordinary

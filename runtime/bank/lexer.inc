@@ -503,7 +503,7 @@ lexer32_sigil:
     CP 36
     JR Z,lexer32_deref
     CP 123
-    JR Z,lexer32_deref
+    JP Z,lexer41_braced_sigil
     CP 38
     JP Z,lexer32_exception_name
     CP 39
@@ -519,6 +519,8 @@ lexer32_sigil:
     CP 46
     JP Z,lexer32_exception_name
     CP 93
+    JP Z,lexer32_exception_name
+    CP 47
     JP Z,lexer32_exception_name
     CP 94
     JP Z,lexer39_control_name

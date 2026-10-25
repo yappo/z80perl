@@ -141,8 +141,8 @@ hints40_compile_finish:
     LD (H40_RUNTIME_HINTS),HL
     LD HL,0
     LD (H40_RUNTIME_HINTS+2),HL
-    XOR A
-    RET
+    LD HL,W41_RUNTIME
+    JP sv32_clear_owner
 
 MM_E_STRICT_VARS EQU 50
 MM_E_STRICT_SUBS EQU 51
@@ -383,6 +383,8 @@ hints40_version_downgrade:
     JP hints40_version_error
 hints40_version_permitted:
     LD (CC40_VERSION),BC
+    CALL warning41_version
+    JP C,hints40_version_error
     ; B=major, C=minor. A boolean D selects default strict state.
     LD D,0
     LD A,B

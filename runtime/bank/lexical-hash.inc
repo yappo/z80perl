@@ -491,6 +491,9 @@ hints40_clear_current:
     LD HL,CC40_SNAPSHOT
     JP sv32_clear_owner
 hints40_destroy:
+    LD HL,CC41_WARNING
+    CALL sv32_clear_owner
+    RET C
     CALL hints40_clear_current
     RET C
     LD HL,(CC32_SCOPES)
@@ -525,7 +528,14 @@ hints40_destroy_next:
     PUSH HL
     LD HL,(VC_ITEM+20)
     LD DE,(VC_ITEM+22)
+    PUSH DE
+    PUSH HL
+    LD HL,(VC_ITEM+28)
+    LD DE,(VC_ITEM+30)
     CALL sv32_release
+    POP HL
+    POP DE
+    CALL NC,sv32_release
     POP HL
     POP DE
     RET C
@@ -571,8 +581,9 @@ hints40_eval_seed:
     LD DE,HH40_COUNT
     LD BC,4
     LDIR
+    LD DE,W41_EVAL
     LD BC,4
-    ADD HL,BC
+    LDIR
     LD DE,HH40_SOURCE
     LD BC,4
     LDIR
@@ -584,6 +595,12 @@ hints40_eval_seed:
     CALL exec32_map
     POP DE
     LD (CC40_VERSION),DE
+    LD HL,(W41_EVAL)
+    LD DE,(W41_EVAL+2)
+    CALL sv32_retain
+    RET C
+    LD (CC41_WARNING),HL
+    LD (CC41_WARNING+2),DE
     LD HL,HH40_COUNT
     LD DE,CC32_HINTS
     LD BC,4

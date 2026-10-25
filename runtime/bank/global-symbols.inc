@@ -560,6 +560,10 @@ global32_display_prefix:
 ; $@ is a defined empty PV even when its GV is created during compilation.
 ; Other scalars remain undef; a later explicit assignment of undef is kept.
 global32_new_scalar:
+    CALL warning41_key
+    RET C
+    OR A
+    JP NZ,warning41_new
     CALL hints40_scalar_key
     RET C
     OR A

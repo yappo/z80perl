@@ -351,6 +351,8 @@ namespace32_not_special:
     OR A
     RET
 namespace32_special_names:
+    DB 12,23,"ARNING_BITS",7,12,"AST_FH"
+    DB 1,23,1,47
     DB 1,93,1,22,1,8
     DB 1,34,1,38,1,39,1,96,1,43,1,45
     DB 1,".",1,"@",1,"_",3,"ENV",3,"INC",3,"SIG",4,"ARGV",7,"ARGVOUT"

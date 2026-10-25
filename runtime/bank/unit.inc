@@ -371,7 +371,7 @@ unit32_destroy_chunk_record:
     JR Z,unit32_destroy_binding
     CP 1
     JR NZ,unit40_delete_record
-    CALL hints40_drop_location
+    CALL warning41_drop_location
     JR C,unit32_destroy_chunk_failed
 unit40_delete_record:
     PUSH IX

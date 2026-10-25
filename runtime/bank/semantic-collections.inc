@@ -362,6 +362,8 @@ CP 78
 JR Z,semantic32_deref_hash_builtin
 JP lexer32_unsupported
 semantic32_hash_element_builtin:
+CP 108
+JP Z,semantic32_delete_slice
 CP 70
 JR Z,semantic32_hash_rekind
 CP 84

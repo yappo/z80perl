@@ -45,10 +45,14 @@ local32_bind:
     JP C,local32_failed
     LD (LC32_OLD),HL
     LD (LC32_OLD+2),DE
-    CALL hints40_local_scalar
+    CALL warning41_local_scalar
     JP C,local32_failed
 local32_make_value:
     LD A,(LC32_KIND)
+    CP 129
+    JR Z,local41_scalar
+    CP 130
+    JR Z,local41_scalar
     CP 128
     JR Z,local40_scalar
     CP 8
@@ -58,6 +62,9 @@ local32_make_value:
     CP 4
     JR Z,local32_hash
     CALL sv32_new
+    JR local32_created
+local41_scalar:
+    CALL warning41_local_new
     JR local32_created
 local40_scalar:
     CALL hints40_new
@@ -116,7 +123,7 @@ local32_vector:
 local32_record_ready:
     LD A,(LC32_KIND)
     CP 128
-    JR NZ,local40_record_saved
+    JR C,local40_record_saved
     LD HL,LC40_HINTS
     LD DE,VC_ITEM+24
     LD BC,4
@@ -136,7 +143,7 @@ local40_record_saved:
     LD (LC32_KEY+2),HL
     LD (LC32_OLD),HL
     LD (LC32_OLD+2),HL
-    CALL hints40_local_zero
+    CALL warning41_local_zero
     JP C,local32_failed
     LD A,(LC32_KIND)
     CP 64
@@ -193,6 +200,9 @@ local32_failed:
     SCF
     RET
 local32_clear:
+    LD HL,LC41_SAVED
+    CALL sv32_clear_owner
+    RET C
     LD HL,LC32_HASH
     CALL sv32_clear_owner
     RET C
@@ -255,7 +265,7 @@ local32_last_index:
     LD DE,(X32_LOCALS+2)
     CALL vec_read
     RET C
-    CALL hints40_local_restore
+    CALL warning41_local_restore
     RET C
     LD HL,VC_ITEM+8
     LD DE,LC32_RESTORE_HASH

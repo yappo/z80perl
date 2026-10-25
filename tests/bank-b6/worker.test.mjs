@@ -19,13 +19,15 @@ function worker({manual=false}={}){
   new vm.Script(fs.readFileSync('build/web/worker.js','utf8')).runInContext(context);
   return {messages,send:data=>context.onmessage({data}),close:()=>{if(!manual)for(const t of timers)clearTimeout(t);timers.clear();},
     turn:()=>{const fn=timers.values().next().value;if(fn){timers.delete(fn);fn();}},
-    async wait(predicate){const start=performance.now();while(performance.now()-start<deadline){const found=messages.find(predicate);if(found)return found;const err=messages.find(m=>m.type==='error');if(err)throw Error(err.message);await delay(10);}const last=messages.filter(m=>m.type==='snapshot').at(-1);throw Error('Worker test host deadline exceeded: '+JSON.stringify({deadline,status:last?.result.status,tstates:last?.result.tstates,pauseReason:last?.result.pauseReason}));}};
+    async wait(predicate){const start=performance.now();while(performance.now()-start<deadline){const found=messages.find(predicate);if(found)return found;const err=messages.find(m=>m.type==='error');if(err)throw Error(err.message);const terminal=messages.filter(m=>m.type==='snapshot').at(-1);if(['timeout','abnormal','fault'].includes(terminal?.result.status))throw Error('Worker terminated before the expected state: '+JSON.stringify({status:terminal.result.status,tstates:terminal.result.tstates,stderr:terminal.result.stderr}));await delay(10);}const last=messages.filter(m=>m.type==='snapshot').at(-1);throw Error('Worker test host deadline exceeded: '+JSON.stringify({deadline,status:last?.result.status,tstates:last?.result.tstates,pauseReason:last?.result.pauseReason}));}};
 }
 
 test('worker new, compile, boundary, save, restore and resume retain the shared machine state',async()=>{
   const w=worker(),start=performance.now();try{
     await w.send({type:'init'});assert(w.messages.some(m=>m.type==='ready'));
-    await w.send({type:'new',job:1,sources:[source('print "worker";')],ramPages:64,maxTstates:30_000_000,mode:'compile'});
+    // M40 already needs 32,173,782 T-states for this input including shutdown.
+    // This test covers Worker state transitions, not the guest timeout limit.
+    await w.send({type:'new',job:1,sources:[source('print "worker";')],ramPages:64,maxTstates:50_000_000,mode:'compile'});
     const compiled=await w.wait(m=>m.type==='snapshot'&&m.result.pauseReason==='compile');assert.equal(compiled.result.stdout,'');
     console.log(JSON.stringify({workerStage:'compiled',tstates:compiled.result.tstates,wallMilliseconds:performance.now()-start,hostDeadline:deadline}));
     await w.send({type:'resume',job:1,mode:'boundary'});

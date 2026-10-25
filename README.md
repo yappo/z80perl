@@ -2,17 +2,19 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M40のstrictとコンパイル時設定はmainの`ad27873`へコミット済みです。標準入口はABI49です。** [M40の対応範囲](docs/m40-lexical-hints.md)、[実施記録](docs/development/m40.md)、[現行仕様・進行状態](docs/current-status.md)を参照してください。
+**M40後の点検と速度改善をmainの`1ebf848`へコミットし、M41のwarningsを実装・検証中です。標準入口はABI50です。** [M41の対応範囲](docs/m41-warnings.md)、[実施記録](docs/development/m41.md)、[現行仕様・進行状態](docs/current-status.md)を参照してください。未知カテゴリの診断はCarp原本の読込みを完遂できていないため、M41全体の完了とはしていません。
 
-[M40後の点検と速度改善](docs/development/m40-optimization.md)では、解析・実行・メモリ管理・ホストの実行制御を調べ、重複処理を減らしています。一般用途5入力の全体処理量は合計0.46%減、解析は2.36%減です。宣言数やステップ操作による効果の違いと、次に改善すべきデータ構造も記録しています。M41は未着手です。
+[M40後の点検と速度改善](docs/development/m40-optimization.md)では、解析・実行・メモリ管理・ホストの実行制御を調べ、重複処理を減らしています。一般用途5入力の全体処理量は合計0.46%減、解析は2.36%減です。宣言数やステップ操作による効果の違いと、次に改善すべきデータ構造も記録しています。この改善は`1ebf848`へコミット済みです。
 
 [数値処理の改善](docs/development/m39-optimization.md)では、演算・変換・値の再利用を見直し、用途別の処理量を比較しています。
+
+Webサンプル「warningsと警告制御」では、[warnings.pm原本と公開例](examples/m41/warnings.pl)を使い、警告の抑止・表示・FATALによる例外化を確認できます。原本の解析量に合わせ、このサンプルは実行上限を最低20億T-stateへ設定します。全警告の発生箇所に対応したわけではなく、未接続の例を[M41記録](docs/development/m41.md)に記載しています。
 
 Webサンプル「strictとコンパイル時の設定」では、[strict.pm原本と公開例](examples/m40/strict-hints.pl)をZ80で解析・実行できます。
 
 Webサンプル「64ビット数値とバージョン」で[M39の公開例](examples/m39/numbers-versions.pl)を試せます。64ビットIV/UV、小数、文字列の数値化をZ80命令で処理します。
 
-my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。互換性の確認対象は **Class::Accessor::Lite 0.08（C::A::L）**。M40で原本の読込みと引数なしimportが正常終了した。アクセサ生成などの全面的な受け入れはM42で確認する。M22では`(undef, my @properties)=@_`などのリスト構文、M23では名前空間とour、M24では文字列名へのCODE登録・更新とlocal、M25ではオブジェクト、[M26ではモジュール読込み](docs/m26-modules.md)を追加した。strictはM40で接続し、warningsは次のM41で扱う。
+my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。互換性の確認対象は **Class::Accessor::Lite 0.08（C::A::L）**。M40で原本の読込みと引数なしimportが正常終了した。アクセサ生成などの全面的な受け入れはM42で確認する。M22では`(undef, my @properties)=@_`などのリスト構文、M23では名前空間とour、M24では文字列名へのCODE登録・更新とlocal、M25ではオブジェクト、[M26ではモジュール読込み](docs/m26-modules.md)を追加した。strictはM40、warningsの設定と代表的な警告はM41で接続した。Carp経由の診断と、警告発生箇所の網羅には不足が残る。
 
 ## Web console で試す
 
@@ -51,7 +53,7 @@ node tools/bank/cli.mjs examples/m26/modules.pl \
   --module lib/Answers.pm=examples/m26/lib/Answers.pm
 ```
 
-この例は`Counter:5:42`と、読み込んだ2つのパスを出力する。Webで独自のモジュールを追加するときは入力の用途を「読込み用に登録」にする。ホストのファイルを実行途中に自動探索する仕組みではなく、必要な原本を事前に渡す方式である。M39でバージョン指定の検査を追加した。M40でstrict.pm原本を接続した。@INCフックとwarningsの設定は未対応。[M26の対応範囲](docs/m26-modules.md)を参照。
+この例は`Counter:5:42`と、読み込んだ2つのパスを出力する。Webで独自のモジュールを追加するときは入力の用途を「読込み用に登録」にする。ホストのファイルを実行途中に自動探索する仕組みではなく、必要な原本を事前に渡す方式である。M39でバージョン指定の検査を追加した。M40でstrict.pm原本を接続した。M41でwarnings.pm原本の設定を接続した。@INCフックは未対応。[M26の対応範囲](docs/m26-modules.md)を参照。
 
 Webの「モジュールからアクセサを生成」は、2クラスから自作の生成モジュールをuseし、importがgetter/setterとコンストラクタを登録する例である。公開入力とCLIの再現方法は[M27統合記録](docs/development/m27.md)を参照。C::A::L原本の実行成功とは区別し、[原本に残る課題と後続案](docs/m27-cpan-gap.md)を別に記録している。
 
