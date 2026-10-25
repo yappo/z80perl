@@ -4,7 +4,7 @@
 ; Function64: unit0 (borrowed), name-buffer4 (owned, zero for anonymous),
 ; parent-function8 (borrowed), entry OP12, root OP16, captures-vector20,
 ; flags24 (anonymous1, empty prototype2, constant4, body complete8,
-; full named CV required16),
+; full named CV required16, scalar prototype32),
 ; unit-vector slot28, folded literal ID32, definition location36,
 ; previous completed function40 (borrowed), pad-layout vector44 (owned),
 ; definition-package PV48 (borrowed unit constant), phase kind52:u8, reserved11.

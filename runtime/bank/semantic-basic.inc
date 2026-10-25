@@ -339,6 +339,7 @@ semantic32_slice_ref_base:
 semantic32_parenthesized:
     CALL semantic32_second
     RET C
+semantic42_parenthesis_flag:
     LD HL,(CC32_SEM+8)
     LD DE,(CC32_SEM+10)
     CALL op32_view

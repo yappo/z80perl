@@ -136,6 +136,9 @@ lexer32_emit_ready:
     LD L,A
     LD H,0
     LD (CC32_TOKEN),HL
+    CALL quote42_token
+    RET C
+    LD A,(CC32_TOKEN)
     OUT (0xF6),A
     OR A
     RET
@@ -483,6 +486,9 @@ lexer32_integer_ready:
     LD A,TOK_INT
     JP lexer32_emit
 lexer32_scalar:
+    CALL prototype42_lex_scalar
+    RET C
+    RET NZ
     LD A,TOK_VAR
     LD B,TOK_DOLLAR
     JR lexer32_sigil

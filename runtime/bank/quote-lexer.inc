@@ -237,6 +237,8 @@ quote41_escape_close:
     CP B
     JR Z,quote32_append_char
     LD A,B
+    CALL lexer32_is_word
+    JP NC,quote32_append
     JP bytelex32_escape
 quote32_lf:
     LD A,10
@@ -322,9 +324,9 @@ quote32_variable_unbraced:
     CALL source32_peek
     JP C,source32_lexical_error
     CP 91
-    JP Z,lexer32_unsupported
+    JP Z,quote42_array
     CP 123
-    JP Z,lexer32_unsupported
+    JP Z,quote42_hash
     CP 58
     JR Z,quote32_variable_colon
     CP 45

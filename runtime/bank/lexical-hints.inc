@@ -215,6 +215,10 @@ hints40_bareword_error:
 ; Capture borrowed unit-owned diagnostic name before the C window changes.
 hints40_capture_error:
     LD A,(M32_ERROR)
+    CP 57
+    JR Z,prototype42_capture_name
+    CP 58
+    JR Z,prototype42_capture_name
     CP MM_E_STRICT_VARS
     JR Z,hints40_capture_name
     CP MM_E_STRICT_SUBS
@@ -561,4 +565,13 @@ hints40_not_imported:
     LD (CC40_PRESENT),A
 hints40_no_declaration:
     XOR A
+    RET
+
+prototype42_capture_name:
+    LD HL,CC32_FN_NAME
+    LD DE,M32_FUNCTION_NAME
+    LD BC,4
+    LDIR
+    LD A,(CC32_MODULE)
+    LD (M32_FLAGS),A
     RET

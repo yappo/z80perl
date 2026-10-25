@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**M40後の点検と速度改善はmainの`1ebf848`へコミット済み。M41のwarningsを実装・検証中。** 標準入口はABI50、image `ed21d361`、ROM71ページ・搭載範囲73ページ、常駐8,133 B。[M41契約](m41-warnings.md)と[開発記録](development/m41.md)に対応範囲と結果を記録する。未知カテゴリから呼ぶCarp原本の読込みは未完了であり、M41全体を完了とはしていない。この拡張を今回行うか、M42へ組み込むかは確認中。
+**M41はmainの`6f2a25f`へコミット済み。M42のC::A::L・依存原本の統合を実施中。** prototypeと引用内の要素展開を追加。Carpはrandまで到達したが、追加の不足を確認しておりM42完了ではない。[追加実装案](m42-additional-implementation-plan.md)の実施単位を確認中。[M42契約](m42-original-integration.md)と[開発記録](development/m42.md)に実施範囲・検証した版・結果を記録する。
 
 M40のstrictは`ad27873`、その後の改善は`1ebf848`に含まれる。改善前後の一般用途5入力では全体処理量が合計0.46%減、解析が2.36%減だった。[点検・改善計画・検証結果](development/m40-optimization.md)に、当時の実測と残る候補を保存している。
 
@@ -68,7 +68,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | list演算 | map/grep、安定なsort。平坦なカンマ列は要素数に比例してMARKを消費しない。捨てる代入先、混合my、末尾カンマ | [M20](m20-list-operators.md)、[M22](m22-lists.md) |
 | 定数 | 対応式のZ80上の畳み込み、空プロトタイプの定数sub、属性を区別したコピー、中間領域の再利用 | [定数契約](constant-folding.md) |
 
-全Perl構文を受理するという意味ではない。UTF-8・高度な正規表現構文・循環GC・OSのファイル操作は未対応。M41の警告設定は接続済みだが、全警告の発生箇所は揃っていない。M40では固定strict.pm原本のimport/unimportを実行できる。C::A::Lの到達点は[M40の記録](development/m40.md)、Carpの最新の到達点は[M41の記録](development/m41.md)を参照。原本を加工した試作を原本の実行実績と数えない。
+全Perl構文を受理するという意味ではない。UTF-8・高度な正規表現構文・循環GC・OSのファイル操作は未対応。M41の警告設定は接続済みだが、全警告の発生箇所は揃っていない。M40では固定strict.pm原本のimport/unimportを実行できる。C::A::Lの到達点は[M40の記録](development/m40.md)、Carpの最新の到達点は[M42の記録](development/m42.md)を参照。原本を加工した試作を原本の実行実績と数えない。
 
 ## 現在の進行
 
@@ -78,7 +78,8 @@ B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`
 |---|---|
 | M37 | ユーザー承認後にmainの`f461de5`へコミット済み。[記録](development/m37.md) |
 | M39 | ABI48の数値処理改善を含め、mainの`8242558`へコミット済み。[記録](development/m39.md) |
-| M41 | ABI50で実装・検証中。未知カテゴリのCarp経路は未完了、prototype拡張の段階は確認中。[記録](development/m41.md) |
+| M41 | ABI50を`6f2a25f`へコミット。原本の通常設定と代表的な警告を接続。Carp診断等の残る差はM42へ引継ぎ。[記録](development/m41.md) |
+| M42 | 原本統合とprototypeを実装・検証中。[記録](development/m42.md) |
 | M40 | ABI49でstrictとコンパイル時設定を実装・検証済み。成果とコミットは承認済み。[記録](development/m40.md) |
 | M38 | ユーザー承認後にmainの`08516bb`へコミット済み。[記録](development/m38.md) |
 | M36 | mainの`be2b4bd`へコミット済み。[記録](development/m36.md) |

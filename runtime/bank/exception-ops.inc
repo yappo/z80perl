@@ -525,6 +525,10 @@ exception32_language_error:
     RET Z
     CP 55
     RET Z
+    CP 57
+    RET Z
+    CP 58
+    RET Z
     CP MM_E_STRICT_VARS
     RET Z
     CP MM_E_STRICT_SUBS

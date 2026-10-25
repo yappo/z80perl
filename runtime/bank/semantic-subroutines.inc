@@ -173,7 +173,7 @@ OR A
 RET NZ
 CALL fold32_materialize_name
 RET C
-CALL semantic32_arguments
+CALL prototype42_arguments
 RET C
 LD A,30
 CALL semantic32_setup

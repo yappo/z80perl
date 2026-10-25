@@ -82,6 +82,10 @@ fold32_bare_token:
     LD A,(FN32_CACHE+24)
     AND 8
     JP Z,hints40_bareword
+    LD A,(FN32_CACHE+24)
+    AND 32
+    LD A,TOK_SCALARCALL
+    JP NZ,lexer32_emit
     LD A,TOK_BARECALL
     JP lexer32_emit
 fold32_bare_constant:
@@ -302,7 +306,7 @@ fold32_warn_name_ready:
     LD B,A
     LD A,(CC32_SUB_FLAGS)
     XOR B
-    AND 2
+    AND 34
     JR Z,fold32_warn_constant
     LD A,70
     LD B,1
@@ -324,13 +328,10 @@ fold32_warn_name_ready:
     CALL fold32_text
     CALL fold36_print_prototype_name
     RET C
+    LD A,(CC32_SUB_FLAGS)
+    LD B,A
     LD A,(CC32_SUB_OLD_FLAGS)
-    AND 2
-    LD HL,fold32_msg_none
-    JR NZ,fold32_warn_proto_tail
-    LD HL,fold32_msg_empty
-fold32_warn_proto_tail:
-    CALL fold32_text
+    CALL prototype42_mismatch_tail
     LD HL,(CC32_SUB_BODY+4)
     LD DE,(CC32_SUB_BODY+6)
     CALL op32_view

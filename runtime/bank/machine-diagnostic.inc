@@ -160,6 +160,10 @@ machine32_sink_ready:
     JR Z,machine32_message
     LD A,MM_E_UNSUPPORTED
 machine32_status_message:
+    CP 57
+    JP Z,prototype42_diagnostic
+    CP 58
+    JP Z,prototype42_diagnostic
     CP 56
     JR NC,machine40_status_regular
     CP 53

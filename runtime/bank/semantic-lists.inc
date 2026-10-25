@@ -22,6 +22,9 @@ LDIR
 LD A,(CC32_LIST_CACHE)
 CP 54
 JR NZ,semantic32_list_new
+LD A,(CC32_LIST_CACHE+3)
+AND 64
+JR NZ,semantic32_list_new
 LD HL,(CC32_LIST_CACHE+16)
 LD DE,(CC32_LIST_CACHE+18)
 LD A,H
@@ -131,7 +134,9 @@ JP semantic32_wrap_list
 semantic32_empty_expression:
 CALL semantic32_first_location
 RET C
-JP semantic32_empty
+CALL semantic32_empty
+RET C
+JP semantic42_parenthesis_flag
 semantic32_scalar:
 CALL semantic32_second
 RET C

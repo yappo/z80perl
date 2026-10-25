@@ -42,6 +42,10 @@ hints40_error_footer:
     OR A
     RET NZ
     LD A,(M32_ERROR)
+    CP 57
+    JR Z,hints40_print_footer
+    CP 58
+    JR Z,hints40_print_footer
     CP MM_E_STRICT_VARS
     JR Z,hints40_print_footer
     CP MM_E_STRICT_SUBS
@@ -199,3 +203,32 @@ hints40_warning_prefix:
     DB 'Variable "',0
 hints40_warning_suffix:
     DB '" is not imported',0
+
+prototype42_diagnostic:
+    LD HL,prototype42_few_text
+    CP 57
+    JR Z,prototype42_diagnostic_prefix
+    LD HL,prototype42_many_text
+prototype42_diagnostic_prefix:
+    CALL machine32_text
+    LD HL,(M32_FUNCTION_NAME)
+    LD DE,(M32_FUNCTION_NAME+2)
+    CALL caller32_named_name
+    RET C
+    PUSH DE
+    PUSH HL
+    CALL scalar32_print
+    POP HL
+    POP DE
+    PUSH AF
+    CALL sv32_release
+    POP AF
+    RET C
+    LD HL,prototype42_error_end
+    JP machine32_message
+prototype42_few_text:
+    DB 'Not enough arguments for ',0
+prototype42_many_text:
+    DB 'Too many arguments for ',0
+prototype42_error_end:
+    DB 0

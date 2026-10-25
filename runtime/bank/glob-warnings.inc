@@ -188,7 +188,7 @@ globwarn32_prototype:
     LD B,A
     LD A,(GW32_NEW_FLAGS)
     XOR B
-    AND 2
+    AND 34
     JR Z,globwarn32_done
     LD A,2
     LD (GW32_STAGE),A
@@ -381,13 +381,14 @@ globwarn32_name_length:
     CP 2
     LD HL,globwarn32_redefined_text
     JR NZ,globwarn32_suffix
+    LD A,(GW32_NEW_FLAGS)
+    LD B,A
     LD A,(GW32_OLD_FLAGS)
-    AND 2
-    LD HL,globwarn32_none_text
-    JR NZ,globwarn32_suffix
-    LD HL,globwarn32_empty_text
+    CALL prototype42_mismatch_tail
+    JR globwarn42_suffix_done
 globwarn32_suffix:
     CALL globwarn32_text
+globwarn42_suffix_done:
     CALL diagnostic32_suffix_only
     RET C
     LD A,(EX32_CAPTURE)
