@@ -82,6 +82,18 @@ export function createDisplayReader(memory,symbols,{maxBytes=262144,maxSteps=819
     stats:()=>({bytesRead,steps,maxBytes,maxSteps,maxRows})};
 }
 
+const codeIndexes=new WeakMap();
+function codeIndex(table){
+  if(!table)return [];
+  // Standalone observers may receive mutable test or tool images. Only retain
+  // indexes for tables whose addresses cannot change after indexing.
+  let entries=Object.isFrozen(table)?codeIndexes.get(table):null;
+  if(!entries){
+    entries=Object.entries(table).sort((a,b)=>a[1]-b[1]);
+    if(Object.isFrozen(table))codeIndexes.set(table,entries);
+  }
+  return entries;
+}
 export function locateCode(image,memory,address){
   const physical=memory.locate(address);
   const section=image.placements.find(s=>physical.page>=s.firstPage&&physical.page<s.firstPage+(s.pageCount??2));
@@ -92,8 +104,11 @@ export function locateCode(image,memory,address){
   const table=section.section==='resident'&&!residentKernel?image.symbols:kernel?.codeSymbols;
   // Labels retain emission order. If a data-end marker and the next routine
   // share an address, use the later declaration: it names the actual entry.
-  const matches=Object.entries(table??{}).reverse().filter(([,a])=>a>=section.origin&&a<section.origin+section.bytes&&a<=local).sort((a,b)=>b[1]-a[1]);
-  return {address,...physical,section:section.section,symbol:matches[0]?.[0]??null,displacement:matches.length?local-matches[0][1]:null};
+  const entries=codeIndex(table),end=Math.min(local,section.origin+section.bytes-1);
+  let low=0,high=entries.length;
+  while(low<high){const middle=(low+high)>>>1;if(entries[middle][1]<=end)low=middle+1;else high=middle;}
+  const match=low&&entries[low-1][1]>=section.origin?entries[low-1]:null;
+  return {address,...physical,section:section.section,symbol:match?.[0]??null,displacement:match?local-match[1]:null};
 }
 
 export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,...limits}={}){

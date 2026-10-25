@@ -332,6 +332,25 @@ hints40_location:
     OR D
     OR E
     RET Z
+    CALL location32_view
+    RET C
+    LD DE,24
+    ADD HL,DE
+; HL is a validated location's saved-hash owner field. A location can be
+; shared by several generated OPs. Its existing owner already protects an
+; identical snapshot, including the empty (zero) snapshot.
+hints40_location_owner:
+    LD DE,CC40_SNAPSHOT
+    LD B,4
+hints40_location_compare:
+    LD A,(DE)
+    CP (HL)
+    JR NZ,hints40_location_cached
+    INC HL
+    INC DE
+    DJNZ hints40_location_compare
+    XOR A
+    RET
 hints40_location_cached:
     LD HL,(CC40_SNAPSHOT)
     LD DE,(CC40_SNAPSHOT+2)

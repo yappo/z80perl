@@ -392,10 +392,15 @@ buf_locate_paged:
     LD (BF_OFFSET),HL
     LD HL,(BF_POS)
     LD DE,(BF_POS+2)
-    LD B,12
+    ; The page index is the unsigned position divided by 4096. Drop its
+    ; low byte first, then shift the remaining 24 bits four places.
+    LD L,H
+    LD H,E
+    LD E,D
+    LD D,0
+    LD B,4
 buf_locate_shift:
-    SRL D
-    RR E
+    SRL E
     RR H
     RR L
     DJNZ buf_locate_shift

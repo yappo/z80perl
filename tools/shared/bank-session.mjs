@@ -23,6 +23,10 @@ async function prepare(metadata,imageText,sources,options){
   if(await sha256(imageText)!==metadata.imageSha256)throw Error('Runtime image SHA-256 mismatch');
   const image=JSON.parse(imageText);
   if(!image.kernel||image.kernel.minimumRamPages!==17||image.abi!==metadata.abi)throw Error('Unsupported runtime configuration');
+  // Symbol addresses belong to the verified image. Read-only tables allow the
+  // display to reuse its sorted address index without hiding later mutations.
+  if(image.symbols)Object.freeze(image.symbols);
+  for(const section of image.kernel.sections??[])if(section.codeSymbols)Object.freeze(section.codeSymbols);
   const ramPages=options.ramPages??256,maxTstates=options.maxTstates??DEFAULT_TSTATES,sliceTstates=options.sliceTstates??25000,traceLimit=options.traceLimit??4096;
   if(!integer(ramPages,32768,17))throw Error('Installed RAM must be 17..32768 pages; 17 is the structural minimum, not program capacity');
   if(!integer(maxTstates,Number.MAX_SAFE_INTEGER,1)||!integer(sliceTstates,1_000_000,1)||!integer(traceLimit,1_000_000))throw Error('Invalid execution/observation budget');
@@ -82,7 +86,9 @@ export class ExecutionSession {
     this.mode==='tstate'?m.cpu.getState().tstates>=this.targetTstate:false;
   advance(){
     if(this.status!=='running')return;
-    this.machine.advance(this.options.sliceTstates,this.mode==='run'?undefined:this.reachedTarget);
+    const eventMode=this.mode==='compile'||this.mode==='op';
+    this.machine.advance(this.options.sliceTstates,
+      this.mode==='run'||eventMode?undefined:this.reachedTarget,eventMode?this.reachedTarget:undefined);
     if(this.machine.done)this.status=this.machine.termination;
     else if(this.reachedTarget(this.machine)){this.status='paused';this.pauseReason=this.mode;}
   }

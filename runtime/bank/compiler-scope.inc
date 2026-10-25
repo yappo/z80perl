@@ -167,14 +167,15 @@ compiler32_location_hints:
     LD HL,CC32_HINTS
     LD BC,4
     LDIR
-    LD HL,(CC32_NODE+20)
-    LD DE,(CC32_NODE+22)
-    CALL location32_view
-    RET C
-    LD DE,28
+    ; DE still points at location+20. No call has changed its mapped page.
+    ; Store the version and compare the saved hash through the same view.
+    EX DE,HL
+    LD DE,8
     ADD HL,DE
     LD DE,(CC40_VERSION)
     LD (HL),E
     INC HL
     LD (HL),D
-    JP hints40_location
+    LD DE,-5
+    ADD HL,DE
+    JP hints40_location_owner

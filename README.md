@@ -2,7 +2,9 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M39をmainの`8242558`へコミットし、M40のstrictとコンパイル時設定を実装・検証しました。成果は承認済みです。標準入口はABI49です。** [M40の対応範囲](docs/m40-lexical-hints.md)、[実施記録](docs/development/m40.md)、[現行仕様・進行状態](docs/current-status.md)を参照してください。
+**M40のstrictとコンパイル時設定はmainの`ad27873`へコミット済みです。標準入口はABI49です。** [M40の対応範囲](docs/m40-lexical-hints.md)、[実施記録](docs/development/m40.md)、[現行仕様・進行状態](docs/current-status.md)を参照してください。
+
+[M40後の点検と速度改善](docs/development/m40-optimization.md)では、解析・実行・メモリ管理・ホストの実行制御を調べ、重複処理を減らしています。一般用途5入力の全体処理量は合計0.46%減、解析は2.36%減です。宣言数やステップ操作による効果の違いと、次に改善すべきデータ構造も記録しています。M41は未着手です。
 
 [数値処理の改善](docs/development/m39-optimization.md)では、演算・変換・値の再利用を見直し、用途別の処理量を比較しています。
 

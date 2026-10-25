@@ -82,9 +82,18 @@ export class PerlComputer {
   // Ordinary execution samples registers at observable bus transitions and
   // slice endpoints. Bus pins and consuming device reads still run every tick.
   // Debugger predicates and external callbacks use the exact per-tick path.
-  advance(budget = 25000, until) {
+  advance(budget = 25000, until, untilEvent) {
     if (!Number.isSafeInteger(budget) || budget < 1) throw Error('Invalid execution slice');
-    if (until || this.options.observeBus || this.options.readIo) return this.advanceObserved(budget, until);
+    // OP and phase predicates can change only when an output event is observed.
+    // Keep arbitrary debugger predicates on the exact per-tick path.
+    let traceCount = this.traceCount, phaseCount = this.phases.length;
+    const eventReached = untilEvent ? () => {
+      if (this.traceCount === traceCount && this.phases.length === phaseCount) return false;
+      traceCount = this.traceCount; phaseCount = this.phases.length;
+      return untilEvent(this);
+    } : null;
+    if (until || this.options.observeBus || this.options.readIo) return this.advanceObserved(budget,
+      eventReached ? m => until?.(m) || eventReached() : until);
     let ticks = 0, tstates = this.cpu.getState().tstates;
     let previousBus = -2, previousM1 = false, haltCandidate = false;
     const input = { data: 255, wait: false, int: false, nmi: false, busrq: false, reset: false };
@@ -107,6 +116,7 @@ export class PerlComputer {
         }
         previousBus = bus; previousM1 = p.m1;
         if (tstates >= this.options.maxTstates) { this.termination = 'timeout'; break; }
+        if (eventReached?.()) break;
         if (ticks >= budget) break;
         input.data = p.rd ? p.mreq ? this.memory.read(p.addr) : p.iorq ? this.readLatch ?? 255 : 255 : 255;
         // HALT becomes effective before the HALT pin's next fetch cycle.

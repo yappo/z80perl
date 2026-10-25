@@ -229,10 +229,15 @@ hv32_ensure:
 hv32_raw_ensure:
     CALL hv32_mutable
     RET C
-    LD HL,(H32_ID)
-    LD DE,(H32_ID+2)
-    CALL hv32_raw_get
+    ; mutable already selected and validated the actual vector (including
+    ; the %^H facade). Search once, without reloading the same HV.
+    CALL hv32_find_loaded
     RET C
+    LD A,(H32_FOUND)
+    OR A
+    JR Z,hv32_ensure_new
+    LD HL,(H32_OLD_VALUE)
+    LD DE,(H32_OLD_VALUE+2)
     LD A,H
     OR L
     OR D
@@ -246,9 +251,10 @@ hv32_ensure_new:
     LD (H32_VALUE+2),DE
     PUSH DE
     PUSH HL
-    LD HL,(H32_ID)
-    LD DE,(H32_ID+2)
-    CALL hv32_raw_set
+    ; sv32_new only allocates an undef SV: no callbacks or hash changes.
+    ; The lookup result and vector are still valid, including a slot holding
+    ; the shared undef ID 0 which must be replaced with a mutable scalar.
+    CALL hv32_store_found
     LD (H32_ERRNO),A
     POP HL
     POP DE
@@ -269,6 +275,7 @@ hv32_raw_set:
     RET C
     CALL hv32_find_loaded
     RET C
+hv32_store_found:
     LD HL,(H32_VALUE)
     LD DE,(H32_VALUE+2)
     CALL sv32_retain

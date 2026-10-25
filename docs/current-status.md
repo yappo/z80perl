@@ -1,6 +1,8 @@
 # 現在の実装と記録の入口
 
-**M39をmainの`8242558`へコミット済み。M40のstrictとコンパイル時設定は実装・検証を完了し、成果とコミットは承認済み。** 標準入口はABI49。[M40契約](m40-lexical-hints.md)と[開発記録](development/m40.md)に、対応範囲・検証結果・既知差を記載する。M41は未着手で、開始指示を待つ。
+**M40のstrictとコンパイル時設定はmainの`ad27873`へコミット済み。** 標準入口はABI49。[M40契約](m40-lexical-hints.md)と[開発記録](development/m40.md)に、対応範囲・検証結果・既知差を記載する。
+
+その後、ユーザーの依頼でコードを横断点検し、解析・ハッシュ・バッファ・ホスト側の停止判定を改善した。imageは`5d5b6fbb`、ROM71ページ・搭載範囲73ページ、常駐8,120 B。一般用途5入力の全体処理量は合計0.46%減、解析は2.36%減。[点検・改善計画・検証結果](development/m40-optimization.md)に用途別の性能と残る改善候補を記録する。今回の改善は未コミットで成果確認待ち。M41は未着手。
 
 WebのOP・ソース追従と生成OPの位置情報修正は、mainの`f05111b`へコミット済み。引用修正前の347件中346件成功、引用修正後の関連49件成功と実ブラウザの確認は[追従と位置情報の記録](development/web-op-follow.md)に区別して記録した。
 
@@ -22,6 +24,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 | 知りたいこと | 入口 |
 |---|---|
+| M40後のコード点検と速度改善 | [点検と改善記録](development/m40-optimization.md)。今回の変更・実測・制約と、次に見直すデータ構造 |
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
 | 今回の実装・検証・残る制約 | [M40実施記録](development/m40.md) / [M39実施記録](development/m39.md) / [M38実施記録](development/m38.md) / [M37実施記録](development/m37.md) / [M36実施記録](development/m36.md) / [M35実施記録](development/m35.md) / [M34実施記録](development/m34.md) / [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[M24契約](m24-symbols-local.md)、[M23契約](m23-packages.md)、[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |

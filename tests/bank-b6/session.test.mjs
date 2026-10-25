@@ -40,7 +40,9 @@ test('compile pause precedes execution, each OP step observes a new start, and o
 });
 
 for(const [label,code,status] of [['runtime failure','die "oops\\n";','abnormal'],['parse failure','my $n=;','abnormal'],['timeout','while(1){}','timeout']])test(label+' can be observed without changing machine or input',async()=>{
-  const a=await create(code,{maxTstates:label==='timeout'?8_000_000:30_000_000});const r=run(a);assert.equal(r.status,status);
+  // M39's numeric/runtime initialization makes 30M too short to reach error
+  // completion. Keep the deliberate timeout case separate from this budget.
+  const a=await create(code,{maxTstates:label==='timeout'?8_000_000:60_000_000});const r=run(a);assert.equal(r.status,status);
   const before=stable(a.machine);for(let i=0;i<3;i++)a.observe({raw:{kind:'cpu',address:0xe000}});assert.deepEqual(stable(a.machine),before);
   assert.equal(a.observe().snapshot.available,false);
 });
