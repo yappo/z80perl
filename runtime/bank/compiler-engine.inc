@@ -37,6 +37,10 @@ compiler32_next_event:
     RET C
     CP 3
     JR NZ,compiler32_event
+    LD A,(CC42_FIRST_ERROR)
+    OR A
+    SCF
+    RET NZ
     CALL collect32_finish
     RET C
     JP phase32_compile_done

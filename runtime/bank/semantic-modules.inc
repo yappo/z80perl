@@ -391,7 +391,8 @@ module32_visible_function:
     LDIR
     POP HL
     POP DE
-    CALL hv32_get
+    LD A,5
+    CALL global32_access
     RET C
     LD A,H
     OR L
@@ -404,11 +405,17 @@ module32_visible_function:
     CP V32_RV
     JR NZ,module32_no_visible
     CALL sv32_payload_id
+    LD (ST42_VALUE),HL
+    LD (ST42_VALUE+2),DE
     CALL sv32_view
     RET C
     LD A,(HL)
-    CP 3
-    JR NZ,module32_no_visible
+    CP V32_CV
+    JP NZ,stash42_constant_metadata
+    INC HL
+    BIT 2,(HL)
+    DEC HL
+    JP NZ,stash42_cv_metadata
     INC HL
     LD A,(HL)
     AND 96
@@ -429,6 +436,9 @@ module32_no_visible:
     XOR A
     RET
 module32_external_literal:
+    LD A,(FN32_CACHE+25)
+    BIT 1,A
+    JP NZ,code42_shared_literal
     LD HL,(FN32_CACHE)
     LD DE,(FN32_CACHE+2)
     LD BC,(CC32_UNIT_ID)

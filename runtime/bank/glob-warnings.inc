@@ -18,7 +18,7 @@ GW32_LOCAL EQU 0xCFC4
 globwarn32_before_store:
     LD A,(X32_OP+2)
     AND 2
-    RET Z
+    JP Z,alast42_before_store
     LD HL,(GW32_OP)
     LD BC,(X32_CURRENT)
     OR A
@@ -230,6 +230,10 @@ globwarn32_function:
     CALL sv32_view
     RET C
     INC HL
+    BIT 2,(HL)
+    DEC HL
+    JP NZ,stash42_cv_metadata
+    INC HL
     LD A,(HL)
     AND 96
     DEC HL
@@ -302,6 +306,10 @@ globwarn32_get:
 
 globwarn32_message:
     LD A,(GW32_STAGE)
+    CP 4
+    LD A,24
+    JR NC,globwarn41_regular_mode
+    LD A,(GW32_STAGE)
     CP 3
     LD A,38
     JR Z,globwarn41_regular_mode
@@ -343,6 +351,8 @@ globwarn41_capture_done:
     LD (S32_PORT),A
 globwarn32_text_ready:
     LD A,(GW32_STAGE)
+    CP 4
+    JR NC,globwarn42_freed_array
     CP 3
     LD HL,globwarn41_subroutine_text
     JR Z,globwarn32_prefix
@@ -407,6 +417,12 @@ globwarn42_suffix_done:
     LD A,MM_E_DIE
     SCF
     RET
+globwarn42_freed_array:
+    LD HL,globwarn42_freed_text
+    CALL globwarn32_text
+    JP globwarn42_suffix_done
+globwarn42_freed_text:
+    DB 'Attempt to set length of freed array',0
 globwarn41_hook_started:
     ; The hook frame retains the continuation, not a raw CPU return address.
     LD HL,(HK32_FRAMES)

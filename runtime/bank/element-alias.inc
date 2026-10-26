@@ -122,12 +122,18 @@ alias32_resolve_next:
     JP NZ,sv32_assign_readonly
 alias32_readable:
     LD A,(HL)
+    CP V32_DBARG
+    JP Z,weak42_resolve
     CP V32_HELEM
     JP Z,hints40_element_resolve
+    CP V32_ERRSTATE
+    JP Z,errno42_resolve
     CP V32_WARNING
     JP Z,warning41_resolve
     CP V32_HINT
     JP Z,hints40_resolve
+    CP V32_ALAST
+    JP Z,alast42_resolve
     CP V32_POS
     JP Z,pos37_resolve
     CP V32_CAPTURE

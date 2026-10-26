@@ -285,6 +285,12 @@ av32_shift_count:
     RET C
     LD (A32_OLD),HL
     LD (A32_OLD+2),DE
+    CALL args42_shift
+    RET C
+    LD HL,(A32_VECTOR)
+    LD DE,(A32_VECTOR+2)
+    CALL vec_length
+    RET C
     LD HL,VC_CACHE+8
     LD DE,BF_SRC_ID
     LD BC,4
@@ -326,6 +332,14 @@ av32_shift_count:
 ; Private destructor: HL points at the zero-refcount AV SV. Descendants are
 ; queued by sv32_release; it will not recursively drain while this runs.
 sv32_release_av:
+    CALL alast42_detach
+    RET C
+    CALL args42_drop_history
+    RET C
+    LD HL,(V32_DROPPING)
+    LD DE,(V32_DROPPING+2)
+    CALL sv32_raw_view
+    RET C
     CALL sv32_payload_id
     LD (A32_DROP_VECTOR),HL
     LD (A32_DROP_VECTOR+2),DE

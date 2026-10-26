@@ -81,6 +81,8 @@ machine32_initialize:
     LD HL,43
     LD (0xE002),HL
     POP HL
+    CALL errno42_init
+    CALL random42_init
     CALL warning41_init
     CALL mm_init
     RET C
@@ -506,6 +508,8 @@ machine32_close:
     CALL machine32_idle
     RET C
     CALL destroy35_global
+    RET C
+    CALL code42_shutdown
     RET C
     LD HL,12
     CALL exec32_map

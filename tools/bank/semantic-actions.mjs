@@ -2,6 +2,9 @@ import fs from 'node:fs';
 // Build-time correspondence with grammar actions. Every not-yet-ported
 // action reports a checked error; no action silently becomes a no-op.
 const direct={
+ m42_map_call:"map_call",m42_grep_call:"grep_call",
+ m42_rand:"rand",m42_rand_call:"rand_call",m42_rand_empty:"rand_empty",m42_srand:"srand",m42_srand_call:"srand_call",m42_srand_empty:"srand_empty",
+ m42_last_indirect:"last_indirect",m42_last_local:"last_local",
  m41_scoped_if:"scoped_if",m41_scoped_unless:"scoped_unless",m41_scoped_while:"scoped_while",m41_scoped_until:"scoped_until",
  m38_replacement_code:"replacement_code",m38_substitute_code:"substitute_code",
  m38_eval_string:"eval_string",m38_eval_default:"eval_default",
@@ -64,7 +67,7 @@ Object.assign(direct,{m42_scalar_prototype:'scalar_prototype'});
 Object.assign(direct,{fold_action_sub:'constant_sub',fold_prototype:'prototype',fold_bare_call:'bare_call'});
 const listOperator={m20_action_map:0,m20_action_grep:1,m20_action_sort_block:2};
 Object.assign(direct,{m36_list_expression:'list_expression',m36_map_expression:'map_expression',m36_grep_expression:'grep_expression'});
-const reference={m18_action_deref_sv:[76,'deref'],m18_action_deref_av:[77,'deref'],m18_action_deref_hv:[78,'deref'],m18_action_array_base:[77,'reference_base'],m18_action_hash_base:[78,'reference_base'],m18_action_aindex:[83,'reference_index'],m18_action_hindex:[84,'reference_index'],m18_action_anon_av:[80,'anonymous_collection'],m18_action_anon_hv:[81,'anonymous_collection']};
+const reference={m42_deref_array_base:[77,'deref_base'],m42_deref_hash_base:[78,'deref_base'],m18_action_deref_sv:[76,'deref'],m18_action_deref_av:[77,'deref'],m18_action_deref_hv:[78,'deref'],m18_action_array_base:[77,'reference_base'],m18_action_hash_base:[78,'reference_base'],m18_action_aindex:[83,'reference_index'],m18_action_hindex:[84,'reference_index'],m18_action_anon_av:[80,'anonymous_collection'],m18_action_anon_hv:[81,'anonymous_collection']};
 export function semanticActions(){
  const entries=[...fs.readFileSync('build/bank/parser/parser-actions.inc','utf8').matchAll(/\bDW (\w+)/g)].map(m=>m[1]);
  const report=JSON.parse(fs.readFileSync('build/bank/parser/parser-report.json','utf8'));

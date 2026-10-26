@@ -157,6 +157,14 @@ quote37_separator_new:
 ; Regex modifiers use bit 4; binding access uses that bit for local. Keep
 ; the operator flags out of the ordinary variable lookup interface.
 regex37_implicit_target:
+    ; These OPs use aux for replacement code / modifiers, not a GV.
+    LD HL,(X32_OP+24)
+    PUSH HL
+    LD HL,(X32_OP+26)
+    PUSH HL
+    LD HL,0
+    LD (X32_OP+24),HL
+    LD (X32_OP+26),HL
     LD B,A
     LD A,(X32_OP+2)
     PUSH AF
@@ -170,6 +178,10 @@ regex37_implicit_target:
     LD (X32_OP+2),A
     PUSH BC
     POP AF
+    POP HL
+    LD (X32_OP+26),HL
+    POP HL
+    LD (X32_OP+24),HL
     RET
 
 ; Borrow a subject identity and read its current position without selecting a

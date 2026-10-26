@@ -35,7 +35,6 @@ for(const [name,code,prefix]of [
  const ref=reference('prototype-'+name,code);assert.notEqual(ref.status,0);assert.ok(ref.stderr.startsWith(prefix));
  const x=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:150_000_000});const r=run(x);
  assert.equal(r.status,'abnormal',JSON.stringify(r.stderr));assert.equal(r.stdout,'');assert.ok(r.stderr.startsWith(prefix+' at case.pl line 1'),r.stderr);
- // Perl also supplies a near-token excerpt; that diagnostic detail is not
- // yet implemented. Do not count this as exact stderr equality.
+ assert.equal(r.stderr,ref.stderr);
  assert.deepEqual(checkBankOwnership(x.memory,s,{machineRoots:true}).problems,[]);
 });

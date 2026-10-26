@@ -93,6 +93,23 @@ machine32_compile_location:
     JR Z,machine32_filename
     CALL compile32_view
     JR C,machine32_format_error
+    LD HL,(CC42_ERRORS)
+    LD DE,(CC42_ERRORS+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,machine42_compile_detail
+    CALL prototype42_list_diagnostics
+    RET C
+    OR A
+    RET Z
+    ; A later syntax/resource error must not be hidden by earlier arity errors.
+    LD HL,(M32_COMPILER)
+    LD DE,(M32_COMPILER+2)
+    CALL compile32_view
+    RET C
+machine42_compile_detail:
     CALL hints40_capture_error
     LD A,(CC32_DIAGNOSTIC_KIND)
     LD (M32_KIND),A

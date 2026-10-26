@@ -133,6 +133,8 @@ sv32_retain:
     LD A,(HL)
     CP V32_CV
     JR NZ,sv32_retain_count
+    CALL code42_stub_retain
+    JR C,sv32_owner_return
     INC HL
     BIT 4,(HL)
     DEC HL
@@ -297,6 +299,8 @@ sv32_release_payload:
     RET Z
     CP V32_IV
     RET Z
+    CP V32_DBARG
+    JP Z,hints40_release
     CP V32_IV64
     RET Z
     CP V32_UV64
@@ -321,10 +325,14 @@ sv32_release_payload:
     JR Z,sv32_release_rv
     CP V32_ALIAS
     JR Z,sv32_release_rv
+    CP V32_ERRSTATE
+    JP Z,hints40_release
     CP V32_WARNING
     JP Z,hints40_release
     CP V32_HINT
     JP Z,hints40_release
+    CP V32_ALAST
+    JP Z,alast42_release
     CP V32_POS
     JP Z,sv32_release_substr
     CP V32_SUBSTR
@@ -460,26 +468,3 @@ sv32_clear_owner:
     LD H,B
     LD L,C
     JP sv32_release
-
-; Only an internally cached CV at 2->1 drops a conditional unit owner.
-sv35_release_live:
-    LD A,B
-    OR D
-    OR E
-    RET NZ
-    LD A,C
-    CP 1
-    JP NZ,sv32_status_ok
-    LD DE,7
-    OR A
-    SBC HL,DE
-    LD A,(HL)
-    CP V32_CV
-    JP NZ,sv32_status_ok
-    INC HL
-    BIT 4,(HL)
-    RET Z
-    LD DE,11
-    ADD HL,DE
-    CALL named32_read_id
-    JP unit32_release

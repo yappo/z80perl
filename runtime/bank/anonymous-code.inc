@@ -28,7 +28,7 @@ cv35_before_retain:
     LD DE,5
     ADD HL,DE
     CALL named32_read_id
-    CALL unit32_retain
+    CALL code42_retain
 cv35_retain_done:
     POP HL
     RET C
@@ -48,6 +48,8 @@ cv35_after_unpin:
     CP V32_CV
     JR NZ,cv35_unpin_done
     INC HL
+    BIT 5,(HL)
+    JP NZ,code42_stub_unpin
     BIT 4,(HL)
     JR Z,cv35_unpin_done
     LD DE,3
@@ -64,7 +66,7 @@ cv35_after_unpin:
     LD DE,5
     ADD HL,DE
     CALL named32_read_id
-    JP unit32_release
+    JP code42_release
 cv35_unpin_done:
     XOR A
     RET
@@ -360,7 +362,7 @@ cv35_detach_item:
     LD DE,5
     ADD HL,DE
     CALL named32_read_id
-    CALL unit32_retain
+    CALL code42_retain
     JR C,cv35_detach_return
 cv35_detach_next:
     INC IX

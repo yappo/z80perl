@@ -89,15 +89,15 @@ ${load('0xE804')}\nCALL sv32_release\nJP C,failed\n${load('0xE80C')}\nCALL sv32_
   assert.equal(u32(record(f,'V32_NAMESPACE',storedId(f,0xE804)),8),44);finishFree(f);assert.deepEqual(f.machine.stdout,[5,5]);
 });
 
-test('unit literal pool refuses a code reference that could create a unit/CV ownership cycle',()=>{
+test('unit releases its code-reference pool while an external CV keeps the arena alive',()=>{
   const f=allocatorFixture(`${init(128)}\nCALL unit32_new\nJP C,failed\n${save('0xE800')}
 ${set('C32_ENTRY',0)}\n${set('C32_FUNCTION',0)}\n${load('0xE800')}\nCALL cv32_new\nJP C,failed\n${save('0xE804')}
 CALL sv32_make_rv\nJP C,failed\n${save('0xE808')}\n${save('U32_VALUE')}
 ${load('0xE804')}\nCALL sv32_release\nJP C,failed
-${load('0xE800')}\nCALL unit32_constant\nOUT (0xF0),A
+${load('0xE800')}\nCALL unit32_constant\nJP C,failed\nCALL sv32_release\nJP C,failed\nXOR A\nOUT (0xF0),A
 live:\nNOP\n${load('0xE800')}\nCALL unit32_release\nJP C,failed\n${load('0xE808')}\nCALL sv32_release\nJP C,failed\n${finish}`,options);
-  live(f);assert.deepEqual(f.machine.stdout,[9]);const unit=record(f,'U32_NAMESPACE',storedId(f,0xE800),64),av=record(f,'V32_NAMESPACE',u32(unit,12));
-  assert.equal(u32(record(f,'VC_NAMESPACE',u32(av,8))),0);assert.equal(u32(unit),2);finishFree(f);
+  live(f);assert.deepEqual(f.machine.stdout,[0]);const unit=record(f,'U32_NAMESPACE',storedId(f,0xE800),64),av=record(f,'V32_NAMESPACE',u32(unit,12));
+  assert.equal(u32(record(f,'VC_NAMESPACE',u32(av,8))),1);assert.equal(u32(unit),2);finishFree(f);
 });
 
 test('literal pool insertion failure releases the new snapshot and keeps its source',()=>{

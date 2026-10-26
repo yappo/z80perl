@@ -110,10 +110,18 @@ fold32_named_call:
     AND 12
     CP 12
     JP NZ,fold32_skip
+    LD A,(FN32_CACHE+25)
+    PUSH AF
     CALL module32_external_literal
-    RET C
+    JR C,fold42_literal_failed
     LD A,1
     CALL semantic32_setup
+    POP BC
+    BIT 0,B
+    JR Z,fold42_literal_ready
+    LD HL,CC32_NODE+3
+    SET 5,(HL)
+fold42_literal_ready:
     LD HL,FN32_CACHE+32
     LD DE,CC32_NODE+16
     LD BC,4
@@ -122,6 +130,9 @@ fold32_named_call:
     RET C
     LD A,1
     OR A
+    RET
+fold42_literal_failed:
+    POP BC
     RET
 
 ; The ordinary call keeps its metadata ID for runtime name lookup. Only the

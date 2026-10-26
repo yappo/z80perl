@@ -239,7 +239,8 @@ destroy35_hide_parent:
     PUSH AF
     LD HL,GS32_TABLE
     LD DE,GS32_TABLE+1
-    LD BC,255
+    ; EFD4..EFFF holds machine-wide random/error state.
+    LD BC,211
     LD (HL),0
     LDIR
     POP AF

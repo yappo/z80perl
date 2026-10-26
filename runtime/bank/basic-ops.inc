@@ -121,6 +121,7 @@ caller32_real_next:
     CALL caller32_depth_decrement
     LD (CR32_DEPTH),HL
     LD (CR32_DEPTH+2),DE
+    CALL caller42_arguments_parent
     JR caller32_real_next
 caller32_real_found:
     LD A,1

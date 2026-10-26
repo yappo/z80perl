@@ -295,6 +295,10 @@ hook32_last:
     LD DE,(HK32_FRAMES+2)
     CALL vec_resize
     RET C
+    CALL alast42_restore_warning
+    RET C
+    CALL warning42_restore
+    RET C
     LD HL,HK32_ROW
     LD DE,HK32_VALUE
     LD BC,4
@@ -367,6 +371,8 @@ hook32_restore_op:
     RET
 hook32_warn_return:
     LD A,(HK32_ROW+11)
+    CP 4
+    JP Z,random42_hook_resume
     CP 3
     JP Z,warning41_print_hook_resume
     CP 2

@@ -66,12 +66,15 @@ context32_next:
     LD BC,32
     LDIR
     LD A,(CC32_CONTEXT_MODE)
+    CP 32
+    JP Z,context42_reference
     CP 8
     JP NC,context32_tail
     CP 5
     JP Z,context32_lvalue
     CP 6
     JP NC,context32_argument
+context42_scalar_dispatch:
     LD A,(CC32_TREE_CACHE)
     CP 136
     JP Z,context32_flags
@@ -358,17 +361,57 @@ context32_lvalue:
     JR Z,context32_lvalue_element
     CP 135
     JP Z,context32_lvalue_element
+    CP 52
+    JP Z,context32_lvalue_element
     CP 123
     JP Z,context32_substr_alias
     CP 90
     JP Z,context32_substr_target
     CP 54
     JR Z,context32_lvalue_list
+    LD A,(CC32_CONTEXT_MODE)
+    CP 32
+    JR NZ,context42_bad_target
+    XOR A
+    LD (CC32_CONTEXT_MODE),A
+    JP context42_scalar_dispatch
+context42_bad_target:
     LD A,1
     LD (CC32_DIAGNOSTIC_KIND),A
     LD A,MM_E_UNSUPPORTED
     JP context32_failed
+
+; Reference operands preserve writable identity, but ordinary rvalues are
+; legal too. Do-blocks and selected branches propagate reference context;
+; calls/eval keep their normal scalar return-copy semantics.
+context42_reference:
+    LD A,(CC32_TREE_CACHE)
+    CP 105
+    JR Z,context42_reference_do
+    CP 35
+    JP Z,context32_right
+    CP 36
+    JP Z,context32_right
+    CP 37
+    JP Z,context32_right
+    CP 48
+    JP Z,context32_branches
+    JP context32_lvalue
+context42_reference_do:
+    XOR A
+    LD (CC32_TREE_CACHE+2),A
+    CALL context32_write
+    JP C,context32_failed
+    LD HL,(CC32_TREE_CACHE+8)
+    LD DE,(CC32_TREE_CACHE+10)
+    LD A,43
+    CALL context32_push
+    JP C,context32_failed
+    JP context32_next
 context32_lvalue_undef:
+    LD A,(CC32_CONTEXT_MODE)
+    CP 32
+    JP Z,context32_next
     LD A,(CC32_LIST_TARGET)
     OR A
     JR Z,context32_bad_undef
@@ -438,6 +481,8 @@ context32_argument:
     CP 4
     JP Z,context32_lvalue_scalar
     CP 135
+    JP Z,context32_lvalue_element
+    CP 52
     JP Z,context32_lvalue_element
     CP 123
     JP Z,context32_substr_alias

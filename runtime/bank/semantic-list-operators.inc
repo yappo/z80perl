@@ -5,6 +5,24 @@ CC32_LIST_BIND_B EQU 0xC524
 CC32_LIST_MODE EQU 0xC528
 CC32_LIST_ENTER EQU 0xC52C
 CC32_LIST_STEP EQU 0xC530
+semantic32_map_call:
+XOR A
+JR semantic42_list_call
+semantic32_grep_call:
+LD A,1
+semantic42_list_call:
+LD (CC32_LIST_MODE),A
+LD HL,4
+LD A,(CC32_RULE_LENGTH)
+CP 4
+JR NZ,semantic42_list_call_index
+LD HL,65535
+semantic42_list_call_index:
+LD (CC32_LIST_ENTER),HL
+LD HL,2
+CALL semantic32_rhs
+RET C
+JR semantic42_list_body_loaded
 semantic32_list_operator:
 LD (CC32_LIST_MODE),A
 LD HL,2
@@ -22,12 +40,22 @@ LD (CC32_LIST_ENTER),HL
 semantic36_list_body:
 CALL semantic32_second
 RET C
+semantic42_list_body_loaded:
 LD HL,CC32_SEM
 LD DE,CC32_LIST_BODY
 LD BC,28
 LDIR
 LD HL,(CC32_LIST_ENTER)
+BIT 7,H
+JR NZ,semantic42_list_empty
 CALL semantic32_rhs
+RET C
+JR semantic32_list_operator_build
+semantic42_list_empty:
+CALL semantic32_clear
+CALL semantic32_first_location
+RET C
+CALL semantic32_empty
 RET C
 JR semantic32_list_operator_build
 ; Expression-form map/grep has an implicit scope for each evaluation,

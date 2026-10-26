@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {assembleSource,symbolsOf,MemoryController,PerlComputer,loadBankImage} from '../../build/bank/tools.mjs';
+import {assembleSource,symbolsOf,MemoryController,standardMemoryProfile,PerlComputer,loadBankImage} from '../../build/bank/tools.mjs';
 import {createBankMachine} from '../../tools/bank/run.mjs';
 import {expandAssembly,linkRuntime} from '../../tools/bank/link-runtime.mjs';
 
@@ -13,8 +13,10 @@ function loadAssembly(memory,page,source,origin=0) {
   }
   return im;
 }
-function gateFixture({flags=0,tail=false,recursive=false,page=0x8002,target=0x2000,sp=0xfffe,depth=0,known=false,knownDepth=null,knownSp=null}={}) {
-  const memory=new MemoryController();
+function gateFixture({flags=0,tail=false,recursive=false,page=0x8002,target=0x2000,sp=0xfffe,depth=0,known=false,knownDepth=null,knownSp=null,knownTargetPage=0x8004}={}) {
+  const profile=standardMemoryProfile();
+  profile.ranges[1].count=Math.max(64,knownTargetPage-0x8000+2);
+  const memory=new MemoryController(profile);
   const root=loadAssembly(memory,0x8000,`CPU_STACK_MIN EQU 0xF800\nCPU_STACK_TOP EQU 0xFFFE
 BANK_DEPTH EQU 0xF000\nBANK_TARGET_PAGE EQU 0xF002\nBANK_TARGET_ADDR EQU 0xF004
 ORG 0\nJP start\nINCLUDE "gateway.inc"
@@ -22,9 +24,9 @@ start:\nDI\nLD SP,${sp}\nLD A,${depth}\nLD (BANK_DEPTH),A
 LD BC,${0x5500+flags}\nPUSH BC\nPOP AF\nLD BC,0x1122\nLD DE,0x3344\nLD HL,0x5566\nLD IX,0x7788\nLD IY,0x99AA
 CALL bank_call\nDW ${page},${target}\nHALT`);
   const s=symbolsOf(root);
-  const knownCall=`${knownDepth===null?'':`LD A,${knownDepth}\nLD (BANK_DEPTH),A\n`}${knownSp===null?'':`LD SP,${knownSp}\n`}CALL ${s.BANK_CALL_KNOWN}\nDB ${recursive?2:4},2\nDW ${recursive?'0x2000':'0x2FF0'}\nRET`;
+  const knownCall=`${knownDepth===null?'':`LD A,${knownDepth}\nLD (BANK_DEPTH),A\n`}${knownSp===null?'':`LD SP,${knownSp}\n`}CALL ${s.BANK_CALL_KNOWN}\nDB ${recursive?2:knownTargetPage&255},2\nDW ${recursive?'0x2000':'0x2FF0'}\nRET`;
   loadAssembly(memory,0x8002,`BANK_DEPTH EQU 0xF000\nORG 0x2000\n${known?knownCall:recursive?`CALL ${s.BANK_CALL}\nDW 0x8002,0x2000\nRET`:`CALL ${tail?s.BANK_JUMP:s.BANK_CALL}\nDW 0x8004,0x2FF0\nRET`}`,0x2000);
-  loadAssembly(memory,0x8004,`ORG 0x2FF0\nLD HL,0x1234\nRET Z\nLD HL,0x5678\nRET`,0x2000);
+  loadAssembly(memory,knownTargetPage,`ORG 0x2FF0\nLD HL,0x1234\nRET Z\nLD HL,0x5678\nRET`,0x2000);
   return {memory,machine:new PerlComputer({memory}),s};
 }
 
@@ -55,8 +57,14 @@ test('known-pair recursion uses bounded CPU frames and stops at the depth guard'
  const f=gateFixture({known:true,recursive:true});f.machine.run();
  assert.equal(f.machine.exitCode,81);assert.equal(f.machine.bankWrites,4+95*2);
 });
-for(const bad of [{page:0x8000},{page:0x803f},{page:0x7fff},{target:0x1fff},{target:0x4000},{depth:96},{sp:0xf840}])test(`production gate rejects ${JSON.stringify(bad)} before mapping`,()=>{
+for(const bad of [{page:0x8000},{page:0x803f},{page:0x80ff},{page:0x8100},{page:0x7fff},{target:0x1fff},{target:0x4000},{depth:96},{sp:0xf840}])test(`production gate rejects ${JSON.stringify(bad)} before mapping`,()=>{
   const f=gateFixture(bad);f.machine.run();assert.equal(f.machine.exitCode,81);assert.equal(f.machine.bankWrites,0);assert.equal(f.machine.cpu.getState().registers.sp,0xfffe);
+});
+for(const page of [0x8040,0x80fe])test('generic gate supports ROM page '+page.toString(16),()=>{
+ const f=gateFixture({page,target:0x2ff0,knownTargetPage:page,flags:64}),mapping=f.memory.mapping;
+ f.machine.run();const r=f.machine.cpu.getState().registers;
+ assert.equal(r.h*256+r.l,0x1234);assert.equal(r.f,64);assert.equal(r.sp,0xfffe);
+ assert.deepEqual(f.memory.mapping,mapping);assert.equal(f.memory.read(0xf000),0);
 });
 test('production gate recursion stops at the Z80 depth guard',()=>{
   const f=gateFixture({recursive:true});f.machine.run();assert.equal(f.machine.exitCode,81);assert.equal(f.machine.bankWrites,96*4);
@@ -112,4 +120,11 @@ test('linker rejects discarding a return address inside a normal bank callee',()
   const row=rows.find(r=>r.file==='runtime/shared/reference-lexer.inc'&&r.source.trim()==='m18_emit_deref:');
   row.source='m18_emit_deref: POP HL';
   assert.throws(()=>linkRuntime('build/bank/rejected-stack',rows),/Unbalanced CPU stack/);
+});
+
+for(const page of [0x8040,0x80fe])test('known-pair gate supports ROM page '+page.toString(16),()=>{
+ const f=gateFixture({known:true,knownTargetPage:page,flags:0x41}),mapping=f.memory.mapping;
+ f.machine.run();const r=f.machine.cpu.getState().registers;
+ assert.equal(r.h*256+r.l,0x1234);assert.equal(r.f,0x41);assert.equal(r.sp,0xfffe);
+ assert.deepEqual(f.memory.mapping,mapping);assert.equal(f.memory.read(0xf000),0);
 });

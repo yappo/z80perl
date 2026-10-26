@@ -48,9 +48,7 @@ named32_lookup:
     OR D
     OR E
     JR Z,named32_undefined
-    LD HL,(X32_GLOBAL_ID)
-    LD DE,(X32_GLOBAL_ID+2)
-    CALL hv32_get
+    CALL named42_bound
     RET C
     LD A,H
     OR L
@@ -67,9 +65,7 @@ run32_coderef:
     CP MM_E_UNDEFINED_SUB
     SCF
     RET NZ
-    LD HL,(X32_GLOBAL_ID)
-    LD DE,(X32_GLOBAL_ID+2)
-    CALL symbolref32_ensure_code
+    CALL code42_ensure_bound_code
     RET C
 run32_coderef_ready:
     ; A code-reference expression gets its own scalar wrapper. Updating an

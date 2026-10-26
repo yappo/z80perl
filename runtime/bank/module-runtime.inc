@@ -253,6 +253,26 @@ module32_drive_fail:
     JP NZ,module32_drive_unwind
     CALL exception32_module_message
     CALL C,module32_message_failed
+    ; A failed lookup has not entered a child machine. An eval in the
+    ; current BEGIN/use fragment must catch it before fragment unwinding.
+    CALL module32_map
+    CALL module32_depth
+    OR A
+    JR Z,module42_fragment_failure
+    CALL module32_frame_read
+    LD A,(ML32_FRAME+33)
+    OR A
+    JR NZ,module42_fragment_failure
+    CALL exception32_module_catch
+    JP C,module32_drive_catch_failed
+    OR A
+    JR Z,module42_fragment_failure
+    CALL module32_map
+    CALL module32_path_clear
+    CALL module32_frame_pop
+    JP C,module32_drive_catch_failed
+    JP module32_drive_caught
+module42_fragment_failure:
     CALL exception32_use_rethrow
     CALL C,module32_message_failed
     LD A,(M32_PHASE)
@@ -753,6 +773,8 @@ module32_caller_next:
     LD HL,(ML32_CALL_EXEC)
     LD DE,(ML32_CALL_EXEC+2)
     CALL exec32_view
+    JP C,module32_runtime_return
+    CALL caller42_arguments_begin
     JP C,module32_runtime_return
     LD HL,(X32_CALLS)
     LD DE,(X32_CALLS+2)

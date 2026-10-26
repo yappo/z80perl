@@ -188,7 +188,12 @@ CALL op32_view
 RET C
 LD A,(HL)
 CP 96
+JR Z,semantic42_store_glob
+CP 70
+JR Z,semantic42_store_glob
+CP 84
 JR NZ,semantic32_store_ready
+semantic42_store_glob:
 LD A,2
 LD (CC32_NODE+2),A
 semantic32_store_ready:

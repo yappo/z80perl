@@ -216,6 +216,10 @@ compile32_delete:
     SCF
     JP compile32_delete_return
 compile32_delete_ready:
+    LD HL,(CC42_ERRORS)
+    LD DE,(CC42_ERRORS+2)
+    CALL unit32_delete_vector
+    JP C,compile32_delete_return
     CALL hints40_destroy
     JP C,compile32_delete_return
     LD HL,CC32_PHASE_VALUE

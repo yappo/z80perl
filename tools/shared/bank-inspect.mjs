@@ -1,6 +1,6 @@
 import {inspectDestructors} from './bank-destructors.mjs';
 import {readDirectoryHeader,lookupDirectory} from './bank-directory.mjs';
-// Read-only ABI 49 inspection. This follows published physical directories;
+// Read-only ABI 54 inspection. This follows published physical directories;
 // it never selects a CPU window, allocates a record, or executes Perl work.
 const u16=(b,p=0)=>b[p]|b[p+1]<<8;
 export const readU32=(b,p=0)=>new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(p,true);
@@ -8,7 +8,7 @@ const pointer=(b,p=0)=>({page:u16(b,p),offset:u16(b,p+2)});
 export function inspectBankRecords(memory,symbols){
  const u32=readU32,all=new Map();
  const roots=['BF','VC','V32','U32','O32','T32','B32','FN32','X32','CC32'];
- const sizes={U32:64,FN32:64,T32:32};
+ const sizes={U32:128,FN32:64,T32:64};
  for(const name of roots){
   const records=new Map(),visited=new Set();
   function walk(p,depth,key){
@@ -86,10 +86,11 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   sv(u32(b,52),`unit ${id} package registry`);
   sv(u32(b,56),`unit ${id} range state`);
   sv(u32(b,60),`unit ${id} anonymous prototypes`);
+  sv(u32(b,68),`unit ${id} compiled symbols`);
   sv(u32(b,12),`unit ${id} constant pool`);buf(u32(b,24),`unit ${id} source`);buf(u32(b,28),`unit ${id} name`);
   for(const [offset,space] of [[4,'O32'],[8,'T32'],[16,'B32'],[20,'FN32']])for(const slot of vector(u32(b,offset))){const child=u32(slot);if(child&&!all.get(space).has(child))problems.push(`unit ${id} holds missing ${space} ${child}`);}
  }
- for(const {id,bytes:b} of all.get('T32').values())if(symbols.CC40_HASH!==undefined){sv(u32(b,24),`location ${id} hint snapshot`);if(symbols.CC41_WARNING!==undefined)sv(u32(b,20),`location ${id} warnings`);}
+ for(const {id,bytes:b} of all.get('T32').values())if(symbols.CC40_HASH!==undefined){sv(u32(b,32),`location ${id} package`);sv(u32(b,24),`location ${id} hint snapshot`);if(symbols.CC41_WARNING!==undefined)sv(u32(b,20),`location ${id} warnings`);}
  for(const {id,bytes:b} of all.get('B32').values()){
   buf(u32(b),`binding ${id}`);
   if(b[12]&16){
@@ -98,7 +99,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
     problems.push(`our binding ${id} has an invalid package target`);
   }
  }
- for(const {id,bytes:b} of all.get('FN32').values()){buf(u32(b,4),`function ${id}`);}
+ for(const {id,bytes:b} of all.get('FN32').values()){buf(u32(b,4),`function ${id}`);if(!(get('U32',u32(b))[40]&64))sv(u32(b,56),`function ${id} code roots`);}
  for(const {id,bytes:b} of all.get('V32').values()){
   const owner=`SV ${id}`,payload=u32(b,8);
   if(u32(b,4))buf(u32(b,24),owner+' class'); // Zero-ref records use +24 for the release queue.
@@ -107,15 +108,16 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
    case 2:buf(payload,owner);if(u32(b,20)){buf(u32(b,20),owner+' numeric cache');numericCaches.add(u32(b,20));}break;
    case 12:sv(u32(b,12),owner+' regex source');sv(u32(b,20),owner+' regex prototype');if(payload&&!all.get('VC').has(payload))problems.push(owner+' holds missing regex program');break;
    case 11:sv(u32(b,12),owner+' glob slots');buf(payload,owner+' display');buf(u32(b,20),owner+' name');break;
-   case 3:if(!(b[1]&16)||u32(b,4)>1)unit(u32(b,12),owner);sv(u32(b,28),owner+' first activation');for(const row of vector(payload))sv(u32(row,4),owner+' capture');break;
-   case 4:for(const row of vector(payload))sv(u32(row),owner+' element');break;
+   case 3:if((b[1]&32)&&u32(b,4)>1)sv(u32(b,20),owner+' stub GV');if(b[1]&4){sv(payload,owner+' constant');break;}if(!(b[1]&16)||u32(b,4)>1)unit(u32(b,12),owner);sv(u32(b,28),owner+' first activation');for(const row of vector(payload))sv(u32(row,4),owner+' capture');break;
+   case 4:for(const row of vector(payload))sv(u32(row),owner+' element');sv(u32(b,20),owner+' array length scalar');break;
    case 5:case 8:sv(payload,owner+' referent');break;
-   case 6:if(b[1]&8)sv(u32(b,12),owner+' package index');for(const row of vector(payload)){buf(u32(row),owner+' key');sv(u32(row,4),owner+' value');}break;
+   case 6:if(b[1]&4)buf(u32(b,12),owner+' package name');if(b[1]&8)sv(u32(b,12),owner+' package index');for(const row of vector(payload)){buf(u32(row),owner+' key');sv(u32(row,4),owner+' value');}break;
    case 7:sv(payload,owner+' container');buf(u32(b,12),owner+' key');break;
    case 19:sv(payload,owner+' hints value');buf(u32(b,12),owner+' hints key');break;
-   case 20:case 18:sv(u32(b,20),owner+' hints read cache');break;
+   case 23:sv(u32(b,20),owner+' debugger detached scalar');break;
+   case 22:case 21:case 20:case 18:sv(u32(b,20),owner+' hints read cache');break;
    case 14:case 9:sv(payload,owner+' target');sv(u32(b,20),owner+' cache');break;
-   case 10:sv(u32(b,28),owner+' child prototypes');for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;
+   case 10:if(b[1]&4)sv(u32(b,12),owner+' code roots');sv(u32(b,28),owner+' child prototypes');for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;
    default:problems.push(`Unknown SV tag ${b[0]}`);
   }
  }
@@ -138,7 +140,9 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   for(const at of [4,0x80,0x84,0x194,0x198,0x1a0,0x280])sv(u32(s,at),`execution ${id} field ${at}`);
   if(symbols.X32_LOCALS!==undefined)for(const row of vector(u32(s,symbols.X32_LOCALS-0xc000))){buf(u32(row),`execution ${id} saved local name`);sv(u32(row,4),`execution ${id} saved local value`);sv(u32(row,8),`execution ${id} saved local container`);if(symbols.CC41_WARNING!==undefined&&row[20]===129)sv(u32(row,24),`execution ${id} saved local warnings`);}
   if(symbols.HK32_FRAMES!==undefined){
-   for(const row of vector(u32(s,symbols.HK32_FRAMES-0xc000)))sv(u32(row),`execution ${id} suspended diagnostic`);
+   for(const row of vector(u32(s,symbols.HK32_FRAMES-0xc000))){sv(u32(row),`execution ${id} suspended diagnostic`);if(row[11]===5)buf(u32(row,20),`execution ${id} suspended list assignment`);if(row[11]===2&&row[17])sv(u32(row,20),`execution ${id} converting scalar`);}
+   if(symbols.AZ42_SAVED!==undefined)buf(u32(s,symbols.AZ42_SAVED-0xc000),`execution ${id} list assignment before hook`);
+   if(symbols.WN42_TARGET!==undefined)sv(u32(s,symbols.WN42_TARGET-0xc000),`execution ${id} converting scalar after hook`);
    for(const name of ['HK32_VALUE','HK32_CODE','HK32_KEY'])sv(u32(s,symbols[name]-0xc000),`execution ${id} ${name}`);
   }
   const calls=vector(u32(s,0x190)),evalCount=calls.filter(frame=>(frame[60]===1||frame[60]===2)).length;evalFrames+=evalCount;

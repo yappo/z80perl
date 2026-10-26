@@ -232,6 +232,9 @@ run32_apush_result:
     JP run39_count
 
 run32_lassign:
+    CALL alast42_list_resume
+    OR A
+    JP NZ,run42_assign_after_warning
     CALL run32_mark_pop
     RET C
     LD HL,X32_LIST_BEGIN
@@ -326,6 +329,13 @@ run32_assign_writable:
     RET C
     LD (X32_TARGET),HL
     LD (X32_TARGET+2),DE
+    CALL alast42_list_warning
+    RET C
+    OR A
+    RET NZ
+run42_assign_after_warning:
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
     CALL sv32_view
     RET C
     LD A,(HL)

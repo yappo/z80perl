@@ -517,11 +517,13 @@ regex36_print:
     POP AF
     RET
 
-; A unit may own regex constants, which have no edge back to a unit. It
-; must still reject arbitrary RVs/CVs to avoid unit->CV->unit cycles.
-; Preserve the caller's window A and its view (or local copy) in HL.
+; Constants are scalar wrappers. Referents may be any SV type; function
+; code roots retain the wrappers after the compiler/main pool is released.
+; This test does not walk or change the referent and does not collect cycles.
 regex36_constant_type:
     LD A,(HL)
+    CP V32_RV
+    JR Z,regex36_constant_valid
     CP V32_IV64
     JR Z,regex36_constant_valid
     CP V32_UV64
@@ -529,37 +531,7 @@ regex36_constant_type:
     CP V32_NV
     JR Z,regex36_constant_valid
     CP 3
-    JR C,regex36_constant_valid
-    CP V32_RV
-    JP NZ,av32_type_error
-    PUSH HL
-    IN A,(0x94)
-    LD C,A
-    IN A,(0x95)
-    LD B,A
-    PUSH BC
-    CALL sv32_payload_id
-    CALL sv32_view
-    JR C,regex36_constant_restore
-    LD A,(HL)
-    CP V32_REGEX
-    JR Z,regex36_constant_type_ok
-    CALL av32_type_error
-    JR regex36_constant_restore
-regex36_constant_type_ok:
-    XOR A
-regex36_constant_restore:
-    PUSH AF
-    POP DE
-    POP BC
-    LD A,C
-    OUT (0x94),A
-    LD A,B
-    OUT (0x95),A
-    POP HL
-    PUSH DE
-    POP AF
-    RET
+    JP NC,av32_type_error
 regex36_constant_valid:
     XOR A
     RET

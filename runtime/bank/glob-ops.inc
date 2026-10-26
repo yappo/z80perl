@@ -10,6 +10,15 @@ G32_ERROR EQU 0xC754
 run32_glob:
     CALL run32_pop_left
     RET C
+    LD HL,(X32_OP+24)
+    LD DE,(X32_OP+26)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP NZ,glob32_maybe_local
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
     XOR A
     CALL alias32_resolve
     RET C
@@ -254,6 +263,7 @@ glob32_share_retained:
     LD DE,(G32_KEY+2)
     CALL sv32_release
 glob32_install_done:
+    CALL NC,package42_changed
     ; These are borrowed scratch fields during installation.
     PUSH AF
     LD HL,0

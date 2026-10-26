@@ -20,7 +20,7 @@
 %token LOCAL
 %token PACKAGE OUR
 %token CONSTSUB
-%token MAP GREP SORT
+%token MAP MAPP GREP GREPP SORT
 %token LENGTH LENGTHP INDEX INDEXP SUBSTR SUBSTRP JOIN JOINP
 %token REF REFP REFGEN CODEREF DOLLAR ATD HASHD ANONHASH
 /* M28: block eval, die expressions and the M26 module grammar.
@@ -28,7 +28,8 @@
 %token HVAR HELEMVAR HOPEN KEYS VALUES EXISTS EXISTSP DELETE DELETEP
 %token FOR UNLESS UNTIL LAST NEXT REDO
 %token WANTARRAY
-%token AVAR ELEMVAR LASTVAR SCALAR SCALARP PUSH PUSHP POP SHIFT UNSHIFT UNSHIFTP QW
+%token RAND RANDP SRAND SRANDP
+%token AVAR ELEMVAR LASTVAR LASTD SCALAR SCALARP PUSH PUSHP POP SHIFT UNSHIFT UNSHIFTP QW
 %token MY VAR INT STRING PRINT PRINTP INC DEC IF ELSIF ELSE EQ NE LT LE GT GE WHILE WARN DIE Q QQ QSTART QEND SUB IDENT RETURN ARROW
 %token AND OR DOR WAND WOR WNOT DEFINED DEFINEDP UNDEF NCMP SEQ SNE SLT SLE SGT SGE SCMP AADD ASUB AMUL ADIV ACAT
 %nonassoc EMPTY_PRINT
@@ -146,6 +147,10 @@ expression : TSTART quote_parts RSEP quote_parts REND { /* z80: m37_translate */
            | REQUIRE expression %prec REQUIRE { /* z80: m26_require */ }
            | REQUIRE IDENT %prec REQUIRE { /* z80: m26_require_name */ }
            | BLESS bless_args %prec PRINT { /* z80: m25_bless */ }
+           | RAND %prec EMPTY_PRINT { /* z80: m42_rand_empty */ }
+           | RAND expression %prec REF { /* z80: m42_rand */ }
+           | SRAND %prec EMPTY_PRINT { /* z80: m42_srand_empty */ }
+           | SRAND expression %prec REF { /* z80: m42_srand */ }
            | CALLER %prec EMPTY_PRINT { /* z80: m25_caller_empty */ }
            | CALLER expression %prec REF { /* z80: m25_caller */ }
            | MAP block expression %prec PRINT { /* z80: m20_action_map */ }
@@ -164,7 +169,7 @@ expression : TSTART quote_parts RSEP quote_parts REND { /* z80: m37_translate */
            | SUBSTR string_args %prec PRINT { /* z80: m19_action_substr */ }
            | JOIN join_args %prec PRINT { /* z80: m19_action_join */ }
            | REF expression { /* z80: m18_action_ref */ }
-           | REFGEN atom %prec UMINUS { /* z80: m18_action_refgen */ }
+           | REFGEN expression %prec UMINUS { /* z80: m18_action_refgen */ }
            | LAST %prec EMPTY_PRINT { /* z80: m16_last */ }
            | NEXT %prec EMPTY_PRINT { /* z80: m16_next */ }
            | REDO %prec EMPTY_PRINT { /* z80: m16_redo */ }
@@ -268,7 +273,8 @@ local_declaration : LOCAL local_single { /* z80: m3_action_second */ }
 local_variables : local_single { /* z80: m3_action_first */ }
                 | local_variables ',' local_single { /* z80: m14_action_comma */ }
                 | local_variables ',' { /* z80: m3_action_first */ } ;
-local_single : DOLLAR deref_operand { /* z80: m33_local_sv */ }
+local_single : last_target { /* z80: m42_last_local */ }
+             | DOLLAR deref_operand { /* z80: m33_local_sv */ }
              | ATD deref_operand { /* z80: m33_local_av */ }
              | HASHD deref_operand { /* z80: m33_local_hv */ }
              | glob_base { /* z80: m33_local_glob */ }
@@ -318,9 +324,13 @@ deref_operand : VAR { /* z80: m3_action_variable */ }
               | HOPEN expression '}' { /* z80: m3_action_second */ } ;
 ref_prefix : REFP '(' { /* z80: m3_action_first */ } ;
 array_index : DOLLAR ELEMVAR '[' { /* z80: m33_implicit_array_base */ }
-            | atom ARROW '[' { /* z80: m18_action_array_base */ } ;
+            | DOLLAR deref_operand '[' { /* z80: m42_deref_array_base */ }
+            | atom ARROW '[' { /* z80: m18_action_array_base */ }
+            | indexed_atom '[' { /* z80: m18_action_array_base */ } ;
 hash_index : DOLLAR HELEMVAR HOPEN { /* z80: m33_implicit_hash_base */ }
-           | atom ARROW HOPEN { /* z80: m18_action_hash_base */ } ;
+           | DOLLAR deref_operand HOPEN { /* z80: m42_deref_hash_base */ }
+           | atom ARROW HOPEN { /* z80: m18_action_hash_base */ }
+           | indexed_atom HOPEN { /* z80: m18_action_hash_base */ } ;
 hash_call : KEYS hash_target { /* z80: m17_action_keys */ }
           | VALUES hash_target { /* z80: m17_action_values */ }
           | KEYS '(' hash_target ')' { /* z80: m17_action_keys_call */ }
@@ -347,14 +357,26 @@ method_base : atom ARROW IDENT { /* z80: m25_method_named */ }
             | IDENT ARROW VAR { /* z80: m25_class_method_variable */ } ;
 method_call : method_base '(' print_optional ')' { /* z80: m25_method_call */ }
             | method_base %prec EMPTY_PRINT { /* z80: m25_method_empty */ } ;
-ref_slice_base : array_target '[' { /* z80: m31_ref_slice_base */ } ;
-href_slice_base : array_target '{' { /* z80: m31_href_slice_base */ } ;
+ref_slice_base : array_target '[' { /* z80: m31_ref_slice_base */ }
+               | ATD ELEMVAR '[' { /* z80: m33_implicit_array_base */ } ;
+href_slice_base : array_target '{' { /* z80: m31_href_slice_base */ }
+                | ATD HELEMVAR HOPEN { /* z80: m33_implicit_hash_base */ } ;
 list_slice_base : paren_expression '[' { /* z80: m31_list_slice_base */ } ;
 amp_target : AMP IDENT { /* z80: m18_action_coderef */ }
            | AMP deref_operand { /* z80: m33_dynamic_coderef */ } ;
 glob_base : GLOBSTAR IDENT { /* z80: m33_glob_named */ }
           | GLOBSTAR deref_operand { /* z80: m33_glob_dynamic */ } ;
+indexed_atom : array_index expression ']' { /* z80: m18_action_aindex */ }
+             | hash_index expression '}' { /* z80: m18_action_hindex */ }
+             | HELEMVAR HOPEN expression '}' { /* z80: m17_action_element */ }
+             | ELEMVAR '[' expression ']' { /* z80: m14_action_element */ } ;
+last_target : LASTVAR { /* z80: m14_action_last */ }
+            | LASTD deref_operand { /* z80: m42_last_indirect */ } ;
 atom : VSTRING { /* z80: m3_action_const */ }
+     | MAPP '(' list_expression ',' expression ')' { /* z80: m42_map_call */ }
+     | GREPP '(' list_expression ',' expression ')' { /* z80: m42_grep_call */ }
+     | MAPP '(' list_expression ')' { /* z80: m42_map_call */ }
+     | GREPP '(' list_expression ')' { /* z80: m42_grep_call */ }
      | glob_base %prec EMPTY_PRINT { /* z80: m3_action_first */ }
      | glob_base HOPEN expression '}' { /* z80: m33_glob_slot */ }
      | amp_target %prec EMPTY_PRINT { /* z80: m33_amp_implicit */ }
@@ -366,6 +388,10 @@ atom : VSTRING { /* z80: m3_action_const */ }
      | ASLICE '[' expression ']' { /* z80: m31_aslice */ }
      | HSLICE HOPEN expression '}' { /* z80: m31_hslice */ }
      | BLESSP '(' bless_args ')' { /* z80: m25_bless_call */ }
+     | RANDP '(' expression ')' { /* z80: m42_rand_call */ }
+     | RANDP '(' ')' { /* z80: m42_rand_empty */ }
+     | SRANDP '(' expression ')' { /* z80: m42_srand_call */ }
+     | SRANDP '(' ')' { /* z80: m42_srand_empty */ }
      | CALLERP '(' expression ')' { /* z80: m25_caller_call */ }
      | CALLERP '(' ')' { /* z80: m25_caller_empty */ }
      | method_call { /* z80: m3_action_first */ }
@@ -389,18 +415,15 @@ atom : VSTRING { /* z80: m3_action_const */ }
      | CODEREF IDENT { /* z80: m18_action_coderef */ }
      | '[' print_optional ']' { /* z80: m18_action_anon_av */ }
      | ANONHASH print_optional '}' { /* z80: m18_action_anon_hv */ }
-     | array_index expression ']' { /* z80: m18_action_aindex */ }
-     | hash_index expression '}' { /* z80: m18_action_hindex */ }
      | hash_target %prec EMPTY_PRINT { /* z80: m3_action_first */ }
      | hash_call { /* z80: m3_action_first */ }
-     | HELEMVAR HOPEN expression '}' { /* z80: m17_action_element */ }
      | exists_prefix expression ')' { /* z80: m17_action_exists */ }
      | delete_prefix expression ')' { /* z80: m17_action_delete */ }
      | WANTARRAY { /* z80: m15_action_wantarray */ }
      | WANTARRAY '(' ')' { /* z80: m15_action_wantarray */ }
      | array_target %prec EMPTY_PRINT { /* z80: m3_action_first */ }
-     | ELEMVAR '[' expression ']' { /* z80: m14_action_element */ }
-     | LASTVAR { /* z80: m14_action_last */ }
+     | indexed_atom { /* z80: m3_action_first */ }
+     | last_target { /* z80: m3_action_first */ }
      | '(' ')' { /* z80: m14_action_empty */ }
      | array_call { /* z80: m3_action_first */ }
      | scalar_prefix expression ')' { /* z80: m14_action_scalar */ }

@@ -246,6 +246,15 @@ run32_array_number:
     LD DE,(X32_ARRAY_LENGTH+2)
     JP run39_count
 run32_alast:
+    LD A,(X32_OP+2)
+    AND 3
+    JR Z,run42_alast_value
+    CALL run32_array_write
+    RET C
+    CALL alast42_new
+    RET C
+    JP run32_push_owned
+run42_alast_value:
     CALL run32_array_read
     RET C
     LD HL,(X32_ARRAY_LENGTH)

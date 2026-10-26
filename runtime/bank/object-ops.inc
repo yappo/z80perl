@@ -420,6 +420,8 @@ object32_caller_depth:
     LD (OB32_INDEX),HL
     LD (OB32_INDEX+2),DE
 object32_caller_frame:
+    CALL caller42_arguments_begin
+    RET C
     LD HL,OB32_INDEX
     LD DE,CR32_DEPTH
     LD BC,4
@@ -435,6 +437,8 @@ object32_caller_found:
     LD DE,OB32_FRAME
     LD BC,64
     LDIR
+    CALL caller42_dbargs
+    RET C
     CALL caller32_prepare_frame
     RET C
     LD A,(OB32_FRAME+60)
@@ -451,9 +455,13 @@ object32_caller_found:
     LD BC,4
     LDIR
     POP HL
+    LD A,(HL)
+    CP 30
+    JP Z,caller42_static_package
     LD DE,24
     ADD HL,DE
     CALL named32_read_id
+object42_caller_package_value:
     LD A,H
     OR L
     OR D

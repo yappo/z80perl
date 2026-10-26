@@ -30,8 +30,9 @@ bank_call:
     LD A,L
     CP 2
     JP C,bank_error
-    CP 63
-    JP NC,bank_error
+    ; Linked ROM pairs use even selectors 8002..80FE.
+    BIT 0,A
+    JP NZ,bank_error
     LD A,(BANK_TARGET_ADDR+1)
     CP 0x20
     JP C,bank_error
@@ -154,7 +155,7 @@ bank_jump:
 
 ; Linker-only call between two statically selected ROM pairs.
 ; CALL bank_call_known / DB target low page, caller low page / DW entry.
-; The linker proves both pages are 8002..803E and the entry is in 2000..3FFF.
+; The linker proves both pages are 8002..80FE and the entry is in 2000..3FFF.
 ; These callers run in a complete ROM pair whose high selectors are both 80.
 ; Only low selectors change; the public gate still handles arbitrary mappings.
 ; Preserve main registers/results, depth checks and the CPU stack bound.

@@ -3,14 +3,16 @@
 ; OP edges and locations borrow from that unit. A runtime/closure must retain
 ; the unit while using its OPs. Main anonymous prototypes use conditional
 ; CV-to-unit owners; nested prototypes belong to their defining CV.
-; Unit64: refcount0, OP-vector4, location-vector8, constants-AV12,
+; Unit128: refcount0, OP-vector4, location-vector8, constants-AV12,
 ; binding-metadata-vector16, function-metadata-vector20, source-buffer24,
 ; source-name-buffer28, entry-OP32, root-OP36, flags40,
 ; last-completed-function44 (borrowed), pad-layout48, stash-registry SV52,
-; range-state pad SV56, main anonymous-prototype pad SV60.
+; range-state pad SV56, main anonymous-prototype pad SV60,
+; non-CV owner count64, static-symbol AV68; remainder reserved.
 ; OP32 follows the B0 layout, except +28 is the unit's owning vector slot.
 ; Location32: unit ID, line, byte position, byte column, hints (all u32),
-; warning state20 and hint hash24 (reserved for M40/M41), reserved28.
+; warning state20, hint hash24, version u16 at28, and owned call package32.
+; Locations occupy64 bytes; OPs remain32 bytes.
 ; new -> owned unit ID; retain/release preserve DE:HL. new_op/new_location
 ; take a borrowed unit ID and return a record borrowed from that unit.
 ; op_delete takes OP ID plus U32_OWNER unit ID and clears its owning slot.
@@ -41,7 +43,7 @@ U32_DROP_CACHE EQU 0xE420
 unit32_init:
     PUSH IX
     LD IX,U32_NAMESPACE
-    LD HL,64
+    LD HL,128
     CALL record_init
     JR C,unit32_init_done
     LD IX,O32_NAMESPACE
@@ -49,7 +51,7 @@ unit32_init:
     CALL record_init
     JR C,unit32_init_done
     LD IX,T32_NAMESPACE
-    LD HL,32
+    LD HL,64
     CALL record_init
     JR C,unit32_init_done
     CALL binding32_init
@@ -110,6 +112,11 @@ unit32_new:
     PUSH HL
     CALL unit32_view
     LD (HL),1
+    PUSH HL
+    LD DE,64
+    ADD HL,DE
+    LD (HL),1
+    POP HL
     LD DE,4
     ADD HL,DE
     EX DE,HL
@@ -142,6 +149,9 @@ unit32_delete_vector:
     JP vec_delete
 
 unit32_retain:
+    CALL code42_root_retain
+    RET C
+unit32_retain_count:
     PUSH DE
     PUSH HL
     CALL unit32_view
@@ -181,7 +191,7 @@ unit32_count_overflow:
 unit32_release:
     PUSH DE
     PUSH HL
-    CALL cv35_maybe_detach
+    CALL code42_root_release
     PUSH AF
     CALL unit32_release_count
     POP BC

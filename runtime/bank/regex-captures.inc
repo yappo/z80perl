@@ -156,6 +156,10 @@ regex36_global_mode:
     LD A,(GS32_MODE)
     OR A
     RET NZ
+    CALL errno42_key
+    RET C
+    OR A
+    JR NZ,quote37_global_magic
     CALL warning41_key
     RET C
     OR A
@@ -697,6 +701,12 @@ fold36_native_definition:
     CALL sv32_view
     RET C
     INC HL
+    BIT 2,(HL)
+    JR Z,fold42_native_flags
+    DEC HL
+    CALL stash42_cv_metadata
+    JR fold42_definition_ready
+fold42_native_flags:
     BIT 6,(HL)
     JR Z,fold36_no_native
     DEC HL
@@ -704,6 +714,7 @@ fold36_native_definition:
     LD A,(FN32_CACHE+24)
     OR 8
     LD (FN32_CACHE+24),A
+fold42_definition_ready:
     LD HL,1
     LD DE,0
     OR A

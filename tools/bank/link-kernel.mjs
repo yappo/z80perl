@@ -7,19 +7,19 @@ const groups=[
   ['page-allocator','small-allocator','id-directory','id-record-cache','buffer','record','vector','value','value-stack'],
   ['array','hash','value-copy','string','element-alias','collection-transfer'],
   ['unit','execution-op-storage','code','binding','pad','pad-layout','pad-storage','execution-context','function','anonymous-code'],
-  ['scalar-access','runops','integer-temporary','integer-arithmetic','scalar-ops','list-ops','array-ops','list-assignment','hash-ops'],
+  ['scalar-access','runops','integer-temporary','integer-arithmetic','scalar-ops','list-ops','array-ops','list-assignment'],
   ['reference-ops','string-ops','index-ops','substr-range','substr-ops','substr-alias','substr-inplace'],
   ['call-ops','named-ops','diagnostic-ops','does-ops'],
-  ['loop-ops','list-block-ops','sort-ops','warning-numeric','warning-print'],
+  ['loop-ops','list-block-ops','sort-ops','warning-numeric','warning-print','warning-conversion'],
   ['compile-context','compiler-storage','parser-table-readers','parser-table-access','parser-engine','parser-lookahead','semantic-action-table','semantic-core','compiler-engine'],
-  ['source-reader','lexer-storage','lexer-name-cache','lexer','quote-lexer','quote-elements','module-trivia'],
+  ['source-reader','lexer-storage','lexer-name-cache','lexer','quote-lexer','quote-elements','module-trivia','core-keywords'],
   ['compiler-symbols','compiler-pad-layout','semantic-variables','compiler-scope','compiler-tree','semantic-control','semantic-expressions'],
   ['compiler-value-context','semantic-lists','semantic-collections','semantic-references','semantic-strings','semantic-foreach','semantic-list-operators','compiler-sort'],
-  ['compiler-functions','semantic-subroutines','compiler-folding','compiler-integer-draft','compiler-inline-integer','compiler-constant-sub','compiler-prototype'],
+  ['compiler-functions','semantic-subroutines','compiler-folding','compiler-integer-draft','compiler-inline-integer','compiler-constant-sub','compiler-prototype','semantic-random'],
   ['compiler-work','compiler-collect','compiler-package','semantic-package','semantic-symbols','regex-compile'],
-  ['machine-entry','machine-diagnostic','strict-diagnostics','module-sources'],
-  ['id-directory-mutation','id-record-cache-mutation','translate-ops'],
-  ['sort-merge','sort-resume','sort-perl'],
+  ['machine-entry','machine-diagnostic','strict-diagnostics','compiler-errors','module-sources'],
+  ['id-directory-mutation','id-record-cache-mutation','translate-ops','errno-ops'],
+  ['sort-merge','sort-resume','sort-perl','caller-arguments'],
   ['variable-ops','local-ops','glob-ops','glob-warnings'],
   ['object-ops','caller-ops','semantic-objects','stash','method-resolution'],
   ['module-runtime','semantic-modules','regex-lexer','replacement-lexer','semantic-regex','regex-ops'],
@@ -27,13 +27,16 @@ const groups=[
   ['exception-ops','semantic-exceptions','regex-captures'],
   ['phase-ops','semantic-phases','semantic-split','split-ops','semantic-substitute','semantic-translate'],
   ['diagnostic-hooks','regex-match','regex-global','pos-ops','regex-metadata','substitute-ops'],
-  ['semantic-basic','basic-ops'],
+  ['semantic-basic','basic-ops','array-last','random-ops'],
   ['semantic-range','range-ops','inheritance-mutation','universal-ops','autoload-ops'],
   ['global-symbols','package-symbols','symbolic-ops','symbol-lexer','semantic-symbolic','forward-ops'],
   ['version-values','version-runtime','version-objects','lexical-hints','lexical-hash','lexical-hash-elements'],
   ['numeric64','numeric-float','numeric-operations','numeric-compare','numeric-convert','numeric-bit','numeric-update','numeric-value','numeric-cache'],
   ['numeric-decimal-core','numeric-format','numeric-parse','numeric-lexer','numeric-integer-parse'],
   ['warning-state','warning-syntax','warning-category','warning-compile','semantic-eval','string-eval','eval-replacement-lexer','semantic-eval-replacement'],
+  ['stash-mutation','stash-expand'],
+  ['code-roots','compiled-symbols'],
+  ['package-routing','hash-ops'],
   ['byte-lexer','semantic-bytes','byte-ops','vec-ops','format-common','sprintf-ops','pack-ops'],
 ];
 const entryNames=['module32_register','module32_open','module32_close','machine32_boot','machine32_initialize','machine32_enter','machine32_source','machine32_compile','machine32_compile_finish','machine32_execute','machine32_restore','machine32_commit','machine32_close','unit32_drop_source','input32_unit','mm_init','mm_page_alloc','mm_page_free','mm_small_init','mm_small_alloc','mm_small_free',
@@ -161,7 +164,7 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
           const skip='kernel_skip_'+group+'_'+serial++;
           if(condition)out.push('JP '+inverse[condition.toUpperCase()]+','+skip);
           if(group){
-            if(firstPage+owner*2>0x803e||firstPage+group*2>0x803e)throw Error('Known ROM pair outside gate range');
+            if(firstPage+owner*2>0x80fe||firstPage+group*2>0x80fe)throw Error('Known ROM pair outside gate range');
             out.push('CALL kernel_bank_call_known','DB '+((firstPage+owner*2)&255)+','+((firstPage+group*2)&255),'DW '+name);
           }else out.push('CALL kernel_bank_call','DW '+(firstPage+owner*2)+','+name);
           if(op.toUpperCase()!=='CALL')out.push('RET');

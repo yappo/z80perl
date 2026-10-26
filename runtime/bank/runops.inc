@@ -111,7 +111,7 @@ run32_next:
     LD A,L
     OR A
     JR Z,run32_bad_op
-    CP 141
+    CP 143
     JR NC,run32_bad_op
     DEC A
     LD L,A
@@ -211,6 +211,10 @@ exec32_prior_error:
     JR exec32_run_restore
 
 run32_cleanup:
+    CALL alast42_clear_saved
+    RET C
+    CALL warning42_clear
+    RET C
     LD HL,X32_SLICE_BASE
     CALL run32_clear_owner
     RET C
@@ -343,8 +347,8 @@ run32_handlers:
     DW run32_noop,run32_array,run32_element,run32_alast,run32_mark,run32_list
     DW run32_avref,run32_lvalue,run32_store,run32_lassign,run32_freeze,run32_apush
     DW run32_apop,run32_dup,run32_noop,run32_gate_wantarray,run32_gate_loop_enter,run32_gate_iter
-    DW run32_gate_loop_exit,run32_gate_loop_control,run32_hash,run32_helem,run32_hvref,run32_hash
-    DW run32_hash,run32_exists,run32_delete,run32_gate_rv2sv,run32_gate_rv2av,run32_gate_rv2hv
+    DW run32_gate_loop_exit,run32_gate_loop_control,run42_gate_hash,run42_gate_helem,run42_gate_hvref,run42_gate_hash
+    DW run42_gate_hash,run42_gate_exists,run42_gate_delete,run32_gate_rv2sv,run32_gate_rv2av,run32_gate_rv2hv
     DW run32_gate_refgen,run32_gate_anonav,run32_gate_anonhv,run32_ref,run32_gate_aindex,run32_gate_hindex
     DW run32_gate_coderef,run32_gate_rexists,run32_gate_rdelete,run32_length,run32_gate_index,run32_gate_substr
     DW run32_gate_string_join,run32_gate_list_enter,run32_gate_list_step,run32_gate_list_capture
@@ -365,6 +369,11 @@ run32_handlers:
     DW run32_gate_ord,run32_gate_chr,run32_gate_vec,run32_gate_sprintf,run32_gate_pack,run32_gate_unpack
     DW run32_gate_dynamic_coderef,run32_gate_amp_call,run32_gate_goto,run32_gate_glob_slot,run32_gate_defined_code
     DW run36_gate_qr,run36_gate_match,run32_noop,run37_gate_pos,run37_gate_split,run37_gate_substitute,run37_gate_substitute_continue,run37_gate_translate,run38_gate_eval
+    DW run42_gate_rand,run42_gate_srand
+run42_gate_rand:
+    JP random42_rand
+run42_gate_srand:
+    JP random42_srand
 run38_gate_eval:
     JP run38_eval
 run37_gate_translate:
@@ -525,3 +534,18 @@ run32_gate_caller:
 
 run32_gate_require:
     JP run32_require
+
+run42_gate_hash:
+    JP run32_hash
+
+run42_gate_helem:
+    JP run32_helem
+
+run42_gate_hvref:
+    JP run32_hvref
+
+run42_gate_exists:
+    JP run32_exists
+
+run42_gate_delete:
+    JP run32_delete

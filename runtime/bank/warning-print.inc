@@ -40,8 +40,7 @@ warning41_print_fresh:
 warning41_print_value:
     CALL scalar32_capture
     RET C
-    LD A,(S32_CACHE)
-    OR A
+    CALL warning42_string_undef
     JR NZ,warning41_print_fresh
     LD A,82
     CALL warning41_enabled

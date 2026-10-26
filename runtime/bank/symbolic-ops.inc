@@ -307,6 +307,7 @@ symbolref32_code_ready:
 
 symbolref32_ensure_code:
     CALL hv32_ensure
+symbolref42_code_slot:
     RET C
     LD (SR32_RESULT),HL
     LD (SR32_RESULT+2),DE

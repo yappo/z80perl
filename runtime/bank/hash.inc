@@ -223,7 +223,7 @@ hv32_raw_exists:
 hv32_ensure:
     CALL global32_is_table
     RET C
-    JR Z,hv32_raw_ensure
+    JP Z,stash42_ensure
     LD A,2
     JP global32_access
 hv32_raw_ensure:
@@ -267,7 +267,7 @@ hv32_ensure_new:
 hv32_set:
     CALL global32_is_table
     RET C
-    JR Z,hv32_raw_set
+    JP Z,stash42_set
     LD A,1
     JP global32_access
 hv32_raw_set:
@@ -358,7 +358,7 @@ hv32_value_rollback:
 hv32_delete:
     CALL global32_is_table
     RET C
-    JR Z,hv32_raw_delete
+    JP Z,stash42_delete
     LD A,3
     JP global32_access
 hv32_raw_delete:

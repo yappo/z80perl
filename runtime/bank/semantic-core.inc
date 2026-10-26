@@ -153,6 +153,8 @@ semantic32_setup:
     JR Z,semantic32_call_package
     CP 97
     JR Z,semantic32_call_package
+    CP 99
+    JR Z,semantic32_call_package
     CP 98
     JR NZ,semantic32_setup_done
 semantic32_call_package:

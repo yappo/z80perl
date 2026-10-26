@@ -37,9 +37,7 @@ local32_bind:
     RET C
     LD (LC32_KEY),HL
     LD (LC32_KEY+2),DE
-    LD HL,(X32_GLOBAL_ID)
-    LD DE,(X32_GLOBAL_ID+2)
-    CALL hv32_get
+    CALL local42_bound_get
     JP C,local32_failed
     CALL sv32_retain
     JP C,local32_failed
@@ -49,6 +47,8 @@ local32_bind:
     JP C,local32_failed
 local32_make_value:
     LD A,(LC32_KIND)
+    CP 131
+    JR Z,local42_scalar
     CP 129
     JR Z,local41_scalar
     CP 130
@@ -62,6 +62,9 @@ local32_make_value:
     CP 4
     JR Z,local32_hash
     CALL sv32_new
+    JR local32_created
+local42_scalar:
+    CALL errno42_new
     JR local32_created
 local41_scalar:
     CALL warning41_local_new
@@ -159,6 +162,9 @@ local40_record_saved:
     LD DE,H32_VALUE
     LD BC,4
     LDIR
+    CALL local42_bound_install
+    RET C
+    RET NZ
     LD HL,(X32_GLOBAL_ID)
     LD DE,(X32_GLOBAL_ID+2)
     CALL hv32_set
@@ -294,7 +300,7 @@ local32_last_index:
     JR Z,local32_remove
     CALL hints40_local_element_set
     RET C
-    CALL hv32_set
+    CALL local42_restore_set
     RET C
     JR local32_restored
 local32_restore_arguments:
@@ -313,7 +319,7 @@ local32_restore_arguments:
     LD (X32_ARGS+2),DE
     JR local32_restored
 local32_remove:
-    CALL hv32_delete
+    CALL local42_restore_delete
     RET C
     CALL sv32_release
     RET C

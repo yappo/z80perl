@@ -271,6 +271,8 @@ quote37_scalar:
     CALL source32_peek
     JP C,source32_lexical_error
 quote32_variable_first:
+    CP 33
+    JR Z,quote37_special
     CP 93
     JR Z,quote37_special
     CP 47
@@ -345,14 +347,32 @@ quote32_variable_done:
 quote32_qw_open:
     CALL lexer32_space
     JP C,source32_lexical_error
+    CALL lexer32_is_word
+    JP C,lexer32_unsupported
+    CP 32
+    JP C,lexer32_unsupported
     LD (CC32_LEX_OPEN),A
     CP 40
     LD A,41
     JR Z,quote32_qw_opened
     LD A,(CC32_LEX_OPEN)
     CP 123
-    JP NZ,lexer32_unsupported
     LD A,125
+    JR Z,quote32_qw_opened
+    LD A,(CC32_LEX_OPEN)
+    CP 91
+    LD A,93
+    JR Z,quote32_qw_opened
+    LD A,(CC32_LEX_OPEN)
+    CP 60
+    LD A,62
+    JR Z,quote32_qw_opened
+    ; Unpaired punctuation terminates at the same byte and never nests.
+    LD A,(CC32_LEX_OPEN)
+    LD B,A
+    XOR A
+    LD (CC32_LEX_OPEN),A
+    LD A,B
 quote32_qw_opened:
     LD (CC32_LEX_CLOSE),A
     CALL source32_take

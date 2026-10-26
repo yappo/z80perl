@@ -2,7 +2,7 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M41をmainの`6f2a25f`へコミットし、M42の原本統合を実施中です。** [M42の実施内容](docs/m42-original-integration.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。Carpの診断経路とM41の既知差を引き継いで確認しています。
+**M42の追加修正を実装・検証しました。** ABI54で、C::A::L・Carp・warnings・strictの無改変原本を含む統合入力が固定Perlと全文一致し、正常終了しました。[対応範囲](docs/m42-remaining-symbols.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。追加分は成果確認待ち・未コミットです。
 
 [M40後の点検と速度改善](docs/development/m40-optimization.md)では、解析・実行・メモリ管理・ホストの実行制御を調べ、重複処理を減らしています。一般用途5入力の全体処理量は合計0.46%減、解析は2.36%減です。宣言数やステップ操作による効果の違いと、次に改善すべきデータ構造も記録しています。この改善は`1ebf848`へコミット済みです。
 
@@ -14,7 +14,7 @@ Webサンプル「strictとコンパイル時の設定」では、[strict.pm原�
 
 Webサンプル「64ビット数値とバージョン」で[M39の公開例](examples/m39/numbers-versions.pl)を試せます。64ビットIV/UV、小数、文字列の数値化をZ80命令で処理します。
 
-my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。互換性の確認対象は **Class::Accessor::Lite 0.08（C::A::L）**。M40で原本の読込みと引数なしimportが正常終了した。アクセサ生成などの全面的な受け入れはM42で確認する。M22では`(undef, my @properties)=@_`などのリスト構文、M23では名前空間とour、M24では文字列名へのCODE登録・更新とlocal、M25ではオブジェクト、[M26ではモジュール読込み](docs/m26-modules.md)を追加した。strictはM40、warningsの設定と代表的な警告はM41で接続した。Carp経由の診断と、警告発生箇所の網羅には不足が残る。
+my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。互換性の確認対象は **Class::Accessor::Lite 0.08（C::A::L）**。M40で原本の読込みと引数なしimportが正常終了した。M42ではアクセサ生成・更新と失敗時の診断を含む統合入力が一致した。Test::Moreを使うCPAN配布試験全体は未実行である。M22では`(undef, my @properties)=@_`などのリスト構文、M23では名前空間とour、M24では文字列名へのCODE登録・更新とlocal、M25ではオブジェクト、[M26ではモジュール読込み](docs/m26-modules.md)を追加した。strictはM40、warningsの設定と代表的な警告はM41で接続した。Carp経由の原本診断はM42で確認した。警告発生箇所の網羅には不足が残る。
 
 ## Web console で試す
 

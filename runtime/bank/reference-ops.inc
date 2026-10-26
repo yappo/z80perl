@@ -39,6 +39,9 @@ run32_deref:
     LD (X32_REF_TYPE),A
     CALL run32_pop_left
     RET C
+    LD A,(X32_OP+3)
+    BIT 5,A
+    JP NZ,code42_deref_bound
     XOR A
     CALL alias32_resolve
     RET C
@@ -157,9 +160,13 @@ run32_deref_scalar:
     LD A,(HL)
     CP V32_HELEM
     JP Z,run32_avref_push
+    CP V32_ERRSTATE
+    JP Z,run32_avref_push
     CP V32_WARNING
     JP Z,run32_avref_push
     CP V32_HINT
+    JP Z,run32_avref_push
+    CP V32_ALAST
     JP Z,run32_avref_push
     CP V32_POS
     JP Z,run32_avref_push

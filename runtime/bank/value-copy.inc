@@ -143,12 +143,18 @@ sv32_assign:
     JR NZ,sv32_assign_readonly
     CALL inheritance34_mutating
     LD A,(HL)
+    CP V32_GV
+    JP Z,stash42_assign_glob
     CP V32_HELEM
     JP Z,hints40_element_write
+    CP V32_ERRSTATE
+    JP Z,errno42_write
     CP V32_WARNING
     JP Z,warning41_write
     CP V32_HINT
     JP Z,hints40_write
+    CP V32_ALAST
+    JP Z,alast42_write
     CP V32_POS
     JP Z,pos37_write
     CP V32_SUBSTR

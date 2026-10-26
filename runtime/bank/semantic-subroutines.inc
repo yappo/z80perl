@@ -177,6 +177,8 @@ CALL prototype42_arguments
 RET C
 LD A,30
 CALL semantic32_setup
+CALL code42_compile_call
+RET C
 LD HL,CC32_FN_ID
 LD DE,CC32_NODE+16
 LD BC,4
@@ -210,6 +212,8 @@ CALL fold32_materialize_name
 RET C
 LD A,85
 CALL semantic32_setup
+CALL code42_compile_call
+RET C
 LD HL,CC32_FN_ID
 LD DE,CC32_NODE+16
 LD BC,4

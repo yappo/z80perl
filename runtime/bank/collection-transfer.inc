@@ -87,6 +87,8 @@ collection32_exchange:
     RET C
     CALL collection32_check
     RET C
+    CALL args42_reset_history
+    RET C
     LD HL,(CT32_TARGET)
     LD DE,(CT32_TARGET+2)
     CALL sv32_view
@@ -107,7 +109,9 @@ collection32_exchange:
     LD HL,CT32_TARGET_VECTOR
     LD BC,4
     LDIR
-    JP hints40_hash_replaced
+    CALL hints40_hash_replaced
+    RET C
+    JP stash42_collection_replaced
 av32_insert_owned:
     CALL collection32_check
     RET C
@@ -155,6 +159,8 @@ av32_insert_owned:
     LD DE,CT32_TARGET_BUFFER
     LD BC,4
     LDIR
+    CALL args42_unshift_history
+    RET C
     LD HL,(CT32_TARGET_COUNT)
     LD DE,(CT32_TARGET_COUNT+2)
     CALL collection32_bytes

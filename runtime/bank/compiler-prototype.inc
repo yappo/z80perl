@@ -97,12 +97,13 @@ prototype42_scalar_argument:
     JP semantic32_prepend_mark
 prototype42_too_few:
     LD A,57
-    SCF
-    RET
+    JR prototype42_invalid
 prototype42_too_many:
     LD A,58
-    SCF
-    RET
+prototype42_invalid:
+    CALL prototype42_record_error
+    RET C
+    JP semantic32_arguments
 
 ; A=old function flags, B=new flags. Both compile-time and runtime
 ; redefinitions use the same spelling; output follows the active sink.

@@ -92,6 +92,11 @@ warning41_numeric_next:
     LD DE,WN41_VALUE
     LD BC,4
     LDIR
+    CALL warning41_is_string
+    JR Z,warning42_numeric_kind
+    CALL warning42_string_undef
+    JR Z,warning41_numeric_undef
+warning42_numeric_kind:
     LD A,(S32_CACHE)
     OR A
     JR Z,warning41_numeric_undef
@@ -144,13 +149,15 @@ warning41_numeric_mode:
     LD (X32_DIAG_FATAL),A
     CALL warning41_operand_name
     RET C
-    CALL warning41_freeze_operands
+    CALL warning42_prepare
     RET C
     CALL warning41_next_operand
     CALL warning41_numeric_message
     RET C
     OR A
     RET NZ
+    CALL warning42_finish
+    RET C
     JR warning41_numeric_next
 warning41_numeric_advance:
     CALL warning41_next_operand
@@ -245,6 +252,10 @@ warning41_operand_name:
     POP HL
     JR NZ,warning41_operand_node
     LD A,(X32_OP)
+    CP 142
+    JR Z,warning41_operand_node
+    CP 141
+    JR Z,warning41_operand_node
     CP 12
     JR Z,warning41_operand_node
     LD DE,12
@@ -397,6 +408,7 @@ warning41_hook_last:
     LDIR
     LD A,(WN41_REVERSE)
     LD (VC_ITEM+16),A
+    CALL warning42_save
     LD A,(X32_OP)
     CP 2
     CALL Z,warning41_print_save
@@ -404,10 +416,13 @@ warning41_hook_last:
     LD DE,(HK32_FRAMES+2)
     CALL vec_write
     RET C
+    CALL warning42_transferred
     LD A,1
     OR A
     RET
 warning41_hook_resume:
+    CALL warning42_finish
+    RET C
     LD A,(HK32_ROW+16)
     LD (WN41_REVERSE),A
     LD HL,HK32_RESUME_OP
@@ -437,6 +452,10 @@ warning41_undef_text:
 warning41_in_text:
     DB ' in ',0
 warning41_operation_names:
+    DB 142
+    DW warning42_srand_text
+    DB 141
+    DW warning42_rand_text
     DB 2
     DW warning41_print_text
     DB 7
@@ -535,7 +554,7 @@ warning41_text:
 ; In particular,
 ; changing $x inside __WARN__ must not replace the number used by $x + 1.
 ; A fatal conversion is performed on a copy so the original PV stays intact.
-warning41_freeze_operands:
+warning41_freeze_legacy:
     LD HL,(WN41_VALUE)
     LD DE,(WN41_VALUE+2)
     CALL sv32_retain
@@ -714,12 +733,19 @@ warning41_display_put:
 warning41_arity:
     LD BC,2
     LD A,(X32_OP)
+    CP 142
+    JR Z,warning42_unary
+    CP 141
+    JR Z,warning42_unary
     CP 12
     RET NZ
+warning42_unary:
     DEC BC
     RET
 warning41_is_string:
     LD A,(X32_OP)
+    CP 142
+    JR Z,warning41_is_string_yes
     CP 27
     JR Z,warning41_is_string_yes
     CP 41
@@ -733,6 +759,8 @@ warning41_is_string_yes:
 warning41_is_string_no:
     XOR A
     RET
+warning42_srand_text:
+    DB "srand",0
 ; Invalid strings starting with a sign or identifier have Perl's string
 ; negation behavior, rather than numeric conversion.
 warning41_negative_string:
@@ -769,3 +797,6 @@ warning41_negative_number:
     LD A,1
     OR A
     RET
+
+warning42_rand_text:
+    DB "rand",0

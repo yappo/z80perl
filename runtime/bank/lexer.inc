@@ -33,6 +33,10 @@ lexer32_inner:
     OR A
     JP NZ,parser32_sticky_error
 lexer32_piece_start:
+    LD HL,CC32_LEX_START
+    LD DE,CC42_PREVIOUS_TOKEN
+    LD BC,4
+    LDIR
     LD A,1
     LD (CC32_IN_TOKEN),A
     LD HL,CC32_POSITION
@@ -301,6 +305,9 @@ lexer32_phase_keyword:
     LD IX,lexer32_phase_keywords
     JR lexer32_keyword_next
 lexer32_keyword:
+    CALL core42_keyword
+    RET C
+    RET NZ
     LD IX,lexer32_keywords
 lexer32_keyword_next:
     LD A,(IX+0)
@@ -510,6 +517,8 @@ lexer32_sigil:
     JR Z,lexer32_deref
     CP 123
     JP Z,lexer41_braced_sigil
+    CP 33
+    JP Z,lexer32_exception_name
     CP 38
     JP Z,lexer32_exception_name
     CP 39
@@ -542,6 +551,13 @@ lexer32_sigil:
     LD (CC32_LEX_KIND),A
     CALL source32_peek
     JP C,source32_lexical_error
+    CP 36
+    JR Z,lexer42_last_deref
+    CP 123
+    JR NZ,lexer32_named_variable
+lexer42_last_deref:
+    LD A,TOK_LASTD
+    JP lexer32_emit
 lexer32_named_variable:
     CP 43
     JP Z,regex37_offset_name
@@ -689,6 +705,8 @@ lexer32_brace_emit:
     POP AF
     JP lexer32_emit
 lexer32_paren_keywords:
+    DB TOK_MAP,TOK_MAPP,TOK_GREP,TOK_GREPP
+    DB TOK_RAND,TOK_RANDP,TOK_SRAND,TOK_SRANDP
     DB TOK_SPLIT,TOK_SPLITP
     DB TOK_POS,TOK_POSP
     DB TOK_ORD,TOK_ORDP,TOK_CHR,TOK_CHRP,TOK_VEC,TOK_VECP
@@ -700,6 +718,7 @@ lexer32_paren_keywords:
     DB TOK_UNSHIFT,TOK_UNSHIFTP,TOK_DEFINED,TOK_DEFINEDP,TOK_PRINT,TOK_PRINTP
 lexer32_paren_keywords_end:
 lexer32_hash_contexts:
+    DB TOK_AAND,TOK_AOR,TOK_ADOR
     DB TOK_DIE
     DB TOK_BLESS
     DB TOK_EQUAL,TOK_COMMA,TOK_LPAREN,TOK_LBRACKET,TOK_PLUS,TOK_RETURN
@@ -710,6 +729,8 @@ lexer32_hopen_contexts:
 lexer32_hopen_contexts_end:
 
 lexer32_keywords:
+    DB 4,TOK_RAND,"rand"
+    DB 5,TOK_SRAND,"srand"
     DB 5,TOK_SPLIT,"split"
     DB 3,TOK_POS,"pos"
     DB 2,TOK_TSTART,"tr"

@@ -82,12 +82,7 @@ run32_binding_global:
     CP 70
     JP NZ,regex36_local
 run40_global_existing:
-    LD HL,(X32_GLOBAL_ID)
-    LD DE,(X32_GLOBAL_ID+2)
-    LD A,(X32_BIND_MODE)
-    OR A
-    JP Z,hv32_get
-    JP hv32_ensure
+    JP run42_binding_slot
 run32_binding_bad:
     LD A,MM_E_OP
     SCF
@@ -173,6 +168,10 @@ run32_assignment_statement:
     JP run32_statement
 
 run32_update:
+    CALL alast42_before_update
+    RET C
+    OR A
+    RET NZ
     LD A,(X32_OP+2)
     AND 8
     JR Z,run32_update_binding

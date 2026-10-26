@@ -91,8 +91,7 @@ semantic32_glob_named:
     INC HL
     INC HL
     SET 0,(HL)
-    XOR A
-    RET
+    JP code42_compile_glob
 semantic32_glob_dynamic:
     CALL semantic32_second
     RET C

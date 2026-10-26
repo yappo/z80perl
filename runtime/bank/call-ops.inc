@@ -140,6 +140,10 @@ run32_call_retained:
     CALL sv32_view
     RET C
     INC HL
+    BIT 2,(HL)
+    DEC HL
+    JP NZ,stash42_call_constant
+    INC HL
     BIT 6,(HL)
     DEC HL
     JP NZ,universal34_call
@@ -315,7 +319,11 @@ call32_pack_explicit:
 call32_pack_nonempty:
     LD A,2
     LD (X32_PACK_CLONE),A
-    JP run32_pack
+    CALL run32_pack
+    RET C
+    LD HL,(X32_RIGHT)
+    LD DE,(X32_RIGHT+2)
+    JP args42_mark
 ; Call OP flags: scalar0, void1, inherit2, list3, list-or-void4.
 call32_context:
     LD A,(X32_OP)
@@ -1081,8 +1089,7 @@ call32_arguments:
     LD (X32_ARGS),HL
     LD (X32_ARGS+2),DE
 call32_arguments_ready:
-    XOR A
-    RET
+    JP args42_mark
 call32_calls_done:
     LD HL,(X32_CALLS)
     LD DE,(X32_CALLS+2)

@@ -35,6 +35,8 @@ compiler32_pad_slot:
     CALL binding32_read
     RET C
     LD A,(B32_CACHE+12)
+    BIT 0,A
+    JP NZ,code42_compile_binding
     AND 9
     RET NZ
     CALL compiler32_pad_field

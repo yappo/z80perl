@@ -82,13 +82,15 @@ cv32_definition_entry:
 cv32_definition_ready:
     LD HL,(C32_UNIT)
     LD DE,(C32_UNIT+2)
-    CALL unit32_retain
+    CALL code42_retain
     RET C
     LD BC,8
     CALL vec_new
     JR C,cv32_unit_rollback
     LD (C32_VECTOR),HL
     LD (C32_VECTOR+2),DE
+    CALL code42_cv_roots
+    JR C,cv32_vector_rollback
     CALL sv32_new
     JR C,cv32_vector_rollback
     PUSH DE
@@ -110,6 +112,7 @@ cv32_definition_ready:
     RET
 cv32_vector_rollback:
     LD (C32_ERRNO),A
+    CALL code42_rollback_captures
     LD HL,(C32_VECTOR)
     LD DE,(C32_VECTOR+2)
     CALL vec_delete
@@ -118,7 +121,7 @@ cv32_unit_rollback:
     LD (C32_ERRNO),A
     LD HL,(C32_UNIT)
     LD DE,(C32_UNIT+2)
-    CALL unit32_release
+    CALL code42_release
     LD A,(C32_ERRNO)
     SCF
     RET
@@ -271,6 +274,10 @@ cv32_duplicate:
 
 sv32_release_cv:
     INC HL
+    BIT 2,(HL)
+    DEC HL
+    JP NZ,stash42_release_constant
+    INC HL
     BIT 6,(HL)
     DEC HL
     RET NZ
@@ -307,7 +314,7 @@ cv32_drop_unit_owner:
     DJNZ cv32_drop_unit_owner
     LD HL,(C32_DROP_UNIT)
     LD DE,(C32_DROP_UNIT+2)
-    CALL unit32_release
+    CALL code42_release
     RET C
 cv32_drop_vector:
     LD HL,(C32_DROP_VECTOR)
@@ -382,6 +389,8 @@ cv32_drop_done:
 ; Internal pad values use the same {binding ID, owned SV ID} vector as CV
 ; captures. Their unit is held by the execution/call frame, not by the pad.
 sv32_release_pad:
+    CALL code42_pad_release
+    RET C
     CALL sv32_payload_id
     LD (C32_DROP_VECTOR),HL
     LD (C32_DROP_VECTOR+2),DE

@@ -20,7 +20,9 @@ LD A,6
 CALL context32_set
 JR semantic32_refgen_ready
 semantic32_refgen_lvalue:
-CALL semantic32_lvalue
+; Reference generation accepts temporary values as well as lvalues.
+LD A,32
+CALL context32_sem
 semantic32_refgen_ready:
 RET C
 LD A,79
@@ -39,9 +41,31 @@ semantic32_reference_base:
 LD (CC32_COLLECTION_KIND),A
 CALL semantic32_first
 RET C
+CALL semantic32_vivify
+RET C
+LD A,(CC32_COLLECTION_KIND)
+CALL semantic32_setup
+CALL code42_constant_deref
+RET C
+OR A
+JR Z,semantic42_reference_base_namespace
+CALL semantic32_append
+RET C
+JR semantic42_reference_base_mark
+semantic42_reference_base_namespace:
+CALL semantic42_deref_namespace
+RET C
+JR semantic42_reference_base_mark
+; ${EXPR}[index] / ${EXPR}{key}: EXPR names the AV/HV, not a
+; scalar containing another reference. Use the existing RV2AV/RV2HV path.
+semantic32_deref_base:
+LD (CC32_COLLECTION_KIND),A
+CALL semantic32_second
+RET C
 semantic32_reference_base_loaded:
 CALL semantic32_deref_loaded
 RET C
+semantic42_reference_base_mark:
 LD HL,(CC32_SEM+8)
 LD DE,(CC32_SEM+10)
 CALL op32_view
@@ -62,6 +86,7 @@ CP 76
 JP C,semantic32_append
 CP 79
 JP NC,semantic32_append
+semantic42_deref_namespace:
 ; Dynamic names are resolved in the package where the expression occurs.
 LD HL,NS32_PREFIX
 LD DE,CC32_NODE+24
@@ -153,3 +178,25 @@ CALL semantic32_append
 RET C
 LD A,(CC32_COLLECTION_KIND)
 JP semantic32_reference_append
+
+; $#{$ref} uses the same AV binding as an indirect element.
+semantic32_last_indirect:
+    LD A,77
+    CALL semantic32_deref
+    RET C
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL op32_view
+    RET C
+    INC HL
+    INC HL
+    SET 0,(HL)
+    LD A,52
+    CALL semantic32_setup
+    LD A,128
+    LD (CC32_NODE+2),A
+    JP semantic32_append
+semantic32_last_local:
+    CALL semantic32_first
+    RET C
+    JP semantic32_lvalue

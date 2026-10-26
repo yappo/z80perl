@@ -346,7 +346,9 @@ function32_define_publish:
     LD HL,FN32_ID
     LD BC,4
     LDIR
-    JP function32_result
+    LD HL,(FN32_ID)
+    LD DE,(FN32_ID+2)
+    JP code42_function_roots
 
 ; FN32_UNIT / FN32_NAME -> last completed definition with this name, or 0.
 ; Incomplete declarations are not visible prototypes. FN32_CACHE is the

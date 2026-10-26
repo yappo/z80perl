@@ -36,6 +36,7 @@ global32_is_table:
     CP V32_HV
     JR NZ,global32_is_no
     INC HL
+    LD A,(HL)
     BIT 3,(HL)
     JR global32_is_done
 global32_is_no:
@@ -58,6 +59,11 @@ global32_new:
 
 ; A=0 get,1 set,2 ensure,3 delete,4 exists. H32_KEY/H32_VALUE follow HV ABI.
 global32_access:
+    LD B,A
+    XOR A
+    LD (GS42_BOUND),A
+    LD A,B
+global42_access_start:
     LD (GS32_MODE),A
     XOR A
     LD (GS32_CREATED),A
@@ -67,6 +73,10 @@ global32_access:
     LD DE,GS32_INPUT_KEY
     LD BC,8
     LDIR
+    LD HL,(GS32_INPUT_KEY+2)
+    PUSH HL
+    LD HL,(GS32_INPUT_KEY)
+    PUSH HL
     LD HL,A32_ID
     LD B,16
 global32_save_array_scratch:
@@ -114,6 +124,27 @@ global32_restore_array_scratch:
     LD (HL),E
     DEC HL
     DJNZ global32_restore_array_scratch
+    POP HL
+    POP DE
+    LD (H32_KEY),HL
+    LD (H32_KEY+2),DE
+    LD BC,(GS32_INPUT_KEY)
+    OR A
+    SBC HL,BC
+    JR NZ,global42_release_route
+    EX DE,HL
+    LD BC,(GS32_INPUT_KEY+2)
+    SBC HL,BC
+    JR Z,global42_route_done
+global42_release_route:
+    LD HL,(GS32_INPUT_KEY)
+    LD DE,(GS32_INPUT_KEY+2)
+    CALL buf_release
+global42_route_done:
+    LD HL,H32_KEY
+    LD DE,GS32_INPUT_KEY
+    LD BC,4
+    LDIR
     LD BC,(GS32_ERROR)
     PUSH BC
     POP AF
@@ -181,6 +212,11 @@ global32_name_length:
 global32_slot_ready:
     LD A,B
     LD (GS32_SLOT),A
+    LD A,(GS42_BOUND)
+    OR A
+    JP NZ,global42_bound_found
+    CALL package42_route
+    RET C
     CALL package32_hash_mode
     RET C
     LD HL,(GS32_TABLE)
@@ -208,6 +244,10 @@ global32_slot_ready:
     OR E
     JR NZ,global32_cache_gv
     LD A,(GS32_MODE)
+    CP 7
+    JP Z,global32_create
+    CP 6
+    JP Z,global32_create
     CP 1
     JR Z,global32_create
     CP 2
@@ -240,14 +280,26 @@ global32_cache_done:
 global32_gv_found:
     LD (GS32_BORROWED_GV),HL
     LD (GS32_BORROWED_GV+2),DE
-    LD A,(GS32_SLOT)
-    CP 4
-    RET Z
     CALL sv32_view
     RET C
     LD A,(HL)
     CP V32_GV
-    JP NZ,av32_type_error
+    JP NZ,stash42_expand
+global42_gv_ready:
+    LD A,(GS32_MODE)
+    CP 7
+    JR Z,global42_return_gv
+    CP 6
+    JR Z,global42_return_gv
+    LD A,(GS32_SLOT)
+    CP 4
+    JR NZ,global42_gv_slot
+global42_return_gv:
+    LD HL,(GS32_BORROWED_GV)
+    LD DE,(GS32_BORROWED_GV+2)
+    XOR A
+    RET
+global42_gv_slot:
     LD DE,12
     ADD HL,DE
     CALL named32_read_id
@@ -427,6 +479,24 @@ global32_copy_base:
 global32_create:
     LD A,1
     LD (GS32_CREATED),A
+    CALL global42_create_record
+    RET C
+    LD HL,GS32_GV
+    LD DE,H32_VALUE
+    LD BC,4
+    LDIR
+    LD HL,GS32_CANON
+    LD DE,H32_KEY
+    LD BC,4
+    LDIR
+    LD HL,(GS32_TABLE)
+    LD DE,(GS32_TABLE+2)
+    CALL hv32_raw_set
+    RET C
+    LD HL,(GS32_GV)
+    LD DE,(GS32_GV+2)
+    JP global32_cache_gv
+global42_create_record:
     CALL av32_new
     RET C
     LD (GS32_GP),HL
@@ -494,21 +564,8 @@ global32_display_size:
     LD (GS32_GP+2),HL
     LD (GS32_DISPLAY),HL
     LD (GS32_DISPLAY+2),HL
-    LD HL,GS32_GV
-    LD DE,H32_VALUE
-    LD BC,4
-    LDIR
-    LD HL,GS32_CANON
-    LD DE,H32_KEY
-    LD BC,4
-    LDIR
-    LD HL,(GS32_TABLE)
-    LD DE,(GS32_TABLE+2)
-    CALL hv32_raw_set
-    RET C
-    LD HL,(GS32_GV)
-    LD DE,(GS32_GV+2)
-    JP global32_cache_gv
+    XOR A
+    RET
 
 global32_clear:
     LD HL,GS32_GV
@@ -560,6 +617,10 @@ global32_display_prefix:
 ; $@ is a defined empty PV even when its GV is created during compilation.
 ; Other scalars remain undef; a later explicit assignment of undef is kept.
 global32_new_scalar:
+    CALL errno42_key
+    RET C
+    OR A
+    JP NZ,errno42_new
     CALL warning41_key
     RET C
     OR A

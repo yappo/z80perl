@@ -154,7 +154,7 @@ collect32_walk:
     CP 114
     JR Z,collect32_package
     CP 30
-    JR Z,collect32_package
+    JR Z,collect32_walk
     CP 34
     JR Z,collect32_package
     CP 100
@@ -162,6 +162,8 @@ collect32_walk:
     CP 97
     JR Z,collect32_package
     CP 98
+    JR Z,collect32_package
+    CP 99
     JR Z,collect32_package
     CP 96
     JR Z,collect32_literal

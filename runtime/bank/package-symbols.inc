@@ -61,10 +61,14 @@ package32_registry_failed:
     RET
 ; Child release can remap the record window. Reacquire the dropping record.
 package32_release_registry:
+    CALL stash42_release_name
+    RET C
     INC HL
     BIT 3,(HL)
     DEC HL
     RET Z
+    CALL stash42_detach_registry
+    RET C
     ; +16 borrows the root GV. Break only the registry-owned main:: cycle
     ; before releasing the index, without allocating or tracing user cycles.
     PUSH HL
@@ -138,9 +142,15 @@ package32_restore_global:
     PUSH BC
     POP AF
     RET C
+    LD A,(GS32_MODE)
+    CP 7
+    JR Z,package32_refresh_done
+    CP 6
+    JR Z,package32_refresh_done
     LD A,(GS32_SLOT)
     CP 2
     JR Z,package32_refresh_hash
+package32_refresh_done:
     XOR A
     RET
 package32_refresh_hash:
@@ -391,6 +401,8 @@ package32_stash:
     LD (PG32_NEW+2),DE
     LD (H32_VALUE),HL
     LD (H32_VALUE+2),DE
+    CALL stash42_mark
+    RET C
     LD HL,(PG32_INDEX)
     LD DE,(PG32_INDEX+2)
     CALL hv32_raw_set

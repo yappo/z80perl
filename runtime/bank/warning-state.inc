@@ -374,6 +374,8 @@ warning41_drop_return:
     POP HL
     POP DE
     RET C
+    CALL code42_drop_location
+    RET C
     JP hints40_drop_location
 
 ; local rows +24 own the previous mask for kind 129; kind 130 stores $^W.
@@ -384,6 +386,8 @@ warning41_local_scalar:
     CALL sv32_view
     RET C
     LD A,(HL)
+    CP V32_ERRSTATE
+    JP Z,errno42_local_scalar
     CP V32_WARNING
     JP NZ,hints40_local_scalar
     LD DE,8
@@ -431,6 +435,8 @@ warning41_local_zero:
     LD (LC41_SAVED),HL
     LD (LC41_SAVED+2),HL
     LD A,(LC32_KIND)
+    CP 131
+    JP Z,errno42_init
     CP 129
     JR Z,warning41_local_zero_mask
     CP 130
@@ -449,6 +455,8 @@ warning41_local_zero_mask:
     JP exec32_map
 warning41_local_restore:
     LD A,(VC_ITEM+20)
+    CP 131
+    JP Z,errno42_local_restore
     CP 129
     JR Z,warning41_local_restore_mask
     CP 130
