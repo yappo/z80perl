@@ -12,8 +12,10 @@ AL35_ERROR EQU 0xCF76
 autoload35_method:
     LD A,1
 autoload35_method_mode:
+    PUSH AF
+    CALL autoload49_init
+    POP AF
     LD (AL35_MODE),A
-    CALL mro34_init
     LD HL,(OB32_NAME)
     LD DE,(OB32_NAME+2)
     CALL sv32_retain
@@ -73,7 +75,7 @@ autoload35_named:
 
 ; Symbolic calls and stub CVs have populated the canonical diagnostic name.
 autoload35_function:
-    CALL mro34_init
+    CALL autoload49_init
     CALL object32_main
     RET C
     LD (MR34_CLASS),HL
@@ -442,6 +444,19 @@ autoload35_clear:
     RET C
     LD HL,OB32_TEXT
     JP sv32_clear_owner
+
+; File operations reuse CF00..CF7F synchronously. Neither MRO nor AUTOLOAD
+; fields contain owners at a fresh lookup entry.
+autoload49_init:
+    CALL mro34_init
+    PUSH HL
+    LD HL,AL35_CLASS
+    LD DE,AL35_CLASS+1
+    LD BC,23
+    LD (HL),0
+    LDIR
+    POP HL
+    RET
 
 autoload35_text:
     DB "AUTOLOAD"

@@ -28,27 +28,6 @@ V32_RV EQU 8
 V32_SUBSTR EQU 9
 V32_GV EQU 11
 
-sv32_init:
-    PUSH IX
-    LD IX,V32_NAMESPACE
-    LD HL,V32_BYTES
-    CALL record_init
-    POP IX
-    RET C
-    LD HL,0
-    LD (V32_PENDING),HL
-    LD (V32_PENDING+2),HL
-    XOR A
-    LD (V32_ACTIVE),A
-    LD HL,V32_ZERO
-    LD DE,V32_ZERO+1
-    LD BC,V32_BYTES-1
-    LD (HL),0
-    LDIR
-    LD A,128
-    LD (V32_ZERO+1),A
-    XOR A
-    RET
 sv32_new:
     PUSH IX
     LD IX,V32_NAMESPACE
@@ -233,6 +212,14 @@ sv32_release_store:
     POP HL
     JP NZ,destroy35_release_and_queue
 sv32_queue:
+    PUSH HL
+    LD DE,-7
+    ADD HL,DE
+    LD A,(HL)
+    POP HL
+    CP V32_GV
+    JP Z,io49_release_gv
+sv49_queue_ready:
     ; Refcount is zero. Link this record into a pending queue, then drain
     ; iteratively. Child release only enqueues while V32_ACTIVE is set.
     LD DE,17

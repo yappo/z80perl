@@ -36,11 +36,8 @@ io48_argv_warning:
     ; before the call machinery overwrites those slots.
     CALL run32_cleanup_values
     JP C,io48_warning_failed
-    CALL diagnostic48_source_suffix
+    CALL diagnostic32_suffix_only
     JP C,io48_warning_failed
-    CALL io48_input_line_suffix
-    JP C,io48_warning_failed
-    CALL diagnostic32_period
     CALL io48_message_after_suffix
     JP C,io48_warning_failed
     OR A
@@ -86,41 +83,6 @@ io48_message_text:
     CALL exception32_emit_byte
     INC HL
     JR io48_message_text
-
-io48_input_line_suffix:
-    CALL io47_pointer
-    RET C
-    LD DE,44
-    ADD HL,DE
-    LD DE,N39_A
-    LD BC,8
-    LDIR
-    XOR A
-    LD (N39_A+8),A
-    LD HL,N39_A
-    LD B,8
-io48_line_nonzero:
-    OR (HL)
-    INC HL
-    DJNZ io48_line_nonzero
-    RET Z
-    LD HL,io48_input_line_text
-    CALL io48_message_text
-    CALL n39_format
-    RET C
-    LD HL,S32_BYTES
-    LD BC,(S32_LOCAL_LENGTH)
-io48_line_digit:
-    LD A,B
-    OR C
-    RET Z
-    LD A,(HL)
-    CALL exception32_emit_byte
-    INC HL
-    DEC BC
-    JR io48_line_digit
-io48_input_line_text:
-    DB ", <> line ",0
 
 io48_save_record:
     CALL av32_new

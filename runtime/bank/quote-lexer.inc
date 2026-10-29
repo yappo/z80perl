@@ -335,7 +335,7 @@ quote32_variable_unbraced:
     JR NZ,quote32_variable_done
     CALL lexer32_ahead
     CP 62
-    JP Z,lexer32_unsupported
+    JP Z,quote49_reference
     JR quote32_variable_done
 quote32_variable_colon:
     CALL lexer32_ahead

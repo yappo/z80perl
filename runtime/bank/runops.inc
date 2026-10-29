@@ -168,6 +168,11 @@ run32_bad_op:
     LD A,MM_E_OP
 run32_failed:
     LD (X32_ERRNO),A
+    LD HL,0
+    LD (I49_CAST_OP),HL
+    LD (I49_CAST_OP+2),HL
+    LD (WN41_OP),HL
+    LD (WN41_OP+2),HL
     CALL run32_cleanup
     CALL exception32_runtime_error
     JR C,run32_catch_error

@@ -4,11 +4,7 @@ run46_seek:
     LD A,(X32_OP+16)
     CP 3
     JP NZ,io46_arguments
-    XOR A
-    CALL run32_string_arg
-    RET C
-    XOR A
-    CALL io46_handle
+    CALL io49_saved_handle
     RET C
     LD A,H
     OR L

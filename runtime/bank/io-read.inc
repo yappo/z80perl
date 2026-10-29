@@ -6,11 +6,7 @@ run46_read:
     JP C,io46_arguments
     CP 5
     JP NC,io46_arguments
-    XOR A
-    CALL run32_string_arg
-    RET C
-    XOR A
-    CALL io46_handle
+    CALL io49_saved_handle
     RET C
     CALL io46_require_read
     JP C,io46_file_error

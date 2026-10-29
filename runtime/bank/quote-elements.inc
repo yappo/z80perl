@@ -6,6 +6,9 @@ QI42_STACK EQU 0xC9F0
 QI42_COUNT EQU 0xC9F4
 QI42_DEPTH EQU 0xC9F8
 QI42_INDEX EQU 0xC9FC
+quote49_reference:
+    LD A,TOK_VAR
+    JR quote42_begin
 quote42_array:
     LD A,TOK_ELEMVAR
     JR quote42_begin
@@ -127,6 +130,19 @@ quote42_close:
     OR D
     OR E
     RET NZ
+    ; Consecutive subscripts belong to the same interpolation. Restore the
+    ; quote lexer only when the entire element expression has ended.
+    CALL source32_peek
+    JP C,source32_lexical_error
+    CP 91
+    RET Z
+    CP 123
+    RET Z
+    CP 45
+    JR NZ,quote42_restore
+    CALL lexer32_ahead
+    CP 62
+    RET Z
 quote42_restore:
     LD HL,(QI42_COUNT)
     LD DE,(QI42_COUNT+2)

@@ -1,5 +1,6 @@
 DT35_CALL_UNIT EQU 0xEE30
 DT35_CALL_OP EQU 0xEE34
+DT49_CLOSE EQU 0xEE25
 
 ; The released object's refcount is zero. Pin it while Perl receives the
 ; readonly temporary RV; the pin prevents recursive zero-ref destruction.
@@ -14,15 +15,39 @@ destroy35_release:
 destroy35_pinned:
     CALL destroy35_save
     JP C,destroy35_no_snapshot
+    JR destroy49_setup
+destroy49_close_release:
+    PUSH HL
+    LD DE,-3
+    ADD HL,DE
+    LD (HL),1
+    POP HL
+    CALL destroy35_save
+    JP C,destroy35_no_snapshot
+    LD A,1
+    LD (DT49_CLOSE),A
+destroy49_setup:
     CALL destroy35_setup
     JP C,destroy35_failed
 destroy35_callback_run:
+    LD A,(DT49_CLOSE)
+    OR A
+    JR Z,destroy49_normal_invoke
+    CALL io49_close_gv_invoke
+    JR destroy49_invoked
+destroy49_normal_invoke:
     CALL destroy35_invoke
+destroy49_invoked:
     JR NC,destroy35_callback_done
     PUSH AF
     CALL exception32_language_error
     POP BC
+    JR NZ,destroy49_callback_fault
+    LD A,(DT49_CLOSE)
+    OR A
     JR Z,destroy35_callback_done
+    CALL io49_capture_exception
+destroy49_callback_fault:
     LD A,B
     LD (DT35_ERROR),A
 
@@ -31,9 +56,14 @@ destroy35_callback_done:
     JR NC,destroy35_rebless_checked
     LD (DT35_ERROR),A
 destroy35_rebless_checked:
+destroy49_close_checked:
     LD A,(DT35_FLAGS)
-    OR A
+    BIT 0,A
     JP Z,destroy35_class_ready
+    BIT 2,A
+    JR Z,destroy35_drop_begin
+    RES 2,A
+    LD (DT35_FLAGS),A
     LD HL,(M32_EXECUTION)
     LD DE,(M32_EXECUTION+2)
     LD A,H
@@ -46,6 +76,25 @@ destroy35_rebless_checked:
     JR NC,destroy35_drop_begin
     LD (DT35_ERROR),A
 destroy35_drop_begin:
+    LD HL,DT35_REFERENCE
+    CALL sv32_clear_owner
+    JR NC,destroy49_reference_dropped
+    LD (DT35_ERROR),A
+destroy49_reference_dropped:
+    LD A,(DT49_CLOSE)
+    OR A
+    JR NZ,destroy49_io_closed
+    LD A,(DT35_FLAGS)
+    BIT 1,A
+    JR NZ,destroy49_io_closed
+    LD A,(DT35_ERROR)
+    OR A
+    JR NZ,destroy49_io_closed
+    CALL io49_close_io_invoke
+    JR NC,destroy49_io_closed
+    LD (DT35_ERROR),A
+    CALL io49_capture_exception
+destroy49_io_closed:
     CALL destroy35_drop_machine
     JR NC,destroy35_drop_ready
     LD (DT35_ERROR),A
@@ -314,6 +363,9 @@ destroy35_op_ready:
     JP stack32_enter
 
 destroy35_invoke:
+    LD A,(DT35_FLAGS)
+    SET 2,A
+    LD (DT35_FLAGS),A
     LD HL,(DT35_OBJECT)
     LD DE,(DT35_OBJECT+2)
     CALL object32_class
@@ -360,6 +412,11 @@ destroy35_invoke:
     LD A,2
     CALL autoload35_method_mode
     RET C
+    PUSH AF
+    LD A,(DT35_FLAGS)
+    RES 2,A
+    LD (DT35_FLAGS),A
+    POP AF
     OR A
     RET Z
     CALL run32_cleanup
@@ -554,8 +611,13 @@ destroy35_reblessed:
     RET Z
     CALL exec32_view
     RET C
-    CALL mro34_clear
+    ; Successful method dispatch cleared its owners before entering Perl.
+    ; The callback may have reused this synchronous workspace for file I/O.
+    LD A,(DT35_FLAGS)
+    BIT 2,A
+    CALL NZ,mro34_clear
     RET C
+    CALL mro34_init
     LD HL,(DT35_OBJECT)
     LD DE,(DT35_OBJECT+2)
     CALL object32_class
@@ -711,11 +773,24 @@ destroy35_global_reference:
     JP Z,destroy35_global_advance
     PUSH DE
     PUSH HL
+    CALL sv32_view
+    LD A,(HL)
+    CP V32_GV
+    JR Z,destroy49_global_handle
+    POP HL
+    POP DE
+    PUSH DE
+    PUSH HL
     CALL object32_class
     LD A,H
     OR L
     OR D
     OR E
+    JR destroy49_global_reference_ready
+destroy49_global_handle:
+    LD A,1
+    OR A
+destroy49_global_reference_ready:
     POP HL
     POP DE
     JP Z,destroy35_global_advance

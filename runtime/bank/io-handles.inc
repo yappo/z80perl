@@ -117,9 +117,14 @@ io46_gv_ready:
     OR D
     OR E
     JR NZ,io46_handle_result
+    CALL io49_gv_is_argv
+    RET C
+    OR A
+    JR NZ,io49_create_handle
     LD A,(I46_CREATE)
     OR A
     JR Z,io46_absent
+io49_create_handle:
     CALL io46_new
     RET C
     LD (X32_RECORD_TEMP),HL
@@ -127,6 +132,8 @@ io46_gv_ready:
     LD (I46_IO),HL
     LD (I46_IO+2),DE
     CALL io46_file_class
+    RET C
+    CALL io49_mark_argv
     RET C
     LD HL,(I46_IO)
     LD DE,(I46_IO+2)

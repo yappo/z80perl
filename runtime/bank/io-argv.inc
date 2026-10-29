@@ -33,6 +33,70 @@ io48_argv_scalar:
 io48_stdin_glob:
     DB "*STDIN"
 
+; local *ARGV replaces the GP. Its next IO slot must regain ARGV magic.
+io49_gv_is_argv:
+    LD HL,(I46_GLOB)
+    LD DE,(I46_GLOB+2)
+    CALL sv32_view
+    RET C
+    LD DE,20
+    ADD HL,DE
+    CALL named32_read_id
+    PUSH DE
+    PUSH HL
+    CALL buf_length
+    JR C,io49_argv_name_error
+    LD A,D
+    OR E
+    OR H
+    JR NZ,io49_argv_name_wrong
+    LD A,L
+    CP 4
+    JR NZ,io49_argv_name_wrong
+    LD HL,0
+    LD (BF_POS),HL
+    LD (BF_POS+2),HL
+    POP HL
+    POP DE
+    CALL buf_page
+    RET C
+    CALL byte32_map
+    LD DE,io48_argv_glob+1
+    LD B,4
+io49_argv_name_match:
+    LD A,(DE)
+    CP (HL)
+    JR NZ,io49_not_argv
+    INC DE
+    INC HL
+    DJNZ io49_argv_name_match
+    LD A,1
+    OR A
+    RET
+io49_argv_name_wrong:
+    POP HL
+    POP DE
+io49_not_argv:
+    XOR A
+    RET
+io49_argv_name_error:
+    POP HL
+    POP DE
+    RET
+io49_mark_argv:
+    CALL io49_gv_is_argv
+    RET C
+    OR A
+    RET Z
+    LD HL,(I46_IO)
+    LD DE,(I46_IO+2)
+    CALL sv32_view
+    RET C
+    INC HL
+    SET 0,(HL)
+    XOR A
+    RET
+
 io48_default_argv:
     LD HL,io48_argv_glob
     LD BC,5

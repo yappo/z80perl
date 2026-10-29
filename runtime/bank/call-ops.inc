@@ -944,6 +944,9 @@ call32_destroy_done:
     OR D
     OR E
     RET Z
+    LD BC,0
+    LD (X32_CALLS),BC
+    LD (X32_CALLS+2),BC
     JP vec_delete
 
 ; A statement snapshots its value for an implicit return. Scalar/list/void

@@ -73,7 +73,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   for(const row of vector(u32(memory.peekCpu(symbols.M32_FRAMES,4))))unit(u32(row),'machine saved unit');
  }
  for(const d of destructors){
-  for(const at of [4,8,16])sv(u32(d.state,at),`destructor ${d.page} field ${at}`);
+  for(const at of [4,8,16,20])sv(u32(d.state,at),`destructor ${d.page} field ${at}`);
   for(const name of ['EX32_VALUE','EX32_KEY','EX32_SAVED'])sv(u32(d.read(symbols[name],4)),`suspended ${name}`);
   if(machineRoots){
    unit(u32(d.read(symbols.M32_UNIT,4)),'suspended machine unit');

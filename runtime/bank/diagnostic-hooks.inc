@@ -378,6 +378,10 @@ hook32_restore_op:
     RET
 hook32_warn_return:
     LD A,(HK32_ROW+11)
+    CP 9
+    JP Z,io49_close_resume
+    CP 8
+    JP Z,io49_cast_resume
     CP 7
     JP Z,io48_hook_resume
     CP HK32_CONT_IO

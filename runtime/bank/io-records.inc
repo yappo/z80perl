@@ -23,6 +23,12 @@ run47_readline:
     OR D
     OR E
     JP Z,io46_bad_handle
+    PUSH DE
+    PUSH HL
+    CALL io47_touch
+    POP HL
+    POP DE
+    RET C
     CALL sv32_retain
     RET C
     LD (X32_RECORD_TEMP),HL
@@ -40,11 +46,6 @@ io48_readline_prepared:
     LD DE,(I46_IO+2)
     CALL io46_require_read
     JP C,io46_file_error
-    LD HL,(I46_IO)
-    LD DE,(I46_IO+2)
-    LD A,1
-    CALL io47_root_set
-    RET C
     CALL run32_list_context
     RET C
     LD (R47_WANT),A

@@ -20,6 +20,9 @@ io46_error_next:
     JR NZ,io46_error_handle
     INC A
     LD (I46_DIAG_STAGE),A
+    LD A,(I49_SKIP_UNDEF)
+    OR A
+    JR NZ,io46_error_handle
     LD A,(I46_UNDEF)
     OR A
     JR Z,io46_error_handle
@@ -406,6 +409,136 @@ io46_unknown_mode:
     JP io46_message_end
 io46_unknown_mode_text:
     DB "Unknown open() mode '",0
+
+; util.c mess_sv appends the current input GV's counter. Keeping the IDs
+; weak prevents diagnostic bookkeeping from keeping a file open.
+I49_DIAG_LINES EQU 0xEE60
+I49_DIAG_ARGV EQU 0xEE68
+io49_input_suffix:
+    LD A,1
+    CALL io47_root_get
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    CALL sv32_view
+    RET C
+    PUSH HL
+    INC HL
+    LD A,(HL)
+    AND 1
+    LD (I49_DIAG_ARGV),A
+    POP HL
+    CALL sv32_payload_id
+    LD BC,(IO46_BUF)
+    PUSH BC
+    LD BC,(IO46_BUF+2)
+    PUSH BC
+    LD (IO46_BUF),HL
+    LD (IO46_BUF+2),DE
+    CALL io46_state_pointer
+    PUSH AF
+    LD DE,44
+    ADD HL,DE
+    LD DE,I49_DIAG_LINES
+    LD BC,8
+    LDIR
+    POP AF
+    POP HL
+    LD (IO46_BUF+2),HL
+    POP HL
+    LD (IO46_BUF),HL
+    RET C
+    LD HL,I49_DIAG_LINES
+    LD B,8
+    XOR A
+io49_any_line:
+    OR (HL)
+    INC HL
+    DJNZ io49_any_line
+    RET Z
+    LD HL,io49_input_open
+    CALL io46_text
+    LD A,(I49_DIAG_ARGV)
+    OR A
+    JR NZ,io49_input_name_done
+    LD HL,(I49_LAST_GV)
+    LD DE,(I49_LAST_GV+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,io49_input_name_done
+    CALL sv32_view
+    RET C
+    LD DE,20
+    ADD HL,DE
+    CALL named32_read_id
+    CALL scalar32_print_buffer
+    RET C
+io49_input_name_done:
+    LD HL,io49_rs_name
+    LD DE,S32_BYTES
+    LD BC,2
+    LDIR
+    LD HL,S32_BYTES
+    LD BC,2
+    CALL io47_global
+    RET C
+    CALL scalar32_capture
+    RET C
+    LD A,(S32_CACHE)
+    CP V32_PV
+    JR NZ,io49_input_chunk
+    LD HL,(S32_CACHE+16)
+    DEC HL
+    LD A,H
+    OR L
+    LD HL,(S32_CACHE+18)
+    OR H
+    OR L
+    JR NZ,io49_input_chunk
+    CALL scalar32_pv_range
+    RET C
+    CALL warning41_mask_byte
+    RET C
+    CP 10
+    JR NZ,io49_input_chunk
+    LD HL,io49_input_line
+    JR io49_input_counter
+io49_input_chunk:
+    LD HL,io49_input_chunk_text
+io49_input_counter:
+    CALL io46_text
+    LD HL,I49_DIAG_LINES
+    LD DE,N39_A
+    LD BC,8
+    LDIR
+    XOR A
+    LD (N39_A+8),A
+    CALL n39_format
+    RET C
+    LD HL,S32_BYTES
+    LD BC,(S32_LOCAL_LENGTH)
+io49_input_digit:
+    LD A,B
+    OR C
+    RET Z
+    LD A,(HL)
+    CALL exception32_emit_byte
+    INC HL
+    DEC BC
+    JR io49_input_digit
+io49_input_open:
+    DB ", <",0
+io49_input_line:
+    DB "> line ",0
+io49_input_chunk_text:
+    DB "> chunk ",0
+io49_rs_name:
+    DB "$/"
 
 io47_readline_text:
     DB "readline",0

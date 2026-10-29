@@ -149,6 +149,8 @@ diagnostic32_suffix:
 diagnostic32_suffix_only:
     CALL diagnostic48_source_suffix
     RET C
+    CALL io49_input_suffix
+    RET C
     JP diagnostic32_period
 diagnostic48_source_suffix:
     LD HL,(X32_DIAG_LINE)

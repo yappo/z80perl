@@ -78,6 +78,10 @@ warning41_numeric_next:
     LD DE,(WN41_END+2)
     SBC HL,DE
     JP NC,warning41_numeric_done
+    CALL io49_before_offset
+    RET C
+    OR A
+    RET NZ
     LD HL,WN41_INDEX
     LD DE,A32_INDEX
     LD BC,4
@@ -169,6 +173,27 @@ warning41_numeric_done:
     XOR A
     RET
 
+; A negative read length dies before conversion of its optional offset.
+io49_before_offset:
+    LD A,(X32_OP)
+    CP 145
+    JR NZ,io49_no_check
+    LD A,(X32_OP+16)
+    CP 4
+    JR NZ,io49_no_check
+    LD HL,(WN41_END)
+    LD DE,(WN41_INDEX)
+    OR A
+    SBC HL,DE
+    DEC HL
+    LD A,H
+    OR L
+    JR NZ,io49_no_check
+    JP io49_check_length
+io49_no_check:
+    XOR A
+    RET
+
 ; pp_hot.c pp_add and pp.c arithmetic/do_ncmp first try the right PV
 ; with SvIV_please_nomg. Undef is not converted by that macro; its warning
 ; occurs later in the left-to-right NV path. String operators keep that order.
@@ -176,6 +201,10 @@ warning41_operand_order:
     XOR A
     LD (WN41_REVERSE),A
     LD A,(X32_OP)
+    CP 145
+    RET Z
+    CP 146
+    JR Z,warning49_io_order
     CP 12
     RET Z
     CALL warning41_is_string
@@ -205,6 +234,12 @@ warning41_order_ready:
     LD (WN41_REVERSE),A
     OR A
     RET
+warning49_io_order:
+    ; pp_sys.c converts seek whence before offset; read is left to right.
+    CALL warning41_arity
+    LD A,C
+    DEC A
+    JR warning41_order_ready
 warning41_next_operand:
     LD A,(WN41_REVERSE)
     OR A
@@ -231,6 +266,11 @@ warning41_operand_name:
     LD HL,0
     LD (WN41_NAME),HL
     LD (WN41_NAME+2),HL
+    LD A,(X32_OP)
+    CP 145
+    JR Z,warning49_io_operand
+    CP 146
+    JR Z,warning49_io_operand
     LD HL,(X32_OP+8)
     LD DE,(X32_OP+10)
     LD (WN41_NODE),HL
@@ -290,6 +330,34 @@ warning41_operand_binding:
     LDIR
     XOR A
     RET
+warning49_io_operand:
+    ; IO children are fixed scalar arguments linked by op_sibling.
+    LD HL,(WN41_END)
+    LD DE,(WN41_INDEX)
+    OR A
+    SBC HL,DE
+    LD A,(X32_OP+16)
+    SUB L
+    LD B,A
+    LD HL,(X32_OP+8)
+    LD DE,(X32_OP+10)
+warning49_io_operand_next:
+    PUSH BC
+    CALL op32_view
+    POP BC
+    RET C
+    LD A,B
+    OR A
+    JP Z,warning41_operand_node
+    PUSH BC
+    LD DE,12
+    ADD HL,DE
+    CALL named32_read_id
+    POP BC
+    DJNZ warning49_io_operand_next
+    CALL op32_view
+    RET C
+    JP warning41_operand_node
 warning41_numeric_message:
     CALL diagnostic32_location
     RET C
@@ -430,6 +498,12 @@ warning47_frame_ready:
 warning41_hook_resume:
     CALL warning42_finish
     RET C
+    LD HL,HK32_RESUME_OP
+    LD DE,I49_CAST_OP
+    LD BC,4
+    LDIR
+    LD A,1
+    LD (I49_TARGET_READY),A
     LD A,(HK32_ROW+16)
     LD (WN41_REVERSE),A
     LD HL,HK32_RESUME_OP
@@ -459,6 +533,10 @@ warning41_undef_text:
 warning41_in_text:
     DB ' in ',0
 warning41_operation_names:
+    DB 145
+    DW warning49_read_text
+    DB 146
+    DW warning49_seek_text
     DB 150
     DW warning41_print_text
     DB 142
@@ -509,6 +587,10 @@ warning41_operation_names:
     DW warning41_scmp_text
 warning41_negate_text:
     DB "negation (-)",0
+warning49_read_text:
+    DB "read",0
+warning49_seek_text:
+    DB "seek",0
 warning41_concat_text:
     DB "concatenation (.) or string",0
 warning41_seq_text:
@@ -742,6 +824,13 @@ warning41_display_put:
 warning41_arity:
     LD BC,2
     LD A,(X32_OP)
+    CP 145
+    JR NZ,warning49_arity_ready
+    LD BC,(X32_OP+16)
+    DEC BC
+    DEC BC
+    RET
+warning49_arity_ready:
     CP 142
     JR Z,warning42_unary
     CP 141

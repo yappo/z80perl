@@ -131,6 +131,7 @@ destroy35_restore:
     PUSH AF
     PUSH IX
     PUSH IY
+    CALL io49_restore_exception
     LD HL,(DT35_ROOT)
     PUSH HL
     POP IY
@@ -218,10 +219,46 @@ destroy35_restore_work:
     POP AF
     RET
 
+; The new close exception becomes the saved parent's pending exception.
+; Its old value is released while the callback still has an active machine.
+io49_restore_exception:
+    LD HL,(DT35_ERROR_VALUE)
+    LD DE,(DT35_ERROR_VALUE+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    PUSH DE
+    PUSH HL
+    LD HL,(DT35_ROOT)
+    LD A,L
+    OUT (0x9A),A
+    LD A,H
+    OUT (0x9B),A
+    LD HL,(0xD9E0)
+    LD DE,(0xD9E2)
+    POP BC
+    LD (0xD9E0),BC
+    POP BC
+    LD (0xD9E2),BC
+    LD BC,0
+    LD (DT35_ERROR_VALUE),BC
+    LD (DT35_ERROR_VALUE+2),BC
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    JP sv32_release
+
 destroy35_ports:
     DB 0x8A,0x90,0x92,0x94,0x96,0x98
 ; source:u16, size:u8, snapshot address:u16.
 destroy35_persistent:
+    DW I49_LAST_IO
+    DB 8
+    DW 0xD8F8
     DW ER42_NUMBER
     DB 4
     DW 0xD8E0

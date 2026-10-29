@@ -17,6 +17,11 @@ H32_OLD_VALUE EQU 0xE320
 H32_FOUND EQU 0xE324
 H32_ERRNO EQU 0xE325
 H40_FLAGS EQU 0xE326
+; Borrowed only during one synchronous find. No allocation/callback occurs
+; between entries, so the vector's buffer and physical page cannot move.
+H49_SCAN_BUFFER EQU 0xE328
+H49_SCAN_PAGE EQU 0xE32C
+H49_SCAN_BASE EQU 0xE32E
 H32_DROP_VECTOR EQU 0xE330
 H32_DROP_INDEX EQU 0xE334
 H32_DROP_COUNT EQU 0xE338
@@ -113,6 +118,15 @@ hv32_find_loaded:
     RET C
     LD (H32_LENGTH),HL
     LD (H32_LENGTH+2),DE
+    LD HL,VC_CACHE+8
+    LD DE,H49_SCAN_BUFFER
+    LD BC,4
+    LDIR
+    LD HL,(VC_CACHE+12)
+    LD DE,8
+    OR A
+    SBC HL,DE
+    JP NZ,av32_type_error
     LD HL,0
     LD (H32_INDEX),HL
     LD (H32_INDEX+2),HL
@@ -127,7 +141,7 @@ hv32_find_loop:
     LD DE,(H32_LENGTH+2)
     SBC HL,DE
     JP NC,hv32_not_found
-    CALL hv32_read_entry
+    CALL hv49_scan_entry
     RET C
     LD HL,VC_ITEM
     LD DE,H32_OLD_KEY
@@ -183,6 +197,52 @@ hv32_find_next:
     LD (H32_INDEX+2),HL
     JP hv32_find_loop
 hv32_not_found:
+    XOR A
+    RET
+; Eight-byte HV rows cannot straddle a 4 KiB page. Resolve a page only
+; at each 512th row, and remap it after key comparison used window D.
+hv49_scan_entry:
+    LD HL,(H32_INDEX)
+    LD A,L
+    OR A
+    JR NZ,hv49_scan_mapped
+    BIT 0,H
+    JR NZ,hv49_scan_mapped
+    LD DE,(H32_INDEX+2)
+    LD B,3
+hv49_scan_offset:
+    ADD HL,HL
+    RL E
+    RL D
+    JP C,buf_overflow
+    DJNZ hv49_scan_offset
+    LD (BF_POS),HL
+    LD (BF_POS+2),DE
+    LD HL,(H49_SCAN_BUFFER)
+    LD DE,(H49_SCAN_BUFFER+2)
+    CALL buf_page
+    RET C
+    LD (H49_SCAN_PAGE),HL
+    LD (H49_SCAN_BASE),DE
+hv49_scan_mapped:
+    LD HL,(H49_SCAN_PAGE)
+    LD A,L
+    OUT (0x9A),A
+    LD A,H
+    OUT (0x9B),A
+    LD HL,(H32_INDEX)
+    ADD HL,HL
+    ADD HL,HL
+    ADD HL,HL
+    LD A,H
+    AND 15
+    OR 0xD0
+    LD H,A
+    LD DE,(H49_SCAN_BASE)
+    ADD HL,DE
+    LD DE,VC_ITEM
+    LD BC,8
+    LDIR
     XOR A
     RET
 hv32_read_entry:

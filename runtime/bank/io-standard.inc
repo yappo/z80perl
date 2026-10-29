@@ -1,6 +1,8 @@
-; Machine-wide owned AV: [selected GV, last IO]. The root is outside
-; execution/compiler pages and is shared with destructor callbacks.
+; The AV owns the selected output GV. Last-input identities are weak,
+; matching PL_last_in_gv: observing $. must not prolong a lexical handle.
 I47_ROOT EQU 0xEFF4
+I49_LAST_IO EQU 0xEFF8
+I49_LAST_GV EQU 0xEFFC
 I47_BOOT_KIND EQU 0xCF74
 I47_BOOT_GV EQU 0xCF78
 I47_BOOT_IO EQU 0xCF7C
@@ -8,6 +10,10 @@ io47_initialize:
     LD HL,0
     LD (I47_ROOT),HL
     LD (I47_ROOT+2),HL
+    LD (I49_LAST_IO),HL
+    LD (I49_LAST_IO+2),HL
+    LD (I49_LAST_GV),HL
+    LD (I49_LAST_GV+2),HL
     CALL av32_new
     RET C
     LD (I47_ROOT),HL
@@ -125,6 +131,8 @@ io47_global:
     RET
 ; A=index, DE:HL=borrowed SV. AV retains its own reference.
 io47_root_set:
+    CP 1
+    JP Z,io49_last_set
     LD (A32_VALUE),HL
     LD (A32_VALUE+2),DE
     LD L,A
@@ -136,6 +144,8 @@ io47_root_set:
     LD DE,(I47_ROOT+2)
     JP av32_set
 io47_root_get:
+    CP 1
+    JP Z,io49_last_get
     LD L,A
     LD H,0
     LD (A32_INDEX),HL
@@ -144,6 +154,55 @@ io47_root_get:
     LD HL,(I47_ROOT)
     LD DE,(I47_ROOT+2)
     JP av32_get
+io49_last_set:
+    LD (I49_LAST_IO),HL
+    LD (I49_LAST_IO+2),DE
+    LD HL,I46_GLOB
+    LD DE,I49_LAST_GV
+    LD BC,4
+    LDIR
+    XOR A
+    RET
+io49_last_get:
+    LD HL,(I49_LAST_GV)
+    LD DE,(I49_LAST_GV+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,io49_last_direct
+    CALL sv32_view
+    JR C,io49_last_absent
+    LD A,(HL)
+    CP V32_GV
+    JR NZ,io49_last_absent
+    LD DE,12
+    ADD HL,DE
+    CALL named32_read_id
+    CALL io46_slot_index
+    JP av32_get
+io49_last_direct:
+    LD HL,(I49_LAST_IO)
+    LD DE,(I49_LAST_IO+2)
+    PUSH DE
+    PUSH HL
+    CALL sv32_view
+    JR C,io49_last_invalid
+    LD A,(HL)
+    CP V32_IO
+    JR NZ,io49_last_invalid
+    POP HL
+    POP DE
+    XOR A
+    RET
+io49_last_invalid:
+    POP HL
+    POP DE
+io49_last_absent:
+    LD HL,0
+    LD DE,0
+    XOR A
+    RET
 io47_bad_descriptor:
     LD A,9
     SCF
@@ -303,12 +362,27 @@ io47_line_read:
     OR D
     OR E
     JR NZ,io47_line_io
+    LD HL,I49_LAST_IO
+    LD B,8
+    XOR A
+io49_line_was_bound:
+    OR (HL)
+    INC HL
+    DJNZ io49_line_was_bound
+    JR Z,io49_line_unbound_value
+    ; The observed GV was freed; its cached line value is no longer $. .
+    LD HL,0
+    LD DE,0
+    XOR A
+    JP alias32_resolve_next
+io49_line_unbound_value:
     LD HL,(PS37_ALIAS)
     LD DE,(PS37_ALIAS+2)
     CALL sv32_view
     LD DE,20
     ADD HL,DE
-    JP named32_read_id
+    CALL named32_read_id
+    JP alias32_resolve_next
 io47_line_io:
     CALL sv32_view
     CALL sv32_payload_id
@@ -356,6 +430,11 @@ io47_line_write:
     XOR A
     RET
 io47_line_write_unbound:
+    LD HL,0
+    LD (I49_LAST_IO),HL
+    LD (I49_LAST_IO+2),HL
+    LD (I49_LAST_GV),HL
+    LD (I49_LAST_GV+2),HL
     LD HL,V32_DEST_ID
     LD DE,PS37_ALIAS
     LD BC,4
@@ -366,10 +445,14 @@ io47_line_write_unbound:
 io47_line_local:
     LD A,132
     LD (LC32_KIND),A
+    ; Save weak IDs as an ordinary numeric value, owning no handle.
+    LD HL,I49_LAST_IO
+    LD DE,N39_R
+    LD BC,8
+    LDIR
     LD A,1
-    CALL io47_root_get
-    RET C
-    CALL sv32_retain
+    LD (N39_R+8),A
+    CALL n39_make
     RET C
     LD (LC41_SAVED),HL
     LD (LC41_SAVED+2),DE
@@ -382,9 +465,12 @@ io47_line_restore:
     LD DE,(VC_ITEM+26)
     LD (LC41_SAVED),HL
     LD (LC41_SAVED+2),DE
-    LD A,1
-    CALL io47_root_set
+    CALL n39_load
     RET C
+    LD HL,N39_R
+    LD DE,I49_LAST_IO
+    LD BC,8
+    LDIR
     ; av32_set reuses VC_ITEM. The caller still needs the saved local row
     ; to restore the symbol and transfer its owners out of the save stack.
     LD HL,LC32_INDEX
@@ -490,6 +576,14 @@ io47_default_last:
     RET C
     LD (I46_IO),HL
     LD (I46_IO+2),DE
+    PUSH DE
+    PUSH HL
+    LD HL,I49_LAST_GV
+    LD DE,I46_GLOB
+    LD BC,4
+    LDIR
+    POP HL
+    POP DE
 io47_default_present:
     LD A,H
     OR L

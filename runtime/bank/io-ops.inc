@@ -26,6 +26,34 @@ run46_file:
     POP AF
     RET
 run46_dispatch:
+    XOR A
+    LD (I49_SKIP_UNDEF),A
+    LD A,(X32_OP)
+    CP 145
+    JR Z,io49_numeric_arguments
+    CP 146
+    JR NZ,io49_dispatch_ready
+io49_numeric_arguments:
+    CALL io49_cast_argument
+    RET C
+    OR A
+    RET NZ
+    CALL io49_read_target
+    RET C
+    CALL warning41_numeric_pair
+    RET C
+    OR A
+    RET NZ
+    CALL io49_check_length
+    RET C
+    OR A
+    RET NZ
+    LD HL,0
+    LD (I49_CAST_OP),HL
+    LD (I49_CAST_OP+2),HL
+    LD A,1
+    LD (I49_SKIP_UNDEF),A
+io49_dispatch_ready:
     LD A,(X32_OP)
     SUB 143
     LD L,A
@@ -40,6 +68,266 @@ run46_dispatch:
     JP (HL)
 io46_handlers:
     DW run46_open,run46_close,run46_read,run46_seek,run46_tell,run46_eof,run46_binmode,run46_print
+
+; Freeze the converted handle identity on the operand stack before numeric
+; warnings. pp_rv2gv does not retain the GV: if a hook destroys that GV,
+; pp_read observes an unopened handle. The internal IV owns no GV or IO.
+I49_CAST_OP EQU 0xC778
+I49_SKIP_UNDEF EQU 0xC77C
+I49_TARGET_READY EQU 0xC77D
+io49_cast_argument:
+    LD HL,(I49_CAST_OP)
+    LD DE,(X32_CURRENT)
+    OR A
+    SBC HL,DE
+    JR NZ,io49_cast_start
+    LD HL,(I49_CAST_OP+2)
+    LD DE,(X32_CURRENT+2)
+    SBC HL,DE
+    JR NZ,io49_cast_start
+    XOR A
+    RET
+io49_cast_start:
+    XOR A
+    LD (I49_TARGET_READY),A
+    CALL io46_begin
+    RET C
+    XOR A
+    CALL run32_string_arg
+    RET C
+    XOR A
+    CALL io46_handle
+    RET C
+    LD HL,(I46_GLOB)
+    LD DE,(I46_GLOB+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,io49_cast_value
+    LD HL,(I46_IO)
+    LD DE,(I46_IO+2)
+io49_cast_value:
+    CALL n39_from_u32
+    CALL n39_make
+    RET C
+    LD (X32_RESULT),HL
+    LD (X32_RESULT+2),DE
+    CALL io49_keep_temporary_handle
+    RET C
+    LD (A32_VALUE),HL
+    LD (A32_VALUE+2),DE
+    LD HL,X32_START
+    LD DE,A32_INDEX
+    LD BC,4
+    LDIR
+    LD HL,(X32_VALUES)
+    LD DE,(X32_VALUES+2)
+    CALL av32_set
+    RET C
+    LD HL,X32_RESULT
+    CALL sv32_clear_owner
+    RET C
+    LD HL,X32_LEFT
+    CALL sv32_clear_owner
+    RET C
+    LD HL,X32_CURRENT
+    LD DE,I49_CAST_OP
+    LD BC,4
+    LDIR
+    LD A,(I46_UNDEF)
+    OR A
+    RET Z
+    XOR A
+    LD (I46_DIAG_KIND),A
+    LD A,82
+    CALL io46_warning
+    RET C
+    OR A
+    RET Z
+    ; io46_warning has just written the ordinary failed-I/O continuation.
+    ; This warning instead resumes argument conversion, before any transfer.
+    LD A,8
+    LD (VC_ITEM+11),A
+    LD HL,(HK32_FRAMES)
+    LD DE,(HK32_FRAMES+2)
+    CALL vec_write
+    RET C
+    LD A,1
+    OR A
+    RET
+; READ/SEEK's argument zero is the internal IV from the preflight above.
+; Namespace identities are never reused; a dead handle cannot alias a new one.
+io49_saved_handle:
+    XOR A
+    LD (I46_UNDEF),A
+    LD (I46_CREATE),A
+    LD HL,0
+    LD (I46_GLOB),HL
+    LD (I46_GLOB+2),HL
+    XOR A
+    CALL run32_string_arg
+    RET C
+    PUSH DE
+    PUSH HL
+    CALL sv32_view
+    LD A,(HL)
+    POP HL
+    POP DE
+    CP V32_AV
+    JR NZ,io49_saved_identity
+    PUSH DE
+    PUSH HL
+    LD HL,0
+    LD (A32_INDEX),HL
+    LD (A32_INDEX+2),HL
+    POP HL
+    POP DE
+    CALL av32_get
+    RET C
+io49_saved_identity:
+    CALL n39_load
+    RET C
+    LD HL,(N39_R)
+    LD DE,(N39_R+2)
+    LD (I46_TARGET),HL
+    LD (I46_TARGET+2),DE
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,io46_absent
+    CALL sv32_view
+    JP C,io46_absent
+    LD A,(HL)
+    CP V32_IO
+    JP Z,io46_handle_io
+    CP V32_GV
+    JP Z,io46_gv_ready
+    JP io46_absent
+; A returned temporary RV has no pad/container owner. Perl's mortal list
+; retains it to the end of the statement; keep that owner in an internal AV
+; beside the weak converted identity. Lexical RVs stay weak during warnings.
+io49_keep_temporary_handle:
+    XOR A
+    CALL run32_string_arg
+    RET C
+    CALL sv32_view
+    RET C
+    LD A,(HL)
+    CP V32_RV
+    JR NZ,io49_no_temporary_handle
+    CALL io49_single_owner
+    JR NZ,io49_no_temporary_handle
+    CALL av32_new
+    RET C
+    LD (X32_LEFT),HL
+    LD (X32_LEFT+2),DE
+    LD HL,X32_RESULT
+    LD DE,A32_VALUE
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (A32_INDEX),HL
+    LD (A32_INDEX+2),HL
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    CALL av32_set
+    RET C
+    XOR A
+    CALL run32_string_arg
+    RET C
+    LD (A32_VALUE),HL
+    LD (A32_VALUE+2),DE
+    LD HL,1
+    LD (A32_INDEX),HL
+    LD HL,0
+    LD (A32_INDEX+2),HL
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    CALL av32_set
+    RET C
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    XOR A
+    RET
+io49_no_temporary_handle:
+    LD HL,(X32_RESULT)
+    LD DE,(X32_RESULT+2)
+    XOR A
+    RET
+io49_cast_resume:
+    LD HL,HK32_VALUE
+    CALL sv32_clear_owner
+    RET C
+    XOR A
+    LD (I49_TARGET_READY),A
+    LD HL,HK32_RESUME_OP
+    LD DE,I49_CAST_OP
+    LD BC,4
+    LDIR
+    LD HL,HK32_RESUME_OP
+    LD DE,X32_NEXT
+    LD BC,4
+    LDIR
+    LD A,1
+    OR A
+    RET
+; Perl clears an undefined read destination before converting its length.
+io49_read_target:
+    LD A,(I49_TARGET_READY)
+    OR A
+    RET NZ
+    INC A
+    LD (I49_TARGET_READY),A
+    LD A,(X32_OP)
+    CP 145
+    RET NZ
+    CALL io46_begin
+    RET C
+    LD A,1
+    CALL run32_string_arg
+    RET C
+    LD A,1
+    CALL alias32_resolve
+    RET C
+    LD (I46_TARGET),HL
+    LD (I46_TARGET+2),DE
+    CALL sv32_view
+    RET C
+    LD A,(HL)
+    OR A
+    RET NZ
+    LD HL,0
+    LD (S32_LOCAL_LENGTH),HL
+    CALL scalar32_local_pv
+    RET C
+    LD (X32_RESULT),HL
+    LD (X32_RESULT+2),DE
+    LD (V32_SOURCE_ID),HL
+    LD (V32_SOURCE_ID+2),DE
+    LD HL,(I46_TARGET)
+    LD DE,(I46_TARGET+2)
+    CALL sv32_assign
+    RET C
+    LD HL,X32_RESULT
+    JP sv32_clear_owner
+io49_check_length:
+    LD A,(X32_OP)
+    CP 145
+    JR NZ,io49_no_negative
+    CALL io46_begin
+    RET C
+    LD A,2
+    CALL run32_string_arg
+    RET C
+    CALL io46_integer
+    JR C,io49_no_negative
+    OR A
+    JP NZ,io46_negative_length
+io49_no_negative:
+    XOR A
+    RET
 ; Fixed-arity Perl file operations. File errors return undef/false with
 ; errno; failures of the managed runtime remain checked kernel errors.
 run46_open:
