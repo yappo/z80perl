@@ -2,7 +2,7 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M42の追加修正を実装・検証しました。** ABI54で、C::A::L・Carp・warnings・strictの無改変原本を含む統合入力が固定Perlと全文一致し、正常終了しました。[対応範囲](docs/m42-remaining-symbols.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。追加分は成果確認待ち・未コミットです。
+**M42の追加修正を実装・検証しました。** ABI54で、C::A::L・Carp・warnings・strictの無改変原本を含む統合入力が固定Perlと全文一致し、正常終了しました。[対応範囲](docs/m42-remaining-symbols.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。追加分はmainの`ba475e0`へコミット済みです。次の段階として[仮想ファイルI/Oの設計と試作](docs/m43-virtual-io-design.md)を行いました。[M43以降の計画案](docs/post-m42-implementation-plan.md)も参照してください。
 
 [M40後の点検と速度改善](docs/development/m40-optimization.md)では、解析・実行・メモリ管理・ホストの実行制御を調べ、重複処理を減らしています。一般用途5入力の全体処理量は合計0.46%減、解析は2.36%減です。宣言数やステップ操作による効果の違いと、次に改善すべきデータ構造も記録しています。この改善は`1ebf848`へコミット済みです。
 

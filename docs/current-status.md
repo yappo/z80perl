@@ -1,6 +1,8 @@
 # 現在の実装と記録の入口
 
-**M42の追加修正は実装・検証済みで、ユーザーによる成果確認とコミットの承認を得ました。** 前半はmainの`9025076`、追加分は今回の通常コミットへ含めます。ABI54/image `c8bde354`で、解析済みのGV保持・package別名後の動的検索・配列・ハッシュ・関数への参照定数・今回対象の診断差を修正した。無改変のC::A::L・Carp・warnings・strictを含む統合入力は6,836,013,547 T-stateで正常終了0、stdout571バイト全文と空のstderrが固定Perlに一致し、所有者検査も成功した。Exporter::Heavy原本読込み、集中60件、全回収2件、CLI/Web、再構築も確認した。重複する試験や直前候補の137件は合算しない。[対応範囲](m42-remaining-symbols.md)、[M42契約](m42-original-integration.md)、[版別の開発記録](development/m42.md)を参照する。Test::Moreを使う配布試験全体と、未接続の警告などの制約は残る。
+**M42の追加修正はmainの`ba475e0`へコミット済みです。M43の仮想I/O設計と命令試作を終え、成果確認待ちです。** M43の設計・試作は未コミットで、標準ランタイムはABI54/image `c8bde354`を維持します。Perlのファイル操作はまだ未実装です。[M43設計](m43-virtual-io-design.md)、[実験結果](development/m43.md)、[次期計画案](post-m42-implementation-plan.md)を参照してください。
+
+M42では解析済みのGV保持・package別名後の動的検索・参照定数・診断差を修正しました。C::A::L・Carp・warnings・strictの無改変原本統合は正常終了し、stdout571バイトと空のstderrが固定Perlに一致しました。集中60件、全回収2件、CLI/Web、再構築などの版別結果は[M42記録](development/m42.md)へ残しています。Test::Moreを使う配布試験全体と、未接続の警告などの制約は残ります。
 
 M40のstrictは`ad27873`、その後の改善は`1ebf848`に含まれる。改善前後の一般用途5入力では全体処理量が合計0.46%減、解析が2.36%減だった。[点検・改善計画・検証結果](development/m40-optimization.md)に、当時の実測と残る候補を保存している。
 
@@ -31,7 +33,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
-| 次の機能の提案 | [M28〜M42の長期実装計画案](post-m27-implementation-plan.md)。M28の例外処理は承認済み。長期計画は承認済み、数値仕様の拡張は計画内の別途判断事項 |
+| 次の機能の提案 | [M43以降の計画案](post-m42-implementation-plan.md)。仮想ファイルI/O、UTF-8、複数モジュールの順。M43は設計・試作済み、M44以降は未着手 |
 | Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
@@ -79,7 +81,8 @@ B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`
 | M37 | ユーザー承認後にmainの`f461de5`へコミット済み。[記録](development/m37.md) |
 | M39 | ABI48の数値処理改善を含め、mainの`8242558`へコミット済み。[記録](development/m39.md) |
 | M41 | ABI50を`6f2a25f`へコミット。原本の通常設定と代表的な警告を接続。Carp診断等の残る差はM42へ引継ぎ。[記録](development/m41.md) |
-| M42 | 追加修正と原本統合を実装・検証し、成果とコミットは承認済み。[記録](development/m42.md) |
+| M43 | 仮想I/Oの設計と独立したZ80命令試作を完了。成果確認待ち、未コミット。[記録](development/m43.md) |
+| M42 | 追加修正と原本統合を実装・検証し、mainの`ba475e0`へコミット済み。[記録](development/m42.md) |
 | M40 | ABI49でstrictとコンパイル時設定を実装・検証済み。成果とコミットは承認済み。[記録](development/m40.md) |
 | M38 | ユーザー承認後にmainの`08516bb`へコミット済み。[記録](development/m38.md) |
 | M36 | mainの`be2b4bd`へコミット済み。[記録](development/m36.md) |
