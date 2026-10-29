@@ -1,5 +1,7 @@
 # このプロジェクトで維持する決定
 
+- M50設計・試作完了: M49をmainの`2949f5c`へ通常コミットした。docs/m50-unicode-design.mdにPVの文字属性・バイト位置・混在変換・キー・原本utf8.pm/bytes.pm・Unicode表・I/O層を設計した。Perl5.44.0/Unicode17.0.0固定。Perlの拡張UTF-8とUnicode scalar検査を区別し、符号位置はIV_MAXまで。固定Perl調査21入力、Z80符号化/復号195実行・ROM文字特性検索186実行が成功、保存復帰2経路も符号化試作に含む。実行系には未接続、標準ABI59/image902d4005・CPU/ASM/装置不変更。D228、docs/development/m50.mdを参照。M49の直前候補279bb164で既存正規表現63件も成功。ユーザー承認のM53まで自律実施・各段階通常コミットを継続し、次はM51。push・履歴改変なし。以下は各時点の記録。
+
 - M49実装・検証: M48はmainの`c5b2a4c`へ通常コミット済み。ABI59/image902d4005、ROM93ページ、常駐8,156 B。read/seekの変換警告・暗黙close・最後の入力ハンドルの弱いID・local ARGV・引用内参照・暗黙$_の正規表現・IO後のメソッド検索を修正した。最終54件中53成功の1件は固定Perlでも失敗する試験入力を訂正して対象1件成功。既存DESTROY/確保失敗17件成功。原本Config::TinyのASCIIファイル統合は直前279bb164で882,878,948 T-state正常終了、stdout/stderr/結果媒体が固定Perl一致。最終6入力の総量はM48比17.80〜21.49%減。実ブラウザ113,155,029 T-state正常終了、標準/Web/別出力先image一致。既知差は13入力中11残存をdocs/m49-compatibility-inventory.mdへ記録。docs/development/m49.md、D227参照。CPU/ASM/装置不変更、生生成物build。ユーザーのM53までの自律実施・段階ごとの通常コミットの指示を維持し、M50の文字とバイトの設計・試作へ進む。push・履歴改変は行わない。以下は各時点の記録。
 
 - M48実装・検証: M47をmainの`382ed11`へ通常コミットした。仮想ファイルからのrequire/use、ARGV/diamond/eof()、DATAと読取り専用のWebソースをABI58へ接続。image7e5d53ac、ROM91ページ、常駐8,184 B。最終候補のモジュール8件・ARGV特殊表記3件・既存IO10件・低水準/表示8件成功。警告表示修正前の状態9件（保存復帰4、確保失敗2、全回収3）と、途中のDATA/ARGV比較は開発記録で区別する。CLI公開例295,883,785 T-state正常終了、出力と結果媒体が固定Perl一致。標準/Web/別出力先image一致。実ブラウザは仮想モジュールの読取り専用表示とソース追従まで確認し、全体実行はM49統合検証でも継続する。docs/development/m48.md、docs/m48-file-modules-argv.md、D226。通常コミット後M49へ進み、M53まで自律実施・段階ごとの通常コミットを継続する。CPU/ASM/装置不変更、生成物build、push/履歴改変なし。

@@ -1,0 +1,25 @@
+import fs from 'node:fs';import {spawnSync} from 'node:child_process';
+const cases={
+ source:'use utf8;my $s="éあ😀";print length($s),":",ord($s),":",utf8::is_utf8($s)?1:0;',
+ bytes:'my $s="éあ😀";print length($s),":",ord($s),":",utf8::is_utf8($s)?1:0;',
+ latin:'use utf8;my $s="é";print utf8::is_utf8($s)?1:0,":",length($s);',
+ mixed:'my $s=chr(233).chr(12354);print length($s),":",ord(substr($s,0,1)),":",ord(substr($s,1,1)),":",utf8::is_utf8($s)?1:0;',
+ positions:'use utf8;my $s="éあ😀";print index($s,"あ"),":",rindex($s,"😀"),":",ord(substr($s,-1));',
+ latin_chr:'my $s=chr(233);print utf8::is_utf8($s)?1:0,":",length($s);',
+ wide_chr:'my $s=chr(256);print utf8::is_utf8($s)?1:0,":",length($s);',
+ utf8_upgrade:'my $s=chr(233);print utf8::upgrade($s),":",length($s),":",ord($s);',
+ utf8_decode:'my $s=pack("H*","c3a9");print utf8::decode($s)?1:0,":",utf8::is_utf8($s)?1:0,":",length($s),":",ord($s);',
+ utf8_ascii:'my $s="abc";print utf8::decode($s)?1:0,":",utf8::is_utf8($s)?1:0;',
+ invalid_decode:'my $s=pack("H*","e380");print utf8::decode($s)?1:0,":",unpack("H*",$s),":",utf8::is_utf8($s)?1:0;',
+ high_chr:'my $s=chr(0x110000);print length($s),":",ord($s);',
+ surrogate:'my $s=chr(0xd800);print length($s),":",ord($s);',
+ hash_key:'my $b=chr(233);my $u=$b;utf8::upgrade($u);my %h; $h{$b}=1;$h{$u}=2;my @k=keys %h;print scalar(@k),":",$h{$b},":",utf8::is_utf8($k[0])?1:0;',
+ same_bytes_different_chars:'my $b=pack("H*","c480");my $u=chr(256);my %h; $h{$b}=1;$h{$u}=2;print scalar(keys %h),":",$h{$b},":",$h{$u},":",$b eq $u?1:0;',
+ ascii_source:'use utf8;my $s="abc";print utf8::is_utf8($s)?1:0;',
+ mixed_join:'my $s=join(":",chr(233),chr(256));print length($s),":";utf8::encode($s);print unpack("H*",$s);',
+ downgrade:'my $s=chr(256);print utf8::downgrade($s,1)?1:0,":",ord($s),":";eval{utf8::downgrade($s)};print length($@)>0?1:0;',
+ source_identifier:'use utf8;my $名前="値";print length($名前),":",ord($名前);',
+ encoding_not_normalizing:'use utf8;my $a="é";my $b="e\\x{301}";print length($a),":",length($b),":",$a eq $b?1:0;',
+ bytes_scope:'use utf8;my $s="あ";{use bytes;print length($s),":",ord($s),":"}print length($s),":",ord($s);',
+};
+const rows=[];for(const[name,code]of Object.entries(cases)){const p=spawnSync('build/m0/reference/perl-5.44.0/perl',['-Ibuild/m0/reference/perl-5.44.0/lib','-e',code]);if(p.status!==0)throw Error(name+': '+p.stderr);rows.push({name,code,status:p.status,stdout:p.stdout.toString(),stderr:p.stderr.toString()});}fs.mkdirSync('build/m50',{recursive:true});fs.writeFileSync('build/m50/reference.json',JSON.stringify(rows,null,2)+'\n');console.log(rows.map(r=>[r.name,r.stdout,r.stderr,r.status]));

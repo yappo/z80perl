@@ -1,5 +1,7 @@
 # 現在の実装と記録の入口
 
+M50の[文字とバイトの設計](m50-unicode-design.md)とZ80試作を完了しました。固定Perl調査21入力、符号化・復号195実行、Unicode表検索186実行の結果は[M50記録](development/m50.md)に区別して記載しています。標準の実行系への文字対応の接続はM51以降です。
+
 **M49でファイル処理の警告・寿命・原本Config::Tiny統合を検証しました。** ABI59/image `902d4005`、実ROM93ページ、常駐8,156バイト。版別結果と一般6入力の処理量比較は[M49記録](development/m49.md)、残る言語の差は[棚卸し](m49-compatibility-inventory.md)に記載しています。[承認済み計画](post-m42-implementation-plan.md)に従い、段階ごとに通常コミットしてM53まで進めます。
 
 M42では解析済みのGV保持・package別名後の動的検索・参照定数・診断差を修正しました。C::A::L・Carp・warnings・strictの無改変原本統合は正常終了し、stdout571バイトと空のstderrが固定Perlに一致しました。集中60件、全回収2件、CLI/Web、再構築などの版別結果は[M42記録](development/m42.md)へ残しています。Test::Moreを使う配布試験全体と、未接続の警告などの制約は残ります。
