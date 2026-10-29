@@ -97,9 +97,12 @@ regex37_match:
     EX DE,HL
     LD D,B
     LD E,C
-    CALL pv32_capture
+    CALL unicode51_capture
     JP C,match36_done
-    LD HL,P32_LEFT
+    LD A,(U51_FLAGS)
+    LD (R52_UTF8),A
+    LD (R52_UNICODE),A
+    LD HL,U51_RANGE
     LD DE,R36_SOURCE
     LD BC,12
     LDIR
@@ -115,7 +118,14 @@ regex37_match:
     LD DE,(R36_PROGRAM+2)
     CALL vec_get
     JP C,match36_done
-    LD DE,4
+    INC HL
+    LD A,(HL)
+    AND 32
+    LD B,A
+    LD A,(R52_UNICODE)
+    OR B
+    LD (R52_UNICODE),A
+    LD DE,3
     ADD HL,DE
     LD DE,R36_ROOT
     LD BC,8
@@ -246,8 +256,7 @@ match36_next_start:
     LD DE,(R36_SOURCE+10)
     SBC HL,DE
     JP NC,match36_done_ok
-    LD HL,RM36_START
-    CALL run32_inc_cell
+    CALL regex52_next_start
     JP C,match36_done
     JP match36_attempt
 match36_node_get:
@@ -763,6 +772,15 @@ match36_atom:
     LD A,(RM36_NODE)
     CP 3
     JR Z,match36_class
+    LD A,(RM36_NODE+1)
+    AND 1
+    JR Z,regex52_atom_plain
+    LD A,(RM36_NODE)
+    CP 1
+    JP Z,regex52_fold_literal
+    CP 20
+    JP Z,regex52_fold_literal
+regex52_atom_plain:
     CALL match36_character
     RET C
     OR A
@@ -779,6 +797,8 @@ match36_false:
     RET
 ; byte membership of literal / dot / predicate / range.
 match36_character:
+    JP regex52_character
+match36_character_byte:
     LD A,(RM36_NODE)
     CP 2
     JR Z,match36_dot
@@ -853,6 +873,11 @@ match36_range_high:
     JR C,match36_false
     JP match36_true
 match36_predicate:
+    CALL regex52_predicate
+    JR NZ,match36_predicate_invert
+    LD A,(R52_UNICODE)
+    OR A
+    JP NZ,match36_predicate_no
     LD A,(RM36_NODE+2)
     OR 32
     CP 100
@@ -891,10 +916,20 @@ match36_predicate_invert:
     XOR 1
     RET
 match36_word:
+    LD A,(R52_UNICODE)
+    OR A
+    JP NZ,regex52_word
+    LD A,(R52_WIDE)
+    OR A
+    JR NZ,match36_word_no
+    LD A,(R52_VALUE)
     CALL lexer32_is_word
     LD A,0
     ADC A,0
     OR A
+    RET
+match36_word_no:
+    XOR A
     RET
 match36_class:
     LD A,(RM36_NODE+2)
@@ -999,6 +1034,8 @@ match36_previous:
     POP AF
     RET
 match36_decrement:
+    JP regex52_decrement
+match36_decrement_byte:
     LD HL,(R36_POS)
     LD A,H
     OR L
@@ -1085,6 +1122,16 @@ match36_first_left:
     LD DE,(RM36_NODE+6)
     JR match36_first_next
 match36_first_literal:
+    LD A,(R52_UNICODE)
+    OR A
+    JR Z,regex52_first_byte
+    LD A,(RM36_NODE+1)
+    AND 1
+    JR NZ,match36_first_unknown
+regex52_first_byte:
+    LD A,(R52_UTF8)
+    OR A
+    JR NZ,match36_first_unknown
     LD A,1
     LD (RM36_FIRST),A
     LD A,(RM36_NODE+1)

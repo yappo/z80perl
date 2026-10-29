@@ -74,8 +74,11 @@ io46_seek_high:
     LD DE,(I46_IO+2)
     LD A,4
     CALL io46_operation
+    CALL NC,io52_clear_queue
     JP io46_boolean_result
 run46_binmode:
+    XOR A
+    LD (I52_EMPTY_LAYER),A
     CALL io46_begin
     RET C
     LD A,(X32_OP+16)
@@ -96,7 +99,11 @@ run46_binmode:
     JP Z,io46_bad_handle
     LD A,(X32_OP+16)
     CP 1
-    JR Z,io46_binmode_ready
+    JR NZ,io52_binmode_argument
+    XOR A
+    LD (I52_LAYER),A
+    JR io46_binmode_ready
+io52_binmode_argument:
     LD A,1
     CALL run32_string_arg
     RET C
@@ -108,26 +115,18 @@ run46_binmode:
     RET C
     CALL io46_contiguous
     RET C
+    CALL io52_layer
+    RET C
     LD HL,(IO46_POINTER)
     LD BC,(IO46_COUNT)
     LD A,B
     OR C
-    JR Z,io46_binmode_layer_done
-    LD A,B
-    OR A
-    JR NZ,io46_binmode_invalid
-    LD A,C
-    CP 4
-    JR NZ,io46_binmode_invalid
-    LD DE,io46_raw_text
-    LD B,4
-io46_binmode_match:
-    LD A,(DE)
-    CP (HL)
-    JR NZ,io46_binmode_invalid
-    INC HL
-    INC DE
-    DJNZ io46_binmode_match
+    JR NZ,io52_binmode_nonempty
+    LD A,1
+    LD (I52_EMPTY_LAYER),A
+io52_binmode_nonempty:
+    CALL io52_parse_current
+    JR C,io46_binmode_invalid
 io46_binmode_layer_done:
     CALL io46_release_buffer
     RET C
@@ -145,9 +144,15 @@ io46_binmode_ready:
     LD A,(HL)
     OR A
     JP Z,io46_bad_handle
+    LD A,(I52_EMPTY_LAYER)
+    OR A
+    JP NZ,io46_true
     LD DE,25
     ADD HL,DE
-    LD (HL),0
+    LD A,(I52_LAYER)
+    LD (HL),A
+    CALL io52_clear_queue
+    RET C
     JP io46_true
 io46_binmode_invalid:
     CALL io46_release_buffer

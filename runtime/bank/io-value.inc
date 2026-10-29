@@ -1,4 +1,4 @@
-; IO objects own a 576-byte BUF. Bytes 0..31 contain the M45 open
+; IO objects own a 640-byte BUF. Bytes 0..31 contain the M45 open
 ; description; byte 32 is the stream kind (0=file), byte 33 the layer,
 ; byte 34 retains an error from the byte stream until it is closed.
 ; No device handle or CPU address is retained. Releasing the final IO
@@ -20,7 +20,7 @@ io46_new:
     RET C
     PUSH DE
     PUSH HL
-    LD HL,576
+    LD HL,640
     LD DE,0
     CALL buf_new
     JR C,io46_new_failed
@@ -237,6 +237,8 @@ io46_open:
     CALL io47_reopen_record
     LD (IX+32),0
     LD (IX+34),0
+    LD A,(I52_LAYER)
+    LD (IX+33),A
     LD HL,(IO46_POINTER)
     LD BC,(IO46_COUNT)
     LD A,(IO46_MODE)

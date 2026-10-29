@@ -46,6 +46,8 @@ const groups=[
   ['module-files','io-data','module-data','io-argv','io-argv-warning'],
   ['io-close-warning','value-initialize'],
   ['unicode-codec','unicode-values','unicode-ops','unicode-property','unicode-lexer','module-trivia','unicode-strings','unicode-package','unicode-substr','unicode-index'],
+  ['unicode-regex','unicode-fold'],
+  ['unicode-io','unicode-io-warning'],
   ['unicode-prototype','unicode-core','unicode-diagnostics','unicode-module','unicode-symbols'],
 ];
 const entryNames=['fs45_mount','fs45_open','fs45_close','fs45_mkdir','fs45_read','fs45_write','fs45_seek','fs45_length','module32_register','module32_open','module32_close','machine32_boot','machine32_initialize','machine32_enter','machine32_source','machine32_compile','machine32_compile_finish','machine32_execute','machine32_restore','machine32_commit','machine32_close','unit32_drop_source','input32_unit','mm_init','mm_page_alloc','mm_page_free','mm_small_init','mm_small_alloc','mm_small_free',

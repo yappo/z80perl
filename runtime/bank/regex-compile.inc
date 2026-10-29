@@ -65,9 +65,17 @@ regex36_compile:
     EX DE,HL
     LD D,B
     LD E,C
-    CALL pv32_capture
+    CALL unicode51_capture
     JP C,regex36_compile_done
-    LD HL,P32_LEFT
+    LD A,(U51_FLAGS)
+    LD (R52_UTF8),A
+    OR A
+    JR Z,regex52_compile_range
+    LD A,(R36_FLAGS)
+    OR 32
+    LD (R36_FLAGS),A
+regex52_compile_range:
+    LD HL,U51_RANGE
     LD DE,R36_SOURCE
     LD BC,12
     LDIR
@@ -174,6 +182,8 @@ regex36_guard:
     RET NC
     JP mm_capacity
 regex36_raw:
+    JP regex52_raw
+regex36_raw_byte:
     LD HL,R36_SOURCE
     LD DE,R36_POS
     CALL format32_read
@@ -184,8 +194,7 @@ regex36_raw:
     LD A,(R36_CHAR)
     RET
 regex36_take:
-    LD HL,R36_POS
-    JP run32_inc_cell
+    JP regex52_take
 regex36_peek:
     CALL regex36_raw
     RET C
@@ -534,6 +543,8 @@ regex36_atom_eol:
     JR NZ,regex36_atom_emit
     LD C,5
 regex36_atom_emit:
+    JP regex52_atom_emit
+regex36_atom_emit_byte:
     PUSH BC
     CALL regex36_clear_node
     POP BC
@@ -553,6 +564,8 @@ regex36_escape:
     PUSH BC
     CALL regex36_take
     POP BC
+    XOR A
+    LD (R52_WIDE),A
     LD A,B
     CP 120
     JP Z,regex36_hex
@@ -794,8 +807,16 @@ regex36_class_item:
     CALL regex36_class_atom
     RET C
     LD A,(R36_NODE)
+    CP 20
+    JR Z,regex52_class_first
     CP 1
     JR NZ,regex36_class_link
+regex52_class_first:
+    PUSH DE
+    PUSH HL
+    CALL regex52_class_start
+    POP HL
+    POP DE
     LD A,(R36_NODE+2)
     LD (R36_CLASS_BYTE),A
     PUSH DE
@@ -812,8 +833,17 @@ regex36_class_item:
     CALL regex36_class_atom
     JP C,regex36_pop_error
     LD A,(R36_NODE)
+    CP 20
+    JR Z,regex52_class_last
     CP 1
     JR NZ,regex36_class_bad_range
+regex52_class_last:
+    CALL regex52_class_range
+    JP C,regex36_pop_error
+    POP HL
+    POP DE
+    JP regex36_class_link
+; Old byte range construction is retained as a historical local path.
     LD A,(R36_NODE+2)
     LD B,A
     LD A,(R36_CLASS_BYTE)
@@ -906,6 +936,8 @@ regex36_class_escape:
 regex36_class_escape_check:
     CP 1
     RET Z
+    CP 20
+    RET Z
     CP 16
     RET Z
     JP regex36_syntax
@@ -926,6 +958,8 @@ R36_HEX_VALUE EQU 0xC030
 R36_HEX_BRACE EQU 0xC031
 R36_HEX_COUNT EQU 0xC032
 regex36_hex:
+    JP regex52_hex
+regex36_hex_byte:
     XOR A
     LD (R36_HEX_VALUE),A
     LD (R36_HEX_BRACE),A

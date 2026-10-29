@@ -1,4 +1,4 @@
-; SV byte3: bit0 position defined, bit1 previous global match was empty.
+; SV byte3: bit0 position defined, bit2 previous global match was empty; bit1 is UTF8.
 ; SV +28: u32 byte offset. Scalar copies do not inherit either attribute.
 ; The ordinary capture state remains dynamically scoped and independent.
 regex37_prepare:
@@ -30,7 +30,7 @@ regex37_prepare:
     AND 8
     RET Z
     LD A,B
-    AND 2
+    AND 4
     LD (R37_SKIP),A
     LD HL,R37_GPOS
     LD DE,R37_FROM
@@ -75,7 +75,7 @@ regex37_advance:
     OR C
     LD A,0
     JR NZ,regex37_nonempty
-    LD A,2
+    LD A,4
 regex37_nonempty:
     LD (R37_SKIP),A
     OR 1
@@ -87,7 +87,10 @@ regex37_nonempty:
     RET C
     LD DE,3
     ADD HL,DE
-    LD (HL),B
+    LD A,(HL)
+    AND 2
+    OR B
+    LD (HL),A
     LD DE,25
     ADD HL,DE
     EX DE,HL
@@ -110,7 +113,9 @@ regex37_clear_position:
     RET C
     LD DE,3
     ADD HL,DE
-    LD (HL),0
+    LD A,(HL)
+    AND 2
+    LD (HL),A
     XOR A
     RET
 

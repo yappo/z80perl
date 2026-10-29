@@ -92,6 +92,8 @@ regexlex36_scan:
     CP 64
     JP Z,quote32_variable
 regexlex36_take:
+    CP 128
+    JP NC,regex52_source_character
     CALL source32_take
     JP C,parser32_failed
     LD (CC32_LEX_CHAR),A
@@ -330,3 +332,8 @@ regexlex36_number_next:
 regexlex36_number_done:
     XOR A
     RET
+
+regex52_source_character:
+    CALL unicode51_literal_source
+    JP C,parser32_failed
+    JP regexlex36_scan

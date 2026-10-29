@@ -62,15 +62,20 @@ io48_readline_prepared:
     LD (R47_COUNT),HL
     LD (R47_COUNT+2),HL
 io47_record_next:
+    CALL io52_layer
+    RET C
     LD HL,X32_EXTRA
     CALL sv32_clear_owner
     RET C
     CALL io47_builder_init
     RET C
+    LD HL,0
+    LD (I52_CHAR_COUNT),HL
+    LD (I52_CHAR_COUNT+2),HL
     XOR A
     LD (R47_PARAGRAPH),A
 io47_record_byte:
-    CALL io47_getbyte
+    CALL io52_getbyte
     JR C,io47_record_end
     LD (R47_BYTE),A
     LD A,(R47_MODE)
@@ -90,6 +95,12 @@ io47_record_byte:
 io47_record_keep:
     CALL io47_builder_put
     RET C
+    LD A,(I52_END)
+    OR A
+    JR Z,io47_record_byte
+    LD HL,I52_CHAR_COUNT
+    CALL run32_inc_cell
+    RET C
     LD A,(R47_MODE)
     OR A
     JR Z,io47_record_byte
@@ -103,12 +114,12 @@ io47_record_keep:
     JR Z,io47_record_byte
     JR io47_record_ready
 io47_record_fixed:
-    LD HL,(R47_LENGTH)
+    LD HL,(I52_CHAR_COUNT)
     LD BC,(R47_LIMIT)
     OR A
     SBC HL,BC
     JR NZ,io47_record_byte
-    LD HL,(R47_LENGTH+2)
+    LD HL,(I52_CHAR_COUNT+2)
     LD BC,(R47_LIMIT+2)
     SBC HL,BC
     JR NZ,io47_record_byte
@@ -128,22 +139,12 @@ io47_paragraph_clear:
     LD (R47_PARAGRAPH),A
     JR io47_record_byte
 io47_paragraph_skip:
-    CALL io47_getbyte
+    CALL io52_getbyte
     JR C,io47_record_ready
     CP 10
     JR Z,io47_paragraph_skip
-    ; One byte of lookahead remains in the owned buffer.
-    CALL io47_pointer
+    CALL io52_unget
     RET C
-    LD DE,40
-    ADD HL,DE
-    LD E,(HL)
-    INC HL
-    LD D,(HL)
-    DEC DE
-    LD (HL),D
-    DEC HL
-    LD (HL),E
     JR io47_record_ready
 io47_record_end:
     LD A,B
@@ -168,6 +169,8 @@ io47_record_end:
     JR NZ,io47_record_eof
 io47_record_ready:
     CALL io47_builder_finish
+    RET C
+    CALL io52_record_attribute
     RET C
     CALL io47_pointer
     RET C
@@ -244,7 +247,7 @@ io47_separator:
     RET C
     LD (X32_LEFT),HL
     LD (X32_LEFT+2),DE
-    CALL sv32_view
+    CALL io52_separator
     LD DE,8
     ADD HL,DE
     LD DE,R47_SEPARATOR

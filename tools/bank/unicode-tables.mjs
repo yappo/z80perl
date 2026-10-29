@@ -1,3 +1,4 @@
+import {casefoldTable} from '../m52/casefold.mjs';
 import {properties} from '../m50/properties.mjs';
 import {createHash} from 'node:crypto';
 export function unicodeTables(firstPage){
@@ -10,6 +11,11 @@ export function unicodeTables(firstPage){
   for(let i=0;i<count;i++)pages.push({id:page+i,bytes:Array.from({length:4096},(_,j)=>bytes[i*4096+j]??255)});
   page+=count;total+=bytes.length;
  }
+ const fold=casefoldTable(),foldPages=Math.ceil(fold.bytes.length/4096);
+ constants.push(`U52_FOLD_PAGE EQU ${page}`,`U52_FOLD_COUNT EQU ${fold.count}`);
+ tables.Case_Fold={firstPage:page,records:fold.count,bytes:fold.bytes.length,sha256:createHash('sha256').update(fold.bytes).digest('hex')};
+ for(let i=0;i<foldPages;i++)pages.push({id:page+i,bytes:Array.from({length:4096},(_,j)=>fold.bytes[i*4096+j]??255)});
+ page+=foldPages;total+=fold.bytes.length;
  if(page>65536)throw Error('Unicode ROM overflow');
  return {constants, pages, metadata:{perl:data.perl,unicode:data.unicode,firstPage,pageCount:page-firstPage,bytes:total,tables}};
 }

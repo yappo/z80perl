@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-M51でUnicodeの値・基本演算・識別子・原本utf8.pm/bytes.pmへの接続を実装しました。ABI60/image `2c94197c`です。[開発記録](development/m51.md)に版別の試験結果、一般6入力の処理量、残る診断差を記載しています。正規表現とI/Oの文字対応はM52へ続きます。
+M52でUnicode正規表現とUTF-8のファイル入出力を接続しました。ABI61/image `7d039dcf`です。[開発記録](development/m52.md)に版別の試験結果、保存復帰、残る文字クラス・診断の差を記載しています。Config::TinyとC::A::Lを組み合わせるM53の統合確認へ続きます。
 
 **M49でファイル処理の警告・寿命・原本Config::Tiny統合を検証しました。** ABI59/image `902d4005`、実ROM93ページ、常駐8,156バイト。版別結果と一般6入力の処理量比較は[M49記録](development/m49.md)、残る言語の差は[棚卸し](m49-compatibility-inventory.md)に記載しています。[承認済み計画](post-m42-implementation-plan.md)に従い、段階ごとに通常コミットしてM53まで進めます。
 

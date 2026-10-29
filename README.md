@@ -2,7 +2,7 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-M51でUnicodeの値・基本演算・識別子・原本utf8.pm/bytes.pmへの接続を実装しました。ABI60/image `2c94197c`です。[開発記録](docs/development/m51.md)に版別の試験結果、一般6入力の処理量、残る診断差を記載しています。正規表現とI/Oの文字対応はM52へ続きます。
+M52でUnicode正規表現とUTF-8のファイル入出力を接続しました。ABI61/image `7d039dcf`です。[開発記録](docs/development/m52.md)に版別の試験結果、保存復帰、残る文字クラス・診断の差を記載しています。Config::TinyとC::A::Lを組み合わせるM53の統合確認へ続きます。
 
 **M49でファイル処理の警告と寿命、原本Config::Tinyとの統合を検証しました。** ABI59です。[開発記録](docs/development/m49.md)に結果と処理量の比較、[互換性棚卸し](docs/m49-compatibility-inventory.md)に残る差を記載しています。M50〜M53で文字対応と複数モジュールの実用例へ進みます。
 

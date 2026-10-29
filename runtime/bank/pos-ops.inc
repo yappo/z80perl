@@ -63,6 +63,8 @@ pos37_read:
     LDIR
     LD HL,(L32_VIEW)
     CALL sv32_payload_id
+    LD (PS37_TARGET),HL
+    LD (PS37_TARGET+2),DE
     CALL sv32_view
     RET C
     LD DE,3
@@ -73,6 +75,12 @@ pos37_read:
     LD DE,25
     ADD HL,DE
     CALL named32_read_id
+    LD (U51_TARGET),HL
+    LD (U51_TARGET+2),DE
+    LD HL,(PS37_TARGET)
+    LD DE,(PS37_TARGET+2)
+    CALL unicode51_charpos
+    RET C
     CALL n39_from_u32
     CALL n39_make
     RET C
@@ -130,7 +138,9 @@ pos37_write:
     RET C
     LD DE,3
     ADD HL,DE
-    LD (HL),0
+    LD A,(HL)
+    AND 2
+    LD (HL),A
     XOR A
     RET
 pos37_write_defined:
@@ -147,11 +157,9 @@ pos37_write_defined:
     RET C
     PUSH DE
     PUSH HL
-    CALL pv32_capture
-    LD HL,P32_LEFT+8
-    LD DE,PS37_LENGTH
-    LD BC,4
-    LDIR
+    CALL unicode51_length
+    LD (PS37_LENGTH),HL
+    LD (PS37_LENGTH+2),DE
     POP HL
     POP DE
     CALL sv32_release
@@ -187,13 +195,26 @@ pos37_positive:
     LD BC,4
     LDIR
 pos37_store:
+    LD HL,PS37_NUMBER
+    LD DE,U51_TARGET
+    LD BC,4
+    LDIR
+    LD HL,(PS37_TARGET)
+    LD DE,(PS37_TARGET+2)
+    CALL unicode51_offset
+    RET C
+    LD (PS37_NUMBER),HL
+    LD (PS37_NUMBER+2),DE
     LD HL,(PS37_TARGET)
     LD DE,(PS37_TARGET+2)
     CALL sv32_view
     RET C
     LD DE,3
     ADD HL,DE
-    LD (HL),1
+    LD A,(HL)
+    AND 2
+    OR 1
+    LD (HL),A
     LD DE,25
     ADD HL,DE
     EX DE,HL

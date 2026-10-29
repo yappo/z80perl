@@ -173,6 +173,12 @@ regex37_offsets_next:
     AND E
     INC A
     JR Z,regex37_offset_absent
+    LD (U51_TARGET),HL
+    LD (U51_TARGET+2),DE
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    CALL unicode51_charpos
+    RET C
     CALL n39_from_u32
     CALL n39_make
     RET C

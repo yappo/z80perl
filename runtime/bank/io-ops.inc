@@ -379,6 +379,7 @@ run46_open:
     PUSH AF
     CALL io46_release_buffer
     POP AF
+    CALL NC,io52_clear_queue
     JP io46_boolean_result
 run46_close:
     CALL io46_one_handle
@@ -404,9 +405,7 @@ run46_tell:
     JR Z,io46_tell_closed
     CALL io47_touch
     RET C
-    CALL io47_logical_position
-    JP C,io46_file_error
-    JP io46_return_count
+    JP io52_tell
 io46_tell_closed:
     LD A,9
     JP io46_file_error
@@ -417,6 +416,11 @@ run46_eof:
     CALL io46_one_handle
     RET C
     JP Z,io46_eof_closed
+    CALL io52_pending
+    RET C
+    OR A
+    LD HL,0
+    JP NZ,io46_eof_result
     CALL io47_stream_eof
     RET C
     OR A
@@ -569,41 +573,8 @@ io46_mode_read:
     OR E
     LD E,A
 io46_mode_layer:
-    CALL io46_mode_space
-    LD A,B
-    OR C
-    JR Z,io46_mode_ready
-    LD A,B
-    OR A
-    JR NZ,io46_mode_raw_length
-    LD A,C
-    CP 4
-    JR C,io46_bad_mode
-io46_mode_raw_length:
-    PUSH DE
-    LD DE,io46_raw_text
-    PUSH BC
-    LD B,4
-io46_mode_raw:
-    LD A,(DE)
-    CP (HL)
-    JR NZ,io46_mode_raw_bad
-    INC HL
-    INC DE
-    DJNZ io46_mode_raw
-    POP BC
-    POP DE
-    DEC BC
-    DEC BC
-    DEC BC
-    DEC BC
-    LD A,B
-    CP 255
-    JR Z,io46_bad_mode
-    CALL io46_mode_space
-    LD A,B
-    OR C
-    JR NZ,io46_bad_mode
+    CALL io52_parse_layers
+    RET C
 io46_mode_ready:
     LD A,E
     OR A

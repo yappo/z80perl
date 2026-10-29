@@ -1,5 +1,7 @@
 # このプロジェクトで維持する決定
 
+- M52実装・検証完了: M51をmainの`9df0f92`へコミットして着手。ABI61/image7d039dcf、ROM118ページ、常駐8,156 B。Unicode正規表現・case folding・文字位置とUTF-8のread/readline/print/binmodeを接続。途中版の状態10件、a1693a0cの境界等6件・IO12件・既存回帰18件、最終版の空binmode2件が成功し、合算や最終全件再実行とはしない。文字クラスの複数文字fold・非Unicode出力警告・不正UTF8属性付き値の継続の3差を再現して記録。標準/Web/別出力先image一致。docs/development/m52.md、D230参照。CPU/ASM/装置不変更。ユーザー承認に従い通常コミット後、原本Config::TinyとC::A::LによるM53統合を続ける。生成物build、push/履歴改変なし。
+
 - M51実装・検証完了: M50をmainの`9d516d2`へコミットして着手。ABI60/image2c94197c、実ROM107ページ、常駐8,156 B。Unicode値・文字操作・識別子・原本utf8.pm/bytes.pm・必要時CORE CV生成を接続。途中52件中51成功の1件はCORE再定義のprototype警告差として明記し、機能試験を分離して4件成功。最終関連19件、クラス名2件、B8 substr16件等の版別結果をdocs/development/m51.mdへ記載。標準/Web/別出力先image一致。中間版の一般6入力は初期M51比23.17〜29.29%減だがM49比22.08〜34.92%増。CPU/ASM/装置不変更、生成物build。ユーザーのM53まで自律実施・段階ごとの通常コミットを継続し、M51を通常コミット後M52へ進む。push/履歴改変なし。以下は各時点の記録。
 
 - M50設計・試作完了: M49をmainの`2949f5c`へ通常コミットした。docs/m50-unicode-design.mdにPVの文字属性・バイト位置・混在変換・キー・原本utf8.pm/bytes.pm・Unicode表・I/O層を設計した。Perl5.44.0/Unicode17.0.0固定。Perlの拡張UTF-8とUnicode scalar検査を区別し、符号位置はIV_MAXまで。固定Perl調査21入力、Z80符号化/復号195実行・ROM文字特性検索186実行が成功、保存復帰2経路も符号化試作に含む。実行系には未接続、標準ABI59/image902d4005・CPU/ASM/装置不変更。D228、docs/development/m50.mdを参照。M49の直前候補279bb164で既存正規表現63件も成功。ユーザー承認のM53まで自律実施・各段階通常コミットを継続し、次はM51。push・履歴改変なし。以下は各時点の記録。

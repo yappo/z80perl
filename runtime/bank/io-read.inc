@@ -22,7 +22,7 @@ run46_read:
     RET C
     LD (X32_RIGHT),HL
     LD (X32_RIGHT+2),DE
-    CALL io46_range
+    CALL io52_read_prepare
     RET C
     LD A,2
     CALL run32_string_arg
@@ -46,15 +46,15 @@ run46_read:
     JP C,io46_file_error
     OR A
     JR Z,io46_read_offset
-    LD BC,(I46_RANGE+8)
+    LD BC,(I52_OLD_LENGTH)
     EX DE,HL
     PUSH HL
-    LD HL,(I46_RANGE+8)
+    LD HL,(I52_OLD_LENGTH)
     OR A
     SBC HL,DE
     EX DE,HL
     POP BC
-    LD HL,(I46_RANGE+10)
+    LD HL,(I52_OLD_LENGTH+2)
     SBC HL,BC
     EX DE,HL
     JP C,io46_offset_error
@@ -62,6 +62,8 @@ io46_read_offset:
     LD (I46_OFFSET),HL
     LD (I46_OFFSET+2),DE
 io46_read_size:
+    CALL io52_read_needed
+    JP NZ,io52_read
     CALL io47_pointer
     RET C
     LD DE,32

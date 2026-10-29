@@ -44,6 +44,13 @@ io47_print_got_handle:
     CALL io47_print_pin
     RET C
 io47_print_io_ready:
+    LD HL,(WP52_PV)
+    LD DE,(WP52_PV+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP NZ,io52_print_resume_value
     LD HL,(I46_IO)
     LD DE,(I46_IO+2)
     CALL sv32_view
@@ -82,8 +89,15 @@ io46_print_next:
 io46_print_arg:
     LD A,1
     LD (IO46_SYSTEM),A
+    LD A,1
+    LD (WP52_PHASE),A
     CALL io47_print_between
     JP C,io46_boolean_result
+    OR A
+    RET NZ
+io52_after_separator:
+    XOR A
+    LD (WP52_PHASE),A
     LD HL,X32_RIGHT
     CALL sv32_clear_owner
     RET C
@@ -109,8 +123,12 @@ io46_print_arg:
     LD (X32_RIGHT+2),DE
     CALL io47_print_pv
     JP C,io46_boolean_result
+    OR A
+    RET NZ
     JR io46_print_advance
 io47_print_pv:
+    JP io52_print_pv
+io47_print_pv_bytes:
     LD A,1
     LD (IO46_SYSTEM),A
     CALL io46_range
@@ -187,9 +205,13 @@ io47_print_delimiter:
 io47_print_finish:
     LD A,1
     LD (IO46_SYSTEM),A
+    LD A,2
+    LD (WP52_PHASE),A
     LD A,92
     CALL io47_print_separator
     JP C,io46_boolean_result
+    OR A
+    RET NZ
     JP io46_true
 io47_print_separator:
     PUSH AF
@@ -266,8 +288,11 @@ io47_print_transfer_done:
     RET
 io47_print_restore_frame:
     LD A,(HK32_ROW+11)
+    CP 10
+    JR Z,io52_print_restore_io
     CP 3
     JR NZ,io47_print_transfer_done
+io52_print_restore_io:
     LD HL,(HK32_ROW+24)
     LD DE,(HK32_ROW+26)
     LD (WP47_IO),HL
