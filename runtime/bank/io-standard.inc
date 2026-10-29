@@ -33,7 +33,9 @@ io47_initialize:
     LD (I47_BOOT_KIND),A
     LD HL,io47_stderr_key
     LD BC,7
-    JP io47_install
+    CALL io47_install
+    RET C
+    JP io48_install_argv
 io47_install:
     CALL io47_global
     RET C
@@ -54,6 +56,10 @@ io47_install:
     ADD HL,DE
     LD A,(I47_BOOT_KIND)
     LD (HL),2
+    OR A
+    JR NZ,io48_install_active
+    LD (HL),0
+io48_install_active:
     CP 1
     JR NZ,io47_install_output
     LD (HL),1
@@ -398,11 +404,30 @@ io47_touch:
 io47_stream_eof:
     CALL io47_pointer
     RET C
+    PUSH HL
+    LD DE,8
+    ADD HL,DE
+    LD A,(HL)
+    POP HL
+    OR A
+    JR NZ,io48_eof_open
+    LD HL,1
+    LD A,1
+    OR A
+    RET
+io48_eof_open:
     LD DE,32
     ADD HL,DE
     LD A,(HL)
     OR A
     RET Z
+    CP 4
+    JR NZ,io48_eof_standard
+    XOR A
+    RET
+io48_eof_standard:
+    CP 5
+    JP Z,io48_forward_eof
     CP 1
     LD HL,1
     LD A,1
@@ -444,6 +469,8 @@ io47_output_global:
 ; close defaults to select(), whereas tell/bare eof use the last IO.
 io47_default_handle:
     LD A,(X32_OP)
+    CP 151
+    JP Z,io48_default_argv
     CP 144
     JR NZ,io47_default_last
     XOR A

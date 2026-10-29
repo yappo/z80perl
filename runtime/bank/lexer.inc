@@ -411,7 +411,9 @@ lexer32_keyword_ordinary:
     CP TOK_QRSTART
     JP Z,regexlex36_keyword
     CP 253
-    JP Z,module32_source_end
+    JP Z,module48_source_data
+    CP 252
+    JP Z,module48_source_data
     CP 255
     JP Z,lexer32_unsupported
     CP TOK_Q
@@ -794,7 +796,7 @@ lexer32_keywords:
     DB 3,TOK_END,"END"
     DB 7,TOK_REQUIRE,"require"
     DB 7,253,"__END__"
-    DB 8,255,"__DATA__"
+    DB 8,252,"__DATA__"
     DB 5,TOK_BLESS,"bless"
     DB 6,TOK_CALLER,"caller"
     DB 7,TOK_PACKAGE,"package"
@@ -867,6 +869,9 @@ lexer32_operator:
     OR A
     JR Z,lexer47_not_angle
     CALL source32_take
+    CALL source32_peek
+    CP 60
+    JP Z,lexer48_safe_diamond
     LD A,TOK_ANGLEOPEN
     JP lexer32_emit
 lexer47_not_angle:

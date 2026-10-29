@@ -43,7 +43,12 @@ io47_reconcile:
     ; the same buffer, so ordinary read must drain it before the port.
     LD A,(IX+32)
     OR A
-    RET NZ
+    JR Z,io48_reconcile_position
+    CP 4
+    JR Z,io48_reconcile_position
+    XOR A
+    RET
+io48_reconcile_position:
     LD L,(IX+42)
     LD H,(IX+43)
     LD C,(IX+40)
@@ -109,6 +114,13 @@ io47_store_buffer_copy:
 io47_getbyte:
     CALL io47_pointer
     RET C
+    PUSH HL
+    LD DE,32
+    ADD HL,DE
+    LD A,(HL)
+    CP 5
+    POP HL
+    JP Z,io48_forward_byte
     PUSH HL
     LD DE,40
     ADD HL,DE
@@ -183,6 +195,13 @@ io47_pointer:
 io47_logical_position:
     CALL io47_pointer
     RET C
+    PUSH HL
+    LD DE,32
+    ADD HL,DE
+    LD A,(HL)
+    CP 5
+    POP HL
+    JP Z,io48_forward_position
     LD DE,32
     ADD HL,DE
     LD DE,8
@@ -218,6 +237,9 @@ io47_pipe_position:
     SCF
     RET
 io47_stream_dispatch:
+    LD A,(IX+32)
+    CP 4
+    JP Z,io48_data_dispatch
     LD A,(IO46_FUNCTION)
     OR A
     JP Z,io46_open

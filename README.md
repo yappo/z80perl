@@ -2,7 +2,7 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M47まで実装・検証しました。** readline・`<$fh>`・`<STDIN>`、区切り文字と行番号、selectと標準ハンドルをZ80へ接続しました。ABI57です。[対応範囲](docs/m47-record-streams.md)と[開発記録](docs/development/m47.md)を参照してください。Webの「標準入力から行を読み、ファイルへ保存」サンプルには媒体と入力データも付属します。
+**M48で、仮想ファイルからのモジュール読込み、ARGV、DATAを接続しました。** ABI58です。[対応範囲](docs/m48-file-modules-argv.md)と[開発記録](docs/development/m48.md)を参照してください。Webの「仮想ファイルからモジュールを読み、複数ファイルを処理」サンプルには、2つの.pmと入力ファイルを入れた媒体が付属します。
 
 **M42の追加修正を実装・検証しました。** ABI54で、C::A::L・Carp・warnings・strictの無改変原本を含む統合入力が固定Perlと全文一致し、正常終了しました。[対応範囲](docs/m42-remaining-symbols.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。追加分はmainの`ba475e0`へコミット済みです。次の段階として[仮想ファイルI/Oの設計と試作](docs/m43-virtual-io-design.md)を行いました。[M43以降の計画案](docs/post-m42-implementation-plan.md)も参照してください。
 
@@ -61,7 +61,7 @@ node tools/bank/cli.mjs examples/m26/modules.pl \
 
 Webの「モジュールからアクセサを生成」は、2クラスから自作の生成モジュールをuseし、importがgetter/setterとコンストラクタを登録する例である。公開入力とCLIの再現方法は[M27統合記録](docs/development/m27.md)を参照。C::A::L原本の実行成功とは区別し、[原本に残る課題と後続案](docs/m27-cpan-gap.md)を別に記録している。
 
-媒体は `--storage build/media.bin`、実行用標準入力は `--stdin build/input.bin` で設定します。`--storage-readonly` は書込みを禁止し、`--storage-out build/result.bin` は停止時の媒体を明示的に書き出します。Webでは「仮想ストレージ・標準入力」を開いて設定します。Perlの基本ファイル操作に対応します。行入力・標準ハンドルは次のM47です。
+媒体は `--storage build/media.bin`、実行用標準入力は `--stdin build/input.bin` で設定します。`--storage-readonly` は書込みを禁止し、`--storage-out build/result.bin` は停止時の媒体を明示的に書き出します。Webでは「仮想ストレージ・標準入力」を開いて設定します。Perlの基本ファイル操作、行入力・標準ハンドル、ARGVの通常ファイル走査に対応します。@INCの各候補は登録済みソースを先に調べ、なければ仮想媒体からZ80が読み込みます。ホストの任意のファイルを実行中に探索する方式ではありません。
 
 ## 試験と記録
 

@@ -147,13 +147,17 @@ diagnostic32_suffix:
     RET C
     JP diagnostic32_finish
 diagnostic32_suffix_only:
+    CALL diagnostic48_source_suffix
+    RET C
+    JP diagnostic32_period
+diagnostic48_source_suffix:
     LD HL,(X32_DIAG_LINE)
     LD DE,(X32_DIAG_LINE+2)
     LD A,H
     OR L
     OR D
     OR E
-    JR Z,diagnostic32_period
+    RET Z
     LD HL,diagnostic32_at
     CALL diagnostic32_text
     LD HL,(X32_DIAG_NAME)
@@ -173,6 +177,7 @@ diagnostic32_line:
     LD HL,diagnostic32_line_text
     CALL diagnostic32_text
     CALL diagnostic32_decimal
+    RET
 diagnostic32_period:
     LD HL,diagnostic32_end
     CALL diagnostic32_text

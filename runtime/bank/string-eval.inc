@@ -583,7 +583,8 @@ eval38_drop_source:
     CALL unit32_view
     LD DE,40
     ADD HL,DE
-    BIT 1,(HL)
+    LD A,(HL)
+    AND 6
     POP HL
     POP DE
     RET NZ

@@ -123,6 +123,9 @@ io46_tell_closed:
     LD A,9
     JP io46_file_error
 run46_eof:
+    LD A,(X32_OP+2)
+    AND 16
+    JP NZ,io48_eof_argv
     CALL io46_one_handle
     RET C
     JP Z,io46_eof_closed

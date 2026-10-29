@@ -23,6 +23,7 @@ symbolref32_lookup:
     LD (SR32_NAME+2),DE
     CALL stash32_runtime_symbol
     JP C,symbolref32_failed
+symbolref32_normalize:
     LD A,128
     CALL namespace32_name
     JP C,symbolref32_failed

@@ -128,7 +128,7 @@ module38_enter_child:
     JP C,module32_drive_fail
     LD DE,40
     ADD HL,DE
-    LD (HL),1
+    SET 0,(HL)
 module38_compile_child:
     CALL machine32_compile_new
     JP C,module32_drive_fail
@@ -247,6 +247,9 @@ module32_drive_fail:
     LD (ML32_ERROR),A
     LD (ML32_CAUSE),A
     LD (M32_ERROR),A
+    LD HL,ML32_RESULT
+    CALL sv32_clear_owner
+    JP C,module32_drive_catch_failed
     CALL hook32_module_completed
     JP C,module32_drive_catch_failed
     OR A

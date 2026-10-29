@@ -14,3 +14,9 @@ test('source identity survives module-first ordering, duplicate filenames and re
   assert.equal(sourceLocation({input,phase:1,compiler:{unit:5,line:9},activeOp:{unit:7,line:2}},sources).line,9);
   assert.equal(sourceLocation({input,phase:3,activeOp:{unit:99,line:1}},sources),null);
 });
+
+test('virtual module source follows its retained compile unit without an input index',()=>{
+  const generated={unit:9,name:'lib/A.pm',origin:'file',text:'package A;\n1;',length:13};
+  const result={phase:3,input:{sources:[],associations:[]},activeOp:{unit:9,line:2},generatedSource:generated};
+  assert.deepEqual(sourceLocation(result,[]),{sourceIndex:null,unit:9,name:'lib/A.pm',generated,line:2,kind:'実行'});
+});

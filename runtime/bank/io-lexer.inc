@@ -35,6 +35,17 @@ lexer46_print_yes:
     RET
 
 CC47_WORD_FOLLOW EQU 0xC9ED
+lexer48_safe_diamond:
+    CALL source32_take
+    CALL source32_take
+    CP 62
+    JP NZ,lexer32_unsupported
+    CALL source32_take
+    CP 62
+    JP NZ,lexer32_unsupported
+    LD A,TOK_SAFEDIAMOND
+    JP lexer32_emit
+
 lexer47_handle_parenthesis:
     LD A,(CC47_WORD_FOLLOW)
     CP 40

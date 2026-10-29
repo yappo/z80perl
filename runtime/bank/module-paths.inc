@@ -217,7 +217,11 @@ module32_path_exists:
     LD (H32_KEY+2),DE
     LD HL,(ML32_CATALOG)
     LD DE,(ML32_CATALOG+2)
-    JP hv32_exists
+    CALL hv32_exists
+    RET C
+    OR A
+    RET NZ
+    JP module48_exists
 ; A filename starting '/', './' or '../' bypasses @INC. Other names search
 ; each string directory in order. No path normalization or host lookup.
 module32_find_path:

@@ -255,6 +255,7 @@ io46_message_ready:
 io46_message_end:
     CALL diagnostic32_suffix_only
     RET C
+io48_message_after_suffix:
     LD A,(EX32_CAPTURE)
     OR A
     CALL NZ,exception32_end_message

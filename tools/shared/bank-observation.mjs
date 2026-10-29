@@ -128,9 +128,9 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
   const selectedId=focus?.unit??unitId??activeOp?.unit??roots.M32_UNIT;
   const sourceUnitId=(machine.phase===1||machine.phase===2)?roots.M32_UNIT:activeOp?.unit;
   const generatedSource=sourceUnitId?attempt(()=>{
-    const unit=record('U32',sourceUnitId);if(!unit||!(unit.bytes[40]&2))return null;
+    const unit=record('U32',sourceUnitId);if(!unit||!(unit.bytes[40]&6))return null;
     const name=buffer(u32(unit.bytes,28)),data=buffer(u32(unit.bytes,24),0,65536);
-    return name&&data?{unit:sourceUnitId,name:text(name.bytes),text:text(data.bytes),length:data.length,truncated:data.truncated}:null;
+    return name&&data?{unit:sourceUnitId,origin:unit.bytes[40]&4?'file':'eval',name:text(name.bytes),text:text(data.bytes),length:data.length,truncated:data.truncated}:null;
   }):null;
   const selectedRecord=initialized&&selectedId?record('U32',selectedId):null;
   const modulePage=initialized&&s.M32_MODULE_PAGE!==undefined?u16(resident(s.M32_MODULE_PAGE,2)):0;

@@ -627,6 +627,8 @@ exception32_format_runtime:
 ; Called before a module loader formats or destroys the failed child.
 exception32_module_message:
     LD A,(M32_ERROR)
+    CP MM_E_MODULE_RELOAD
+    JP Z,exception48_reload_message
     CALL exception32_language_error
     JR NZ,exception32_module_uncaught
     LD HL,(EX32_VALUE)
@@ -1024,6 +1026,45 @@ exception32_false_rethrow:
     JP exception32_end_message
 exception32_false_text:
     DB " did not return a true value",0
+
+; The failed %INC entry belongs to the current require, before a child
+; machine is entered. Preserve its name while mapping the execution page.
+exception48_reload_message:
+    CALL module32_map
+    LD HL,(ML32_FRAME)
+    LD DE,(ML32_FRAME+2)
+    CALL sv32_retain
+    RET C
+    LD (EX32_SAVED),HL
+    LD (EX32_SAVED+2),DE
+    LD HL,(M32_EXECUTION)
+    LD DE,(M32_EXECUTION+2)
+    CALL exec32_view
+    RET C
+    CALL diagnostic32_location
+    RET C
+    CALL exception32_begin_message
+    RET C
+    XOR A
+    LD (S32_PORT),A
+    LD HL,exception48_reload_text
+    CALL exception32_text
+    LD HL,(EX32_SAVED)
+    LD DE,(EX32_SAVED+2)
+    CALL scalar32_print
+    RET C
+    LD HL,EX32_SAVED
+    CALL sv32_clear_owner
+    RET C
+    LD HL,exception48_reload_suffix
+    CALL exception32_text
+    CALL diagnostic32_suffix_only
+    RET C
+    JP exception32_end_message
+exception48_reload_text:
+    DB "Attempt to reload ",0
+exception48_reload_suffix:
+    DB " aborted.",10,"Compilation failed in require",0
 
 exception32_propagate_failed:
     ; G_EVAL|G_KEEPERR: keep $@ from the outer die, discard the method's

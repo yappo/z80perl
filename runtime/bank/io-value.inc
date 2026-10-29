@@ -54,6 +54,23 @@ io46_new_failed:
     POP AF
     RET
 io46_release:
+    LD DE,20
+    ADD HL,DE
+    CALL glob35_take_id
+    CALL unit32_release_buffer
+    RET C
+    LD HL,(V32_DROPPING)
+    LD DE,(V32_DROPPING+2)
+    CALL sv32_raw_view
+    RET C
+    LD DE,12
+    ADD HL,DE
+    CALL sv32_clear_owner
+    RET C
+    LD HL,(V32_DROPPING)
+    LD DE,(V32_DROPPING+2)
+    CALL sv32_raw_view
+    RET C
     LD DE,8
     ADD HL,DE
     CALL glob35_take_id
@@ -65,6 +82,7 @@ io46_release:
 ; BC/DE:HL results are those of M45. Preserve IX/IY and windows 5/D.
 ; Pointers may not name windows 5/D. No Perl callbacks occur here.
 io46_operation:
+    CALL io48_operation_target
     LD (IO46_FUNCTION),A
     LD (IO46_ID),HL
     LD (IO46_ID+2),DE
@@ -212,6 +230,10 @@ io46_dispatch:
     SCF
     RET
 io46_open:
+    CALL io48_drop_data
+    RET C
+    CALL io48_drop_parent
+    RET C
     CALL io47_reopen_record
     LD (IX+32),0
     LD (IX+34),0
@@ -224,6 +246,12 @@ io46_seek:
     LD DE,(IO46_POSITION+2)
     JP fs45_seek
 io46_close:
+    CALL io48_drop_data
+    RET C
+    CALL io48_drop_parent
+    RET C
+    CALL io48_close_flags
+    RET C
     CALL io47_reset_record
     CALL fs45_close
     RET C

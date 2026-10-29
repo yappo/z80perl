@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**M47の行読込みと標準ストリームを実装・検証しました。** ABI57/image `a1ea7f30`、実ROM88ページ、常駐8,184バイト。readline、$/、$.、select、標準ハンドル、出力区切り、引数省略を接続しました。比較・保存復帰・回収・CLI/Webの版別結果は[M47記録](development/m47.md)に記載しています。[承認済み計画](post-m42-implementation-plan.md)に従い、段階ごとに通常コミットしてM53まで進めます。
+**M48で仮想ファイルからのモジュール読込み、ARGV、DATAを接続しました。** ABI58/image `7e5d53ac`、実ROM91ページ、常駐8,184バイト。比較・保存復帰・回収・CLI/Webの版別結果は[M48記録](development/m48.md)に記載しています。[承認済み計画](post-m42-implementation-plan.md)に従い、段階ごとに通常コミットしてM53まで進めます。
 
 M42では解析済みのGV保持・package別名後の動的検索・参照定数・診断差を修正しました。C::A::L・Carp・warnings・strictの無改変原本統合は正常終了し、stdout571バイトと空のstderrが固定Perlに一致しました。集中60件、全回収2件、CLI/Web、再構築などの版別結果は[M42記録](development/m42.md)へ残しています。Test::Moreを使う配布試験全体と、未接続の警告などの制約は残ります。
 
@@ -33,7 +33,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
-| 次の機能の計画 | [M43〜M53の承認済み計画](post-m42-implementation-plan.md)。仮想ファイルI/O、UTF-8、複数モジュールの順。M46の基本IOを完了し、M47の行入力・標準ストリームへ進む |
+| 次の機能の計画 | [M43〜M53の承認済み計画](post-m42-implementation-plan.md)。M49でファイル機能の統合と既知差を点検し、文字対応と複数モジュールの実用例へ進む |
 | Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
@@ -60,7 +60,8 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 値・名前 | undef、可変scalar、64ビットIV/UV・binary64 NV、共有中のPVはコピーを保持、ASCII。my・ourと非strictのglobal、package・修飾名・__PACKAGE__ | [M39](m39-numbers-versions.md)、[M8](m8-expressions.md)、[M9](m9-ownership.md)、[M23](m23-packages.md) |
 | シンボル・動的な退避 | `*{式}=CODE参照`、名前付きスロットの独立性、`local $x/@a/%h`と`local @_`、ハッシュ要素のlocal、括弧付き複数指定 | [M24](m24-symbols-local.md) |
 | オブジェクト | bless、再bless、クラス／オブジェクトのメソッド、文字列のメソッド名、caller。同一packageの別表記は最初の登録名を共有。継承・共通メソッドはM34、AUTOLOAD・DESTROYはM35で追加 | [M25](m25-objects-caller.md) |
-| モジュール | 名前付き原本の事前登録、require/use/import、@INC/%INC、POD・__END__。読込み中・import中の保存復帰 | [M26](m26-modules.md) |
+| モジュール | 原本の事前登録と仮想ファイルからの読込み、require/use/import、@INC/%INC、POD・DATA。読込み中・import中の保存復帰 | [M48](m48-file-modules-argv.md)、[M26](m26-modules.md) |
+| ファイルと標準入出力 | 基本ファイル操作、readline、$/・$.、標準ハンドル、select、ARGV、`<>`・`<<>>`、DATA | [M46](m46-file-io.md)、[M47](m47-record-streams.md)、[M48](m48-file-modules-argv.md) |
 | 算術・式 | 複数変数の四則、通常の小数除算、暗黙の数値変換、比較、短絡、三項、代入・増減 | [M39](m39-numbers-versions.md)、[M13](m13-expressions.md) |
 | 出力・文字列 | print、warn、die、連結、変数展開、q/qq/qwの対応済み区切り | [M6](m6-diagnostics.md)、[M10](m10-strings.md)、[M14](m14-arrays.md) |
 | 制御 | if/elsif/else、while/until、foreach、last/next/redo、修飾子、裸ブロック | [M16](m16-loops.md) |

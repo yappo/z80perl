@@ -38,6 +38,24 @@ semantic32_selectio_empty:
     CALL semantic32_setup
     JP semantic32_leaf
 
+semantic32_readline_empty:
+    CALL semantic32_none
+    LD A,151
+    CALL semantic32_setup
+    JP semantic32_leaf
+semantic32_readline_safe:
+    CALL semantic32_none
+    LD A,151
+    JR semantic48_flagged_empty
+semantic32_eof_argv:
+    CALL semantic32_none
+    LD A,148
+semantic48_flagged_empty:
+    CALL semantic32_setup
+    LD A,16
+    LD (CC32_NODE+2),A
+    JP semantic32_leaf
+
 ; Called for a loop condition before constructing its branch. A single
 ; READLINE assigns $_; direct scalar assignment tests defined, not truth.
 semantic47_loop_condition:

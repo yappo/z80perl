@@ -141,6 +141,8 @@ module32_open_inner:
     LD (ML32_NAME+2),DE
     LD (H32_KEY),HL
     LD (H32_KEY+2),DE
+    XOR A
+    LD (ML48_FROM_FILE),A
     LD HL,(ML32_CATALOG)
     LD DE,(ML32_CATALOG+2)
     CALL hv32_get
@@ -149,7 +151,7 @@ module32_open_inner:
     OR L
     OR D
     OR E
-    JR Z,module32_missing
+    JR Z,module48_open_medium
     CALL sv32_view
     JR C,module32_open_done
     CALL sv32_payload_id
@@ -161,6 +163,7 @@ module32_open_inner:
     JR C,module32_open_done
     LD (ML32_SOURCE),HL
     LD (ML32_SOURCE+2),DE
+module48_open_unit:
     CALL unit32_new
     JR C,module32_open_done
     LD (M32_UNIT),HL
@@ -173,6 +176,14 @@ module32_open_inner:
     LD HL,ML32_SOURCE
     LD BC,8
     LDIR
+    ; Preserve the file bytes for the debugger and for compiled CVs.
+    LD HL,(M32_UNIT)
+    LD DE,(M32_UNIT+2)
+    CALL unit32_view
+    LD DE,40
+    ADD HL,DE
+    LD A,(ML48_FROM_FILE)
+    LD (HL),A
     LD HL,0
     LD (ML32_SOURCE),HL
     LD (ML32_SOURCE+2),HL
@@ -180,6 +191,10 @@ module32_open_inner:
     LD (ML32_NAME+2),HL
     XOR A
     RET
+module48_open_medium:
+    CALL module48_load_source
+    JR C,module32_open_done
+    JR module48_open_unit
 module32_missing:
     LD A,MM_E_MODULE_MISSING
     SCF

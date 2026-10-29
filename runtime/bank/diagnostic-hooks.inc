@@ -300,6 +300,8 @@ hook32_last:
     RET C
     CALL io47_print_restore_frame
     RET C
+    CALL io48_restore_warning
+    RET C
     CALL alast42_restore_warning
     RET C
     CALL warning42_restore
@@ -376,6 +378,8 @@ hook32_restore_op:
     RET
 hook32_warn_return:
     LD A,(HK32_ROW+11)
+    CP 7
+    JP Z,io48_hook_resume
     CP HK32_CONT_IO
     JP Z,io46_hook_resume
     CP 4

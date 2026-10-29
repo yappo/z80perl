@@ -18,14 +18,30 @@ R47_COUNT EQU 0xCE34
 run47_readline:
     CALL io46_one_handle
     RET C
-    CALL io46_require_read
-    JP C,io46_file_error
-    LD HL,(I46_IO)
-    LD DE,(I46_IO+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,io46_bad_handle
     CALL sv32_retain
     RET C
     LD (X32_RECORD_TEMP),HL
     LD (X32_RECORD_TEMP+2),DE
+    XOR A
+    LD (AR48_PHASE),A
+    CALL io48_argv_prepare
+    RET C
+    CP 2
+    RET Z
+    OR A
+    JP Z,io47_readline_error_return
+io48_readline_prepared:
+    LD HL,(I46_IO)
+    LD DE,(I46_IO+2)
+    CALL io46_require_read
+    JP C,io46_file_error
+    LD HL,(I46_IO)
+    LD DE,(I46_IO+2)
     LD A,1
     CALL io47_root_set
     RET C
@@ -178,6 +194,15 @@ io47_line_done:
     XOR A
     RET
 io47_record_eof:
+    LD A,1
+    LD (AR48_PHASE),A
+    CALL io48_argv_next
+    RET C
+    CP 2
+    RET Z
+io48_record_advanced:
+    OR A
+    JP NZ,io47_record_next
     LD HL,X32_EXTRA
     CALL sv32_clear_owner
     RET C

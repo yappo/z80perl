@@ -1,5 +1,7 @@
 # このプロジェクトで維持する決定
 
+- M48実装・検証: M47をmainの`382ed11`へ通常コミットした。仮想ファイルからのrequire/use、ARGV/diamond/eof()、DATAと読取り専用のWebソースをABI58へ接続。image7e5d53ac、ROM91ページ、常駐8,184 B。最終候補のモジュール8件・ARGV特殊表記3件・既存IO10件・低水準/表示8件成功。警告表示修正前の状態9件（保存復帰4、確保失敗2、全回収3）と、途中のDATA/ARGV比較は開発記録で区別する。CLI公開例295,883,785 T-state正常終了、出力と結果媒体が固定Perl一致。標準/Web/別出力先image一致。実ブラウザは仮想モジュールの読取り専用表示とソース追従まで確認し、全体実行はM49統合検証でも継続する。docs/development/m48.md、docs/m48-file-modules-argv.md、D226。通常コミット後M49へ進み、M53まで自律実施・段階ごとの通常コミットを継続する。CPU/ASM/装置不変更、生成物build、push/履歴改変なし。
+
 - M47実装・検証完了: M46をmainの`8e7aa05`へ通常コミットした。readline、$/、$.、select、標準IO、出力区切り、引数省略をABI57へ接続。最終image a1ea7f30、ROM88ページ、常駐8,184 B。直前候補の言語24件、local復元修正候補の関連13件・状態9件（保存復帰4、確保失敗3、全回収2）が成功。引数省略と再open時行番号を加えた最終候補の関連4件・低水準6件成功。候補や重複を合算しない。CLI152,849,183 T-state、実ブラウザ152,799,097 T-state、stdout/stderrとCLI結果ファイルが固定Perl一致。標準/Web/別出力先image一致。docs/development/m47.md、docs/m47-record-streams.md、D225。M53までの自律進行と段階ごとの通常コミットの承認は継続し、M47コミット後M48へ進む。CPU/ASM/装置不変更、生成物build、push/履歴改変なし。
 
 - M46実装・検証完了: M45をmainの`20126cd`へ通常コミットした。GLOB/IOの所有関係、6種open、close/read/print/seek/tell/eof/rawをZ80へ接続。ABI56/image f0c5b82b、実ROM83ページ、常駐8,158 B。直前候補の言語29件と既存print警告9件成功。終了処理・エラー保持修正後の最終候補では関連言語8件、IO/保存復帰/資源15件、既存DESTROY5件、全回収2件成功。異なる候補や重複を合算しない。CLI公開例67,174,478 T-state、実ブラウザ67,167,952 T-stateでstdout36 Bと結果4 Bが固定Perl一致、stderr空。標準/Web/別出力先image一致。暗黙close警告とIO数値変換警告、終了費用はM49へ明記。記録docs/development/m46.md、契約docs/m46-file-io.md、理由D224。ユーザーの自律進行指示に従って通常コミット後M47へ進む。CPU/ASM不変更、生成物build、push/履歴改変なし。
