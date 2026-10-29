@@ -2,9 +2,9 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-M52でUnicode正規表現とUTF-8のファイル入出力を接続しました。ABI61/image `7d039dcf`です。[開発記録](docs/development/m52.md)に版別の試験結果、保存復帰、残る文字クラス・診断の差を記載しています。Config::TinyとC::A::Lを組み合わせるM53の統合確認へ続きます。
+M53まで実装し、原本のConfig::Tiny 2.30とClass::Accessor::Lite 0.08（C::A::L）を使って、日本語の設定ファイルを読み、変更し、保存して読み直す例を動かしました。ABI61/image `14606e44`。全出力と結果ファイルがPerl 5.44.0に一致し、保存復帰と読取り専用媒体の失敗も確認しています。[利用例](examples/m53/README.md)、[開発記録と残る制約](docs/development/m53.md)を参照してください。Webサンプルにも追加しましたが、実ブラウザでの確認は途中実行までです。
 
-**M49でファイル処理の警告と寿命、原本Config::Tinyとの統合を検証しました。** ABI59です。[開発記録](docs/development/m49.md)に結果と処理量の比較、[互換性棚卸し](docs/m49-compatibility-inventory.md)に残る差を記載しています。M50〜M53で文字対応と複数モジュールの実用例へ進みます。
+**M49でファイル処理の警告と寿命、原本Config::Tinyとの統合を検証しました。** ABI59です。[開発記録](docs/development/m49.md)に結果と処理量の比較、[互換性棚卸し](docs/m49-compatibility-inventory.md)に残る差を記載しています。当時のASCIIファイル統合と、M50以降の文字対応の結果を区別して記録しています。
 
 **M42の追加修正を実装・検証しました。** ABI54で、C::A::L・Carp・warnings・strictの無改変原本を含む統合入力が固定Perlと全文一致し、正常終了しました。[対応範囲](docs/m42-remaining-symbols.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。追加分はmainの`ba475e0`へコミット済みです。次の段階として[仮想ファイルI/Oの設計と試作](docs/m43-virtual-io-design.md)を行いました。[M43以降の計画案](docs/post-m42-implementation-plan.md)も参照してください。
 

@@ -1,8 +1,8 @@
 # 現在の実装と記録の入口
 
-M52でUnicode正規表現とUTF-8のファイル入出力を接続しました。ABI61/image `7d039dcf`です。[開発記録](development/m52.md)に版別の試験結果、保存復帰、残る文字クラス・診断の差を記載しています。Config::TinyとC::A::Lを組み合わせるM53の統合確認へ続きます。
+M53の原本モジュール統合まで実装・検証しました。ABI61/image `14606e44`、実ROM118ページ、常駐8,156バイト。Config::TinyとC::A::Lを組み合わせた日本語設定の読書きで、全出力・媒体内ファイルが固定Perlに一致し、保存復帰と読取り専用の失敗経路も確認しました。[M53記録](development/m53.md)に検証の内訳、処理量、Webで確認した範囲、残る差を記載しています。
 
-**M49でファイル処理の警告・寿命・原本Config::Tiny統合を検証しました。** ABI59/image `902d4005`、実ROM93ページ、常駐8,156バイト。版別結果と一般6入力の処理量比較は[M49記録](development/m49.md)、残る言語の差は[棚卸し](m49-compatibility-inventory.md)に記載しています。[承認済み計画](post-m42-implementation-plan.md)に従い、段階ごとに通常コミットしてM53まで進めます。
+**M49でファイル処理の警告・寿命・原本Config::Tiny統合を検証しました。** ABI59/image `902d4005`、実ROM93ページ、常駐8,156バイト。版別結果と一般6入力の処理量比較は[M49記録](development/m49.md)、残る言語の差は[棚卸し](m49-compatibility-inventory.md)に記載しています。[承認済み計画](post-m42-implementation-plan.md)に従い、段階ごとの通常コミットでM53まで進めました。
 
 M42では解析済みのGV保持・package別名後の動的検索・参照定数・診断差を修正しました。C::A::L・Carp・warnings・strictの無改変原本統合は正常終了し、stdout571バイトと空のstderrが固定Perlに一致しました。集中60件、全回収2件、CLI/Web、再構築などの版別結果は[M42記録](development/m42.md)へ残しています。Test::Moreを使う配布試験全体と、未接続の警告などの制約は残ります。
 
@@ -30,12 +30,12 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 |---|---|
 | M40後のコード点検と速度改善 | [点検と改善記録](development/m40-optimization.md)。今回の変更・実測・制約と、次に見直すデータ構造 |
 | 追加改善の当初計画と終了判断 | [B8計画](b8-tenfold-plan.md)。区間ごとの予算、pad・sort等の根拠、追加実験を記録。冒頭に最新の終了方針を記載 |
-| 今回の実装・検証・残る制約 | [M41実施記録](development/m41.md) / [M40実施記録](development/m40.md) / [M39実施記録](development/m39.md) / [M38実施記録](development/m38.md) / [M37実施記録](development/m37.md) / [M36実施記録](development/m36.md) / [M35実施記録](development/m35.md) / [M34実施記録](development/m34.md) / [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
+| 以前の実装・検証・残る制約 | [M41実施記録](development/m41.md) / [M40実施記録](development/m40.md) / [M39実施記録](development/m39.md) / [M38実施記録](development/m38.md) / [M37実施記録](development/m37.md) / [M36実施記録](development/m36.md) / [M35実施記録](development/m35.md) / [M34実施記録](development/m34.md) / [M33実施記録](development/m33.md) / [M32実施記録](development/m32.md) / [M31実施記録](development/m31.md) / [M30実施記録](development/m30.md) / [M29実施記録](development/m29.md) / [M28実施記録](development/m28.md) / [M27統合記録](development/m27.md) / [M26実施記録](development/m26.md) / [B8完了レポート](development/b8-completion.md) / [B6の起動・観測契約](memory-bank-b6.md) |
 | 対応する言語 | 下の対応表と[M24契約](m24-symbols-local.md)、[M23契約](m23-packages.md)、[M22契約](m22-lists.md)、[総点検後の修正契約](review-corrections.md) |
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
-| 次の機能の計画 | [M43〜M53の承認済み計画](post-m42-implementation-plan.md)。M49の統合と既知差の点検を経て、M50〜M53の文字対応と複数モジュールの実用例へ進む |
+| 次の機能の計画 | [M43〜M53の承認済み計画](post-m42-implementation-plan.md)。M53まで実施済み。以降の段階はまだ開始していない |
 | Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
@@ -45,6 +45,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 | 分野 | 現在の対応 | 詳細 |
 |---|---|---|
+| Unicodeと文字入出力 | 文字属性、文字単位のlength/substr/index等、Unicode識別子・キー、正規表現の文字境界・対応特性、UTF-8のread/readline/print | [M51](m51-unicode-values.md)、[M52](m52-unicode-regex-io.md) |
 | M41で追加した仕組み | warnings原本、警告マスク・スコープ・eval・caller、代表的な警告とFATAL・フック。未知カテゴリのCarp経路はM42の無改変原本統合で確認済み | [M41契約](m41-warnings.md) |
 | M40で追加した仕組み | strict原本、`$^H`・`%^H`、スコープ・eval・require・callerの設定、use VERSIONのstrict/feature設定 | [M40契約](m40-lexical-hints.md) |
 | M39で追加した仕組み | 64ビットIV/UV・binary64 NV、数値変換、広いビット演算、バージョン指定とversionオブジェクト | [M39契約](m39-numbers-versions.md) |
@@ -59,7 +60,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 診断・呼出元 | callerの深さ・11項目、`__FILE__`・`__LINE__`、`$SIG{__WARN__}`・`$SIG{__DIE__}`、空のdieのPROPAGATE | [M30契約](m30-diagnostics.md) |
 | 実行時期 | BEGIN・UNITCHECK・CHECK・INIT・END、一般のno/unimport | [M29契約](m29-phases.md) |
 | 例外 | ブロックeval、$@、dieの捕捉・再送出、参照例外、localとモジュール境界からの復帰 | [M28契約](m28-exceptions.md) |
-| 値・名前 | undef、可変scalar、64ビットIV/UV・binary64 NV、共有中のPVはコピーを保持、ASCII。my・ourと非strictのglobal、package・修飾名・__PACKAGE__ | [M39](m39-numbers-versions.md)、[M8](m8-expressions.md)、[M9](m9-ownership.md)、[M23](m23-packages.md) |
+| 値・名前 | undef、可変scalar、64ビットIV/UV・binary64 NV、共有中のPVはコピーを保持、バイト文字列とUTF-8属性付き文字列。my・ourと非strictのglobal、package・修飾名・__PACKAGE__ | [M39](m39-numbers-versions.md)、[M8](m8-expressions.md)、[M9](m9-ownership.md)、[M23](m23-packages.md) |
 | シンボル・動的な退避 | `*{式}=CODE参照`、名前付きスロットの独立性、`local $x/@a/%h`と`local @_`、ハッシュ要素のlocal、括弧付き複数指定 | [M24](m24-symbols-local.md) |
 | オブジェクト | bless、再bless、クラス／オブジェクトのメソッド、文字列のメソッド名、caller。同一packageの別表記は最初の登録名を共有。継承・共通メソッドはM34、AUTOLOAD・DESTROYはM35で追加 | [M25](m25-objects-caller.md) |
 | モジュール | 原本の事前登録と仮想ファイルからの読込み、require/use/import、@INC/%INC、POD・DATA。読込み中・import中の保存復帰 | [M48](m48-file-modules-argv.md)、[M26](m26-modules.md) |
@@ -73,7 +74,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | list演算 | map/grep、安定なsort。平坦なカンマ列は要素数に比例してMARKを消費しない。捨てる代入先、混合my、末尾カンマ | [M20](m20-list-operators.md)、[M22](m22-lists.md) |
 | 定数 | 対応式のZ80上の畳み込み、空プロトタイプの定数sub、属性を区別したコピー、中間領域の再利用 | [定数契約](constant-folding.md) |
 
-全Perl構文を受理するという意味ではない。UTF-8・高度な正規表現構文・循環GC・OSのファイル操作は未対応。M41の警告設定は接続済みだが、全警告の発生箇所は揃っていない。M40では固定strict.pm原本のimport/unimportを実行できる。C::A::Lの到達点は[M40の記録](development/m40.md)、Carpの最新の到達点は[M42の記録](development/m42.md)を参照。原本を加工した試作を原本の実行実績と数えない。
+全Perl構文を受理するという意味ではない。Unicodeの基本演算とUTF-8の仮想ファイル入出力は対応済み。文字クラスの複数文字fold、不正な内部UTF-8の警告・継続、非Unicode出力時の一部警告、高度な正規表現構文、Unicodeの一部pack/unpack等には未対応がある。循環GCとホストOSのファイル操作は未対応。M41の警告設定は接続済みだが、全警告の発生箇所は揃っていない。M40では固定strict.pm原本のimport/unimportを実行できる。C::A::L・Carpの原本統合は[M42の記録](development/m42.md)を参照。原本を加工した試作を原本の実行実績と数えない。
 
 ## 現在の進行
 
@@ -81,6 +82,13 @@ B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
+| M53 | 原本Config::TinyとC::A::Lによる日本語設定・保存復帰・読取り専用・一般6入力を検証。Web全体実行は未確認。[記録](development/m53.md) |
+| M52 | Unicode正規表現とUTF-8入出力。533a8e5へコミット済み。[記録](development/m52.md) |
+| M51 | Unicodeの値・基本演算と原本utf8/bytes。9df0f92へコミット済み。[記録](development/m51.md) |
+| M50 | Unicode設計とZ80命令試作。9d516d2へコミット済み。[記録](development/m50.md) |
+| M49 | ファイル診断と原本Config::TinyのASCII統合。2949f5cへコミット済み。[記録](development/m49.md) |
+| M48 | 仮想ファイルのモジュール・ARGV・DATA。c5b2a4cへコミット済み。[記録](development/m48.md) |
+| M47 | 行入力・標準ストリーム。382ed11へコミット済み。[記録](development/m47.md) |
 | M37 | ユーザー承認後にmainの`f461de5`へコミット済み。[記録](development/m37.md) |
 | M39 | ABI48の数値処理改善を含め、mainの`8242558`へコミット済み。[記録](development/m39.md) |
 | M41 | ABI50を`6f2a25f`へコミット。原本の通常設定と代表的な警告を接続。Carp診断等の残る差はM42へ引継ぎ。[記録](development/m41.md) |

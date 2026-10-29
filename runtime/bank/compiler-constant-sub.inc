@@ -162,6 +162,9 @@ fold32_visible_cached:
     OR E
     RET NZ
     LD (FN32_CACHE+24),A
+    ; No visible definition: discard the extended prototype-presence flags too.
+    ; Otherwise a preceding definition can constrain an unknown/forward call.
+    LD (FN32_CACHE+62),A
     RET
 
 ; Recognize ENTER, (CONST DISCARD)+, LEAVE before tail context conversion.
