@@ -4,6 +4,7 @@ const number=n=>Number.isFinite(n)?n.toLocaleString():'—',hex=(n,width=4)=>Num
 const el=(tag,value,className)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(className)e.className=className;return e;};
 const worker=new Worker('./worker.js',{type:'module'}),encoder=new TextEncoder(),decoder=new TextDecoder();
 let followCurrentOp=false,lastFollowedOp=null,lastFollowedSource=null,generatedSource=null;
+let storageBytes=new Uint8Array(),stdinBytes=new Uint8Array();
 let metadata,ready=false,result=null,status='loading',job=0,selected=0,selectedOp=null,view={},recordUrl=null,sources=[{name:'case.pl',bytes:encoder.encode('print "hello Z80\\n";')}];
 const states={loading:'準備中',ready:'実行できます',running:'実行中',paused:'一時停止',normal:'正常終了',abnormal:'異常終了',timeout:'実行上限',stopped:'停止',error:'エラー','machine-fault':'機械エラー','halt-without-exit':'終了通知なしのHALT'};
 const phases=['入力を準備','解析中','解析完了','OP実行中','単位の実行完了'];
@@ -27,13 +28,15 @@ function controls(){
   $('save').disabled=active||!result?.snapshot.available;
   $('export').disabled=!result;$('raw-read').disabled=!result;
   $('restore-file').disabled=!ready||active;
+  for(const id of ['storage-file','storage-readonly','stdin-file','devices-clear'])$(id).disabled=locked;
+  $('storage-export').disabled=active||!result;
   for(const id of ['sample','source-select','source-name','source-kind','source-add','source-remove','source-files','ram-pages','max-tstates'])$(id).disabled=locked;
   $('source').readOnly=locked||!!generatedSource;
   if(generatedSource)for(const id of ['source-name','source-kind','source-remove'])$(id).disabled=true;
   $('source-remove').disabled||=sources.length<2;
   text('status',states[status]??status);$('status-dot').className='status-dot '+status;
   text('status-detail',result?`${phases[result.phase]??'待機'} · ${number(result.tstates)} T-state`:ready?'image の検証が完了しました':'image を検証しています');
-  text('snapshot-note',result?.snapshot.available?'この命令境界から機械を保存・復帰できます。RAM・入力位置・CPUを含みます。':result?.snapshot.reason??'永続保存は割り込みが無効な命令境界のみです。');
+  text('snapshot-note',result?.snapshot.available?'この命令境界から機械を保存・復帰できます。RAM・CPU・媒体・標準入力を含みます。':result?.snapshot.reason??'永続保存は割り込みが無効な命令境界のみです。');
   text('control-note',paused?'再開すると同じ機械の実行を続けます。電源リセットはCPUと入力位置を先頭へ戻します。':'「解析まで」で各入力のOPを確認できます。実行上限と搭載RAMは起動前に変更できます。');
 }
 function gutter(){
@@ -68,6 +71,13 @@ function sourceEditor(generated=null){
 }
 function sourceInfo(){text('source-size',`${generatedSource?'生成ソース（読取り専用）'+(generatedSource.truncated?'・表示は先頭64 KiBまで':'')+' · ':''}${number(generatedSource?.length??sources[selected].bytes.length)} bytes · 全 ${number(sources.reduce((n,s)=>n+s.bytes.length,0))} bytes / ${sources.length} 入力`);gutter();controls();}
 function invalidate(){followCurrentOp=false;lastFollowedOp=null;lastFollowedSource=null;result=null;status='ready';selectedOp=null;view={};clearError();render();}
+for(const id of ['storage-file','stdin-file'])$(id).addEventListener('change',async()=>{
+  const file=$(id).files[0];if(!file)return;
+  try{const bytes=new Uint8Array(await file.arrayBuffer());if(id==='storage-file')storageBytes=bytes;else stdinBytes=bytes;invalidate();}catch(error){showError(error.message);}$(id).value='';
+});
+$('storage-readonly').addEventListener('change',invalidate);
+$('devices-clear').addEventListener('click',()=>{storageBytes=new Uint8Array();stdinBytes=new Uint8Array();$('storage-readonly').checked=false;invalidate();});
+$('storage-export').addEventListener('click',()=>post('storage-export'));
 $('source').addEventListener('input',()=>{sources[selected].bytes=encoder.encode($('source').value);invalidate();sourceInfo();});
 $('source').addEventListener('scroll',gutter);
 $('source-kind').addEventListener('change',()=>{sources[selected].kind=$('source-kind').value;invalidate();sourceInfo();});
@@ -84,7 +94,7 @@ function execute(mode){
   if(status==='paused'||status==='ready'&&result){post('resume',{mode,view});status='running';controls();return;}
   const maxTstates=Number($('max-tstates').value),ramPages=Number($('ram-pages').value);
   if(!Number.isSafeInteger(maxTstates)||maxTstates<1||!Number.isInteger(ramPages)||ramPages<17||ramPages>32768){showError('実行上限は正の安全な整数、RAMは17〜32768ページにしてください。');return;}
-  result=null;selectedOp=null;view={};job++;status='running';controls();post('new',{sources,ramPages,maxTstates,mode});
+  result=null;selectedOp=null;view={};job++;status='running';controls();post('new',{sources,ramPages,maxTstates,mode,storageBytes,stdinBytes,storageReadOnly:$('storage-readonly').checked});
 }
 for(const [id,mode] of [['run','run'],['compile','compile'],['step','op'],['tstate','tstate'],['boundary','boundary']])$(id).addEventListener('click',()=>execute(mode));
 for(const id of ['pause','stop','reset'])$(id).addEventListener('click',()=>{clearError();post(id);});
@@ -122,6 +132,7 @@ function renderTree(){
 }
 function render(){
   controls();const r=result;
+  text('device-state',`媒体 ${number(r?.storage?.capacity??storageBytes.length)} bytes · 位置 ${number(r?.storage?.address??0)} · エラー ${r?.storage?.error??0} / 標準入力 ${number(r?.stdin?.position??0)} / ${number(r?.stdin?.length??stdinBytes.length)} bytes`);
   text('stdout',r?.stdout??'');text('stderr',r?.stderr??'');text('stdout-count',number(r?.stdoutBytes.length??0)+' bytes');text('stderr-count',number(r?.stderrBytes.length??0)+' bytes');
   text('exit-status','終了通知 '+(r?.exitCode??'—'));text('tstates',number(r?.tstates??0));text('pc',hex(r?.registers.pc));text('sp',hex(r?.registers.sp));text('current-op',r?.execution?.currentOp?'#'+r.execution.currentOp:'—');text('phase-label',r?phases[r.phase]??r.phase:'待機');
   text('pc-symbol',r?`CPU ${hex(r.pc.address)} → 物理 ${hex(r.pc.page)}:${hex(r.pc.offset,3)} · ${r.pc.symbol??'シンボルなし'}${r.pc.displacement?' +'+hex(r.pc.displacement):''}`:'');
@@ -171,7 +182,8 @@ worker.onmessage=({data})=>{
     for(const [key,name] of [['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ'],['packages','package と our'],['symbols','CODE登録とlocal'],['objects','オブジェクトとメソッド'],['modules','複数モジュールとimport'],['accessors','モジュールからアクセサを生成'],['exceptions','例外を捕捉して継続'],['phases','初期化から終了まで'],['diagnostics','呼出元と診断フック'],['basicSyntax','for・do・スライス・範囲・繰り返し'],['bytes','ビット演算とバイト列'],['symbolForwarding','シンボル表と関数への転送'],['inheritance','継承と共通メソッド'],['autoloadDestroy','AUTOLOADとDESTROY'],['regex','正規表現と捕捉'],['stringMatching','置換・分割・連続照合'],['dynamicCode','文字列evalと動的コード'],['numbers','64ビット数値とバージョン'],['strict','strictとコンパイル時の設定'],['warnings','warningsと警告制御'],['runtime','参照・乱数・エラー状態・引数表示']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
   if(data.job!==job)return;
   if(data.type==='snapshot'){result=data.result;status=result.status;render();}
-  else if(data.type==='restored'){sources=data.sources;selected=0;$('ram-pages').value=data.ramPages;$('max-tstates').value=data.maxTstates;sourceEditor();}
+  else if(data.type==='restored'){sources=data.sources;storageBytes=data.storageBytes;stdinBytes=data.stdinBytes;$('storage-readonly').checked=data.storageReadOnly;selected=0;$('ram-pages').value=data.ramPages;$('max-tstates').value=data.maxTstates;sourceEditor();}
+  else if(data.type==='storage-exported'){const url=URL.createObjectURL(new Blob([data.bytes],{type:'application/octet-stream'}));const a=el('a');a.href=url;a.download='z80perl-storage.bin';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   else if(data.type==='saved')showRecord('z80perl-machine.json',data.saved,'機械状態 · 再開可能なJSON','CPU・物理メモリ・選択レジスタ・入力と出力を含みます。同じimageで「機械を復帰」から読み込めます。');
   else if(data.type==='error'){status=data.status;showError(data.message);controls();}
 };

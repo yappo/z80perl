@@ -27,6 +27,13 @@
           <div class="file-bar"><span class="file-dot"></span><select id="source-select" aria-label="入力するソース"></select><input id="source-name" aria-label="ソース名" value="case.pl"><select id="source-kind" aria-label="ソースの用途"><option value="run">実行する</option><option value="module">読込み用に登録</option></select><button id="source-add">＋ 入力</button><button id="source-remove">削除</button><span id="source-position">ASCII / Perl subset</span></div>
           <div class="input-files"><label>ファイルを追加 <input id="source-files" type="file" multiple></label><span>読込み用ソースを先に登録し、実行用ソースは表示順に実行します</span></div><div class="editor"><div id="line-numbers" class="line-numbers" aria-hidden="true"></div><textarea id="source" aria-label="Perl ソース" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>
           <div class="editor-footer"><span id="source-size">0 bytes</span><span>⌘ / Ctrl + Enter で実行</span></div>
+          <details class="device-inputs"><summary>仮想ストレージ・標準入力</summary>
+            <div class="input-files"><label>媒体イメージ <input id="storage-file" type="file"></label><label><input id="storage-readonly" type="checkbox"> 読取り専用</label></div>
+            <div class="input-files"><label>標準入力のデータ <input id="stdin-file" type="file"></label></div>
+            <div class="controls"><button id="devices-clear">入力と媒体を外す</button><button id="storage-export" disabled>現在の媒体を書き出す</button></div>
+            <p class="control-note" id="device-state">媒体 0 bytes・標準入力 0 bytes</p>
+            <p class="control-note">実行前にデータを設定します。電源リセット後も媒体の変更内容は保持します。Perlのファイル操作はまだ未対応です。</p>
+          </details>
           <label class="budget-control">実行上限（T-state）<input id="max-tstates" type="number" min="1" max="9007199254740991" step="1" value="1000000000" aria-label="実行上限 T-state"></label>
           <label class="budget-control">搭載 RAM（4 KiB ページ）<input id="ram-pages" type="number" min="17" max="32768" value="256"></label><div class="controls" aria-label="実行操作"><button id="run" class="primary" disabled>▶ 実行</button><button id="compile" disabled>解析まで</button><button id="step" disabled>次の OP →</button><button id="tstate" disabled>1 T-state</button><button id="pause" disabled>一時停止</button><button id="stop" disabled>停止</button><button id="reset" class="subtle" disabled>電源リセット</button></div>
           <div class="controls"><button id="boundary" disabled>保存可能な命令境界へ</button><button id="save" disabled>機械を保存</button><label class="restore-control">機械を復帰 <input id="restore-file" type="file" accept=".json"></label></div><p class="control-note" id="snapshot-note">永続保存は割り込みが無効な命令境界のみ。終了後は実行記録を保存できます。</p><p class="control-note" id="control-note">「解析まで」で木を作り、「次の OP」で実行を追えます。</p>

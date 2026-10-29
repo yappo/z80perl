@@ -1,9 +1,12 @@
 import {PerlComputer} from './perl-computer.mjs';
 import {loadBankImage} from './bank-image.mjs';
 import {ByteInput,encodeSources} from './byte-input.mjs';
+import {StorageDevice} from './storage-device.mjs';
+import {StandardInput} from './standard-input.mjs';
 import {observeBank,u32,createDisplayReader} from './bank-observation.mjs';
 
 export const SESSION_VERSION=1;
+export const SNAPSHOT_VERSION=2;
 export const DEFAULT_TSTATES=1_000_000_000;
 const internal=Symbol('verified runtime');
 const equalBytes=(a,b)=>a.length===b.length&&a.every((n,i)=>n===b[i]);
@@ -43,7 +46,9 @@ async function prepare(metadata,imageText,sources,options){
     end+=9+nameBytes.length+bytes.length;
     inputs.push({index,kind,name:source.name,bytes,sha256:await sha256(bytes),frameEnd:end});
   }
-  return {metadata:structuredClone(metadata),image,imageText,inputs,memory,options:{ramPages,maxTstates,sliceTstates,traceLimit}};
+  const storage=new StorageDevice(options.storageBytes??new Uint8Array(),{readOnly:options.storageReadOnly??false});
+  const stdin=new StandardInput(options.stdinBytes??new Uint8Array());
+  return {metadata:structuredClone(metadata),image,imageText,inputs,memory,storage,stdin,options:{ramPages,maxTstates,sliceTstates,traceLimit}};
 }
 
 // Shared by the standard CLI and browser worker. All source interpretation is
@@ -52,7 +57,7 @@ export class ExecutionSession {
   constructor(token,prepared){
     if(token!==internal)throw Error('Use ExecutionSession.create to verify the image before execution');
     Object.assign(this,prepared);this.associations=[];
-    this.machine=new PerlComputer({memory:this.memory,input:new ByteInput(encodeSources(this.inputs)),maxTstates:this.options.maxTstates,traceLimit:this.options.traceLimit,observePhase:this.onPhase});
+    this.machine=new PerlComputer({memory:this.memory,input:new ByteInput(encodeSources(this.inputs)),storage:this.storage,stdin:this.stdin,maxTstates:this.options.maxTstates,traceLimit:this.options.traceLimit,observePhase:this.onPhase});
     this.status='ready';this.pauseReason=null;this.mode='run';this.targetTrace=0;this.targetPhase=0;
   }
   static async create(metadata,imageText,sources,options={}){return new ExecutionSession(internal,await prepare(metadata,imageText,sources,options));}
@@ -103,6 +108,8 @@ export class ExecutionSession {
       exitCode:m.exitCode,termination:m.termination,fault:m.fault,maxTstates:m.options.maxTstates,
       trace:structuredClone(m.trace),traceCount:m.traceCount,traceTruncated:m.traceCount>m.trace.length,phases:structuredClone(m.phases),
       memoryWrites:m.memoryWrites,bankWrites:m.bankWrites,ioReads:m.ioReads,cpuStackBytes:m.minSp<=65534?65534-m.minSp:0,
+      storage:{capacity:m.storage.bytes.length,address:m.storage.address,error:m.storage.error,readOnly:m.storage.readOnly},
+      stdin:{length:m.stdin.bytes.length,position:m.stdin.position,closed:m.stdin.closed},
       input:{position:m.input.position,length:m.input.bytes.length,sources:this.inputs.map(({bytes,...i})=>({...i,length:bytes.length})),associations:structuredClone(this.associations)},
       build:{imageSha256:this.metadata.imageSha256,abi:this.metadata.abi,perl:this.metadata.perl},
       ...observeBank(m,this.image,options)};
@@ -113,28 +120,31 @@ export class ExecutionSession {
     const machine=this.machine.snapshot();
     machine.memory.pages=machine.memory.pages.map(p=>({...p,bytes:hex(p.bytes)}));
     machine.input.bytes=hex(machine.input.bytes);machine.observation.writes=[...machine.observation.writes];
-    const payload={version:SESSION_VERSION,machineVersion:3,abi:54,imageSha256:this.metadata.imageSha256,
+    machine.storage.bytes=hex(machine.storage.bytes);machine.stdin.bytes=hex(machine.stdin.bytes);
+    const payload={version:SNAPSHOT_VERSION,machineVersion:4,abi:54,imageSha256:this.metadata.imageSha256,
       options:this.options,sources:this.inputs.map(i=>({name:i.name,kind:i.kind,bytes:hex(i.bytes),sha256:i.sha256})),
       associations:structuredClone(this.associations),machine};
     const data=JSON.stringify(payload);
-    return JSON.stringify({format:'z80perl-machine-snapshot',version:SESSION_VERSION,sha256:await sha256(data),data})+'\n';
+    return JSON.stringify({format:'z80perl-machine-snapshot',version:SNAPSHOT_VERSION,sha256:await sha256(data),data})+'\n';
   }
   static async restore(metadata,imageText,savedText){
     const envelope=JSON.parse(savedText);
-    if(envelope?.format!=='z80perl-machine-snapshot'||envelope.version!==SESSION_VERSION||typeof envelope.data!=='string'||await sha256(envelope.data)!==envelope.sha256)throw Error('Invalid snapshot envelope or SHA-256');
+    if(envelope?.format!=='z80perl-machine-snapshot'||envelope.version!==SNAPSHOT_VERSION||typeof envelope.data!=='string'||await sha256(envelope.data)!==envelope.sha256)throw Error('Invalid snapshot envelope or SHA-256');
     const p=JSON.parse(envelope.data);
-    if(p.version!==SESSION_VERSION||p.machineVersion!==3||p.abi!==54||p.imageSha256!==metadata.imageSha256||!Array.isArray(p.sources))throw Error('Snapshot machine/image/ABI mismatch');
+    if(p.version!==SNAPSHOT_VERSION||p.machineVersion!==4||p.abi!==54||p.imageSha256!==metadata.imageSha256||!Array.isArray(p.sources))throw Error('Snapshot machine/image/ABI mismatch');
     const sources=p.sources.map(s=>({name:s.name,kind:s.kind,bytes:unhex(s.bytes)}));
-    const session=await ExecutionSession.create(metadata,imageText,sources,p.options??{});
+    const storageBytes=unhex(p.machine?.storage?.bytes),stdinBytes=unhex(p.machine?.stdin?.bytes);
+    const session=await ExecutionSession.create(metadata,imageText,sources,{...p.options,storageBytes,stdinBytes,storageReadOnly:p.machine?.storage?.readOnly});
     if(session.inputs.some((i,n)=>i.sha256!==p.sources[n].sha256))throw Error('Snapshot source hash mismatch');
     const saved=p.machine;
     validateCpu(saved?.cpu);
-    if(saved.version!==3||saved.options?.maxTstates!==session.options.maxTstates||saved.options?.traceLimit!==session.options.traceLimit)throw Error('Snapshot execution configuration mismatch');
+    if(saved.version!==4||saved.options?.maxTstates!==session.options.maxTstates||saved.options?.traceLimit!==session.options.traceLimit)throw Error('Snapshot execution configuration mismatch');
     if(JSON.stringify(saved.memory?.profile)!==JSON.stringify(session.machine.memory.profile))throw Error('Snapshot installed memory mismatch');
     if(!Array.isArray(saved.memory.pages)||saved.memory.pages.length!==session.machine.memory.profile.ranges.reduce((n,r)=>n+r.count,0))throw Error('Snapshot page count mismatch');
     saved.memory.pages=saved.memory.pages.map(p=>({...p,bytes:unhex(p.bytes,4096)}));
     for(const page of saved.memory.pages)if(page.id>=0x8000&&!equalBytes(page.bytes,session.machine.memory.peekPhysical(page.id)))throw Error('Snapshot ROM differs from the configured image');
     saved.input.bytes=unhex(saved.input.bytes);
+    saved.storage.bytes=storageBytes;saved.stdin.bytes=stdinBytes;
     if(!equalBytes(saved.input.bytes,session.machine.input.bytes))throw Error('Snapshot input differs from source frames');
     validateObservation(saved.observation,saved.cpu.tstates,session.options.traceLimit);
     saved.observation.writes=new Map(saved.observation.writes);
@@ -145,6 +155,7 @@ export class ExecutionSession {
       seen.add(a.unitId);
     }
     session.machine=PerlComputer.restore(saved);session.memory=session.machine.memory;
+    session.storage=session.machine.storage;session.stdin=session.machine.stdin;
     session.machine.options.observePhase=session.onPhase;session.associations=structuredClone(p.associations);
     session.status='paused';session.pauseReason='restored';return session;
   }

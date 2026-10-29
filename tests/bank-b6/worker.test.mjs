@@ -74,3 +74,17 @@ test('worker batches at most 100000 T-states and accepts pause before the next t
   assert.equal(w.messages.at(-1).result.status,'stopped');
  }finally{w.close();}
 });
+
+test('worker carries separate media and stdin through new, export and restore',async()=>{
+ const w=worker({manual:true});try{
+  await w.send({type:'init'});
+  const storageBytes=Uint8Array.of(0,255,19),stdinBytes=Uint8Array.of(255,0,20);
+  await w.send({type:'new',job:1,sources:[source('print 1;')],storageBytes,stdinBytes,storageReadOnly:true,mode:'boundary'});w.turn();
+  assert.equal(w.messages.at(-1).result.storage.capacity,3);assert.equal(w.messages.at(-1).result.stdin.length,3);
+  await w.send({type:'storage-export',job:1});assert.deepEqual(w.messages.at(-1).bytes,storageBytes);
+  await w.send({type:'save',job:1});const saved=w.messages.at(-1).saved;assert(saved);
+  await w.send({type:'restore',job:2,saved});
+  const r=w.messages.find(m=>m.type==='restored');assert.deepEqual(r.storageBytes,storageBytes);assert.deepEqual(r.stdinBytes,stdinBytes);assert.equal(r.storageReadOnly,true);
+  await w.send({type:'resume',job:2,mode:'run'});await w.send({type:'storage-export',job:2});assert.equal(w.messages.at(-1).type,'error');assert.match(w.messages.at(-1).message,/Pause/);
+ }finally{w.close();}
+});

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {build} from 'esbuild';
-import {StoragePrototype} from './storage-prototype.mjs';
+// M43 originally used callbacks. M44 reuses these transfer inputs with the built-in device.
 
 await build({entryPoints:['tools/bank/index.mjs'],bundle:true,platform:'node',format:'esm',target:'node22',outfile:'build/m43/bus-tools.mjs'});
-const {assembleSource,MemoryController,standardMemoryProfile,PerlComputer}=await import('../../build/m43/bus-tools.mjs');
+const {assembleSource,MemoryController,standardMemoryProfile,PerlComputer,StorageDevice:StoragePrototype}=await import('../../build/m43/bus-tools.mjs');
 let inAccumulatorRegisterPort='accepted';
 try{assembleSource('ORG 0\nIN A,(C)');}catch(error){inAccumulatorRegisterPort=String(error.message);}
 
@@ -18,11 +18,10 @@ function fixture(body,device){
   for(const row of image.listing)for(let i=0;i<row.bytes.length;i++){
     const p=memory.locate(row.address+i);memory.load(p.page,p.offset,Uint8Array.of(row.bytes[i]));
   }
-  let reads=0,writes=0,addresses=0;
-  const machine=new PerlComputer({memory,maxTstates:10_000_000,traceLimit:0,
-    readIo:port=>{if((port&255)===0xa4)reads++;return device.input(port);},
-    observeBus:event=>{if(event.kind!=='io-write')return;if(event.port===0xa4)writes++;if(event.port>=0xa0&&event.port<=0xa3)addresses++;device.output(event.address,event.value);}});
-  return {machine,memory,counts:()=>({reads,writes,addressWrites:addresses})};
+  let writes=0,addresses=0;
+  const machine=new PerlComputer({memory,storage:device,maxTstates:10_000_000,traceLimit:0,
+    observeBus:event=>{if(event.kind!=='io-write')return;if(event.port===0xa4)writes++;if(event.port>=0xa0&&event.port<=0xa3)addresses++;}});
+  return {machine,memory,counts:()=>({reads:machine.ioReads,writes,addressWrites:addresses})};
 }
 function run(name,body,device,{slice=null}={}){
   const f=fixture(body,device);
@@ -79,10 +78,10 @@ const direct=run('transactions-full',body,directDevice),sliced=run('transactions
 assert.deepEqual(slicedDevice.snapshot(),directDevice.snapshot());assert.deepEqual(sliced.counts(),direct.counts());
 assert.equal(sliced.machine.cpu.getState().tstates,direct.machine.cpu.getState().tstates);
 
-const result={purpose:'M43 isolated storage design experiment; no Perl file operations',
+const result={purpose:'M43 transfer inputs on the M44 built-in device; no Perl file operations',
   prototypeStateChecks:'passed',transactionEquivalence:'passed',
   assemblerInAccumulatorRegisterPort:inAccumulatorRegisterPort,
-  machineSnapshot:'not tested: external callbacks are intentionally not snapshot-capable',
+  machineSnapshot:'covered separately by tests/bank/m44-devices.test.mjs',
   records,transfer512:{bulk:bulk.machine.cpu.getState().tstates,scalar:scalar.machine.cpu.getState().tstates}};
 fs.mkdirSync('build/m43',{recursive:true});fs.writeFileSync('build/m43/storage-probe.json',JSON.stringify(result,null,2)+'\n');
 console.log(JSON.stringify(result,null,2));

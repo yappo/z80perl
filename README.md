@@ -4,6 +4,8 @@ Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って�
 
 **M42の追加修正を実装・検証しました。** ABI54で、C::A::L・Carp・warnings・strictの無改変原本を含む統合入力が固定Perlと全文一致し、正常終了しました。[対応範囲](docs/m42-remaining-symbols.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。追加分はmainの`ba475e0`へコミット済みです。次の段階として[仮想ファイルI/Oの設計と試作](docs/m43-virtual-io-design.md)を行いました。[M43以降の計画案](docs/post-m42-implementation-plan.md)も参照してください。
 
+M44では、[仮想ストレージと実行用の標準入力](docs/development/m44.md)をCLI/Webへ接続しました。媒体の読み書きはZ80のIN/OUTで行い、媒体の内容も機械の保存・復帰に含めます。Perlのファイル操作はM45以降に実装します。
+
 [M40後の点検と速度改善](docs/development/m40-optimization.md)では、解析・実行・メモリ管理・ホストの実行制御を調べ、重複処理を減らしています。一般用途5入力の全体処理量は合計0.46%減、解析は2.36%減です。宣言数やステップ操作による効果の違いと、次に改善すべきデータ構造も記録しています。この改善は`1ebf848`へコミット済みです。
 
 [数値処理の改善](docs/development/m39-optimization.md)では、演算・変換・値の再利用を見直し、用途別の処理量を比較しています。
@@ -32,7 +34,7 @@ npm start
 
 B7では容量を広げた代償として、代表5入力の総T-stateが旧配置の約19〜42倍になった。B8の追加改善後、固定7入力はB7比で総T-stateが約4.37〜71.56倍、同じホストの実時間が約4.40〜71.02倍に改善した。全1,706原本でも総T-stateの増加はなく、改善の中央値は4.51倍だった。入力ごとの違い、旧配置との比較、残る管理費用は[完了レポート](docs/development/b8-completion.md)を参照。
 
-「機械を保存」は対応する命令境界でCPU・メモリ・入力位置をJSONへ保存する。「機械を復帰」は同じimageで再開し、「電源リセット」はCPUと入力を先頭へ戻す。「実行記録」は読取り専用の観測記録。実ブラウザで確認した範囲と制約は[B6記録](docs/development/bank-b6.md)を参照。
+「機械を保存」は対応する命令境界でCPU・メモリ・媒体・ソースと標準入力の位置をJSONへ保存する。「機械を復帰」は同じimageで再開し、「電源リセット」はCPUと入力を先頭へ戻す。「実行記録」は読取り専用の観測記録。実ブラウザで確認した範囲と制約は[B6記録](docs/development/bank-b6.md)を参照。
 
 ## CLIで実行する
 
@@ -56,6 +58,8 @@ node tools/bank/cli.mjs examples/m26/modules.pl \
 この例は`Counter:5:42`と、読み込んだ2つのパスを出力する。Webで独自のモジュールを追加するときは入力の用途を「読込み用に登録」にする。ホストのファイルを実行途中に自動探索する仕組みではなく、必要な原本を事前に渡す方式である。M39でバージョン指定の検査を追加した。M40でstrict.pm原本を接続した。M41でwarnings.pm原本の設定を接続した。@INCフックは未対応。[M26の対応範囲](docs/m26-modules.md)を参照。
 
 Webの「モジュールからアクセサを生成」は、2クラスから自作の生成モジュールをuseし、importがgetter/setterとコンストラクタを登録する例である。公開入力とCLIの再現方法は[M27統合記録](docs/development/m27.md)を参照。C::A::L原本の実行成功とは区別し、[原本に残る課題と後続案](docs/m27-cpan-gap.md)を別に記録している。
+
+媒体は `--storage build/media.bin`、実行用標準入力は `--stdin build/input.bin` で設定します。`--storage-readonly` は書込みを禁止し、`--storage-out build/result.bin` は停止時の媒体を明示的に書き出します。Webでは「仮想ストレージ・標準入力」を開いて設定します。現段階のPerl構文からのファイル操作は未対応です。
 
 ## 試験と記録
 

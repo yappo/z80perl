@@ -30,10 +30,10 @@ onmessage=async({data})=>{
     if(data.type==='new'||data.type==='restore'){
       cancel();job=data.job;session=null;view={};
       const created=data.type==='restore'?await ExecutionSession.restore(metadata,imageText,data.saved):
-        await ExecutionSession.create(metadata,imageText,data.sources,{maxTstates:data.maxTstates,ramPages:data.ramPages});
+        await ExecutionSession.create(metadata,imageText,data.sources,{maxTstates:data.maxTstates,ramPages:data.ramPages,storageBytes:data.storageBytes,storageReadOnly:data.storageReadOnly,stdinBytes:data.stdinBytes});
       if(job!==ticket)return;
       session=created;view={followOp:data.mode==='op'};
-      if(data.type==='restore')send('restored',{sources:session.inputs.map(i=>({name:i.name,kind:i.kind,bytes:i.bytes})),ramPages:session.options.ramPages,maxTstates:session.options.maxTstates});
+      if(data.type==='restore')send('restored',{sources:session.inputs.map(i=>({name:i.name,kind:i.kind,bytes:i.bytes})),ramPages:session.options.ramPages,maxTstates:session.options.maxTstates,storageBytes:session.machine.storage.bytes.slice(),storageReadOnly:session.machine.storage.readOnly,stdinBytes:session.machine.stdin.bytes.slice()});
       else session.start(data.mode);
       snapshot();timer=setTimeout(pump,0);return;
     }
@@ -44,5 +44,6 @@ onmessage=async({data})=>{
     else if(data.type==='reset'){cancel();session.reset();view={};snapshot();}
     else if(data.type==='view'){view=data.view??{};snapshot();}
     else if(data.type==='save'){const saved=await session.save();if(job===ticket)send('saved',{saved});}
+    else if(data.type==='storage-export'){if(session.status==='running')throw Error('Pause before exporting storage');send('storage-exported',{bytes:session.machine.storage.bytes.slice()});}
   }catch(error){cancel();session?.pause();if(ticket===undefined||ticket===job)send('error',{message:String(error.message??error),status:session?.status??'error'});}
 };
