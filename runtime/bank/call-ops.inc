@@ -1046,7 +1046,7 @@ run32_cond:
 call32_cond_captured:
     LD HL,(X32_LEFT)
     LD DE,(X32_LEFT+2)
-    CALL scalar32_truth
+    CALL io47_condition_value
     RET C
     LD B,A
     LD A,(X32_OP+2)

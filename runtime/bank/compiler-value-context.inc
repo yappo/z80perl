@@ -76,6 +76,9 @@ context32_next:
     JP NC,context32_argument
 context42_scalar_dispatch:
     LD A,(CC32_TREE_CACHE)
+    CP 151
+    JP Z,context32_flags
+    LD A,(CC32_TREE_CACHE)
     CP 136
     JP Z,context32_flags
     CP 133

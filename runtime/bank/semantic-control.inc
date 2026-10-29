@@ -318,6 +318,8 @@ semantic32_post_mode:
     LD (HL),0
     LDIR
 semantic32_build_branch:
+    CALL semantic47_loop_condition
+    RET C
     LD HL,CC32_CONDITION
     LD DE,CC32_SEM
     LD BC,28

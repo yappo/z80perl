@@ -66,6 +66,13 @@ io46_read_offset:
     LD (I46_OFFSET),HL
     LD (I46_OFFSET+2),DE
 io46_read_size:
+    CALL io47_pointer
+    RET C
+    LD DE,32
+    ADD HL,DE
+    LD A,(HL)
+    OR A
+    JP NZ,io46_read_allocate
     ; Read no more than bytes presently available, so a large requested
     ; count does not need a large allocation for a small ordinary file.
     LD HL,(I46_IO)

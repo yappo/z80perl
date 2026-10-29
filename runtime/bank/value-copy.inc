@@ -147,6 +147,10 @@ sv32_assign:
     JP Z,stash42_assign_glob
     CP V32_HELEM
     JP Z,hints40_element_write
+    CP V32_RS
+    JP Z,io47_rs_write
+    CP V32_LINE
+    JP Z,io47_line_write
     CP V32_ERRSTATE
     JP Z,errno42_write
     CP V32_WARNING

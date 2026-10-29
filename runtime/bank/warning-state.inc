@@ -386,6 +386,10 @@ warning41_local_scalar:
     CALL sv32_view
     RET C
     LD A,(HL)
+    CP V32_RS
+    JP Z,io47_rs_local
+    CP V32_LINE
+    JP Z,io47_line_local
     CP V32_ERRSTATE
     JP Z,errno42_local_scalar
     CP V32_WARNING
@@ -455,6 +459,8 @@ warning41_local_zero_mask:
     JP exec32_map
 warning41_local_restore:
     LD A,(VC_ITEM+20)
+    CP 132
+    JP Z,io47_line_restore
     CP 131
     JP Z,errno42_local_restore
     CP 129

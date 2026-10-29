@@ -116,7 +116,9 @@ machine32_initialize:
     LD (M32_FRAMES+2),DE
     CALL module32_init_globals
     RET C
-    JP version39_globals
+    CALL version39_globals
+    RET C
+    JP io47_initialize
 machine32_initialize_failed:
     PUSH AF
     LD HL,M32_STASH
@@ -542,6 +544,9 @@ machine32_close_vector:
     LD (M32_FRAMES),HL
     LD (M32_FRAMES+2),HL
 machine32_close_global:
+    LD HL,I47_ROOT
+    CALL sv32_clear_owner
+    RET C
     LD HL,W41_RUNTIME
     CALL sv32_clear_owner
     RET C

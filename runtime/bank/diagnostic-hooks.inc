@@ -298,6 +298,8 @@ hook32_last:
     LD DE,(HK32_FRAMES+2)
     CALL vec_resize
     RET C
+    CALL io47_print_restore_frame
+    RET C
     CALL alast42_restore_warning
     RET C
     CALL warning42_restore
@@ -393,6 +395,8 @@ hook32_warn_return:
     OR A
     RET
 hook32_destroy:
+    CALL io47_print_drop
+    RET C
     CALL hook32_clear
     RET C
     LD HL,(HK32_FRAMES)

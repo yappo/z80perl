@@ -32,6 +32,7 @@
     "run": "npm run build:bank && node tools/bank/cli.mjs",
     "test:bank-b6": "npm run build:web && node --test tests/bank-b6/*.test.mjs",
     "test:capacity:m31": "npm run build:bank && node --test tests/capacity/m31-syntax.mjs tests/capacity/m29-phases.mjs",
+    "test:m47": "npm run build:web && node --test tests/bank-m47/*.test.mjs",
     "test:m46": "npm run build:web && node --test tests/bank-m46/*.test.mjs"
   },
   "devDependencies": {

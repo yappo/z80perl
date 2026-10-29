@@ -269,6 +269,8 @@ lexer32_repeat_contexts_end:
 lexer32_word_scan:
     CALL lexer32_scan_word
     JP C,parser32_failed
+    CALL source32_peek
+    LD (CC47_WORD_FOLLOW),A
     LD A,(CC32_LEX_PREVIOUS)
     CP TOK_USE
     JP Z,lexer32_identifier
@@ -344,7 +346,7 @@ lexer32_word_string:
 lexer32_general_word:
     CALL source32_peek
     CP 40
-    JR Z,lexer32_identifier
+    JP Z,lexer47_handle_parenthesis
     CP 45
     JR Z,lexer32_identifier
     LD HL,TOK_FHNAME
@@ -541,6 +543,10 @@ lexer32_sigil:
     JP Z,lexer32_exception_name
     CP 93
     JP Z,lexer32_exception_name
+    CP 44
+    JP Z,lexer32_exception_name
+    CP 92
+    JP Z,lexer32_exception_name
     CP 47
     JP Z,lexer32_exception_name
     CP 94
@@ -719,6 +725,7 @@ lexer32_brace_emit:
     POP AF
     JP lexer32_emit
 lexer32_paren_keywords:
+    DB TOK_READLINE,TOK_READLINEP,TOK_SELECTIO,TOK_SELECTIOP
     DB TOK_OPEN,TOK_OPENP
     DB TOK_CLOSE,TOK_CLOSEP
     DB TOK_READ,TOK_READP
@@ -750,6 +757,8 @@ lexer32_hopen_contexts:
 lexer32_hopen_contexts_end:
 
 lexer32_keywords:
+    DB 8,TOK_READLINE,"readline"
+    DB 6,TOK_SELECTIO,"select"
     DB 4,TOK_OPEN,"open"
     DB 5,TOK_CLOSE,"close"
     DB 4,TOK_READ,"read"
@@ -850,6 +859,18 @@ lexer32_keywords:
     DB 0
 
 lexer32_operator:
+    CP 60
+    JR NZ,lexer47_not_angle
+    LD HL,TOK_ANGLEOPEN
+    CALL parser32_token_position
+    RET C
+    OR A
+    JR Z,lexer47_not_angle
+    CALL source32_take
+    LD A,TOK_ANGLEOPEN
+    JP lexer32_emit
+lexer47_not_angle:
+    CALL source32_peek
     CP 94
     JP Z,bytelex32_xor
     CP 126

@@ -327,6 +327,10 @@ sv32_release_payload:
     JR Z,sv32_release_rv
     CP V32_ALIAS
     JR Z,sv32_release_rv
+    CP V32_RS
+    JP Z,hints40_release
+    CP V32_LINE
+    JP Z,hints40_release
     CP V32_ERRSTATE
     JP Z,hints40_release
     CP V32_WARNING

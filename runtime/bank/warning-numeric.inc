@@ -411,14 +411,18 @@ warning41_hook_last:
     CALL warning42_save
     LD A,(X32_OP)
     CP 2
-    CALL Z,warning41_print_save
-    LD A,(X32_OP)
+    JR Z,warning47_print_frame
     CP 150
-    CALL Z,warning41_print_save
+    JR NZ,warning47_frame_ready
+warning47_print_frame:
+    CALL warning41_print_save
+    RET C
+warning47_frame_ready:
     LD HL,(HK32_FRAMES)
     LD DE,(HK32_FRAMES+2)
     CALL vec_write
     RET C
+    CALL io47_print_transferred
     CALL warning42_transferred
     LD A,1
     OR A

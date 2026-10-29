@@ -245,6 +245,9 @@ io46_name_ready:
     LD DE,(GS32_GV+2)
     LD (X32_LEFT),HL
     LD (X32_LEFT+2),DE
+    CALL sv32_view
+    INC HL
+    SET 0,(HL)
     LD HL,0
     LD (GS32_GV),HL
     LD (GS32_GV+2),HL

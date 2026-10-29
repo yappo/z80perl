@@ -152,7 +152,7 @@ warning41_print_save:
     LD DE,VC_ITEM+20
     LD BC,4
     LDIR
-    RET
+    JP io47_print_save
 warning41_print_hook_resume:
     LD HL,HK32_RESUME_OP
     LD DE,WP41_OP

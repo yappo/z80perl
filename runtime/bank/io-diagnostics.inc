@@ -72,10 +72,13 @@ io46_error_handle:
     LD A,2
     JR Z,io46_warning_handle_kind
     LD A,(X32_OP)
+    CP 151
+    JR Z,io47_warning_read_direction
     CP 145
     LD A,3
     JR NZ,io46_warning_handle_kind
-    INC A
+io47_warning_read_direction:
+    LD A,4
 io46_warning_handle_kind:
     LD (I46_DIAG_KIND),A
     CP 1
@@ -100,6 +103,8 @@ io46_error_return:
     JR Z,io46_error_tell
     CP 148
     JP Z,io46_true
+    CP 151
+    JP Z,io47_readline_error_return
     CP 144
     JR Z,io46_error_false
     CP 146
@@ -207,6 +212,11 @@ io46_warning_glob_name:
     JP scalar32_print_buffer
 io46_operation_text:
     LD A,(X32_OP)
+    CP 2
+    JR NZ,io47_operation_text_file
+    LD HL,io46_print_text
+    JP io46_text
+io47_operation_text_file:
     SUB 143
     LD L,A
     LD H,0
@@ -341,7 +351,7 @@ io46_text:
     INC HL
     JR io46_text
 io46_operation_names:
-    DW io46_open_text,io46_close_text,io46_read_text,io46_seek_text,io46_tell_text,io46_eof_text,io46_binmode_text,io46_print_text
+    DW io46_open_text,io46_close_text,io46_read_text,io46_seek_text,io46_tell_text,io46_eof_text,io46_binmode_text,io46_print_text,io47_readline_text,io47_select_text
 io46_open_text:
     DB "open",0
 io46_close_text:
@@ -395,3 +405,8 @@ io46_unknown_mode:
     JP io46_message_end
 io46_unknown_mode_text:
     DB "Unknown open() mode '",0
+
+io47_readline_text:
+    DB "readline",0
+io47_select_text:
+    DB "select",0

@@ -219,6 +219,8 @@ run32_fixed_range:
     XOR A
     RET
 run32_print_start:
+    JP io47_default_print
+run32_print_port_legacy:
     LD A,0xF0
     LD (S32_PORT),A
 run32_print_next:

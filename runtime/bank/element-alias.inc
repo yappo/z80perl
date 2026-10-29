@@ -126,6 +126,10 @@ alias32_readable:
     JP Z,weak42_resolve
     CP V32_HELEM
     JP Z,hints40_element_resolve
+    CP V32_RS
+    JP Z,io47_rs_resolve
+    CP V32_LINE
+    JP Z,io47_line_resolve
     CP V32_ERRSTATE
     JP Z,errno42_resolve
     CP V32_WARNING

@@ -33,3 +33,29 @@ lexer46_print_yes:
     LD (CC32_LEX_KIND),A
     XOR A
     RET
+
+CC47_WORD_FOLLOW EQU 0xC9ED
+lexer47_handle_parenthesis:
+    LD A,(CC47_WORD_FOLLOW)
+    CP 40
+    JP Z,lexer32_identifier
+    LD HL,TOK_FHNAME
+    CALL parser32_token_position
+    JP C,parser32_failed
+    OR A
+    JP Z,lexer32_identifier
+    CALL lexer32_text_value
+    JP C,parser32_failed
+    LD HL,(CC32_TOKEN_VALUE)
+    LD DE,(CC32_TOKEN_VALUE+2)
+    XOR A
+    CALL compiler32_function
+    JP C,parser32_failed
+    CALL fold32_visible_definition
+    JP C,parser32_failed
+    LD A,(FN32_CACHE+24)
+    AND 10
+    LD A,TOK_IDENT
+    JP NZ,lexer32_emit
+    LD A,TOK_FHNAME
+    JP lexer32_emit

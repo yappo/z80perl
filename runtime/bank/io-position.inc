@@ -15,6 +15,8 @@ run46_seek:
     OR D
     OR E
     JP Z,io46_bad_handle
+    CALL io47_touch
+    RET C
     LD A,1
     CALL run32_string_arg
     RET C

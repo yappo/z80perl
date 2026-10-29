@@ -2,7 +2,7 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M46まで実装・検証しました。** Perlのopen・close・read・出力先付きprint・seek/tell・eof・raw形式のbinmodeをZ80へ接続しました。ABI56です。[対応範囲](docs/m46-file-io.md)と[開発記録](docs/development/m46.md)を参照してください。Webの「バイナリファイルの読み書き」サンプルには空の媒体も付属します。
+**M47まで実装・検証しました。** readline・`<$fh>`・`<STDIN>`、区切り文字と行番号、selectと標準ハンドルをZ80へ接続しました。ABI57です。[対応範囲](docs/m47-record-streams.md)と[開発記録](docs/development/m47.md)を参照してください。Webの「標準入力から行を読み、ファイルへ保存」サンプルには媒体と入力データも付属します。
 
 **M42の追加修正を実装・検証しました。** ABI54で、C::A::L・Carp・warnings・strictの無改変原本を含む統合入力が固定Perlと全文一致し、正常終了しました。[対応範囲](docs/m42-remaining-symbols.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。追加分はmainの`ba475e0`へコミット済みです。次の段階として[仮想ファイルI/Oの設計と試作](docs/m43-virtual-io-design.md)を行いました。[M43以降の計画案](docs/post-m42-implementation-plan.md)も参照してください。
 

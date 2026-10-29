@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**M46のPerlファイルI/Oを実装・検証しました。** M45は`20126cd`へコミット済みです。ABI56/image `f0c5b82b`、実ROM83ページ、常駐8,158バイト。GLOB/IOの共有と寿命、6種類のopenモード、バイナリread/print、seek/tell/eof、raw、警告・例外・保存復帰を確認しました。[M46記録](development/m46.md)に試験群と未対応の診断を区別しています。[承認済み計画](post-m42-implementation-plan.md)に従い、段階ごとに通常コミットしてM53まで進めます。
+**M47の行読込みと標準ストリームを実装・検証しました。** ABI57/image `a1ea7f30`、実ROM88ページ、常駐8,184バイト。readline、$/、$.、select、標準ハンドル、出力区切り、引数省略を接続しました。比較・保存復帰・回収・CLI/Webの版別結果は[M47記録](development/m47.md)に記載しています。[承認済み計画](post-m42-implementation-plan.md)に従い、段階ごとに通常コミットしてM53まで進めます。
 
 M42では解析済みのGV保持・package別名後の動的検索・参照定数・診断差を修正しました。C::A::L・Carp・warnings・strictの無改変原本統合は正常終了し、stdout571バイトと空のstderrが固定Perlに一致しました。集中60件、全回収2件、CLI/Web、再構築などの版別結果は[M42記録](development/m42.md)へ残しています。Test::Moreを使う配布試験全体と、未接続の警告などの制約は残ります。
 

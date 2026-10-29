@@ -1,5 +1,9 @@
 # このプロジェクトで維持する決定
 
+- M47実装・検証完了: M46をmainの`8e7aa05`へ通常コミットした。readline、$/、$.、select、標準IO、出力区切り、引数省略をABI57へ接続。最終image a1ea7f30、ROM88ページ、常駐8,184 B。直前候補の言語24件、local復元修正候補の関連13件・状態9件（保存復帰4、確保失敗3、全回収2）が成功。引数省略と再open時行番号を加えた最終候補の関連4件・低水準6件成功。候補や重複を合算しない。CLI152,849,183 T-state、実ブラウザ152,799,097 T-state、stdout/stderrとCLI結果ファイルが固定Perl一致。標準/Web/別出力先image一致。docs/development/m47.md、docs/m47-record-streams.md、D225。M53までの自律進行と段階ごとの通常コミットの承認は継続し、M47コミット後M48へ進む。CPU/ASM/装置不変更、生成物build、push/履歴改変なし。
+
+- M46実装・検証完了: M45をmainの`20126cd`へ通常コミットした。GLOB/IOの所有関係、6種open、close/read/print/seek/tell/eof/rawをZ80へ接続。ABI56/image f0c5b82b、実ROM83ページ、常駐8,158 B。直前候補の言語29件と既存print警告9件成功。終了処理・エラー保持修正後の最終候補では関連言語8件、IO/保存復帰/資源15件、既存DESTROY5件、全回収2件成功。異なる候補や重複を合算しない。CLI公開例67,174,478 T-state、実ブラウザ67,167,952 T-stateでstdout36 Bと結果4 Bが固定Perl一致、stderr空。標準/Web/別出力先image一致。暗黙close警告とIO数値変換警告、終了費用はM49へ明記。記録docs/development/m46.md、契約docs/m46-file-io.md、理由D224。ユーザーの自律進行指示に従って通常コミット後M47へ進む。CPU/ASM不変更、生成物build、push/履歴改変なし。
+
 - M45実装・検証完了: M44をmainの`6e6e480`へ通常コミットした。Z80の媒体検査・パス検索・作成・伸長・切詰め・独立した位置・append・0埋めを実装。ABI55/image 08c5e99d、実ROM80ページ、常駐8,145 B。最終関連62件成功。65,537 Bの書込み22,592,689 T-state、読戻し5,826,084 T-state、途中保存復帰も一致。256ファイル検索と管理費用を記録。Perlファイル構文はM46へ接続する。docs/development/m45.md、docs/m45-filesystem.md、D223。M53の題材はConfig::Tiny 2.30とC::A::Lの設定ファイル処理を選び、原本・依存関係をdocs/m53-module-target.mdに記録。ユーザー承認に従いM45を通常コミットしてM46へ続ける。push/履歴改変なし、CPU/ASM不変更、生成物build。
 
 - M44実装・検証完了: M43をmainの`b678312`へ通常コミットした。ストレージA0〜AB、実行用標準入力E2/E3を標準バス・CLI/Webへ接続。機械保存版4・保存封筒版2、媒体全内容と位置・エラー・標準入力を保存する。最終関連72件とM43の16転送入力成功、実ブラウザの通常実行32,540,307 T-state正常終了。実ブラウザのファイルアップロードは拡張の権限不足で未確認、非空データはWorkerで検証。ABI54/image c8bde354は不変更。記録docs/development/m44.md、D222。ユーザー承認に従い通常コミットしてM45へ続ける。M53の題材選定も委任済み。CPU/ASM不変更、生成物build、push/履歴改変なし。

@@ -114,9 +114,10 @@ run46_tell:
     LD A,(HL)
     OR A
     JR Z,io46_tell_closed
-    LD DE,-4
-    ADD HL,DE
-    CALL named32_read_id
+    CALL io47_touch
+    RET C
+    CALL io47_logical_position
+    JP C,io46_file_error
     JP io46_return_count
 io46_tell_closed:
     LD A,9
@@ -125,6 +126,12 @@ run46_eof:
     CALL io46_one_handle
     RET C
     JP Z,io46_eof_closed
+    CALL io47_stream_eof
+    RET C
+    OR A
+    JP NZ,io46_eof_result
+    LD HL,(I46_IO)
+    LD DE,(I46_IO+2)
     LD A,5
     CALL io46_operation
     JP C,io46_eof_closed
@@ -169,17 +176,7 @@ io46_bool_new:
     POP DE
     JP run32_string_return
 io46_get_position:
-    LD HL,(I46_IO)
-    LD DE,(I46_IO+2)
-    CALL sv32_view
-    CALL sv32_payload_id
-    LD (IO46_BUF),HL
-    LD (IO46_BUF+2),DE
-    CALL io46_state_pointer
-    RET C
-    LD DE,4
-    ADD HL,DE
-    JP named32_read_id
+    JP io47_logical_position
 io46_begin:
     LD HL,(X32_OP+18)
     LD A,H
@@ -190,6 +187,8 @@ io46_one_handle:
     CALL io46_begin
     RET C
     LD A,(X32_OP+16)
+    OR A
+    JP Z,io47_default_handle
     CP 1
     JP NZ,io46_arguments
     XOR A

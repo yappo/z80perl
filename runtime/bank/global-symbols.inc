@@ -617,6 +617,10 @@ global32_display_prefix:
 ; $@ is a defined empty PV even when its GV is created during compilation.
 ; Other scalars remain undef; a later explicit assignment of undef is kept.
 global32_new_scalar:
+    CALL io47_special_key
+    RET C
+    OR A
+    JP NZ,io47_special_new
     CALL errno42_key
     RET C
     OR A

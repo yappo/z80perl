@@ -1,4 +1,6 @@
 run46_print:
+    XOR A
+    LD (I47_DEFAULT_PRINT),A
     CALL warning41_print_resume
     RET C
     LD (I46_PRINT_RESUMED),A
@@ -15,9 +17,22 @@ run46_print:
     LD BC,4
     LDIR
 io46_print_handle:
+    CALL io47_print_restore_io
+    RET C
+    OR A
+    JR NZ,io47_print_io_ready
+    LD A,(I47_DEFAULT_PRINT)
+    OR A
+    JR Z,io47_explicit_print
+    XOR A
+    CALL io47_root_get
+    RET C
+    JR io47_print_got_handle
+io47_explicit_print:
     XOR A
     CALL run32_string_arg
     RET C
+io47_print_got_handle:
     XOR A
     CALL io46_handle
     RET C
@@ -26,6 +41,11 @@ io46_print_handle:
     OR D
     OR E
     JP Z,io46_bad_handle
+    CALL io47_print_pin
+    RET C
+io47_print_io_ready:
+    LD HL,(I46_IO)
+    LD DE,(I46_IO+2)
     CALL sv32_view
     CALL sv32_payload_id
     LD (IO46_BUF),HL
@@ -36,6 +56,9 @@ io46_print_handle:
     ADD HL,DE
     BIT 1,(HL)
     JP Z,io46_bad_handle
+    LD A,(I47_DEFAULT_PRINT)
+    OR A
+    JR NZ,io46_print_next
     LD A,(I46_PRINT_RESUMED)
     OR A
     JR NZ,io46_print_next
@@ -55,8 +78,12 @@ io46_print_next:
     LD HL,(X32_INDEX+2)
     LD BC,(X32_END+2)
     SBC HL,BC
-    JP Z,io46_true
+    JP Z,io47_print_finish
 io46_print_arg:
+    LD A,1
+    LD (IO46_SYSTEM),A
+    CALL io47_print_between
+    JP C,io46_boolean_result
     LD HL,X32_RIGHT
     CALL sv32_clear_owner
     RET C
@@ -80,6 +107,12 @@ io46_print_arg:
     RET C
     LD (X32_RIGHT),HL
     LD (X32_RIGHT+2),DE
+    CALL io47_print_pv
+    JP C,io46_boolean_result
+    JR io46_print_advance
+io47_print_pv:
+    LD A,1
+    LD (IO46_SYSTEM),A
     CALL io46_range
     RET C
     LD HL,I46_RANGE
@@ -104,14 +137,14 @@ io46_print_bytes:
     OR L
     OR D
     OR E
-    JR Z,io46_print_advance
+    RET Z
     CALL io46_transfer_chunk
     RET C
     LD HL,(I46_IO)
     LD DE,(I46_IO+2)
     LD A,3
     CALL io46_operation
-    JP C,io46_boolean_result
+    RET C
     CALL io46_progress
     JR io46_print_bytes
 io46_print_advance:
@@ -119,3 +152,131 @@ io46_print_advance:
     CALL source32_increment
     RET C
     JR io46_print_next
+
+I47_DEFAULT_PRINT EQU 0xCF76
+io47_default_print:
+    LD A,1
+    LD (I47_DEFAULT_PRINT),A
+    JP io46_print_handle
+io47_print_between:
+    LD HL,(X32_INDEX)
+    LD BC,(X32_START)
+    OR A
+    SBC HL,BC
+    LD E,L
+    LD D,H
+    LD HL,(X32_INDEX+2)
+    LD BC,(X32_START+2)
+    SBC HL,BC
+    LD A,H
+    OR L
+    JR NZ,io47_print_delimiter
+    LD A,(I47_DEFAULT_PRINT)
+    XOR 1
+    LD C,A
+    LD B,0
+    EX DE,HL
+    OR A
+    SBC HL,BC
+    LD A,H
+    OR L
+    RET Z
+io47_print_delimiter:
+    LD A,44
+    JP io47_print_separator
+io47_print_finish:
+    LD A,1
+    LD (IO46_SYSTEM),A
+    LD A,92
+    CALL io47_print_separator
+    JP C,io46_boolean_result
+    JP io46_true
+io47_print_separator:
+    PUSH AF
+    LD HL,X32_RIGHT
+    CALL sv32_clear_owner
+    POP BC
+    RET C
+    LD A,B
+    CALL io47_output_global
+    RET C
+    CALL scalar32_capture
+    RET C
+    LD A,(S32_CACHE)
+    OR A
+    RET Z
+    LD HL,(S32_ID)
+    LD DE,(S32_ID+2)
+    CALL scalar32_string
+    RET C
+    LD (X32_RIGHT),HL
+    LD (X32_RIGHT+2),DE
+    JP io47_print_pv
+
+; A warning can change select(). The interrupted print keeps its original
+; IO, retained by its diagnostic frame, rather than consulting select again.
+WP47_IO EQU 0xCDC0
+io47_print_pin:
+    LD HL,(I46_IO)
+    LD DE,(I46_IO+2)
+    CALL sv32_retain
+    RET C
+    LD (X32_RECORD_TEMP),HL
+    LD (X32_RECORD_TEMP+2),DE
+    XOR A
+    RET
+io47_print_restore_io:
+    LD HL,(WP47_IO)
+    LD DE,(WP47_IO+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    LD (I46_IO),HL
+    LD (I46_IO+2),DE
+    LD (X32_RECORD_TEMP),HL
+    LD (X32_RECORD_TEMP+2),DE
+    LD HL,0
+    LD (WP47_IO),HL
+    LD (WP47_IO+2),HL
+    LD A,1
+    OR A
+    RET
+io47_print_save:
+    LD HL,(X32_RECORD_TEMP)
+    LD DE,(X32_RECORD_TEMP+2)
+    CALL sv32_retain
+    RET C
+    LD (WP47_IO),HL
+    LD (WP47_IO+2),DE
+    LD (VC_ITEM+24),HL
+    LD (VC_ITEM+26),DE
+    XOR A
+    RET
+io47_print_transferred:
+    LD A,(VC_ITEM+11)
+    CP 3
+    JR NZ,io47_print_transfer_done
+    LD HL,0
+    LD (WP47_IO),HL
+    LD (WP47_IO+2),HL
+io47_print_transfer_done:
+    XOR A
+    RET
+io47_print_restore_frame:
+    LD A,(HK32_ROW+11)
+    CP 3
+    JR NZ,io47_print_transfer_done
+    LD HL,(HK32_ROW+24)
+    LD DE,(HK32_ROW+26)
+    LD (WP47_IO),HL
+    LD (WP47_IO+2),DE
+    LD A,(HK32_RETURNING)
+    OR A
+    JR Z,io47_print_drop
+    XOR A
+    RET
+io47_print_drop:
+    LD HL,WP47_IO
+    JP sv32_clear_owner

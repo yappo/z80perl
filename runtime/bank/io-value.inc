@@ -1,4 +1,4 @@
-; IO objects own a 64-byte BUF. Bytes 0..31 contain the M45 open
+; IO objects own a 576-byte BUF. Bytes 0..31 contain the M45 open
 ; description; byte 32 is the stream kind (0=file), byte 33 the layer,
 ; byte 34 retains an error from the byte stream until it is closed.
 ; No device handle or CPU address is retained. Releasing the final IO
@@ -20,7 +20,7 @@ io46_new:
     RET C
     PUSH DE
     PUSH HL
-    LD HL,64
+    LD HL,576
     LD DE,0
     CALL buf_new
     JR C,io46_new_failed
@@ -98,7 +98,8 @@ io46_operation:
     LD BC,64
     LDIR
     LD IX,IO46_STATE
-    CALL io46_dispatch
+    CALL io47_prepare_operation
+    CALL NC,io46_dispatch
     CALL C,io46_record_stream_error
     PUSH AF
     PUSH BC
@@ -106,6 +107,9 @@ io46_operation:
     PUSH HL
     CALL io46_state_pointer
     JR C,io46_store_failed
+    PUSH HL
+    CALL io47_store_buffer
+    POP HL
     EX DE,HL
     LD HL,IO46_STATE
     LD BC,64
@@ -181,6 +185,9 @@ io46_state_pointer:
     OR A
     RET
 io46_dispatch:
+    LD A,(IX+32)
+    OR A
+    JP NZ,io47_stream_dispatch
     LD A,(IO46_FUNCTION)
     OR A
     JR Z,io46_open
@@ -193,6 +200,8 @@ io46_dispatch:
     LD A,(IO46_FUNCTION)
     CP 5
     JP Z,fs45_length
+    CP 6
+    JP Z,io47_file_fill
     LD HL,(IO46_POINTER)
     LD BC,(IO46_COUNT)
     CP 2
@@ -203,6 +212,8 @@ io46_dispatch:
     SCF
     RET
 io46_open:
+    CALL io47_reopen_record
+    LD (IX+32),0
     LD (IX+34),0
     LD HL,(IO46_POINTER)
     LD BC,(IO46_COUNT)
@@ -213,6 +224,7 @@ io46_seek:
     LD DE,(IO46_POSITION+2)
     JP fs45_seek
 io46_close:
+    CALL io47_reset_record
     CALL fs45_close
     RET C
     LD A,(IX+34)

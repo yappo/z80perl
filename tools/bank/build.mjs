@@ -4,7 +4,7 @@ await build({ entryPoints: ['tools/shared/perl-computer.mjs'], bundle: true, pla
 // Bison generation is a build-time operation; Perl parsing stays on the Z80.
 const {execFileSync}=await import('node:child_process');
 execFileSync(process.execPath,['tools/bank/generate-perl-sort.mjs'],{stdio:'inherit'});
-execFileSync('python3',['tools/m20/generate_tables.py'],{stdio:'inherit',env:{...process.env,PERL_GRAMMAR:'grammar/perly-m46.y',PERL_PARSER_OUTPUT:'build/bank/parser'}});
+execFileSync('python3',['tools/m20/generate_tables.py'],{stdio:'inherit',env:{...process.env,PERL_GRAMMAR:'grammar/perly-m47.y',PERL_PARSER_OUTPUT:'build/bank/parser'}});
 const {linkResident}=await import('./link-resident.mjs');
 const {linkKernel}=await import('./link-kernel.mjs');
 const output=process.env.BANK_BUILD_DIRECTORY??'build/bank/runtime';
