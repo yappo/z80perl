@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-**M44のストレージ・実行用標準入力を標準CLI/Webへ接続しました。** M43は`b678312`へコミット済みです。M44では媒体内容を含む機械保存・復帰を検証しました。標準runtimeはABI54/image `c8bde354`を維持し、Perlのファイル操作はM45以降に続きます。[M44記録](development/m44.md)、[承認済み計画](post-m42-implementation-plan.md)を参照してください。
+**M45のファイル管理をZ80で実装・検証しました。** M44は`6e6e480`へコミット済みです。M45では名前検索・作成・伸長・切詰め・独立した位置・64 KiB超・保存復帰を確認しました。ABI55/image `08c5e99d`、実ROM80ページ、常駐8,145バイト。Perl構文のファイル操作はM46で接続します。[M45記録](development/m45.md)、[承認済み計画](post-m42-implementation-plan.md)を参照してください。
 
 M42では解析済みのGV保持・package別名後の動的検索・参照定数・診断差を修正しました。C::A::L・Carp・warnings・strictの無改変原本統合は正常終了し、stdout571バイトと空のstderrが固定Perlに一致しました。集中60件、全回収2件、CLI/Web、再構築などの版別結果は[M42記録](development/m42.md)へ残しています。Test::Moreを使う配布試験全体と、未接続の警告などの制約は残ります。
 
@@ -33,7 +33,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
-| 次の機能の計画 | [M43〜M53の承認済み計画](post-m42-implementation-plan.md)。仮想ファイルI/O、UTF-8、複数モジュールの順。M44の装置接続を完了し、M45のファイル管理へ進む |
+| 次の機能の計画 | [M43〜M53の承認済み計画](post-m42-implementation-plan.md)。仮想ファイルI/O、UTF-8、複数モジュールの順。M45のファイル管理を完了し、M46のPerl IOへ進む |
 | Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
@@ -81,6 +81,7 @@ B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`
 | M37 | ユーザー承認後にmainの`f461de5`へコミット済み。[記録](development/m37.md) |
 | M39 | ABI48の数値処理改善を含め、mainの`8242558`へコミット済み。[記録](development/m39.md) |
 | M41 | ABI50を`6f2a25f`へコミット。原本の通常設定と代表的な警告を接続。Carp診断等の残る差はM42へ引継ぎ。[記録](development/m41.md) |
+| M45 | Z80でファイル検索・作成・伸長・切詰め・容量検査・保存復帰を実装・検証。[記録](development/m45.md) |
 | M44 | 標準バス・CLI/Webへの装置接続、媒体・標準入力を含む保存復帰を実装・検証。[記録](development/m44.md) |
 | M43 | 仮想I/Oの設計と独立したZ80命令試作を完了。b678312へコミット済み。[記録](development/m43.md) |
 | M42 | 追加修正と原本統合を実装・検証し、mainの`ba475e0`へコミット済み。[記録](development/m42.md) |

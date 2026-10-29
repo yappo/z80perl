@@ -4,7 +4,7 @@ const inverse={Z:'NZ',NZ:'Z',C:'NC',NC:'C',PE:'PO',PO:'PE',P:'M',M:'P'};
 
 // Run an assembly-only driver against the actual linked kernel and resident
 // gate. The host loads instruction bytes, never creates managed SVs or OPs.
-export function kernelFixture(body,{pages=128,maxTstates=100_000_000,input}={}){
+export function kernelFixture(body,{pages=128,maxTstates=100_000_000,input,storage,stdin}={}){
   const image=JSON.parse(fs.readFileSync(process.env.BANK_IMAGE_PATH??'build/bank/runtime/image.json'));
   const k=image.kernel,lines=[],imports=new Set();let serial=0;
   for(const source of body.split('\n')){
@@ -26,5 +26,5 @@ export function kernelFixture(body,{pages=128,maxTstates=100_000_000,input}={}){
   const end=Math.max(...probe.listing.map(row=>row.address+row.bytes.length));if(end>0x5000)throw Error('Kernel driver exceeds window 4');
   const memory=loadBankImage(image,{ramPages:pages});
   for(const row of probe.listing)for(let i=0;i<row.bytes.length;i++)memory.load(4,(row.address+i)&4095,Uint8Array.of(row.bytes[i]));
-  return {memory,machine:new PerlComputer({memory,entry:0x4000,maxTstates,traceLimit:0,input}),symbols:{...k.symbols,...symbolsOf(probe)},image};
+  return {memory,machine:new PerlComputer({memory,entry:0x4000,maxTstates,traceLimit:0,input,storage,stdin}),symbols:{...k.symbols,...symbolsOf(probe)},image};
 }

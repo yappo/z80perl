@@ -2,6 +2,8 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
+**M45まで実装・検証しました。** [ファイル管理](docs/m45-filesystem.md)もZ80命令で行い、65,537バイトの読書き、容量不足、途中保存からの再開を確認しました。ABI55です。[開発記録](docs/development/m45.md)を参照してください。Perlのopen/readなどの構文は次のM46で接続します。
+
 **M42の追加修正を実装・検証しました。** ABI54で、C::A::L・Carp・warnings・strictの無改変原本を含む統合入力が固定Perlと全文一致し、正常終了しました。[対応範囲](docs/m42-remaining-symbols.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。追加分はmainの`ba475e0`へコミット済みです。次の段階として[仮想ファイルI/Oの設計と試作](docs/m43-virtual-io-design.md)を行いました。[M43以降の計画案](docs/post-m42-implementation-plan.md)も参照してください。
 
 M44では、[仮想ストレージと実行用の標準入力](docs/development/m44.md)をCLI/Webへ接続しました。媒体の読み書きはZ80のIN/OUTで行い、媒体の内容も機械の保存・復帰に含めます。Perlのファイル操作はM45以降に実装します。
