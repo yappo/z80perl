@@ -111,7 +111,7 @@ run32_next:
     LD A,L
     OR A
     JR Z,run32_bad_op
-    CP 143
+    CP 151
     JR NC,run32_bad_op
     DEC A
     LD L,A
@@ -370,6 +370,7 @@ run32_handlers:
     DW run32_gate_dynamic_coderef,run32_gate_amp_call,run32_gate_goto,run32_gate_glob_slot,run32_gate_defined_code
     DW run36_gate_qr,run36_gate_match,run32_noop,run37_gate_pos,run37_gate_split,run37_gate_substitute,run37_gate_substitute_continue,run37_gate_translate,run38_gate_eval
     DW run42_gate_rand,run42_gate_srand
+    DW run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file
 run42_gate_rand:
     JP random42_rand
 run42_gate_srand:
@@ -390,6 +391,9 @@ run36_gate_qr:
     JP run36_qr
 run36_gate_match:
     JP run36_match
+run46_gate_file:
+    JP run46_file
+
 run32_gate_byte_binary:
     JP byte32_binary
 run32_gate_byte_not:

@@ -15,6 +15,9 @@ HK32_ROW EQU 0xCD80
 HK32_INDEX EQU 0xCC70
 HK32_RESUME_OP EQU 0xCC74
 EX32_HOOK_ACTIVE EQU 0xF5EE
+; Continuations at frame +11: 1 glob, 2 numeric, 3 print,
+; 4 rand/srand, 5 array length, 6 failed file operation.
+HK32_CONT_IO EQU 6
 
 hook32_clear:
     LD HL,HK32_KEY
@@ -371,6 +374,8 @@ hook32_restore_op:
     RET
 hook32_warn_return:
     LD A,(HK32_ROW+11)
+    CP HK32_CONT_IO
+    JP Z,io46_hook_resume
     CP 4
     JP Z,random42_hook_resume
     CP 3

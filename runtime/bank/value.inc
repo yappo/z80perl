@@ -319,6 +319,8 @@ sv32_release_payload:
     JP Z,regex36_release
     CP V32_GV
     JP Z,glob32_release_payload
+    CP V32_IO
+    JP Z,io46_release
     CP V32_PV
     JR Z,sv32_release_pv
     CP V32_RV

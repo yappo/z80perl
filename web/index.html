@@ -32,7 +32,7 @@
             <div class="input-files"><label>標準入力のデータ <input id="stdin-file" type="file"></label></div>
             <div class="controls"><button id="devices-clear">入力と媒体を外す</button><button id="storage-export" disabled>現在の媒体を書き出す</button></div>
             <p class="control-note" id="device-state">媒体 0 bytes・標準入力 0 bytes</p>
-            <p class="control-note">実行前にデータを設定します。電源リセット後も媒体の変更内容は保持します。Perlのファイル操作はまだ未対応です。</p>
+            <p class="control-note">実行前にデータを設定します。電源リセット後も媒体の変更内容は保持します。媒体イメージ上のファイルをopen・read・printで読み書きできます。</p>
           </details>
           <label class="budget-control">実行上限（T-state）<input id="max-tstates" type="number" min="1" max="9007199254740991" step="1" value="1000000000" aria-label="実行上限 T-state"></label>
           <label class="budget-control">搭載 RAM（4 KiB ページ）<input id="ram-pages" type="number" min="17" max="32768" value="256"></label><div class="controls" aria-label="実行操作"><button id="run" class="primary" disabled>▶ 実行</button><button id="compile" disabled>解析まで</button><button id="step" disabled>次の OP →</button><button id="tstate" disabled>1 T-state</button><button id="pause" disabled>一時停止</button><button id="stop" disabled>停止</button><button id="reset" class="subtle" disabled>電源リセット</button></div>

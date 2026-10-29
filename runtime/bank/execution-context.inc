@@ -310,17 +310,17 @@ exec32_delete:
     LD DE,X32_MARK_VECTOR
     LD BC,4
     LDIR
-    LD HL,(X32_STACK)
-    LD DE,(X32_STACK+2)
-    CALL sv32_release
+    LD HL,X32_VALUES
+    LD A,8
+    CALL exec32_clear_value_slot
     JP C,exec32_delete_return
-    LD HL,(X32_PAD)
-    LD DE,(X32_PAD+2)
-    CALL sv32_release
+    LD HL,X32_PAD_ID
+    LD A,12
+    CALL exec32_clear_value_slot
     JP C,exec32_delete_return
-    LD HL,(X32_GLOBAL)
-    LD DE,(X32_GLOBAL+2)
-    CALL sv32_release
+    LD HL,X32_GLOBAL_ID
+    LD A,16
+    CALL exec32_clear_value_slot
     JP C,exec32_delete_return
     LD HL,(X32_SCOPE_VECTOR)
     LD DE,(X32_SCOPE_VECTOR+2)
@@ -355,6 +355,36 @@ exec32_delete_busy:
     LD A,MM_E_BUSY
     SCF
     JR exec32_delete_return
+
+; A destructor can fail after its container has already been consumed.
+; Clear both copies of that owner before release, so a retained context
+; remains valid and a later close can continue with its remaining owners.
+exec32_clear_value_slot:
+    PUSH HL
+    PUSH AF
+    PUSH IX
+    LD IX,X32_NAMESPACE
+    LD HL,(X32_ID)
+    LD DE,(X32_ID+2)
+    LD A,11
+    CALL record_view
+    POP IX
+    POP BC
+    JR C,exec32_clear_slot_failed
+    LD E,B
+    LD D,0
+    ADD HL,DE
+    XOR A
+    LD B,4
+exec32_clear_slot_bytes:
+    LD (HL),A
+    INC HL
+    DJNZ exec32_clear_slot_bytes
+    POP HL
+    JP sv32_clear_owner
+exec32_clear_slot_failed:
+    POP HL
+    RET
 
 ; Both parser and execution pages start completely zeroed. Write sixteen
 ; bytes per inner iteration, using INC L only within a 256-byte row. The

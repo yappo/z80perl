@@ -1,0 +1,10 @@
+my $f;
+open($f, "+>", "bytes.dat") or die "open: $!\n";
+binmode($f, ":raw") or die "binmode: $!\n";
+print $f pack("C*", 0, 255, 65, 10);
+print "written=", tell($f), "\n";
+seek($f, 0, 0) or die "seek: $!\n";
+my $bytes;
+my $count = read($f, $bytes, 16);
+print "read=", $count, " hex=", unpack("H*", $bytes), " eof=", eof($f), "\n";
+close($f) or die "close: $!\n";

@@ -412,6 +412,9 @@ warning41_hook_last:
     LD A,(X32_OP)
     CP 2
     CALL Z,warning41_print_save
+    LD A,(X32_OP)
+    CP 150
+    CALL Z,warning41_print_save
     LD HL,(HK32_FRAMES)
     LD DE,(HK32_FRAMES+2)
     CALL vec_write
@@ -452,6 +455,8 @@ warning41_undef_text:
 warning41_in_text:
     DB ' in ',0
 warning41_operation_names:
+    DB 150
+    DW warning41_print_text
     DB 142
     DW warning42_srand_text
     DB 141

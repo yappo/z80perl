@@ -2,11 +2,11 @@
 
 Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って実行するプロジェクト。
 
-**M45まで実装・検証しました。** [ファイル管理](docs/m45-filesystem.md)もZ80命令で行い、65,537バイトの読書き、容量不足、途中保存からの再開を確認しました。ABI55です。[開発記録](docs/development/m45.md)を参照してください。Perlのopen/readなどの構文は次のM46で接続します。
+**M46まで実装・検証しました。** Perlのopen・close・read・出力先付きprint・seek/tell・eof・raw形式のbinmodeをZ80へ接続しました。ABI56です。[対応範囲](docs/m46-file-io.md)と[開発記録](docs/development/m46.md)を参照してください。Webの「バイナリファイルの読み書き」サンプルには空の媒体も付属します。
 
 **M42の追加修正を実装・検証しました。** ABI54で、C::A::L・Carp・warnings・strictの無改変原本を含む統合入力が固定Perlと全文一致し、正常終了しました。[対応範囲](docs/m42-remaining-symbols.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。追加分はmainの`ba475e0`へコミット済みです。次の段階として[仮想ファイルI/Oの設計と試作](docs/m43-virtual-io-design.md)を行いました。[M43以降の計画案](docs/post-m42-implementation-plan.md)も参照してください。
 
-M44では、[仮想ストレージと実行用の標準入力](docs/development/m44.md)をCLI/Webへ接続しました。媒体の読み書きはZ80のIN/OUTで行い、媒体の内容も機械の保存・復帰に含めます。Perlのファイル操作はM45以降に実装します。
+M44では、[仮想ストレージと実行用の標準入力](docs/development/m44.md)をCLI/Webへ接続しました。媒体の読み書きはZ80のIN/OUTで行い、媒体の内容も機械の保存・復帰に含めます。M45でZ80のファイル管理、M46でPerlの基本操作を接続しました。
 
 [M40後の点検と速度改善](docs/development/m40-optimization.md)では、解析・実行・メモリ管理・ホストの実行制御を調べ、重複処理を減らしています。一般用途5入力の全体処理量は合計0.46%減、解析は2.36%減です。宣言数やステップ操作による効果の違いと、次に改善すべきデータ構造も記録しています。この改善は`1ebf848`へコミット済みです。
 
@@ -61,7 +61,7 @@ node tools/bank/cli.mjs examples/m26/modules.pl \
 
 Webの「モジュールからアクセサを生成」は、2クラスから自作の生成モジュールをuseし、importがgetter/setterとコンストラクタを登録する例である。公開入力とCLIの再現方法は[M27統合記録](docs/development/m27.md)を参照。C::A::L原本の実行成功とは区別し、[原本に残る課題と後続案](docs/m27-cpan-gap.md)を別に記録している。
 
-媒体は `--storage build/media.bin`、実行用標準入力は `--stdin build/input.bin` で設定します。`--storage-readonly` は書込みを禁止し、`--storage-out build/result.bin` は停止時の媒体を明示的に書き出します。Webでは「仮想ストレージ・標準入力」を開いて設定します。現段階のPerl構文からのファイル操作は未対応です。
+媒体は `--storage build/media.bin`、実行用標準入力は `--stdin build/input.bin` で設定します。`--storage-readonly` は書込みを禁止し、`--storage-out build/result.bin` は停止時の媒体を明示的に書き出します。Webでは「仮想ストレージ・標準入力」を開いて設定します。Perlの基本ファイル操作に対応します。行入力・標準ハンドルは次のM47です。
 
 ## 試験と記録
 

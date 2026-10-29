@@ -168,6 +168,11 @@ glob32_install_hash:
     JR NZ,glob32_install_code
     LD B,2
 glob32_install_code:
+    CP V32_IO
+    JR NZ,glob46_install_code
+    LD B,4
+    JR glob32_install_data
+glob46_install_code:
     CP V32_CV
     JR NZ,glob32_install_data
     LD B,3
@@ -446,7 +451,7 @@ glob32_slot_missing:
     LD DE,0
     JP run32_push_borrowed
 glob32_slot_names:
-    DB 6,"SCALAR",5,"ARRAY",4,"HASH",4,"CODE",4,"GLOB",4,"NAME",7,"PACKAGE",0
+    DB 6,"SCALAR",5,"ARRAY",4,"HASH",4,"CODE",4,"GLOB",4,"NAME",7,"PACKAGE",2,"IO",0
 ; G32_RANGE holds buffer, cursor, remaining length.
 glob32_read_byte:
     LD HL,G32_RANGE+4
@@ -473,9 +478,15 @@ glob32_read_byte:
     OR A
     RET
 glob32_slot_selected:
+    CP 7
+    JR NZ,glob46_slot_existing
+    LD A,4
+    JR glob46_slot_index
+glob46_slot_existing:
     CP 4
     JR Z,glob32_slot_self
     JP NC,glob32_slot_name
+glob46_slot_index:
     LD L,A
     LD H,0
     LD (A32_INDEX),HL

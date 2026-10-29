@@ -347,6 +347,12 @@ lexer32_general_word:
     JR Z,lexer32_identifier
     CP 45
     JR Z,lexer32_identifier
+    LD HL,TOK_FHNAME
+    CALL parser32_token_position
+    JP C,parser32_failed
+    OR A
+    LD A,TOK_FHNAME
+    JP NZ,lexer32_text_token
     CALL lexer32_text_value
     JP C,parser32_failed
     JP fold32_bare_token
@@ -605,6 +611,8 @@ lexer32_slice_variable:
 lexer32_variable_kind:
     LD (CC32_LEX_KIND),A
 lexer32_variable_value:
+    CALL lexer46_print_variable
+    RET C
     LD A,(CC32_LEX_KIND)
     JP lexer32_name_token
 lexer32_exception_name:
@@ -644,6 +652,12 @@ lexer38_reference:
     LD A,TOK_CODEREF
     JP lexer32_emit
 lexer32_lbrace:
+    LD HL,TOK_FHOPEN
+    CALL parser32_token_position
+    JP C,parser32_failed
+    OR A
+    LD A,TOK_FHOPEN
+    JP NZ,lexer32_brace_emit
     LD A,(CC32_LEX_PREVIOUS)
     CP TOK_MAP
     JR Z,lexer32_block_check
@@ -705,6 +719,13 @@ lexer32_brace_emit:
     POP AF
     JP lexer32_emit
 lexer32_paren_keywords:
+    DB TOK_OPEN,TOK_OPENP
+    DB TOK_CLOSE,TOK_CLOSEP
+    DB TOK_READ,TOK_READP
+    DB TOK_SEEK,TOK_SEEKP
+    DB TOK_TELL,TOK_TELLP
+    DB TOK_EOF,TOK_EOFP
+    DB TOK_BINMODE,TOK_BINMODEP
     DB TOK_MAP,TOK_MAPP,TOK_GREP,TOK_GREPP
     DB TOK_RAND,TOK_RANDP,TOK_SRAND,TOK_SRANDP
     DB TOK_SPLIT,TOK_SPLITP
@@ -729,6 +750,13 @@ lexer32_hopen_contexts:
 lexer32_hopen_contexts_end:
 
 lexer32_keywords:
+    DB 4,TOK_OPEN,"open"
+    DB 5,TOK_CLOSE,"close"
+    DB 4,TOK_READ,"read"
+    DB 4,TOK_SEEK,"seek"
+    DB 4,TOK_TELL,"tell"
+    DB 3,TOK_EOF,"eof"
+    DB 7,TOK_BINMODE,"binmode"
     DB 4,TOK_RAND,"rand"
     DB 5,TOK_SRAND,"srand"
     DB 5,TOK_SPLIT,"split"

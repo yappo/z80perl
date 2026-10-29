@@ -199,7 +199,7 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
   });
   const regexPage=s.R36_ACTIVE_PAGE===undefined?0:u16(resident(s.R36_ACTIVE_PAGE,2));
   const regex=regexPage?attempt(()=>{const b=view.read(regexPage,0,160),mode=resident(s.R36_ACTIVE_MODE,1)[0];return mode===3?{page:regexPage,mode:'translate',position:u32(b,84),sourceLength:u32(b,8),program:null,arena:null}:{page:regexPage,mode:mode===1?'compile':'match',position:u32(b,12),sourceLength:u32(b,8),program:u32(b,16),arena:u32(b,128)};}):null;
-  const valueKinds=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB','REGEXP','CAPTURE','POS','IV64','UV64','NV','HINTS','HINTELEM','WARNINGS','ALAST','ERRNO','DBARG'].map((kind,tag)=>{
+  const valueKinds=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB','REGEXP','CAPTURE','POS','IV64','UV64','NV','HINTS','HINTELEM','WARNINGS','ALAST','ERRNO','DBARG','IO'].map((kind,tag)=>{
     const rows=values.filter(v=>v.tag===tag);
     return {kind,count:rows.length,recordBytes:rows.length*32,
       logicalStringBytes:tag===2?rows.reduce((n,v)=>n+v.length,0):0,

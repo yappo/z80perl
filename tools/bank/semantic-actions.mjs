@@ -2,6 +2,15 @@ import fs from 'node:fs';
 // Build-time correspondence with grammar actions. Every not-yet-ported
 // action reports a checked error; no action silently becomes a no-op.
 const direct={
+ m46_named_arg:"io_named_arg",m46_print_handle:"io_print_handle",m46_print_handle_call:"io_print_handle_call",
+ m46_open:"io_open",m46_open_call:"io_open_call",
+ m46_close:"io_close",m46_close_call:"io_close_call",
+ m46_read:"io_read",m46_read_call:"io_read_call",
+ m46_seek:"io_seek",m46_seek_call:"io_seek_call",
+ m46_tell:"io_tell",m46_tell_call:"io_tell_call",
+ m46_eof:"io_eof",m46_eof_call:"io_eof_call",
+ m46_binmode:"io_binmode",m46_binmode_call:"io_binmode_call",
+
  m42_map_call:"map_call",m42_grep_call:"grep_call",
  m42_rand:"rand",m42_rand_call:"rand_call",m42_rand_empty:"rand_empty",m42_srand:"srand",m42_srand_call:"srand_call",m42_srand_empty:"srand_empty",
  m42_last_indirect:"last_indirect",m42_last_local:"last_local",

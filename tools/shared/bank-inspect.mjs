@@ -115,6 +115,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
    case 7:sv(payload,owner+' container');buf(u32(b,12),owner+' key');break;
    case 19:sv(payload,owner+' hints value');buf(u32(b,12),owner+' hints key');break;
    case 23:sv(u32(b,20),owner+' debugger detached scalar');break;
+   case 24:buf(payload,owner+' IO state');break;
    case 22:case 21:case 20:case 18:sv(u32(b,20),owner+' hints read cache');break;
    case 14:case 9:sv(payload,owner+' target');sv(u32(b,20),owner+' cache');break;
    case 10:if(b[1]&4)sv(u32(b,12),owner+' code roots');sv(u32(b,28),owner+' child prototypes');for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;
