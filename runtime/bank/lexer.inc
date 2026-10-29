@@ -57,6 +57,18 @@ lexer32_piece_start:
     CALL source32_peek
     JP C,lexer32_eof
 lexer38_character:
+    CP 40
+    JR Z,lexer51_prototype_check
+    CP 58
+    JR NZ,lexer51_character_ready
+lexer51_prototype_check:
+    PUSH AF
+    CALL prototype51_lex
+    POP BC
+    RET C
+    RET NZ
+    LD A,B
+lexer51_character_ready:
     CP 39
     JP Z,quote32_open
     CP 34
@@ -146,8 +158,10 @@ lexer32_emit_ready:
     OUT (0xF6),A
     OR A
     RET
-; A is unchanged, carry iff ASCII word character.
+; A is unchanged, carry iff a word character under the active source hints.
 lexer32_is_word:
+    CP 128
+    JP NC,unicode51_word_continue
     CP 95
     JR Z,lexer32_yes_word
     CP 48
@@ -169,6 +183,8 @@ lexer32_yes_word:
     SCF
     RET
 lexer32_identifier_start:
+    CP 128
+    JP NC,unicode51_word_start
     CP 48
     JR C,lexer32_is_word
     CP 58
@@ -179,12 +195,15 @@ lexer32_scan_word:
     RET C
 lexer32_scan_word_loop:
     CALL source32_peek
+    BIT 7,A
+    JP NZ,unicode51_name_character
     CP 58
     JR Z,lexer32_name_separator
     CALL source32_take
     RET C
     CALL lexer32_append
     RET C
+lexer51_word_peek:
     CALL source32_peek
     JR C,lexer32_word_done
     CP 58
@@ -353,8 +372,7 @@ lexer32_general_word:
     CALL parser32_token_position
     JP C,parser32_failed
     OR A
-    LD A,TOK_FHNAME
-    JP NZ,lexer32_text_token
+    JP NZ,lexer47_handle_word
     CALL lexer32_text_value
     JP C,parser32_failed
     JP fold32_bare_token
@@ -727,6 +745,7 @@ lexer32_brace_emit:
     POP AF
     JP lexer32_emit
 lexer32_paren_keywords:
+    DB TOK_RINDEX,TOK_RINDEXP
     DB TOK_READLINE,TOK_READLINEP,TOK_SELECTIO,TOK_SELECTIOP
     DB TOK_OPEN,TOK_OPENP
     DB TOK_CLOSE,TOK_CLOSEP
@@ -812,6 +831,7 @@ lexer32_keywords:
     DB 4,TOK_GREP,"grep"
     DB 4,TOK_SORT,"sort"
     DB 6,TOK_LENGTH,"length"
+    DB 6,TOK_RINDEX,"rindex"
     DB 5,TOK_INDEX,"index"
     DB 6,TOK_SUBSTR,"substr"
     DB 4,TOK_JOIN,"join"

@@ -196,7 +196,8 @@ source32_rewind:
     XOR A
     LD (CC32_CACHE_VALID),A
     RET
-; Validate comments and quoted bytes as well as tokens, before lexing starts.
+; Reject forbidden controls before lexing. Unicode validity belongs to the
+; active lexical setting, which can change after a BEGIN/use.
 ; On an invalid byte the position still designates that byte, not the next.
 source32_validate:
     CALL source32_peek
@@ -210,7 +211,7 @@ source32_validate:
     CP 32
     JR C,source32_lexical_error
     CP 127
-    JR NC,source32_lexical_error
+    JR Z,source32_lexical_error
 source32_valid_byte:
     CALL source32_scan_printable
     RET C

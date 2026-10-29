@@ -64,6 +64,8 @@ module32_return_boundary:
     RET C
     CALL module32_return_unwind
     RET C
+    CALL module51_return
+    RET C
     LD HL,0
     LD (X32_NEXT),HL
     LD (X32_NEXT+2),HL
@@ -195,14 +197,7 @@ module32_drive_after_run:
     LD DE,(M32_EXECUTION+2)
     CALL exec32_view
     JP C,module32_drive_fail
-    LD HL,(X32_LAST)
-    LD DE,(X32_LAST+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JP Z,module32_drive_false
-    CALL sv32_retain
+    CALL module51_result
     JP C,module32_drive_fail
     PUSH DE
     PUSH HL

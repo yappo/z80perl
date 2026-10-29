@@ -1,18 +1,19 @@
 import fs from 'node:fs';
+import {unicodeTables} from './unicode-tables.mjs';
 import {parserTables} from './parser-tables.mjs';
 import {semanticActions} from './semantic-actions.mjs';
 import {assembleSource,symbolsOf,writeArtifacts} from '../../build/bank/tools.mjs';
 
 const groups=[
   ['page-allocator','small-allocator','id-directory','id-record-cache','buffer','record','vector','value','value-stack'],
-  ['array','hash','value-copy','string','element-alias','collection-transfer'],
+  ['array','hash','unicode-hash','value-copy','string','element-alias','collection-transfer'],
   ['unit','execution-op-storage','code','binding','pad','pad-layout','pad-storage','execution-context','function','anonymous-code'],
   ['scalar-access','runops','integer-temporary','integer-arithmetic','scalar-ops','list-ops','array-ops','list-assignment'],
   ['reference-ops','string-ops','index-ops','substr-range','substr-ops','substr-alias','substr-inplace'],
   ['call-ops','named-ops','diagnostic-ops','does-ops'],
   ['loop-ops','list-block-ops','sort-ops','warning-numeric','warning-print','warning-conversion'],
   ['compile-context','compiler-storage','parser-table-readers','parser-table-access','parser-engine','parser-lookahead','semantic-action-table','compiler-engine'],
-  ['source-reader','lexer-storage','lexer-name-cache','lexer','quote-lexer','quote-elements','module-trivia','core-keywords'],
+  ['source-reader','lexer-storage','lexer-name-cache','lexer','quote-lexer','quote-elements','core-keywords'],
   ['compiler-symbols','compiler-pad-layout','semantic-variables','compiler-scope','compiler-tree','semantic-control','semantic-expressions'],
   ['compiler-value-context','semantic-lists','semantic-collections','semantic-references','semantic-strings','semantic-foreach','semantic-list-operators','compiler-sort'],
   ['compiler-functions','semantic-subroutines','compiler-folding','compiler-integer-draft','compiler-inline-integer','compiler-constant-sub','compiler-prototype','semantic-random'],
@@ -29,7 +30,7 @@ const groups=[
   ['diagnostic-hooks','regex-match','regex-global','pos-ops','regex-metadata','substitute-ops'],
   ['semantic-basic','basic-ops','array-last','random-ops'],
   ['semantic-range','range-ops','inheritance-mutation','universal-ops','autoload-ops'],
-  ['global-symbols','package-symbols','symbolic-ops','symbol-lexer','semantic-symbolic','forward-ops'],
+  ['global-symbols','core-symbols','package-symbols','symbolic-ops','symbol-lexer','semantic-symbolic','forward-ops'],
   ['version-values','version-runtime','version-objects','lexical-hints','lexical-hash','lexical-hash-elements'],
   ['numeric64','numeric-float','numeric-operations','numeric-compare','numeric-convert','numeric-bit','numeric-update','numeric-value','numeric-cache'],
   ['numeric-decimal-core','numeric-format','numeric-parse','numeric-lexer','numeric-integer-parse'],
@@ -44,6 +45,8 @@ const groups=[
   ['semantic-core','semantic-readline'],
   ['module-files','io-data','module-data','io-argv','io-argv-warning'],
   ['io-close-warning','value-initialize'],
+  ['unicode-codec','unicode-values','unicode-ops','unicode-property','unicode-lexer','module-trivia','unicode-strings','unicode-package','unicode-substr','unicode-index'],
+  ['unicode-prototype','unicode-core','unicode-diagnostics','unicode-module','unicode-symbols'],
 ];
 const entryNames=['fs45_mount','fs45_open','fs45_close','fs45_mkdir','fs45_read','fs45_write','fs45_seek','fs45_length','module32_register','module32_open','module32_close','machine32_boot','machine32_initialize','machine32_enter','machine32_source','machine32_compile','machine32_compile_finish','machine32_execute','machine32_restore','machine32_commit','machine32_close','unit32_drop_source','input32_unit','mm_init','mm_page_alloc','mm_page_free','mm_small_init','mm_small_alloc','mm_small_free',
   'id_dir_init','id_dir_get','id_dir_put','id_dir_delete','id_namespace_init','id_new','id_get','id_remove',
@@ -128,7 +131,8 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
   const readSource=name=>fs.readFileSync(sourceDirectory+'/'+name+'.inc','utf8');
   const parser=parserTables(firstPage+groups.length*2),actions=semanticActions();
   const read=name=>name==='parser-table-readers'?parser.reader:name==='semantic-action-table'?actions.source:readSource(name);
-  const constants=[],owners=new Map(),bodies=groups.map(()=>[]);
+  const unicode=unicodeTables(parser.metadata.firstPage+parser.metadata.pageCount);
+  const constants=[...unicode.constants],owners=new Map(),bodies=groups.map(()=>[]);
   for(const [group,files] of [[-1,['memory-abi']],...groups.entries()])for(const file of files){
     for(const [i,line] of read(file).split('\n').entries()){
       const {source,code}=kernelLine(line);if(!source)continue;
@@ -242,7 +246,9 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
     return {firstPage:page,origin:i===0?0:origin,codeOrigin:origin,bytes:i===0?origin+bytes:bytes,files:groups[i],
       codeSymbols:Object.fromEntries(names.map(name=>[name,table[name]]))};
   });
-  image.pages.push(...parser.pages);
+  image.pages.push(...parser.pages,...unicode.pages);
+  image.unicodeTables=unicode.metadata;
+  for(const [name,t] of Object.entries(unicode.metadata.tables))image.placements.push({section:"unicode-"+name,kind:"data",origin:0xD000,firstPage:t.firstPage,bytes:t.bytes,pageCount:Math.ceil(t.bytes/4096)});
   image.parserTables=parser.metadata;
   image.compilerActions={implemented:actions.implemented,pending:actions.pending};
   fs.writeFileSync(output+'/compiler-actions.inc',actions.source);

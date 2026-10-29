@@ -1,4 +1,4 @@
-; M50 instruction-only prototype, not linked into the production runtime.
+; Pure Z80 extended UTF-8 codec, verified independently in M50.
 ; Callers stage at most 13 bytes. No allocations, callbacks or I/O occur.
 ; MODE=0: Perl extended UTF-8 through IV_MAX; MODE=1: Unicode scalar UTF-8.
 ; encode: VALUE:u64 -> ENCODED[13], A=length/NC. VALUE is unchanged.

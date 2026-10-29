@@ -1,0 +1,15 @@
+import {properties} from '../m50/properties.mjs';
+import {createHash} from 'node:crypto';
+export function unicodeTables(firstPage){
+ const data=properties(),pages=[],constants=[],tables={};let page=firstPage,total=0;
+ for(const [name,bounds] of Object.entries(data.tables)){
+  const bytes=Buffer.alloc(bounds.length*4);bounds.forEach((n,i)=>bytes.writeUInt32LE(n,i*4));
+  const stem='U51_'+name.toUpperCase(),count=Math.ceil(bytes.length/4096);
+  constants.push(`${stem}_PAGE EQU ${page}`,`${stem}_COUNT EQU ${bounds.length}`);
+  tables[name]={firstPage:page,boundaries:bounds.length,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+  for(let i=0;i<count;i++)pages.push({id:page+i,bytes:Array.from({length:4096},(_,j)=>bytes[i*4096+j]??255)});
+  page+=count;total+=bytes.length;
+ }
+ if(page>65536)throw Error('Unicode ROM overflow');
+ return {constants, pages, metadata:{perl:data.perl,unicode:data.unicode,firstPage,pageCount:page-firstPage,bytes:total,tables}};
+}

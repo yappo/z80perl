@@ -18,6 +18,8 @@ PK32_ERROR EQU 0xCD61
 PK32_SEPARATOR EQU 0xCD62
 PK32_BYTE EQU 0xCD63
 PK32_SAVED_TOKEN EQU 0xCD64
+PK51_HIGH EQU 0xCD68
+PK51_UTF8 EQU 0xCD69
 
 ; Bind a newly created unit to the machine registry, if this is a machine
 ; session. Standalone units create their own registry on first use.
@@ -154,10 +156,22 @@ stash32_resolve_inner:
     LD (PK32_POS+2),HL
     LD (PK32_START),HL
     LD (PK32_START+2),HL
+    LD (NS51_COMPONENT),HL
+    LD (NS51_COMPONENT+2),HL
+    XOR A
+    LD (PK51_HIGH),A
     LD HL,(PK32_RAW)
     LD DE,(PK32_RAW+2)
     CALL sv32_view
     RET C
+    PUSH HL
+    INC HL
+    INC HL
+    INC HL
+    LD A,(HL)
+    AND V51_UTF8
+    LD (PK51_UTF8),A
+    POP HL
     LD DE,8
     ADD HL,DE
     LD DE,PK32_RANGE
@@ -200,6 +214,13 @@ stash32_scan:
     JP Z,stash32_final
     CALL stash32_byte
     RET C
+    BIT 7,A
+    JR Z,stash51_scan_ascii
+    LD B,A
+    LD A,1
+    LD (PK51_HIGH),A
+    LD A,B
+stash51_scan_ascii:
     CP 39
     JR Z,stash32_quote_separator
     CP 58
@@ -264,6 +285,8 @@ stash32_after_component:
     CALL source32_increment
     RET C
 stash32_start_component:
+    XOR A
+    LD (PK51_HIGH),A
     LD HL,PK32_POS
     LD DE,PK32_START
     LD BC,4
@@ -383,17 +406,19 @@ stash32_main_compared:
 stash32_child:
     CALL stash32_registry
     RET C
-    LD HL,(PK32_LENGTH)
+    CALL unicode51_stash_component
+    JP C,stash32_failed
+    LD HL,(NS51_COMPONENT_RANGE+8)
     LD BC,4
     ADD HL,BC
     EX DE,HL
-    LD HL,(PK32_LENGTH+2)
+    LD HL,(NS51_COMPONENT_RANGE+10)
     LD BC,0
     ADC HL,BC
-    JP C,buf_overflow
+    JP C,stash51_key_overflow
     EX DE,HL
     CALL buf_new
-    RET C
+    JP C,stash32_failed
     LD (PK32_KEY),HL
     LD (PK32_KEY+2),DE
     LD (BF_DST_ID),HL
@@ -415,27 +440,26 @@ stash32_child:
     LD HL,PK32_PARENT
     LD BC,4
     LDIR
-    LD HL,(PK32_START)
-    LD DE,(PK32_RANGE+4)
-    ADD HL,DE
-    LD (BF_SRC_POS),HL
-    LD HL,(PK32_START+2)
-    LD DE,(PK32_RANGE+6)
-    ADC HL,DE
-    LD (BF_SRC_POS+2),HL
-    LD HL,PK32_RANGE
+    LD HL,NS51_COMPONENT_RANGE
     LD DE,BF_SRC_ID
+    LD BC,4
+    LDIR
+    LD HL,NS51_COMPONENT_RANGE+4
+    LD DE,BF_SRC_POS
     LD BC,4
     LDIR
     LD HL,4
     LD (BF_DST_POS),HL
     LD HL,0
     LD (BF_DST_POS+2),HL
-    LD HL,PK32_LENGTH
+    LD HL,NS51_COMPONENT_RANGE+8
     LD DE,BF_COUNT
     LD BC,4
     LDIR
     CALL buf_copy
+    JP C,stash32_failed
+    LD HL,NS51_COMPONENT
+    CALL sv32_clear_owner
     JP C,stash32_failed
     LD HL,PK32_KEY
     LD DE,H32_KEY
@@ -530,7 +554,13 @@ stash32_failed:
     LD A,(PK32_ERROR)
     SCF
     RET
+stash51_key_overflow:
+    LD A,MM_E_OVERFLOW
+    JP stash32_failed
 stash32_clear:
+    LD HL,NS51_COMPONENT
+    CALL sv32_clear_owner
+    RET C
     CALL stash32_clear_key
     RET C
     LD HL,PK32_NAME

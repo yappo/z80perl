@@ -1,7 +1,7 @@
 ; INDEX searches the first byte with CPIR inside one mapped page, then
 ; verifies the complete candidate using the checked buffer-range comparator.
-; The language offset/result is a signed 16-bit IV; source positions and
-; the last candidate are full u32 byte positions. Window 6 is restored on
+; Language offsets/results use the M39 numeric representation; source
+; positions and the last candidate are full u32 byte positions. Window 6 is restored on
 ; every return, including allocation, type and range failures.
 X32_INDEX_HAY EQU 0xC148
 X32_INDEX_NEEDLE EQU 0xC154
@@ -87,13 +87,6 @@ run32_index_inner:
     RET C
     LD (X32_LEFT),HL
     LD (X32_LEFT+2),DE
-    CALL sv32_view
-    RET C
-    LD DE,8
-    ADD HL,DE
-    LD DE,X32_INDEX_HAY
-    LD BC,12
-    LDIR
     LD A,1
     CALL run32_string_arg
     RET C
@@ -101,29 +94,39 @@ run32_index_inner:
     RET C
     LD (X32_RIGHT),HL
     LD (X32_RIGHT+2),DE
-    CALL sv32_view
+    CALL unicode51_index_prepare
     RET C
-    LD DE,8
-    ADD HL,DE
-    LD DE,X32_INDEX_NEEDLE
-    LD BC,12
-    LDIR
     LD HL,0
     LD (X32_INDEX_POSITION),HL
     LD (X32_INDEX_POSITION+2),HL
     LD A,(X32_OP+16)
     CP 3
-    JR NZ,run32_index_clamp
+    JR Z,run51_index_argument
+    LD A,(X32_OP+2)
+    AND 1
+    JR Z,run32_index_clamp
+    LD HL,65535
+    LD (X32_INDEX_POSITION),HL
+    LD (X32_INDEX_POSITION+2),HL
+    JR run32_index_clamp
+run51_index_argument:
     LD A,2
     CALL run32_string_arg
     RET C
     CALL n39_magnitude32
     RET C
     OR A
-    JR NZ,run32_index_clamp
+    JR Z,run51_index_positive
+    LD A,(X32_OP+2)
+    AND 1
+    JP NZ,run32_index_missing
+    JR run32_index_clamp
+run51_index_positive:
     LD (X32_INDEX_POSITION),HL
     LD (X32_INDEX_POSITION+2),DE
 run32_index_clamp:
+    CALL unicode51_index_offset
+    RET C
     LD HL,(X32_INDEX_HAY+8)
     LD DE,(X32_INDEX_POSITION)
     OR A
@@ -143,7 +146,7 @@ run32_index_empty:
     OR L
     OR D
     OR E
-    JP Z,run32_index_found
+    JP Z,unicode51_index_return
     LD HL,(X32_INDEX_HAY+8)
     LD BC,(X32_INDEX_NEEDLE+8)
     OR A
@@ -154,6 +157,8 @@ run32_index_empty:
     SBC HL,BC
     JP C,run32_index_missing
     LD (X32_INDEX_LIMIT+2),HL
+    CALL unicode51_index_reverse_limit
+    RET C
     LD HL,X32_INDEX_NEEDLE+4
     LD DE,BF_POS
     LD BC,4
@@ -264,20 +269,20 @@ run32_index_compare:
     RET C
     OR A
     JR Z,run32_index_found
+run51_index_continue:
     LD HL,X32_INDEX_POSITION
     CALL run32_inc_cell
     RET C
     JP run32_index_next
 run32_index_found:
-    LD HL,(X32_INDEX_POSITION)
-    LD DE,(X32_INDEX_POSITION+2)
+    JP unicode51_index_found
+run51_index_number:
     CALL n39_from_u32
     CALL n39_make
     RET C
     JP run32_string_return
 run32_index_missing:
-    LD HL,65535
-    JP run32_string_number
+    JP unicode51_index_missing
 run32_index_page:
     CALL buf_page
     RET C

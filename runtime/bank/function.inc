@@ -7,7 +7,9 @@
 ; full named CV required16, scalar prototype32),
 ; unit-vector slot28, folded literal ID32, definition location36,
 ; previous completed function40 (borrowed), pad-layout vector44 (owned),
-; definition-package PV48 (borrowed unit constant), phase kind52:u8, reserved11.
+; definition-package PV48 (borrowed unit constant), phase kind52:u8, reserved53,
+; prototype min54:u16, code-roots AV56 (conditional owner; code-roots.inc),
+; prototype max60:u16, prototype flags62:u8, reserved63.
 ; OP/location/literal/binding IDs borrow from the same unit. A record remains
 ; distinct from its runtime CV and from the named-sub lookup environment.
 ; new(DE:HL unit, FN32_NAME/PARENT/FLAGS) -> unit-borrowed function ID.

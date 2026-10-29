@@ -23,7 +23,13 @@ pv32_capture:
     LD A,(HL)
     CP V32_PV
     JP NZ,av32_type_error
-    LD DE,8
+    INC HL
+    INC HL
+    INC HL
+    LD A,(HL)
+    AND V51_UTF8
+    LD (P51_FLAGS),A
+    LD DE,5
     ADD HL,DE
     LD DE,P32_LEFT
     LD BC,12
@@ -86,10 +92,12 @@ pv32_slice:
 pv32_result:
     LD HL,(P32_RESULT)
     LD DE,(P32_RESULT+2)
-    XOR A
+    LD A,(P51_FLAGS)
+    OR A
+    CALL NZ,unicode51_set_utf8
     RET
 
-pv32_concat:
+pv32_concat_bytes:
     CALL pv32_capture
     RET C
     LD HL,P32_LEFT+8
@@ -100,7 +108,7 @@ pv32_concat:
     LD (P32_COUNT),HL
     LD (P32_COUNT+2),HL
     JR pv32_splice_loaded
-pv32_splice:
+pv32_splice_bytes:
     CALL pv32_capture
     RET C
 pv32_splice_loaded:

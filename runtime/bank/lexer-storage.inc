@@ -50,6 +50,7 @@ lexer32_destroy:
 lexer32_clear:
     XOR A
     LD (CC32_LEX_PREFIX_LENGTH),A
+    LD (CC51_LITERAL),A
     LD HL,0
     LD (CC32_LEX_LENGTH),HL
     LD (CC32_LEX_LENGTH+2),HL
@@ -264,7 +265,9 @@ lexer32_pv_release_buffer:
     RET C
     LD HL,(CC32_LEX_VALUE)
     LD DE,(CC32_LEX_VALUE+2)
-    XOR A
+    LD A,(CC51_LITERAL)
+    OR A
+    CALL NZ,unicode51_set_utf8
     RET
 lexer32_pv_rollback:
     LD (CC32_LEX_ERROR),A

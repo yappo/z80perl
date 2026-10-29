@@ -1,0 +1,10 @@
+use utf8;
+my $text = "日本語";
+print "characters=", length($text), "; first=", ord($text), "\n";
+my $part = substr($text, 1, 1);
+print "middle=", ord($part), "; index=", index($text, "語"), "\n";
+my $bytes = $text;
+utf8::encode($bytes);
+print "bytes=", length($bytes), "; hex=", unpack("H*", $bytes), "\n";
+my %names = ("名前" => 42);
+print "key=", $names{"名前"}, "\n";

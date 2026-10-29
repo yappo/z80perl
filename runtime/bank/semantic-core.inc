@@ -413,6 +413,8 @@ semantic32_program:
     CALL context32_set
     RET C
 semantic32_program_ready:
+    CALL module51_compile
+    RET C
     LD HL,(CC32_UNIT_ID)
     LD DE,(CC32_UNIT_ID+2)
     CALL unit32_view

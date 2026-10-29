@@ -9,6 +9,7 @@ export function inspectDestructors(memory,symbols){
   const saved=memory.peekPhysical(page,0,4096);
   const read=(address,length)=>{
    const offset=address>=0xe000&&address<0xe800?address-0xe000:
+    address>=0xe800&&address<0xec00?address-0xe800+0xc00:
     address>=0xef00&&address<0xf000?address-0xef00+0x800:
     address>=0xf500&&address<0xf600?address-0xf500+0x900:-1;
    if(offset<0)throw Error('Address outside destructor snapshot');return saved.slice(offset,offset+length);

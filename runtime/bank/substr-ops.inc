@@ -66,31 +66,25 @@ run32_sub_source:
     RET C
     LD (X32_LEFT),HL
     LD (X32_LEFT+2),DE
-    CALL sv32_view
+    CALL unicode51_sub_mode
     RET C
-    LD DE,16
-    ADD HL,DE
-    LD DE,SB32_LENGTH
-    LD BC,4
-    LDIR
+    CALL substr32_pv_length
+    RET C
     LD HL,X32_SUB_OFFSET
     LD DE,SB32_OFFSET
     LD BC,9
     LDIR
     CALL substr32_range
     JR C,run32_sub_outside
-    LD HL,SB32_START
+    CALL unicode51_sub_range
+    RET C
+    LD HL,P32_OFFSET
     LD DE,X32_SUB_START
-    LD BC,4
+    LD BC,8
     LDIR
-    LD HL,SB32_SIZE
-    LD DE,X32_SUB_SIZE
-    LD BC,4
-    LDIR
-    CALL run32_sub_range
     LD HL,(X32_LEFT)
     LD DE,(X32_LEFT+2)
-    CALL pv32_slice
+    CALL unicode51_sub_slice
     RET C
     LD (X32_RESULT),HL
     LD (X32_RESULT+2),DE
@@ -109,7 +103,7 @@ run32_sub_source:
     CALL run32_sub_range
     LD HL,(X32_LEFT)
     LD DE,(X32_LEFT+2)
-    CALL pv32_splice
+    CALL unicode51_sub_splice
     RET C
     LD (X32_EXTRA),HL
     LD (X32_EXTRA+2),DE

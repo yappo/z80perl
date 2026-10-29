@@ -324,7 +324,7 @@ run32_concat:
     LDIR
     LD HL,(X32_RESULT)
     LD DE,(X32_RESULT+2)
-    CALL pv32_concat
+    CALL unicode51_language_concat
     RET C
     PUSH DE
     PUSH HL
@@ -351,10 +351,8 @@ run32_length_defined:
     RET C
     LD (X32_RESULT),HL
     LD (X32_RESULT+2),DE
-    CALL sv32_view
-    LD DE,16
-    ADD HL,DE
-    CALL named32_read_id
+    CALL unicode51_runtime_length
+    RET C
     PUSH DE
     PUSH HL
     LD HL,X32_RESULT
@@ -386,6 +384,10 @@ run39_plain_string_order:
     JP run32_order_ready
 ; RESULT/EXTRA own converted PVs. Release them and return 0/1/2 in A.
 run32_string_order:
+    LD HL,X32_RESULT
+    LD DE,X32_EXTRA
+    CALL unicode51_language_align
+    RET C
     LD HL,(X32_RESULT)
     LD DE,(X32_RESULT+2)
     CALL sv32_view

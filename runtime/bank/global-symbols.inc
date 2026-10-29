@@ -286,6 +286,8 @@ global32_gv_found:
     CP V32_GV
     JP NZ,stash42_expand
 global42_gv_ready:
+    CALL core51_maybe_slot
+    RET C
     LD A,(GS32_MODE)
     CP 7
     JR Z,global42_return_gv
@@ -383,6 +385,10 @@ global32_exists:
     OR A
     RET
 global32_missing:
+    CALL core51_name_kind
+    RET C
+    OR A
+    JP NZ,global32_create
     LD HL,0
     LD DE,0
     XOR A

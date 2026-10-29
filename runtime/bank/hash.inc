@@ -17,6 +17,7 @@ H32_OLD_VALUE EQU 0xE320
 H32_FOUND EQU 0xE324
 H32_ERRNO EQU 0xE325
 H40_FLAGS EQU 0xE326
+H51_KEY_FLAGS EQU 0xE327
 ; Borrowed only during one synchronous find. No allocation/callback occurs
 ; between entries, so the vector's buffer and physical page cannot move.
 H49_SCAN_BUFFER EQU 0xE328
@@ -112,6 +113,9 @@ hv32_find_loaded:
     RET C
     LD (H32_KEY_LENGTH),HL
     LD (H32_KEY_LENGTH+2),DE
+    LD A,(BF_CACHE+20)
+    AND V51_UTF8
+    LD (H51_KEY_FLAGS),A
     LD HL,(H32_VECTOR)
     LD DE,(H32_VECTOR+2)
     CALL vec_length
@@ -147,37 +151,7 @@ hv32_find_loop:
     LD DE,H32_OLD_KEY
     LD BC,8
     LDIR
-    LD HL,(H32_OLD_KEY)
-    LD DE,(H32_OLD_KEY+2)
-    CALL buf_length
-    RET C
-    LD BC,(H32_KEY_LENGTH)
-    OR A
-    SBC HL,BC
-    JR NZ,hv32_find_next
-    EX DE,HL
-    LD BC,(H32_KEY_LENGTH+2)
-    OR A
-    SBC HL,BC
-    JR NZ,hv32_find_next
-    LD HL,H32_KEY
-    LD DE,BF_SRC_ID
-    LD BC,4
-    LDIR
-    LD HL,H32_OLD_KEY
-    LD DE,BF_DST_ID
-    LD BC,4
-    LDIR
-    LD HL,0
-    LD (BF_SRC_POS),HL
-    LD (BF_SRC_POS+2),HL
-    LD (BF_DST_POS),HL
-    LD (BF_DST_POS+2),HL
-    LD HL,H32_KEY_LENGTH
-    LD DE,BF_COUNT
-    LD BC,4
-    LDIR
-    CALL buf_compare
+    CALL unicode51_key_match
     RET C
     OR A
     JR NZ,hv32_find_next
@@ -303,6 +277,10 @@ hv32_raw_ensure:
     OR D
     OR E
     JR Z,hv32_ensure_new
+    CALL unicode51_key_ensure
+    RET C
+    LD HL,(H32_OLD_VALUE)
+    LD DE,(H32_OLD_VALUE+2)
     JP hash40_watch_element
 hv32_ensure_new:
     CALL sv32_new
@@ -377,19 +355,7 @@ hv32_grow_count:
     XOR A
     RET
 hv32_replace:
-    LD HL,H32_OLD_KEY
-    LD DE,VC_ITEM
-    LD BC,4
-    LDIR
-    LD HL,H32_VALUE
-    LD DE,VC_ITEM+4
-    LD BC,4
-    LDIR
-    CALL hv32_write_entry
-    JR C,hv32_value_rollback
-    LD HL,(H32_OLD_VALUE)
-    LD DE,(H32_OLD_VALUE+2)
-    JP sv32_release
+    JP unicode51_key_replace
 hv32_write_entry:
     LD HL,H32_INDEX
     LD DE,VC_INDEX

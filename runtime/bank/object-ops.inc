@@ -237,7 +237,7 @@ object32_ref:
     OR D
     OR E
     JP Z,run32_ref_name
-    CALL sv32_make_pv
+    CALL unicode51_key_pv
     RET C
     JP run32_push_owned
 object32_print:
@@ -281,7 +281,7 @@ object32_string:
     OR D
     OR E
     JP Z,scalar32_string_local
-    CALL sv32_make_pv
+    CALL unicode51_key_pv
     RET C
     LD (OB32_TEXT),HL
     LD (OB32_TEXT+2),DE
@@ -386,7 +386,7 @@ object32_method_object:
     OR D
     OR E
     JP Z,autoload35_bad_reference
-    CALL sv32_make_pv
+    CALL unicode51_key_pv
     JP C,object32_failed
     LD (OB32_NAME),HL
     LD (OB32_NAME+2),DE

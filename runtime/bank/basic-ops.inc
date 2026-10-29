@@ -350,6 +350,9 @@ repeat32_string:
     RET C
     LD (X32_SLICE_BASE),HL
     LD (X32_SLICE_BASE+2),DE
+    CALL unicode51_repeat_flag
+    RET C
+    LD (X51_JOIN_UTF8),A
     CALL sv32_view
     RET C
     LD DE,8
@@ -400,6 +403,9 @@ repeat32_allocate:
     JP C,run32_join_buffer_failed
     LD (X32_EXTRA),HL
     LD (X32_EXTRA+2),DE
+    LD A,(X51_JOIN_UTF8)
+    OR A
+    CALL NZ,unicode51_set_utf8
     LD HL,(X32_JOIN_BUFFER)
     LD DE,(X32_JOIN_BUFFER+2)
     CALL buf_release

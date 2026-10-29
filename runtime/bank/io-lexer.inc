@@ -25,7 +25,10 @@ lexer46_print_check:
     CP 92
     JR Z,lexer46_print_yes
     CALL lexer32_is_word
-    JR C,lexer46_print_yes
+    JR NC,lexer46_print_no
+    CALL unicode51_print_word
+    JR NZ,lexer46_print_yes
+lexer46_print_no:
     OR A
     RET
 lexer46_print_yes:
@@ -55,6 +58,7 @@ lexer47_handle_parenthesis:
     JP C,parser32_failed
     OR A
     JP Z,lexer32_identifier
+lexer47_handle_word:
     CALL lexer32_text_value
     JP C,parser32_failed
     LD HL,(CC32_TOKEN_VALUE)
@@ -66,7 +70,8 @@ lexer47_handle_parenthesis:
     JP C,parser32_failed
     LD A,(FN32_CACHE+24)
     AND 10
-    LD A,TOK_IDENT
-    JP NZ,lexer32_emit
+    ; A visible sub keeps its prototype precedence after print, instead
+    ; of being interpreted as the bare output-handle grammar production.
+    JP NZ,fold32_bare_token
     LD A,TOK_FHNAME
     JP lexer32_emit

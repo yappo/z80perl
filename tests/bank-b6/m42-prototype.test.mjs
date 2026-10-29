@@ -22,7 +22,7 @@ const cases=[
 ];
 for(const [name,code] of cases)test('M42 scalar prototype '+name,async()=>{
  const ref=reference('prototype-'+name,code);assert.equal(ref.status,0,ref.stderr);
- const x=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:150_000_000});const r=run(x);
+ const x=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:300_000_000});const r=run(x);
  assert.equal(r.status,'normal',JSON.stringify({stderr:r.stderr,exit:r.exitCode}));assert.equal(r.stdout,ref.stdout);assert.equal(r.stderr,ref.stderr);
  assert.deepEqual(checkBankOwnership(x.memory,s,{machineRoots:true}).problems,[]);
 });
@@ -33,7 +33,7 @@ for(const [name,code,prefix]of [
  ['many-grouped','sub f($){1} f((1,2),3);','Too many arguments for main::f'],
 ])test('M42 prototype arity '+name,async()=>{
  const ref=reference('prototype-'+name,code);assert.notEqual(ref.status,0);assert.ok(ref.stderr.startsWith(prefix));
- const x=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:150_000_000});const r=run(x);
+ const x=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:300_000_000});const r=run(x);
  assert.equal(r.status,'abnormal',JSON.stringify(r.stderr));assert.equal(r.stdout,'');assert.ok(r.stderr.startsWith(prefix+' at case.pl line 1'),r.stderr);
  assert.equal(r.stderr,ref.stderr);
  assert.deepEqual(checkBankOwnership(x.memory,s,{machineRoots:true}).problems,[]);

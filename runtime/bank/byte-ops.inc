@@ -198,6 +198,22 @@ byte32_not_string:
     LD BC,4
     LDIR
 byte32_string_start:
+    CALL unicode51_bytes
+    RET C
+    OR A
+    JR NZ,byte51_string_bytes
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    CALL unicode51_require_bytes
+    RET C
+    LD A,(X32_OP)
+    CP 118
+    JR Z,byte51_string_bytes
+    LD HL,(X32_RIGHT)
+    LD DE,(X32_RIGHT+2)
+    CALL unicode51_require_bytes
+    RET C
+byte51_string_bytes:
     CALL byte32_allocate
     RET C
     LD HL,0
@@ -244,48 +260,9 @@ byte32_emit_byte:
     RET C
     JR byte32_string_loop
 byte32_ord:
-    CALL run32_pop_left
-    RET C
-    CALL scalar32_string
-    RET C
-    LD (X32_RIGHT),HL
-    LD (X32_RIGHT+2),DE
-    CALL scalar32_capture
-    RET C
-    LD HL,S32_CACHE+8
-    LD DE,BY32_LEFT
-    LD BC,12
-    LDIR
-    LD HL,0
-    LD (BY32_INDEX),HL
-    LD (BY32_INDEX+2),HL
-    LD HL,BY32_LEFT
-    CALL byte32_get
-    RET C
-    LD L,A
-    LD H,0
-    JP run32_number
+    JP unicode51_ord
 byte32_chr:
-    CALL run32_pop_left
-    RET C
-    CALL scalar32_number
-    RET C
-    LD A,H
-    OR A
-    JP NZ,byte32_unsupported
-    LD A,L
-    LD (BY32_BYTE),A
-    LD HL,1
-    LD (BY32_LENGTH),HL
-    DEC HL
-    LD (BY32_LENGTH+2),HL
-    LD (BY32_INDEX),HL
-    LD (BY32_INDEX+2),HL
-    CALL byte32_allocate
-    RET C
-    LD A,(BY32_BYTE)
-    CALL byte32_put
-    RET C
+    JP unicode51_chr
 byte32_output:
     LD HL,(X32_EXTRA)
     LD DE,(X32_EXTRA+2)

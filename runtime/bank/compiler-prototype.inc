@@ -46,6 +46,9 @@ semantic32_scalar_prototype:
     XOR A
     RET
 prototype42_arguments:
+    LD A,(FN32_CACHE+62)
+    BIT 2,A
+    JP NZ,prototype51_arguments
     ; fold32_materialize_name has just read the visible definition. Reuse
     ; that synchronous cache instead of scanning the function chain twice.
     LD A,(FN32_CACHE+24)

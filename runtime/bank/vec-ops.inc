@@ -213,6 +213,8 @@ vec32_read_shift_test:
     LD B,0
     JP sv32_make_iv
 vec32_capture:
+    CALL unicode51_require_bytes
+    RET C
     CALL sv32_view
     RET C
     LD DE,8

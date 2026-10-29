@@ -167,6 +167,9 @@ LD DE,CC32_SEM+16
 LD BC,4
 LDIR
 semantic32_named_call_loaded:
+CALL prototype51_native_conversion
+RET C
+RET NZ
 CALL fold32_named_call
 RET C
 OR A

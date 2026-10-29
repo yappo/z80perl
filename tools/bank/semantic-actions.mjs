@@ -2,6 +2,8 @@ import fs from 'node:fs';
 // Build-time correspondence with grammar actions. Every not-yet-ported
 // action reports a checked error; no action silently becomes a no-op.
 const direct={
+ m51_rindex:"51_rindex",m51_rindex_call:"51_rindex_call",
+ m51_package_version:"51_package_version",m51_package_integer:"51_package_integer",
  m48_readline_empty:"readline_empty",m48_readline_safe:"readline_safe",m48_eof_argv:"eof_argv",
  m47_close_empty:"close_empty",m47_tell_empty:"tell_empty",m47_eof_empty:"eof_empty",m47_readline:"readline",m47_readline_call:"readline_call",m47_angle:"readline",m47_select:"selectio",m47_select_call:"selectio_call",m47_select_empty:"selectio_empty",
  m46_named_arg:"io_named_arg",m46_print_handle:"io_print_handle",m46_print_handle_call:"io_print_handle_call",
@@ -74,7 +76,7 @@ Object.assign(direct,{m16_header_my:'header_my',m16_header_var:'header_var',m16_
 Object.assign(direct,{m11_action_sub_begin:'sub_begin',m12_action_anon_begin:'anon_begin',m11_action_sub:'sub',m12_action_anon:'anon',m15_action_call:'call',m18_action_coderef:'coderef',m15_action_refcall:'refcall',m15_action_callback:'callback',m11_action_return:'return',m11_action_return_empty:'return_empty',m15_action_wantarray:'wantarray'});
 const defaultPop={m15_action_pop:0,m15_action_shift:1};
 direct.m20_action_sort='sort';
-Object.assign(direct,{m42_scalar_prototype:'scalar_prototype'});
+Object.assign(direct,{m42_scalar_prototype:'scalar_prototype',m51_prototype:'51_prototype'});
 Object.assign(direct,{fold_action_sub:'constant_sub',fold_prototype:'prototype',fold_bare_call:'bare_call'});
 const listOperator={m20_action_map:0,m20_action_grep:1,m20_action_sort_block:2};
 Object.assign(direct,{m36_list_expression:'list_expression',m36_map_expression:'map_expression',m36_grep_expression:'grep_expression'});

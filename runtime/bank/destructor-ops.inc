@@ -370,7 +370,7 @@ destroy35_invoke:
     LD DE,(DT35_OBJECT+2)
     CALL object32_class
     RET C
-    CALL sv32_make_pv
+    CALL unicode51_key_pv
     RET C
     LD (DT35_CLASS),HL
     LD (DT35_CLASS+2),DE
@@ -622,7 +622,7 @@ destroy35_reblessed:
     LD DE,(DT35_OBJECT+2)
     CALL object32_class
     RET C
-    CALL sv32_make_pv
+    CALL unicode51_key_pv
     RET C
     LD (MR34_METHOD),HL
     LD (MR34_METHOD+2),DE

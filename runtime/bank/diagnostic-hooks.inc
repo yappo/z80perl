@@ -465,7 +465,7 @@ hook32_propagate_lookup:
     OR D
     OR E
     JP Z,hook32_lookup
-    CALL sv32_make_pv
+    CALL unicode51_key_pv
     RET C
     LD (HK32_KEY),HL
     LD (HK32_KEY+2),DE

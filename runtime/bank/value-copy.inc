@@ -126,10 +126,17 @@ sv32_copy_into:
     LDIR
     POP HL
     PUSH HL
+    LD A,(HL)
+    CP V32_PV
+    LD A,0
+    JR NZ,sv51_copy_attributes
+    LD A,(V32_COPY_CACHE+3)
+    AND 2
+sv51_copy_attributes:
     INC HL
     INC HL
     INC HL
-    LD (HL),0
+    LD (HL),A
     POP HL
     RET
 sv32_assign:

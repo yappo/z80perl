@@ -81,7 +81,7 @@ run32_hash_next:
     JR Z,run32_hash_value
     LD HL,(X32_HASH_KEY)
     LD DE,(X32_HASH_KEY+2)
-    CALL sv32_make_pv
+    CALL unicode51_key_pv
     RET C
     CALL run32_enum_owned
     RET C

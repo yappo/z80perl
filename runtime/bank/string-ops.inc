@@ -66,7 +66,10 @@ run32_string_join:
     LD A,1
     LD (X32_JOIN_SEPARATOR),A
 run32_join_start:
+    CALL unicode51_join_mode
+    RET C
     XOR A
+    LD (X51_JOIN_UTF8),A
     LD (X32_JOIN_MODE),A
     LD HL,0
     LD (X32_JOIN_LENGTH),HL
@@ -132,7 +135,7 @@ run32_join_get:
     LD HL,(X32_VALUES)
     LD DE,(X32_VALUES+2)
     JP av32_get
-run32_join_piece:
+run32_join_piece_bytes:
     CALL sv32_view
     RET C
     LD DE,8
@@ -141,8 +144,8 @@ run32_join_piece:
     LD BC,12
     LDIR
     LD A,(X32_JOIN_MODE)
-    OR A
-    JR NZ,run32_join_copy
+    CP 1
+    JR Z,run32_join_copy
 run32_join_piece_measure:
     LD HL,(X32_JOIN_LENGTH)
     LD DE,(X32_JOIN_RANGE+8)
@@ -191,8 +194,11 @@ run32_join_copy:
     RET
 run32_join_pass_done:
     LD A,(X32_JOIN_MODE)
+    CP 1
+    JR Z,run32_join_done
     OR A
-    JR NZ,run32_join_done
+    JP Z,unicode51_join_remeasure
+run51_join_allocate:
     LD HL,(X32_JOIN_LENGTH)
     LD DE,(X32_JOIN_LENGTH+2)
     CALL buf_new
@@ -203,6 +209,9 @@ run32_join_pass_done:
     JR C,run32_join_buffer_failed
     LD (X32_EXTRA),HL
     LD (X32_EXTRA+2),DE
+    LD A,(X51_JOIN_UTF8)
+    OR A
+    CALL NZ,unicode51_set_utf8
     LD HL,(X32_JOIN_BUFFER)
     LD DE,(X32_JOIN_BUFFER+2)
     CALL buf_release

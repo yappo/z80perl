@@ -25,6 +25,7 @@ NS32_LENGTH EQU 0xC8D8
 NS32_SKIP EQU 0xC8DC
 NS32_BYTE_INDEX EQU 0xC8DE
 NS32_CHUNK EQU 0xC8E0
+NS51_NAME_FLAGS EQU 0xC8AB
 
 ; Read the raw name and classify explicit qualification. This does not
 ; interpret source text: the Z80 lexer already produced a name PV.
@@ -36,6 +37,14 @@ namespace32_scan:
     LD A,(HL)
     CP V32_PV
     JP NZ,av32_type_error
+    PUSH HL
+    INC HL
+    INC HL
+    INC HL
+    LD A,(HL)
+    AND V51_UTF8
+    LD (NS51_NAME_FLAGS),A
+    POP HL
     LD DE,8
     ADD HL,DE
     LD DE,NS32_RANGE
@@ -172,6 +181,8 @@ namespace32_head_next:
 ; A=0 function, 1 variable, 2 package name, 3 our target. Returns a borrowed, flat PV;
 ; root main names need no prefix. Explicit names never acquire a prefix.
 namespace32_name:
+    JP unicode51_symbol_name
+namespace51_name_inner:
     LD (NS32_MODE),A
     CALL namespace32_scan
     RET C
@@ -225,6 +236,17 @@ namespace32_add_prefix:
     LD DE,(NS32_PREFIX+2)
     CALL sv32_view
     RET C
+    PUSH HL
+    INC HL
+    INC HL
+    INC HL
+    LD A,(HL)
+    AND V51_UTF8
+    LD B,A
+    LD A,(NS51_NAME_FLAGS)
+    OR B
+    LD (NS51_NAME_FLAGS),A
+    POP HL
     LD DE,8
     ADD HL,DE
     LD DE,NS32_PREFIX_RANGE
@@ -407,6 +429,10 @@ namespace32_publish_buffer:
     JR C,namespace32_failed_buffer
     LD (NS32_RESULT),HL
     LD (NS32_RESULT+2),DE
+    LD A,(NS51_NAME_FLAGS)
+    OR A
+    CALL NZ,unicode51_set_utf8
+    JR C,namespace51_failed_value
     LD HL,(NS32_BUFFER)
     LD DE,(NS32_BUFFER+2)
     CALL buf_release
@@ -445,6 +471,13 @@ namespace32_failed_buffer:
     LD A,(NS32_ERROR)
     SCF
     RET
+namespace51_failed_value:
+    PUSH AF
+    LD HL,(NS32_RESULT)
+    LD DE,(NS32_RESULT+2)
+    CALL sv32_release
+    POP AF
+    JP namespace32_failed_buffer
 
 namespace32_copy_range:
     LD DE,BF_SRC_ID

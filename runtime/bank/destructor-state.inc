@@ -2,6 +2,7 @@
 ; Allocator roots/IDs/cache entries remain shared, never rolled back.
 ; Snapshot: +000 E000..E7FF, +800 EF00..EFFF, +900 F500..F5FF,
 ; +A00 previous DT35 state (128 bytes), +B00 seven memory selectors.
+; +C00 E800..EBFF Unicode helpers.
 ; No snapshot exists on the ordinary unblessed release path.
 DT35_ROOT EQU 0xEE00
 DT35_OBJECT EQU 0xEE04
@@ -69,6 +70,10 @@ destroy35_save:
     LD HL,DT35_ROOT
     LD DE,0xDA00
     LD BC,DT35_BYTES
+    LDIR
+    LD HL,0xE800
+    LD DE,0xDC00
+    LD BC,1024
     LDIR
     LD (0xDB0C),IX
     POP AF
@@ -172,6 +177,10 @@ destroy35_restore_work:
     LD HL,0xDA00
     LD DE,DT35_ROOT
     LD BC,DT35_BYTES
+    LDIR
+    LD HL,0xDC00
+    LD DE,0xE800
+    LD BC,1024
     LDIR
     XOR A
     ; Keep the current SV leaf cache with its current namespace root. It

@@ -49,6 +49,12 @@ substr32_inplace_uncached:
     LD A,(HL)
     CP V32_PV
     JP NZ,substr32_inplace_fallback
+    PUSH HL
+    LD DE,3
+    ADD HL,DE
+    BIT 1,(HL)
+    POP HL
+    JP NZ,substr32_inplace_fallback
     INC HL
     BIT 7,(HL)
     JP NZ,substr32_inplace_fallback
@@ -98,6 +104,12 @@ substr32_inplace_buffer_ready:
     RET C
     LD A,(HL)
     CP V32_PV
+    JP NZ,substr32_inplace_fallback
+    PUSH HL
+    LD DE,3
+    ADD HL,DE
+    BIT 1,(HL)
+    POP HL
     JP NZ,substr32_inplace_fallback
     LD DE,8
     ADD HL,DE

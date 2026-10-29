@@ -117,17 +117,6 @@ substr32_copy_range:
     LD BC,4
     LDIR
     RET
-substr32_pv_length:
-    CALL sv32_view
-    RET C
-    LD DE,16
-    ADD HL,DE
-    LD DE,SB32_LENGTH
-    LD BC,4
-    LDIR
-    XOR A
-    RET
-
 substr32_read:
     LD (AR32_CURRENT),HL
     LD (AR32_CURRENT+2),DE
@@ -222,7 +211,7 @@ substr32_read_index:
 substr32_read_length:
     CALL vec32_read_string
     JP C,substr32_read_failed
-    CALL substr32_pv_length
+    CALL unicode51_alias_read_length
     JP C,substr32_read_failed
     LD HL,(AR32_CURRENT)
     LD DE,(AR32_CURRENT+2)
@@ -240,10 +229,11 @@ substr32_read_length:
     LD DE,0
     JR substr32_read_cache
 substr32_read_slice:
-    CALL substr32_copy_range
+    CALL unicode51_sub_range
+    JP C,substr32_read_failed
     LD HL,(AR32_VALUE)
     LD DE,(AR32_VALUE+2)
-    CALL pv32_slice
+    CALL unicode51_sub_slice
     JP C,substr32_read_failed
     JR substr32_read_cache
 substr32_read_vec:
@@ -419,6 +409,8 @@ substr32_write_source:
     JP C,substr32_write_failed
     LD HL,(AW32_SOURCE)
     LD DE,(AW32_SOURCE+2)
+    CALL unicode51_sub_mode
+    JP C,substr32_write_failed
     CALL substr32_pv_length
     JP C,substr32_write_failed
     LD HL,AW32_ENTRY+4
@@ -432,7 +424,8 @@ substr32_write_source:
     LD DE,AW32_REMOVED
     LD BC,4
     LDIR
-    CALL substr32_copy_range
+    CALL unicode51_sub_range
+    JP C,substr32_write_failed
     LD HL,AW32_REPL
     LD DE,P32_OTHER
     LD BC,4
@@ -447,7 +440,7 @@ substr32_write_source:
     LDIR
     LD HL,(AW32_SOURCE)
     LD DE,(AW32_SOURCE+2)
-    CALL pv32_splice
+    CALL unicode51_sub_splice
     JP C,substr32_write_failed
     LD (AW32_NEW),HL
     LD (AW32_NEW+2),DE

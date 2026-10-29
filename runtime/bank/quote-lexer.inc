@@ -76,6 +76,8 @@ quote32_scan:
     JP NZ,regexlex36_scan
     CALL source32_peek
     JP C,source32_lexical_error
+    BIT 7,A
+    JP NZ,unicode51_quote_source
     CALL quote32_bulk
     JP C,parser32_failed
     JR NZ,quote32_scan
@@ -413,6 +415,8 @@ quote32_qw_word:
 quote32_qw_scan:
     CALL source32_peek
     JP C,source32_lexical_error
+    BIT 7,A
+    JP NZ,unicode51_qw_source
     LD (CC32_LEX_CHAR),A
     CP 32
     JR Z,quote32_qw_word_end

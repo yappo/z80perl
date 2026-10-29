@@ -1,6 +1,6 @@
 # 現在の実装と記録の入口
 
-M50の[文字とバイトの設計](m50-unicode-design.md)とZ80試作を完了しました。固定Perl調査21入力、符号化・復号195実行、Unicode表検索186実行の結果は[M50記録](development/m50.md)に区別して記載しています。標準の実行系への文字対応の接続はM51以降です。
+M51でUnicodeの値・基本演算・識別子・原本utf8.pm/bytes.pmへの接続を実装しました。ABI60/image `2c94197c`です。[開発記録](development/m51.md)に版別の試験結果、一般6入力の処理量、残る診断差を記載しています。正規表現とI/Oの文字対応はM52へ続きます。
 
 **M49でファイル処理の警告・寿命・原本Config::Tiny統合を検証しました。** ABI59/image `902d4005`、実ROM93ページ、常駐8,156バイト。版別結果と一般6入力の処理量比較は[M49記録](development/m49.md)、残る言語の差は[棚卸し](m49-compatibility-inventory.md)に記載しています。[承認済み計画](post-m42-implementation-plan.md)に従い、段階ごとに通常コミットしてM53まで進めます。
 

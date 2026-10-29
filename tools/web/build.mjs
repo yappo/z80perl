@@ -13,6 +13,7 @@ for(const file of ['index.html','styles.css'])fs.copyFileSync('web/'+file,'build
 const bytes=fs.readFileSync('build/bank/runtime/image.json'),image=JSON.parse(bytes);
 fs.writeFileSync('build/web/image.json',bytes);
 fs.writeFileSync('build/web/runtime.json',JSON.stringify({...JSON.parse(fs.readFileSync('build/bank/runtime/runtime.json','utf8')),
+  unicodeExample:[['unicode.pl','run'],['lib/utf8.pm','module']].map(([name,kind])=>({name,kind,text:fs.readFileSync('examples/m51/'+name,'utf8')})),
   fileModuleExample:{text:fs.readFileSync('examples/m48/file-modules.pl','utf8'),storage:Buffer.from(formatMedia(moduleExampleFiles(),{bytes:32768})).toString('base64')},
   recordIoExample:{text:fs.readFileSync('examples/m47/records.pl','utf8'),stdin:fs.readFileSync('examples/m47/input.txt').toString('base64'),storage:Buffer.from(formatMedia([],{bytes:16384})).toString('base64')},
   fileIoExample:{text:fs.readFileSync('examples/m46/files.pl','utf8'),storage:Buffer.from(formatMedia([],{bytes:16384})).toString('base64')},

@@ -529,6 +529,8 @@ exception32_language_error:
     RET Z
     CP 58
     RET Z
+    CP MM_E_UTF8
+    RET Z
     CP MM_E_STRICT_VARS
     RET Z
     CP MM_E_STRICT_SUBS

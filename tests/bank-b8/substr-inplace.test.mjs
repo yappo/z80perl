@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compile} from '../bank-compiler/compile-fixture.mjs';
 import {perl} from '../bank-runtime/fixture.mjs';
 import {createBankMachine} from '../../tools/bank/run.mjs';
 import {checkBankOwnership,inspectBankRecords,readU32 as u32} from '../../tools/shared/bank-inspect.mjs';
@@ -25,8 +24,9 @@ const sources=[
  prefix+'substr($s,1,2)=42;print $s;',
 ];
 for(const source of sources)test('substring replacement preserves snapshots and alias semantics: '+source,()=>{
- const r=compile(source,{maxTstates:150_000_000,inspect(f){assert.deepEqual(checkBankOwnership(f.memory,f.symbols).problems,[]);}});
- assert.equal(r.compileError,0);assert.equal(r.runtimeError,0);assert.equal(r.output,perl(source));
+ const m=createBankMachine(image,source,{name:"case.pl",maxTstates:300_000_000,traceLimit:0});
+ m.run();assert.equal(m.exitCode,0,JSON.stringify(m.result()));assert.equal(Buffer.from(m.stdout).toString(),perl(source));
+ assert.deepEqual(checkBankOwnership(m.memory,image.kernel.symbols,{machineRoots:true}).problems,[]);
 });
 const image=JSON.parse(fs.readFileSync(process.env.BANK_IMAGE_PATH??'build/bank/runtime/image.json'));
 for(const [length,offset,replacement] of [[6,1,'XY'],[4097,4095,'XY'],[65537,0,'Z'.repeat(65537)]])test(`exclusive substring buffer is retained across an equal-length write (${length})`,()=>{

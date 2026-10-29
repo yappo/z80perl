@@ -97,6 +97,15 @@ n39_string_valid:
     JP C,run32_join_buffer_failed
     LD (X32_RESULT),HL
     LD (X32_RESULT+2),DE
+    PUSH DE
+    PUSH HL
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    CALL unicode51_flag
+    POP HL
+    POP DE
+    OR A
+    CALL NZ,unicode51_set_utf8
     LD HL,(X32_JOIN_BUFFER)
     LD DE,(X32_JOIN_BUFFER+2)
     CALL buf_release

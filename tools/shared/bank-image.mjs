@@ -2,9 +2,9 @@ import { MemoryController, standardMemoryProfile } from './memory-controller.mjs
 
 export const BANK_IMAGE_VERSION = 1;
 // Archived ABI24 binaries can be loaded for baseline timing; current readers
-// and sessions use ABI59 exclusively. Loading does not interpret their data.
+// and sessions use ABI60 exclusively. Loading does not interpret their data.
 export function loadBankImage(image, { ramPages = 256 } = {}) {
-  if(image?.version!==BANK_IMAGE_VERSION||![24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59].includes(image.abi)||image.entry!==0||!Array.isArray(image.pages)||!Array.isArray(image.placements))throw Error('Unsupported bank image/version/ABI');
+  if(image?.version!==BANK_IMAGE_VERSION||![24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60].includes(image.abi)||image.entry!==0||!Array.isArray(image.pages)||!Array.isArray(image.placements))throw Error('Unsupported bank image/version/ABI');
   const romPages=image.abi>=45?image.romPages:64;
   if(!Number.isInteger(romPages)||romPages<2||romPages>0x8000)throw Error('Invalid installed ROM size');
   const profile=standardMemoryProfile(ramPages),seen=new Set(),covered=new Set();
@@ -14,7 +14,7 @@ export function loadBankImage(image, { ramPages = 256 } = {}) {
     if((p.kind!==undefined&&p.kind!=='data')||!Number.isInteger(p.firstPage)||p.firstPage<0x8000||
        !Number.isInteger(count)||count<1||p.firstPage+count>0x8000+romPages||
        !Number.isInteger(p.bytes)||p.bytes<1||p.bytes>count*4096||
-       (data&&(p.origin!==0x4000||Math.ceil(p.bytes/4096)!==count))||
+       (data&&((p.origin!==0x4000&&!(image.abi>=60&&p.origin===0xD000))||Math.ceil(p.bytes/4096)!==count))||
        (!data&&p.origin!==(p.firstPage===0x8000?0:0x2000)))throw Error('Invalid bank section placement');
     for(let id=p.firstPage;id<p.firstPage+count;id++){if(covered.has(id))throw Error('Overlapping physical placement');covered.add(id);}
   }

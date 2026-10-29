@@ -151,6 +151,8 @@ bytelex32_multiply:
     RET
 
 bytelex32_escape:
+    XOR A
+    LD (U51_LITERAL_FORCE),A
     LD A,(CC32_LEX_CHAR)
     CP 97
     LD B,7
@@ -178,6 +180,11 @@ bytelex32_escape:
     LD L,A
     LD H,0
     LD (CC32_LEX_NUMBER),HL
+    PUSH HL
+    LD HL,U51_LITERAL_VALUE
+    CALL u64_zero
+    POP HL
+    LD (U51_LITERAL_VALUE),HL
     LD A,8
     LD (BL32_BASE),A
     LD A,2
@@ -215,6 +222,8 @@ bytelex32_escape_start:
     LD (BL32_BRACED),A
     LD HL,0
     LD (CC32_LEX_NUMBER),HL
+    LD HL,U51_LITERAL_VALUE
+    CALL u64_zero
     XOR A
     LD (BL32_SEEN),A
     LD A,2
@@ -245,10 +254,8 @@ bytelex32_escape_loop:
     LD A,B
     LD (BL32_DIGIT),A
     CALL source32_take
-    CALL bytelex32_accumulate
-    LD A,H
-    OR A
-    JP NZ,lexer32_unsupported
+    CALL unicode51_escape_accumulate
+    JP C,parser32_failed
     LD A,1
     LD (BL32_SEEN),A
     LD A,(BL32_BRACED)
@@ -276,5 +283,6 @@ bytelex32_escape_end:
     OR A
     JP Z,source32_lexical_error
 bytelex32_escape_emit:
-    LD A,(CC32_LEX_NUMBER)
-    JP quote32_append
+    CALL unicode51_literal_append
+    JP C,parser32_failed
+    JP quote32_scan

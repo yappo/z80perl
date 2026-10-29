@@ -548,6 +548,7 @@ scalar32_key:
     LD (S32_RESULT+2),DE
     CALL scalar32_capture
     JP C,scalar32_key_failed
+    CALL unicode51_key_capture
     CALL scalar32_pv_range
     JP C,scalar32_key_failed
     LD HL,(S32_POSITION)
@@ -573,6 +574,8 @@ scalar32_key:
     SBC HL,BC
     LD A,H
     OR L
+    JP NZ,scalar32_key_copy
+    CALL unicode51_key_share
     JP NZ,scalar32_key_copy
     LD HL,(S32_RESULT)
     LD DE,(S32_RESULT+2)
@@ -610,6 +613,7 @@ scalar32_key_copy:
     JP C,scalar32_key_buffer_failed
     LD (S32_KEY_RESULT),HL
     LD (S32_KEY_RESULT+2),DE
+    CALL unicode51_key_publish
     LD HL,(S32_RESULT)
     LD DE,(S32_RESULT+2)
     CALL sv32_release

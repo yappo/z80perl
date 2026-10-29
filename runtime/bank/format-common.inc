@@ -45,6 +45,8 @@ format32_args:
     LD (X32_LEFT),HL
     LD (X32_LEFT+2),DE
 format32_template:
+    CALL unicode51_require_bytes
+    RET C
     CALL scalar32_capture
     RET C
     LD HL,S32_CACHE+8
@@ -96,6 +98,8 @@ format32_item:
     LD (X32_RIGHT),HL
     LD (X32_RIGHT+2),DE
 format32_item_range:
+    CALL unicode51_require_bytes
+    RET C
     CALL scalar32_capture
     RET C
     LD HL,S32_CACHE+8

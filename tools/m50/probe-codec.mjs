@@ -5,7 +5,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {assembleSource,symbolsOf,MemoryController,standardMemoryProfile,PerlComputer} from '../../build/bank/tools.mjs';
 
-const library=fs.readFileSync('tools/m50/utf8-codec.inc','utf8');
+const library=fs.readFileSync('runtime/bank/unicode-codec.inc','utf8');
 const drivers=new Map();
 for(const op of ['encode','decode']){
  const init=op==='decode'?'LD HL,0x6FF8\nLD A,(0xE831)\nLD B,A\n':'';

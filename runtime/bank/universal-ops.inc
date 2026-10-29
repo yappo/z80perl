@@ -110,7 +110,7 @@ universal34_install_error:
     SCF
     RET
 universal34_names:
-    DB 14,"UNIVERSAL::isa",14,"UNIVERSAL::can",18,"UNIVERSAL::VERSION",15,"UNIVERSAL::DOES",15,"Regexp::DESTROY",15,"version::normal",15,"version::numify",18,"version::stringify",12,"version::new",14,"version::parse",0
+    DB 14,"UNIVERSAL::isa",14,"UNIVERSAL::can",18,"UNIVERSAL::VERSION",15,"UNIVERSAL::DOES",15,"Regexp::DESTROY",15,"version::normal",15,"version::numify",18,"version::stringify",12,"version::new",14,"version::parse",13,"utf8::is_utf8",11,"utf8::valid",13,"utf8::upgrade",15,"utf8::downgrade",12,"utf8::encode",12,"utf8::decode",23,"utf8::native_to_unicode",23,"utf8::unicode_to_native",0
 
 ; Native dispatch happens after run32_call_value has retained the CV in LEFT.
 ; The standard argument pack preserves lvalue aliases and &sub's shared @_.
@@ -157,8 +157,12 @@ universal34_tail_ready:
     LD (UN34_COUNT),HL
     LD (UN34_COUNT+2),DE
     LD A,(UN34_NATIVE)
+    CP 19
+    JP NC,core51_native
     CP 5
     JP Z,universal34_undef
+    CP 11
+    JP NC,unicode51_native_count
     CP 6
     JP NC,version39_native_count
     CP 3
@@ -208,6 +212,8 @@ universal34_read_args:
     LD (UN34_ARG),HL
     LD (UN34_ARG+2),DE
     LD A,(UN34_NATIVE)
+    CP 11
+    JP NC,unicode51_native
     CP 6
     JP NC,version39_native
     CP 3
@@ -266,7 +272,7 @@ universal34_reference_class:
     OR D
     OR E
     RET Z
-    CALL sv32_make_pv
+    CALL unicode51_key_pv
     RET C
     LD (MR34_PART),HL
     LD (MR34_PART+2),DE
@@ -560,8 +566,11 @@ universal34_result:
     JP C,universal34_failed
 universal34_push_result:
     LD A,(UN34_NATIVE)
+    CP 15
+    JR Z,universal51_empty_result
     CP 5
     JR NZ,universal36_have_result
+universal51_empty_result:
     LD A,(UN34_WANT)
     CP 2
     JR NZ,universal36_have_result
@@ -597,6 +606,8 @@ universal34_arguments:
     LD (MR34_PART),HL
     LD (MR34_PART+2),DE
     LD A,(UN34_NATIVE)
+    CP 11
+    JP NC,unicode51_usage
     LD HL,universal34_isa_usage
     LD BC,universal34_isa_usage_end-universal34_isa_usage
     CP 1
