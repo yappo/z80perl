@@ -1,5 +1,7 @@
 # このプロジェクトで維持する決定
 
+- M53の実ブラウザ確認を追補: ユーザーのロック解除後、前回の111,300,000 T-stateからブラウザの同じ機械を続行した。75fdc38/ABI61/image14606e44で2,074,627,006 T-state・正常終了0、stdout251 B・stderr空が固定Perlの比較結果と一致し、CLIとも同じ最終T-stateだった。Webから書き出した媒体の9ファイルも名前・長さ・SHA-256が一致。自動操作のdownload通知は失敗したが、Chrome履歴の完了と保存済みファイルで検証した。build/m53/browser-result.json・browser-result.media・browser-complete.pngに証拠、docs/development/m53.mdに記録。実装/image不変更。Webの保存ファイル選択による復帰の未確認は残る。追補を通常コミットし、M54以降は開始しない。以下は各時点の記録。
+
 - M53実装・検証完了: M52をmainの533a8e5へ通常コミット後、原本Config::Tiny 2.30とC::A::L 0.08、Appの2モジュール、固定strict/utf8原本を仮想媒体から読み、日本語設定の読書きを統合した。ABI61/image14606e44、ROM118ページ・常駐8,156 B。prototype検索失敗時の+62フラグ残留を修正し短い5件成功。通常統合2,074,627,006 T-state・終了0、stdout251 B・stderr空・媒体9ファイルが固定Perl一致。1,183,425,003からの保存復帰は全出力/メモリ/媒体/最終T-state一致。読取り専用は通知35で媒体不変・所有者問題なし、誤った255の期待を直してこの経路のみ再確認成功。一般6入力も一致、M49比総量22.19〜34.86%増。標準/Web/別出力先image一致。Webはサンプル・設定・strict原本への追従・111,300,000 T-stateまで確認し、Macロック/拡張のファイル権限で全体再実行は未確認。docs/development/m53.md、D231参照。M52の3差とM51等の既知差は残る。生成物build、CPU/ASM不変更、push/履歴改変なし。ユーザー承認のM53までの一括実施を終え、M53を通常コミットして報告する。M54以降は未着手。
 
 - M52実装・検証完了: M51をmainの`9df0f92`へコミットして着手。ABI61/image7d039dcf、ROM118ページ、常駐8,156 B。Unicode正規表現・case folding・文字位置とUTF-8のread/readline/print/binmodeを接続。途中版の状態10件、a1693a0cの境界等6件・IO12件・既存回帰18件、最終版の空binmode2件が成功し、合算や最終全件再実行とはしない。文字クラスの複数文字fold・非Unicode出力警告・不正UTF8属性付き値の継続の3差を再現して記録。標準/Web/別出力先image一致。docs/development/m52.md、D230参照。CPU/ASM/装置不変更。ユーザー承認に従い通常コミット後、原本Config::TinyとC::A::LによるM53統合を続ける。生成物build、push/履歴改変なし。

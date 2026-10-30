@@ -82,7 +82,7 @@ B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
-| M53 | 原本Config::TinyとC::A::Lによる日本語設定・保存復帰・読取り専用・一般6入力を検証。Web全体実行は未確認。[記録](development/m53.md) |
+| M53 | 原本Config::TinyとC::A::Lによる日本語設定・保存復帰・読取り専用・一般6入力を検証。75fdc38へコミット済み。Webの正常終了・全出力・媒体内9ファイルも一致。[記録](development/m53.md) |
 | M52 | Unicode正規表現とUTF-8入出力。533a8e5へコミット済み。[記録](development/m52.md) |
 | M51 | Unicodeの値・基本演算と原本utf8/bytes。9df0f92へコミット済み。[記録](development/m51.md) |
 | M50 | Unicode設計とZ80命令試作。9d516d2へコミット済み。[記録](development/m50.md) |
