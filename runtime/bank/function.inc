@@ -48,8 +48,7 @@ function32_init:
 function32_view:
     PUSH IX
     LD IX,FN32_NAMESPACE
-    LD A,11
-    CALL record_view
+    CALL record_view11
     POP IX
     RET
 function32_read:

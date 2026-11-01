@@ -55,6 +55,14 @@ machine32_boot_diagnostic:
     LD A,(M32_ERROR)
     JP destroy35_finish
 machine32_initialize:
+    CALL machine53_initialize_inner
+    RET NC
+    PUSH AF
+    CALL intern53_close
+    POP AF
+    SCF
+    RET
+machine53_initialize_inner:
     PUSH HL
     LD HL,0xE000
     LD DE,0xE001
@@ -100,6 +108,8 @@ machine32_initialize:
     RET C
     CALL compile32_init
     RET C
+    CALL intern53_enable
+    ; A small machine simply runs without the optional reuse table.
     CALL global32_new
     CALL NC,universal34_install
     RET C
@@ -267,6 +277,9 @@ machine32_execution_new:
     XOR A
     RET
 machine32_resume:
+    ; Perl may change DESTROY, AUTOLOAD, package aliases or inheritance.
+    CALL destroy53_forget
+    RET C
     LD A,3
     CALL machine32_phase
     LD HL,(M32_EXECUTION)
@@ -508,6 +521,8 @@ machine32_root_clear_byte:
 ; the global map. Call only with inactive compiler/execution helpers.
 machine32_close:
     CALL machine32_idle
+    RET C
+    CALL intern53_close
     RET C
     CALL destroy35_global
     RET C

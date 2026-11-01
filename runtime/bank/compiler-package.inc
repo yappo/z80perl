@@ -169,13 +169,33 @@ namespace32_head_next:
     OUT (0x9B),A
     LD HL,0xD000
     ADD HL,DE
-    LD A,(HL)
-    LD HL,NS32_HEAD
+    ; Copy the available portion at once. The head contains at most 16
+    ; bytes, but its source can cross a physical page boundary.
+    PUSH HL
+    LD HL,4096
+    OR A
+    SBC HL,DE
+    LD B,H
+    LD C,L
+    LD HL,(NS32_HEAD_COUNT)
     LD DE,(NS32_BYTE_INDEX)
+    OR A
+    SBC HL,DE
+    OR A
+    SBC HL,BC
+    JR NC,namespace53_head_chunk
+    ADD HL,BC
+    LD B,H
+    LD C,L
+namespace53_head_chunk:
+    LD HL,NS32_HEAD
     ADD HL,DE
-    LD (HL),A
-    INC DE
-    LD (NS32_BYTE_INDEX),DE
+    EX DE,HL
+    LD HL,(NS32_BYTE_INDEX)
+    ADD HL,BC
+    LD (NS32_BYTE_INDEX),HL
+    POP HL
+    LDIR
     JR namespace32_head_next
 
 ; A=0 function, 1 variable, 2 package name, 3 our target. Returns a borrowed, flat PV;
@@ -301,6 +321,28 @@ namespace32_strip:
     LD (NS32_RANGE+10),HL
     JR namespace32_normalize
 namespace32_normalized:
+    ; A flat name that needed no prefix stripping is already canonical.
+    ; Keep its PV instead of allocating and copying identical bytes.
+    LD HL,(NS32_RANGE+4)
+    LD DE,(NS32_RANGE+6)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,namespace53_materialize
+    LD HL,(NS32_RANGE)
+    LD DE,(NS32_RANGE+2)
+    CALL buf_length
+    RET C
+    LD BC,(NS32_RANGE+8)
+    OR A
+    SBC HL,BC
+    JR NZ,namespace53_materialize
+    EX DE,HL
+    LD BC,(NS32_RANGE+10)
+    SBC HL,BC
+    JP Z,namespace32_original
+namespace53_materialize:
     LD HL,(NS32_RANGE+8)
     LD DE,(NS32_RANGE+10)
     LD A,H

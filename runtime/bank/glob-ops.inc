@@ -452,8 +452,52 @@ glob32_slot_missing:
     JP run32_push_borrowed
 glob32_slot_names:
     DB 6,"SCALAR",5,"ARRAY",4,"HASH",4,"CODE",4,"GLOB",4,"NAME",7,"PACKAGE",2,"IO",0
+ ; A weak cache of one validated buffer span. Buffers never relocate or
+; resize; final release, namespace reset and callback restoration invalidate it.
+GPC_ID EQU 0xEB94
+GPC_START EQU 0xEB98
+GPC_LENGTH EQU 0xEB9C
+GPC_PAGE EQU 0xEB9E
+GPC_OFFSET EQU 0xEBA0
 ; G32_RANGE holds buffer, cursor, remaining length.
 glob32_read_byte:
+    LD A,(GPC_VALID)
+    OR A
+    JR Z,glob53_refill
+    LD HL,G32_RANGE
+    LD DE,GPC_ID
+    LD B,4
+glob53_compare_id:
+    LD A,(DE)
+    CP (HL)
+    JR NZ,glob53_refill
+    INC HL
+    INC DE
+    DJNZ glob53_compare_id
+    LD HL,(G32_RANGE+4)
+    LD DE,(GPC_START)
+    OR A
+    SBC HL,DE
+    LD C,L
+    LD B,H
+    LD HL,(G32_RANGE+6)
+    LD DE,(GPC_START+2)
+    SBC HL,DE
+    JR C,glob53_refill
+    LD A,H
+    OR L
+    JR NZ,glob53_refill
+    LD HL,(GPC_LENGTH)
+    OR A
+    SBC HL,BC
+    JR C,glob53_refill
+    JR Z,glob53_refill
+    LD HL,(GPC_OFFSET)
+    ADD HL,BC
+    EX DE,HL
+    LD HL,(GPC_PAGE)
+    JR glob53_read
+glob53_refill:
     LD HL,G32_RANGE+4
     LD DE,BF_POS
     LD BC,4
@@ -462,6 +506,39 @@ glob32_read_byte:
     LD DE,(G32_RANGE+2)
     CALL buf_page
     RET C
+    LD (GPC_PAGE),HL
+    LD (GPC_OFFSET),DE
+    LD HL,4096
+    OR A
+    SBC HL,DE
+    LD (GPC_LENGTH),HL
+    LD HL,(BF_CACHE+4)
+    LD DE,(G32_RANGE+4)
+    OR A
+    SBC HL,DE
+    LD C,L
+    LD B,H
+    LD HL,(BF_CACHE+6)
+    LD DE,(G32_RANGE+6)
+    SBC HL,DE
+    LD A,H
+    OR L
+    JR NZ,glob53_span_ready
+    LD HL,(GPC_LENGTH)
+    OR A
+    SBC HL,BC
+    JR C,glob53_span_ready
+    LD (GPC_LENGTH),BC
+glob53_span_ready:
+    LD HL,G32_RANGE
+    LD DE,GPC_ID
+    LD BC,8
+    LDIR
+    LD A,1
+    LD (GPC_VALID),A
+    LD HL,(GPC_PAGE)
+    LD DE,(GPC_OFFSET)
+glob53_read:
     LD A,L
     OUT (0x9A),A
     LD A,H

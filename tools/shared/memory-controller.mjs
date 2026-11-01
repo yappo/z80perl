@@ -39,6 +39,8 @@ export class MemoryController {
   #pages = new Map();
   #profile;
   #mapping;
+  #readWindows;
+  #writeWindows;
   constructor(profile = standardMemoryProfile()) {
     this.#profile = validateProfile(profile);
     for (const r of this.#profile.ranges) for (let p = r.first; p < r.first + r.count; p++) {
@@ -48,18 +50,28 @@ export class MemoryController {
   }
   get profile() { return structuredClone(this.#profile); }
   get mapping() { return [...this.#mapping]; }
-  reset() { this.#mapping = Uint16Array.from(this.#profile.reset); }
+  reset() {
+    this.#mapping = Uint16Array.from(this.#profile.reset);
+    this.#readWindows = new Array(WINDOW_COUNT);
+    this.#writeWindows = new Array(WINDOW_COUNT);
+    for (let w=0;w<WINDOW_COUNT;w++) this.#resolveWindow(w);
+  }
+  #resolveWindow(window) {
+    const page = this.#pages.get(this.#mapping[window]);
+    this.#readWindows[window] = page?.bytes;
+    this.#writeWindows[window] = page?.kind === 'ram' ? page.bytes : undefined;
+  }
+  physicalAddress(address) { return this.#mapping[address >>> 12] * PAGE_BYTES + (address & 4095); }
   locate(address) {
     unsigned(address, 65535, 'CPU address');
     return { page: this.#mapping[address >>> 12], offset: address & 4095 };
   }
   read(address) {
-    const page = this.#pages.get(this.#mapping[address >>> 12]);
-    return page ? page.bytes[address & 4095] : 255;
+    return this.#readWindows[address >>> 12]?.[address & 4095] ?? 255;
   }
   write(address, value) {
-    const page = this.#pages.get(this.#mapping[address >>> 12]);
-    if (page?.kind === 'ram') page.bytes[address & 4095] = value;
+    const bytes = this.#writeWindows[address >>> 12];
+    if (bytes) bytes[address & 4095] = value;
   }
   ownsPort(address) { return (address & 255) >= SELECTOR_BASE && (address & 255) < SELECTOR_BASE + 32; }
   input(address) {
@@ -71,6 +83,7 @@ export class MemoryController {
     if (!this.ownsPort(address)) return false;
     const register = (address & 255) - SELECTOR_BASE, shift = (register & 1) * 8;
     this.#mapping[register >>> 1] = (this.#mapping[register >>> 1] & (65535 ^ (255 << shift))) | ((value & 255) << shift);
+    this.#resolveWindow(register >>> 1);
     return true;
   }
   // Host image loading is distinct from a CPU bus write, including for ROM.
@@ -103,6 +116,7 @@ export class MemoryController {
       seen.add(p.id); memory.load(p.id, 0, p.bytes);
     }
     memory.#mapping = Uint16Array.from(saved.mapping);
+    for (let w=0;w<WINDOW_COUNT;w++) memory.#resolveWindow(w);
     return memory;
   }
 }

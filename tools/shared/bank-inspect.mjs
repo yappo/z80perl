@@ -58,6 +58,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
  const counts={V32:new Map(),U32:new Map(),BF:new Map()},problems=[];
  const add=(type,id,owner)=>{if(!id)return;const c=counts[type];if(!all.get(type).has(id))problems.push(`${owner} holds missing ${type} ${id}`);c.set(id,(c.get(id)??0)+1);};
  const sv=(id,owner)=>add('V32',id,owner),unit=(id,owner)=>add('U32',id,owner),buf=(id,owner)=>add('BF',id,owner);
+ if(symbols.SI53_ENABLED!==undefined&&memory.read(symbols.SI53_ENABLED))for(let i=0;i<16;i++)buf(u32(memory.peekCpu(symbols.SI53_FIRST+i*16,4)),`short-string buffer cache ${i}`);
  for(const name of ['EX32_VALUE','EX32_KEY','EX32_SAVED'])if(symbols[name]!==undefined)sv(u32(memory.peekCpu(symbols[name],4)),name);
  if(symbols.RG36_STATE!==undefined)sv(u32(memory.peekCpu(symbols.RG36_STATE,4)),'current regex match');
  for(const id of unitRoots)unit(id,'external root');
@@ -81,7 +82,9 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
    for(const row of vector(u32(d.read(symbols.M32_FRAMES,4)))){unit(u32(row),'suspended saved unit');suspended.add(u32(row,8));}
   }
  }
- for(const {id,bytes:b} of all.get('VC').values())buf(u32(b,8),`vector ${id}`);
+ for(const {id,bytes:b} of all.get('VC').values()){buf(u32(b,8),`vector ${id}`);if(b[14]&2)buf(u32(b,16),`vector ${id} hash index`);}
+ if(symbols.DG53_MISSING_CLASS!==undefined)buf(u32(memory.peekCpu(symbols.DG53_MISSING_CLASS,4)),'global cleanup missing method cache');
+ if(symbols.HX_NEW!==undefined)buf(u32(memory.peekCpu(symbols.HX_NEW,4)),'unpublished hash index');
  for(const {id,bytes:b} of all.get('U32').values()){
   if(b[40]&128)unit(id,`unit ${id} cache teardown`);
   sv(u32(b,52),`unit ${id} package registry`);

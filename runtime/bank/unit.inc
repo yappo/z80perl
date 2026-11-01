@@ -63,22 +63,19 @@ unit32_init_done:
 unit32_view:
     PUSH IX
     LD IX,U32_NAMESPACE
-    LD A,11
-    CALL record_view
+    CALL record_view11
     POP IX
     RET
 op32_view:
     PUSH IX
     LD IX,O32_NAMESPACE
-    LD A,9
-    CALL record_view
+    CALL record_view9
     POP IX
     RET
 location32_view:
     PUSH IX
     LD IX,T32_NAMESPACE
-    LD A,11
-    CALL record_view
+    CALL record_view11
     POP IX
     RET
 unit32_new:

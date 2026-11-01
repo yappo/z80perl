@@ -370,6 +370,28 @@ destroy35_invoke:
     LD DE,(DT35_OBJECT+2)
     CALL object32_class
     RET C
+    LD (DT35_CLASS_KEY),HL
+    LD (DT35_CLASS_KEY+2),DE
+    LD A,(DG35_ACTIVE)
+    OR A
+    JR Z,destroy53_lookup
+    LD A,(DT35_TOP)
+    OR A
+    JR Z,destroy53_lookup
+    CALL destroy53_match
+    RET C
+    OR A
+    JR NZ,destroy53_lookup
+    LD A,(DT35_FLAGS)
+    RES 2,A
+    LD (DT35_FLAGS),A
+    XOR A
+    RET
+destroy53_lookup:
+    CALL destroy53_forget
+    RET C
+    LD HL,(DT35_CLASS_KEY)
+    LD DE,(DT35_CLASS_KEY+2)
     CALL unicode51_key_pv
     RET C
     LD (DT35_CLASS),HL
@@ -418,7 +440,7 @@ destroy35_invoke:
     LD (DT35_FLAGS),A
     POP AF
     OR A
-    RET Z
+    JR Z,destroy53_missing
     CALL run32_cleanup
     RET C
     CALL machine32_resume
@@ -426,6 +448,92 @@ destroy35_invoke:
     CP 5
     RET NZ
     JP module32_drive
+
+ ; Reuse only a negative result during top-level global cleanup. No Perl
+; code may run between this result and its reuse: machine32_resume clears
+; it before every callback, and nested destruction never consults it.
+destroy53_missing:
+    LD A,(DG35_ACTIVE)
+    OR A
+    RET Z
+    LD A,(DT35_TOP)
+    OR A
+    JR Z,destroy53_missing_done
+    LD HL,(DT35_CLASS_KEY)
+    LD DE,(DT35_CLASS_KEY+2)
+    CALL buf_retain
+    RET C
+    LD HL,(DT35_CLASS_KEY)
+    LD DE,(DT35_CLASS_KEY+2)
+    LD (DG53_MISSING_CLASS),HL
+    LD (DG53_MISSING_CLASS+2),DE
+destroy53_missing_done:
+    XOR A
+    RET
+
+destroy53_forget:
+    LD HL,(DG53_MISSING_CLASS)
+    LD DE,(DG53_MISSING_CLASS+2)
+    LD BC,0
+    LD (DG53_MISSING_CLASS),BC
+    LD (DG53_MISSING_CLASS+2),BC
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    JP buf_release
+; Compare bytes and character attributes, not newly allocated BUF identities.
+destroy53_match:
+    LD HL,(DG53_MISSING_CLASS)
+    LD DE,(DG53_MISSING_CLASS+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,destroy53_different
+    CALL buf_length
+    RET C
+    LD (BF_COUNT),HL
+    LD (BF_COUNT+2),DE
+    LD A,(BF_CACHE+20)
+    AND V51_UTF8
+    PUSH AF
+    LD HL,(DT35_CLASS_KEY)
+    LD DE,(DT35_CLASS_KEY+2)
+    CALL buf_length
+    POP BC
+    RET C
+    LD A,(BF_CACHE+20)
+    AND V51_UTF8
+    CP B
+    JR NZ,destroy53_different
+    LD BC,(BF_COUNT)
+    OR A
+    SBC HL,BC
+    JR NZ,destroy53_different
+    EX DE,HL
+    LD BC,(BF_COUNT+2)
+    SBC HL,BC
+    JR NZ,destroy53_different
+    LD HL,DG53_MISSING_CLASS
+    LD DE,BF_SRC_ID
+    LD BC,4
+    LDIR
+    LD HL,DT35_CLASS_KEY
+    LD DE,BF_DST_ID
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (BF_SRC_POS),HL
+    LD (BF_SRC_POS+2),HL
+    LD (BF_DST_POS),HL
+    LD (BF_DST_POS+2),HL
+    JP buf_compare
+destroy53_different:
+    LD A,1
+    OR A
+    RET
 
 ; A callback's controller shares the source catalogue and transfers the
 ; phase-queue owner, but has independent require frames and working fields.
@@ -650,6 +758,7 @@ DG35_NEEDED EQU 0xEE88
 MM_E_DEAD_OBJECT EQU 48
 DG35_TARGET EQU 0xEE8C
 DG35_PASS EQU 0xEE90
+DG53_MISSING_CLASS EQU 0xEE94
 
 destroy35_finish:
     CALL phase32_finish
@@ -682,6 +791,8 @@ destroy35_global:
     LD HL,0
     LD (DG35_TARGET),HL
     LD (DG35_TARGET+2),HL
+    LD (DG53_MISSING_CLASS),HL
+    LD (DG53_MISSING_CLASS+2),HL
 destroy35_global_restart:
     LD HL,1
     LD (DG35_SCAN),HL
@@ -738,6 +849,10 @@ destroy35_global_value:
     LD DE,DG35_TARGET
     LD BC,4
     LDIR
+    CALL destroy53_final_without_callback
+    JR C,destroy35_global_error
+    OR A
+    JR NZ,destroy35_global_advance
     LD HL,(DG35_SCAN)
     LD DE,(DG35_SCAN+2)
     CALL sv32_retain
@@ -821,9 +936,12 @@ destroy35_global_done:
     LD HL,0
     LD (DG35_TARGET),HL
     LD (DG35_TARGET+2),HL
-    RET
+    JP destroy53_forget
 
 destroy35_global_error:
+    PUSH AF
+    CALL destroy53_forget
+    POP AF
     LD B,A
     XOR A
     LD (DG35_ACTIVE),A
@@ -884,3 +1002,87 @@ destroy35_resurrection_prefix:
     DB "DESTROY created new reference to dead object '",0
 destroy35_resurrection_suffix:
     DB "' during global destruction.",10,0
+
+; Only the final, direct global-object pass may use this path. There is no
+; suspended release caller and no active destructor snapshot. A negative
+; method/AUTOLOAD result is reusable only until the next Perl execution.
+; No CV bookkeeping or close-warning callback may be skipped.
+destroy53_final_without_callback:
+    LD HL,(DT35_ROOT)
+    LD A,H
+    OR L
+    JR NZ,destroy53_final_fallback
+    LD HL,(DG53_MISSING_CLASS)
+    LD DE,(DG53_MISSING_CLASS+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,destroy53_final_fallback
+    LD HL,(DG35_SCAN)
+    LD DE,(DG35_SCAN+2)
+    CALL sv32_raw_view
+    RET C
+    LD A,(HL)
+    CP V32_CV
+    JR Z,destroy53_final_fallback
+    LD DE,24
+    ADD HL,DE
+    CALL named32_read_id
+    LD (DT35_CLASS_KEY),HL
+    LD (DT35_CLASS_KEY+2),DE
+    CALL destroy53_match
+    RET C
+    OR A
+    JR NZ,destroy53_final_fallback
+    LD HL,(DG35_SCAN)
+    LD DE,(DG35_SCAN+2)
+    CALL sv32_raw_view
+    RET C
+    LD A,(HL)
+    CP V32_IO
+    JR NZ,destroy53_final_class
+    LD HL,DG35_SCAN
+    LD DE,I46_IO
+    LD BC,4
+    LDIR
+    CALL io49_close_state
+    RET C
+    OR A
+    JR Z,destroy53_final_class
+    ; HL points at layer byte 33; a write error can invoke warnings.
+    INC HL
+    LD A,(HL)
+    LD DE,-26
+    ADD HL,DE
+    OR A
+    JR Z,destroy53_final_close
+    BIT 1,(HL)
+    JR NZ,destroy53_final_fallback
+ destroy53_final_close:
+    LD (HL),0
+ destroy53_final_class:
+    LD HL,(DG35_SCAN)
+    LD DE,(DG35_SCAN+2)
+    CALL sv32_raw_view
+    RET C
+    LD DE,7
+    ADD HL,DE
+    CALL object32_release_class
+    RET C
+    LD DE,17
+    ADD HL,DE
+    XOR A
+    LD (HL),A
+    INC HL
+    LD (HL),A
+    INC HL
+    LD (HL),A
+    INC HL
+    LD (HL),A
+    LD A,1
+    OR A
+    RET
+ destroy53_final_fallback:
+    XOR A
+    RET

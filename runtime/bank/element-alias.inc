@@ -103,23 +103,6 @@ alias32_failed:
     SCF
     RET
 
-alias32_resolve:
-    LD (L32_MODE),A
-alias32_resolve_next:
-    LD (L32_CURRENT),HL
-    LD (L32_CURRENT+2),DE
-    CALL sv32_view
-    RET C
-    LD (L32_VIEW),HL
-    LD A,(L32_MODE)
-    BIT 2,A
-    JR NZ,alias32_readable
-    AND 1
-    JR Z,alias32_readable
-    INC HL
-    BIT 7,(HL)
-    DEC HL
-    JP NZ,sv32_assign_readonly
 alias32_readable:
     LD A,(HL)
     CP V32_DBARG

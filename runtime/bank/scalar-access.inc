@@ -22,19 +22,6 @@ S32_NEW_BUFFER EQU 0xE4F8
 S32_BYTES EQU 0xE500
 ; Local conversion storage: 24 bytes, enough for TYPE(0x12345678).
 
-scalar32_capture:
-    XOR A
-    CALL alias32_resolve
-    RET C
-    LD (S32_ID),HL
-    LD (S32_ID+2),DE
-    LD HL,(L32_VIEW)
-    LD DE,S32_CACHE
-    LD BC,24
-    LDIR
-    XOR A
-    RET
-
 scalar32_number:
     JP n39_i16
 
@@ -481,6 +468,14 @@ scalar32_string_local:
     CALL scalar32_local
     RET C
 scalar32_local_pv:
+    CALL intern53_slot
+    RET C
+    OR A
+    JR Z,scalar53_local_new
+    LD (S32_NEW_BUFFER),HL
+    LD (S32_NEW_BUFFER+2),DE
+    JP scalar32_string_value
+scalar53_local_new:
     LD HL,(S32_LOCAL_LENGTH)
     LD DE,0
     CALL buf_new
@@ -490,7 +485,7 @@ scalar32_local_pv:
     LD HL,(S32_LOCAL_LENGTH)
     LD A,H
     OR L
-    JR Z,scalar32_string_value
+    JR Z,scalar53_local_publish
     LD HL,0
     LD (BF_POS),HL
     LD (BF_POS+2),HL
@@ -514,6 +509,9 @@ scalar32_local_pv:
     LDIR
     POP HL
     CALL mm_map5
+scalar53_local_publish:
+    CALL intern53_publish
+    JR C,scalar32_string_failed
 scalar32_string_value:
     LD HL,(S32_NEW_BUFFER)
     LD DE,(S32_NEW_BUFFER+2)

@@ -11,10 +11,14 @@ if(!Number.isSafeInteger(deadline)||deadline<1000||deadline>600000)throw Error('
 
 function worker({manual=false}={}){
   const messages=[],timers=new Set();
+  const enqueue=fn=>{if(manual){timers.add(fn);return fn;}const id=setTimeout(()=>{timers.delete(id);fn();},0);timers.add(id);return id;};
+  class TestMessageChannel {
+    constructor(){this.port1={onmessage:null};this.port2={postMessage:data=>enqueue(()=>this.port1.onmessage?.({data}))};}
+  }
   const context=vm.createContext({onmessage:null,postMessage:m=>messages.push(structuredClone(m)),
     fetch:async url=>new Response(url==='./runtime.json'?JSON.stringify(metadata):imageText),
     crypto,performance:manual?{now:()=>0}:performance,TextEncoder,TextDecoder,Uint8Array,Uint16Array,Uint32Array,DataView,structuredClone,
-    setTimeout:fn=>{if(manual){timers.add(fn);return fn;}const id=setTimeout(()=>{timers.delete(id);fn();},0);timers.add(id);return id;},
+    MessageChannel:TestMessageChannel,setTimeout:enqueue,
     clearTimeout:id=>{if(!manual)clearTimeout(id);timers.delete(id);}});
   new vm.Script(fs.readFileSync('build/web/worker.js','utf8')).runInContext(context);
   return {messages,send:data=>context.onmessage({data}),close:()=>{if(!manual)for(const t of timers)clearTimeout(t);timers.clear();},
@@ -86,5 +90,21 @@ test('worker carries separate media and stdin through new, export and restore',a
   await w.send({type:'restore',job:2,saved});
   const r=w.messages.find(m=>m.type==='restored');assert.deepEqual(r.storageBytes,storageBytes);assert.deepEqual(r.stdinBytes,stdinBytes);assert.equal(r.storageReadOnly,true);
   await w.send({type:'resume',job:2,mode:'run'});await w.send({type:'storage-export',job:2});assert.equal(w.messages.at(-1).type,'error');assert.match(w.messages.at(-1).message,/Pause/);
+ }finally{w.close();}
+});
+
+test('a queued turn from before resume cannot execute the replacement command',async()=>{
+ const w=worker({manual:true});try{
+  await w.send({type:'init'});
+  await w.send({type:'new',job:1,sources:[source('print "foo\\n";')],mode:'run'});
+  await w.send({type:'resume',job:1,mode:'tstate'});
+  w.turn(); // The original run turn was posted before resume invalidated it.
+  await w.send({type:'view',job:1});assert.equal(w.messages.at(-1).result.tstates,0);
+  w.turn();assert.equal(w.messages.at(-1).result.tstates,1);
+  assert.equal(w.messages.at(-1).result.pauseReason,'tstate');
+  await w.send({type:'resume',job:1,mode:'run'});
+  await w.send({type:'reset',job:1});w.turn();
+  await w.send({type:'view',job:1});assert.equal(w.messages.at(-1).result.tstates,0);
+  assert.equal(w.messages.at(-1).result.status,'ready');
  }finally{w.close();}
 });

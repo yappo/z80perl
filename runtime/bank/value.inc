@@ -68,8 +68,7 @@ sv32_raw_view:
 sv32_raw_object:
     PUSH IX
     LD IX,V32_NAMESPACE
-    LD A,10
-    CALL record_view
+    CALL record_view10
     POP IX
     RET
 sv32_view:
@@ -78,7 +77,10 @@ sv32_view:
     OR D
     OR E
     JR Z,sv32_raw_view
-    CALL sv32_raw_view
+; Internal callers already excluded the shared undef ID. The ordinary
+; object lookup and live-owner validation below still run in full.
+sv32_view_nonzero:
+    CALL sv32_raw_object
     RET C
     PUSH HL
     LD DE,4
@@ -107,7 +109,7 @@ sv32_retain:
     RET Z
     PUSH DE
     PUSH HL
-    CALL sv32_view
+    CALL sv32_view_nonzero
     JR C,sv32_owner_return
     LD A,(HL)
     CP V32_CV
@@ -168,7 +170,7 @@ sv32_release:
     CALL sv32_release_inner
     JR sv32_owner_return
 sv32_release_inner:
-    CALL sv32_view
+    CALL sv32_view_nonzero
     RET C
     LD DE,4
     ADD HL,DE

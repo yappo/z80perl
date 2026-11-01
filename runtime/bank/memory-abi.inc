@@ -68,3 +68,8 @@ BF_CACHE EQU 0xE100
 BF_WORK_SRC EQU 0xE120
 BF_WORK_DST EQU 0xE124
 BF_STATE_END EQU 0xE128
+
+; Weak name-buffer span cache, invalidated on final BUF release and reset.
+GPC_VALID EQU 0xEB90
+
+SI53_ENABLED EQU 0xE12E

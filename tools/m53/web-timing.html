@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>Web consoleの実時間比較</title>
+<style>
+body{max-width:1000px;margin:40px auto;font:16px system-ui;color:#172e24;background:#fafafa}
+button,input{padding:10px;margin-right:12px}table{border-collapse:collapse;width:100%}
+td,th{padding:10px;text-align:left;border-bottom:1px solid #ddd}pre{white-space:pre-wrap;background:white;padding:20px}
+</style>
+<h1>Web consoleの実時間比較</h1>
+<p>MEASUREMENT_DESCRIPTION実行開始から終了通知までを測ります。</p>
+<label>各入力の測定回数 <input id="repeats" type="number" min="1" max="5" value="1"></label>
+<button id="run">比較を開始</button><button id="cancel">中止</button>
+<p id="status">準備完了</p>
+<table><thead><tr><th>入力</th><th>版</th><th>実時間（秒）</th><th>再開待ち（秒）</th><th>T-state</th></tr></thead><tbody id="rows"></tbody></table>
+<pre id="result"></pre>
+<script type="module">
+const cases=[['print-string','print "foo\\n";','foo\n'],['hash','my %h;for(1..20){$h{"key".$_}=$_}my $n=0;for(1..20){$n += $h{"key".$_}}print $n;','210']];
+const run=document.querySelector('#run'),status=document.querySelector('#status'),rows=document.querySelector('#rows'),result=document.querySelector('#result');
+let abort=null;
+document.querySelector('#cancel').onclick=()=>abort?.();
+function once([name,code,expected],variant,repeat){return new Promise((resolve,reject)=>{
+  let start;const worker=new Worker('./'+variant+'-worker.js',{type:'module'});
+  const fail=error=>{worker.terminate();abort=null;reject(error);};
+  abort=()=>fail(Error('中止しました'));
+  worker.onerror=event=>fail(Error(event.message));
+  worker.onmessage=({data})=>{
+    if(data.type==='ready'){
+      start=performance.now();worker.postMessage({type:'new',job:1,mode:'run',sources:[{name:'case.pl',kind:'run',bytes:new TextEncoder().encode(code)}],ramPages:256,maxTstates:400000000});
+    }else if(data.type==='error')fail(Error(data.message));
+    else if(data.type==='snapshot'){
+      const r=data.result,ms=performance.now()-start;
+      status.textContent=`${name} ${variant}: ${(ms/1000).toFixed(1)}秒 / ${r.tstates} T-state / ${JSON.stringify(data.timing)}`;
+      if(r.status==='running')return;
+      worker.terminate();abort=null;
+      if(r.status!=='normal'||r.stdout!==expected||r.stderr||r.exitCode!==0)return reject(Error(JSON.stringify(r)));
+      resolve({name,variant,repeat,ms,timing:data.timing,tstates:r.tstates,image:r.build.imageSha256,stdout:r.stdout,stderr:r.stderr,exitCode:r.exitCode,visibility:document.visibilityState});
+    }
+  };
+  worker.postMessage({type:'init'});
+});}
+run.onclick=async()=>{
+  const repeats=Number(document.querySelector('#repeats').value);
+  if(!Number.isInteger(repeats)||repeats<1||repeats>5)return;
+  run.disabled=true;rows.textContent='';result.textContent='';const measured=[];
+  try{
+    for(let repeat=0;repeat<repeats;repeat++)for(const c of cases)for(const variant of repeat%2?['after','before']:['before','after']){
+      const r=await once(c,variant,repeat);measured.push(r);
+      const tr=document.createElement('tr');
+      for(const value of [r.name,r.variant,(r.ms/1000).toFixed(3),(r.timing.waitMs/1000).toFixed(3),r.tstates]){const td=document.createElement('td');td.textContent=value;tr.append(td);}
+      rows.append(tr);result.textContent=JSON.stringify(measured,null,2);
+    }
+    status.textContent='比較完了：全出力・stderr・終了値を確認しました';
+  }catch(error){status.textContent=error.message;}finally{run.disabled=false;abort=null;}
+};
+</script>
+</html>

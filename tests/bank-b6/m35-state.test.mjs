@@ -17,7 +17,10 @@ const snapshots=[
 for(const [name,code] of snapshots)test('M35 saves and resumes '+name,async()=>{
  const a=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:150_000_000});a.start();
  a.machine.advance(150_000_000,m=>m.phase===3&&m.memory.peekCpu(s.X32_OP,1)[0]===2&&Buffer.from(m.stdout).toString().endsWith('ready'));
- assert.equal(a.machine.done,false);a.pause();run(a,'boundary');
+ // Ownership inspection excludes transient handler fields. A CPU instruction
+ // boundary can still be inside CONST/PRINT; stop at the next OP, then finish
+ // its notification instruction so the CPU state can also be saved.
+ assert.equal(a.machine.done,false);a.pause();run(a,'op');run(a,'boundary');
  assert.deepEqual(checkBankOwnership(a.memory,s,{machineRoots:true}).problems,[]);
  measureCapacity(a.memory,s);
  if(name.includes('destroy'))assert(a.observe().destructors.length>0);

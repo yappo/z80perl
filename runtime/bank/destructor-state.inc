@@ -18,6 +18,8 @@ DT35_PARENT_QUEUE EQU 0xEE20
 DT35_FLAGS EQU 0xEE24
 DT35_INDEX EQU 0xEE28
 DT35_LIMIT EQU 0xEE2C
+DT35_TOP EQU 0xEE26
+DT35_CLASS_KEY EQU 0xEE38
 DT35_BYTES EQU 128
 
 destroy35_save:
@@ -112,6 +114,13 @@ destroy35_save:
     LD (HL),0
     LDIR
     LD (DT35_ROOT),IY
+    LD HL,(0xDA00)
+    LD A,H
+    OR L
+    JR NZ,destroy53_nested
+    LD A,1
+    LD (DT35_TOP),A
+destroy53_nested:
     LD HL,(V32_ARGUMENT)
     LD DE,(V32_ARGUMENT+2)
     LD (DT35_OBJECT),HL
@@ -186,6 +195,7 @@ destroy35_restore_work:
     ; Keep the current SV leaf cache with its current namespace root. It
     ; may own an empty radix leaf awaiting the final-SV prune. Invalidating
     ; only its valid byte would leave that physical allocation unreachable.
+    LD (GPC_VALID),A
     LD (0xE4BA),A
     LD A,(0xdb00)
     OUT (0x8a),A

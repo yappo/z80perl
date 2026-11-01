@@ -96,7 +96,11 @@ av32_length:
 av32_get:
     CALL stack32_is_active
     JP Z,stack32_direct_get
-    CALL av32_length
+    CALL av32_load
+    RET C
+    LD HL,(A32_VECTOR)
+    LD DE,(A32_VECTOR+2)
+    CALL vec_length
     RET C
     LD (A32_LENGTH),HL
     LD (A32_LENGTH+2),DE
@@ -108,6 +112,14 @@ av32_get:
     LD DE,(A32_LENGTH+2)
     SBC HL,DE
     JR NC,av32_absent
+    ; vec_length has loaded the descriptor. Only index comparison intervened.
+av32_get_slot_loaded:
+    LD HL,A32_INDEX
+    LD DE,VC_INDEX
+    LD BC,4
+    LDIR
+    CALL vec_read_loaded
+    JR av32_get_result
 av32_get_slot:
     LD HL,A32_INDEX
     LD DE,VC_INDEX
@@ -116,6 +128,7 @@ av32_get_slot:
     LD HL,(A32_VECTOR)
     LD DE,(A32_VECTOR+2)
     CALL vec_read
+av32_get_result:
     RET C
     LD HL,(VC_ITEM)
     LD DE,(VC_ITEM+2)
@@ -199,18 +212,23 @@ av32_set_count:
     CALL vec_resize
     JP C,av32_set_rollback
 av32_set_existing:
-    CALL av32_get_slot
-    JR C,av32_set_rollback
-    LD (A32_OLD),HL
-    LD (A32_OLD+2),DE
-    LD HL,A32_VALUE
-    LD DE,VC_ITEM
+    ; Both vec_length and successful vec_resize leave the descriptor current.
+    ; Retention preceded them; no SV release or callback occurs until after
+    ; the replacement is written. Keep the mapped slot for both transfers.
+    LD HL,A32_INDEX
+    LD DE,VC_INDEX
     LD BC,4
     LDIR
-    LD HL,(A32_VECTOR)
-    LD DE,(A32_VECTOR+2)
-    CALL vec_write
+    CALL vec_get_loaded
     JR C,av32_set_rollback
+    PUSH HL
+    LD DE,A32_OLD
+    LD BC,4
+    LDIR
+    POP DE
+    LD HL,A32_VALUE
+    LD BC,4
+    LDIR
     LD HL,(A32_OLD)
     LD DE,(A32_OLD+2)
     JP sv32_release
@@ -244,7 +262,7 @@ av32_pop_index:
     LD (A32_INDEX+2),DE
     LD (VC_COUNT),HL
     LD (VC_COUNT+2),DE
-    CALL av32_get_slot
+    CALL av32_get_slot_loaded
     RET C
     LD (A32_OLD),HL
     LD (A32_OLD+2),DE
@@ -281,7 +299,7 @@ av32_shift_count:
     LD HL,0
     LD (A32_INDEX),HL
     LD (A32_INDEX+2),HL
-    CALL av32_get_slot
+    CALL av32_get_slot_loaded
     RET C
     LD (A32_OLD),HL
     LD (A32_OLD+2),DE

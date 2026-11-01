@@ -87,8 +87,7 @@ exec32_mapping:
 exec32_view:
     PUSH IX
     LD IX,X32_NAMESPACE
-    LD A,11
-    CALL record_view
+    CALL record_view11
     POP IX
     RET C
     LD E,(HL)
@@ -166,8 +165,7 @@ exec32_global_ready:
     LD (X32_ID+2),DE
     PUSH IX
     LD IX,X32_NAMESPACE
-    LD A,11
-    CALL record_view
+    CALL record_view11
     POP IX
     LD DE,(X32_PAGE)
     LD (HL),E
@@ -366,8 +364,7 @@ exec32_clear_value_slot:
     LD IX,X32_NAMESPACE
     LD HL,(X32_ID)
     LD DE,(X32_ID+2)
-    LD A,11
-    CALL record_view
+    CALL record_view11
     POP IX
     POP BC
     JR C,exec32_clear_slot_failed

@@ -35,13 +35,12 @@ export class PerlComputer {
     if (writing && !this.previousWrite) {
       const address = p.addr & 65535, value = p.dataOut & 255;
       if (p.mreq) {
-        const physical = this.memory.locate(address);
+        const key = this.memory.physicalAddress(address);
         this.memory.write(address, value); this.memoryWrites++;
-        const key = physical.page * 4096 + physical.offset;
         this.writes.set(key, (this.writes.get(key) ?? 0) + 1);
         if (this.options.observeBus) {
           const { registers, tstates } = this.cpu.getState();
-          this.options.observeBus({ kind: 'memory-write', address, value, ...physical, pc: registers.pc, tstates });
+          this.options.observeBus({ kind: 'memory-write', address, value, page: Math.floor(key / 4096), offset: key & 4095, pc: registers.pc, tstates });
         }
       } else {
         const port = address & 255;

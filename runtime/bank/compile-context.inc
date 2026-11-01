@@ -51,8 +51,7 @@ compile32_init:
 compile32_view:
     PUSH IX
     LD IX,CC32_NAMESPACE
-    LD A,11
-    CALL record_view
+    CALL record_view11
     POP IX
     RET C
     LD E,(HL)
@@ -115,8 +114,7 @@ compile32_source_ready:
     LD (CC32_ID+2),DE
     PUSH IX
     LD IX,CC32_NAMESPACE
-    LD A,11
-    CALL record_view
+    CALL record_view11
     POP IX
     LD DE,(CC32_PAGE)
     LD (HL),E

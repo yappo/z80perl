@@ -136,6 +136,18 @@ hv32_find_loaded:
     LD (H32_INDEX+2),HL
     XOR A
     LD (H32_FOUND),A
+    CALL hx_prepare
+    RET C
+    OR A
+    JP NZ,hx_find
+    LD HL,(H32_VECTOR)
+    LD DE,(H32_VECTOR+2)
+    CALL vec_length
+    RET C
+    LD HL,VC_CACHE+8
+    LD DE,H49_SCAN_BUFFER
+    LD BC,4
+    LDIR
 hv32_find_loop:
     LD HL,(H32_INDEX)
     LD DE,(H32_LENGTH)
@@ -352,8 +364,7 @@ hv32_grow_count:
     LDIR
     CALL hv32_write_entry
     JR C,hv32_key_rollback
-    XOR A
-    RET
+    JP hx_appended
 hv32_replace:
     JP unicode51_key_replace
 hv32_write_entry:

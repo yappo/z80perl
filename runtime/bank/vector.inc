@@ -39,8 +39,7 @@ vec_load:
     PUSH HL
     LD HL,(VC_ID)
     LD DE,(VC_ID+2)
-    LD A,5
-    CALL record_view
+    CALL record_view5
     JR C,vec_load_restore
     LD DE,VC_CACHE
     LD BC,16
@@ -93,8 +92,7 @@ vec_save_parser_ready:
     PUSH HL
     LD HL,(VC_ID)
     LD DE,(VC_ID+2)
-    LD A,5
-    CALL record_view
+    CALL record_view5
     JR C,vec_load_restore
     EX DE,HL
     LD HL,VC_CACHE
@@ -171,6 +169,8 @@ vec_delete:
     CALL buf_release
     RET C
 vec_delete_record:
+    CALL hx_vector_delete
+    RET C
     PUSH IX
     LD IX,VC_NAMESPACE
     LD HL,(VC_ID)
@@ -204,6 +204,10 @@ vec_get:
     LD (VC_ID+2),DE
     CALL vec_load
     RET C
+; Private continuation: VC_CACHE belongs to VC_ID, freshly loaded or updated
+; by vec_resize. No subsequent allocation, release, callback or other vector
+; access may intervene before the caller consumes it.
+vec_get_loaded:
     LD HL,(VC_INDEX)
     LD DE,(VC_CACHE)
     OR A
@@ -233,6 +237,10 @@ vec_get:
     RET
 vec_read:
     CALL vec_get
+    JR vec_read_copy
+vec_read_loaded:
+    CALL vec_get_loaded
+vec_read_copy:
     RET C
     LD DE,VC_ITEM
     LDIR

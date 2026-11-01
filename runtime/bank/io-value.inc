@@ -26,6 +26,21 @@ io46_new:
     JR C,io46_new_failed
     PUSH DE
     PUSH HL
+    ; BUF storage is deliberately uninitialized. An IO record must start
+    ; with empty read buffers, layer state, errors and positions even when
+    ; its size-class slot previously belonged to another allocation.
+    LD (BF_DST_ID),HL
+    LD (BF_DST_ID+2),DE
+    LD HL,0
+    LD (BF_DST_POS),HL
+    LD (BF_DST_POS+2),HL
+    LD (BF_COUNT+2),HL
+    LD HL,640
+    LD (BF_COUNT),HL
+    XOR A
+    LD (BF_FILL),A
+    CALL buf_fill
+    JR C,io53_new_buffer_failed
     LD HL,4
     ADD HL,SP
     CALL named32_read_id
@@ -46,6 +61,12 @@ io46_new:
     POP DE
     XOR A
     RET
+io53_new_buffer_failed:
+    POP HL
+    POP DE
+    PUSH AF
+    CALL buf_release
+    POP AF
 io46_new_failed:
     POP HL
     POP DE

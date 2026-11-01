@@ -125,3 +125,48 @@ record_view:
     LD B,(IX+13)
     XOR A
     RET
+
+; Fixed-window internal views share the same identity validation as record_view.
+; Their callers select window 5, 9, A or B statically; the dynamic API above keeps
+; its window-range checks. Read the namespace width, never assume SV size.
+record_view5:
+    CALL id_get
+    RET C
+    LD A,L
+    OUT (0x8A),A
+    LD A,H
+    OUT (0x8B),A
+    LD HL,0x5000
+    JR record_view_fixed
+record_view9:
+    CALL id_get
+    RET C
+    LD A,L
+    OUT (0x92),A
+    LD A,H
+    OUT (0x93),A
+    LD HL,0x9000
+    JR record_view_fixed
+record_view11:
+    CALL id_get
+    RET C
+    LD A,L
+    OUT (0x96),A
+    LD A,H
+    OUT (0x97),A
+    LD HL,0xB000
+    JR record_view_fixed
+record_view10:
+    CALL id_get
+    RET C
+    LD A,L
+    OUT (0x94),A
+    LD A,H
+    OUT (0x95),A
+    LD HL,0xA000
+record_view_fixed:
+    ADD HL,DE
+    LD C,(IX+12)
+    LD B,(IX+13)
+    XOR A
+    RET

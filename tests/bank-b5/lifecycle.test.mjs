@@ -31,5 +31,7 @@ test('a sub published by an inner run remains owned after that run fails',()=>{
 });
 
 for(const pages of [17,18,19,20,21,22,23,24,25,26,28,32])test(`initialization and shutdown recover all memory with ${pages} RAM pages`,()=>{
- const f=kernelFixture(`LD HL,${pages}\nCALL machine32_initialize\nLD (0xE818),A\nCALL machine32_close\nJP C,failed\n${finish}`,{pages,maxTstates:20_000_000});f.machine.run();assert.equal(f.machine.exitCode,0,JSON.stringify(f.machine.result()));assert.equal(f.memory.read(f.symbols.MM_FREE_COUNT)|(f.memory.read(f.symbols.MM_FREE_COUNT+1)<<8),pages-17);assert.deepEqual(owners(f).problems,[]);
+ // Native globals and IO destruction now exceed the old 20M budget. Keep
+ // the all-memory-recovered assertion, including the known 26/28-page failures.
+ const f=kernelFixture(`LD HL,${pages}\nCALL machine32_initialize\nLD (0xE818),A\nCALL machine32_close\nJP C,failed\n${finish}`,{pages,maxTstates:100_000_000});f.machine.run();assert.equal(f.machine.exitCode,0,JSON.stringify(f.machine.result()));assert.equal(f.memory.read(f.symbols.MM_FREE_COUNT)|(f.memory.read(f.symbols.MM_FREE_COUNT+1)<<8),pages-17);assert.deepEqual(owners(f).problems,[]);
 });

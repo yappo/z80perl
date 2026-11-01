@@ -85,13 +85,21 @@ LD A,(0xE900)\nLD (BF_FILL),A\nCALL buf_fill\nJP C,failed
 ${copy('0xE804','H32_KEY')}\n${copy('0xE808','H32_VALUE')}\n${load('0xE800')}\nCALL hv32_set\nJP C,failed
 ${release('0xE804','buf')}\nLD A,(0xE900)\nINC A\nLD (0xE900),A\nCP 17\nJP NZ,insert
 ${key('0xE804',1,17)}
+; Finish any optional index growth before exhausting the storage for entries.
+${copy('0xE804','H32_KEY')}\n${load('0xE800')}\nCALL hv32_exists\nJP C,failed
 LD HL,0xEC00\nLD (0xE904),HL
 drain:\nCALL mm_page_alloc\nJR C,drained\nEX DE,HL\nLD HL,(0xE904)\nLD (HL),E\nINC HL\nLD (HL),D\nINC HL\nLD (0xE904),HL\nJR drain
-drained:\n${copy('0xE804','H32_KEY')}\n${copy('0xE808','H32_VALUE')}\n${load('0xE800')}\nCALL hv32_set\nLD (0xE820),A
+drained:\nLD HL,(0xE904)\nLD (0xE908),HL
+; Exhaust existing 256-byte slots as well as whole pages. Optional hash
+; indexes can leave an already allocated size-class page with spare slots.
+drain_slots:\nLD HL,256\nCALL mm_small_alloc\nJR C,slots_drained\nLD B,H\nLD C,L\nLD HL,(0xE908)\nLD (HL),C\nINC HL\nLD (HL),B\nINC HL\nLD (HL),E\nINC HL\nLD (HL),D\nINC HL\nLD (0xE908),HL\nJR drain_slots
+slots_drained:\n${copy('0xE804','H32_KEY')}\n${copy('0xE808','H32_VALUE')}\n${load('0xE800')}\nCALL hv32_set\nLD (0xE820),A
 ${load('0xE800')}\nCALL hv32_length\n${save('0xE824')}
 ${load('0xE808')}\nCALL sv32_view\nJP C,failed\nLD DE,4\nADD HL,DE\nLD A,(HL)\nOUT (0xF0),A
 ${load('0xE804')}\nCALL buf_length\nJP C,failed\nLD A,(BF_CACHE)\nOUT (0xF0),A
-LD HL,0xEC00
+LD HL,(0xE904)
+free_slots:\nLD DE,(0xE908)\nOR A\nSBC HL,DE\nJR Z,slots_freed\nADD HL,DE\nLD C,(HL)\nINC HL\nLD B,(HL)\nINC HL\nLD E,(HL)\nINC HL\nLD D,(HL)\nINC HL\nPUSH HL\nLD H,B\nLD L,C\nCALL mm_small_free\nJP C,failed\nPOP HL\nJR free_slots
+slots_freed:\nLD HL,0xEC00
 undrain:\nLD DE,(0xE904)\nOR A\nSBC HL,DE\nJR Z,undrained\nADD HL,DE\nLD E,(HL)\nINC HL\nLD D,(HL)\nINC HL\nPUSH HL\nEX DE,HL\nCALL mm_page_free\nJP C,failed\nPOP HL\nJR undrain
 undrained:\n${release('0xE800')}\n${release('0xE808')}\n${release('0xE804','buf')}\n${finish}`,{...options,pages:32});
   assert.equal(f.memory.read(0xE820),1);assert.equal(word(f.memory,0xE824),16);assert.equal(word(f.memory,0xE826),0);

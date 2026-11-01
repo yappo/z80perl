@@ -30,8 +30,7 @@ binding32_init:
 binding32_view:
     PUSH IX
     LD IX,B32_NAMESPACE
-    LD A,11
-    CALL record_view
+    CALL record_view11
     POP IX
     RET
 binding32_read:

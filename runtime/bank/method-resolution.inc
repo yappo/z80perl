@@ -88,6 +88,15 @@ mro34_key_text:
     JP mro34_key_join
 ; A key is current class + :: + method. Normalize main:: as other globals.
 mro34_key_join:
+    CALL mro53_short_key
+    RET C
+    OR A
+    JR Z,mro53_key_general
+    LD HL,(MR34_KEY)
+    LD DE,(MR34_KEY+2)
+    OR A
+    RET
+mro53_key_general:
     LD HL,0x3A3A
     LD (S32_BYTES),HL
     LD HL,2
@@ -749,6 +758,9 @@ mro34_resolve_prepared:
     OR E
     RET NZ
 mro34_resolve_parents:
+    CALL mro53_has_parents
+    RET C
+    JR Z,mro53_universal
     CALL mro34_build
     RET C
     CALL mro34_find
@@ -758,10 +770,54 @@ mro34_resolve_parents:
     OR D
     OR E
     RET NZ
-    CALL mro34_universal_order
+mro53_universal:
+    CALL mro53_universal_class
+    RET C
+    CALL mro53_has_parents
+    RET C
+    JR NZ,mro53_universal_graph
+    ; The helper left CURRENT at the canonical UNIVERSAL class.
+    JP mro34_find_current
+mro53_universal_graph:
+    CALL mro34_build
     RET C
     JP mro34_find
+
+; No parent means no DFS graph to build. Still observe a present @ISA so
+; assignments through aliases retain the ordinary inheritance validation.
+mro53_has_parents:
+    LD HL,MR34_CLASS
+    LD DE,MR34_CURRENT
+    LD BC,4
+    LDIR
+    LD HL,mro34_isa_text
+    LD BC,3
+    CALL mro34_key_text
+    CALL NC,mro34_array_key
+    RET C
+    CALL mro34_lookup_key
+    RET C
+    LD (MR34_PARENT),HL
+    LD (MR34_PARENT+2),DE
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    CALL inheritance34_observe_parent
+    CALL av32_length
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET
+
 mro34_universal_order:
+    CALL mro53_universal_class
+    RET C
+    JP mro34_build
+mro53_universal_class:
     LD HL,MR34_SEEN
     CALL sv32_clear_owner
     RET C
@@ -794,7 +850,7 @@ mro34_universal_order:
     LD (MR34_CLASS+2),DE
     XOR A
     LD (MR34_SKIP),A
-    JP mro34_build
+    RET
 mro34_universal_text:
     DB "UNIVERSAL"
 

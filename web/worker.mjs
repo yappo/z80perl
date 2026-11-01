@@ -1,10 +1,15 @@
 import {ExecutionSession} from './session.mjs';
-let metadata,imageText,session=null,job=0,timer=null,lastUpdate=0,view={};
-const cancel=()=>{clearTimeout(timer);timer=null;};
+let metadata,imageText,session=null,job=0,turnToken=0,lastUpdate=0,view={};
+// A posted task yields to commands without the nested timer's minimum delay.
+// Tokens invalidate already queued turns on pause, reset and job replacement.
+const turns=new MessageChannel();
+const cancel=()=>{turnToken++;};
+const schedule=()=>turns.port2.postMessage(++turnToken);
+turns.port1.onmessage=({data})=>{if(data===turnToken)pump();};
 const send=(type,extra={})=>postMessage({type,job,...extra});
 function snapshot(){send('snapshot',{result:session.observe(view)});lastUpdate=performance.now();}
 function pump(){
-  timer=null;if(session?.status!=='running')return;
+  if(session?.status!=='running')return;
   // Keep each turn bounded by both emulated clocks and host time. Commands
   // are received between turns; step/boundary modes stop after their event.
   const started=performance.now();
@@ -13,7 +18,7 @@ function pump(){
     if(performance.now()-started>=16)break;
   }
   if(session.status!=='running'||performance.now()-lastUpdate>=200)snapshot();
-  if(session.status==='running')timer=setTimeout(pump,0);
+  if(session.status==='running')schedule();
 }
 onmessage=async({data})=>{
   const ticket=data.job;
@@ -35,10 +40,10 @@ onmessage=async({data})=>{
       session=created;view={followOp:data.mode==='op'};
       if(data.type==='restore')send('restored',{sources:session.inputs.map(i=>({name:i.name,kind:i.kind,bytes:i.bytes})),ramPages:session.options.ramPages,maxTstates:session.options.maxTstates,storageBytes:session.machine.storage.bytes.slice(),storageReadOnly:session.machine.storage.readOnly,stdinBytes:session.machine.stdin.bytes.slice()});
       else session.start(data.mode);
-      snapshot();timer=setTimeout(pump,0);return;
+      snapshot();schedule();return;
     }
     if(data.job!==job||!session)return;
-    if(data.type==='resume'){cancel();view={...view,...data.view,followOp:data.mode==='op'};if(view.followOp)view.unitId=null;session.start(data.mode);snapshot();timer=setTimeout(pump,0);}
+    if(data.type==='resume'){cancel();view={...view,...data.view,followOp:data.mode==='op'};if(view.followOp)view.unitId=null;session.start(data.mode);snapshot();schedule();}
     else if(data.type==='pause'){cancel();session.pause();snapshot();}
     else if(data.type==='stop'){cancel();session.stop();snapshot();}
     else if(data.type==='reset'){cancel();session.reset();view={};snapshot();}
