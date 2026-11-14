@@ -98,6 +98,10 @@ av32_get:
     JP Z,stack32_direct_get
     CALL av32_load
     RET C
+; Continuation for callers that already hold a validated av32_load of this
+; same AV (A32_VECTOR current) with no intervening allocation, release or
+; callback. Index, width and range checks below are unchanged.
+av32_get_loaded:
     LD HL,(A32_VECTOR)
     LD DE,(A32_VECTOR+2)
     CALL vec_length
@@ -143,9 +147,13 @@ av32_absent:
 av32_ensure:
     CALL av32_mutable
     RET C
+    ; av32_mutable already loaded and validated this AV; nothing between
+    ; here and the read can mutate it, so enter av32_get past its reload.
     LD HL,(A32_ID)
     LD DE,(A32_ID+2)
-    CALL av32_get
+    CALL stack32_is_active
+    JP Z,stack32_direct_get
+    CALL av32_get_loaded
     RET C
     LD A,H
     OR L

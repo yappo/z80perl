@@ -215,30 +215,89 @@ exec32_prior_error:
     SCF
     JR exec32_run_restore
 
+; Per-OP owner cleanup. Most slots are empty for most OPs, and clearing an
+; empty slot still pays the full CALL round trip through sv32_clear_owner
+; into sv32_release. Test the stored ID inline and call only when nonzero.
+; Nonempty slots keep the identical release path, order and carry contract;
+; no owner is retained or released differently.
 run32_cleanup:
     CALL alast42_clear_saved
     RET C
     CALL warning42_clear
     RET C
+    LD HL,(X32_SLICE_BASE)
+    LD A,H
+    OR L
+    LD HL,(X32_SLICE_BASE+2)
+    OR H
+    OR L
+    JR Z,run32_cleanup_slice_input
     LD HL,X32_SLICE_BASE
     CALL run32_clear_owner
     RET C
+run32_cleanup_slice_input:
+    LD HL,(X32_SLICE_INPUT)
+    LD A,H
+    OR L
+    LD HL,(X32_SLICE_INPUT+2)
+    OR H
+    OR L
+    JR Z,run32_cleanup_values
     LD HL,X32_SLICE_INPUT
     CALL run32_clear_owner
     RET C
 run32_cleanup_values:
+    LD HL,(X32_LEFT)
+    LD A,H
+    OR L
+    LD HL,(X32_LEFT+2)
+    OR H
+    OR L
+    JR Z,run32_cleanup_right
     LD HL,X32_LEFT
     CALL run32_clear_owner
     RET C
+run32_cleanup_right:
+    LD HL,(X32_RIGHT)
+    LD A,H
+    OR L
+    LD HL,(X32_RIGHT+2)
+    OR H
+    OR L
+    JR Z,run32_cleanup_result
     LD HL,X32_RIGHT
     CALL run32_clear_owner
     RET C
+run32_cleanup_result:
+    LD HL,(X32_RESULT)
+    LD A,H
+    OR L
+    LD HL,(X32_RESULT+2)
+    OR H
+    OR L
+    JR Z,run32_cleanup_extra
     LD HL,X32_RESULT
     CALL run32_clear_owner
     RET C
+run32_cleanup_extra:
+    LD HL,(X32_EXTRA)
+    LD A,H
+    OR L
+    LD HL,(X32_EXTRA+2)
+    OR H
+    OR L
+    JR Z,run32_cleanup_record_temp
     LD HL,X32_EXTRA
     CALL run32_clear_owner
     RET C
+run32_cleanup_record_temp:
+    LD HL,(X32_RECORD_TEMP)
+    LD A,H
+    OR L
+    LD HL,(X32_RECORD_TEMP+2)
+    OR H
+    OR L
+    RET Z
     LD HL,X32_RECORD_TEMP
 run32_clear_owner:
     JP sv32_clear_owner
