@@ -481,15 +481,16 @@ id_cache_forget:
     POP HL
     RET
 id_cached_get:
-    LD (ID_KEY),HL
-    LD (ID_KEY+2),DE
     PUSH IX
     POP BC
     LD A,B
     AND 0xF0
     CP 0xE0
     JP NZ,id_dir_get
-    ; Read contiguous fields through HL. Keep DE as the original high ID.
+    ; Keep the low ID on the stack instead of round-tripping ID_KEY.
+    ; DE keeps the original high ID throughout.
+    PUSH HL
+    ; Read contiguous fields through HL.
     LD A,L
     XOR C
     AND 63
@@ -506,13 +507,13 @@ id_cached_get:
     LD L,A
     LD A,(HL)
     CP C
-    JR NZ,id_cache_plain_miss
+    JR NZ,id_cache_miss_ns
     INC HL
     LD A,(HL)
     CP B
-    JR NZ,id_cache_plain_miss
+    JR NZ,id_cache_miss_ns
     INC HL
-    LD BC,(ID_KEY)
+    POP BC
     LD A,(HL)
     CP C
     JR NZ,id_cache_plain_miss
@@ -540,6 +541,8 @@ id_cached_get:
     LD L,C
     XOR A
     RET
+id_cache_miss_ns:
+    POP BC
 id_cache_plain_miss:
     PUSH IY
     LD A,L
@@ -547,9 +550,9 @@ id_cache_plain_miss:
     LD L,A
     PUSH HL
     POP IY
+    LD L,C
+    LD H,B
 id_cache_miss:
-    LD HL,(ID_KEY)
-    LD DE,(ID_KEY+2)
     CALL id_dir_get
     JR C,id_cache_return
     LD A,1

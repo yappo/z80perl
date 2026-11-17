@@ -130,7 +130,7 @@ record_view:
 ; Their callers select window 5, 9, A or B statically; the dynamic API above keeps
 ; its window-range checks. Read the namespace width, never assume SV size.
 record_view5:
-    CALL id_get
+    CALL id_cached_get
     RET C
     LD A,L
     OUT (0x8A),A
@@ -139,7 +139,7 @@ record_view5:
     LD HL,0x5000
     JR record_view_fixed
 record_view9:
-    CALL id_get
+    CALL id_cached_get
     RET C
     LD A,L
     OUT (0x92),A
@@ -148,7 +148,7 @@ record_view9:
     LD HL,0x9000
     JR record_view_fixed
 record_view11:
-    CALL id_get
+    CALL id_cached_get
     RET C
     LD A,L
     OUT (0x96),A
@@ -157,7 +157,7 @@ record_view11:
     LD HL,0xB000
     JR record_view_fixed
 record_view10:
-    CALL id_get
+    CALL id_cached_get
     RET C
     LD A,L
     OUT (0x94),A
