@@ -461,9 +461,15 @@ scalar32_string:
     JR NZ,scalar32_string_local
     CALL scalar32_pv_range
     RET C
-    LD HL,(S32_ID)
-    LD DE,(S32_ID+2)
-    JP sv32_clone
+    ; capture already resolved and checked this PV. Range validation cannot
+    ; call Perl or change S32_CACHE; reuse the payload, with fresh ownership.
+    LD HL,S32_CACHE
+    LD DE,V32_COPY_CACHE
+    LD BC,24
+    LDIR
+    XOR A
+    LD (V32_COPY_FLAGS),A
+    JP sv55_clone_captured
 scalar32_string_local:
     CALL scalar32_local
     RET C

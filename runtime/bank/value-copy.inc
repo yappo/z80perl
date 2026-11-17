@@ -19,6 +19,9 @@ sv32_clone_mode:
     LD (V32_COPY_FLAGS),A
     CALL sv32_capture
     RET C
+; Private continuation: V32_COPY_CACHE and V32_COPY_FLAGS are already set
+; from a validated scalar. No owner has been retained for this copy yet.
+sv55_clone_captured:
     CALL sv32_copy_retain
     RET C
     CALL sv32_new

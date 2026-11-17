@@ -152,7 +152,9 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
   // 5. A bank gate here would corrupt those live alternate registers.
   // Keep these short record accessors beside their callers. Data lookup and
   // ownership checks still execute in resident record_view.
-  const wrapperNames=['UNIT32_VIEW','OP32_VIEW','LOCATION32_VIEW','BINDING32_VIEW','BINDING32_READ','FUNCTION32_VIEW','FUNCTION32_READ','NAMED32_READ_ID'];
+  // These straight-line leaves use only registers and the caller's address.
+  // Keeping one source and emitting local copies avoids a ROM round trip.
+  const wrapperNames=['UNIT32_VIEW','OP32_VIEW','LOCATION32_VIEW','BINDING32_VIEW','BINDING32_READ','FUNCTION32_VIEW','FUNCTION32_READ','NAMED32_READ_ID','BYTE32_MAP','U64_COPY','N39_COPY_SLOT'];
   const localIo=new Set(['MM_MAP5','MM_GET5',...wrapperNames]),pageSource=read('page-allocator');
   const wrappers=new Map(wrapperNames.map(name=>{
     const rows=bodies[owners.get(name)],start=rows.findIndex(r=>r.source.toUpperCase()===name+':');

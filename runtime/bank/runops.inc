@@ -221,10 +221,30 @@ exec32_prior_error:
 ; Nonempty slots keep the identical release path, order and carry contract;
 ; no owner is retained or released differently.
 run32_cleanup:
+    ; Empty optional owners need no ROM call. The warning mode is reset
+    ; even when its target is empty, just as warning42_clear would do.
+    LD HL,(AZ42_SAVED)
+    LD A,H
+    OR L
+    LD HL,(AZ42_SAVED+2)
+    OR H
+    OR L
+    JR Z,run55_cleanup_warning
     CALL alast42_clear_saved
     RET C
+run55_cleanup_warning:
+    XOR A
+    LD (WN42_MODE),A
+    LD HL,(WN42_TARGET)
+    LD A,H
+    OR L
+    LD HL,(WN42_TARGET+2)
+    OR H
+    OR L
+    JR Z,run55_cleanup_slice
     CALL warning42_clear
     RET C
+run55_cleanup_slice:
     LD HL,(X32_SLICE_BASE)
     LD A,H
     OR L
