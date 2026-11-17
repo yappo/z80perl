@@ -52,7 +52,7 @@ test('a mutable global array is created by its first element assignment',()=>{
 });
 
 test('redeclaration replaces the pad array while an external RV keeps the old array alive',()=>{
-  const before=`${load('0xE804')}\nCALL exec32_view\nCALL av32_new\nJP C,failed\n${save('0xE830')}\n${save('C32_VALUE')}\n${load('0xEB00')}\n${save('C32_BINDING')}
+  const before=`${load('0xE804')}\nCALL exec32_view\nCALL av32_new\nJP C,failed\n${save('0xE830')}\n${save('C32_VALUE')}\n${load('probe_bindings')}\n${save('C32_BINDING')}
 LD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed\n${load('0xE830')}\nCALL sv32_make_rv\nJP C,failed\n${save('0xE834')}
 ${load('0xE830')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
   const f=program([],[...declaration,b(50),...output],{bindingRows,before,after:`${load('0xE834')}\nCALL sv32_release\nJP C,failed`});live(f);
@@ -61,12 +61,12 @@ ${load('0xE830')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
 });
 
 function populated(last){return `${load('0xE804')}\nCALL exec32_view\nCALL av32_new\nJP C,failed\n${save('0xE830')}\n${save('C32_VALUE')}
-${load('0xEB00')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed
+${load('probe_bindings')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed
 LD BC,7\nCALL sv32_make_iv\nJP C,failed\n${save('0xE834')}\n${save('A32_VALUE')}\n${set('A32_INDEX',last)}\n${load('0xE830')}\nCALL av32_set\nJP C,failed
 ${load('0xE834')}\nCALL sv32_release\nJP C,failed\n${load('0xE830')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;}
 
-test('negative indexing uses the full 65537-element length while scalar size returns a 16-bit IV',()=>{
-  const f=program([-1],[constant(0),b(51),...print,b(50),...print,b(52),...print,end],{bindingRows,before:populated(65536),pages:256});run(f);assert.equal(stdout(f),'710');
+test('negative indexing uses the full 65537-element length and scalar size returns the full IV',()=>{
+  const f=program([-1],[constant(0),b(51),...print,b(50),...print,b(52),...print,end],{bindingRows,before:populated(65536),pages:256});run(f);assert.equal(stdout(f),perl('my @a;$a[65536]=7;print $a[-1],scalar(@a),$#a;'));
 });
 
 test('shift moves ID owners across a page boundary and clears the duplicate tail slot',()=>{

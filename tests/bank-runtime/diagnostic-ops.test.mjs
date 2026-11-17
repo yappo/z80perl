@@ -16,11 +16,11 @@ function diagnostic(values,{kind=25,marked=false,...settings}={}){
  return program([...values,'continued'],rows,settings);
 }
 function sourceLocation(row,{line=1,name='case.pl',foreign=false}={}){
- return `${value(name)}\nJP C,failed\n${save('0xE880')}\nCALL sv32_view\nCALL sv32_payload_id\n${save('0xE884')}\nCALL buf_retain\nJP C,failed
-${load('0xE800')}\nCALL unit32_view\nLD DE,28\nADD HL,DE\nEX DE,HL\nLD HL,0xE884\nLD BC,4\nLDIR
-${load('0xE880')}\nCALL sv32_release\nJP C,failed
-${load('0xE800')}\nCALL unit32_new_location\nJP C,failed\n${save('0xE888')}\nCALL location32_view\n${foreign?'LD (HL),0':''}\nLD DE,4\nADD HL,DE\nEX DE,HL\n${set('0xE884',line)}\nLD HL,0xE884\nLD BC,4\nLDIR
-${load(0xEC00+row*4)}\nCALL op32_view\nLD DE,20\nADD HL,DE\nEX DE,HL\nLD HL,0xE888\nLD BC,4\nLDIR`;
+ return `${value(name)}\nJP C,failed\n${save('probe_work+32')}\nCALL sv32_view\nCALL sv32_payload_id\n${save('probe_work+36')}\nCALL buf_retain\nJP C,failed
+${load('0xE800')}\nCALL unit32_view\nLD DE,28\nADD HL,DE\nEX DE,HL\nLD HL,probe_work+36\nLD BC,4\nLDIR
+${load('probe_work+32')}\nCALL sv32_release\nJP C,failed
+${load('0xE800')}\nCALL unit32_new_location\nJP C,failed\n${save('probe_work+40')}\nCALL location32_view\n${foreign?'LD (HL),0':''}\nLD DE,4\nADD HL,DE\nEX DE,HL\n${set('probe_work+36',line)}\nLD HL,probe_work+36\nLD BC,4\nLDIR
+${load('probe_ops+'+row*4)}\nCALL op32_view\nLD DE,20\nADD HL,DE\nEX DE,HL\nLD HL,probe_work+40\nLD BC,4\nLDIR`;
 }
 const live=f=>{f.machine.advance(100_000_000,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols.LIVE);assert.equal(f.machine.done,false,f.machine.fault);};
 for(const kind of [25,26])for(const values of [['hello'],['hello\n'],['hello\r\n'],['hello\r'],[''],[null],[-32768,':',0],['hello\n','',null],['hello\n','tail'],['\0']])test(`${kind===25?'WARN':'DIE'} emits evaluated arguments ${JSON.stringify(values)}`,()=>{
@@ -61,7 +61,7 @@ test('DIE is sticky, preserves the lexical pad, and returns through all bank gat
  const f=program([7,'stop'],[constant(0),{kind:5,binding:0,flags:1},op(24),constant(1),{kind:26,operand:1},constant(0),...output],{bindingRows:[{name:'$x'}],after:`${load('0xE804')}\nCALL exec32_run\nLD (0xE82A),A`});
  live(f);assert.equal(f.memory.read(0xE820),35);
  const context=record(f,'X32_NAMESPACE',storedId(f,0xE804)),page=context[0]|context[1]<<8,state=f.memory.peekPhysical(page,0,4096);
- assert.equal(state[0x14],0);assert.equal(state[0x16],35);assert.equal(u32(state,8),storedId(f,0xEC10));
+ assert.equal(state[0x14],0);assert.equal(state[0x16],35);assert.equal(u32(state,8),storedId(f,f.symbols.PROBE_OPS+16));
  const pad=record(f,'V32_NAMESPACE',u32(state,0x80)),vec=record(f,'VC_NAMESPACE',u32(pad,8)),entries=buffer(f,u32(vec,8));
  assert.equal(record(f,'V32_NAMESPACE',u32(entries,4))[8],7);
  assert.equal(f.memory.read(0xf000),0);assert.equal(f.machine.cpu.getState().registers.sp,0xfffe);

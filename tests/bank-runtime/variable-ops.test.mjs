@@ -57,7 +57,7 @@ test('leaving scope releases the pad owner but an escaping reference retains its
   // This driver preloads a pad scalar and an external RV using Z80 helpers.
   // The real LEAVE OP then removes the pad owner while the RV remains alive.
   const before=`${load('0xE804')}\nCALL exec32_view\nLD BC,42\nCALL sv32_make_iv\nJP C,failed\n${save('0xE830')}\n${save('C32_VALUE')}
-${load('0xEB00')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed
+${load('probe_bindings')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed
 ${load('0xE830')}\nCALL sv32_make_rv\nJP C,failed\n${save('0xE834')}\n${load('0xE830')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
   const f=program([],[{kind:15,operand:1},binding(3),...print,{kind:16},finish],{bindingRows:[{name:'$x',scope:1}],before,after:`${load('0xE834')}\nCALL sv32_release\nJP C,failed`});
   live(f);assert.equal(f.memory.read(0xE820),0);

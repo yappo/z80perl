@@ -5,7 +5,7 @@ const op=(kind,flags=0)=>({kind,flags});
 const b=(kind,binding=0,flags=0)=>({kind,binding,flags});
 const mark=Object.freeze(op(53)),drop=Object.freeze(op(29)),statement=Object.freeze(op(24)),print=[{kind:2,operand:1},drop];
 const stdout=f=>Buffer.from(f.machine.stdout).toString();
-const edge=(row,offset,target)=>`${load(0xEC00+row*4)}\nCALL op32_view\nJP C,failed\nLD DE,${offset}\nADD HL,DE\nEX DE,HL\nLD HL,${0xEC00+target*4}\nLD BC,4\nLDIR`;
+const edge=(row,offset,target)=>`${load('probe_ops+'+row*4)}\nCALL op32_view\nJP C,failed\nLD DE,${offset}\nADD HL,DE\nEX DE,HL\nLD HL,probe_ops+${target*4}\nLD BC,4\nLDIR`;
 // Prepared OPs only: source parsing remains the later B4 connection.
 function listProgram(values,{mode=0,context=64,outerMark=context===64,input=values.map((_,i)=>constant(i)),prefix=[],body=[b(3)],capture=true,finish=null,bindingRows=[{name:'$_',flags:1}],...options}={}){
  const before=[...prefix,...(outerMark?[mark]:[]),mark,...input],enter=before.length,step=enter+1,bodyStart=step+1;

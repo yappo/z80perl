@@ -7,7 +7,7 @@
   },
   "scripts": {
     "test:dependencies": "vitest run --config tools/m1/vitest.config.mjs",
-    "test": "npm run test:dependencies && npm run test:m21 && npm run test:bank-b0 && npm run test:bank && npm run test:bank-b6",
+    "test": "npm run test:current",
     "build:web": "node tools/web/build.mjs",
     "start": "npm run build:web && node tools/web/serve.mjs",
     "test:web": "npm run build:web && node --test tests/bank-b6/*.test.mjs",
@@ -35,7 +35,12 @@
     "test:m47": "npm run build:web && node --test tests/bank-m47/*.test.mjs",
     "test:m46": "npm run build:web && node --test tests/bank-m46/*.test.mjs",
     "test:m53": "npm run build:bank && node --test tests/bank-m53/*.test.mjs",
-    "check:m53": "npm run build:bank && node tools/m53/check-example.mjs"
+    "check:m53": "npm run build:bank && node tools/m53/check-example.mjs",
+    "test:legacy": "npm run test:dependencies && npm run test:m21 && npm run test:bank-b0 && npm run test:bank && npm run test:bank-b6",
+    "test:current": "npm run build:web && node tools/m54/test.mjs smoke",
+    "test:current:scalar": "npm run build:web && node tools/m54/test.mjs scalar",
+    "test:current:shutdown": "npm run build:web && node tools/m54/test.mjs shutdown",
+    "test:current:integration": "npm run check:m53"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

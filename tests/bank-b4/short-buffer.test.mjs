@@ -19,25 +19,25 @@ XOR A\nOUT (0xF2),A\nHALT\nfailed:\nOUT (0xF2),A`,{pages:32});
 
 test('300 small PV-sized buffers share payload and directory pages and remain independently writable',()=>{
   const f=allocatorFixture(`LD HL,32\nCALL mm_init\nCALL mm_small_init\nCALL buf_init
-LD IY,0xE800\nLD BC,300\nLD HL,0\nLD (0xED00),HL
+LD IY,0x4B00\nLD BC,300\nLD HL,0\nLD (0x4FB0),HL
 new_record:\nPUSH BC\nLD HL,64\nLD DE,0\nCALL buf_new\nJP C,failed
 LD (IY+0),L\nLD (IY+1),H\nLD (IY+2),E\nLD (IY+3),D\nINC IY\nINC IY\nINC IY\nINC IY
 LD (BF_DST_ID),HL\nLD (BF_DST_ID+2),DE
 LD HL,0\nLD (BF_DST_POS),HL\nLD (BF_DST_POS+2),HL\nLD (BF_COUNT+2),HL\nLD HL,64\nLD (BF_COUNT),HL
-LD HL,(0xED00)\nINC HL\nLD (0xED00),HL\nLD A,L\nLD (BF_FILL),A\nCALL buf_fill\nJP C,failed
+LD HL,(0x4FB0)\nINC HL\nLD (0x4FB0),HL\nLD A,L\nLD (BF_FILL),A\nCALL buf_fill\nJP C,failed
 POP BC\nDEC BC\nLD A,B\nOR C\nJP NZ,new_record
-LD IY,0xE800\nLD BC,300\nLD HL,0\nLD (0xED00),HL
+LD IY,0x4B00\nLD BC,300\nLD HL,0\nLD (0x4FB0),HL
 check_record:\nPUSH BC
 LD L,(IY+0)\nLD H,(IY+1)\nLD E,(IY+2)\nLD D,(IY+3)
 PUSH HL\nLD HL,0\nLD (BF_POS),HL\nLD (BF_POS+2),HL\nPOP HL
 CALL buf_page\nJP C,failed
 LD A,L\nOUT (0x8C),A\nLD A,H\nOUT (0x8D),A\nLD HL,0x6000\nADD HL,DE
-PUSH HL\nLD HL,(0xED00)\nINC HL\nLD (0xED00),HL\nLD C,L\nPOP HL\nLD B,64
+PUSH HL\nLD HL,(0x4FB0)\nINC HL\nLD (0x4FB0),HL\nLD C,L\nPOP HL\nLD B,64
 check_byte:\nLD A,(HL)\nCP C\nJP NZ,wrong_byte\nINC HL\nDJNZ check_byte
 LD L,(IY+0)\nLD H,(IY+1)\nLD E,(IY+2)\nLD D,(IY+3)
 CALL buf_release\nJP C,failed\nINC IY\nINC IY\nINC IY\nINC IY
 POP BC\nDEC BC\nLD A,B\nOR C\nJP NZ,check_record
-XOR A\nOUT (0xF2),A\nHALT\nwrong_byte:\nLD A,99\nfailed:\nOUT (0xF2),A`,{pages:32,maxTstates:100_000_000});
+XOR A\nOUT (0xF2),A\nHALT\nwrong_byte:\nLD A,99\nfailed:\nOUT (0xF2),A`,{pages:32,scratchBytes:1280,maxTstates:100_000_000});
   f.machine.advance(100_000_000,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols.CHECK_RECORD);
   assert.equal(f.machine.done,false,f.machine.fault);assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),5);
   f.machine.run();assert.equal(f.machine.exitCode,0,f.machine.fault);assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),15);

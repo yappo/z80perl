@@ -74,14 +74,14 @@ test('list-assigned array elements remain mutable and can be updated through a S
 });
 
 function seedArray(last,{reference=false}={}){return `${load('0xE804')}\nCALL exec32_view\nCALL av32_new\nJP C,failed\n${save('0xE830')}\n${save('C32_VALUE')}
-${load('0xEB00')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed
+${load('probe_bindings')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed
 LD BC,7\nCALL sv32_make_iv\nJP C,failed\n${save('0xE834')}\n${save('A32_VALUE')}\n${set('A32_INDEX',last)}\n${load('0xE830')}\nCALL av32_set\nJP C,failed
 ${reference?`${load('0xE834')}\nCALL sv32_make_rv\nJP C,failed\n${save('0xE838')}`:''}
 ${load('0xE834')}\nCALL sv32_release\nJP C,failed\n${load('0xE830')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;}
 
-for(const pages of [128,256])test(`push from 65536 to 65537 entries ${pages===128?'preserves the old array on OOM':'returns a wrapping IV without truncating its array length'}`,()=>{
+for(const pages of [128,256])test(`push from 65536 to 65537 entries ${pages===128?'preserves the old array on OOM':'returns the full IV array length'}`,()=>{
   const f=program([9,-1],[mark,constant(0),b(55),{kind:60},...print,constant(1),b(51),...print,b(50),...output],{bindingRows:arrays,before:seedArray(65535),pages});live(f);
-  const av=record(f,'V32_NAMESPACE',storedId(f,0xE830)),v=record(f,'VC_NAMESPACE',u32(av,8));assert.equal(u32(v),pages===128?65536:65537);assert.equal(u32(record(f,'V32_NAMESPACE',storedId(f,0xE834)),4),1);run(f,pages===128?1:0);assert.equal(stdout(f),pages===128?'':'191');
+  const av=record(f,'V32_NAMESPACE',storedId(f,0xE830)),v=record(f,'VC_NAMESPACE',u32(av,8));assert.equal(u32(v),pages===128?65536:65537);assert.equal(u32(record(f,'V32_NAMESPACE',storedId(f,0xE834)),4),1);run(f,pages===128?1:0);assert.equal(stdout(f),pages===128?'':perl('my @a;$a[65535]=7;print push(@a,9);print $a[-1],scalar(@a);'));
 });
 
 test('unshift keeps references to existing scalars while moving their slots',()=>{

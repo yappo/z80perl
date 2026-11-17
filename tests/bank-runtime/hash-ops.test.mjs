@@ -10,7 +10,7 @@ const assign=(ids,{fresh=true,flags=0}={})=>[mark,...ids.map(constant),{kind:59}
 const init=ids=>[...assign(ids),discard];
 const stdout=f=>Buffer.from(f.machine.stdout).toString();
 const live=f=>{f.machine.advance(100_000_000,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols.LIVE);assert.equal(f.machine.done,false,f.machine.fault);};
-const contextHash=f=>{const ctx=record(f,'X32_NAMESPACE',storedId(f,0xE804)),pad=record(f,'V32_NAMESPACE',u32(ctx,12)),v=record(f,'VC_NAMESPACE',u32(pad,8)),bytes=buffer(f,u32(v,8));let id;for(let at=0;at<u32(v)*8;at+=8)if(u32(bytes,at)===storedId(f,0xEB00))id=u32(bytes,at+4);assert.notEqual(id,undefined);const hv=record(f,'V32_NAMESPACE',id);assert.equal(hv[0],6);return {id,hv};};
+const contextHash=f=>{const ctx=record(f,'X32_NAMESPACE',storedId(f,0xE804)),pad=record(f,'V32_NAMESPACE',u32(ctx,12)),v=record(f,'VC_NAMESPACE',u32(pad,8)),bytes=buffer(f,u32(v,8));let id;for(let at=0;at<u32(v)*8;at+=8)if(u32(bytes,at)===storedId(f,f.symbols.PROBE_BINDINGS))id=u32(bytes,at+4);assert.notEqual(id,undefined);const hv=record(f,'V32_NAMESPACE',id);assert.equal(hv[0],6);return {id,hv};};
 
 for(const kind of [69,70,72,73,74,75])test(`an absent global hash OP ${kind} does not materialize a global value`,()=>{
   const key=[70,74,75].includes(kind)?[constant(0)]:[];
@@ -74,8 +74,8 @@ test('values of an odd hash pair provide a deferred writable undef when requeste
 });
 
 test('a sliced PV key crossing 64 KiB matches only its selected bytes and leaves the source slice intact',()=>{
-  const before=`${load('0xE804')}\nCALL exec32_view\n${set('P32_OFFSET',65535)}\n${set('P32_COUNT',2)}\n${load('0xE900')}\nCALL pv32_slice\nJP C,failed\n${save('0xE830')}\n${save('C32_VALUE')}
-${load('0xEB04')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed\n${load('0xE830')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
+  const before=`${load('0xE804')}\nCALL exec32_view\n${set('P32_OFFSET',65535)}\n${set('P32_COUNT',2)}\n${load('probe_literals')}\nCALL pv32_slice\nJP C,failed\n${save('0xE830')}\n${save('C32_VALUE')}
+${load('probe_bindings+4')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed\n${load('0xE830')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
   const f=program([{length:65537,byte:65},7,'AA'],[mark,{kind:3,binding:1},constant(1),{kind:59},mark,b(71,4),{kind:58},discard,constant(2),b(70),...output],{bindingRows:[...bindingRows,{name:'$key'}],before});live(f);
   const {hv}=contextHash(f),v=record(f,'VC_NAMESPACE',u32(hv,8)),key=u32(buffer(f,u32(v,8))),slice=record(f,'V32_NAMESPACE',storedId(f,0xE830));assert.equal(Buffer.from(buffer(f,key)).toString(),'AA');assert.equal(u32(slice,12),65535);assert.equal(u32(slice,16),2);run(f);assert.equal(stdout(f),'7');
 });

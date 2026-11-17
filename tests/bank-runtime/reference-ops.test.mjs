@@ -106,7 +106,7 @@ test('explicitly breaking a reference cycle allows iterative release of all stor
 });
 
 const installCode=`${load('0xE804')}\nCALL exec32_view\n${set('C32_ENTRY',0)}\n${set('C32_FUNCTION',0)}\n${load('0xE800')}\nCALL cv32_new\nJP C,failed\n${save('0xE830')}
-CALL sv32_make_rv\nJP C,failed\n${save('0xE834')}\n${save('C32_VALUE')}\n${load('0xEB00')}\n${save('C32_BINDING')}
+CALL sv32_make_rv\nJP C,failed\n${save('0xE834')}\n${save('C32_VALUE')}\n${load('probe_bindings')}\n${save('C32_BINDING')}
 LD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed\n${load('0xE830')}\nCALL sv32_release\nJP C,failed\n${load('0xE834')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
 
 test('an RV to a CV reports CODE while a reference to the scalar storing that RV reports REF',()=>{
@@ -118,7 +118,7 @@ test('a CV cannot be dereferenced as a scalar',()=>{
 });
 
 for(const kind of [76,77,78])test(`failed wrapper allocation during OP ${kind} releases the new referent and leaves the old storage undef`,()=>{
-  const before=`${load('0xE804')}\nCALL exec32_view\n${load('0xEB00')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_ensure\nJP C,failed\n${save('0xE830')}\nLD HL,12\nCALL exec32_map\n${set('V32_NAMESPACE+4',0xFFFFFFFF)}`;
+  const before=`${load('0xE804')}\nCALL exec32_view\n${load('probe_bindings')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_ensure\nJP C,failed\n${save('0xE830')}\nLD HL,12\nCALL exec32_map\n${set('V32_NAMESPACE+4',0xFFFFFFFF)}`;
   const f=program([],[slot(0),op(kind,1),drop],{bindingRows:[{name:'$r'}],before});live(f);assert.equal(f.memory.read(0xE820),7);
   const storage=record(f,'V32_NAMESPACE',storedId(f,0xE830));assert.equal(storage[0],0);assert.equal(u32(storage,4),1);run(f,7);
 });

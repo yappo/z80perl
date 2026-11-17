@@ -43,13 +43,14 @@ ${release('0xE800')}\n${release('0xE804')}\n${finish}`,options);
   run(f);assert.deepEqual(f.machine.stdout,[48]);free(f);
 });
 
-for(const [length,byte,truth] of [[0,0,0],[1,48,0],[1,49,1],[1,0,1],[2,48,1],[65537,48,1]])test(`PV truth and output use the whole ${length}-byte range (byte ${byte})`,()=>{
+for(const [length,byte,truth] of [[0,0,0],[1,48,0],[1,49,1],[1,0,1],[2,48,1],[65537,48,1]])test(`PV truth and output use the whole ${length}-byte range (byte ${byte})`,t=>{
   const f=allocatorFixture(`${init}\n${pv(length,byte)}
-${load('0xE800')}\nCALL scalar32_number\nOUT (0xF1),A
+${load('0xE800')}\nCALL scalar32_number\nJP C,failed\nLD (0xE820),HL
 ${load('0xE800')}\nCALL scalar32_truth\nJP C,failed\nLD (0xE822),A
 LD IX,0x1234\nLD IY,0xABCD\n${print('0xE800')}\nLD (0xE824),IX\nLD (0xE826),IY
-${release('0xE800')}\n${finish}`,options);
-  run(f);assert.equal(f.memory.read(0xE822),truth);assert.deepEqual(f.machine.stdout,Array(length).fill(byte));assert.deepEqual(f.machine.stderr,[9]);
+${release('0xE800')}\n${finish}`,{...options,maxTstates:length>65536?2_000_000_000:options.maxTstates});
+  run(f);assert.equal(f.memory.read(0xE822),truth);assert.deepEqual(f.machine.stdout,Array(length).fill(byte));assert.deepEqual(f.machine.stderr,[]);assert.equal(word(f.memory,0xE820),byte===49?1:0);
+  if(length>65536)t.diagnostic(JSON.stringify({tstates:f.machine.cpu.getState().tstates,note:'Full decimal conversion scans every byte; separate from output cost.'}));
   assert.equal(word(f.memory,0xE824),0x1234);assert.equal(word(f.memory,0xE826),0xabcd);assert.equal(f.memory.mapping[5],5);assert.equal(f.memory.mapping[6],6);free(f);
 });
 

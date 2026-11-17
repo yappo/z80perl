@@ -19,6 +19,7 @@ const groups=[
   ['compiler-functions','semantic-subroutines','compiler-folding','compiler-integer-draft','compiler-inline-integer','compiler-constant-sub','compiler-prototype','semantic-random'],
   ['compiler-work','compiler-collect','compiler-package','semantic-package','semantic-symbols','regex-compile'],
   ['machine-entry','machine-diagnostic','strict-diagnostics','compiler-errors','module-sources'],
+  ['id-directory-scan'],
   ['buffer-transfer','id-directory-mutation','id-record-cache-mutation','translate-ops','errno-ops'],
   ['sort-merge','sort-resume','sort-perl','caller-arguments'],
   ['variable-ops','local-ops','glob-ops','glob-warnings'],

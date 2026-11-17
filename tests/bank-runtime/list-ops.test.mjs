@@ -58,7 +58,7 @@ test('FREEZE copies the marked RHS before later assignments can change its sourc
 test('FREEZE turns readonly literal values into independent mutable scalar snapshots',()=>{
   const f=program([7],[mark,constant(0),{kind:59},list(64)],{});live(f);assert.equal(f.memory.read(0xE820),15);
   const ctx=record(f,'X32_NAMESPACE',storedId(f,0xE804)),av=record(f,'V32_NAMESPACE',u32(ctx,8)),v=record(f,'VC_NAMESPACE',u32(av,8)),id=u32(buffer(f,u32(v,8))),sv=record(f,'V32_NAMESPACE',id);
-  assert.notEqual(id,storedId(f,0xE900));assert.equal(sv[1],0);assert.equal(u32(sv,4),1);assert.equal(u32(sv,8),7);run(f,15);
+  assert.notEqual(id,storedId(f,f.symbols.PROBE_LITERALS));assert.equal(sv[1],0);assert.equal(u32(sv,4),1);assert.equal(u32(sv,8),7);run(f,15);
 });
 
 test('70 nested marks use managed storage and return to an empty mark stack',()=>{

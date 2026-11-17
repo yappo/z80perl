@@ -36,8 +36,8 @@ test('join preserves outer MARK boundaries and does not consume a preceding valu
 });
 
 test('a paged PV slice contributes only its selected bytes during interpolation',()=>{
-  const before=`${load('0xE804')}\nCALL exec32_view\n${set('P32_OFFSET',65535)}\n${set('P32_COUNT',2)}\n${load('0xE900')}\nCALL pv32_slice\nJP C,failed\n${save('0xE830')}\n${save('C32_VALUE')}
-${load('0xEB00')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed\n${load('0xE830')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
+  const before=`${load('0xE804')}\nCALL exec32_view\n${set('P32_OFFSET',65535)}\n${set('P32_COUNT',2)}\n${load('probe_literals')}\nCALL pv32_slice\nJP C,failed\n${save('0xE830')}\n${save('C32_VALUE')}
+${load('probe_bindings')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed\n${load('0xE830')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
   const f=program([{length:65537,byte:65},'Z'],[{kind:3,binding:0},constant(1),{kind:28,operand:2},...output],{bindingRows:[{name:'$s'}],before});run(f);assert.equal(stdout(f),'AAZ');
 });
 

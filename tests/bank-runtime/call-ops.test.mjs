@@ -9,15 +9,16 @@ const print=[{kind:2,operand:1},drop];
 const stdout=f=>Buffer.from(f.machine.stdout).toString();
 // Factory setup executes entirely on the Z80. It supplies prepared OPs and
 // function metadata, not a host compiler or a Perl-source execution path.
-function install(entry,{binding=0,captures=[],global=false,constantFunction=false}={}) {
+function install(entry,{binding=0,captures=[],global=false,constantFunction=false,nestedSetup=''}={}) {
   return `${load('0xE804')}\nCALL exec32_view\n${set('FN32_NAME',0)}\n${set('FN32_PARENT',0)}\nLD A,1\nLD (FN32_FLAGS),A
-${load('0xE800')}\nCALL function32_new\nJP C,failed\n${save('0xE860')}
-${load(0xEC00+entry*4)}\n${save('FN32_ENTRY')}\n${save('FN32_ROOT')}\n${set('FN32_LOCATION',0)}
-${load('0xE860')}\nCALL function32_define\nJP C,failed\n${constantFunction?`${load('0xE860')}\nCALL function32_view\nLD DE,24\nADD HL,DE\nSET 2,(HL)`:''}\n${load('0xE860')}\nCALL cv32_from_function\nJP C,failed\n${save('0xE864')}
-${captures.map(i=>`${load(0xEB00+i*4)}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_ensure\nJP C,failed\n${save('C32_VALUE')}\n${load('0xE864')}\nCALL cv32_capture_add\nJP C,failed`).join('\n')}
-${load('0xE864')}\nCALL sv32_make_rv\nJP C,failed\n${save('0xE868')}
-${global?`${save('H32_VALUE')}\n${load(0xEB00+binding*4)}\nCALL binding32_read\nJP C,failed\nLD HL,B32_CACHE\nLD DE,H32_KEY\nLD BC,4\nLDIR\nLD HL,(X32_GLOBAL_ID)\nLD DE,(X32_GLOBAL_ID+2)\nCALL hv32_set`:`${save('C32_VALUE')}\n${load(0xEB00+binding*4)}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set`}
-JP C,failed\n${load('0xE864')}\nCALL sv32_release\nJP C,failed\n${load('0xE868')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
+${load('0xE800')}\nCALL function32_new\nJP C,failed\n${save('probe_work+0')}
+${nestedSetup}
+${load('probe_ops+'+entry*4)}\n${save('FN32_ENTRY')}\n${save('FN32_ROOT')}\n${set('FN32_LOCATION',0)}
+${load('probe_work+0')}\nCALL function32_define\nJP C,failed\n${constantFunction?`${load('probe_work+0')}\nCALL function32_view\nLD DE,24\nADD HL,DE\nSET 2,(HL)`:''}\n${load('probe_work+0')}\nCALL cv32_from_function\nJP C,failed\n${save('probe_work+4')}
+${captures.map(i=>`${load('probe_bindings+'+i*4)}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_ensure\nJP C,failed\n${save('C32_VALUE')}\n${load('probe_work+4')}\nCALL cv32_capture_add\nJP C,failed`).join('\n')}
+${load('probe_work+4')}\nCALL sv32_make_rv\nJP C,failed\n${save('probe_work+8')}
+${global?`${save('H32_VALUE')}\n${load('probe_bindings+'+binding*4)}\nCALL binding32_read\nJP C,failed\nLD HL,B32_CACHE\nLD DE,H32_KEY\nLD BC,4\nLDIR\nLD HL,(X32_GLOBAL_ID)\nLD DE,(X32_GLOBAL_ID+2)\nCALL hv32_set`:`${save('C32_VALUE')}\n${load('probe_bindings+'+binding*4)}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set`}
+JP C,failed\n${load('probe_work+4')}\nCALL sv32_release\nJP C,failed\n${load('probe_work+8')}\nCALL sv32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
 }
 function callProgram(values,main,body,settings={}) {
   const {bindingRows=[{name:'$c'},{name:'@_',flags:10}],before='',...other}=settings;
@@ -145,7 +146,7 @@ test('a later expression replaces an unspecified trailing-loop result',()=>{
 });
 
 test('argument packing copies a folded temporary while preserving the compiled constant',()=>{
- const before=`${load('0xE900')}\nCALL sv32_view\nINC HL\nSET 6,(HL)`;
+ const before=`${load('probe_literals')}\nCALL sv32_view\nINC HL\nSET 6,(HL)`;
  const f=callProgram([3,9,0],[b(3),mark,constant(0),op(34),...print,constant(0),...print,statement], [constant(1),constant(2),b(51,1,1),op(57),drop,mark,constant(2),b(51,1),ret],{before});run(f);assert.equal(stdout(f),perl('my $c=sub{$_[0]=9;return $_[0]};print scalar $c->(1+2);print 1+2;'));
 });
 
@@ -174,10 +175,10 @@ test('list arguments from an absent hash value retain a writeback alias',()=>{
 // handler when that OP executes, never by this fixture factory.
 function defineAnonymous(entry,{captures=[],patch=[],parent=0}={}) {
  return `${set('FN32_NAME',0)}\n${typeof parent==='string'?load(parent)+'\n'+save('FN32_PARENT'):set('FN32_PARENT',parent)}\nLD A,1\nLD (FN32_FLAGS),A
-${load('0xE800')}\nCALL function32_new\nJP C,failed\n${save('0xE874')}
-${load(0xEC00+entry*4)}\n${save('FN32_ENTRY')}\n${save('FN32_ROOT')}\n${set('FN32_LOCATION',0)}\n${load('0xE874')}\nCALL function32_define\nJP C,failed
-${captures.map(i=>`${load(0xEB00+i*4)}\n${save('FN32_BINDING')}\n${load('0xE874')}\nCALL function32_capture_add\nJP C,failed`).join('\n')}
-${patch.map(i=>`${load(0xEC00+i*4)}\nCALL op32_view\nJP C,failed\nLD DE,16\nADD HL,DE\nEX DE,HL\nLD HL,0xE874\nLD BC,4\nLDIR`).join('\n')}`;
+${load('0xE800')}\nCALL function32_new\nJP C,failed\n${save('probe_work+20')}
+${load('probe_ops+'+entry*4)}\n${save('FN32_ENTRY')}\n${save('FN32_ROOT')}\n${set('FN32_LOCATION',0)}\n${load('probe_work+20')}\nCALL function32_define\nJP C,failed
+${captures.map(i=>`${load('probe_bindings+'+i*4)}\n${save('FN32_BINDING')}\n${load('probe_work+20')}\nCALL function32_capture_add\nJP C,failed`).join('\n')}
+${patch.map(i=>`${load('probe_ops+'+i*4)}\nCALL op32_view\nJP C,failed\nLD DE,16\nADD HL,DE\nEX DE,HL\nLD HL,probe_work+20\nLD BC,4\nLDIR`).join('\n')}`;
 }
 
 test('ANONCODE captures the current lexical value and keeps it after the declaring block leaves',()=>{
@@ -189,42 +190,42 @@ test('ANONCODE captures the current lexical value and keeps it after the declari
 test('closures created by separate factory calls retain distinct lexical activations',()=>{
  const main=[b(3),mark,op(34),b(5,2,1),b(3),mark,op(34),b(5,3,1),b(3,2),mark,op(34),...print,b(3,3),mark,op(34),...print,b(3,2),mark,op(34),...print,statement];
  const factory=[constant(0),b(5,4,1),mark,op(33),ret],body=[b(13,4),mark,b(3,4),ret];
- const f=callProgram([0],main,[...factory,...body],{bindingRows:[{name:'$c'},{name:'@_',flags:10},{name:'$a'},{name:'$b'},{name:'$n'}],before:defineAnonymous(main.length+factory.length,{captures:[4],patch:[main.length+3],parent:'0xE860'})});run(f);assert.equal(stdout(f),perl('my $c=sub{my $n=0;return sub{++$n;return $n}};my $a=$c->();my $b=$c->();print scalar $a->();print scalar $b->();print scalar $a->();'));
+ const f=callProgram([0],main,[...factory,...body],{bindingRows:[{name:'$c'},{name:'@_',flags:10},{name:'$a'},{name:'$b'},{name:'$n'}],nestedSetup:defineAnonymous(main.length+factory.length,{captures:[4],patch:[main.length+3],parent:'probe_work+0'})});run(f);assert.equal(stdout(f),perl('my $c=sub{my $n=0;return sub{++$n;return $n}};my $a=$c->();my $b=$c->();print scalar $a->();print scalar $b->();print scalar $a->();'));
 });
 
 test('an anonymous closure carries an inherited outer capture through an intermediate call',()=>{
  const main=[b(3),mark,op(34),b(5,2,1),b(3,2),mark,op(34),...print,b(3,2),mark,op(34),...print,statement];
  const factory=[mark,op(33),ret],body=[b(13,3),mark,b(3,3),ret];
- const f=callProgram([],main,[...factory,...body],{bindingRows:[{name:'$c'},{name:'@_',flags:10},{name:'$a'},{name:'$n'}],captures:[3],before:defineAnonymous(main.length+factory.length,{captures:[3],patch:[main.length+1],parent:'0xE860'})});run(f);assert.equal(stdout(f),perl('my $n;my $c=sub{return sub{++$n;return $n}};my $a=$c->();print scalar $a->();print scalar $a->();'));
+ const f=callProgram([],main,[...factory,...body],{bindingRows:[{name:'$c'},{name:'@_',flags:10},{name:'$a'},{name:'$n'}],captures:[3],nestedSetup:defineAnonymous(main.length+factory.length,{captures:[3],patch:[main.length+1],parent:'probe_work+0'})});run(f);assert.equal(stdout(f),perl('my $n;my $c=sub{return sub{++$n;return $n}};my $a=$c->();print scalar $a->();print scalar $a->();'));
 });
 
 test('anonymous closure allocation failure leaves its lexical owner intact and all memory releasable',()=>{
  const main=[constant(0),b(5,0,1),op(33),drop,statement];main[main.length-1]={...main.at(-1),next:null};
- const f=program([3],[...main,mark,b(3,0),ret],{bindingRows:[{name:'$n'}],beforeContext:defineAnonymous(main.length,{captures:[0],patch:[2]}),before:set('V32_NAMESPACE+4',0xFFFFFFFF)});live(f);const context=record(f,'X32_NAMESPACE',storedId(f,0xE804));assert.equal(u32(f.memory.peekPhysical(context[0]+context[1]*256,8,4)),storedId(f,0xEC08));assert.equal(record(f,'V32_NAMESPACE',0xFFFFFFFF)[0],1);run(f,7);
+ const f=program([3],[...main,mark,b(3,0),ret],{bindingRows:[{name:'$n'}],beforeContext:defineAnonymous(main.length,{captures:[0],patch:[2]}),before:set('V32_NAMESPACE+4',0xFFFFFFFF)});live(f);const context=record(f,'X32_NAMESPACE',storedId(f,0xE804));assert.equal(u32(f.memory.peekPhysical(context[0]+context[1]*256,8,4)),storedId(f,f.symbols.PROBE_OPS+8));assert.equal(record(f,'V32_NAMESPACE',0xFFFFFFFF)[0],1);run(f,7);
 });
 
 test('a code reference switches the executing unit and restores the caller unit on return',()=>{
  const before=`${load('0xE804')}\nCALL exec32_view
-CALL unit32_new\nJP C,failed\n${save('0xE878')}
-${[0xE884,0xE888,0xE88C].map(p=>`${load('0xE878')}\nCALL unit32_new_op\nJP C,failed\n${save(p)}`).join('\n')}
-LD BC,43\nCALL sv32_make_iv\nJP C,failed\n${save('0xE894')}\n${save('U32_VALUE')}\n${load('0xE878')}\nCALL unit32_constant\nJP C,failed\n${save('0xE890')}\nCALL sv32_release\nJP C,failed\n${load('0xE894')}\nCALL sv32_release\nJP C,failed
-${[[0xE884,53,0xE888],[0xE888,1,0xE88C],[0xE88C,31,0]].map(([p,kind,next])=>`${load(p)}\nCALL op32_view\nJP C,failed\nLD (HL),${kind}\n${next?`LD DE,4\nADD HL,DE\nEX DE,HL\nLD HL,${next}\nLD BC,4\nLDIR`:''}`).join('\n')}
-${load('0xE888')}\nCALL op32_view\nLD DE,16\nADD HL,DE\nEX DE,HL\nLD HL,0xE890\nLD BC,4\nLDIR
-${set('FN32_NAME',0)}\n${set('FN32_PARENT',0)}\nLD A,1\nLD (FN32_FLAGS),A\n${load('0xE878')}\nCALL function32_new\nJP C,failed\n${save('0xE860')}
-${load('0xE884')}\n${save('FN32_ENTRY')}\n${save('FN32_ROOT')}\n${set('FN32_LOCATION',0)}\n${load('0xE860')}\nCALL function32_define\nJP C,failed\n${load('0xE860')}\nCALL cv32_from_function\nJP C,failed\n${save('0xE864')}
-CALL sv32_make_rv\nJP C,failed\n${save('0xE868')}\n${save('C32_VALUE')}\n${load('0xEB00')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed
-${load('0xE864')}\nCALL sv32_release\nJP C,failed\n${load('0xE868')}\nCALL sv32_release\nJP C,failed\n${load('0xE878')}\nCALL unit32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
+CALL unit32_new\nJP C,failed\n${save('probe_work+24')}
+${['probe_work+36','probe_work+40','probe_work+44'].map(p=>`${load('probe_work+24')}\nCALL unit32_new_op\nJP C,failed\n${save(p)}`).join('\n')}
+LD BC,43\nCALL sv32_make_iv\nJP C,failed\n${save('probe_work+52')}\n${save('U32_VALUE')}\n${load('probe_work+24')}\nCALL unit32_constant\nJP C,failed\n${save('probe_work+48')}\nCALL sv32_release\nJP C,failed\n${load('probe_work+52')}\nCALL sv32_release\nJP C,failed
+${[['probe_work+36',53,'probe_work+40'],['probe_work+40',1,'probe_work+44'],['probe_work+44',31,0]].map(([p,kind,next])=>`${load(p)}\nCALL op32_view\nJP C,failed\nLD (HL),${kind}\n${next?`LD DE,4\nADD HL,DE\nEX DE,HL\nLD HL,${next}\nLD BC,4\nLDIR`:''}`).join('\n')}
+${load('probe_work+40')}\nCALL op32_view\nLD DE,16\nADD HL,DE\nEX DE,HL\nLD HL,probe_work+48\nLD BC,4\nLDIR
+${set('FN32_NAME',0)}\n${set('FN32_PARENT',0)}\nLD A,1\nLD (FN32_FLAGS),A\n${load('probe_work+24')}\nCALL function32_new\nJP C,failed\n${save('probe_work+0')}
+${load('probe_work+36')}\n${save('FN32_ENTRY')}\n${save('FN32_ROOT')}\n${set('FN32_LOCATION',0)}\n${load('probe_work+0')}\nCALL function32_define\nJP C,failed\n${load('probe_work+0')}\nCALL cv32_from_function\nJP C,failed\n${save('probe_work+4')}
+CALL sv32_make_rv\nJP C,failed\n${save('probe_work+8')}\n${save('C32_VALUE')}\n${load('probe_bindings')}\n${save('C32_BINDING')}\nLD HL,(X32_PAD_ID)\nLD DE,(X32_PAD_ID+2)\nCALL pad32_set\nJP C,failed
+${load('probe_work+4')}\nCALL sv32_release\nJP C,failed\n${load('probe_work+8')}\nCALL sv32_release\nJP C,failed\n${load('probe_work+24')}\nCALL unit32_release\nJP C,failed\nLD HL,12\nCALL exec32_map`;
  const f=program([9],[b(3),mark,op(34),...print,constant(0),...print,statement],{bindingRows:[{name:'$c'}],before});run(f);assert.equal(stdout(f),'439');
 });
 
-function defineNamed(name,entry,{captures=[],patch=[],slot=0xE8A0,parent=0,owns=[]}={}) {
- return `${value(name)}\nJP C,failed\n${save('0xE89C')}\nCALL sv32_view\nCALL sv32_payload_id\n${save('FN32_NAME')}
+function defineNamed(name,entry,{captures=[],patch=[],slot='probe_work+64',parent=0,owns=[]}={}) {
+ return `${value(name)}\nJP C,failed\n${save('probe_work+60')}\nCALL sv32_view\nCALL sv32_payload_id\n${save('FN32_NAME')}
 ${typeof parent==='string'?load(parent)+'\n'+save('FN32_PARENT'):set('FN32_PARENT',parent)}\nXOR A\nLD (FN32_FLAGS),A
-${load('0xE800')}\nCALL function32_new\nJP C,failed\n${save(slot)}\n${load('0xE89C')}\nCALL sv32_release\nJP C,failed
-${load(0xEC00+entry*4)}\n${save('FN32_ENTRY')}\n${save('FN32_ROOT')}\n${set('FN32_LOCATION',0)}\n${load(slot)}\nCALL function32_define\nJP C,failed
-${captures.map(i=>`${load(0xEB00+i*4)}\n${save('FN32_BINDING')}\n${load(slot)}\nCALL function32_capture_add\nJP C,failed`).join('\n')}
-${owns.map(i=>`${load(0xEB00+i*4)}\nCALL binding32_view\nJP C,failed\nLD DE,8\nADD HL,DE\nEX DE,HL\nLD HL,${slot}\nLD BC,4\nLDIR`).join('\n')}
-${patch.map(i=>`${load(0xEC00+i*4)}\nCALL op32_view\nJP C,failed\nLD DE,16\nADD HL,DE\nEX DE,HL\nLD HL,${slot}\nLD BC,4\nLDIR`).join('\n')}`;
+${load('0xE800')}\nCALL function32_new\nJP C,failed\n${save(slot)}\n${load('probe_work+60')}\nCALL sv32_release\nJP C,failed
+${load('probe_ops+'+entry*4)}\n${save('FN32_ENTRY')}\n${save('FN32_ROOT')}\n${set('FN32_LOCATION',0)}\n${load(slot)}\nCALL function32_define\nJP C,failed
+${captures.map(i=>`${load('probe_bindings+'+i*4)}\n${save('FN32_BINDING')}\n${load(slot)}\nCALL function32_capture_add\nJP C,failed`).join('\n')}
+${owns.map(i=>`${load('probe_bindings+'+i*4)}\nCALL binding32_view\nJP C,failed\nLD DE,8\nADD HL,DE\nEX DE,HL\nLD HL,${slot}\nLD BC,4\nLDIR`).join('\n')}
+${patch.map(i=>`${load('probe_ops+'+i*4)}\nCALL op32_view\nJP C,failed\nLD DE,16\nADD HL,DE\nEX DE,HL\nLD HL,${slot}\nLD BC,4\nLDIR`).join('\n')}`;
 }
 function namedProgram(values,main,bodies,prepare,settings={}) {
  main=main.map(r=>({...r}));main[main.length-1]={...main.at(-1),next:null};
@@ -243,7 +244,7 @@ test('CODEREF returns a separate scalar wrapper around the named CV',()=>{
 
 test('the final named definition replaces earlier definitions before execution',()=>{
  const main=[mark,op(30),...print,statement],first=[mark,constant(0),ret],second=[mark,constant(1),ret];
- const f=namedProgram([4,7],main,[...first,...second],entry=>defineNamed('f',entry,{patch:[1]})+'\n'+defineNamed('f',entry+first.length,{slot:0xE8A4}));run(f);assert.equal(stdout(f),perl('sub f{return 4}sub f{return 7}print scalar f();'));
+ const f=namedProgram([4,7],main,[...first,...second],entry=>defineNamed('f',entry,{patch:[1]})+'\n'+defineNamed('f',entry+first.length,{slot:'probe_work+68'}));run(f);assert.equal(stdout(f),perl('sub f{return 4}sub f{return 7}print scalar f();'));
 });
 
 test('a root lexical seed is shared with an early named call and initialized by its later declaration',()=>{
@@ -253,13 +254,13 @@ test('a root lexical seed is shared with an early named call and initialized by 
 
 test('sibling named subs share the same initial lexical scalar',()=>{
  const main=[mark,op(30),...print,mark,op(30),...print,statement],body=[b(13,0),mark,b(3,0),ret];
- const f=namedProgram([],main,[...body,...body],entry=>defineNamed('f',entry,{captures:[0],patch:[1]})+'\n'+defineNamed('g',entry+body.length,{captures:[0],patch:[5],slot:0xE8A4}),{bindingRows:[{name:'$n'}]});run(f);assert.equal(stdout(f),perl('print scalar f();print scalar g();my $n;sub f{++$n;return $n}sub g{++$n;return $n}'));
+ const f=namedProgram([],main,[...body,...body],entry=>defineNamed('f',entry,{captures:[0],patch:[1]})+'\n'+defineNamed('g',entry+body.length,{captures:[0],patch:[5],slot:'probe_work+68'}),{bindingRows:[{name:'$n'}]});run(f);assert.equal(stdout(f),perl('print scalar f();print scalar g();my $n;sub f{++$n;return $n}sub g{++$n;return $n}'));
 });
 
 test('a nested named sub retains its parent first activation across later parent calls',()=>{
  const main=[mark,op(30),...print,mark,op(30),...print,mark,op(30),...print,statement];
  const outer=[constant(0),b(5,0,1),b(13,0),mark,mark,op(30),ret],inner=[b(13,0),mark,b(3,0),ret];
- const f=namedProgram([0],main,[...outer,...inner],entry=>defineNamed('outer',entry,{patch:[1,5],owns:[0]})+'\n'+defineNamed('inner',entry+outer.length,{captures:[0],patch:[9,entry+5],slot:0xE8A4,parent:'0xE8A0'}),{bindingRows:[{name:'$n'}]});run(f);assert.equal(stdout(f),perl('sub outer{my $n=0;sub inner{++$n;return $n}++$n;return inner()}print scalar outer();print scalar outer();print scalar inner();'));
+ const f=namedProgram([0],main,[...outer,...inner],entry=>defineNamed('outer',entry,{patch:[1,5],owns:[0]})+'\n'+defineNamed('inner',entry+outer.length,{captures:[0],patch:[9,entry+5],slot:'probe_work+68',parent:'probe_work+64'}),{bindingRows:[{name:'$n'}]});run(f);assert.equal(stdout(f),perl('sub outer{my $n=0;sub inner{++$n;return $n}++$n;return inner()}print scalar outer();print scalar outer();print scalar inner();'));
 });
 
 for(const namespace of ['VC_NAMESPACE','V32_NAMESPACE'])test(`named preparation failure in ${namespace} leaves context ownership releasable`,()=>{
@@ -275,13 +276,13 @@ test('a repeated root declaration creates a fresh scalar after the named capture
 test('a named sub within an anonymous prototype gets independent initial storage',()=>{
  const main=[b(3),mark,op(34),...print,b(3),mark,op(34),...print,mark,op(30),...print,statement];
  const outer=[constant(0),b(5,1,1),mark,mark,op(30),ret],inner=[b(13,1),mark,b(3,1),ret];
- const owner=`${load('0xEB04')}\nCALL binding32_view\nLD DE,8\nADD HL,DE\nEX DE,HL\nLD HL,0xE860\nLD BC,4\nLDIR`;
- const f=callProgram([4],main,[...outer,...inner],{bindingRows:[{name:'$c'},{name:'$n'}],before:owner+'\n'+defineNamed('inner',main.length+outer.length,{parent:'0xE860',captures:[1],patch:[11,main.length+4]})});run(f);assert.equal(stdout(f),perl('my $c=sub{my $n=4;sub inner{++$n;return $n}return inner()};print scalar $c->();print scalar $c->();print scalar inner();'));
+ const owner=`${load('probe_bindings+4')}\nCALL binding32_view\nLD DE,8\nADD HL,DE\nEX DE,HL\nLD HL,probe_work+0\nLD BC,4\nLDIR`;
+ const f=callProgram([4],main,[...outer,...inner],{bindingRows:[{name:'$c'},{name:'$n'}],before:owner+'\n'+defineNamed('inner',main.length+outer.length,{parent:'probe_work+0',captures:[1],patch:[11,main.length+4]})});run(f);assert.equal(stdout(f),perl('my $c=sub{my $n=4;sub inner{++$n;return $n}return inner()};print scalar $c->();print scalar $c->();print scalar inner();'));
 });
 
 test('children of a redefined parent share the old binding without assigning it to the replacement parent',()=>{
  const main=[mark,op(30),...print,mark,op(30),...print,statement],empty=[leave],child=[b(13,0),mark,b(3,0),ret];
- const f=namedProgram([],main,[...empty,...child,...child,...empty],entry=>defineNamed('outer',entry,{owns:[0]})+'\n'+defineNamed('f',entry+1,{captures:[0],parent:'0xE8A0',slot:0xE8A4,patch:[1]})+'\n'+defineNamed('g',entry+1+child.length,{captures:[0],parent:'0xE8A0',slot:0xE8A8,patch:[5]})+'\n'+defineNamed('outer',entry+1+2*child.length,{slot:0xE8AC}),{bindingRows:[{name:'$n'}]});run(f);assert.equal(stdout(f),perl('sub outer{my $n;sub f{++$n;return $n}sub g{++$n;return $n}}sub outer{}print scalar f();print scalar g();'));
+ const f=namedProgram([],main,[...empty,...child,...child,...empty],entry=>defineNamed('outer',entry,{owns:[0]})+'\n'+defineNamed('f',entry+1,{captures:[0],parent:'probe_work+64',slot:'probe_work+68',patch:[1]})+'\n'+defineNamed('g',entry+1+child.length,{captures:[0],parent:'probe_work+64',slot:'probe_work+72',patch:[5]})+'\n'+defineNamed('outer',entry+1+2*child.length,{slot:'probe_work+76'}),{bindingRows:[{name:'$n'}]});run(f);assert.equal(stdout(f),perl('sub outer{my $n;sub f{++$n;return $n}sub g{++$n;return $n}}sub outer{}print scalar f();print scalar g();'));
 });
 
 test('a seeded lexical AV preserves identity when its declaration clears earlier contents',()=>{
@@ -300,7 +301,7 @@ test('a seeded lexical HV preserves identity when its declaration replaces earli
 
 test('a never-invoked parent releases its first-activation pad when the environment is destroyed',()=>{
  const main=[mark,op(30),...print,statement],outer=[leave],inner=[b(13,0),mark,b(3,0),ret];
- const f=namedProgram([],main,[...outer,...inner],entry=>defineNamed('outer',entry,{owns:[0]})+'\n'+defineNamed('inner',entry+outer.length,{parent:'0xE8A0',slot:0xE8A4,captures:[0],patch:[1]}),{bindingRows:[{name:'$n'}]});run(f);assert.equal(stdout(f),perl('sub outer{my $n;sub inner{++$n;return $n}}print scalar inner();'));
+ const f=namedProgram([],main,[...outer,...inner],entry=>defineNamed('outer',entry,{owns:[0]})+'\n'+defineNamed('inner',entry+outer.length,{parent:'probe_work+64',slot:'probe_work+68',captures:[0],patch:[1]}),{bindingRows:[{name:'$n'}]});run(f);assert.equal(stdout(f),perl('sub outer{my $n;sub inner{++$n;return $n}}print scalar inner();'));
 });
 
 for(const namespace of ['V32_NAMESPACE','VC_NAMESPACE'])for(const budget of [1,3,5,6])test(`named capture initialization recovers ownership with a budget of ${budget} ${namespace} allocations`,()=>{
@@ -309,7 +310,7 @@ for(const namespace of ['V32_NAMESPACE','VC_NAMESPACE'])for(const budget of [1,3
 
 test('failure before call-frame publication preserves the named parent first-activation pad',()=>{
  const main=[mark,op(30),drop,statement],outer=[leave],inner=[b(13,0),mark,b(3,0),ret];
- const f=namedProgram([],main,[...outer,...inner],entry=>defineNamed('outer',entry,{owns:[0],patch:[1]})+'\n'+defineNamed('inner',entry+1,{parent:'0xE8A0',slot:0xE8A4,captures:[0]}),{bindingRows:[{name:'$n'}]});
+ const f=namedProgram([],main,[...outer,...inner],entry=>defineNamed('outer',entry,{owns:[0],patch:[1]})+'\n'+defineNamed('inner',entry+1,{parent:'probe_work+64',slot:'probe_work+68',captures:[0]}),{bindingRows:[{name:'$n'}]});
  f.machine.advance(100_000_000,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols.CALL32_CONTEXT&&m.memory.locate(f.symbols.CALL32_CONTEXT).page===f.image.kernel.symbolPages.CALL32_CONTEXT+((f.symbols.CALL32_CONTEXT>>>12)-2));
  assert.equal(f.machine.cpu.getState().registers.pc,f.symbols.CALL32_CONTEXT);
  for(let i=0;i<4;i++)f.memory.write(f.symbols.VC_NAMESPACE+4+i,0);
@@ -325,11 +326,11 @@ test('failure before call-frame publication preserves the named parent first-act
 test('a later unit replaces a named definition while an escaped old CV keeps its original unit alive',()=>{
  const main=[op(85),b(6,0),mark,op(30),...print,statement],body=[mark,constant(0),ret];main[main.length-1]={...main.at(-1),next:null};
  const second=[b(3,0),mark,op(34),...print,mark,op(30),...print,statement];second[second.length-1]={...second.at(-1),next:null};
- const after=`${load('0xE804')}\nCALL exec32_view\nLD HL,(X32_GLOBAL_ID)\nLD DE,(X32_GLOBAL_ID+2)\n${save('X32_GLOBAL_INPUT')}\n${save('0xE880')}\nCALL sv32_retain\nJP C,failed\nLD HL,12\nCALL exec32_map\n${load('0xE804')}\nCALL exec32_delete\nJP C,failed
+ const after=`${load('0xE804')}\nCALL exec32_view\nLD HL,(X32_GLOBAL_ID)\nLD DE,(X32_GLOBAL_ID+2)\n${save('X32_GLOBAL_INPUT')}\n${save('probe_work+32')}\nCALL sv32_retain\nJP C,failed\nLD HL,12\nCALL exec32_map\n${load('0xE804')}\nCALL exec32_delete\nJP C,failed
 CALL unit32_new\nJP C,failed\n${save('0xE800')}\n${literals([2])}\n${bindings([{name:'$old',flags:1}])}\n${ops([...second,...body]).replaceAll('factory_','unit_b_factory_')}\n${defineNamed('f',second.length,{patch:[6]})}
-${load('0xE800')}\nCALL exec32_new\nJP C,failed\n${save('0xE804')}\n${load('0xE800')}\nCALL unit32_release\nJP C,failed\n${load('0xE880')}\nCALL sv32_release\nJP C,failed\n${set('X32_GLOBAL_INPUT',0)}
+${load('0xE800')}\nCALL exec32_new\nJP C,failed\n${save('0xE804')}\n${load('0xE800')}\nCALL unit32_release\nJP C,failed\n${load('probe_work+32')}\nCALL sv32_release\nJP C,failed\n${set('X32_GLOBAL_INPUT',0)}
 LD IX,0x1234\nLD IY,0xABCD\n${load('0xE804')}\nCALL exec32_run\nLD (0xE820),A\nLD (0xE824),IX\nLD (0xE826),IY`;
- const f=program([1],[...main,...body],{bindingRows:[{name:'$old',flags:1}],beforeContext:defineNamed('f',main.length,{patch:[0,3]}),after});run(f);assert.equal(stdout(f),'112');
+ const f=program([1],[...main,...body],{opSlots:second.length+body.length,bindingRows:[{name:'$old',flags:1}],beforeContext:defineNamed('f',main.length,{patch:[0,3]}),after});run(f);assert.equal(stdout(f),'112');
 });
 
 for(const [name,body,source] of [['empty sub',[leave],''],['empty return',[mark,ret],'return;'],['empty block',[{kind:15,operand:1},{kind:16,operand:1},leave],'{;}']])test(`an ${name} supplies a writable undef temporary in scalar context`,()=>{
@@ -354,7 +355,7 @@ test('DIE inside a sub retains its call frame and local values until explicit co
  run(f,35);assert.equal(Buffer.from(f.machine.stderr).toString(),'stop\n');assert.equal(stdout(f),'');
 });
 
-const loopEdges=rows=>rows.map(([row,offset,target])=>`${load(0xEC00+row*4)}\nCALL op32_view\nJP C,failed\nLD DE,${offset}\nADD HL,DE\nEX DE,HL\nLD HL,${0xEC00+target*4}\nLD BC,4\nLDIR`).join('\n');
+const loopEdges=rows=>rows.map(([row,offset,target])=>`${load('probe_ops+'+row*4)}\nCALL op32_view\nJP C,failed\nLD DE,${offset}\nADD HL,DE\nEX DE,HL\nLD HL,probe_ops+${target*4}\nLD BC,4\nLDIR`).join('\n');
 for(const control of [0,1,2])test(`loop control ${control} unwinds an intervening sub before leaving caller scopes`,()=>{
  const main=[constant(0),b(6,1),statement,{kind:65,jump:4},b(3,1),constant(1),op(19),{kind:23,jump:16},{kind:15,operand:1},b(3),mark,op(34,1),drop,statement,op(16),{kind:24,next:4},op(67),b(3,1),...print,statement];
  const body=[b(13,1),b(3,1),...print,b(3,1),constant(2),op(19),{kind:23,jump:main.length+9},op(68,control),mark,ret];
@@ -380,7 +381,7 @@ for(const mode of [0,1])test(`RETURN inside ${mode?'grep':'map'} discards a pend
 test('sort comparator wantarray stays undef inside a sub called in list context',()=>{
  const main=[mark,b(3),mark,op(34,3),op(2,16),drop,statement],e=main.length;
  const body=[mark,mark,constant(0),constant(1),constant(2),b(92,1,66),{kind:93,next:e+12},{kind:15,flags:16,operand:42},op(64),op(39),op(94),{kind:16,next:e+6},ret];
- const f=callProgram([3,1,2],main,body,{bindingRows:[{name:'$c'},{name:'$a',flags:1},{name:'$b',flags:1}],beforeContext:loopEdges([[e+6,8,e+7]])+`\n${load(0xEC00+(e+5)*4)}\nCALL op32_view\nLD DE,24\nADD HL,DE\nEX DE,HL\nLD HL,0xEB08\nLD BC,4\nLDIR`});run(f);assert.equal(stdout(f),perl('my $c=sub{return sort {defined wantarray} (3,1,2)};print $c->();'));
+ const f=callProgram([3,1,2],main,body,{bindingRows:[{name:'$c'},{name:'$a',flags:1},{name:'$b',flags:1}],beforeContext:loopEdges([[e+6,8,e+7]])+`\n${load('probe_ops+'+(e+5)*4)}\nCALL op32_view\nLD DE,24\nADD HL,DE\nEX DE,HL\nLD HL,probe_bindings+8\nLD BC,4\nLDIR`});run(f);assert.equal(stdout(f),perl('my $c=sub{return sort {defined wantarray} (3,1,2)};print $c->();'));
 });
 
 test('an inherited call in a sort comparator receives scalar context and returns to that comparator',()=>{
@@ -388,5 +389,5 @@ test('an inherited call in a sort comparator receives scalar context and returns
  const main=[mark,b(3),mark,op(34,3),op(2,16),drop,statement],e=main.length;
  const body=[mark,mark,constant(0),constant(1),b(92,1,66),{kind:93,next:e+11},{kind:15,flags:16,operand:42},mark,op(30,2),op(94),{kind:16,next:e+5},ret];
  const helperEntry=e+body.length,helper=[mark,op(64),op(39),ret];
- const f=callProgram([2,1],main,[...body,...helper],{bindingRows:[{name:'$c'},{name:'$a',flags:1},{name:'$b',flags:1}],beforeContext:loopEdges([[e+5,8,e+6]])+`\n${load(0xEC00+(e+4)*4)}\nCALL op32_view\nLD DE,24\nADD HL,DE\nEX DE,HL\nLD HL,0xEB08\nLD BC,4\nLDIR`,before:defineNamed('compare_context',helperEntry,{patch:[e+8]})});run(f);assert.equal(stdout(f),perl('sub compare_context{return defined wantarray}my $c=sub{return sort {compare_context()} (2,1)};print $c->();'));
+ const f=callProgram([2,1],main,[...body,...helper],{bindingRows:[{name:'$c'},{name:'$a',flags:1},{name:'$b',flags:1}],beforeContext:loopEdges([[e+5,8,e+6]])+`\n${load('probe_ops+'+(e+4)*4)}\nCALL op32_view\nLD DE,24\nADD HL,DE\nEX DE,HL\nLD HL,probe_bindings+8\nLD BC,4\nLDIR`,before:defineNamed('compare_context',helperEntry,{patch:[e+8]})});run(f);assert.equal(stdout(f),perl('sub compare_context{return defined wantarray}my $c=sub{return sort {compare_context()} (2,1)};print $c->();'));
 });

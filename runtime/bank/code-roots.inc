@@ -677,9 +677,15 @@ code42_aux_op:
 ; All IDs on this stack are borrowed; clearing one can free other records.
 code42_shutdown:
     PUSH IY
-    LD HL,0
-    PUSH HL
-    INC HL
+    PUSH IX
+    LD IX,V32_NAMESPACE
+    CALL id_namespace_scan_begin
+    POP IX
+    JR NC,code54_shutdown_begin
+    POP IY
+    RET
+code54_shutdown_begin:
+    PUSH DE
     PUSH HL
     LD IY,0
     ADD IY,SP
@@ -688,17 +694,19 @@ code42_shutdown_next:
     LD H,(IY+1)
     LD E,(IY+2)
     LD D,(IY+3)
-    LD BC,(V32_NAMESPACE+4)
-    OR A
-    SBC HL,BC
-    EX DE,HL
-    LD BC,(V32_NAMESPACE+6)
-    SBC HL,BC
-    JR NC,code42_shutdown_ok
-    LD L,(IY+0)
-    LD H,(IY+1)
-    LD E,(IY+2)
-    LD D,(IY+3)
+    PUSH IX
+    LD IX,V32_NAMESPACE
+    CALL id_directory_next
+    POP IX
+    JR NC,code54_shutdown_found
+    CP MM_E_ABSENT
+    JR Z,code42_shutdown_ok
+    JR code42_shutdown_done
+code54_shutdown_found:
+    LD (IY+0),L
+    LD (IY+1),H
+    LD (IY+2),E
+    LD (IY+3),D
     CALL sv32_raw_view
     JR NC,code42_shutdown_value
     CP MM_E_ABSENT
@@ -719,7 +727,7 @@ code42_shutdown_advance:
     PUSH IY
     POP HL
     CALL source32_increment
-    JR C,code42_shutdown_done
+    JR C,code42_shutdown_ok
     JR code42_shutdown_next
 code42_shutdown_ok:
     XOR A

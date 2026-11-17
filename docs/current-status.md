@@ -1,5 +1,11 @@
 # 現在の実装と記録の入口
 
+M54〜M60は段階ごとの通常コミットと最後までの自律進行が承認済みです。[M54](development/m54.md)を完了しました。ABI63/image `d675b377`、ROM120ページ、常駐8,035 B。旧試験の保存領域・IO初期化・数値仕様の期待を修正し、少量RAMとID枯渇時の終了処理、離れたID間の走査も修正しています。最終版の値処理等135件、境界等63件、終了処理等100件が成功しました。別の239件中1件の試験移行漏れは、訂正後に対象1件の成功を確認しています。版ごとの詳細は開発記録を参照してください。短い現行確認は`npm test`、旧入口は`npm run test:legacy`です。
+
+M55以降はまだ実装していません。追加の実時間半減目標は未達で、比較元は`122e5f57`とMessageChannel版Workerのままです。
+
+## PR #4マージ時の記録
+
 PR #4をmainの`9edab2f`へマージしました。現在のソースはABI63、レビュー時のimage `6aa5f8e7`、実ROM118ページ、常駐8,035バイト（空き157バイト）に対応します。[ID検索・ROM配置等の改善とレビュー修正](development/m53-route-b-id-bank.md)に、実装理由・測定値・未確認事項を記録しています。今回のマージ時には標準build出力を再生成していません。
 
 比較元`cff4d263`に対し、一般11入力の全体は2.96%、本文は4.04%減りました。修正前のPR版ではレビュアーも11入力の総量867,613,444 T-stateを再現し、修正版では作者が同じ総量を確認しています。修正版に対するレビュアーの性能再実行はprint-stringのみです。実時間の新しい測定はありません。作者の修正版の原本統合報告は1,173,495,771 T-stateで、レビュアーはその版の原本統合全体を再実行していません。
@@ -59,7 +65,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
-| 次の機能の計画 | [M54〜M60の計画案](post-m53-implementation-plan.md)。M54以降は未着手。[M43〜M53の承認済み計画](post-m42-implementation-plan.md)は実施済みの記録 |
+| 次の機能の計画 | [M54〜M60の承認済み計画](post-m53-implementation-plan.md)。M54の検証中。[M43〜M53の承認済み計画](post-m42-implementation-plan.md)は実施済みの記録 |
 | Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 

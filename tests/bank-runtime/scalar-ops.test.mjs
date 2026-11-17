@@ -34,7 +34,7 @@ test('runops DUP adds an owner, DISCARD releases it, and the context holds the u
   const f=program([123],[constant(0),{kind:62},{kind:2,operand:2},{kind:29},{kind:24}]);
   f.machine.advance(100_000_000,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols.LIVE);
   assert.equal(f.machine.done,false);assert.equal(u32(record(f,'U32_NAMESPACE',storedId(f,0xE800)),0),1);
-  assert.equal(u32(record(f,'V32_NAMESPACE',storedId(f,0xE900)),4),1);
+  assert.equal(u32(record(f,'V32_NAMESPACE',storedId(f,f.symbols.PROBE_LITERALS)),4),1);
   run(f);assert.equal(Buffer.from(f.machine.stdout).toString(),'123123');
 });
 

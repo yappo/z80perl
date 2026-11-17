@@ -6,7 +6,7 @@ const op=(kind,flags=0)=>({kind,flags});
 const b=(kind,binding=0,flags=0)=>({kind,binding,flags});
 const stdout=f=>Buffer.from(f.machine.stdout).toString();
 const mark=op(53),statement=op(24),drop=op(29),print=[{kind:2,operand:1},drop];
-const edges=rows=>rows.map(([row,offset,target])=>`${load(0xEC00+row*4)}\nCALL op32_view\nJP C,failed\nLD DE,${offset}\nADD HL,DE\nEX DE,HL\nLD HL,${0xEC00+target*4}\nLD BC,4\nLDIR`).join('\n');
+const edges=rows=>rows.map(([row,offset,target])=>`${load('probe_ops+'+row*4)}\nCALL op32_view\nJP C,failed\nLD DE,${offset}\nADD HL,DE\nEX DE,HL\nLD HL,probe_ops+${target*4}\nLD BC,4\nLDIR`).join('\n');
 const live=f=>{f.machine.advance(100_000_000,m=>!m.cpu.getState().queueDepth&&m.cpu.getState().registers.pc===f.symbols.LIVE);assert.equal(f.machine.done,false,f.machine.fault);};
 function foreachProgram({input=[constant(1),constant(2)],body=[b(3),...print,statement],extra=[],values=[9,1,2],bindingRows=[{name:'$i'}],flags=1,...settings}={}){
  const prefix=[constant(0),b(bindingRows[0].flags&1?6:5,0,bindingRows[0].flags&1?0:1),statement,...extra,mark,...input],enter=prefix.length,iter=enter+1,start=iter+1,exit=start+body.length;
@@ -54,14 +54,19 @@ test('invalid loop-control flags return through the normal error path',()=>{
 });
 for(const depth of [3,80])test(`loop frame storage grows across pages at depth ${depth} without growing the CPU stack`,()=>{
  const rows=[...Array.from({length:depth},()=>op(65,4)),...Array.from({length:depth},()=>op(67)),statement];
- const f=program([],rows,{highIds:true,maxTstates:150_000_000,beforeContext:`LD IX,0xEC00\nLD B,${depth}\ndeep_edges:\nPUSH BC\nLD L,(IX+0)\nLD H,(IX+1)\nLD E,(IX+2)\nLD D,(IX+3)\nCALL op32_view\nJP C,failed\nLD DE,4\nADD HL,DE\nPUSH HL\nLD DE,4\nADD HL,DE\nEX DE,HL\nPOP HL\nLD BC,4\nLDIR\nLD DE,4\nADD IX,DE\nPOP BC\nDJNZ deep_edges`});run(f);
- assert.ok(0xfffe-f.machine.minSp<=100);console.log(JSON.stringify({loopDepth:depth,cpuStackBytes:0xfffe-f.machine.minSp,tstates:f.machine.cpu.getState().tstates}));
+ const f=program([],rows,{highIds:true,maxTstates:150_000_000,beforeContext:`LD IX,probe_ops\nLD B,${depth}\ndeep_edges:\nPUSH BC\nLD L,(IX+0)\nLD H,(IX+1)\nLD E,(IX+2)\nLD D,(IX+3)\nCALL op32_view\nJP C,failed\nLD DE,4\nADD HL,DE\nPUSH HL\nLD DE,4\nADD HL,DE\nEX DE,HL\nPOP HL\nLD BC,4\nLDIR\nLD DE,4\nADD IX,DE\nPOP BC\nDJNZ deep_edges`});
+ const at=label=>m=>{const c=m.cpu.getState();return !c.queueDepth&&c.registers.pc===f.symbols[label]};
+ f.machine.advance(150_000_000,at('RUN_START'));assert.equal(f.machine.done,false);
+ f.machine.minSp=0xfffe; // Measure loop execution, independently of IO boot/close.
+ f.machine.advance(150_000_000,at('LIVE'));assert.equal(f.machine.done,false);
+ const cpuStackBytes=0xfffe-f.machine.minSp;run(f);
+ assert.ok(cpuStackBytes<=100);console.log(JSON.stringify({loopDepth:depth,cpuStackBytes,tstates:f.machine.cpu.getState().tstates}));
 });
-for(const namespace of ['VC_NAMESPACE','V32_NAMESPACE'])for(const budget of namespace==='VC_NAMESPACE'?[0,1]:[0,1,2,3])test(`foreach preserves and releases owners with ${budget} available ${namespace} identities`,()=>{
+for(const namespace of ['VC_NAMESPACE','V32_NAMESPACE'])for(const budget of namespace==='VC_NAMESPACE'?[0,1]:[0,1,2,3,16])test(`foreach preserves and releases owners with ${budget} available ${namespace} identities`,()=>{
  const f=foreachProgram({before:set(namespace+'+4',budget?0x100000000-budget:0)});
- // Reusing the unshared integer result lets the last case finish without
- // issuing another identity. Smaller budgets still exercise failure cleanup.
- const succeeds=namespace==='V32_NAMESPACE'&&budget===3;run(f,succeeds?0:7);
+ // Current print also creates its IO result. Keep exhausted budgets and
+ // a successful budget, checking recovery after both outcomes.
+ const succeeds=namespace==='V32_NAMESPACE'&&budget===16;run(f,succeeds?0:7);
  if(succeeds)assert.equal(stdout(f),'129');
 });
 
@@ -87,7 +92,7 @@ for(const increment of [false,true])test(`foreach over an array hole delays crea
  const extra=[b(55,1,4),drop,constant(2),constant(1),b(51,1,1),op(57),drop,statement];
  const body=[...(increment?[b(13)]:[constant(3),b(6)]),b(3),...print,statement];
  const f=foreachProgram({values:[9,1,9,4],extra,input:[b(50,1,66)],body,bindingRows:[{name:'$i'},{name:'@a',flags:2}]});
- f.machine.advance(100_000_000,m=>!m.cpu.getState().queueDepth&&m.trace.at(-1)?.id===storedId(f,0xEC00+15*4));assert.equal(f.machine.done,false,f.machine.fault);
+ f.machine.advance(100_000_000,m=>!m.cpu.getState().queueDepth&&m.trace.at(-1)?.id===storedId(f,f.symbols.PROBE_OPS+15*4));assert.equal(f.machine.done,false,f.machine.fault);
  const c=record(f,'X32_NAMESPACE',storedId(f,0xE804)),s=f.memory.peekPhysical(c[0]|c[1]<<8,0,4096),pad=record(f,'V32_NAMESPACE',u32(s,0x80)),pv=record(f,'VC_NAMESPACE',u32(pad,8)),entries=buffer(f,u32(pv,8));
  const array=record(f,'V32_NAMESPACE',u32(entries,12)),av=record(f,'VC_NAMESPACE',u32(array,8));
  assert.equal(u32(buffer(f,u32(av,8))),0,'entering the iterator leaves the original hole empty');

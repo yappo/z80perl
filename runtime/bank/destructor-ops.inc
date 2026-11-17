@@ -794,23 +794,28 @@ destroy35_global:
     LD (DG53_MISSING_CLASS),HL
     LD (DG53_MISSING_CLASS+2),HL
 destroy35_global_restart:
-    LD HL,1
+    PUSH IX
+    LD IX,V32_NAMESPACE
+    CALL id_namespace_scan_begin
+    POP IX
+    JP C,destroy35_global_error
     LD (DG35_SCAN),HL
-    LD HL,0
-    LD (DG35_SCAN+2),HL
+    LD (DG35_SCAN+2),DE
 
 destroy35_global_next:
     LD HL,(DG35_SCAN)
     LD DE,(DG35_SCAN+2)
-    LD BC,(V32_NAMESPACE+4)
-    OR A
-    SBC HL,BC
-    EX DE,HL
-    LD BC,(V32_NAMESPACE+6)
-    SBC HL,BC
-    JP NC,destroy35_global_pass_done
-    LD HL,(DG35_SCAN)
-    LD DE,(DG35_SCAN+2)
+    PUSH IX
+    LD IX,V32_NAMESPACE
+    CALL id_directory_next
+    POP IX
+    JR NC,destroy54_global_found
+    CP MM_E_ABSENT
+    JP Z,destroy35_global_pass_done
+    JP destroy35_global_error
+destroy54_global_found:
+    LD (DG35_SCAN),HL
+    LD (DG35_SCAN+2),DE
     CALL sv32_raw_view
     JR NC,destroy35_global_value
     CP MM_E_ABSENT
@@ -863,7 +868,7 @@ destroy35_global_value:
 destroy35_global_advance:
     LD HL,DG35_SCAN
     CALL source32_increment
-    JR C,destroy35_global_error
+    JR C,destroy35_global_pass_done
     JP destroy35_global_next
 
 destroy35_global_pass_done:
@@ -909,6 +914,8 @@ destroy49_global_reference_ready:
     POP HL
     POP DE
     JP Z,destroy35_global_advance
+    CALL destroy54_before_reference_release
+    JP C,destroy35_global_error
     PUSH DE
     PUSH HL
     LD HL,(DG35_SCAN)
@@ -1012,13 +1019,6 @@ destroy53_final_without_callback:
     LD A,H
     OR L
     JR NZ,destroy53_final_fallback
-    LD HL,(DG53_MISSING_CLASS)
-    LD DE,(DG53_MISSING_CLASS+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JR Z,destroy53_final_fallback
     LD HL,(DG35_SCAN)
     LD DE,(DG35_SCAN+2)
     CALL sv32_raw_view
@@ -1034,7 +1034,15 @@ destroy53_final_without_callback:
     CALL destroy53_match
     RET C
     OR A
-    JR NZ,destroy53_final_fallback
+    JR Z,destroy54_final_known_missing
+    ; Resolve before allocating a suspended-machine snapshot. The final
+    ; pass has no active Perl caller; window C's reserved page is available
+    ; for synchronous lookup. A real method still uses the full callback.
+    CALL destroy54_probe_methods
+    RET C
+    OR A
+    JR Z,destroy53_final_fallback
+destroy54_final_known_missing:
     LD HL,(DG35_SCAN)
     LD DE,(DG35_SCAN+2)
     CALL sv32_raw_view
@@ -1062,6 +1070,10 @@ destroy53_final_without_callback:
  destroy53_final_close:
     LD (HL),0
  destroy53_final_class:
+    LD HL,DG35_SCAN
+    LD DE,V32_ARGUMENT
+    LD BC,4
+    LDIR
     LD HL,(DG35_SCAN)
     LD DE,(DG35_SCAN+2)
     CALL sv32_raw_view
@@ -1086,3 +1098,268 @@ destroy53_final_without_callback:
  destroy53_final_fallback:
     XOR A
     RET
+
+; A=1 only after both DESTROY and AUTOLOAD are known to have no body.
+; No user code runs here. The ordinary resolver includes @ISA, UNIVERSAL,
+; aliases and Unicode class identity. All its owners are released before
+; restoring window C. Lookup errors propagate after releasing temporaries.
+destroy54_probe_methods:
+    CALL exec32_mapping
+    PUSH HL
+    LD HL,12
+    CALL exec32_map
+    LD HL,MR34_ORDER
+    LD DE,MR34_ORDER+1
+    LD BC,95
+    LD (HL),0
+    LDIR
+    LD HL,M32_GLOBAL
+    LD DE,X32_GLOBAL_ID
+    LD BC,4
+    LDIR
+    ; No allocation is needed to prove that a flat registry has no method
+    ; candidates at all. This also permits cleanup after ID exhaustion.
+    CALL destroy54_global_candidates
+    JR C,destroy54_probe_return
+    OR A
+    JR Z,destroy54_probe_missing
+    LD HL,destroy35_method
+    LD BC,7
+    CALL destroy54_probe_one
+    JR C,destroy54_probe_return
+    OR A
+    JR NZ,destroy54_probe_fallback
+    LD HL,destroy54_autoload_text
+    LD BC,8
+    CALL destroy54_probe_one
+    JR C,destroy54_probe_return
+    OR A
+    JR NZ,destroy54_probe_fallback
+destroy54_probe_missing:
+    CALL destroy53_forget
+    JR C,destroy54_probe_return
+    LD HL,(DT35_CLASS_KEY)
+    LD DE,(DT35_CLASS_KEY+2)
+    CALL buf_retain
+    JR C,destroy54_probe_return
+    LD HL,(DT35_CLASS_KEY)
+    LD DE,(DT35_CLASS_KEY+2)
+    LD (DG53_MISSING_CLASS),HL
+    LD (DG53_MISSING_CLASS+2),DE
+    LD A,1
+    OR A
+    JR destroy54_probe_return
+destroy54_probe_fallback:
+    XOR A
+destroy54_probe_return:
+    PUSH AF
+    POP BC
+    POP HL
+    CALL exec32_map
+    PUSH BC
+    POP AF
+    RET
+destroy54_probe_one:
+    PUSH BC
+    LD DE,S32_BYTES
+    LDIR
+    POP HL
+    LD (S32_LOCAL_LENGTH),HL
+    CALL scalar32_local_pv
+    JR C,destroy54_probe_clear
+    LD (MR34_METHOD),HL
+    LD (MR34_METHOD+2),DE
+    LD HL,(DT35_CLASS_KEY)
+    LD DE,(DT35_CLASS_KEY+2)
+    CALL unicode51_key_pv
+    JR C,destroy54_probe_clear
+    LD (MR34_CLASS),HL
+    LD (MR34_CLASS+2),DE
+    CALL mro34_resolve
+    JR C,destroy54_probe_clear
+    CALL autoload35_body
+    JR C,destroy54_probe_clear
+    LD A,H
+    OR L
+    OR D
+    OR E
+destroy54_probe_clear:
+    PUSH AF
+    CALL mro34_clear
+    POP BC
+    RET C
+    PUSH BC
+    POP AF
+    RET
+destroy54_autoload_text:
+    DB "AUTOLOAD"
+
+; The first global pass can drop an object's last RV before the final
+; object pass. Apply the same negative lookup only when this release will
+; reach zero. Shared objects retain their class for later Perl callbacks.
+; DE:HL is preserved, including on failure; the RV still owns it here.
+destroy54_before_reference_release:
+    PUSH DE
+    PUSH HL
+    CALL sv32_raw_view
+    JR C,destroy54_reference_return
+    LD A,(HL)
+    CP V32_GV
+    JR Z,destroy54_reference_noop
+    CP V32_CV
+    JR Z,destroy54_reference_noop
+    LD DE,4
+    ADD HL,DE
+    LD A,(HL)
+    DEC A
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    JR NZ,destroy54_reference_noop
+    POP HL
+    POP DE
+    PUSH DE
+    PUSH HL
+    EXX
+    LD HL,(DG35_SCAN)
+    PUSH HL
+    LD HL,(DG35_SCAN+2)
+    PUSH HL
+    EXX
+    LD (DG35_SCAN),HL
+    LD (DG35_SCAN+2),DE
+    CALL destroy53_final_without_callback
+    POP DE
+    POP HL
+    LD (DG35_SCAN),HL
+    LD (DG35_SCAN+2),DE
+    JR destroy54_reference_return
+destroy54_reference_noop:
+    XOR A
+destroy54_reference_return:
+    POP HL
+    POP DE
+    RET
+
+; Conservative, allocation-free negative proof over canonical global keys.
+; A rebound package can route through arbitrary HASH slots, so bit 4 always
+; requires ordinary resolution. Stash mutations otherwise synchronize this
+; flat registry (stash-mutation.inc). Any suffix DESTROY/AUTOLOAD/ISA is a
+; candidate, even with an empty value or without a component separator.
+; A=0 proves absence; A=1 requires full lookup. No borrowed pointer survives
+; a mapping call: only IDs and indices remain in reserved C-page scratch.
+destroy54_global_candidates:
+    LD HL,(M32_GLOBAL)
+    LD DE,(M32_GLOBAL+2)
+    CALL hv32_load
+    RET C
+    LD A,(H40_FLAGS)
+    BIT 4,A
+    JP NZ,destroy54_candidate_found
+    LD HL,H32_VECTOR
+    LD DE,MR34_SCAN
+    LD BC,4
+    LDIR
+    LD HL,(MR34_SCAN)
+    LD DE,(MR34_SCAN+2)
+    CALL vec_length
+    RET C
+    LD (MR34_LENGTH),HL
+    LD (MR34_LENGTH+2),DE
+    LD HL,0
+    LD (MR34_INDEX),HL
+    LD (MR34_INDEX+2),HL
+destroy54_candidate_next:
+    LD HL,(MR34_INDEX)
+    LD BC,(MR34_LENGTH)
+    OR A
+    SBC HL,BC
+    LD HL,(MR34_INDEX+2)
+    LD BC,(MR34_LENGTH+2)
+    SBC HL,BC
+    JR NC,destroy54_candidates_absent
+    LD HL,MR34_INDEX
+    LD DE,VC_INDEX
+    LD BC,4
+    LDIR
+    LD HL,(MR34_SCAN)
+    LD DE,(MR34_SCAN+2)
+    CALL vec_read
+    RET C
+    LD HL,VC_ITEM
+    LD DE,G32_RANGE
+    LD BC,4
+    LDIR
+    LD HL,(G32_RANGE)
+    LD DE,(G32_RANGE+2)
+    CALL buf_length
+    RET C
+    LD (MR34_RANGE),HL
+    LD (MR34_RANGE+2),DE
+    LD BC,3
+    CALL destroy54_candidate_tail
+    JR C,destroy54_candidate_advance
+    LD HL,destroy54_isa_text
+    LD B,3
+    CALL destroy54_candidate_compare
+    RET C
+    OR A
+    JR Z,destroy54_candidate_found
+    LD BC,7
+    CALL destroy54_candidate_tail
+    JR C,destroy54_candidate_advance
+    LD HL,destroy35_method
+    LD B,7
+    CALL destroy54_candidate_compare
+    RET C
+    OR A
+    JR Z,destroy54_candidate_found
+    LD BC,8
+    CALL destroy54_candidate_tail
+    JR C,destroy54_candidate_advance
+    LD HL,destroy54_autoload_text
+    LD B,8
+    CALL destroy54_candidate_compare
+    RET C
+    OR A
+    JR Z,destroy54_candidate_found
+destroy54_candidate_advance:
+    LD HL,MR34_INDEX
+    CALL source32_increment
+    RET C
+    JR destroy54_candidate_next
+destroy54_candidates_absent:
+    XOR A
+    RET
+destroy54_candidate_found:
+    LD A,1
+    OR A
+    RET
+destroy54_candidate_tail:
+    LD HL,(MR34_RANGE)
+    OR A
+    SBC HL,BC
+    LD (G32_RANGE+4),HL
+    LD HL,(MR34_RANGE+2)
+    LD BC,0
+    SBC HL,BC
+    LD (G32_RANGE+6),HL
+    RET
+destroy54_candidate_compare:
+    PUSH BC
+    PUSH HL
+    CALL glob32_read_byte
+    POP HL
+    POP BC
+    RET C
+    CP (HL)
+    JR NZ,destroy54_candidate_found
+    INC HL
+    DJNZ destroy54_candidate_compare
+    XOR A
+    RET
+destroy54_isa_text:
+    DB "ISA"

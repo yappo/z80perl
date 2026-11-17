@@ -5,13 +5,13 @@ const op=(kind,flags=0)=>({kind,flags});
 const b=(kind,binding=0,flags=0)=>({kind,binding,flags});
 const mark=Object.freeze(op(53)),drop=Object.freeze(op(29)),statement=Object.freeze(op(24));
 const stdout=f=>Buffer.from(f.machine.stdout).toString();
-const edge=(row,offset,target,table=0xEC00)=>`${load(0xEC00+row*4)}\nCALL op32_view\nJP C,failed\nLD DE,${offset}\nADD HL,DE\nEX DE,HL\nLD HL,${table+target*4}\nLD BC,4\nLDIR`;
+const edge=(row,offset,target,table='probe_ops+')=>`${load('probe_ops+'+row*4)}\nCALL op32_view\nJP C,failed\nLD DE,${offset}\nADD HL,DE\nEX DE,HL\nLD HL,${table+target*4}\nLD BC,4\nLDIR`;
 // Prepared OPs exercise the production Z80 kernel and bank-call gate.
 function sortProgram(values,{context=64,outerMark=context===64,input=values.map((_,i)=>constant(i)),prefix=[],body=null,capture=true,finish=null,bindingRows=[{name:'$a',flags:1},{name:'$b',flags:1}],...options}={}){
  const before=[...prefix,...(outerMark?[mark]:[]),mark,...input],enter=before.length,step=enter+1,bodyStart=step+1;
  const block=body===null?[]:[{kind:15,flags:16,operand:42},...body,...(capture?[op(94)]:[]),{kind:16,next:step}],end=bodyStart+block.length;
  const after=finish??(context===64?[op(2,16),drop,statement]:context===16?[drop,statement]:output);
- return program(values,[...before,b(92,0,2|context),{kind:93,next:end},...block,...after],{bindingRows,...options,beforeContext:edge(enter,24,1,0xEB00)+'\n'+(body===null?'':edge(step,8,bodyStart)+'\n')+(options.beforeContext??'')});
+ return program(values,[...before,b(92,0,2|context),{kind:93,next:end},...block,...after],{bindingRows,...options,beforeContext:edge(enter,24,1,'probe_bindings+')+'\n'+(body===null?'':edge(step,8,bodyStart)+'\n')+(options.beforeContext??'')});
 }
 for(const values of [[3,2,1],[1,10,2,-1],['b','aa','a',''],[null,'0',''],[],['x']])test(`default sort follows ASCII string order ${JSON.stringify(values)}`,()=>{
  const f=sortProgram(values);run(f);assert.equal(stdout(f),perl(`my @x=(${values.map(v=>v===null?'undef':JSON.stringify(v)).join(',')});print sort @x;`));
@@ -33,9 +33,9 @@ test('RETURN in a comparator ends the comparison instead of the enclosing progra
  const f=sortProgram([3,1,2],{body:[mark,b(3),b(3,1),op(40),op(31)],capture:false});run(f);assert.equal(stdout(f),perl('print sort {return $a<=>$b} (3,1,2);'));
 });
 for(const control of [0,1,2])test(`loop control ${control} cannot leave a comparator`,()=>{const f=sortProgram([2,1],{body:[op(68,control)],capture:false});run(f,25);});
-test('a nonnumeric comparator result fails without leaking its localized bindings',()=>{const f=sortProgram([2,1,'x'],{input:[constant(0),constant(1)],body:[constant(2)]});run(f,9);});
-for(const namespace of ['VC_NAMESPACE','V32_NAMESPACE'])for(const budget of [0,1,2,3,4,8,16])test(`sort cleans up with ${budget} available ${namespace} identities`,()=>{
- const f=sortProgram([2,1],{body:[b(3),b(3,1),op(40)],before:set(namespace+'+4',budget?0x100000000-budget:0)});run(f,budget===16||budget===8&&namespace==='V32_NAMESPACE'?0:7);if(budget===16||budget===8&&namespace==='V32_NAMESPACE')assert.equal(stdout(f),'12');
+test('a nonnumeric comparator result converts to zero and releases its localized bindings',()=>{const f=sortProgram([2,1,'x'],{input:[constant(0),constant(1)],body:[constant(2)]});run(f);assert.equal(stdout(f),perl('print sort {"x"} (2,1);'));});
+for(const namespace of ['VC_NAMESPACE','V32_NAMESPACE'])for(const budget of [0,1,2,3,4,8,16,64])test(`sort cleans up with ${budget} available ${namespace} identities`,()=>{
+ const f=sortProgram([2,1],{body:[b(3),b(3,1),op(40)],before:set(namespace+'+4',budget?0x100000000-budget:0)});run(f,budget===64||budget===16&&namespace==='VC_NAMESPACE'?0:7);if(budget===64||budget===16&&namespace==='VC_NAMESPACE')assert.equal(stdout(f),'12');
 });
 
 test('sort result aliases the original scalar and restores a mutable comparator binding',()=>{
@@ -66,5 +66,5 @@ test('comparator RETURN unwinds a nested map without returning from the enclosin
 test('an inner default sort restores the outer comparator aliases',()=>{
  // Outer body starts at row 7. The inner sort has no comparison block.
  const body=[mark,constant(2),constant(3),b(92,0,66),{kind:93,next:12},{kind:2,operand:2},drop,b(3),b(3,1),op(40)];
- const f=sortProgram([2,1,'y','x'],{input:[constant(0),constant(1)],body,beforeContext:edge(10,24,1,0xEB00)});run(f);assert.equal(stdout(f),perl('print sort {print sort ("y","x");$a<=>$b} (2,1);'));
+ const f=sortProgram([2,1,'y','x'],{input:[constant(0),constant(1)],body,beforeContext:edge(10,24,1,'probe_bindings+')});run(f);assert.equal(stdout(f),perl('print sort {print sort ("y","x");$a<=>$b} (2,1);'));
 });
