@@ -152,8 +152,17 @@ av32_ensure:
     LD HL,(A32_ID)
     LD DE,(A32_ID+2)
     CALL stack32_is_active
-    JP Z,stack32_direct_get
+    JR Z,av32_ensure_stack
     CALL av32_get_loaded
+    JR av32_ensure_checked
+av32_ensure_stack:
+    ; stack32_direct_get ends in RET (and its absent path through
+    ; av32_absent RETs as well), so it must be called, not jumped to:
+    ; control has to come back for the shared error/absence check below,
+    ; exactly as it did when this code called av32_get. A tail jump here
+    ; returned an absent stack slot as ID 0 without creating the element.
+    CALL stack32_direct_get
+av32_ensure_checked:
     RET C
     LD A,H
     OR L
