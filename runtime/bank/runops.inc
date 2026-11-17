@@ -5,6 +5,9 @@
 ; A copied OP survives helpers remapping OP/value windows. Four owned operand
 ; slots are cleared after each handler and on failure, independently of SP.
 X32_EVALUATING EQU 0xC018
+; Unlike EVALUATING (also used by destruction), this denotes an optional
+; compiler evaluation whose diagnostics must abandon the fold silently.
+X56_FOLDING EQU 0xC019
 exec32_run:
     ; Public boundary: save stack window and active state. The inner runtime
     ; restores C before this wrapper restores window 8 and the previous flag.

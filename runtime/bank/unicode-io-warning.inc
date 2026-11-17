@@ -98,10 +98,16 @@ io52_warning_restore:
     LDIR
     LD A,(HK32_RETURNING)
     OR A
-    JP Z,io52_warning_drop
+    JP Z,io56_warning_abandon
+    LD A,(HK32_RESUME_KIND)
+    CP 1
+    JP NZ,io56_warning_abandon
 io52_warning_no_restore:
     XOR A
     RET
+io56_warning_abandon:
+    XOR A
+    LD (WP52_PHASE),A
 io52_warning_drop:
     LD HL,WP52_PV
     JP sv32_clear_owner
@@ -116,6 +122,15 @@ io52_wide_text:
     DB "Wide character in print",0
 ; After the resumed IO has been restored, consume the owned snapshot once.
 io52_print_resume_value:
+    LD A,(WP52_PHASE)
+    BIT 7,A
+    JR Z,io56_resume_raw
+    CALL unicode56_print_resume
+    JP C,io46_boolean_result
+    OR A
+    RET NZ
+    JR io56_resume_advance
+io56_resume_raw:
     LD HL,(WP52_PV)
     LD DE,(WP52_PV+2)
     LD A,H
@@ -130,6 +145,7 @@ io52_print_resume_value:
     LD (WP52_PV+2),BC
     CALL io47_print_pv_bytes
     JP C,io46_boolean_result
+io56_resume_advance:
     LD A,(WP52_PHASE)
     CP 1
     JP Z,io52_after_separator

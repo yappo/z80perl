@@ -338,6 +338,8 @@ run32_length:
     RET C
     CALL scalar32_capture
     RET C
+    CALL unicode56_length_begin
+    RET C
     LD A,(S32_CACHE)
     OR A
     JR NZ,run32_length_defined
@@ -351,16 +353,32 @@ run32_length_defined:
     RET C
     LD (X32_RESULT),HL
     LD (X32_RESULT+2),DE
-    CALL unicode51_runtime_length
+    CALL unicode56_length
     RET C
+    LD A,(U56_LENGTH_BAD)
+    LD (UL56_BAD),A
+    LD (UL56_COUNT),HL
+    LD (UL56_COUNT+2),DE
     PUSH DE
     PUSH HL
     LD HL,X32_RESULT
-    CALL run32_clear_owner
+    LD DE,UL56_SNAPSHOT
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (X32_RESULT),HL
+    LD (X32_RESULT+2),HL
     POP HL
     POP DE
+    CALL run39_count
     RET C
-    JP run39_count
+    LD A,(UL56_NATIVE)
+    OR A
+    JR Z,unicode56_length_ready
+    XOR A
+    RET
+unicode56_length_ready:
+    JP unicode56_length_warning
 run32_string_compare:
     CALL warning41_numeric_pair
     RET C

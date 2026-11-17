@@ -568,6 +568,7 @@ package32_save_namespace:
     LD HL,(M32_GLOBAL)
     LD DE,(M32_GLOBAL+2)
     CALL hv32_ensure
+    CALL NC,warning56_once_registered
     PUSH AF
     POP BC
     LD (PG32_ERROR),BC

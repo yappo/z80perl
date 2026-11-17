@@ -6,7 +6,9 @@ WC41_BYTE EQU 0xEFCF
 WC41_POLICY EQU 0xEFD0
 warning41_enabled:
     LD (WC41_BIT),A
-    XOR A
+    ; op.c:fold_constants evaluates with effective $^W=1. An explicit
+    ; lexical warning mask still takes precedence over this default.
+    LD A,(X56_FOLDING)
     LD (WC41_POLICY),A
     JR warning41_location_mask
 warning41_enabled_d:

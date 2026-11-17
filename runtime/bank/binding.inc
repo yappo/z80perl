@@ -4,6 +4,8 @@
 ; flags bit0=global, bits1/2=array/hash, bit4=our alias. Alias+28 borrows
 ; a global binding in the same unit; +24 is compiler visibility. Only the
 ; target appears in runtime OPs. Runtime creation is separate.
+; +25 marks a global created solely for strict-error recovery. It must not
+; cause a later occurrence to be diagnosed as an existing unimported name.
 ; new(DE:HL unit; B32_NAME/SCOPE/FUNCTION/FLAGS) returns a borrowed binding ID.
 B32_NAMESPACE EQU 0xE560
 B32_UNIT EQU 0xE570

@@ -248,6 +248,23 @@ symbol32_global_fallback:
 symbol40_unqualified_global:
     CALL hints40_check_vars
     JP C,symbol32_failed
+    LD A,(CC56_STRICT_RECOVERY)
+    OR A
+    JR Z,symbol32_qualified
+    CALL symbol32_qualified
+    RET C
+    PUSH DE
+    PUSH HL
+    CALL binding32_view
+    JR C,symbol56_recovery_return
+    LD DE,25
+    ADD HL,DE
+    LD (HL),1
+    XOR A
+symbol56_recovery_return:
+    POP HL
+    POP DE
+    RET
 symbol32_qualified:
     LD A,1
 symbol32_qualified_mode:
@@ -295,6 +312,8 @@ symbol32_our:
     RET C
     LD (NS32_OUR_TARGET),HL
     LD (NS32_OUR_TARGET+2),DE
+    CALL warning56_once_our
+    RET C
     LD HL,(NS32_OUR_RAW)
     LD DE,(NS32_OUR_RAW+2)
     LD A,(NS32_OUR_SIGIL)
@@ -373,6 +392,8 @@ symbol32_lexical_allowed:
     LD (CC32_SCOPE),HL
     LD (CC32_SCOPE_SERIAL),HL
 symbol32_scope_ready:
+    CALL warning56_shadow
+    JP C,symbol32_failed
     LD HL,CC32_SCOPE
     LD DE,B32_SCOPE
     LD BC,4

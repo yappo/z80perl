@@ -35,6 +35,7 @@
     "test:m47": "npm run build:web && node --test tests/bank-m47/*.test.mjs",
     "test:m46": "npm run build:web && node --test tests/bank-m46/*.test.mjs",
     "test:m53": "npm run build:bank && node --test tests/bank-m53/*.test.mjs",
+    "test:m56": "npm run build:web && node --test tests/bank-m56/*.test.mjs",
     "check:m53": "npm run build:bank && node tools/m53/check-example.mjs",
     "test:legacy": "npm run test:dependencies && npm run test:m21 && npm run test:bank-b0 && npm run test:bank && npm run test:bank-b6",
     "test:current": "npm run build:web && node tools/m54/test.mjs smoke",

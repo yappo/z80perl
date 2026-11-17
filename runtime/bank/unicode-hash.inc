@@ -246,7 +246,7 @@ unicode51_key_update_failed:
 ; Print's indirect handle must be followed by a term. Word operators are
 ; operators here, not the first word of an output expression.
 U51_WORDOP_TEXT EQU 0xE9D0
-U51_WORDOP_LENGTH EQU 0xE9D4
+U51_WORDOP_LENGTH EQU 0xE9D8
 U51_WORDOP_MARK EQU 0xE9E0
 unicode51_print_word:
     LD HL,CC32_POSITION
@@ -264,7 +264,7 @@ unicode51_print_scan:
     JR NC,unicode51_print_scan_done
     PUSH AF
     LD A,(U51_WORDOP_LENGTH)
-    CP 4
+    CP 8
     JR NC,unicode51_print_long
     LD E,A
     LD D,0
@@ -335,4 +335,5 @@ unicode51_print_restore:
     OR A
     RET
 unicode51_print_operators:
-    DB 2,"eq",2,"ne",2,"lt",2,"le",2,"gt",2,"ge",3,"cmp",1,"x",3,"and",2,"or",3,"xor",0
+    DB 2,"eq",2,"ne",2,"lt",2,"le",2,"gt",2,"ge",3,"cmp",1,"x",3,"and",2,"or",3,"xor"
+    DB 2,"if",6,"unless",5,"while",5,"until",3,"for",7,"foreach",0

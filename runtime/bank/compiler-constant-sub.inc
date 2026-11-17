@@ -165,6 +165,7 @@ fold32_visible_cached:
     ; No visible definition: discard the extended prototype-presence flags too.
     ; Otherwise a preceding definition can constrain an unknown/forward call.
     LD (FN32_CACHE+62),A
+    LD (FN32_CACHE+63),A
     RET
 
 ; Recognize ENTER, (CONST DISCARD)+, LEAVE before tail context conversion.
@@ -288,9 +289,15 @@ fold32_warn_definition_ready:
     LD DE,CC32_SUB_OLD_CONSTANT
     LD BC,4
     LDIR
+    LD BC,P56_OLD
+    CALL prototype56_descriptor
+    RET C
     LD HL,(CC32_SUB_ID)
     LD DE,(CC32_SUB_ID+2)
     CALL function32_read
+    RET C
+    LD BC,P56_NEW
+    CALL prototype56_descriptor
     RET C
     LD A,(FN32_CACHE+24)
     LD (CC32_SUB_FLAGS),A
@@ -316,11 +323,9 @@ fold32_warn_name_ready:
     LDIR
     LD A,0xF1
     LD (S32_PORT),A
-    LD A,(CC32_SUB_OLD_FLAGS)
-    LD B,A
-    LD A,(CC32_SUB_FLAGS)
-    XOR B
-    AND 34
+    CALL prototype56_compare
+    RET C
+    OR A
     JR Z,fold32_warn_constant
     LD A,70
     LD B,1
@@ -342,10 +347,8 @@ fold32_warn_name_ready:
     CALL fold32_text
     CALL fold36_print_prototype_name
     RET C
-    LD A,(CC32_SUB_FLAGS)
-    LD B,A
-    LD A,(CC32_SUB_OLD_FLAGS)
-    CALL prototype42_mismatch_tail
+    CALL prototype56_tail
+    RET C
     LD HL,(CC32_SUB_BODY+4)
     LD DE,(CC32_SUB_BODY+6)
     CALL op32_view

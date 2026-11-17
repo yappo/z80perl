@@ -1,9 +1,14 @@
-; PV +20 owns an optional 24-byte buffer: original PV range[12], packed
-; number[9], parse-valid byte, reserved[2]. The cache buffer owns one reference
+; PV +20 owns an optional 32-byte buffer: original PV range[12], packed
+; number[9], parse-valid byte (255 absent), length-valid/reserved[2], character
+; count[4], and the SV ID which owns that count[4]. Numeric data may be shared
+; by clones; UTF8 length magic belongs to one scalar. The cache owns a reference
 ; to the original byte buffer, forcing existing copy-on-write paths to preserve
 ; its bytes. Cloned PVs may share a cache; offsets/length are checked on lookup.
 ; Class (+24) and regex position (+28) remain independent. No Perl callbacks.
 NC39_CACHE EQU 0xF070
+NC56_BYTES EQU 0xF074
+NC56_MODE EQU 0xF094
+NC56_LENGTH EQU 0xF098
 
 nc39_get:
     IN A,(0x9A)
@@ -14,6 +19,9 @@ nc39_get:
     CALL nc39_lookup
     JR nc39_restore
 nc39_put:
+    XOR A
+    LD (NC56_MODE),A
+nc56_put:
     IN A,(0x9A)
     LD L,A
     IN A,(0x9B)
@@ -32,6 +40,26 @@ nc39_restore:
     POP AF
     RET
 nc39_lookup:
+    CALL nc56_range_lookup
+    RET C
+    OR A
+    RET Z
+    PUSH HL
+    LD DE,9
+    ADD HL,DE
+    LD A,(HL)
+    POP HL
+    CP 255
+    JR Z,nc39_miss
+    LD DE,N39_R
+    LD BC,9
+    LDIR
+    LD A,(HL)
+    LD (N39_PARSE_VALID),A
+    LD A,1
+    OR A
+    RET
+nc56_range_lookup:
     ; Both operands may name the same SV. Converting the right operand can
     ; publish a cache after the left header was captured; refresh its owner.
     LD HL,(S32_ID)
@@ -63,11 +91,6 @@ nc39_match:
     INC HL
     INC DE
     DJNZ nc39_match
-    LD DE,N39_R
-    LD BC,9
-    LDIR
-    LD A,(HL)
-    LD (N39_PARSE_VALID),A
     LD A,1
     OR A
     RET
@@ -89,6 +112,8 @@ nc39_view:
 ; Cache allocation is optional. An allocation failure must not turn a
 ; successfully converted Perl value into a language error.
 nc39_create:
+    CALL nc56_prepare
+    RET C
     LD HL,(S32_CACHE+20)
     LD DE,(S32_CACHE+22)
     LD A,H
@@ -118,7 +143,7 @@ nc39_allocate:
     LD HL,0
     LD (S32_CACHE+20),HL
     LD (S32_CACHE+22),HL
-    LD HL,24
+    LD HL,32
     LD DE,0
     CALL buf_new
     JR C,nc39_optional
@@ -133,19 +158,9 @@ nc39_allocate:
     CALL nc39_view
     JR C,nc39_owned_failed
     EX DE,HL
-    LD HL,S32_CACHE+8
-    LD BC,12
+    LD HL,NC56_BYTES
+    LD BC,32
     LDIR
-    LD HL,N39_R
-    LD BC,9
-    LDIR
-    LD A,(N39_PARSE_VALID)
-    LD (DE),A
-    INC DE
-    XOR A
-    LD (DE),A
-    INC DE
-    LD (DE),A
     LD HL,(S32_ID)
     LD DE,(S32_ID+2)
     CALL sv32_view
@@ -191,6 +206,90 @@ nc39_optional:
 nc39_optional_clear:
     XOR A
     RET
+
+; Preserve the other kind of cache when replacing this SV's cache buffer.
+; Always detach/allocate: mutating a cache shared with a clone would discard
+; the original scalar's UTF8 magic or give a copy its warning history.
+nc56_prepare:
+    CALL nc56_range_lookup
+    RET C
+    OR A
+    JR Z,nc56_prepare_empty
+    LD DE,-12
+    ADD HL,DE
+    LD DE,NC56_BYTES
+    LD BC,32
+    LDIR
+    JR nc56_prepare_value
+nc56_prepare_empty:
+    LD HL,NC56_BYTES
+    LD DE,NC56_BYTES+1
+    LD BC,31
+    LD (HL),0
+    LDIR
+    LD A,255
+    LD (NC56_BYTES+21),A
+nc56_prepare_value:
+    LD HL,S32_CACHE+8
+    LD DE,NC56_BYTES
+    LD BC,12
+    LDIR
+    LD A,(NC56_MODE)
+    OR A
+    JR NZ,nc56_prepare_length
+    LD HL,N39_R
+    LD DE,NC56_BYTES+12
+    LD BC,9
+    LDIR
+    LD A,(N39_PARSE_VALID)
+    LD (NC56_BYTES+21),A
+    XOR A
+    RET
+nc56_prepare_length:
+    LD A,1
+    LD (NC56_BYTES+22),A
+    LD HL,NC56_LENGTH
+    LD DE,NC56_BYTES+24
+    LD BC,4
+    LDIR
+    LD HL,S32_ID
+    LD BC,4
+    LDIR
+    XOR A
+    RET
+; S32_ID/CACHE already captured the original scalar. Return A=1 and count
+; DE:HL on a cache hit; a different clone ID deliberately misses.
+nc56_length_get:
+    CALL nc56_range_lookup
+    RET C
+    OR A
+    RET Z
+    LD DE,10
+    ADD HL,DE
+    LD A,(HL)
+    OR A
+    RET Z
+    LD DE,6
+    ADD HL,DE
+    LD DE,S32_ID
+    LD B,4
+nc56_owner_match:
+    LD A,(DE)
+    CP (HL)
+    JP NZ,nc39_miss
+    INC HL
+    INC DE
+    DJNZ nc56_owner_match
+    LD DE,-8
+    ADD HL,DE
+    CALL named32_read_id
+    LD A,1
+    OR A
+    RET
+nc56_length_put:
+    LD A,1
+    LD (NC56_MODE),A
+    JP nc56_put
 
 ; Borrowed cache ID -> drop one owner. Only the last cache-buffer owner
 ; releases the retained original buffer. Ordinary BF IDs never use this entry.

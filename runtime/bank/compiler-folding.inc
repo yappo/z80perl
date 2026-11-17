@@ -281,6 +281,7 @@ fold32_context_ready:
     LD (X32_NEXT+2),DE
     LD A,1
     LD (X32_EVALUATING),A
+    LD (X56_FOLDING),A
     LD (X32_NAMED_BOOT),A
     XOR A
 fold32_restore:

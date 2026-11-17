@@ -148,8 +148,11 @@ MM_E_STRICT_VARS EQU 50
 MM_E_STRICT_SUBS EQU 51
 CC40_ERROR_NAME EQU 0xCD74
 CC40_ERROR_SIGIL EQU 0xCD78
+CC56_STRICT_RECOVERY EQU 0xC9C5
 ; Only reached after visible lexical/our lookup failed.
 hints40_check_vars:
+    XOR A
+    LD (CC56_STRICT_RECOVERY),A
     LD A,(CC32_HINTS+1)
     AND 4
     RET Z
@@ -195,9 +198,13 @@ hints40_var_error:
 hints40_var_sigil:
     LD A,B
     LD (CC40_ERROR_SIGIL),A
+    LD A,(CC40_PRESENT)
+    XOR 1
+    LD (CC56_STRICT_RECOVERY),A
     LD A,MM_E_STRICT_VARS
-    SCF
-    RET
+    ; Continue building a non-executable unit so every undeclared name can
+    ; be diagnosed. compiler32_step rejects the accumulated errors at accept.
+    JP prototype42_record_error
 hints40_bareword:
     LD A,(CC32_HINTS+1)
     AND 2
@@ -551,6 +558,13 @@ hints40_import_mask:
     JR hints40_import_mask
 hints40_import_mask_ready:
     AND (HL)
+    RET NZ
+    CALL hints56_synthetic_global
+    RET C
+    OR A
+    JR Z,hints40_no_declaration
+    XOR A
+    LD (CC40_PRESENT),A
     RET
 hints40_not_imported:
     ; A declared global can already exist in the compiler before runtime.
@@ -561,10 +575,31 @@ hints40_not_imported:
     OR D
     OR E
     JR Z,hints40_no_declaration
+    CALL binding32_view
+    RET C
+    LD DE,25
+    ADD HL,DE
+    LD A,(HL)
+    OR A
+    JR NZ,hints40_no_declaration
     LD A,1
     LD (CC40_PRESENT),A
 hints40_no_declaration:
     XOR A
+    RET
+
+hints56_synthetic_global:
+    ; Unqualified lexical lookup does not find the canonical global name.
+    ; Resolve it explicitly (mode 2 bypasses strict checking) before reading
+    ; its compiler-only recovery mark. This path is already an error path.
+    CALL symbol32_qualified
+    RET C
+    CALL binding32_view
+    RET C
+    LD DE,25
+    ADD HL,DE
+    LD A,(HL)
+    OR A
     RET
 
 prototype42_capture_name:

@@ -21,6 +21,10 @@ run32_substr:
     JP C,run32_join_arguments
     CP 5
     JP NC,run32_join_arguments
+    CALL warning41_numeric_pair
+    RET C
+    OR A
+    RET NZ
     CALL run32_fixed_range
     RET C
     XOR A

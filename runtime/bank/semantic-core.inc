@@ -355,6 +355,8 @@ semantic32_binary_flags:
 semantic32_sequence:
     CALL semantic32_first
     RET C
+    CALL warning56_statement
+    RET C
     LD HL,1
     CALL semantic32_right
     RET C
@@ -406,13 +408,19 @@ semantic32_program:
     RET C
     LD A,(CC32_MODULE)
     OR A
-    JR Z,semantic32_program_ready
+    JR NZ,semantic56_module_result
+    CALL warning56_statement
+    RET C
+    JR semantic32_program_ready
+semantic56_module_result:
     LD HL,(CC32_SEM+24)
     LD DE,(CC32_SEM+26)
     LD A,8
     CALL context32_set
     RET C
 semantic32_program_ready:
+    CALL warning56_once_finish
+    RET C
     CALL module51_compile
     RET C
     LD HL,(CC32_UNIT_ID)

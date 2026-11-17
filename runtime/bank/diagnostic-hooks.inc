@@ -308,6 +308,10 @@ hook32_last:
     RET C
     CALL warning42_restore
     RET C
+    CALL pack56_restore_hook
+    RET C
+    CALL unicode56_length_restore
+    RET C
     LD HL,HK32_ROW
     LD DE,HK32_VALUE
     LD BC,4
@@ -380,6 +384,10 @@ hook32_restore_op:
     RET
 hook32_warn_return:
     LD A,(HK32_ROW+11)
+    CP 12
+    JP Z,unicode56_length_resume
+    CP 11
+    JP Z,pack56_hook_resume
     CP 10
     JP Z,warning41_print_hook_resume
     CP 9
@@ -407,6 +415,10 @@ hook32_warn_return:
     OR A
     RET
 hook32_destroy:
+    CALL unicode56_length_drop
+    RET C
+    CALL pack56_drop
+    RET C
     CALL io52_warning_drop
     RET C
     CALL io47_print_drop

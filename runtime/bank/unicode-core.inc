@@ -87,6 +87,14 @@ core51_push_args:
     JP C,core51_failed
     JR core51_push_args
 core51_execute:
+    XOR A
+    LD (UL56_NATIVE),A
+    LD A,(UN34_NATIVE)
+    CP 21
+    JR NZ,core56_execute_ready
+    LD A,1
+    LD (UL56_NATIVE),A
+core56_execute_ready:
     LD HL,UN34_COUNT
     LD DE,X32_OP+16
     LD BC,4
@@ -103,7 +111,14 @@ core51_execute:
     CALL core51_restore
     LD HL,(UN34_RESULT)
     LD DE,(UN34_RESULT+2)
-    JP universal34_result
+    LD A,(UL56_NATIVE)
+    OR A
+    JP Z,universal34_result
+    XOR A
+    LD (UL56_NATIVE),A
+    CALL universal34_result
+    RET C
+    JP unicode56_length_warning
 core51_dispatch:
     LD A,(UN34_NATIVE)
     CP 19
@@ -128,6 +143,8 @@ core51_restore:
     RET
 core51_failed:
     LD (C51_CORE_ERROR),A
+    XOR A
+    LD (UL56_NATIVE),A
     CALL core51_restore
     LD A,(C51_CORE_ERROR)
     JP universal34_failed

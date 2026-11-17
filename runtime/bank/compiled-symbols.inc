@@ -12,7 +12,9 @@ code42_compile_binding:
     LD DE,H32_KEY
     LD BC,4
     LDIR
-    JP code42_compile_gv
+    CALL code42_compile_gv
+    RET C
+    JP warning56_once_use
 code42_compile_call:
     CALL code42_call_location
     RET C

@@ -49,6 +49,29 @@ prototype42_error_row:
     LD DE,VC_ITEM+20
     LD BC,4
     LDIR
+    LD A,(VC_ITEM)
+    CP MM_E_STRICT_VARS
+    JR NZ,compiler56_error_append
+    ; Strict rows borrow the token PV, not a function-name BUF. Both are
+    ; retained by the compilation unit until all diagnostics are rendered.
+    LD HL,CC40_ERROR_NAME
+    LD DE,VC_ITEM+4
+    LD BC,4
+    LDIR
+    LD A,(CC40_ERROR_SIGIL)
+    LD (VC_ITEM+1),A
+    LD A,(CC40_PRESENT)
+    LD (VC_ITEM+2),A
+    LD HL,(CC32_SEM+16)
+    LD DE,(CC32_SEM+18)
+    CALL location32_view
+    RET C
+    LD DE,4
+    ADD HL,DE
+    LD DE,VC_ITEM+8
+    LD BC,4
+    LDIR
+compiler56_error_append:
     LD HL,(CC42_ERRORS)
     LD DE,(CC42_ERRORS+2)
     JP vec_append
@@ -154,6 +177,8 @@ prototype42_save_row:
     LD IY,0
     ADD IY,SP
     LD A,(IY+0)
+    CP MM_E_STRICT_VARS
+    JP Z,compiler56_strict_row
     LD HL,prototype42_few_text
     CP 57
     JR Z,prototype42_list_prefix
@@ -296,3 +321,27 @@ prototype42_near_text:
     DB ', near "',0
 prototype42_near_end:
     DB '"',10,0
+
+compiler56_strict_row:
+    LD (M32_ERROR),A
+    ; The complete list emits the compilation footer once, after all rows.
+    LD A,1
+    LD (M32_FLAGS),A
+    LD A,(IY+1)
+    LD (M32_FUNCTION_QUALIFIED),A
+    LD A,(IY+2)
+    LD (HH40_COPY_WATCH),A
+    LD L,(IY+4)
+    LD H,(IY+5)
+    LD E,(IY+6)
+    LD D,(IY+7)
+    LD (M32_FUNCTION_NAME),HL
+    LD (M32_FUNCTION_NAME+2),DE
+    LD L,(IY+8)
+    LD H,(IY+9)
+    LD E,(IY+10)
+    LD D,(IY+11)
+    LD (M32_LINE),HL
+    LD (M32_LINE+2),DE
+    CALL hints40_diagnostic
+    JP prototype42_row_return

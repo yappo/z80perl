@@ -91,6 +91,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   sv(u32(b,56),`unit ${id} range state`);
   sv(u32(b,60),`unit ${id} anonymous prototypes`);
   sv(u32(b,68),`unit ${id} compiled symbols`);
+  if(symbols.PROTOTYPE56_STORE!==undefined)sv(u32(b,76),`unit ${id} prototypes`);
   sv(u32(b,12),`unit ${id} constant pool`);buf(u32(b,24),`unit ${id} source`);buf(u32(b,28),`unit ${id} name`);
   for(const [offset,space] of [[4,'O32'],[8,'T32'],[16,'B32'],[20,'FN32']])for(const slot of vector(u32(b,offset))){const child=u32(slot);if(child&&!all.get(space).has(child))problems.push(`unit ${id} holds missing ${space} ${child}`);}
  }
@@ -130,7 +131,7 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
  for(const id of numericCaches){
   if(!all.get('BF').has(id))continue;
   const bytes=view.buffer(id);
-  if(bytes.length!==24){problems.push(`Numeric cache ${id} has invalid size`);continue;}
+  if(bytes.length!==32){problems.push(`Scalar cache ${id} has invalid size`);continue;}
   buf(u32(bytes),`numeric cache ${id} original bytes`);
  }
  let evalFrames=0;
@@ -146,10 +147,11 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   for(const at of [4,0x80,0x84,0x194,0x198,0x1a0,0x280])sv(u32(s,at),`execution ${id} field ${at}`);
   if(symbols.X32_LOCALS!==undefined)for(const row of vector(u32(s,symbols.X32_LOCALS-0xc000))){buf(u32(row),`execution ${id} saved local name`);sv(u32(row,4),`execution ${id} saved local value`);sv(u32(row,8),`execution ${id} saved local container`);if(symbols.CC41_WARNING!==undefined&&[129,132].includes(row[20]))sv(u32(row,24),`execution ${id} saved local warnings`);}
   if(symbols.HK32_FRAMES!==undefined){
-   for(const row of vector(u32(s,symbols.HK32_FRAMES-0xc000))){sv(u32(row),`execution ${id} suspended diagnostic`);if(row[11]===10)sv(u32(row,28),`execution ${id} suspended Unicode print value`);if([3,10].includes(row[11]))sv(u32(row,24),`execution ${id} suspended print IO`);if(row[11]===5)buf(u32(row,20),`execution ${id} suspended list assignment`);if(row[11]===7)sv(u32(row,20),`execution ${id} suspended ARGV read`);if(row[11]===2&&row[17])sv(u32(row,20),`execution ${id} converting scalar`);}
+   for(const row of vector(u32(s,symbols.HK32_FRAMES-0xc000))){sv(u32(row),`execution ${id} suspended diagnostic`);if(row[11]===12){sv(u32(row,12),`execution ${id} length source`);sv(u32(row,16),`execution ${id} length snapshot`);}if(row[11]===11)sv(u32(row,20),`execution ${id} suspended pack`);if(row[11]===10)sv(u32(row,28),`execution ${id} suspended Unicode print value`);if([3,10].includes(row[11]))sv(u32(row,24),`execution ${id} suspended print IO`);if(row[11]===5)buf(u32(row,20),`execution ${id} suspended list assignment`);if(row[11]===7)sv(u32(row,20),`execution ${id} suspended ARGV read`);if(row[11]===2&&row[17])sv(u32(row,20),`execution ${id} converting scalar`);}
    if(symbols.AZ42_SAVED!==undefined)buf(u32(s,symbols.AZ42_SAVED-0xc000),`execution ${id} list assignment before hook`);
    if(symbols.WN42_TARGET!==undefined)sv(u32(s,symbols.WN42_TARGET-0xc000),`execution ${id} converting scalar after hook`);
-   for(const name of ['HK32_VALUE','HK32_CODE','HK32_KEY','WP47_IO','WP52_PV'])sv(u32(s,symbols[name]-0xc000),`execution ${id} ${name}`);
+   if(symbols.PW56_FRAME!==undefined){for(const name of ['PW56_FRAME','PW56_VALUE'])sv(u32(s,symbols[name]-0xc000),`execution ${id} ${name}`);buf(u32(s,symbols.PW56_BUFFER-0xc000),`execution ${id} pack snapshot buffer`);}
+   for(const name of ['HK32_VALUE','HK32_CODE','HK32_KEY','WP47_IO','WP52_PV','UL56_SOURCE','UL56_SNAPSHOT'])sv(u32(s,symbols[name]-0xc000),`execution ${id} ${name}`);
   }
   const calls=vector(u32(s,0x190)),evalCount=calls.filter(frame=>(frame[60]===1||frame[60]===2)).length;evalFrames+=evalCount;
   if(symbols.X32_EVAL_COUNT!==undefined&&u32(s,symbols.X32_EVAL_COUNT-0xc000)!==evalCount)problems.push(`execution ${id} eval count disagrees with its frames`);

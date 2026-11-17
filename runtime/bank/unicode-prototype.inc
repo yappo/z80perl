@@ -1,6 +1,7 @@
 ; Scalar/optional/default/slurpy prototypes needed by unchanged bytes.pm.
 ; Function +54/+60 hold u16 min/max, +62 flags (default1, slurpy2, present4).
-; The prototype token is only needed while compiling; it owns no runtime data.
+; The original token is retained in the unit constant pool and indexed from
+; unit+76 for diagnostics. Min/max remain the fast call checking path.
 P51_MIN EQU 0xEA00
 P51_MAX EQU 0xEA02
 P51_PROTO_FLAGS EQU 0xEA04
@@ -49,14 +50,6 @@ prototype51_lex_next:
     JP C,source32_lexical_error
     CP 41
     JR Z,prototype51_lex_done
-    CP 32
-    JR Z,prototype51_lex_next
-    CP 9
-    JR Z,prototype51_lex_next
-    CP 10
-    JR Z,prototype51_lex_next
-    CP 13
-    JR Z,prototype51_lex_next
     CALL lexer32_append
     RET C
     JR prototype51_lex_next
@@ -91,6 +84,7 @@ semantic32_51_prototype:
     LD (P51_MAX),HL
     XOR A
     LD (P51_OPTIONAL),A
+    LD (P56_TEXT_LENGTH),HL
     LD A,4
     LD (P51_PROTO_FLAGS),A
 prototype51_scan:
@@ -98,6 +92,12 @@ prototype51_scan:
     RET C
     OR A
     JR Z,prototype51_store
+    LD A,(U50_VALUE)
+    CALL prototype56_space
+    JR Z,prototype51_scan
+    LD HL,(P56_TEXT_LENGTH)
+    INC HL
+    LD (P56_TEXT_LENGTH),HL
     LD A,(P51_PROTO_FLAGS)
     AND 3
     JP NZ,prototype51_unsupported
@@ -164,7 +164,7 @@ prototype51_store:
     LD A,D
     OR E
     JR NZ,prototype51_not_empty
-    LD DE,(U51_RANGE+8)
+    LD DE,(P56_TEXT_LENGTH)
     LD A,D
     OR E
     JR NZ,prototype51_flags_ready
@@ -177,7 +177,7 @@ prototype51_not_empty:
     JR NZ,prototype51_flags_ready
     ; toke.c recognizes a unary prototype only when a single scalar
     ; marker remains after an optional leading ';'. '$;' is a list op.
-    LD DE,(U51_RANGE+8)
+    LD DE,(P56_TEXT_LENGTH)
     DEC DE
     LD A,D
     OR E
@@ -207,8 +207,7 @@ prototype51_flags_ready:
     LD HL,P51_MAX
     LD BC,3
     LDIR
-    XOR A
-    RET
+    JP prototype56_store
 
 prototype51_arguments:
     LD HL,FN32_CACHE+54

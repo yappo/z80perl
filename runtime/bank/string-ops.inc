@@ -16,6 +16,10 @@ X32_JOIN_SEPARATOR EQU 0xC142
 X32_JOIN_ERROR EQU 0xC143
 
 run32_interpolate:
+    CALL warning41_numeric_pair
+    RET C
+    OR A
+    RET NZ
     CALL run32_fixed_range
     RET C
     LD HL,X32_START

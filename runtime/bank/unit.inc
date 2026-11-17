@@ -8,7 +8,8 @@
 ; source-name-buffer28, entry-OP32, root-OP36, flags40,
 ; last-completed-function44 (borrowed), pad-layout48, stash-registry SV52,
 ; range-state pad SV56, main anonymous-prototype pad SV60,
-; non-CV owner count64, static-symbol AV68; remainder reserved.
+; non-CV owner count64, static-symbol AV68, module_true flag72:u8,
+; owned prototype-text AV76; remainder reserved.
 ; OP32 follows the B0 layout, except +28 is the unit's owning vector slot.
 ; Location32: unit ID, line, byte position, byte column, hints (all u32),
 ; warning state20, hint hash24, version u16 at28, and owned call package32.
@@ -243,6 +244,8 @@ unit32_count_store:
     JP unit32_destroy
 
 unit32_destroy:
+    CALL prototype56_drop_unit
+    RET C
     LD HL,(U32_DROP_CACHE+4)
     LD DE,(U32_DROP_CACHE+6)
     XOR A

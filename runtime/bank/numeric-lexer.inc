@@ -231,6 +231,8 @@ lexer39_parsed:
 lexer39_publish:
     CALL lexer39_overflow_warning
     JP C,parser32_failed
+    CALL lexer56_portable_warning
+    JP C,parser32_failed
     CALL source32_peek
     JR C,lexer39_emit
     CP 120
@@ -258,8 +260,11 @@ lexer39_overflow_warning:
     LD A,(BL32_BASE)
     CP 10
     RET Z
+    XOR A
+    LD (NL56_WARNING_KIND),A
     LD A,30
     LD B,1
+lexer56_number_warning:
     CALL warning41_compile_enabled
     RET C
     LD HL,(CC32_TOKEN_LOCATION)
@@ -276,6 +281,9 @@ lexer39_overflow_warning:
     LD DE,CC41_SAVED_SEM
     LD BC,28
     LDIR
+    LD A,(NL56_WARNING_KIND)
+    OR A
+    JR NZ,lexer56_portable_text
     LD HL,lexer39_overflow_prefix
     CALL lexer39_warning_text
     LD A,(BL32_BASE)
@@ -288,6 +296,7 @@ lexer39_overflow_warning:
     LD HL,lexer39_octal_name
 lexer39_overflow_name:
     CALL lexer39_warning_text
+lexer56_warning_location:
     LD HL,(CC32_TOKEN_LOCATION)
     LD DE,(CC32_TOKEN_LOCATION+2)
     CALL fold32_warning_location
@@ -304,6 +313,48 @@ lexer39_overflow_name:
     LDIR
     XOR A
     RET
+NL56_WARNING_KIND EQU 0xC56D
+lexer56_portable_warning:
+    LD A,(BL32_BASE)
+    CP 10
+    RET Z
+    LD A,(NL39_FLAGS)
+    OR A
+    RET NZ
+    LD A,(NL39_OVERFLOW)
+    LD B,A
+    LD A,(N39_R+4)
+    OR B
+    LD HL,N39_R+5
+    OR (HL)
+    INC HL
+    OR (HL)
+    INC HL
+    OR (HL)
+    RET Z
+    LD A,1
+    LD (NL56_WARNING_KIND),A
+    LD A,34
+    LD B,0
+    JP lexer56_number_warning
+lexer56_portable_text:
+    LD A,(BL32_BASE)
+    LD HL,lexer56_portable_hex
+    CP 16
+    JR Z,lexer56_portable_emit
+    LD HL,lexer56_portable_binary
+    CP 2
+    JR Z,lexer56_portable_emit
+    LD HL,lexer56_portable_octal
+lexer56_portable_emit:
+    CALL lexer39_warning_text
+    JR lexer56_warning_location
+lexer56_portable_hex:
+    DB 'Hexadecimal number > 0xffffffff non-portable',0
+lexer56_portable_binary:
+    DB 'Binary number > 0b11111111111111111111111111111111 non-portable',0
+lexer56_portable_octal:
+    DB 'Octal number > 037777777777 non-portable',0
 CC41_SAVED_NUMBER EQU 0xC9DC
 lexer39_overflow_prefix:
     DB "Integer overflow in ",0

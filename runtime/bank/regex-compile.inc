@@ -953,7 +953,9 @@ regex36_class_done:
     LD DE,R36_NODE+4
     LD BC,4
     LDIR
-    JP regex36_emit
+    CALL regex36_emit
+    RET C
+    JP regex56_class_alternatives
 R36_HEX_VALUE EQU 0xC030
 R36_HEX_BRACE EQU 0xC031
 R36_HEX_COUNT EQU 0xC032

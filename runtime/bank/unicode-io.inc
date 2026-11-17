@@ -337,6 +337,12 @@ io52_print_pv:
     RET C
     OR A
     JR Z,io52_print_raw
+    LD A,(I52_TARGET_CHAR)
+    OR A
+    JP NZ,unicode56_print_check
+io56_print_layer:
+    CALL io52_layer
+    RET C
     CP 2
     JP Z,io52_encoding_output
     LD A,(I52_TARGET_CHAR)

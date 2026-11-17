@@ -300,6 +300,9 @@ io52_print_restore_io:
     LD A,(HK32_RETURNING)
     OR A
     JR Z,io47_print_drop
+    LD A,(HK32_RESUME_KIND)
+    CP 1
+    JR NZ,io47_print_drop
     XOR A
     RET
 io47_print_drop:

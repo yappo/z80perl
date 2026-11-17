@@ -34,6 +34,10 @@ semantic32_my:
     LD HL,1
     CALL compile32_rhs
     RET C
+    LD HL,CC32_FRAME+20
+    LD DE,CC32_SEM+16
+    LD BC,4
+    LDIR
     LD HL,(CC32_FRAME+4)
     LD DE,(CC32_FRAME+6)
     XOR A

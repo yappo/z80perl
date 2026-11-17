@@ -12,6 +12,10 @@ WN41_REVERSE EQU 0xCFE3
 WN41_NAME EQU 0xCFE4
 WN41_NODE EQU 0xCFE8
 WN41_FREEZE EQU 0xCFEC
+WN56_ELEMENT EQU 0xCFF2
+WN56_NEGATIVE EQU 0xCFF3
+WN56_INDEX EQU 0xCFF4
+WN56_AMBIGUOUS EQU 0xCFF8
 warning41_numeric_pair:
     LD A,26
     CALL warning41_enabled
@@ -36,6 +40,7 @@ warning41_category_ready:
     LD DE,(X32_VALUES+2)
     CALL av32_length
     RET C
+    CALL warning56_operand_end
     LD (WN41_END),HL
     LD (WN41_END+2),DE
     LD HL,(WN41_OP)
@@ -69,6 +74,8 @@ warning41_numeric_start_index:
 warning41_numeric_start_ready:
     LD (WN41_INDEX),HL
     LD (WN41_INDEX+2),DE
+    CALL warning56_array_ambiguity
+    RET C
 warning41_numeric_next:
     LD HL,(WN41_INDEX)
     LD DE,(WN41_END)
@@ -201,6 +208,8 @@ warning41_operand_order:
     XOR A
     LD (WN41_REVERSE),A
     LD A,(X32_OP)
+    CP 90
+    JR Z,warning56_substr_order
     CP 145
     RET Z
     CP 146
@@ -240,6 +249,12 @@ warning49_io_order:
     LD A,C
     DEC A
     JR warning41_order_ready
+warning56_substr_order:
+    ; pp_substr converts length before offset. Replacement is a string.
+    CALL warning41_arity
+    LD A,C
+    DEC A
+    JR warning41_order_ready
 warning41_next_operand:
     LD A,(WN41_REVERSE)
     OR A
@@ -263,10 +278,16 @@ warning41_order_finished:
     RET
 
 warning41_operand_name:
+    XOR A
+    LD (WN56_ELEMENT),A
     LD HL,0
     LD (WN41_NAME),HL
     LD (WN41_NAME+2),HL
     LD A,(X32_OP)
+    CP 90
+    JP Z,warning49_io_operand
+    CP 28
+    JP Z,warning49_io_operand
     CP 145
     JR Z,warning49_io_operand
     CP 146
@@ -310,6 +331,8 @@ warning41_operand_name:
     RET C
 warning41_operand_node:
     LD A,(HL)
+    CP 51
+    JP Z,warning56_array_name
     CP 3
     JR Z,warning41_operand_binding
     CP 4
@@ -337,6 +360,15 @@ warning49_io_operand:
     OR A
     SBC HL,DE
     LD A,(X32_OP+16)
+    LD B,A
+    LD A,(X32_OP)
+    CP 90
+    LD A,B
+    JR NZ,warning56_operand_ordinal
+    CP 4
+    JR NZ,warning56_operand_ordinal
+    DEC A
+warning56_operand_ordinal:
     SUB L
     LD B,A
     LD HL,(X32_OP+8)
@@ -408,7 +440,7 @@ warning41_message_undef:
     CALL exception32_emit_byte
     POP HL
     POP DE
-    CALL scalar32_print_buffer
+    CALL warning56_print_name
     RET C
 warning41_message_in:
     LD HL,warning41_in_text
@@ -476,6 +508,8 @@ warning41_hook_last:
     LDIR
     LD A,(WN41_REVERSE)
     LD (VC_ITEM+16),A
+    LD A,(WN56_AMBIGUOUS)
+    LD (VC_ITEM+18),A
     CALL warning42_save
     LD A,(X32_OP)
     CP 2
@@ -498,6 +532,8 @@ warning47_frame_ready:
 warning41_hook_resume:
     CALL warning42_finish
     RET C
+    LD A,(HK32_ROW+18)
+    LD (WN56_AMBIGUOUS),A
     LD HL,HK32_RESUME_OP
     LD DE,I49_CAST_OP
     LD BC,4
@@ -533,6 +569,8 @@ warning41_undef_text:
 warning41_in_text:
     DB ' in ',0
 warning41_operation_names:
+    DB 90
+    DW warning56_substr_text
     DB 145
     DW warning49_read_text
     DB 146
@@ -571,6 +609,8 @@ warning41_operation_names:
     DW warning41_negate_text
     DB 27
     DW warning41_concat_text
+    DB 28
+    DW warning41_concat_text
     DB 41
     DW warning41_seq_text
     DB 42
@@ -587,6 +627,8 @@ warning41_operation_names:
     DW warning41_scmp_text
 warning41_negate_text:
     DB "negation (-)",0
+warning56_substr_text:
+    DB "substr",0
 warning49_read_text:
     DB "read",0
 warning49_seek_text:
@@ -824,6 +866,13 @@ warning41_display_put:
 warning41_arity:
     LD BC,2
     LD A,(X32_OP)
+    CP 90
+    JR Z,warning56_substr_arity
+    CP 28
+    JR NZ,warning56_arity_fixed
+    LD BC,(X32_OP+16)
+    RET
+warning56_arity_fixed:
     CP 145
     JR NZ,warning49_arity_ready
     LD BC,(X32_OP+16)
@@ -840,8 +889,24 @@ warning49_arity_ready:
 warning42_unary:
     DEC BC
     RET
+warning56_substr_arity:
+    LD A,(X32_OP+16)
+    CP 2
+    RET NZ
+    DEC BC
+    RET
+warning56_operand_end:
+    LD A,(X32_OP)
+    CP 90
+    RET NZ
+    LD A,(X32_OP+16)
+    CP 4
+    RET NZ
+    JP caller32_depth_decrement
 warning41_is_string:
     LD A,(X32_OP)
+    CP 28
+    JR Z,warning41_is_string_yes
     CP 142
     JR Z,warning41_is_string_yes
     CP 27

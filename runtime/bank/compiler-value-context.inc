@@ -578,6 +578,11 @@ context32_substr_writable:
 ; nesting state, including branch alternatives, across every banked call.
 CC32_CONTEXT_LAST EQU 0xC388
 context32_tail:
+    LD A,(CC32_CONTEXT_MODE)
+    CP 17
+    JP Z,warning56_void_siblings
+    CP 16
+    JP Z,warning56_void_node
     LD A,(CC32_TREE_CACHE)
     CP 104
     JP Z,context32_do_expression

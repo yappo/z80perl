@@ -11,6 +11,15 @@ PB32_LEFT EQU 0xCE10
 PB32_NIBBLE EQU 0xCE14
 
 pack32_run:
+    LD A,(PW56_RESUME)
+    OR A
+    JR Z,pack56_start
+    XOR A
+    LD (PW56_RESUME),A
+    CALL pack56_restore
+    RET C
+    JP pack56_numeric_output
+pack56_start:
     CALL format32_args
     RET C
     CALL format32_init
@@ -154,6 +163,12 @@ pack32_numeric_item:
     RET C
     LD HL,(N39_R)
     LD (PB32_NUMBER),HL
+    CALL pack56_warning
+    RET C
+    OR A
+    RET NZ
+pack56_numeric_output:
+    LD HL,(PB32_NUMBER)
     LD A,(PB32_KIND)
     CP 110
     LD A,H

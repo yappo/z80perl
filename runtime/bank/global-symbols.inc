@@ -347,6 +347,14 @@ global32_return_slot:
     XOR A
     RET
 global32_set:
+    LD A,(GS32_SLOT)
+    CP 3
+    JR NZ,global56_set_slot
+    LD HL,(GS32_BORROWED_GV)
+    LD DE,(GS32_BORROWED_GV+2)
+    CALL warning56_once_acknowledge
+    RET C
+global56_set_slot:
     LD HL,GS32_INPUT_VALUE
     LD DE,A32_VALUE
     LD BC,4
@@ -552,6 +560,11 @@ global32_display_size:
     CALL sv32_view
     RET C
     LD (HL),V32_GV
+    PUSH HL
+    LD DE,29
+    ADD HL,DE
+    LD (HL),2
+    POP HL
     LD DE,12
     ADD HL,DE
     EX DE,HL

@@ -458,3 +458,127 @@ regex52_class_get_row:
     LD A,H
     OUT (0x9B),A
     RET
+
+; M56: like regcomp.c's single-valued, non-inverted class expansion,
+; put full-fold literals before the remaining class. Existing alternative
+; frames provide suffix backtracking; the matcher never consumes half a fold.
+; Two passes prepend length-two then length-three folds (longest first).
+; These cells belong to the regex compiler's private page, not runops.
+R56_CLASS_ROOT EQU 0xC2A0
+R56_CLASS_CURSOR EQU 0xC2A4
+R56_CLASS_PASS EQU 0xC2A8
+R56_CLASS_MEMBER EQU 0xC2C0
+regex56_class_alternatives:
+    LD (R56_CLASS_ROOT),HL
+    LD (R56_CLASS_ROOT+2),DE
+    LD A,(R36_CLASS_NEG)
+    OR A
+    JR NZ,regex56_class_return
+    LD A,(R36_FLAGS)
+    AND 1
+    JR Z,regex56_class_return
+    LD A,2
+    LD (R56_CLASS_PASS),A
+regex56_class_pass:
+    LD HL,R36_CLASS_HEAD
+    LD DE,R56_CLASS_CURSOR
+    LD BC,4
+    LDIR
+regex56_class_loop:
+    LD HL,(R56_CLASS_CURSOR)
+    LD DE,(R56_CLASS_CURSOR+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,regex56_class_next_pass
+    LD (VC_INDEX),HL
+    LD (VC_INDEX+2),DE
+    LD HL,(R36_PROGRAM)
+    LD DE,(R36_PROGRAM+2)
+    CALL vec_read
+    RET C
+    LD HL,VC_ITEM
+    LD DE,R56_CLASS_MEMBER
+    LD BC,32
+    LDIR
+    CALL regex56_class_member
+    RET C
+    LD HL,R56_CLASS_MEMBER+8
+    LD DE,R56_CLASS_CURSOR
+    LD BC,4
+    LDIR
+    JR regex56_class_loop
+regex56_class_next_pass:
+    LD A,(R56_CLASS_PASS)
+    INC A
+    LD (R56_CLASS_PASS),A
+    CP 4
+    JR C,regex56_class_pass
+regex56_class_return:
+    LD HL,(R56_CLASS_ROOT)
+    LD DE,(R56_CLASS_ROOT+2)
+    XOR A
+    RET
+regex56_class_member:
+    LD HL,R52_VALUE
+    CALL u64_zero
+    LD A,(R56_CLASS_MEMBER)
+    CP 1
+    JR Z,regex56_class_byte
+    CP 20
+    JR Z,regex56_class_wide
+    CP 21
+    JR Z,regex56_class_range
+    XOR A
+    RET
+regex56_class_range:
+    LD HL,R56_CLASS_MEMBER+31
+    LD DE,R56_CLASS_MEMBER+19
+    CALL regex52_compare64
+    JR Z,regex56_class_wide
+    XOR A
+    RET
+regex56_class_byte:
+    LD A,(R56_CLASS_MEMBER+2)
+    LD (R52_VALUE),A
+    JR regex56_class_fold
+regex56_class_wide:
+    LD HL,R56_CLASS_MEMBER+24
+    LD DE,R52_VALUE
+    LD BC,8
+    LDIR
+regex56_class_fold:
+    LD A,1
+    LD (R52_UNICODE),A
+    CALL unicode52_fold
+    LD A,(R56_CLASS_PASS)
+    LD B,A
+    LD A,(F52_COUNT)
+    CP B
+    JR Z,regex56_class_add
+    XOR A
+    RET
+regex56_class_add:
+    CALL regex36_clear_node
+    LD A,20
+    LD (R36_NODE),A
+    LD HL,R52_VALUE
+    LD DE,R36_NODE+24
+    LD BC,8
+    LDIR
+    CALL regex36_emit
+    RET C
+    LD (R36_LEFT),HL
+    LD (R36_LEFT+2),DE
+    LD HL,R56_CLASS_ROOT
+    LD DE,R36_RIGHT
+    LD BC,4
+    LDIR
+    LD A,12
+    CALL regex36_binary
+    RET C
+    LD (R56_CLASS_ROOT),HL
+    LD (R56_CLASS_ROOT+2),DE
+    XOR A
+    RET

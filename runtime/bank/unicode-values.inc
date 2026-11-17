@@ -270,6 +270,112 @@ unicode51_length_done:
     XOR A
     RET
 
+; pp_length uses utf8_length, not a validating decoder. UTF8SKIP advances
+; over a whole nominal character, even if its continuation bytes are bad.
+; A truncated final character returns the preceding byte position and warns.
+; Keep strict decoding in unicode51_next for operations which require it.
+U56_LENGTH_BAD EQU 0xE92A
+unicode56_length:
+    XOR A
+    LD (U56_LENGTH_BAD),A
+    CALL unicode51_bytes
+    RET C
+    OR A
+    JR NZ,unicode56_length_bytes
+    PUSH DE
+    PUSH HL
+    CALL unicode56_length_cached
+    JR C,unicode56_length_cached_return
+    OR A
+    JR NZ,unicode56_length_cached_return
+    POP HL
+    POP DE
+    CALL unicode51_capture
+    RET C
+    LD A,(U51_FLAGS)
+    OR A
+    JR NZ,unicode56_length_next
+    LD A,1
+    LD (UL56_CACHE_HIT),A
+    LD HL,(U51_RANGE+8)
+    LD DE,(U51_RANGE+10)
+    XOR A
+    RET
+unicode56_length_bytes:
+    LD A,1
+    LD (UL56_CACHE_HIT),A
+    JP unicode51_runtime_length
+unicode56_length_cached_return:
+    POP BC
+    POP BC
+    RET
+unicode56_length_next:
+    CALL unicode51_at_end
+    JP NC,unicode51_length_done
+    LD HL,U51_POS
+    LD DE,U51_BEFORE
+    LD BC,4
+    LDIR
+    CALL unicode51_take
+    RET C
+    CP 192
+    LD B,1
+    JR C,unicode56_length_width
+    INC B
+    CP 224
+    JR C,unicode56_length_width
+    INC B
+    CP 240
+    JR C,unicode56_length_width
+    INC B
+    CP 248
+    JR C,unicode56_length_width
+    INC B
+    CP 252
+    JR C,unicode56_length_width
+    INC B
+    CP 254
+    JR C,unicode56_length_width
+    INC B
+    CP 255
+    JR C,unicode56_length_width
+    LD B,13
+unicode56_length_width:
+    DEC B
+    JR Z,unicode56_length_count
+    LD E,B
+    LD D,0
+    LD HL,(U51_POS)
+    ADD HL,DE
+    LD (U51_POS),HL
+    LD HL,(U51_POS+2)
+    LD DE,0
+    ADC HL,DE
+    LD (U51_POS+2),HL
+    JR C,unicode56_length_short
+    LD HL,0
+    LD (U51_READ_LEFT),HL
+    CALL unicode51_at_end
+    JR C,unicode56_length_count
+    JR NZ,unicode56_length_short
+    LD HL,(U51_POS)
+    LD DE,(U51_RANGE+8)
+    OR A
+    SBC HL,DE
+    JR NZ,unicode56_length_short
+unicode56_length_count:
+    LD HL,U51_CHARS
+    CALL unicode51_increment
+    RET C
+    JR unicode56_length_next
+unicode56_length_short:
+    LD A,1
+    LD (U56_LENGTH_BAD),A
+    LD HL,(U51_BEFORE)
+    LD DE,(U51_BEFORE+2)
+    XOR A
+    RET
+
 ; A UTF-8 PV clone owns its buffer; no source byte is modified.
 unicode51_upgrade:
     CALL unicode51_capture

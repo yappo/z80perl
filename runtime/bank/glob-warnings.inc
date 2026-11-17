@@ -184,11 +184,23 @@ globwarn32_prototype:
     LD A,(GW32_STAGE)
     CP 2
     JR Z,globwarn32_done
-    LD A,(GW32_OLD_FLAGS)
-    LD B,A
-    LD A,(GW32_NEW_FLAGS)
-    XOR B
-    AND 34
+    LD HL,(GW32_OLD_CV)
+    LD DE,(GW32_OLD_CV+2)
+    CALL globwarn32_function
+    RET C
+    LD BC,P56_OLD
+    CALL prototype56_descriptor
+    RET C
+    LD HL,(GW32_NEW_CV)
+    LD DE,(GW32_NEW_CV+2)
+    CALL globwarn32_function
+    RET C
+    LD BC,P56_NEW
+    CALL prototype56_descriptor
+    RET C
+    CALL prototype56_compare
+    RET C
+    OR A
     JR Z,globwarn32_done
     LD A,2
     LD (GW32_STAGE),A
@@ -247,6 +259,9 @@ globwarn32_function:
     OR E
     JP NZ,function32_read
 globwarn32_stub_flags:
+    XOR A
+    LD (FN32_CACHE+62),A
+    LD (FN32_CACHE+63),A
     LD A,(HL)
     CP V32_CV
     JR NZ,globwarn36_plain_stub
@@ -261,6 +276,21 @@ globwarn32_stub_flags:
     CP 5
     LD A,2
     JR Z,globwarn36_stub_flags_ready
+    LD A,(HL)
+    CP 19
+    JR C,globwarn36_plain_stub
+    CP 25
+    JR NC,globwarn36_plain_stub
+    CP 22
+    LD A,3
+    JR C,globwarn56_core_prototype
+    LD A,(HL)
+    CP 24
+    LD A,4
+    JR C,globwarn56_core_prototype
+    LD A,5
+globwarn56_core_prototype:
+    LD (FN32_CACHE+63),A
 globwarn36_plain_stub:
     XOR A
 globwarn36_stub_flags_ready:
@@ -391,10 +421,8 @@ globwarn32_name_length:
     CP 2
     LD HL,globwarn32_redefined_text
     JR NZ,globwarn32_suffix
-    LD A,(GW32_NEW_FLAGS)
-    LD B,A
-    LD A,(GW32_OLD_FLAGS)
-    CALL prototype42_mismatch_tail
+    CALL prototype56_tail
+    RET C
     JR globwarn42_suffix_done
 globwarn32_suffix:
     CALL globwarn32_text
