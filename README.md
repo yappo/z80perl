@@ -4,7 +4,9 @@ Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って�
 
 [開発全体の振り返りレポート](docs/development-retrospective.md)に、M0〜M53・B0〜B8で実施したこと、問題と解決の経緯、残る課題、全88コミットの索引をまとめました。
 
-M53まで実装し、原本のConfig::Tiny 2.30とClass::Accessor::Lite 0.08（C::A::L）を使って、日本語の設定ファイルを読み、変更し、保存して読み直す例を動かしました。現在は共通処理を高速化したABI63/image `cff4d263`です。全出力と結果ファイルがPerl 5.44.0に一致し、保存復帰と読取り専用媒体の失敗も確認しています。[利用例](examples/m53/README.md)、[M53の開発記録と残る制約](docs/development/m53.md)を参照してください。
+M53まで実装し、原本のConfig::Tiny 2.30とClass::Accessor::Lite 0.08（C::A::L）を使って、日本語の設定ファイルを読み、変更し、保存して読み直す例を動かしました。現在のmainには[PR #4の追加高速化とレビュー修正](docs/development/m53-route-b-id-bank.md)を統合し、ABI63/image `6aa5f8e7`に対応しています。M53以降の各版で、全出力と結果ファイルのPerl 5.44.0との一致、保存復帰と読取り専用媒体の失敗を確認してきました。版ごとの検証範囲は[現行状態](docs/current-status.md)、[利用例](examples/m53/README.md)、[M53の開発記録と残る制約](docs/development/m53.md)を参照してください。
+
+次の案は[M54〜M60の実装計画](docs/post-m53-implementation-plan.md)です。既存試験の不一致の解消、共通処理の高速化、Perl互換性、弱参照とI/O、Test::MoreとCPAN配布物の試験の順に進めることを提案しています。M54以降はまだ開始していません。
 
 [M53後の速度改善](docs/development/m53-optimization.md)と[追加改善](docs/development/m53-optimization-followup.md)では、名前・ハッシュ・メソッド検索、組込み関数の登録、配列アクセスとメモリ管理を改善しました。最初のM53版との比較で、`print "foo\n";`に必要なZ80の処理量は約71%減り、一般用途11入力の総量合計は51.60%、本文合計は17.40%減りました。原本モジュールの統合例は約20.7億から12.8億T-stateへ減っています。追加改善だけでは本文が増えた入力も2件あり、すべての入力が同じ割合で速くなる結果ではありません。少量RAMで終了時の回収を完了できない既存問題も記録しています。WebではM53時点の統合全体と、改善後の短いprintの正常終了を確認しています。各版で確認した範囲は記録で区別しています。
 
