@@ -119,6 +119,7 @@ core51_names:
     DB 22,29,"Scalar::Util::unweaken"
     DB 20,30,"Scalar::Util::isweak"
     DB 21,31,"List::Util::bootstrap"
+    DB 18,32,"PerlIO::get_layers"
     DB 0
 
 ; Input HL is the GV view, restored on success. No recursive global lookup.

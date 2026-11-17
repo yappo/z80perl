@@ -246,6 +246,20 @@ io52_layer_next:
     JR Z,io52_layers_done
     PUSH HL
     PUSH BC
+    LD DE,io58_perlio_layer
+    CALL io52_layer_match
+    JR Z,io58_found_perlio
+    POP BC
+    POP HL
+    PUSH HL
+    PUSH BC
+    LD DE,io58_encoding_layer
+    CALL io52_layer_match
+    JR Z,io52_found_encoding
+    POP BC
+    POP HL
+    PUSH HL
+    PUSH BC
     LD DE,io52_raw
     CALL io52_layer_match
     JR Z,io52_found_raw
@@ -274,10 +288,20 @@ io52_layer_next:
     POP HL
     POP DE
     JP io46_bad_mode
+io58_found_perlio:
+    LD A,(I52_LAYER)
+    JR io52_found_layer
+io58_perlio_layer:
+    DB ":perlio",0
+io58_encoding_layer:
+    DB ":encoding(utf-8-strict)",0
 io52_found_raw:
     XOR A
     JR io52_found_layer
 io52_found_utf8:
+    LD A,(I52_LAYER)
+    CP 2
+    JR Z,io52_found_layer
     LD A,1
     JR io52_found_layer
 io52_found_encoding:

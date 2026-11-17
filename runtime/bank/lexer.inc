@@ -567,6 +567,8 @@ lexer32_sigil:
     JP Z,lexer32_exception_name
     CP 92
     JP Z,lexer32_exception_name
+    CP 124
+    JP Z,lexer32_exception_name
     CP 47
     JP Z,lexer32_exception_name
     CP 94
@@ -751,6 +753,7 @@ lexer32_paren_keywords:
     DB TOK_CLOSE,TOK_CLOSEP
     DB TOK_READ,TOK_READP
     DB TOK_SEEK,TOK_SEEKP
+    DB TOK_FILENO,TOK_FILENOP
     DB TOK_TELL,TOK_TELLP
     DB TOK_EOF,TOK_EOFP
     DB TOK_BINMODE,TOK_BINMODEP
@@ -784,6 +787,7 @@ lexer32_keywords:
     DB 5,TOK_CLOSE,"close"
     DB 4,TOK_READ,"read"
     DB 4,TOK_SEEK,"seek"
+    DB 6,TOK_FILENO,"fileno"
     DB 4,TOK_TELL,"tell"
     DB 3,TOK_EOF,"eof"
     DB 7,TOK_BINMODE,"binmode"

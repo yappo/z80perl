@@ -330,6 +330,8 @@ sv32_release_payload:
     JR Z,sv32_release_rv
     CP V32_RS
     JP Z,hints40_release
+    CP V32_FLUSH
+    JP Z,hints40_release
     CP V32_LINE
     JP Z,hints40_release
     CP V32_ERRSTATE

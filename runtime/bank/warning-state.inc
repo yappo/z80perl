@@ -388,6 +388,8 @@ warning41_local_scalar:
     LD A,(HL)
     CP V32_RS
     JP Z,io47_rs_local
+    CP V32_FLUSH
+    JP Z,io58_flush_local
     CP V32_LINE
     JP Z,io47_line_local
     CP V32_ERRSTATE
@@ -439,6 +441,8 @@ warning41_local_zero:
     LD (LC41_SAVED),HL
     LD (LC41_SAVED+2),HL
     LD A,(LC32_KIND)
+    CP 134
+    JP Z,io58_flush_zero
     CP 131
     JP Z,errno42_init
     CP 129
@@ -459,6 +463,8 @@ warning41_local_zero_mask:
     JP exec32_map
 warning41_local_restore:
     LD A,(VC_ITEM+20)
+    CP 134
+    JP Z,io58_flush_restore
     CP 132
     JP Z,io47_line_restore
     CP 131

@@ -111,6 +111,8 @@ alias32_readable:
     JP Z,hints40_element_resolve
     CP V32_RS
     JP Z,io47_rs_resolve
+    CP V32_FLUSH
+    JP Z,io58_flush_resolve
     CP V32_LINE
     JP Z,io47_line_resolve
     CP V32_ERRSTATE

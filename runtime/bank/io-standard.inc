@@ -53,6 +53,11 @@ io47_install:
     LD (I47_BOOT_IO+2),DE
     LD (I46_IO),HL
     LD (I46_IO+2),DE
+    CALL sv32_view
+    INC HL
+    INC HL
+    LD A,(I47_BOOT_KIND)
+    LD (HL),A
     CALL io46_file_class
     JR C,io47_install_failed
     CALL io47_pointer
@@ -312,11 +317,17 @@ io47_special_key:
     JR NZ,io47_not_special
     INC HL
     LD A,(HL)
+    CP 124
+    JR Z,io58_flush_key
     CP 46
     JR Z,io47_line_key
     CP 47
     JR NZ,io47_not_special
     LD A,1
+    OR A
+    RET
+io58_flush_key:
+    LD A,3
     OR A
     RET
 io47_line_key:
@@ -327,6 +338,8 @@ io47_not_special:
     XOR A
     RET
 io47_special_new:
+    CP 3
+    JP Z,io58_flush_new
     CP 2
     JP Z,io47_line_new
     JP io47_rs_default

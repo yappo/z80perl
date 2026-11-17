@@ -72,6 +72,8 @@ universal34_tail_ready:
     LD (UN34_COUNT),HL
     LD (UN34_COUNT+2),DE
     LD A,(UN34_NATIVE)
+    CP 32
+    JP Z,io58_layers
     CP 25
     JP NC,reference57_native
     CP 19
@@ -483,6 +485,8 @@ universal34_result:
     JP C,universal34_failed
 universal34_push_result:
     LD A,(UN34_NATIVE)
+    CP 32
+    JP Z,io58_layers_push
     CP 28
     JR Z,universal51_empty_result
     CP 29

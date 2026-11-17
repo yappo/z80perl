@@ -133,7 +133,7 @@ collect32_walk:
     LD A,(CC32_GC_CACHE)
     CP 143
     JR C,collect48_before_io
-    CP 153
+    CP 154
     JP C,collect32_package
 collect48_before_io:
     CP 140

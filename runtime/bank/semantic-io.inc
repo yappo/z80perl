@@ -1,4 +1,12 @@
 ; M46 fixed scalar argument chains; all evaluation still runs on Z80.
+semantic32_58_fileno:
+    LD HL,1
+    LD A,153
+    JP semantic46_io
+semantic32_58_fileno_call:
+    LD HL,2
+    LD A,153
+    JP semantic46_io
 semantic32_io_open:
     LD HL,1
     LD A,143

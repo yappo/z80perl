@@ -75,6 +75,16 @@ io46_new_failed:
     POP AF
     RET
 io46_release:
+    PUSH HL
+    LD HL,(V32_DROPPING)
+    LD DE,(V32_DROPPING+2)
+    CALL io58_drop_share
+    POP HL
+    RET C
+    LD HL,(V32_DROPPING)
+    LD DE,(V32_DROPPING+2)
+    CALL sv32_raw_view
+    RET C
     LD DE,20
     ADD HL,DE
     CALL glob35_take_id
@@ -138,13 +148,15 @@ io46_operation:
     LDIR
     LD IX,IO46_STATE
     CALL io47_prepare_operation
+    CALL NC,io58_load_position
     CALL NC,io46_dispatch
     CALL C,io46_record_stream_error
     PUSH AF
     PUSH BC
     PUSH DE
     PUSH HL
-    CALL io46_state_pointer
+    CALL io58_store_position
+    CALL NC,io46_state_pointer
     JR C,io46_store_failed
     PUSH HL
     CALL io47_store_buffer
@@ -251,6 +263,10 @@ io46_dispatch:
     SCF
     RET
 io46_open:
+    LD HL,(IO46_ID)
+    LD DE,(IO46_ID+2)
+    CALL io58_drop_share
+    RET C
     CALL io48_drop_data
     RET C
     CALL io48_drop_parent
@@ -269,6 +285,10 @@ io46_seek:
     LD DE,(IO46_POSITION+2)
     JP fs45_seek
 io46_close:
+    LD HL,(IO46_ID)
+    LD DE,(IO46_ID+2)
+    CALL io58_drop_share
+    RET C
     CALL io48_drop_data
     RET C
     CALL io48_drop_parent

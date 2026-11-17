@@ -334,14 +334,18 @@ run46_open:
     CALL io46_begin
     RET C
     LD A,(X32_OP+16)
-    CP 3
-    JP NZ,io46_arguments
+    CP 2
+    JP C,io46_arguments
+    CP 4
+    JP NC,io46_arguments
     XOR A
     CALL run32_string_arg
     RET C
     LD A,1
     CALL io46_handle
     RET C
+    LD (I58_TARGET),HL
+    LD (I58_TARGET+2),DE
     LD A,1
     CALL run32_string_arg
     RET C
@@ -355,8 +359,16 @@ run46_open:
     RET C
     LD HL,(IO46_POINTER)
     LD BC,(IO46_COUNT)
-    CALL io46_parse_mode
+    CALL io58_parse_mode
     LD (IO46_MODE),A
+    JP C,io58_open_mode_failed
+    LD A,(I58_DUP)
+    OR A
+    JP NZ,io58_open_dup
+    LD A,(X32_OP+16)
+    CP 3
+    JP NZ,io58_open_mode_failed
+    XOR A
     PUSH AF
     CALL io46_release_buffer
     POP AF

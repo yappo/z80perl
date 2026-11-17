@@ -114,7 +114,7 @@ run32_next:
     LD A,L
     OR A
     JR Z,run32_bad_op
-    CP 153
+    CP 154
     JR NC,run32_bad_op
     DEC A
     LD L,A
@@ -459,6 +459,9 @@ run32_handlers:
     DW run42_gate_rand,run42_gate_srand
     DW run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file
     DW run47_gate_readline,run47_gate_select
+    DW run58_gate_fileno
+run58_gate_fileno:
+    JP io58_fileno
 run42_gate_rand:
     JP random42_rand
 run42_gate_srand:
