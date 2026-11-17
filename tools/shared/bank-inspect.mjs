@@ -54,7 +54,7 @@ export function inspectBankRecords(memory,symbols){
 export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],machineRoots=false}={}){
  const view=inspectBankRecords(memory,symbols),{all,get,vector,contexts,compilers}=view,u32=readU32;
  const destructors=inspectDestructors(memory,symbols),suspended=new Set(destructors.map(d=>u32(d.read(symbols.M32_EXECUTION,4))));
- const numericCaches=new Set();
+ const numericCaches=new Set(),weakReferences=new Set();
  const counts={V32:new Map(),U32:new Map(),BF:new Map()},problems=[];
  const add=(type,id,owner)=>{if(!id)return;const c=counts[type];if(!all.get(type).has(id))problems.push(`${owner} holds missing ${type} ${id}`);c.set(id,(c.get(id)??0)+1);};
  const sv=(id,owner)=>add('V32',id,owner),unit=(id,owner)=>add('U32',id,owner),buf=(id,owner)=>add('BF',id,owner);
@@ -115,7 +115,11 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
    case 11:sv(u32(b,12),owner+' glob slots');buf(payload,owner+' display');buf(u32(b,20),owner+' name');break;
    case 3:if((b[1]&32)&&u32(b,4)>1)sv(u32(b,20),owner+' stub GV');if(b[1]&4){sv(payload,owner+' constant');break;}if(!(b[1]&16)||u32(b,4)>1)unit(u32(b,12),owner);sv(u32(b,28),owner+' first activation');for(const row of vector(payload))sv(u32(row,4),owner+' capture');break;
    case 4:for(const row of vector(payload))sv(u32(row),owner+' element');sv(u32(b,20),owner+' array length scalar');break;
-   case 5:case 8:sv(payload,owner+' referent');break;
+   case 5:sv(payload,owner+' referent');break;
+   case 8:
+    if(b[3]&16){weakReferences.add(id);if(!all.get('V32').has(payload))problems.push(owner+' holds a missing weak referent');}
+    else sv(payload,owner+' referent');
+    break;
    case 6:if(b[1]&4)buf(u32(b,12),owner+' package name');if(b[1]&8)sv(u32(b,12),owner+' package index');for(const row of vector(payload)){buf(u32(row),owner+' key');sv(u32(row,4),owner+' value');}break;
    case 7:sv(payload,owner+' container');buf(u32(b,12),owner+' key');break;
    case 19:sv(payload,owner+' hints value');buf(u32(b,12),owner+' hints key');break;
@@ -127,6 +131,17 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
    case 10:if(b[1]&4)sv(u32(b,12),owner+' code roots');sv(u32(b,28),owner+' child prototypes');for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;
    default:problems.push(`Unknown SV tag ${b[0]}`);
   }
+ }
+ if(symbols.WR57_HEAD!==undefined){
+  const seen=new Set();let previous=0,current=u32(memory.peekCpu(symbols.WR57_HEAD,4));
+  while(current){
+   if(seen.has(current)){problems.push('Weak reference list has a cycle');break;}
+   seen.add(current);const b=all.get('V32').get(current)?.bytes;
+   if(!b||!weakReferences.has(current)){problems.push('Weak reference list contains an invalid RV '+current);break;}
+   if(u32(b,16)!==previous)problems.push('Weak reference has an invalid previous link '+current);
+   previous=current;current=u32(b,12);
+  }
+  for(const id of weakReferences)if(!seen.has(id))problems.push('Weak reference is missing from the list '+id);
  }
  for(const id of numericCaches){
   if(!all.get('BF').has(id))continue;

@@ -280,7 +280,7 @@ globwarn32_stub_flags:
     CP 19
     JR C,globwarn36_plain_stub
     CP 25
-    JR NC,globwarn36_plain_stub
+    JR NC,globwarn57_native_prototype
     CP 22
     LD A,3
     JR C,globwarn56_core_prototype
@@ -289,6 +289,19 @@ globwarn32_stub_flags:
     LD A,4
     JR C,globwarn56_core_prototype
     LD A,5
+    JR globwarn56_core_prototype
+globwarn57_native_prototype:
+    CP 31
+    JR NC,globwarn36_plain_stub
+    LD A,2
+    LD (FN32_CACHE+63),A
+    LD A,4
+    LD (FN32_CACHE+62),A
+    LD HL,1
+    LD (FN32_CACHE+54),HL
+    LD (FN32_CACHE+60),HL
+    LD A,32
+    JR globwarn36_stub_flags_ready
 globwarn56_core_prototype:
     LD (FN32_CACHE+63),A
 globwarn36_plain_stub:

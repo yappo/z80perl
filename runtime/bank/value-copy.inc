@@ -101,6 +101,15 @@ sv32_copy_retain_pv:
     POP AF
     RET
 sv32_copy_retain_rv:
+    ; Copying a weak reference creates a strong reference, not a list member.
+    XOR A
+    LD (V32_COPY_CACHE+3),A
+    LD HL,V32_COPY_CACHE+12
+    LD B,12
+weak57_clone_clear:
+    LD (HL),A
+    INC HL
+    DJNZ weak57_clone_clear
     LD HL,(V32_COPY_CACHE+8)
     LD DE,(V32_COPY_CACHE+10)
     JP sv32_retain
@@ -203,6 +212,8 @@ sv32_assign:
     LD HL,(V32_DEST_ID)
     LD DE,(V32_DEST_ID+2)
     CALL sv32_view
+    RET C
+    CALL weak57_before_assign
     RET C
     LD A,(V32_OLD_CACHE+1)
     AND 48

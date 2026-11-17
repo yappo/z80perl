@@ -862,6 +862,10 @@ destroy35_global_value:
     LD DE,(DG35_SCAN+2)
     CALL sv32_retain
     JR C,destroy35_global_error
+    ; The method probe releases temporary values and changes V32_ARGUMENT.
+    ; The final curse must still receive the object selected by this scan.
+    LD (V32_ARGUMENT),HL
+    LD (V32_ARGUMENT+2),DE
     CALL destroy35_pinned
     JR C,destroy35_global_error
 
@@ -914,6 +918,10 @@ destroy49_global_reference_ready:
     POP HL
     POP DE
     JP Z,destroy35_global_advance
+    CALL weak57_global_reference
+    JP C,destroy35_global_error
+    OR A
+    JP NZ,destroy35_global_advance
     CALL destroy54_before_reference_release
     JP C,destroy35_global_error
     PUSH DE

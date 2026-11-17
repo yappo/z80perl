@@ -3,7 +3,7 @@
 C51_LAZY_CV EQU 0xEB00
 C51_LAZY_RV EQU 0xEB04
 C51_LAZY_KIND EQU 0xEB08
-C51_LAZY_KEY EQU 0xEB10
+C51_LAZY_KEY EQU 0xEBA8
 C51_LAZY_ERROR EQU 0xEB1C
 
 core51_name_kind:
@@ -33,7 +33,7 @@ core51_name_kind_inner:
     LD A,L
     CP 9
     JR C,core51_name_no
-    CP 13
+    CP 40
     JR NC,core51_name_no
     LD B,L
     LD HL,GS32_OFFSET
@@ -64,7 +64,6 @@ core51_name_read:
     LD (BF_POS),HL
     DJNZ core51_name_read
     LD IX,core51_names
-    LD C,19
 core51_name_compare:
     LD A,(IX+0)
     OR A
@@ -75,6 +74,9 @@ core51_name_compare:
     JR NZ,core51_name_skip
     PUSH IX
     POP DE
+    INC DE
+    LD A,(DE)
+    LD C,A
     INC DE
     LD HL,C51_LAZY_KEY
 core51_name_equal:
@@ -91,14 +93,33 @@ core51_name_skip:
     LD E,(IX+0)
     LD D,0
     INC DE
+    INC DE
     ADD IX,DE
-    INC C
     JR core51_name_compare
 core51_name_no:
     XOR A
     RET
 core51_names:
-    DB 9,"CORE::chr",9,"CORE::ord",12,"CORE::length",11,"CORE::index",12,"CORE::rindex",12,"CORE::substr",0
+    DB 9,19,"CORE::chr"
+    DB 9,20,"CORE::ord"
+    DB 12,21,"CORE::length"
+    DB 11,22,"CORE::index"
+    DB 12,23,"CORE::rindex"
+    DB 12,24,"CORE::substr"
+    DB 16,25,"builtin::blessed"
+    DB 16,26,"builtin::refaddr"
+    DB 16,27,"builtin::reftype"
+    DB 15,28,"builtin::weaken"
+    DB 17,29,"builtin::unweaken"
+    DB 16,30,"builtin::is_weak"
+    DB 21,25,"Scalar::Util::blessed"
+    DB 21,26,"Scalar::Util::refaddr"
+    DB 21,27,"Scalar::Util::reftype"
+    DB 20,28,"Scalar::Util::weaken"
+    DB 22,29,"Scalar::Util::unweaken"
+    DB 20,30,"Scalar::Util::isweak"
+    DB 21,31,"List::Util::bootstrap"
+    DB 0
 
 ; Input HL is the GV view, restored on success. No recursive global lookup.
 core51_maybe_slot:

@@ -9,6 +9,8 @@ sv32_init:
     LD HL,0
     LD (V32_PENDING),HL
     LD (V32_PENDING+2),HL
+    LD (WR57_HEAD),HL
+    LD (WR57_HEAD+2),HL
     XOR A
     LD (V32_ACTIVE),A
     LD HL,V32_ZERO

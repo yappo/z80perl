@@ -302,6 +302,9 @@ destroy35_persistent:
     DW V32_NAMESPACE
     DB 16
     DW 0xD140
+    DW WR57_HEAD
+    DB 4
+    DW 0xD170
     DW VC_NAMESPACE
     DB 16
     DW 0xD1A0

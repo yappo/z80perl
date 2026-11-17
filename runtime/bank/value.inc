@@ -262,6 +262,18 @@ sv32_drain:
     LD BC,4
     LDIR
     POP HL
+    LD A,(WR57_HEAD)
+    LD B,A
+    LD A,(WR57_HEAD+1)
+    OR B
+    LD B,A
+    LD A,(WR57_HEAD+2)
+    OR B
+    LD B,A
+    LD A,(WR57_HEAD+3)
+    OR B
+    CALL NZ,weak57_before_drop
+    RET C
     CALL sv32_release_payload
     RET C
     PUSH IX
@@ -313,7 +325,7 @@ sv32_release_payload:
     CP V32_PV
     JR Z,sv32_release_pv
     CP V32_RV
-    JR Z,sv32_release_rv
+    JP Z,weak57_release_rv
     CP V32_ALIAS
     JR Z,sv32_release_rv
     CP V32_RS

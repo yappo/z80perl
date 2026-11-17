@@ -384,6 +384,9 @@ hook32_restore_op:
     RET
 hook32_warn_return:
     LD A,(HK32_ROW+11)
+    CP 13
+    JP Z,reference57_notice_resume
+    LD A,(HK32_ROW+11)
     CP 12
     JP Z,unicode56_length_resume
     CP 11
