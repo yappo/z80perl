@@ -10,7 +10,7 @@ const groups=[
   ['unit','execution-op-storage','code','binding','pad','pad-layout','pad-storage','execution-context','function','anonymous-code'],
   ['scalar-access','runops','integer-temporary','integer-arithmetic','scalar-ops','list-ops','array-ops','list-assignment'],
   ['reference-ops','string-ops','index-ops','substr-range','substr-ops','substr-alias','substr-inplace'],
-  ['call-ops','named-ops','diagnostic-ops','does-ops'],
+  ['call-ops','named-ops','diagnostic-ops','warn-output','does-ops'],
   ['loop-ops','list-block-ops','sort-ops','warning-numeric','warning-element','warning-print','warning-conversion'],
   ['compile-context','compiler-storage','parser-table-readers','parser-table-access','parser-engine','parser-lookahead','semantic-action-table','compiler-engine'],
   ['source-reader','lexer-storage','lexer','core-keywords'],

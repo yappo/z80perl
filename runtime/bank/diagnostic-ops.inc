@@ -1,5 +1,5 @@
-; Evaluated arguments are streamed in source order. The value stack owns
-; them until output completes. No joined string or host formatting is used.
+; WARN and DIE share argument bounds and source location. DIE streams its
+; evaluated arguments here. WARN formats one value in warn-output.inc.
 ; DIE returns a sticky language status through every resident bank gate.
 ; It leaves call/pad/scope owners in the context for observation and deletion.
 X32_DIAG_FATAL EQU 0xC288
@@ -56,7 +56,7 @@ diagnostic32_output:
     RET C
     LD A,(X32_DIAG_FATAL)
     OR A
-    JR Z,diagnostic32_hook_capture
+    JP Z,warn60_output
     CALL exception32_reference
     RET C
     OR A
@@ -128,10 +128,6 @@ diagnostic32_message_end:
     LD A,(S32_WRITTEN)
     OR A
     JR NZ,diagnostic32_suffix
-    LD A,(X32_DIAG_FATAL)
-    OR A
-    LD HL,diagnostic32_warning
-    JR Z,diagnostic32_default
     CALL exception32_default
     RET C
     CP 2
@@ -351,8 +347,6 @@ diagnostic32_text:
     CALL exception32_emit_byte
     INC HL
     JR diagnostic32_text
-diagnostic32_warning:
-    DB "Warning: something's wrong",0
 diagnostic32_died:
     DB "Died",0
 diagnostic32_at:

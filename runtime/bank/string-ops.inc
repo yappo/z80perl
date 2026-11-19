@@ -25,6 +25,7 @@ run32_interpolate:
 run32_interpolate_pieces:
     CALL run32_fixed_range
     RET C
+run32_join_range:
     LD HL,X32_START
     LD DE,X32_JOIN_BEGIN
     LD BC,4

@@ -233,9 +233,16 @@ unicode56_print_next:
     LD DE,UP56_OFFSET
     LD BC,4
     LDIR
+    LD A,(X32_OP)
+    CP 25
+    JR NZ,unicode56_print_prepare
+    CALL warn60_begin_secondary
+    JR unicode56_print_format
+unicode56_print_prepare:
     CALL unicode56_print_save
     RET C
     CALL io46_message_begin
+unicode56_print_format:
     RET C
     LD A,(UP56_CATEGORY)
     CP 98
@@ -251,13 +258,23 @@ unicode56_print_prefix:
     LD A,(UP56_CATEGORY)
     CP 98
     LD HL,unicode56_super_suffix
-    JR Z,unicode56_print_suffix
+    JR Z,unicode56_print_op_name
     CP 102
     LD HL,unicode56_surrogate_suffix
     JR Z,unicode56_print_suffix
     LD HL,unicode56_nonchar_suffix
+unicode56_print_op_name:
+    CALL unicode56_warning_text
+    LD A,(X32_OP)
+    CP 25
+    LD HL,unicode56_warn_name
+    JR Z,unicode56_print_suffix
+    LD HL,unicode56_print_name
 unicode56_print_suffix:
     CALL unicode56_warning_text
+    LD A,(X32_OP)
+    CP 25
+    JR Z,unicode56_warn_resume
     CALL diagnostic32_suffix_only
     RET C
     LD A,(EX32_CAPTURE)
@@ -281,6 +298,12 @@ unicode56_print_suffix:
     LD A,MM_E_DIE
     SCF
     RET
+unicode56_warn_resume:
+    CALL warn60_end_secondary
+    RET C
+    OR A
+    RET NZ
+    JR unicode56_print_restore_cursor
 unicode56_print_resume:
     LD A,1
     CALL unicode56_print_get
@@ -307,6 +330,7 @@ unicode56_print_resume:
     LD (I52_RESULT+2),DE
     CALL io52_warning_drop
     RET C
+unicode56_print_restore_cursor:
     LD HL,(I52_RESULT)
     LD DE,(I52_RESULT+2)
     CALL unicode51_capture
@@ -452,7 +476,7 @@ unicode56_hex_skip:
 unicode56_super_prefix:
     DB "Code point 0x",0
 unicode56_super_suffix:
-    DB " is not Unicode, may not be portable in print",0
+    DB " is not Unicode, may not be portable in ",0
 unicode56_surrogate_prefix:
     DB "Unicode surrogate U+",0
 unicode56_surrogate_suffix:
@@ -460,4 +484,8 @@ unicode56_surrogate_suffix:
 unicode56_nonchar_prefix:
     DB "Unicode non-character U+",0
 unicode56_nonchar_suffix:
-    DB " is not recommended for open interchange in print",0
+    DB " is not recommended for open interchange in ",0
+unicode56_print_name:
+    DB "print",0
+unicode56_warn_name:
+    DB "warn",0

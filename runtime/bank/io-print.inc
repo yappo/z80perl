@@ -162,9 +162,24 @@ io46_print_bytes:
     LD DE,(I46_IO+2)
     LD A,3
     CALL io46_operation
-    RET C
+    JR C,io46_print_write_error
     CALL io46_progress
     JR io46_print_bytes
+io46_print_write_error:
+    ; write_to_stderr ignores stream write errors. Preserve failures in the
+    ; memory kernel, and the regular print handler's own error protocol.
+    LD B,A
+    LD A,(X32_OP)
+    CP 25
+    JR NZ,io46_print_return_error
+    LD A,(IO46_SYSTEM)
+    OR A
+    LD A,B
+    JP Z,io46_set_errno
+io46_print_return_error:
+    LD A,B
+    SCF
+    RET
 io46_print_advance:
     LD HL,X32_INDEX
     CALL source32_increment

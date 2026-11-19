@@ -41,6 +41,13 @@ io47_initialize:
     LD BC,7
     CALL io47_install
     RET C
+    ; Perl_error_log falls back to the original stream when a localized
+    ; *STDERR has no output handle. Preserve its layer and closed state.
+    LD HL,(I46_IO)
+    LD DE,(I46_IO+2)
+    LD A,I60_ORIGINAL_STDERR
+    CALL io47_root_set
+    RET C
     JP io48_install_argv
 io47_install:
     CALL io47_global
@@ -107,6 +114,32 @@ io47_stdout_key:
     DB "*STDOUT"
 io47_stderr_key:
     DB "*STDERR"
+I60_ORIGINAL_STDERR EQU 2
+io60_stderr:
+    ; Standalone OP execution can precede installation of the standard IOs.
+    LD HL,(I47_ROOT)
+    LD DE,(I47_ROOT+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    LD HL,io47_stderr_key
+    LD BC,7
+    CALL io47_global
+    RET C
+    XOR A
+    CALL io46_handle
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET NZ
+    LD A,I60_ORIGINAL_STDERR
+    CALL io47_root_get
+    RET C
+    JP io46_handle_result
 ; Global key bytes HL/BC -> borrowed slot, ensuring it exists. All literal
 ; copying stays in this ROM group. Temporary PV is owned on CPU stack.
 io47_global:

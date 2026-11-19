@@ -3,6 +3,9 @@
 WP52_PV EQU 0xCDC4
 WP52_PHASE EQU 0xCDC8
 io52_wide_warning:
+    LD A,(X32_OP)
+    CP 25                         ; WARN
+    JP Z,warn60_wide
     LD A,88
     CALL warning41_enabled_d
     RET C
