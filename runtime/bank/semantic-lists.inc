@@ -1,7 +1,6 @@
 ; Comma chains extend one LIST in place. Operand caches the last child;
 ; aux caches its execution tail. Both are full-width OP IDs.
 CC32_LIST_CACHE EQU 0xC3A0
-CC32_OUTPUT_KIND EQU 0xC3C0
 CC32_LIST_EXTENDING EQU 0xC3C1
 semantic32_comma:
 CALL semantic32_first
@@ -146,14 +145,17 @@ RET C
 LD A,63
 CALL semantic32_setup
 JP semantic32_append
-semantic32_warn:
-LD A,25
-JR semantic32_diagnostic
-semantic32_die:
-LD A,26
 semantic32_diagnostic:
-LD (CC32_OUTPUT_KIND),A
-CALL semantic32_second
+LD HL,1
+JR semantic32_diagnostic_rhs
+semantic32_diagnostic_call:
+LD HL,2
+semantic32_diagnostic_rhs:
+CALL semantic32_rhs
+RET C
+JR semantic32_diagnostic_loaded
+semantic32_diagnostic_empty:
+CALL semantic32_empty_expression
 RET C
 semantic32_diagnostic_loaded:
 LD A,3
@@ -170,7 +172,7 @@ LD HL,CC32_FRAME+20
 LD DE,CC32_SEM+16
 LD BC,4
 LDIR
-LD A,(CC32_OUTPUT_KIND)
+LD A,(CC32_FRAME+4)
 CALL semantic32_setup
 LD A,20
 LD (CC32_NODE+2),A

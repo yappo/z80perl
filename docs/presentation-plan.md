@@ -912,3 +912,7 @@ Test::Builderの診断文字列からは、`$$ref`を展開することと、PID
 ### M59の実測例
 
 固定Perl付属のTest::MoreをZ80で読み込み、成功時のTAPと意図的に失敗させたときの診断を比較できる。組み合わせた試験では、SKIPの行を出力するところまで成功しても、その後の制御移動に差が残った。[入力ごとの実測](development/results/m59/acceptance-ds.json)
+
+### CPAN配布物と同じテストをZ80で動かす
+
+Class::Accessor::Lite 0.08の原本4本・26項目が通り、アクセサの読み書き、コンストラクタ生成、誤用時の診断を配布物自身のテストで確認できた。Config::Tinyの停止4本はすべてCwdの読み込みに遡る。Test::MoreのSKIP・TODO・subtestは、Z80が出したTAPと固定PerlのTAPを全文で比較できる。[テストごとの結果](development/m60.md)

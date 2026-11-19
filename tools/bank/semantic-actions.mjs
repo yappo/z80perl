@@ -59,7 +59,7 @@ m59_chomp:"59_chomp",m59_chomp_call:"59_chomp_call",m59_chomp_default:"59_chomp_
  m31_aslice:"aslice",m31_hslice:"hslice",
  m31_for_open:"for_open",m31_cfor:"cfor",m31_cfor_init:"cfor_init",m31_condition_true:"condition_true",m31_header_default:"header_open_default",
  m30_local_element:"local_element",
- m28_eval:"eval",m28_die_empty:"die_empty",
+ m28_eval:"eval",m60_diagnostic:"diagnostic",m60_diagnostic_call:"diagnostic_call",m60_diagnostic_empty:"diagnostic_empty",
  m29_no:"no",m29_phase:"phase",
  m39_use_version:"39_use_version",m39_no_version:"39_no_version",
  m26_use:"use",m26_require:"require",m26_require_name:"require_name",
@@ -78,7 +78,7 @@ const control={m16_last:0,m16_next:1,m16_redo:2};
 const short={m13_action_and:35,m13_action_or:36,m13_action_dor:37};
 const compound={m32_aband:115,m32_abor:116,m32_abxor:117,m32_ashl:119,m32_ashr:120,m31_arepeat:111,m14_action_aadd:7,m14_action_asub:8,m14_action_amul:9,m14_action_adiv:10,m14_action_acat:27};
 direct.m13_action_select='select';
-Object.assign(direct,{m14_action_comma:'comma',m14_action_empty:'empty_expression',m14_action_scalar:'scalar',m10_action_print_empty:'print_empty',m6_action_warn:'warn',m6_action_die:'die'});
+Object.assign(direct,{m14_action_comma:'comma',m14_action_empty:'empty_expression',m14_action_scalar:'scalar',m10_action_print_empty:'print_empty'});
 Object.assign(direct,{m14_action_parent_assign:'parent_assign',m14_action_my_item:'my_item',m14_action_my_more:'my_more',m14_action_my_list:'my_list'});
 const myItem={m22_action_my_array_item:[50,2],m22_action_my_hash_item:[69,4]};
 const collection={m14_action_array:[50,2],m14_action_last:[52,2],m17_action_hash:[69,4]};

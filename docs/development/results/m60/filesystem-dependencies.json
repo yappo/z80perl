@@ -1,0 +1,141 @@
+{
+  "image": "c459b74e6dd0a592758ad5f1429d9d04be550fb6c7587d6064831b8b9ce5be62",
+  "rows": [
+    {
+      "name": "executable-missing",
+      "code": "my $v = -x \"missing\"; print defined($v) ? 1 : 0;",
+      "reference": {
+        "stdout": "0",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "actual": {
+        "stdout": "",
+        "stderr": "Z80 syntax error at case.pl line 1.\n",
+        "exitCode": 29,
+        "status": "abnormal",
+        "tstates": 22067322
+      },
+      "match": false
+    },
+    {
+      "name": "local-hash-slice",
+      "code": "my %h=(a=>1); {local @h{\"a\",\"b\"}=(2,3);print $h{a},$h{b};}print $h{a};",
+      "reference": {
+        "stdout": "231",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "actual": {
+        "stdout": "231",
+        "stderr": "",
+        "exitCode": 0,
+        "status": "normal",
+        "tstates": 31409305
+      },
+      "match": true
+    },
+    {
+      "name": "backtick-syntax",
+      "code": "sub unused { my $pwd_cmd = \"pwd\"; return `$pwd_cmd`; } print \"ok\";",
+      "reference": {
+        "stdout": "ok",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "actual": {
+        "stdout": "",
+        "stderr": "Z80 lexical error at case.pl line 1.\n",
+        "exitCode": 31,
+        "status": "abnormal",
+        "tstates": 23749274
+      },
+      "match": false
+    },
+    {
+      "name": "stat",
+      "code": "my @s=stat(\"fixture\"); print scalar(@s),\":\",$s[7];",
+      "reference": {
+        "stdout": "13:3",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "actual": {
+        "stdout": "",
+        "stderr": "Undefined subroutine &main::stat called at case.pl line 1.\n",
+        "exitCode": 24,
+        "status": "abnormal",
+        "tstates": 28351406
+      },
+      "match": false
+    },
+    {
+      "name": "opendir",
+      "code": "opendir(DIR,\".\") or die; my @names=readdir(DIR); closedir(DIR); print scalar grep {$_ eq \"fixture\"} @names;",
+      "reference": {
+        "stdout": "1",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "actual": {
+        "stdout": "",
+        "stderr": "Undefined subroutine &main::opendir called at case.pl line 1.\n",
+        "exitCode": 24,
+        "status": "abnormal",
+        "tstates": 36399683
+      },
+      "match": false
+    },
+    {
+      "name": "chdir",
+      "code": "print CORE::chdir(\".\") ? 1 : 0;",
+      "reference": {
+        "stdout": "1",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "actual": {
+        "stdout": "",
+        "stderr": "Undefined subroutine &CORE::chdir called at case.pl line 1.\n",
+        "exitCode": 24,
+        "status": "abnormal",
+        "tstates": 34029556
+      },
+      "match": false
+    },
+    {
+      "name": "mkdir-rmdir",
+      "code": "print mkdir(\"subdir\",0700) ? 1 : 0;print -d \"subdir\" ? 1 : 0;print rmdir(\"subdir\") ? 1 : 0;",
+      "reference": {
+        "stdout": "111",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "actual": {
+        "stdout": "",
+        "stderr": "Undefined subroutine &main::mkdir called at case.pl line 1.\n",
+        "exitCode": 24,
+        "status": "abnormal",
+        "tstates": 31959478
+      },
+      "match": false
+    },
+    {
+      "name": "sysopen",
+      "code": "my $fh;print sysopen($fh,\"fixture\",0) ? 1 : 0; close $fh;",
+      "reference": {
+        "stdout": "1",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "actual": {
+        "stdout": "",
+        "stderr": "Undefined subroutine &main::sysopen called at case.pl line 1.\n",
+        "exitCode": 24,
+        "status": "abnormal",
+        "tstates": 28895406
+      },
+      "match": false
+    }
+  ]
+}

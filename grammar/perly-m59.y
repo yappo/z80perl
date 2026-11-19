@@ -40,7 +40,7 @@
 %token WANTARRAY
 %token RAND RANDP SRAND SRANDP
 %token AVAR ELEMVAR LASTVAR LASTD SCALAR SCALARP PUSH PUSHP POP SHIFT UNSHIFT UNSHIFTP QW
-%token MY VAR INT STRING PRINT PRINTP INC DEC IF ELSIF ELSE EQ NE LT LE GT GE WHILE WARN DIE UNDEFP QQ QSTART QEND SUB IDENT RETURN ARROW
+%token MY VAR INT STRING PRINT PRINTP INC DEC IF ELSIF ELSE EQ NE LT LE GT GE WHILE DIAGNOSTIC DIAGNOSTICP UNDEFP QQ QSTART QEND SUB IDENT RETURN ARROW
 %token AND OR DOR WAND WOR WNOT DEFINED DEFINEDP UNDEF NCMP SEQ SNE SLT SLE SGT SGE SCMP AADD ASUB AMUL ADIV ACAT
 %nonassoc EMPTY_PRINT
 %left WOR
@@ -167,7 +167,7 @@ expression : FEXISTS expression %prec FEXISTS { /* z80: m59_fexists */ }
            | BLOCKCALL block_args %prec PRINT { /* z80: m31_bare_arguments */ }
            | BARECALL expression %prec PRINT { /* z80: m31_bare_arguments */ }
            | BARECALL %prec EMPTY_PRINT { /* z80: fold_bare_call */ }
-           | WARN expression %prec PRINT { /* z80: m6_action_warn */ }
+           | DIAGNOSTIC expression %prec PRINT { /* z80: m60_diagnostic */ }
            | ALARM expression %prec REQUIRE { /* z80: m59_alarm */ }
            | ALARM %prec EMPTY_PRINT { /* z80: m59_alarm_empty */ }
            | EXIT expression %prec REQUIRE { /* z80: m59_exit */ }
@@ -184,8 +184,7 @@ expression : FEXISTS expression %prec FEXISTS { /* z80: m59_fexists */ }
            | TIME '(' ')' { /* z80: m59_time */ }
            | CHOMP expression %prec REQUIRE { /* z80: m59_chomp */ }
            | CHOMP %prec EMPTY_PRINT { /* z80: m59_chomp_default */ }
-           | DIE expression %prec PRINT { /* z80: m6_action_die */ }
-           | DIE %prec EMPTY_PRINT { /* z80: m28_die_empty */ }
+           | DIAGNOSTIC %prec EMPTY_PRINT { /* z80: m60_diagnostic_empty */ }
            | EVAL block { /* z80: m28_eval */ }
            | EVAL expression %prec EVAL { /* z80: m38_eval_string */ }
            | EVAL %prec EMPTY_PRINT { /* z80: m38_eval_default */ }
@@ -447,6 +446,8 @@ last_target : LASTVAR { /* z80: m14_action_last */ }
 angle_handle : VAR { /* z80: m3_action_variable */ }
              | FHNAME { /* z80: m3_action_const */ } ;
 atom : ANGLEOPEN angle_handle GT { /* z80: m47_angle */ }
+     | DIAGNOSTICP '(' expression ')' { /* z80: m60_diagnostic_call */ }
+     | DIAGNOSTICP '(' ')' { /* z80: m60_diagnostic_empty */ }
      | ALARMP '(' expression ')' { /* z80: m59_alarm_call */ }
      | ALARMP '(' ')' { /* z80: m59_alarm_empty */ }
      | EXITP '(' expression ')' { /* z80: m59_exit_call */ }

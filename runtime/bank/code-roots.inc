@@ -546,6 +546,14 @@ code42_operands:
     LD A,(IY+24)
     CP 1
     JR Z,code42_literal
+    ; A CV may outlive the defining file's constant pool. Named loop
+    ; controls, label declarations and goto borrow the name PV at +16.
+    CP 68
+    JR Z,code42_literal
+    CP 155
+    JR Z,code42_literal
+    CP 156
+    JR Z,code42_literal
     CP 96
     JR Z,code42_eval
     CP 140

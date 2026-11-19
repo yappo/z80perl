@@ -40,13 +40,6 @@ semantic32_eval:
     LDIR
     JP semantic32_leaf
 
-semantic32_die_empty:
-    LD A,26
-    LD (CC32_OUTPUT_KIND),A
-    CALL semantic32_empty_expression
-    RET C
-    JP semantic32_diagnostic_loaded
-
 ; Returns 1 for $@, 2 for $., 0 for other names. Names include the sigil.
 ; Inspect only
 ; this exact two-byte key; ordinary symbol names retain their existing flags.

@@ -13,7 +13,8 @@ function tokens(source,{prepare='',afterToken='',...options}={}){
   if(f.machine.cpu.getState().registers.pc===f.symbols.LIVE)break;
   const kind=f.memory.read(f.symbols.CC32_TOKEN),name=kind===0?'EOF':Object.entries(f.symbols).find(([k,v])=>k.startsWith('TOK_')&&v===kind)?.[0].slice(4),id=storedId(f,f.symbols.CC32_TOKEN_VALUE),loc=record(f,'T32_NAMESPACE',storedId(f,f.symbols.CC32_TOKEN_LOCATION),16);
   let value=null,readonly=false;
-  if(name==='INT'){value=(id<<16)>>16;}
+  if(name==='DIAGNOSTIC'||name==='DIAGNOSTICP'){value=id;}
+  else if(name==='INT'){value=(id<<16)>>16;}
   else if(id){const v=record(f,'V32_NAMESPACE',id);readonly=!!(v[1]&128);value=v[0]===2?Buffer.from(pv(f,id)).toString('latin1'):v[0]>=15?Number(v[0]===17?Buffer.from(v).readDoubleLE(8):v[0]===16?Buffer.from(v).readBigUInt64LE(8):Buffer.from(v).readBigInt64LE(8)):(u32(v,8)<<16)>>16;}
   out.push({name,value,readonly,id,line:u32(loc,4),position:u32(loc,8),column:u32(loc,12)});
   assert.ok(out.length<1000);f.machine.advance(1);
@@ -60,7 +61,8 @@ for(const [source,expected] of cases)test(`Z80 lexer preserves token values for 
 for(const k of ['bless','caller','length','index','substr','join','ref','exists','delete','scalar','push','unshift','defined','undef','print'])test(`Z80 lexer distinguishes ${k} parenthesized call after trivia`,()=>{const {out,error}=tokens(`${k} #x\n (1)`);assert.equal(error,0);assert.equal(out[0].name,k.toUpperCase()+'P');});
 for(const source of ['@1','%1','@#x'])test(`lexer rejects unsupported spelling ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,32);});
 for(const source of ['0xGG','0b2','09',"'unfinished",'"unfinished','q{unfinished','qw(a','"$','"${'])test(`lexer rejects unterminated or invalid quote ${JSON.stringify(source)}`,()=>{assert.equal(tokens(source).error,31);});
-for(const source of ['warn(1)','die(1)','map {} @a','sort {} @a'])test(`lexer retains syntax rejection for ${source}`,()=>{assert.equal(tokens(source).error,29);});
+for(const [source,kind,op] of [['warn(1)','DIAGNOSTICP',25],['die(1)','DIAGNOSTICP',26],['warn 1','DIAGNOSTIC',25],['die 1','DIAGNOSTIC',26]])test('diagnostic keyword '+source,()=>{const r=tokens(source);assert.equal(r.error,0);assert.equal(r.out[0].name,kind);assert.equal(r.out[0].value,op);});
+for(const source of ['map {} @a','sort {} @a'])test(`lexer retains syntax rejection for ${source}`,()=>{assert.equal(tokens(source).error,29);});
 test('location records retain line, byte position and column through comments',()=>{const {out,error}=tokens('#x\nmy\t$a = 1;');assert.equal(error,0);assert.deepEqual(out.slice(0,4).map(t=>[t.line,t.position,t.column]),[[2,3,1],[2,6,4],[2,9,7],[2,11,9]]);});
 test('lexer names do not refer back to the unit source buffer',()=>{const {out,error}=tokens('$persistent',{forget:true});assert.equal(error,0);assert.deepEqual(brief(out),[['VAR','persistent'],'EOF']);});
 const patchByte=(position,byte)=>`${load('0xE810')}\nLD (BF_DST_ID),HL\nLD (BF_DST_ID+2),DE\n${set('BF_DST_POS',position)}\n${set('BF_COUNT',1)}\nLD A,${byte}\nLD (BF_FILL),A\nCALL buf_fill\nJP C,failed`;

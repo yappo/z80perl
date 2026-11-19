@@ -1,0 +1,879 @@
+{
+  "image": "a94787cd10eeef64444ee53b388b6be2b7eb4a312725b63ec671f52b80646a48",
+  "snapshotSha256": "a35e4ef19b4a486ca9080fe5eacda745a04edfe75f4fe021cf8997d62c1dfdb6",
+  "preparationTstates": 28314050513,
+  "tests": [
+    {
+      "distribution": "Class::Accessor::Lite",
+      "path": "t/00-base.t",
+      "sha256": "eed9f27a5f47f1766a54f980be2e05037e8679266a1c83dfb84549b5312cccf0",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..14\nok 1 - use Class::Accessor::Lite;\nok 2 - call mk_accessors\nok 3\nok 4\nok 5\nok 6\nok 7\nok 8\nok 9\nok 10\nok 11\nok 12\nok 13\nok 14\n",
+        "stderr": "",
+        "tap": {
+          "todo": [],
+          "skipAll": null,
+          "failed": [],
+          "run": 14,
+          "plan": 14,
+          "skipped": [],
+          "errors": []
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..14\nok 1 - use Class::Accessor::Lite;\nok 2 - call mk_accessors\nok 3\nok 4\nok 5\nok 6\nok 7\nok 8\nok 9\nok 10\nok 11\nok 12\nok 13\nok 14\n",
+        "stderr": "",
+        "tstates": 33886554626,
+        "afterPreparation": 5572504113,
+        "ownership": [],
+        "tap": {
+          "failed": [],
+          "skipAll": null,
+          "todo": [],
+          "plan": 14,
+          "errors": [],
+          "skipped": [],
+          "run": 14
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..14\nok 1 - use Class::Accessor::Lite;\nok 2 - call mk_accessors\nok 3\nok 4\nok 5\nok 6\nok 7\nok 8\nok 9\nok 10\nok 11\nok 12\nok 13\nok 14\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "pass"
+    },
+    {
+      "distribution": "Class::Accessor::Lite",
+      "path": "t/01-new.t",
+      "sha256": "3e49049646ff5db9c8e5790cb534fadb812b8f36afcbe23e1fc5c37fe3fb0c0f",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..5\nok 1 - use Class::Accessor::Lite;\nok 2 - call mk_new_and_accessors\nok 3\nok 4\nok 5\n",
+        "stderr": "",
+        "tap": {
+          "skipped": [],
+          "errors": [],
+          "skipAll": null,
+          "failed": [],
+          "run": 5,
+          "plan": 5,
+          "todo": []
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..5\nok 1 - use Class::Accessor::Lite;\nok 2 - call mk_new_and_accessors\nok 3\nok 4\nok 5\n",
+        "stderr": "",
+        "tstates": 31191076532,
+        "afterPreparation": 2877026019,
+        "ownership": [],
+        "tap": {
+          "todo": [],
+          "skipAll": null,
+          "run": 5,
+          "plan": 5,
+          "errors": [],
+          "failed": [],
+          "skipped": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..5\nok 1 - use Class::Accessor::Lite;\nok 2 - call mk_new_and_accessors\nok 3\nok 4\nok 5\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "pass"
+    },
+    {
+      "distribution": "Class::Accessor::Lite",
+      "path": "t/02-use.t",
+      "sha256": "195f5e7d24d078b142b133650ea007d4e4e49a5d1e54e415e8a1659a6a2cb613",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..6\nok 1\nok 2\nok 3\nok 4\nok 5\nok 6\n",
+        "stderr": "",
+        "tap": {
+          "skipped": [],
+          "run": 6,
+          "todo": [],
+          "errors": [],
+          "plan": 6,
+          "failed": [],
+          "skipAll": null
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..6\nok 1\nok 2\nok 3\nok 4\nok 5\nok 6\n",
+        "stderr": "",
+        "tstates": 31764938757,
+        "afterPreparation": 3450888244,
+        "ownership": [],
+        "tap": {
+          "skipped": [],
+          "todo": [],
+          "skipAll": null,
+          "errors": [],
+          "run": 6,
+          "plan": 6,
+          "failed": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..6\nok 1\nok 2\nok 3\nok 4\nok 5\nok 6\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "pass"
+    },
+    {
+      "distribution": "Class::Accessor::Lite",
+      "path": "t/03-use-error.t",
+      "sha256": "ca5b86f9f29fd132894f91782d056e386ead334de5b5bc3ea5c77e1d529a8c4c",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..1\nok 1 - value of the 'rw' parameter should be an arrayref at t/03-use-error.t line 11.\n# \n",
+        "stderr": "",
+        "tap": {
+          "skipped": [],
+          "failed": [],
+          "run": 1,
+          "plan": 1,
+          "errors": [],
+          "todo": [],
+          "skipAll": null
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..1\nok 1 - value of the 'rw' parameter should be an arrayref at t/03-use-error.t line 11.\n# \n",
+        "stderr": "",
+        "tstates": 30717276896,
+        "afterPreparation": 2403226383,
+        "ownership": [],
+        "tap": {
+          "skipped": [],
+          "plan": 1,
+          "skipAll": null,
+          "run": 1,
+          "errors": [],
+          "failed": [],
+          "todo": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..1\nok 1 - value of the 'rw' parameter should be an arrayref at t/03-use-error.t line 11.\n# \n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "pass"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "t/00.versions.t",
+      "sha256": "49b0c92cd69d0d3caec5080fdf114fe5c3fc7e84671e8cbda4205b5e874aed66",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "ok 1 - All external modules loaded\n1..1\n",
+        "stderr": "# Testing Config::Tiny V 2.30\n# Using File::Spec V 3.95\n# Using File::Temp V 0.2312\n# Using strict V 1.14\n# Using utf8 V 1.29\n",
+        "tap": {
+          "errors": [],
+          "todo": [],
+          "plan": 1,
+          "skipped": [],
+          "run": 1,
+          "failed": [],
+          "skipAll": null
+        }
+      },
+      "guest": {
+        "status": "abnormal",
+        "exitCode": 29,
+        "stdout": "",
+        "stderr": "Z80 syntax error at lib/Cwd.pm line 159.\nCompilation failed in require at lib/File/Spec/Unix.pm line 4, <STDIN> line 1.\nBEGIN failed--compilation aborted at lib/File/Spec/Unix.pm line 4, <STDIN> line 1.\nCompilation failed in require at lib/File/Spec.pm line 23, <STDIN> line 1.\nCompilation failed in require at t/00.versions.t line 12, <STDIN> line 1.\nBEGIN failed--compilation aborted at t/00.versions.t line 12, <STDIN> line 1.\nCompilation failed in require at runner.pl line 5, <STDIN> line 1.\n",
+        "tstates": 29688238761,
+        "afterPreparation": 1374188248,
+        "ownership": [],
+        "tap": {
+          "todo": [],
+          "errors": [
+            "No plan found in TAP output"
+          ],
+          "skipAll": null,
+          "plan": null,
+          "failed": [],
+          "run": 0,
+          "skipped": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "ok 1 - All external modules loaded\n1..1\n",
+        "stderr": "# Testing Config::Tiny V 2.30\n# Using File::Spec V 3.95\n# Using File::Temp V 0.2312\n# Using strict V 1.14\n# Using utf8 V 1.29\n"
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": false,
+        "stderr": false,
+        "exitCode": false,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "difference"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "t/01.compile.t",
+      "sha256": "38a67ae134b35e3a7dcd83e7ba1db9bf54b1591dd9029abcd41dafa8886f3196",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..1\nok 1 - use Config::Tiny;\n",
+        "stderr": "",
+        "tap": {
+          "todo": [],
+          "errors": [],
+          "failed": [],
+          "run": 1,
+          "skipped": [],
+          "plan": 1,
+          "skipAll": null
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..1\nok 1 - use Config::Tiny;\n",
+        "stderr": "",
+        "tstates": 30256474997,
+        "afterPreparation": 1942424484,
+        "ownership": [],
+        "tap": {
+          "run": 1,
+          "plan": 1,
+          "errors": [],
+          "failed": [],
+          "todo": [],
+          "skipAll": null,
+          "skipped": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..1\nok 1 - use Config::Tiny;\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "pass"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "t/02.main.t",
+      "sha256": "d0263f2456e82648975446e72a90ae733ada9697d9b19a315254bf04103063d4",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..33\nok 1 - Loaded correct version of Config::Tiny\nok 2 - new() returns true\nok 3 - new() returns a reference\nok 4 - new() returns a hash reference\nok 5 - An object of class 'Config::Tiny' isa 'Config::Tiny'\nok 6 - new() returns an empty object\nok 7 - read() returns true\nok 8 - read() returns a reference\nok 9 - read() returns a hash reference\nok 10 - An object of class 'Config::Tiny' isa 'Config::Tiny'\nok 11 - Config structure matches expected\nok 12 - read_string() returns true\nok 13 - read_string() returns expected value\nok 14 - write_string() returns something\nok 15 - write_string() returns the correct file contents\nok 16 - write() returned true\nok 17 - write() actually created a file\nok 18 - read() of what we wrote returns true\nok 19 - read() of what we wrote returns a reference\nok 20 - read() of what we wrote returns a hash reference\nok 21 - An object of class 'Config::Tiny' isa 'Config::Tiny'\nok 22 - What we read matches what we wrote out\nok 23 - An object of class 'Config::Tiny' isa 'Config::Tiny'\nok 24 - Config::Tiny object from empty string, is empty\nok 25 - An object of class 'Config::Tiny' isa 'Config::Tiny'\nok 26 - First section created\nok 27 - First section created properly\nok 28 - Second section created\nok 29 - Second section created properly\nok 30 - Third section created\nok 31 - Third section created properly\nok 32 - write_string() returns undef on newlines\nok 33 - errstr() returns expected error\n",
+        "stderr": "",
+        "tap": {
+          "todo": [],
+          "failed": [],
+          "plan": 33,
+          "run": 33,
+          "errors": [],
+          "skipped": [],
+          "skipAll": null
+        }
+      },
+      "guest": {
+        "status": "abnormal",
+        "exitCode": 29,
+        "stdout": "",
+        "stderr": "Z80 syntax error at lib/Cwd.pm line 159.\nCompilation failed in require at lib/File/Spec/Unix.pm line 4, <STDIN> line 1.\nBEGIN failed--compilation aborted at lib/File/Spec/Unix.pm line 4, <STDIN> line 1.\nCompilation failed in require at lib/File/Spec.pm line 23, <STDIN> line 1.\nCompilation failed in require at t/02.main.t line 13, <STDIN> line 1.\nBEGIN failed--compilation aborted at t/02.main.t line 13, <STDIN> line 1.\nCompilation failed in require at runner.pl line 5, <STDIN> line 1.\n",
+        "tstates": 29434292826,
+        "afterPreparation": 1120242313,
+        "ownership": [],
+        "tap": {
+          "skipAll": null,
+          "errors": [
+            "No plan found in TAP output"
+          ],
+          "plan": null,
+          "todo": [],
+          "skipped": [],
+          "run": 0,
+          "failed": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..33\nok 1 - Loaded correct version of Config::Tiny\nok 2 - new() returns true\nok 3 - new() returns a reference\nok 4 - new() returns a hash reference\nok 5 - An object of class 'Config::Tiny' isa 'Config::Tiny'\nok 6 - new() returns an empty object\nok 7 - read() returns true\nok 8 - read() returns a reference\nok 9 - read() returns a hash reference\nok 10 - An object of class 'Config::Tiny' isa 'Config::Tiny'\nok 11 - Config structure matches expected\nok 12 - read_string() returns true\nok 13 - read_string() returns expected value\nok 14 - write_string() returns something\nok 15 - write_string() returns the correct file contents\nok 16 - write() returned true\nok 17 - write() actually created a file\nok 18 - read() of what we wrote returns true\nok 19 - read() of what we wrote returns a reference\nok 20 - read() of what we wrote returns a hash reference\nok 21 - An object of class 'Config::Tiny' isa 'Config::Tiny'\nok 22 - What we read matches what we wrote out\nok 23 - An object of class 'Config::Tiny' isa 'Config::Tiny'\nok 24 - Config::Tiny object from empty string, is empty\nok 25 - An object of class 'Config::Tiny' isa 'Config::Tiny'\nok 26 - First section created\nok 27 - First section created properly\nok 28 - Second section created\nok 29 - Second section created properly\nok 30 - Third section created\nok 31 - Third section created properly\nok 32 - write_string() returns undef on newlines\nok 33 - errstr() returns expected error\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": false,
+        "stderr": false,
+        "exitCode": false,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "difference"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "t/03.read.string.t",
+      "sha256": "5d1ac46d0562d7e0b67dd052a21117b3fad35822b834a09b4cc27ec6a843694e",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..2\nok 1 - 'read_string() returns an object' isa 'Config::Tiny'\nok 2 - Access to hashref returns correct value\n",
+        "stderr": "",
+        "tap": {
+          "run": 2,
+          "failed": [],
+          "skipAll": null,
+          "skipped": [],
+          "todo": [],
+          "errors": [],
+          "plan": 2
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..2\nok 1 - 'read_string() returns an object' isa 'Config::Tiny'\nok 2 - Access to hashref returns correct value\n",
+        "stderr": "",
+        "tstates": 30510939768,
+        "afterPreparation": 2196889255,
+        "ownership": [],
+        "tap": {
+          "errors": [],
+          "plan": 2,
+          "todo": [],
+          "skipAll": null,
+          "skipped": [],
+          "run": 2,
+          "failed": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..2\nok 1 - 'read_string() returns an object' isa 'Config::Tiny'\nok 2 - Access to hashref returns correct value\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "pass"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "t/04.utf8.t",
+      "sha256": "233831abc7d28b7953f4e5542e86bd643c2a233196b506de1dc6283067eb8558",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..7\nok 1 - Hashref after read() returns correct value\nok 2 - Hashref after read() returns correct value\nok 3 - Hashref after read() returns correct value\nok 4 - read_string() returns true\nok 5 - read_string() returns expected value\nok 6 - write() followed by read() works\nok 7 - write() + read() returns expected value\n",
+        "stderr": "",
+        "tap": {
+          "skipped": [],
+          "run": 7,
+          "plan": 7,
+          "skipAll": null,
+          "errors": [],
+          "failed": [],
+          "todo": []
+        }
+      },
+      "guest": {
+        "status": "abnormal",
+        "exitCode": 29,
+        "stdout": "",
+        "stderr": "Z80 syntax error at lib/Cwd.pm line 159.\nCompilation failed in require at lib/File/Spec/Unix.pm line 4, <STDIN> line 1.\nBEGIN failed--compilation aborted at lib/File/Spec/Unix.pm line 4, <STDIN> line 1.\nCompilation failed in require at lib/File/Spec.pm line 23, <STDIN> line 1.\nCompilation failed in require at t/04.utf8.t line 5, <STDIN> line 1.\nBEGIN failed--compilation aborted at t/04.utf8.t line 5, <STDIN> line 1.\nCompilation failed in require at runner.pl line 5, <STDIN> line 1.\n",
+        "tstates": 29423585845,
+        "afterPreparation": 1109535332,
+        "ownership": [],
+        "tap": {
+          "plan": null,
+          "todo": [],
+          "skipAll": null,
+          "errors": [
+            "No plan found in TAP output"
+          ],
+          "failed": [],
+          "run": 0,
+          "skipped": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..7\nok 1 - Hashref after read() returns correct value\nok 2 - Hashref after read() returns correct value\nok 3 - Hashref after read() returns correct value\nok 4 - read_string() returns true\nok 5 - read_string() returns expected value\nok 6 - write() followed by read() works\nok 7 - write() + read() returns expected value\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": false,
+        "stderr": false,
+        "exitCode": false,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "difference"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "t/05.zero.t",
+      "sha256": "a5875c1deb3041b98fae6f5b38eeb122d61e7e06b3168f6090eeb54f8cccb2ac",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..6\nok 1 - Hashref after read() returns correct value\nok 2 - read_string() returns true\nok 3 - read_string() returns expected value\nok 4 - write() followed by read() works\nok 5 - write() + read() returns expected value\nok 6 - write() + read() returns expected value\n",
+        "stderr": "",
+        "tap": {
+          "errors": [],
+          "failed": [],
+          "run": 6,
+          "skipAll": null,
+          "todo": [],
+          "skipped": [],
+          "plan": 6
+        }
+      },
+      "guest": {
+        "status": "abnormal",
+        "exitCode": 29,
+        "stdout": "",
+        "stderr": "Z80 syntax error at lib/Cwd.pm line 159.\nCompilation failed in require at lib/File/Spec/Unix.pm line 4, <STDIN> line 1.\nBEGIN failed--compilation aborted at lib/File/Spec/Unix.pm line 4, <STDIN> line 1.\nCompilation failed in require at lib/File/Spec.pm line 23, <STDIN> line 1.\nCompilation failed in require at t/05.zero.t line 5, <STDIN> line 1.\nBEGIN failed--compilation aborted at t/05.zero.t line 5, <STDIN> line 1.\nCompilation failed in require at runner.pl line 5, <STDIN> line 1.\n",
+        "tstates": 29424532529,
+        "afterPreparation": 1110482016,
+        "ownership": [],
+        "tap": {
+          "todo": [],
+          "run": 0,
+          "skipped": [],
+          "errors": [
+            "No plan found in TAP output"
+          ],
+          "plan": null,
+          "failed": [],
+          "skipAll": null
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..6\nok 1 - Hashref after read() returns correct value\nok 2 - read_string() returns true\nok 3 - read_string() returns expected value\nok 4 - write() followed by read() works\nok 5 - write() + read() returns expected value\nok 6 - write() + read() returns expected value\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": false,
+        "stderr": false,
+        "exitCode": false,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "difference"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "t/06.repeat.key.t",
+      "sha256": "272598c8356451198c29eaff5119249713d04db4474d50b6e3798069fa764293",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..3\nok 1 - 'read_string() returns an object' isa 'Config::Tiny'\nok 2 - Access to hashref returns correct value\nok 3 - Access to hashref returns correct value\n",
+        "stderr": "",
+        "tap": {
+          "skipped": [],
+          "failed": [],
+          "run": 3,
+          "plan": 3,
+          "todo": [],
+          "skipAll": null,
+          "errors": []
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..3\nok 1 - 'read_string() returns an object' isa 'Config::Tiny'\nok 2 - Access to hashref returns correct value\nok 3 - Access to hashref returns correct value\n",
+        "stderr": "",
+        "tstates": 30638007201,
+        "afterPreparation": 2323956688,
+        "ownership": [],
+        "tap": {
+          "plan": 3,
+          "run": 3,
+          "skipAll": null,
+          "todo": [],
+          "errors": [],
+          "skipped": [],
+          "failed": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..3\nok 1 - 'read_string() returns an object' isa 'Config::Tiny'\nok 2 - Access to hashref returns correct value\nok 3 - Access to hashref returns correct value\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "pass"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "t/07.trailing.comment.t",
+      "sha256": "0f5dd80168ee51fb5aba23f9202c5fb8593f22660ffe0fa626f02d9f6a7fb731",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..4\nok 1 - 'read_string() returns an object' isa 'Config::Tiny'\nok 2 - Source 'One ; Two' read correctly as 'One'\nok 3 - Source 'One;Two' read correctly as 'One;Two'\nok 4 - Source 'One; Two' read correctly as 'One; Two'\n",
+        "stderr": "",
+        "tap": {
+          "skipAll": null,
+          "failed": [],
+          "todo": [],
+          "skipped": [],
+          "plan": 4,
+          "run": 4,
+          "errors": []
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..4\nok 1 - 'read_string() returns an object' isa 'Config::Tiny'\nok 2 - Source 'One ; Two' read correctly as 'One'\nok 3 - Source 'One;Two' read correctly as 'One;Two'\nok 4 - Source 'One; Two' read correctly as 'One; Two'\n",
+        "stderr": "",
+        "tstates": 30812702937,
+        "afterPreparation": 2498652424,
+        "ownership": [],
+        "tap": {
+          "plan": 4,
+          "todo": [],
+          "skipped": [],
+          "run": 4,
+          "errors": [],
+          "failed": [],
+          "skipAll": null
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..4\nok 1 - 'read_string() returns an object' isa 'Config::Tiny'\nok 2 - Source 'One ; Two' read correctly as 'One'\nok 3 - Source 'One;Two' read correctly as 'One;Two'\nok 4 - Source 'One; Two' read correctly as 'One; Two'\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "pass"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "t/08.constructor.t",
+      "sha256": "5717476b3fff8f3c85fbcac6ef486e1fa171cdbdf57989378217f664ca1ee9cf",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..4\nok 1\nok 2\nok 3\nok 4\n",
+        "stderr": "",
+        "tap": {
+          "todo": [],
+          "skipAll": null,
+          "plan": 4,
+          "run": 4,
+          "skipped": [],
+          "errors": [],
+          "failed": []
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..4\nok 1\nok 2\nok 3\nok 4\n",
+        "stderr": "",
+        "tstates": 31260662202,
+        "afterPreparation": 2946611689,
+        "ownership": [],
+        "tap": {
+          "failed": [],
+          "skipAll": null,
+          "plan": 4,
+          "errors": [],
+          "skipped": [],
+          "run": 4,
+          "todo": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..4\nok 1\nok 2\nok 3\nok 4\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "pass"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "xt/author/pod.t",
+      "sha256": "484f230658fa2547683ee0d21bada7100075912264a51510fdbf3fe33d3f187f",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..0 # SKIP Author tests not required for installation\n",
+        "stderr": "",
+        "tap": {
+          "failed": [],
+          "skipAll": "Author tests not required for installation",
+          "todo": [],
+          "errors": [],
+          "plan": 0,
+          "run": 0,
+          "skipped": []
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..0 # SKIP Author tests not required for installation\n",
+        "stderr": "",
+        "tstates": 29600198386,
+        "afterPreparation": 1286147873,
+        "ownership": [],
+        "tap": {
+          "todo": [],
+          "errors": [],
+          "skipAll": "Author tests not required for installation",
+          "run": 0,
+          "skipped": [],
+          "plan": 0,
+          "failed": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..0 # SKIP Author tests not required for installation\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "skip-all"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "xt/meta.t",
+      "sha256": "e0d6b256b2ab54601a2803552c167113a1df5185799061c51e183983a49c873c",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..0 # SKIP Author tests not required for installation\n",
+        "stderr": "",
+        "tap": {
+          "skipAll": "Author tests not required for installation",
+          "run": 0,
+          "plan": 0,
+          "skipped": [],
+          "failed": [],
+          "errors": [],
+          "todo": []
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..0 # SKIP Author tests not required for installation\n",
+        "stderr": "",
+        "tstates": 29591812586,
+        "afterPreparation": 1277762073,
+        "ownership": [],
+        "tap": {
+          "failed": [],
+          "errors": [],
+          "todo": [],
+          "skipped": [],
+          "skipAll": "Author tests not required for installation",
+          "run": 0,
+          "plan": 0
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..0 # SKIP Author tests not required for installation\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "skip-all"
+    },
+    {
+      "distribution": "Config::Tiny",
+      "path": "xt/pmv.t",
+      "sha256": "faa2121530f7acb0e1d234b81724db07c8343db559564471d36e2de7d6fe9099",
+      "directPerl": {
+        "exitCode": 0,
+        "stdout": "1..0 # SKIP Author tests not required for installation\n",
+        "stderr": "",
+        "tap": {
+          "todo": [],
+          "run": 0,
+          "failed": [],
+          "plan": 0,
+          "skipped": [],
+          "errors": [],
+          "skipAll": "Author tests not required for installation"
+        }
+      },
+      "guest": {
+        "status": "normal",
+        "exitCode": 0,
+        "stdout": "1..0 # SKIP Author tests not required for installation\n",
+        "stderr": "",
+        "tstates": 29600786955,
+        "afterPreparation": 1286736442,
+        "ownership": [],
+        "tap": {
+          "skipped": [],
+          "run": 0,
+          "failed": [],
+          "skipAll": "Author tests not required for installation",
+          "plan": 0,
+          "errors": [],
+          "todo": []
+        }
+      },
+      "wrapperPerl": {
+        "exitCode": 0,
+        "stdout": "1..0 # SKIP Author tests not required for installation\n",
+        "stderr": ""
+      },
+      "wrapperChecks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "mediaChanges": [],
+      "hostMediaChanges": [],
+      "outcome": "skip-all"
+    }
+  ]
+}

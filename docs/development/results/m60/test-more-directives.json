@@ -1,0 +1,43 @@
+{
+  "image": "a94787cd10eeef64444ee53b388b6be2b7eb4a312725b63ec671f52b80646a48",
+  "snapshotSha256": "a35e4ef19b4a486ca9080fe5eacda745a04edfe75f4fe021cf8997d62c1dfdb6",
+  "preparationTstates": 28314050513,
+  "testPath": "m59/directives.pl",
+  "sourceSha256": "2fc13347c9c838fd87c3dd875688991fe5cbe594f3a78768ea03e5af6b8f3a72",
+  "actual": {
+    "status": "normal",
+    "exitCode": 0,
+    "stdout": "ok 1 - truth\nok 2 - sum\nok 3 - different\nok 4 - match\nok 5 - no match\nok 6 - comparison\nok 7 - nested values\nok 8 # skip unavailable fixture\nnot ok 9 - expected failure # TODO future fixture\n#   Failed (TODO) test 'expected failure'\n#   at m59/directives.pl line 10.\n#          got: '1'\n#     expected: '2'\n# Subtest: nested test\n    1..1\n    ok 1 - inner\nok 10 - nested test\n1..10\n",
+    "stderr": "",
+    "tstates": 36464564219,
+    "afterPreparation": 8150513706,
+    "capacity": {
+      "ramPages": 4096,
+      "ramBytes": 16777216,
+      "reservedPages": 17,
+      "freePages": 1595,
+      "dynamicPages": 2484,
+      "residentBytes": 8136,
+      "codeBytes": 273388,
+      "tableBytes": 73988
+    },
+    "ownership": []
+  },
+  "reference": {
+    "status": 0,
+    "signal": null,
+    "stdout": "ok 1 - truth\nok 2 - sum\nok 3 - different\nok 4 - match\nok 5 - no match\nok 6 - comparison\nok 7 - nested values\nok 8 # skip unavailable fixture\nnot ok 9 - expected failure # TODO future fixture\n#   Failed (TODO) test 'expected failure'\n#   at m59/directives.pl line 10.\n#          got: '1'\n#     expected: '2'\n# Subtest: nested test\n    1..1\n    ok 1 - inner\nok 10 - nested test\n1..10\n",
+    "stderr": "",
+    "error": null
+  },
+  "checks": {
+    "finished": true,
+    "referenceFinished": true,
+    "stdout": true,
+    "stderr": true,
+    "exitCode": true,
+    "ownership": true,
+    "mediaValid": true
+  },
+  "passed": true
+}

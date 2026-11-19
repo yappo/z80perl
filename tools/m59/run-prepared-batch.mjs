@@ -15,6 +15,8 @@ fs.accessSync(snapshot, fs.constants.R_OK);
 fs.accessSync(snapshot + '.manifest.json', fs.constants.R_OK);
 fs.mkdirSync(directory, {recursive: true});
 const inputs = requested.length ? requested : Object.keys(cases).map(name => `m59/${name}.pl`);
+const jobs = Number(process.env.PERL_TEST_JOBS ?? 2);
+if (!Number.isSafeInteger(jobs) || jobs < 1) throw Error('PERL_TEST_JOBS must be a positive integer');
 const runner = fileURLToPath(new URL('./run-prepared.mjs', import.meta.url));
 const results = new Array(inputs.length).fill(null);
 let completed = 0, next = 0;
@@ -59,7 +61,7 @@ async function runOne(index) {
   console.log(`${passed ? 'PASS' : 'FAIL'}: ${testPath}`);
 }
 // Limit memory and CPU contention, while allowing independent tests to overlap.
-await Promise.all(Array.from({length: Math.min(2, inputs.length)}, async () => {
+await Promise.all(Array.from({length: Math.min(jobs, inputs.length)}, async () => {
   while (next < inputs.length) await runOne(next++);
 }));
 process.exitCode = results.every(result => result.passed) ? 0 : 1;

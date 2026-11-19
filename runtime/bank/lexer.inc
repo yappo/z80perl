@@ -466,9 +466,7 @@ lexer32_keyword_ordinary:
     JP Z,namespace32_package_token
     CP TOK_SUB
     JR Z,lexer32_sub
-    CP TOK_WARN
-    JR Z,lexer32_diagnostic
-    CP TOK_DIE
+    CP TOK_DIAGNOSTIC
     JR Z,lexer32_diagnostic
     LD HL,lexer32_paren_keywords
     LD B,(lexer32_paren_keywords_end-lexer32_paren_keywords)/2
@@ -502,11 +500,20 @@ lexer32_sub:
     LD A,TOK_SUB
     JP lexer32_emit
 lexer32_diagnostic:
-    LD (CC32_LEX_KIND),A
+    ; warn and die share list syntax. Keep the OP kind in the parser
+    ; frame as for chop/chomp; a closing parenthesis ends the argument list.
+    LD A,(IX+0)
+    CP 3
+    LD HL,25
+    JR NZ,lexer32_diagnostic_kind
+    INC L
+lexer32_diagnostic_kind:
+    LD (CC32_TOKEN_VALUE),HL
     CALL lexer32_trivia
     CP 40
-    JP Z,lexer32_syntax
-    LD A,(CC32_LEX_KIND)
+    LD A,TOK_DIAGNOSTICP
+    JP Z,lexer32_emit
+    LD A,TOK_DIAGNOSTIC
     JP lexer32_emit
 lexer32_integer:
     JP lexer39_number
@@ -799,7 +806,7 @@ lexer32_paren_keywords:
 lexer32_paren_keywords_end:
 lexer32_hash_contexts:
     DB TOK_AAND,TOK_AOR,TOK_ADOR
-    DB TOK_DIE
+    DB TOK_DIAGNOSTIC
     DB TOK_BLESS
     DB TOK_EQUAL,TOK_COMMA,TOK_LPAREN,TOK_LBRACKET,TOK_PLUS,TOK_RETURN
     DB TOK_QUESTION,TOK_COLON,TOK_OR,TOK_DOR,TOK_AND,TOK_PRINT,TOK_PRINTP
@@ -909,8 +916,8 @@ lexer32_keywords:
     DB 5,TOK_ELSIF,"elsif"
     DB 4,TOK_ELSE,"else"
     DB 5,TOK_WHILE,"while"
-    DB 4,TOK_WARN,"warn"
-    DB 3,TOK_DIE,"die"
+    DB 4,TOK_DIAGNOSTIC,"warn"
+    DB 3,TOK_DIAGNOSTIC,"die"
     DB 1,TOK_QSTART,"q"
     DB 2,TOK_QQ,"qq"
     DB 3,TOK_WAND,"and"
