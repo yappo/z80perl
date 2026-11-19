@@ -1,0 +1,8 @@
+// Inventory source bytes only. No Perl compilation or module substitution.
+import fs from 'node:fs';import path from 'node:path';import{createHash}from'node:crypto';
+const root='build/m0/reference/perl-5.44.0/lib';
+function walk(dir){return fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(dir+'/'+e.name):e.name.endsWith('.pm')?[dir+'/'+e.name]:[]);}
+const names=[...walk('Test'),...walk('Test2'),'Test2.pm','Scalar/Util.pm','List/Util.pm','XSLoader.pm','Exporter.pm','Exporter/Heavy.pm','strict.pm','warnings.pm','warnings/register.pm','Carp.pm','Time/HiRes.pm','overload.pm','overloading.pm','mro.pm','Config.pm','Config_heavy.pl'];
+const files=[...new Set(names)].sort().map(name=>{let bytes=fs.readFileSync(path.join(root,name));return{name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),kind:['Config.pm','Config_heavy.pl','XSLoader.pm'].includes(name)?'reference-build-generated':'distribution-source'};});
+const report={reference:'Perl 5.44.0',versions:{'Test::More':'1.302219','Test::Builder':'1.302219',Test2:'1.302219','Scalar::Util':'1.70','List::Util':'1.70',XSLoader:'0.32','Time::HiRes':'1.9780',mro:'1.30'},scope:'Test and Test2 distribution sources plus known dependencies; includes optional modules not yet executed. Generated reference Config describes the reference host, not the Z80 target.',files};
+fs.mkdirSync('docs/development/results/m59',{recursive:true});fs.writeFileSync('docs/development/results/m59/dependencies.json',JSON.stringify(report,null,2)+'\n');console.log(files.length+' files, '+files.reduce((n,f)=>n+f.bytes,0)+' bytes');

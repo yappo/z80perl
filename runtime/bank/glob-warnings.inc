@@ -291,6 +291,8 @@ globwarn32_stub_flags:
     LD A,5
     JR globwarn56_core_prototype
 globwarn57_native_prototype:
+    CP 33
+    JP Z,first59_prototype
     CP 31
     JR NC,globwarn36_plain_stub
     LD A,2
@@ -311,6 +313,7 @@ globwarn36_stub_flags_ready:
     LD HL,0
     LD (FN32_CACHE+32),HL
     LD (FN32_CACHE+34),HL
+    OR A
     RET
 globwarn32_code_slot:
     CALL sv32_view

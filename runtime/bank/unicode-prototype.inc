@@ -110,8 +110,11 @@ prototype51_scan:
     JR Z,prototype51_slurpy
     CP 37
     JR Z,prototype51_slurpy
+    CP 38
+    JR Z,prototype59_code
     CP 36
     JP NZ,prototype51_unsupported
+prototype59_fixed:
     LD HL,(P51_MAX)
     INC HL
     LD A,H
@@ -125,6 +128,15 @@ prototype51_scan:
     INC HL
     LD (P51_MIN),HL
     JR prototype51_scan
+prototype59_code:
+    LD HL,(P51_MAX)
+    LD A,H
+    OR L
+    JP NZ,prototype51_unsupported
+    LD A,(P51_PROTO_FLAGS)
+    OR 8
+    LD (P51_PROTO_FLAGS),A
+    JR prototype59_fixed
 prototype51_optional:
     LD A,(P51_OPTIONAL)
     OR A
@@ -144,7 +156,8 @@ prototype51_default:
     LD (P51_MAX),HL
     JR prototype51_scan
 prototype51_slurpy:
-    LD A,6
+    LD A,(P51_PROTO_FLAGS)
+    OR 2
     LD (P51_PROTO_FLAGS),A
     JR prototype51_scan
 prototype51_store:
@@ -284,6 +297,8 @@ prototype51_arg_loop:
     BIT 1,A
     JR NZ,prototype51_arg_advance
 prototype51_arg_scalar:
+    CALL prototype59_code_argument
+    RET C
     LD HL,(P51_ARG_CURRENT)
     LD DE,(P51_ARG_CURRENT+2)
     XOR A

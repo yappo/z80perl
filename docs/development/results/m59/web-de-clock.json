@@ -1,0 +1,18 @@
+{
+  "image": "6d6d89deb66c87f62d6bffab869bf7a30b6d248220fbd4b2346befa22f9fde14",
+  "abi": 68,
+  "browser": "Chrome",
+  "source": "my $t = time;\nprint $t,\"\\n\";\nprint ${^GLOBAL_PHASE},\"\\n\";",
+  "sourceSha256": "7c391cbbd67672e3c13d43cc43ee37795f0551152a731026e56a31d4effee729",
+  "status": "normal",
+  "exitCode": 0,
+  "tstates": 29521031,
+  "stderr": "",
+  "checks": {
+    "timeWithinObservedWallClockBounds": true,
+    "globalPhaseRun": true,
+    "timeOpLine": 1,
+    "sourceHighlightedLine": 1
+  },
+  "note": "Real browser execution; current time is not compared for byte equality with a separate Perl run. Raw values and screenshots remain in build."
+}

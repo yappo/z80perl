@@ -61,3 +61,23 @@ semantic32_local_element:
     SET 0,(HL)
     XOR A
     RET
+
+; Resolve the complete operand before selecting the slots to localize.
+semantic32_59_local_target:
+    CALL semantic32_second
+    RET C
+    CALL compiler32_hint_block
+    LD A,44
+    CALL context32_sem
+    RET C
+    LD HL,(CC32_SEM+8)
+    LD DE,(CC32_SEM+10)
+    CALL op32_view
+    RET C
+    INC HL
+    INC HL
+    INC HL
+    BIT 6,(HL)
+    JP NZ,semantic32_wrap_list
+    XOR A
+    RET

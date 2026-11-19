@@ -1,5 +1,5 @@
 ; One synchronous Z80 step; callers may switch compiler/execution contexts
-; between steps. Source validation precedes the first request. No user code
+; between steps. Source positions are initialized before the first request. No user code
 ; or callback can enter this context during a step.
 compiler32_step:
     PUSH IX
@@ -28,7 +28,7 @@ compiler32_step_inner:
     LD A,(CC32_STARTED)
     OR A
     JR NZ,compiler32_next_event
-    CALL source32_validate
+    CALL source32_prepare
     RET C
     LD A,1
     LD (CC32_STARTED),A

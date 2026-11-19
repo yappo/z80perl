@@ -25,6 +25,10 @@ warning41_wrap_condition:
     LD DE,CC32_BLOCK_SCOPE
     LD BC,4
     LDIR
+    ; scope_enter is an empty production and has no source location.
+    ; Attribute its synthetic ENTER to the compound statement keyword.
+    CALL semantic32_first_location
+    RET C
     LD HL,3
     LD (CC32_BLOCK_CLOSE),HL
     JP semantic32_block_loaded

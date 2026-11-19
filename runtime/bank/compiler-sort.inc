@@ -3,9 +3,11 @@
 ; The compiler has already resolved each binding; lexical names cannot match
 ; these global IDs. Modes: 0 block, 1 numeric, 2 numeric reverse,
 ; 3 string, 4 string reverse. No evaluation runs on the build host.
-CC32_SORT_MODE EQU 0xC9B0
-CC32_SORT_LEFT EQU 0xC9B8
-CC32_SORT_RIGHT EQU 0xC9BC
+; Keep these beside the list-production scratch. C9BC is the compiler's
+; persistent diagnostic-vector owner; a binding ID must never overwrite it.
+CC32_SORT_MODE EQU 0xC534
+CC32_SORT_LEFT EQU 0xC538
+CC32_SORT_RIGHT EQU 0xC53C
 compiler32_sort_mode:
     XOR A
     LD (CC32_SORT_MODE),A

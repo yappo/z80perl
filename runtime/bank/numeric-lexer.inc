@@ -118,7 +118,7 @@ lexer39_overflow:
 lexer39_dot:
     LD A,(NL39_FLAGS)
     AND 1
-    JP NZ,lexer39_done
+    JP NZ,lexer59_dotted_version
     CALL lexer32_ahead
     CP 46
     JP Z,lexer39_done
@@ -461,7 +461,9 @@ lexer39_vdone:
     PUSH HL
     CALL sv32_view
     INC HL
-    SET 3,(HL)
+    INC HL
+    INC HL
+    SET 2,(HL)
     POP HL
     POP DE
     CALL lexer32_constant
@@ -481,7 +483,7 @@ lexer41_braced_sigil:
     CALL lexer32_ahead
     POP BC
     CP 94
-    JP NZ,lexer32_deref
+    JP NZ,lexer59_braced_sigil
     CALL source32_take
     CALL lexer41_control_first
     RET C

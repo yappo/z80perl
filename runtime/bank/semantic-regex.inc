@@ -184,11 +184,16 @@ semantic37_pos_build:
 ; Interpolated arrays use the ordinary list-context array OP and JOIN.
 ; The separator is the normal special scalar $", resolved at runtime.
 CC37_ARRAY_QUOTE EQU 0xC594
+semantic32_59_quote_array_value:
+    CALL semantic32_first
+    RET C
+    JR semantic59_quote_join
 semantic32_quote_array:
     LD A,50
     LD B,2
     CALL semantic32_collection
     RET C
+semantic59_quote_join:
     LD A,3
     CALL context32_sem
     RET C

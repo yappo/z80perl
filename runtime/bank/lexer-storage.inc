@@ -36,6 +36,9 @@ CC32_LEX_INLINE EQU 0xC700
 ; Trivia scanning can run while this token is live (e.g. a scalar name).
 ; Keep its state separate from STREAM32_START/COUNT/KIND at C150..C154.
 CC32_LEX_SPILLED EQU 0xC155
+; Next brace is a term after map/grep/sort opens with another brace.
+; C156 is the literal encoding byte; this survives parser reductions.
+CC59_LEX_HASH_TERM EQU 0xC157
 MM_E_UNSUPPORTED EQU 32
 
 lexer32_destroy:
@@ -368,6 +371,15 @@ lexer32_location:
     LD HL,CC32_LEX_START+8
     LD BC,4
     LDIR
+    LD HL,(U32_CHECK_VIEW)
+    LD DE,36
+    ADD HL,DE
+    EX DE,HL
+    LD HL,CC59_LINE_NAME
+    LD BC,4
+    LDIR
+    LD A,(CC59_LINE_ACTIVE)
+    LD (DE),A
     XOR A
     RET
 lexer32_mark:
@@ -641,13 +653,8 @@ lexer32_source_constant:
     LD A,TOK_NUMBER
     JP lexer32_emit
 lexer32_source_file:
-    LD HL,(CC32_UNIT_ID)
-    LD DE,(CC32_UNIT_ID+2)
-    CALL unit32_view
+    CALL line59_current_name
     RET C
-    LD DE,28
-    ADD HL,DE
-    CALL named32_read_id
     CALL sv32_make_pv
     RET C
     CALL lexer32_constant

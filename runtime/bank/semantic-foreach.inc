@@ -83,10 +83,14 @@ LD BC,4
 LDIR
 JP semantic32_append
 semantic32_foreach_arguments:
+LD A,7
+semantic59_alias_arguments:
+PUSH AF
 LD A,3
 CALL context32_sem
+POP BC
 RET C
-LD A,7
+LD A,B
 CALL context32_sem
 RET C
 JP semantic32_prepend_mark

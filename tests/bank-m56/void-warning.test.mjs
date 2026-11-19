@@ -13,6 +13,7 @@ for(const [name,body] of [
  ['false-branch','if(0){42}else{43}print "ok";'],
  ['unless','unless(1){42}else{43}print "ok";'],
  ['list','(42,43);print "ok";'],
+ ['wide-list','('+Array.from({length:100},(_,i)=>i+2).join(',')+');print "ok";'],
  ['off','BEGIN {${^WARNING_BITS}="";}42;print "ok";'],
  ['hook','BEGIN{$SIG{__WARN__}=sub{print "W:",$_[0]}}42;print "ok";'],
  ['fatal','BEGIN{${^WARNING_BITS}="\\xff" x 21;}42;print "bad";'],

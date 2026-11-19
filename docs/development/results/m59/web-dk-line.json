@@ -1,0 +1,20 @@
+{
+  "imageSha256": "ef7ae0b2cc2f62f05c630e5da1049b73fa9d256f981c77943b064b7e094a635c",
+  "browser": "Chrome",
+  "source": "#line 80 \"logical.pl\"\nprint \"@{[ 1+2 ]}\\n\";\nwarn \"notice\";",
+  "opStop": {
+    "tstates": 16754304,
+    "op": 12,
+    "kind": "MARK",
+    "logicalLine": 80,
+    "highlightedEditorLine": 2
+  },
+  "completion": {
+    "tstates": 27119726,
+    "exitCode": 0,
+    "stdout": "3\n",
+    "stderr": "notice at logical.pl line 81.\n",
+    "editorLine": 3
+  },
+  "scope": "Short UI verification; not original module acceptance"
+}

@@ -1,0 +1,305 @@
+{
+  "beforeImage": "926d3ba9c9cf65bc7083745320d91d0d366ff1b6f58aad5d8e9827e2c0099de1",
+  "afterImage": "6d6d89deb66c87f62d6bffab869bf7a30b6d248220fbd4b2346befa22f9fde14",
+  "scope": "11 unchanged general inputs; all stdout/stderr and output media compared against pinned Perl 5.44.0. Concurrent work prevents wall-clock performance comparison.",
+  "rows": [
+    {
+      "name": "print-string",
+      "sourceSha256": "4c205d9b32f5d2533b39d7920c1d93a7677ebce8bc78604921058800743e5fd4",
+      "before": {
+        "tstates": 20804328,
+        "parseStart": 11802258,
+        "compileAndUse": 613983,
+        "body": 809704,
+        "end": 7381686
+      },
+      "after": {
+        "tstates": 23408790,
+        "parseStart": 13826961,
+        "compileAndUse": 642013,
+        "body": 839672,
+        "end": 7900748
+      },
+      "changePercent": {
+        "tstates": 12.51884703990438,
+        "parseStart": 17.15521724741147,
+        "compileAndUse": 4.565272979870771,
+        "body": 3.7011055892029576,
+        "end": 7.031753992245138
+      }
+    },
+    {
+      "name": "arithmetic",
+      "sourceSha256": "2497ae3616b2f1b2cdb85899caa299422dca9bb57227321c88102994124d4e8c",
+      "before": {
+        "tstates": 38088459,
+        "parseStart": 11804347,
+        "compileAndUse": 4124674,
+        "body": 14151472,
+        "end": 7766042
+      },
+      "after": {
+        "tstates": 41210038,
+        "parseStart": 13828942,
+        "compileAndUse": 4172680,
+        "body": 14830321,
+        "end": 8135364
+      },
+      "changePercent": {
+        "tstates": 8.195603292850473,
+        "parseStart": 17.15126639364295,
+        "compileAndUse": 1.1638737994808857,
+        "body": 4.797020408901642,
+        "end": 4.755601373260654
+      }
+    },
+    {
+      "name": "hash",
+      "sourceSha256": "5cf1f45eb6f6848a4bf46adbcf5c0ee420894c42241d702a29d082f76a826431",
+      "before": {
+        "tstates": 59153245,
+        "parseStart": 11807483,
+        "compileAndUse": 6852940,
+        "body": 30426678,
+        "end": 9812478
+      },
+      "after": {
+        "tstates": 62899342,
+        "parseStart": 13831971,
+        "compileAndUse": 7005865,
+        "body": 31659240,
+        "end": 10147640
+      },
+      "changePercent": {
+        "tstates": 6.332868129212521,
+        "parseStart": 17.145804910326778,
+        "compileAndUse": 2.231523988244466,
+        "body": 4.050925309690401,
+        "end": 3.415671352333227
+      }
+    },
+    {
+      "name": "methods",
+      "sourceSha256": "52683be3d3bcef3d6536775d057afe91b410f147b6c63cba6e85229f94f30082",
+      "before": {
+        "tstates": 62254180,
+        "parseStart": 11809454,
+        "compileAndUse": 17269255,
+        "body": 16739394,
+        "end": 16287103
+      },
+      "after": {
+        "tstates": 65309928,
+        "parseStart": 13833942,
+        "compileAndUse": 19813978,
+        "body": 15105379,
+        "end": 16407682
+      },
+      "changePercent": {
+        "tstates": 4.908502529468706,
+        "parseStart": 17.142943272398536,
+        "compileAndUse": 14.735569079268341,
+        "body": -9.76149435278243,
+        "end": 0.7403342386917977
+      }
+    },
+    {
+      "name": "records",
+      "sourceSha256": "4ef06247bc4edadaba39e613b7b5bacd88d8639436e15a9f699adab078f2bc98",
+      "before": {
+        "tstates": 47811089,
+        "parseStart": 11822755,
+        "compileAndUse": 11698364,
+        "body": 12526573,
+        "end": 11483568
+      },
+      "after": {
+        "tstates": 52090120,
+        "parseStart": 13847243,
+        "compileAndUse": 12440907,
+        "body": 14137974,
+        "end": 11379458
+      },
+      "changePercent": {
+        "tstates": 8.949871440911972,
+        "parseStart": 17.123656880312588,
+        "compileAndUse": 6.3474089197429695,
+        "body": 12.863861488692873,
+        "end": -0.9065997606318876
+      }
+    },
+    {
+      "name": "file-modules",
+      "sourceSha256": "4e1a352bc570a24537ce18f66f6928f5a46ce869eab65571950b4fd4b834d51f",
+      "before": {
+        "tstates": 95219211,
+        "parseStart": 11824653,
+        "compileAndUse": 49032086,
+        "body": 21535268,
+        "end": 12671897
+      },
+      "after": {
+        "tstates": 98715301,
+        "parseStart": 13849141,
+        "compileAndUse": 49916038,
+        "body": 21869847,
+        "end": 12924029
+      },
+      "changePercent": {
+        "tstates": 3.6716225258367263,
+        "parseStart": 17.120908326020224,
+        "compileAndUse": 1.8028031685211277,
+        "body": 1.5536328593635407,
+        "end": 1.9896942028490239
+      }
+    },
+    {
+      "name": "checksum",
+      "sourceSha256": "48c66ffc906012c1a48806011da8556a34247523212f76b2f3ae1a43c54c2b4d",
+      "before": {
+        "tstates": 72975010,
+        "parseStart": 11820930,
+        "compileAndUse": 7485819,
+        "body": 43862726,
+        "end": 9528623
+      },
+      "after": {
+        "tstates": 75134031,
+        "parseStart": 13845418,
+        "compileAndUse": 7673728,
+        "body": 43622786,
+        "end": 9710569
+      },
+      "changePercent": {
+        "tstates": 2.958575819311293,
+        "parseStart": 17.126300553340567,
+        "compileAndUse": 2.5101996187725018,
+        "body": -0.5470248246768783,
+        "end": 1.9094679262680492
+      }
+    },
+    {
+      "name": "object-ledger",
+      "sourceSha256": "c8b3cbd3065f0510a1e466f7ab509e217c3b0f772adbfc0c5b87a288c08f8772",
+      "before": {
+        "tstates": 128729049,
+        "parseStart": 11836260,
+        "compileAndUse": 31807298,
+        "body": 71298861,
+        "end": 13629777
+      },
+      "after": {
+        "tstates": 131947018,
+        "parseStart": 13860748,
+        "compileAndUse": 34978043,
+        "body": 69141507,
+        "end": 13809067
+      },
+      "changePercent": {
+        "tstates": 2.4998001810764503,
+        "parseStart": 17.104119037601407,
+        "compileAndUse": 9.968608462120866,
+        "body": -3.0257902717408025,
+        "end": 1.3154287117096652
+      }
+    },
+    {
+      "name": "order-totals",
+      "sourceSha256": "c258dff0d8b13d783b9d0f2e829b2bc22507f2d6a448a6c5021ba19dad74a7d4",
+      "before": {
+        "tstates": 91107880,
+        "parseStart": 11841908,
+        "compileAndUse": 21446828,
+        "body": 46378520,
+        "end": 11067270
+      },
+      "after": {
+        "tstates": 96128117,
+        "parseStart": 13866396,
+        "compileAndUse": 22435246,
+        "body": 48535202,
+        "end": 10962111
+      },
+      "changePercent": {
+        "tstates": 5.5102116304319715,
+        "parseStart": 17.095961225167432,
+        "compileAndUse": 4.608690851626163,
+        "body": 4.650174261705642,
+        "end": -0.9501801257220666
+      }
+    },
+    {
+      "name": "status-report",
+      "sourceSha256": "075d8b8e98680f7ad94434431683273df07ac194112eb28e7c0b3f4f065e7a35",
+      "before": {
+        "tstates": 121804939,
+        "parseStart": 11834727,
+        "compileAndUse": 15328018,
+        "body": 82468292,
+        "end": 11837192
+      },
+      "after": {
+        "tstates": 120684918,
+        "parseStart": 13859215,
+        "compileAndUse": 17904240,
+        "body": 77024826,
+        "end": 11575521
+      },
+      "changePercent": {
+        "tstates": -0.9195201846453838,
+        "parseStart": 17.106334603240114,
+        "compileAndUse": 16.807274104192736,
+        "body": -6.600677506453023,
+        "end": -2.2105833883576453
+      }
+    },
+    {
+      "name": "word-counts",
+      "sourceSha256": "38fbdd1e9367d32c6d769a557a33c7f9340cd5cc6e616a182a30f7f144fa8a38",
+      "before": {
+        "tstates": 112679087,
+        "parseStart": 11828084,
+        "compileAndUse": 11867765,
+        "body": 77600376,
+        "end": 11103127
+      },
+      "after": {
+        "tstates": 114427969,
+        "parseStart": 13852572,
+        "compileAndUse": 14392250,
+        "body": 75299159,
+        "end": 10600080
+      },
+      "changePercent": {
+        "tstates": 1.5520910282136091,
+        "parseStart": 17.115942024084376,
+        "compileAndUse": 21.271781165198323,
+        "body": -2.9654714559630535,
+        "end": -4.530678609728589
+      }
+    }
+  ],
+  "totals": {
+    "before": {
+      "tstates": 850626477,
+      "parseStart": 130032859,
+      "compileAndUse": 177527030,
+      "body": 417797864,
+      "end": 122568763
+    },
+    "after": {
+      "tstates": 881955572,
+      "parseStart": 152302549,
+      "compileAndUse": 191374988,
+      "body": 412065913,
+      "end": 123552269
+    },
+    "changePercent": {
+      "tstates": 3.6830613491472652,
+      "parseStart": 17.126201924084427,
+      "compileAndUse": 7.8004786088067934,
+      "body": -1.3719435865761187,
+      "end": 0.802411622608945
+    }
+  }
+}

@@ -73,8 +73,13 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   if(symbols.M32_MODULE_PAGE!==undefined)moduleOwners(u16(memory.peekCpu(symbols.M32_MODULE_PAGE,2)));
   for(const row of vector(u32(memory.peekCpu(symbols.M32_FRAMES,4))))unit(u32(row),'machine saved unit');
  }
+ if(symbols.T59_ARGS!==undefined){
+  const tieOwners=(read,label)=>{for(const name of ['T59_VALUE','T59_ARGS','T59_NAME','T59_RESULT','T59_OLD'])sv(u32(read(symbols[name],4)),label+' '+name);};
+  tieOwners((a,n)=>memory.peekCpu(a,n),'magic working state');
+  for(const d of destructors)tieOwners((a,n)=>memory.peekPhysical(d.page,0xa00+a-symbols.DT35_ROOT,n),'suspended magic');
+ }
  for(const d of destructors){
-  for(const at of [4,8,16,20])sv(u32(d.state,at),`destructor ${d.page} field ${at}`);
+  for(const at of [4,8,16,20,...(symbols.DT59_DEFAULT!==undefined?[112,116]:[])])sv(u32(d.state,at),`destructor ${d.page} field ${at}`);
   for(const name of ['EX32_VALUE','EX32_KEY','EX32_SAVED'])sv(u32(d.read(symbols[name],4)),`suspended ${name}`);
   if(machineRoots){
    unit(u32(d.read(symbols.M32_UNIT,4)),'suspended machine unit');
@@ -95,7 +100,10 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
   sv(u32(b,12),`unit ${id} constant pool`);buf(u32(b,24),`unit ${id} source`);buf(u32(b,28),`unit ${id} name`);
   for(const [offset,space] of [[4,'O32'],[8,'T32'],[16,'B32'],[20,'FN32']])for(const slot of vector(u32(b,offset))){const child=u32(slot);if(child&&!all.get(space).has(child))problems.push(`unit ${id} holds missing ${space} ${child}`);}
  }
- for(const {id,bytes:b} of all.get('T32').values())if(symbols.CC40_HASH!==undefined){sv(u32(b,32),`location ${id} package`);sv(u32(b,24),`location ${id} hint snapshot`);if(symbols.CC41_WARNING!==undefined)sv(u32(b,20),`location ${id} warnings`);}
+ for(const {id,bytes:b} of all.get('T32').values())if(symbols.CC40_HASH!==undefined){sv(u32(b,32),`location ${id} package`);sv(u32(b,24),`location ${id} hint snapshot`);if(symbols.CC41_WARNING!==undefined)sv(u32(b,20),`location ${id} warnings`);
+  // The unit constant pool owns this filename; locations only borrow it.
+  if(symbols.CC59_LINE_ACTIVE!==undefined&&u32(b,36)&&!all.get('BF').has(u32(b,36)))problems.push(`location ${id} borrows missing source name ${u32(b,36)}`);
+ }
  for(const {id,bytes:b} of all.get('B32').values()){
   buf(u32(b),`binding ${id}`);
   if(b[12]&16){
@@ -120,12 +128,12 @@ export function checkBankOwnership(memory,symbols,{unitRoots=[],valueRoots=[],ma
     if(b[3]&16){weakReferences.add(id);if(!all.get('V32').has(payload))problems.push(owner+' holds a missing weak referent');}
     else sv(payload,owner+' referent');
     break;
-   case 6:if(b[1]&4)buf(u32(b,12),owner+' package name');if(b[1]&8)sv(u32(b,12),owner+' package index');for(const row of vector(payload)){buf(u32(row),owner+' key');sv(u32(row,4),owner+' value');}break;
-   case 7:sv(payload,owner+' container');buf(u32(b,12),owner+' key');break;
+   case 6:if(symbols.TIE59_OBJECT!==undefined)sv(u32(b,20),owner+' tie object');if(b[1]&4)buf(u32(b,12),owner+' package name');if(b[1]&8)sv(u32(b,12),owner+' package index');for(const row of vector(payload)){buf(u32(row),owner+' key');sv(u32(row,4),owner+' value');}break;
+   case 7:sv(payload,owner+' container');buf(u32(b,12),owner+' key');if(symbols.TIE59_OBJECT!==undefined)sv(u32(b,20),owner+' FETCH result');break;
    case 19:sv(payload,owner+' hints value');buf(u32(b,12),owner+' hints key');break;
    case 23:sv(u32(b,20),owner+' debugger detached scalar');break;
    case 24:buf(u32(b,16),owner+' shared file position');buf(payload,owner+' IO state');buf(u32(b,20),owner+' DATA source');sv(u32(b,12),owner+' shared stream');break;
-   case 27:case 26:case 25:sv(u32(b,20),owner+' line-number cache');break;
+   case 29:case 28:case 27:case 26:case 25:sv(u32(b,20),owner+' line-number cache');break;
    case 22:case 21:case 20:case 18:sv(u32(b,20),owner+' hints read cache');break;
    case 14:case 9:sv(payload,owner+' target');sv(u32(b,20),owner+' cache');break;
    case 10:if(b[1]&4)sv(u32(b,12),owner+' code roots');sv(u32(b,28),owner+' child prototypes');for(const row of vector(payload))sv(u32(row,4),owner+' pad');break;

@@ -472,6 +472,8 @@ hv32_delete_source:
     RET
 
 sv32_release_hv:
+    CALL tie59_release_hv
+    RET C
     CALL package32_release_registry
     RET C
     CALL sv32_payload_id

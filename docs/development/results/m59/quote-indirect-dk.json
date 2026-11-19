@@ -1,0 +1,131 @@
+{
+  "imageSha256": "ef7ae0b2cc2f62f05c630e5da1049b73fa9d256f981c77943b064b7e094a635c",
+  "scope": "Independent diagnostic inputs, not original acceptance",
+  "tests": 30,
+  "pass": 3,
+  "fail": 27,
+  "cancelled": 0,
+  "skipped": 0,
+  "rows": [
+    {
+      "name": "scalar",
+      "passed": false
+    },
+    {
+      "name": "builder-diagnostic",
+      "passed": false
+    },
+    {
+      "name": "scalar-trailing-text",
+      "passed": false
+    },
+    {
+      "name": "scalar-followed-by-variable",
+      "passed": false
+    },
+    {
+      "name": "scalar-two-dereferences",
+      "passed": false
+    },
+    {
+      "name": "scalar-braced-name",
+      "passed": false
+    },
+    {
+      "name": "scalar-qualified-name",
+      "passed": false
+    },
+    {
+      "name": "scalar-unicode-name",
+      "passed": false
+    },
+    {
+      "name": "array",
+      "passed": false
+    },
+    {
+      "name": "array-trailing-text",
+      "passed": false
+    },
+    {
+      "name": "array-separator",
+      "passed": false
+    },
+    {
+      "name": "array-two-dereferences",
+      "passed": false
+    },
+    {
+      "name": "array-element",
+      "passed": false
+    },
+    {
+      "name": "hash-element",
+      "passed": false
+    },
+    {
+      "name": "nested-element",
+      "passed": false
+    },
+    {
+      "name": "array-slice",
+      "passed": false
+    },
+    {
+      "name": "hash-slice",
+      "passed": false
+    },
+    {
+      "name": "braced-arrow",
+      "passed": true
+    },
+    {
+      "name": "array-length",
+      "passed": false
+    },
+    {
+      "name": "array-length-braced",
+      "passed": false
+    },
+    {
+      "name": "literal-method-tail",
+      "passed": false
+    },
+    {
+      "name": "literal-call-tail",
+      "passed": false
+    },
+    {
+      "name": "regex",
+      "passed": false
+    },
+    {
+      "name": "regex-array",
+      "passed": false
+    },
+    {
+      "name": "replacement",
+      "passed": false
+    },
+    {
+      "name": "evaluated-replacement",
+      "passed": true
+    },
+    {
+      "name": "quotemeta",
+      "passed": false
+    },
+    {
+      "name": "nested-quote",
+      "passed": false
+    },
+    {
+      "name": "pid-distinction",
+      "passed": false
+    },
+    {
+      "name": "escaped-dollar",
+      "passed": true
+    }
+  ]
+}

@@ -112,14 +112,16 @@ core51_names:
     DB 15,28,"builtin::weaken"
     DB 17,29,"builtin::unweaken"
     DB 16,30,"builtin::is_weak"
-    DB 21,25,"Scalar::Util::blessed"
-    DB 21,26,"Scalar::Util::refaddr"
-    DB 21,27,"Scalar::Util::reftype"
-    DB 20,28,"Scalar::Util::weaken"
-    DB 22,29,"Scalar::Util::unweaken"
-    DB 20,30,"Scalar::Util::isweak"
     DB 21,31,"List::Util::bootstrap"
     DB 18,32,"PerlIO::get_layers"
+    DB 17,33,"List::Util::first"
+    DB 12,34,"Internals::V"
+    DB 10,38,"CORE::time"
+    DB 17,35,"Time::HiRes::time"
+    DB 25,36,"Time::HiRes::gettimeofday"
+    DB 22,37,"Time::HiRes::bootstrap"
+    DB 19,39,"mro::get_linear_isa"
+    DB 14,40,"mro::bootstrap"
     DB 0
 
 ; Input HL is the GV view, restored on success. No recursive global lookup.

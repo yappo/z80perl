@@ -347,6 +347,10 @@ reference57_boot_next:
     LD (S32_LOCAL_LENGTH),BC
     LDIR
     LD (RF57_BOOT_PTR),HL
+    CALL reference59_boot_install
+    RET C
+    JR reference57_boot_next
+reference59_boot_install:
     CALL scalar32_local_pv
     JP C,universal34_failed
     LD (MR34_PART),HL
@@ -364,18 +368,13 @@ reference57_boot_next:
     LD HL,MR34_PART
     CALL sv32_clear_owner
     JP C,universal34_failed
-    JR reference57_boot_next
+    RET
 reference57_exports:
+    DB 17,"List::Util::first"
     DB 16,"builtin::blessed"
     DB 16,"builtin::refaddr"
     DB 16,"builtin::reftype"
     DB 15,"builtin::weaken"
     DB 17,"builtin::unweaken"
     DB 16,"builtin::is_weak"
-    DB 21,"Scalar::Util::blessed"
-    DB 21,"Scalar::Util::refaddr"
-    DB 21,"Scalar::Util::reftype"
-    DB 20,"Scalar::Util::weaken"
-    DB 22,"Scalar::Util::unweaken"
-    DB 20,"Scalar::Util::isweak"
     DB 0

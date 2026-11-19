@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ExecutionSession,imageText,metadata,source,run,s,image} from '../bank-b6/fixture.mjs';
+import {formatMedia} from '../../tools/m45/media.mjs';
+import {checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
+test('M59 loaded module name survives snapshot and exception',async()=>{
+ const code='@INC=(".");eval{require "a.pm"};print $@;print defined($INC{"a.pm"})?"set":"undef";';
+ const module='die "broken";',cwd=path.resolve('build/m59/module-name-state');fs.mkdirSync(cwd,{recursive:true});
+ fs.writeFileSync(path.join(cwd,'case.pl'),code);fs.writeFileSync(path.join(cwd,'a.pm'),module);
+ const p=spawnSync(path.resolve('build/m0/reference/perl-5.44.0/perl'),['case.pl'],{cwd,encoding:'utf8'});if(p.error)throw p.error;
+ const a=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:200000000,storageBytes:formatMedia([{name:'a.pm',bytes:Buffer.from(module)}])});
+ const label='MODULE59_NAME_SLICE',address=s[label],page=image.kernel.symbolPages[label]+(address>>>12)-2;
+ const at=m=>{const q=m.cpu.getState();return !q.queueDepth&&q.registers.pc===address&&m.memory.locate(address).page===page;};
+ a.machine.advanceObserved(150000000,at);assert(at(a.machine));a.pause();
+ const b=await ExecutionSession.restore(metadata,imageText,await a.save()),r=run(a),q=run(b);
+ assert.equal(r.exitCode,p.status,r.stderr);assert.equal(r.stdout,p.stdout);assert.equal(r.stderr,p.stderr);
+ assert.equal(q.exitCode,r.exitCode);assert.equal(q.stdout,r.stdout);assert.equal(q.stderr,r.stderr);assert.equal(q.tstates,r.tstates);assert.deepEqual(a.memory.snapshot(),b.memory.snapshot());
+ assert.deepEqual(checkBankOwnership(b.memory,s,{machineRoots:true}).problems,[]);
+});

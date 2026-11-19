@@ -1,0 +1,182 @@
+[
+  {
+    "source": "build/m42/distribution/Class-Accessor-Lite-0.08/lib/Class/Accessor/Lite.pm",
+    "name": "lib/Class/Accessor/Lite.pm",
+    "sha256": "75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1"
+  },
+  {
+    "source": "build/m42/distribution/Class-Accessor-Lite-0.08/t/00-base.t",
+    "name": "t/00-base.t",
+    "sha256": "eed9f27a5f47f1766a54f980be2e05037e8679266a1c83dfb84549b5312cccf0"
+  },
+  {
+    "source": "build/m42/distribution/Class-Accessor-Lite-0.08/t/01-new.t",
+    "name": "t/01-new.t",
+    "sha256": "3e49049646ff5db9c8e5790cb534fadb812b8f36afcbe23e1fc5c37fe3fb0c0f"
+  },
+  {
+    "source": "build/m42/distribution/Class-Accessor-Lite-0.08/t/02-use.t",
+    "name": "t/02-use.t",
+    "sha256": "195f5e7d24d078b142b133650ea007d4e4e49a5d1e54e415e8a1659a6a2cb613"
+  },
+  {
+    "source": "build/m42/distribution/Class-Accessor-Lite-0.08/t/03-use-error.t",
+    "name": "t/03-use-error.t",
+    "sha256": "ca5b86f9f29fd132894f91782d056e386ead334de5b5bc3ea5c77e1d529a8c4c"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/lib/Config/Tiny.pm",
+    "name": "lib/Config/Tiny.pm",
+    "sha256": "d4d9293855a91b436198b1f6dacd26d73d5e6d6f2c342ca21bf4ab6488d37496"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/0",
+    "name": "t/0",
+    "sha256": "e953419ac2ad59ff913a63e5a50ac787dde8484bfbedfe8cc837d9e9bae2a230"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/00.versions.t",
+    "name": "t/00.versions.t",
+    "sha256": "49b0c92cd69d0d3caec5080fdf114fe5c3fc7e84671e8cbda4205b5e874aed66"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/01.compile.t",
+    "name": "t/01.compile.t",
+    "sha256": "38a67ae134b35e3a7dcd83e7ba1db9bf54b1591dd9029abcd41dafa8886f3196"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/02.main.t",
+    "name": "t/02.main.t",
+    "sha256": "d0263f2456e82648975446e72a90ae733ada9697d9b19a315254bf04103063d4"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/03.read.string.t",
+    "name": "t/03.read.string.t",
+    "sha256": "5d1ac46d0562d7e0b67dd052a21117b3fad35822b834a09b4cc27ec6a843694e"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/04.utf8.t",
+    "name": "t/04.utf8.t",
+    "sha256": "233831abc7d28b7953f4e5542e86bd643c2a233196b506de1dc6283067eb8558"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/04.utf8.txt",
+    "name": "t/04.utf8.txt",
+    "sha256": "40ced6898b4fee89522ac9ff78ccac0209404e6dd227d52b1929ed34b5a8a6d1"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/05.zero.t",
+    "name": "t/05.zero.t",
+    "sha256": "a5875c1deb3041b98fae6f5b38eeb122d61e7e06b3168f6090eeb54f8cccb2ac"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/06.repeat.key.t",
+    "name": "t/06.repeat.key.t",
+    "sha256": "272598c8356451198c29eaff5119249713d04db4474d50b6e3798069fa764293"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/07.trailing.comment.t",
+    "name": "t/07.trailing.comment.t",
+    "sha256": "0f5dd80168ee51fb5aba23f9202c5fb8593f22660ffe0fa626f02d9f6a7fb731"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/08.constructor.t",
+    "name": "t/08.constructor.t",
+    "sha256": "5717476b3fff8f3c85fbcac6ef486e1fa171cdbdf57989378217f664ca1ee9cf"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/t/test.conf",
+    "name": "t/test.conf",
+    "sha256": "366c3266311cca84a63fd86e79ccd28c59f6326c232ffcae3518689ffd66c465"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/xt/author/pod.t",
+    "name": "xt/author/pod.t",
+    "sha256": "484f230658fa2547683ee0d21bada7100075912264a51510fdbf3fe33d3f187f"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/xt/meta.t",
+    "name": "xt/meta.t",
+    "sha256": "e0d6b256b2ab54601a2803552c167113a1df5185799061c51e183983a49c873c"
+  },
+  {
+    "source": "build/m53/reference/Config-Tiny-2.30/xt/pmv.t",
+    "name": "xt/pmv.t",
+    "sha256": "faa2121530f7acb0e1d234b81724db07c8343db559564471d36e2de7d6fe9099"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/File/Spec.pm",
+    "name": "lib/File/Spec.pm",
+    "sha256": "dcb0282efc15a303e3b2db4e9bb5563bec7feaabe85cf964991f2e590ddef11f"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/File/Spec/Unix.pm",
+    "name": "lib/File/Spec/Unix.pm",
+    "sha256": "570d822426be5b9e07eba405815a60fa48693965ac6dce79ef01a8eb0dba71e6"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/File/Spec/Functions.pm",
+    "name": "lib/File/Spec/Functions.pm",
+    "sha256": "2aaa3e918b0fbc1732287f58db9209e3d910d0817ca94faf63cb3f91c1f2a1a3"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/File/Temp.pm",
+    "name": "lib/File/Temp.pm",
+    "sha256": "4de2c2ca6b92324451e0a334a2f7e25ed36e38b3b9305e355870b85d047b1b29"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/File/Path.pm",
+    "name": "lib/File/Path.pm",
+    "sha256": "a1aa35a2f08a57e1b2684733c32e435cadbcac7be6652b0a5a528a6a122211aa"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/File/Basename.pm",
+    "name": "lib/File/Basename.pm",
+    "sha256": "6030b2b1539dc25fd82718943444bd219762d8c88c927cacf2a40488710f7e49"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/Fcntl.pm",
+    "name": "lib/Fcntl.pm",
+    "sha256": "5d6265ac3874acc526b14af0e14b0cc5508d5fbfbcb140ae8e68db326e1bea2d"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/Cwd.pm",
+    "name": "lib/Cwd.pm",
+    "sha256": "fe114661270b5e3e7b76ccb4bfeefe48e939fed372ee0f701b6478c27ef10502"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/Errno.pm",
+    "name": "lib/Errno.pm",
+    "sha256": "73564cfa60b576c7c3024fe8f10ce955012d6989ff16a2386aa8a9b6e0acf84c"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/POSIX.pm",
+    "name": "lib/POSIX.pm",
+    "sha256": "e42b93484ebedd9d7a4c7bfbc5615f9ede2d973950066933eec3c5a6c038c05f"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/IO.pm",
+    "name": "lib/IO.pm",
+    "sha256": "0fd1f7b2bed3446ac288653fdf75112a0312aaf79fb4fbaccd50eeeb7e8b5dd2"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/IO/Handle.pm",
+    "name": "lib/IO/Handle.pm",
+    "sha256": "371d3b1c8061a249e79042ad0096c89867205a424130a2900d1f7a0a44f52f1d"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/IO/File.pm",
+    "name": "lib/IO/File.pm",
+    "sha256": "d77997b9674e4733ca9e04100e45353343e49898a6765ced371f53804d5927cc"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/IO/Seekable.pm",
+    "name": "lib/IO/Seekable.pm",
+    "sha256": "0bf931197f795b500049714fdfc21c4616f61c6b3dc185ef63df86518b13fd48"
+  },
+  {
+    "source": "build/m0/reference/perl-5.44.0/lib/SelectSaver.pm",
+    "name": "lib/SelectSaver.pm",
+    "sha256": "40b2bec353f4c0b4445591769a9ee1cb0a2e61203e924141889f2772bd11e850"
+  }
+]

@@ -4,16 +4,17 @@ import { MemoryController, standardMemoryProfile } from './memory-controller.mjs
 import { ByteInput } from './byte-input.mjs';
 import { StorageDevice } from './storage-device.mjs';
 import { StandardInput } from './standard-input.mjs';
+import { ClockDevice } from './clock-device.mjs';
 
 export class PerlComputer {
   constructor({ memory = new MemoryController(standardMemoryProfile()), entry = 0,
-    maxTstates = 20_000_000, traceLimit = 4096, readIo = null, observeBus = null, observePhase = null, input = new ByteInput(), storage = new StorageDevice(), stdin = new StandardInput() } = {}) {
-    if (!(memory instanceof MemoryController) || !(input instanceof ByteInput) || !(storage instanceof StorageDevice) || !(stdin instanceof StandardInput) || !Number.isInteger(entry) || entry < 0 || entry > 65535 ||
+    maxTstates = 20_000_000, traceLimit = 4096, readIo = null, observeBus = null, observePhase = null, input = new ByteInput(), storage = new StorageDevice(), stdin = new StandardInput(), clock = new ClockDevice() } = {}) {
+    if (!(memory instanceof MemoryController) || !(input instanceof ByteInput) || !(storage instanceof StorageDevice) || !(stdin instanceof StandardInput) || !(clock instanceof ClockDevice) || !Number.isInteger(entry) || entry < 0 || entry > 65535 ||
         !Number.isSafeInteger(maxTstates) || maxTstates < 1 || !Number.isSafeInteger(traceLimit) || traceLimit < 0) throw Error('Invalid machine configuration');
     this.memory = memory;
     this.input = input;
-    this.storage = storage; this.stdin = stdin;
-    const owners=[memory,input,storage,stdin];
+    this.storage = storage; this.stdin = stdin; this.clock = clock;
+    const owners=[memory,input,storage,stdin,clock];
     for(let p=0;p<256;p++)if(owners.filter(d=>d.ownsPort(p)).length>1||p>=0xf0&&owners.some(d=>d.ownsPort(p)))throw Error('Overlapping device ports');
     this.options = { maxTstates, traceLimit, readIo, observeBus, observePhase };
     this.cpu = new Z80Cpu({ strictUnsupportedOpcodes: true });
@@ -28,7 +29,7 @@ export class PerlComputer {
     this.memoryWrites = 0; this.bankWrites = 0; this.ioReads = 0;
   }
   get done() { return this.termination !== null; }
-  reset() { this.cpu.reset(); this.memory.reset(); this.input.reset(); this.storage.reset(); this.stdin.reset(); this.clearObservation(); }
+  reset() { this.cpu.reset(); this.memory.reset(); this.input.reset(); this.storage.reset(); this.stdin.reset(); this.clock.reset(); this.clearObservation(); }
   observe() {
     const p = this.pins;
     const writing = !!(p.wr && (p.mreq || p.iorq) && p.dataOut !== null);
@@ -46,6 +47,7 @@ export class PerlComputer {
         const port = address & 255;
         if (this.memory.output(address, value)) this.bankWrites++;
         else if (this.storage.output(address,value)) { /* One byte transaction. */ }
+        else if (this.clock.output(address,value)) { /* Capture command only. */ }
         else if (port === 0xf0) this.stdout.push(value);
         else if (port === 0xf1) this.stderr.push(value);
         else if (port === 0xf2) {
@@ -80,7 +82,7 @@ export class PerlComputer {
     const reading = p.iorq && p.rd;
     if (!reading) this.readLatch = null;
     else if (this.readLatch === null) {
-      this.readLatch = this.memory.ownsPort(p.addr) ? this.memory.input(p.addr) : this.input.ownsPort(p.addr) ? this.input.input(p.addr) : this.storage.ownsPort(p.addr) ? this.storage.input(p.addr) : this.stdin.ownsPort(p.addr) ? this.stdin.input(p.addr) : (this.options.readIo?.(p.addr) ?? 255) & 255;
+      this.readLatch = this.memory.ownsPort(p.addr) ? this.memory.input(p.addr) : this.input.ownsPort(p.addr) ? this.input.input(p.addr) : this.storage.ownsPort(p.addr) ? this.storage.input(p.addr) : this.stdin.ownsPort(p.addr) ? this.stdin.input(p.addr) : this.clock.ownsPort(p.addr) ? this.clock.input(p.addr) : (this.options.readIo?.(p.addr) ?? 255) & 255;
       this.ioReads++;
     }
   }
@@ -158,12 +160,12 @@ export class PerlComputer {
   snapshot() {
     this.observe(); const cpu = this.cpu.getState();
     if (this.options.readIo || cpu.queueDepth || cpu.iff1 || cpu.iff2 || cpu.pendingNmi || cpu.pendingInt || cpu.halted || this.done) throw Error('Snapshot requires an inactive-interrupt instruction boundary and built-in devices');
-    return { version: 4, cpu, memory: this.memory.snapshot(), input: this.input.snapshot(), storage:this.storage.snapshot(), stdin:this.stdin.snapshot(), options: { maxTstates: this.options.maxTstates, traceLimit: this.options.traceLimit },
+    return { version: 5, cpu, memory: this.memory.snapshot(), input: this.input.snapshot(), storage:this.storage.snapshot(), stdin:this.stdin.snapshot(), clock:this.clock.snapshot(), options: { maxTstates: this.options.maxTstates, traceLimit: this.options.traceLimit },
       observation: Object.fromEntries(['stdout','stderr','io','trace','phases','writes','traceLow','traceUpper','traceTop','traceCount','phase','exitCode','minSp','memoryWrites','bankWrites','ioReads'].map(k => [k, structuredClone(this[k])])) };
   }
-  static restore(saved) {
-    if (saved?.version !== 4 || saved.cpu?.queueDepth || saved.cpu?.iff1 || saved.cpu?.iff2 || saved.cpu?.pendingNmi || saved.cpu?.pendingInt || saved.cpu?.halted) throw Error('Invalid machine snapshot boundary');
-    const machine = new PerlComputer({ ...saved.options, memory: MemoryController.restore(saved.memory), input: ByteInput.restore(saved.input), storage:StorageDevice.restore(saved.storage), stdin:StandardInput.restore(saved.stdin) });
+  static restore(saved, {clockNow} = {}) {
+    if (saved?.version !== 5 || saved.cpu?.queueDepth || saved.cpu?.iff1 || saved.cpu?.iff2 || saved.cpu?.pendingNmi || saved.cpu?.pendingInt || saved.cpu?.halted) throw Error('Invalid machine snapshot boundary');
+    const machine = new PerlComputer({ ...saved.options, memory: MemoryController.restore(saved.memory), input: ByteInput.restore(saved.input), storage:StorageDevice.restore(saved.storage), stdin:StandardInput.restore(saved.stdin), clock:ClockDevice.restore(saved.clock,clockNow?{now:clockNow}:undefined) });
     machine.cpu.loadState(saved.cpu); machine.pins = machine.cpu.getPinsOut();
     for (const k of ['stdout','stderr','io','trace','phases','writes','traceLow','traceUpper','traceTop','traceCount','phase','exitCode','minSp','memoryWrites','bankWrites','ioReads']) machine[k] = structuredClone(saved.observation[k]);
     return machine;

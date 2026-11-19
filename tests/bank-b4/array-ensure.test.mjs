@@ -175,3 +175,36 @@ ${release('0xE800')}`);
   assert.equal(u32(f,0xE810),u32(f,0xE808));
   assert.equal(u32(f,0xE820),1);
 });
+
+test('readonly array preserves lvalue access and holes inside its length but rejects growth',()=>{
+  const f=run(`CALL av32_new
+JP C,failed
+${save('0xE800')}
+${seedIv('0xE800',2,37,'0xE808')}
+${load('0xE800')}
+CALL sv32_view
+JP C,failed
+INC HL
+SET 7,(HL)
+${ensureAt(1,'0xE800')}
+${save('0xE810')}
+${ensureAt(2,'0xE800')}
+${save('0xE814')}
+${getAt(0,'0xE800')}
+${save('0xE818')}
+${set('A32_INDEX',3)}
+${load('0xE800')}
+CALL av32_ensure
+JP NC,failed
+CP V32_E_READONLY
+JP NZ,failed
+${load('0xE800')}
+CALL av32_length
+JP C,failed
+LD (0xE81C),HL
+${release('0xE800')}`);
+  assert.ok(u32(f,0xE810)>0);
+  assert.equal(u32(f,0xE814),u32(f,0xE808));
+  assert.equal(u32(f,0xE818),0);
+  assert.equal(word(f.memory,0xE81C),3);
+});

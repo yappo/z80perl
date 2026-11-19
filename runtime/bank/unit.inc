@@ -12,7 +12,9 @@
 ; owned prototype-text AV76; remainder reserved.
 ; OP32 follows the B0 layout, except +28 is the unit's owning vector slot.
 ; Location32: unit ID, line, byte position, byte column, hints (all u32),
-; warning state20, hint hash24, version u16 at28, and owned call package32.
+; warning state20, hint hash24, version u16 at28, owned call package32,
+; logical source-name BUF36 borrowed from the unit's constant pool (0=default).
+; Byte40 marks a logical line directive; byte-position8 stays physical.
 ; Locations occupy64 bytes; OPs remain32 bytes.
 ; new -> owned unit ID; retain/release preserve DE:HL. new_op/new_location
 ; take a borrowed unit ID and return a record borrowed from that unit.

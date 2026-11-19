@@ -22,6 +22,6 @@ for(const[name,text]of[
  if(name==='cache-class')assert.equal(Buffer.from(f.machine.stdout).toString(),'13.5:A:13.5:SCALAR:D');
 });
 test('M57 static bootstrap publishes real native CVs',async()=>{
- const text='List::Util::bootstrap("List::Util","1.70");my$s=\\%builtin::;for(qw(blessed refaddr reftype weaken unweaken is_weak)){print defined($s->{$_})?1:0;}my$r=[];my$w=$r;Scalar::Util::weaken($w);print Scalar::Util::isweak($w)?1:0;$r=undef;print defined($w)?1:0;';
+ const text='List::Util::bootstrap("List::Util","1.70");my$s=\\%builtin::;for(qw(blessed refaddr reftype weaken unweaken is_weak)){print defined($s->{$_})?1:0;}my$r=[];my$w=$r;builtin::weaken($w);print builtin::is_weak($w)?1:0;$r=undef;print defined($w)?1:0;';
  const a=await ExecutionSession.create(metadata,imageText,[source(text)],{maxTstates:200000000}),r=run(a);assert.equal(r.exitCode,0,r.stderr);assert.equal(r.stdout,'11111110');assert.deepEqual(checkBankOwnership(a.memory,s,{machineRoots:true}).problems,[]);
 });

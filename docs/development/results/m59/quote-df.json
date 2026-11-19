@@ -1,0 +1,9 @@
+{
+  "imageSha256": "c655d89aac482f6942cf14b0214dce0bfe4371eed39307c27362e3681000cd16",
+  "scope": "quote-df",
+  "tests": 12,
+  "pass": 12,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0
+}

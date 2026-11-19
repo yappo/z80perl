@@ -317,6 +317,8 @@ io47_special_key:
     JR NZ,io47_not_special
     INC HL
     LD A,(HL)
+    CP 63
+    JR Z,status59_key
     CP 124
     JR Z,io58_flush_key
     CP 46
@@ -324,6 +326,10 @@ io47_special_key:
     CP 47
     JR NZ,io47_not_special
     LD A,1
+    OR A
+    RET
+status59_key:
+    LD A,4
     OR A
     RET
 io58_flush_key:
@@ -338,6 +344,8 @@ io47_not_special:
     XOR A
     RET
 io47_special_new:
+    CP 4
+    JP Z,status59_new
     CP 3
     JP Z,io58_flush_new
     CP 2

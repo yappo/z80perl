@@ -1,0 +1,312 @@
+[
+  {
+    "run": "quote-cr",
+    "image": "a5af90d2bd04957a51ba07e3fa2467b6bcc17b9436aedd03f083bcdd52b1830a",
+    "files": [
+      "tests/bank-m59/quotemeta.test.mjs",
+      "tests/bank-m59/ucfirst.test.mjs",
+      "tests/bank-m59/quote-transform-state.test.mjs",
+      "tests/bank-m59/substitution-warning.test.mjs"
+    ],
+    "tests": 44,
+    "pass": 44,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "quote-source-cr",
+    "image": "a5af90d2bd04957a51ba07e3fa2467b6bcc17b9436aedd03f083bcdd52b1830a",
+    "files": [
+      "tests/bank-m59/quote-source.test.mjs"
+    ],
+    "tests": 5,
+    "pass": 5,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "source-reader-cr",
+    "image": "a5af90d2bd04957a51ba07e3fa2467b6bcc17b9436aedd03f083bcdd52b1830a",
+    "files": [
+      "tests/bank-compiler/source.test.mjs (Source preparation / source preparation only)"
+    ],
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "quote-locations-cr",
+    "image": "a5af90d2bd04957a51ba07e3fa2467b6bcc17b9436aedd03f083bcdd52b1830a",
+    "files": [
+      "tests/bank-m59/quote-locations.test.mjs"
+    ],
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "unicode-eval-cv",
+    "image": "8e3fed6e4999c05a4e996285e9e95b148ff63b13427d1e318aebebaa2822f580",
+    "files": [
+      "tests/bank-m59/eval-source-unicode.test.mjs",
+      "tests/bank-m59/eval-source-state.test.mjs",
+      "tests/bank-m59/quote-eval-bytes.test.mjs",
+      "tests/bank-m59/quote-unicode-escapes.test.mjs"
+    ],
+    "tests": 17,
+    "pass": 17,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "source-lexer-cv",
+    "image": "8e3fed6e4999c05a4e996285e9e95b148ff63b13427d1e318aebebaa2822f580",
+    "files": [
+      "tests/bank-compiler/source.test.mjs (preparation only)",
+      "tests/bank-compiler/lexer.test.mjs (lexer names only)",
+      "tests/bank-m59/quote-source.test.mjs (arrow-text only)"
+    ],
+    "tests": 91,
+    "pass": 89,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "lexer-context-cv",
+    "image": "8e3fed6e4999c05a4e996285e9e95b148ff63b13427d1e318aebebaa2822f580",
+    "files": [
+      "tests/bank-compiler/lexer.test.mjs (:: and comparisons only)"
+    ],
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "related-cv",
+    "image": "8e3fed6e4999c05a4e996285e9e95b148ff63b13427d1e318aebebaa2822f580",
+    "files": [
+      "tests/bank-b6/m38-eval.test.mjs",
+      "tests/bank-b6/m42-quote.test.mjs",
+      "tests/bank-m52/regex.test.mjs"
+    ],
+    "tests": 56,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "pass": 56
+  },
+  {
+    "run": "require-runner-cw",
+    "image": "75bc3d09df78326eeb51762e239e5b6a7d227512efeceb10931d891af5042caa",
+    "files": [
+      "tests/bank-m59/require-range.test.mjs",
+      "tests/bank-m59/preloaded-runner.test.mjs"
+    ],
+    "tests": 5,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "pass": 5
+  },
+  {
+    "run": "modules-cw",
+    "image": "75bc3d09df78326eeb51762e239e5b6a7d227512efeceb10931d891af5042caa",
+    "files": [
+      "tests/bank-m48/modules.test.mjs"
+    ],
+    "tests": 8,
+    "pass": 8,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "regression-cr",
+    "image": "a5af90d2bd04957a51ba07e3fa2467b6bcc17b9436aedd03f083bcdd52b1830a",
+    "scope": "M59 files present when started; excludes the five quote-related files tested separately. Later-added Unicode eval, filename-range and prepared-runner tests are not included.",
+    "tests": 396,
+    "pass": 396,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "smoke-cw",
+    "image": "75bc3d09df78326eeb51762e239e5b6a7d227512efeceb10931d891af5042caa",
+    "command": "BANK_IMAGE_PATH=build/m59/candidate-cw/image.json node tools/m54/test.mjs smoke",
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "filename-cy",
+    "image": "3ea5e80f2e6f88b1c93fc1a2f8a76b0744b2012c3c179e1625b70ca9d62d6b42",
+    "files": [
+      "tests/bank-m59/module-filename.test.mjs",
+      "tests/bank-m59/preloaded-runner.test.mjs"
+    ],
+    "tests": 13,
+    "pass": 13,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "module-related-cy",
+    "image": "3ea5e80f2e6f88b1c93fc1a2f8a76b0744b2012c3c179e1625b70ca9d62d6b42",
+    "files": [
+      "tests/bank-m59/module-filename-state.test.mjs",
+      "tests/bank-m59/require-range.test.mjs",
+      "tests/bank-m48/modules.test.mjs"
+    ],
+    "tests": 13,
+    "pass": 13,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "image": "3d84ff0699529761180d9386768c8edc9773d915e19c77fa7f144b7116afaf35",
+    "run": "at-heredoc-cz",
+    "files": [
+      "tests/bank-m59/quote-at.test.mjs",
+      "tests/bank-m59/heredoc.test.mjs"
+    ],
+    "tests": 27,
+    "pass": 26,
+    "fail": 1,
+    "note": "Unicode fixture lacked utf8.pm on both runtimes; corrected test is recorded separately.",
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "image": "3d84ff0699529761180d9386768c8edc9773d915e19c77fa7f144b7116afaf35",
+    "run": "at-unicode-state-cz",
+    "files": [
+      "tests/bank-m59/quote-at.test.mjs (unicode filter)",
+      "tests/bank-m59/quote-at-state.test.mjs"
+    ],
+    "tests": 3,
+    "pass": 3,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "at-related-cz",
+    "image": "3d84ff0699529761180d9386768c8edc9773d915e19c77fa7f144b7116afaf35",
+    "files": [
+      "tests/bank-b6/m42-quote.test.mjs",
+      "tests/bank-m59/quote-transform-state.test.mjs",
+      "tests/bank-m59/quote-locations.test.mjs"
+    ],
+    "tests": 17,
+    "pass": 17,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "filename-utf8-cz",
+    "image": "3d84ff0699529761180d9386768c8edc9773d915e19c77fa7f144b7116afaf35",
+    "files": [
+      "tests/bank-m59/require-range.test.mjs (--test-name-pattern=utf8)"
+    ],
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "defined-da",
+    "image": "8a3605e203d83df27a29030c07aa9784cf4e2a87e958f7f0d8694eaadb92ab0a",
+    "files": [
+      "tests/bank-m59/defined-default.test.mjs"
+    ],
+    "tests": 10,
+    "pass": 10,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "defined-related-db",
+    "image": "3561573417582a929b0faff330fa2e9f4581f4957d9861b6895edaf073136e01",
+    "files": [
+      "tests/bank-m59/defined-default.test.mjs",
+      "tests/bank-m59/map-hash.test.mjs",
+      "tests/bank-m59/logical-xor.test.mjs"
+    ],
+    "tests": 34,
+    "pass": 34,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "tied-query-db",
+    "image": "3561573417582a929b0faff330fa2e9f4581f4957d9861b6895edaf073136e01",
+    "files": [
+      "tests/bank-m59/tied-query.test.mjs",
+      "tests/bank-m59/tie.test.mjs",
+      "tests/bank-m59/tie-state.test.mjs"
+    ],
+    "tests": 28,
+    "pass": 28,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "defined-related-da-interrupted",
+    "image": "8a3605e203d83df27a29030c07aa9784cf4e2a87e958f7f0d8694eaadb92ab0a",
+    "files": [
+      "tests/bank-m59/map-hash.test.mjs",
+      "tests/bank-m59/logical-xor.test.mjs",
+      "tests/bank-b8/sort-merge.test.mjs"
+    ],
+    "tests": 47,
+    "pass": 46,
+    "fail": 0,
+    "cancelled": 1,
+    "skipped": 0,
+    "note": "Stopped the unnecessary full sorting sweep; do not count this as a completed regression run."
+  },
+  {
+    "run": "ref-dc",
+    "image": "ba64d45b05f620ecb84d71251501ebbb544f5047f217c88ddfc91fdd43024a5d",
+    "files": [
+      "tests/bank-m59/ref-default.test.mjs"
+    ],
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  {
+    "run": "default-locations-dc",
+    "image": "ba64d45b05f620ecb84d71251501ebbb544f5047f217c88ddfc91fdd43024a5d",
+    "files": [
+      "tests/bank-m59/ref-default.test.mjs (--test-name-pattern=preserve OP source)"
+    ],
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  }
+]

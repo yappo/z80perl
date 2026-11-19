@@ -111,6 +111,10 @@ alias32_readable:
     JP Z,hints40_element_resolve
     CP V32_RS
     JP Z,io47_rs_resolve
+    CP V32_GLOBAL_PHASE
+    JP Z,phase59_resolve
+    CP V32_STATUS
+    JP Z,status59_resolve
     CP V32_FLUSH
     JP Z,io58_flush_resolve
     CP V32_LINE
@@ -208,8 +212,8 @@ alias32_resolve_hash:
     LD DE,H32_KEY
     LD BC,4
     LDIR
-    LD HL,(L32_CONTAINER)
-    LD DE,(L32_CONTAINER+2)
+    JP tie59_alias
+alias59_hash_plain:
     LD A,(L32_MODE)
     AND 1
     JR NZ,alias32_hash_write
@@ -222,6 +226,8 @@ alias32_resolved:
     JP alias32_resolve_next
 
 sv32_release_halias:
+    CALL tie59_release_alias
+    RET C
     LD DE,8
     ADD HL,DE
     LD C,(HL)

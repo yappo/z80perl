@@ -1,0 +1,9 @@
+{
+  "imageSha256": "65b5e73fbbe1ab1c5ac242f209bb87fb3d3d779a794353fab2997c359cb96ade",
+  "scope": "line-dh",
+  "tests": 9,
+  "pass": 6,
+  "fail": 3,
+  "cancelled": 0,
+  "skipped": 0
+}

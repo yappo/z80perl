@@ -146,6 +146,9 @@ source32_newline:
     LD (CC32_COLUMN+2),HL
     INC HL
     LD (CC32_COLUMN),HL
+    LD A,(HD59_PENDING)
+    OR A
+    JP NZ,heredoc59_newline
 source32_consumed:
     JP C,parser32_failed
     LD A,(CC32_BYTE)
@@ -196,30 +199,26 @@ source32_rewind:
     XOR A
     LD (CC32_CACHE_VALID),A
     RET
-; Reject forbidden controls before lexing. Unicode validity belongs to the
-; active lexical setting, which can change after a BEGIN/use.
-; On an invalid byte the position still designates that byte, not the next.
-source32_validate:
-    CALL source32_peek
-    JR C,source32_validated
-    CP 9
-    JR Z,source32_valid_byte
-    CP 10
-    JR Z,source32_valid_byte
-    CP 13
-    JR Z,source32_valid_byte
-    CP 32
-    JR C,source32_lexical_error
-    CP 127
-    JR Z,source32_lexical_error
-source32_valid_byte:
-    CALL source32_scan_printable
+; Source bytes are interpreted in their lexical context. Controls, including
+; NUL, are valid inside quoted values and generated eval sources (Perl Q/E).
+; Do not reject them in a whole-source pass before the lexer sees quotes.
+CC59_SOURCE_UTF8 EQU 0xC15D
+source32_prepare:
+    XOR A
+    LD (CC59_SOURCE_UTF8),A
+    LD HL,(CC32_SOURCE)
+    LD DE,(CC32_SOURCE+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,source59_prepared
+    CALL buf_length
     RET C
-    JR source32_validate
-source32_validated:
-    LD A,(CC32_ERRNO)
-    OR A
-    JP NZ,parser32_sticky_error
+    LD A,(BF_CACHE+20)
+    AND V51_UTF8
+    LD (CC59_SOURCE_UTF8),A
+source59_prepared:
     JP source32_rewind
 source32_lexical_error:
     LD A,MM_E_LEXICAL
@@ -250,6 +249,10 @@ lexer32_trivia:
     JP Z,module32_pod
     CP 35
     RET NZ
+    CALL line59_directive
+    RET C
+    OR A
+    JR NZ,lexer32_trivia
 lexer32_comment:
     CALL source32_peek
     RET C

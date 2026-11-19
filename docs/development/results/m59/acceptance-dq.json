@@ -1,0 +1,94 @@
+{
+  "image": "a74221ebab9e7360e456c1985f035ebde56941ad0c065e2b4350fa25bd067c71",
+  "snapshotSha256": "959f94e297f81bba0003c14186c99d33d9e2b15e61d0426c0372254b540ba1ec",
+  "preparationTstates": 28402067554,
+  "results": [
+    {
+      "testPath": "m59/basic.pl",
+      "sourceSha256": "0e69b1750044b0791c15f6ada21a9d9e630449b116ec0b530f313b313bc08086",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "reference": {
+        "status": 0,
+        "signal": null,
+        "stdout": "1..3\nok 1 - truth\nok 2 - sum\nok 3 - match\n",
+        "stderr": "",
+        "error": null
+      },
+      "actual": {
+        "stdout": "1..3\nok 1 - truth\nok 2 - sum\nok 3 - match\n",
+        "stderr": "",
+        "exitCode": 0,
+        "status": "normal",
+        "tstates": 30603237634,
+        "ownership": []
+      }
+    },
+    {
+      "testPath": "m59/directives.pl",
+      "sourceSha256": "2fc13347c9c838fd87c3dd875688991fe5cbe594f3a78768ea03e5af6b8f3a72",
+      "passed": false,
+      "checks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": false,
+        "stderr": false,
+        "exitCode": false,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "reference": {
+        "status": 0,
+        "signal": null,
+        "stdout": "ok 1 - truth\nok 2 - sum\nok 3 - different\nok 4 - match\nok 5 - no match\nok 6 - comparison\nok 7 - nested values\nok 8 # skip unavailable fixture\nnot ok 9 - expected failure # TODO future fixture\n#   Failed (TODO) test 'expected failure'\n#   at m59/directives.pl line 10.\n#          got: '1'\n#     expected: '2'\n# Subtest: nested test\n    1..1\n    ok 1 - inner\nok 10 - nested test\n1..10\n",
+        "stderr": "",
+        "error": null
+      },
+      "actual": {
+        "stdout": "ok 1 - truth\nok 2 - sum\nok 3 - different\nok 4 - match\nok 5 - no match\nok 6 - comparison\nok 7 - nested values\n",
+        "stderr": "A context appears to have been destroyed without first calling release().\nBased on $@ it does not look like an exception was thrown (this is not always\na reliable test)\n\nThis is a problem because the global error variables ($!, $@, and $?) will\nnot be restored. In addition some release callbacks will not work properly from\ninside a DESTROY method.\n\nHere are the context creation details, just in case a tool forgot to call\nrelease():\n  File: m59/directives.pl\n  Line: 9\n  Tool: Test::More::skip\n\nHere is a trace to the code that caused the context to be destroyed, this could\nbe an exit(), a goto, or simply the end of a scope:\nContext destroyed at lib/Test/Builder.pm line 78.\n\n\nCleaning up the CONTEXT stack...\nCan't use an undefined value as an ARRAY reference at lib/Test2/Event/Ok.pm line 78.\nCompilation failed in require at runner.pl line 5, <STDIN> line 1.\n# Tests were run but no plan was declared and done_testing() was not seen.\n",
+        "exitCode": 52,
+        "status": "abnormal",
+        "tstates": 32757013576,
+        "ownership": []
+      }
+    },
+    {
+      "testPath": "m59/failure.pl",
+      "sourceSha256": "21ce23d744c7374e67395a9b6f58747b57d28d55199e5f6234193ff882e474fb",
+      "passed": true,
+      "checks": {
+        "finished": true,
+        "referenceFinished": true,
+        "stdout": true,
+        "stderr": true,
+        "exitCode": true,
+        "ownership": true,
+        "mediaValid": true
+      },
+      "reference": {
+        "status": 1,
+        "signal": null,
+        "stdout": "1..2\nnot ok 1 - deliberate failure\nok 2 - continues after failure\n",
+        "stderr": "#   Failed test 'deliberate failure'\n#   at m59/failure.pl line 2.\n#          got: 'actual'\n#     expected: 'expected'\n# Looks like you failed 1 test of 2.\n",
+        "error": null
+      },
+      "actual": {
+        "stdout": "1..2\nnot ok 1 - deliberate failure\nok 2 - continues after failure\n",
+        "stderr": "#   Failed test 'deliberate failure'\n#   at m59/failure.pl line 2.\n#          got: 'actual'\n#     expected: 'expected'\n# Looks like you failed 1 test of 2.\n",
+        "exitCode": 1,
+        "status": "abnormal",
+        "tstates": 31845997270,
+        "ownership": []
+      }
+    }
+  ]
+}

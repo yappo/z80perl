@@ -120,7 +120,7 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
   function context(space,id){if(!id)return null;const r=record(space,id);return r?attempt(()=>({id,page:u16(r.bytes),bytes:view.read(u16(r.bytes),0,4096)})):null;}
   const x=initialized?context('X32',roots.M32_EXECUTION):null;
   function readOp(id,unit){const r=record('O32',id);if(!r)return null;const b=r.bytes,loc=u32(b,20)?record('T32',u32(b,20)):null;
-    return {id:r.id,page:r.page,offset:r.offset,kind:u16(b),flags:u16(b,2),next:u32(b,4),child:u32(b,8),sibling:u32(b,12),operand:u32(b,16),location:u32(b,20),aux:u32(b,24),ownerSlot:u32(b,28),unit,line:loc?u32(loc.bytes,4):null};}
+    return {id:r.id,page:r.page,offset:r.offset,kind:u16(b),flags:u16(b,2),next:u32(b,4),child:u32(b,8),sibling:u32(b,12),operand:u32(b,16),location:u32(b,20),aux:u32(b,24),ownerSlot:u32(b,28),unit,line:loc?u32(loc.bytes,4):null,sourceOffset:loc?u32(loc.bytes,8):null,lineDirected:!!(loc&&s.CC59_LINE_ACTIVE!==undefined&&loc.bytes[40])};}
   // Resolve the stopped OP before bounded directory/owner scans. It may be
   // in another compilation unit, or past the first page of displayed rows.
   const activeOp=machine.phase!==1&&machine.phase!==2&&x&&u32(x.bytes,8)?readOp(u32(x.bytes,8),u32(x.bytes)):null;
@@ -167,13 +167,13 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
         }
         return vector(u32(b,4));
       });
-      compiler={id:c.id,page:c.page,unit:u32(b),status:b[12],error:b[13],busy:b[14],source:u32(b,16),position:u32(b,20),line:u32(b,24),column:u32(b,28),length:u32(b,32),token:u32(b,36),state:u16(b,50),rule:u16(b,52),parser};}
+      compiler={id:c.id,page:c.page,unit:u32(b),lineDirected:s.CC59_LINE_ACTIVE!==undefined&&!!b[s.CC59_LINE_ACTIVE-0xc000],status:b[12],error:b[13],busy:b[14],source:u32(b,16),position:u32(b,20),line:u32(b,24),column:u32(b,28),length:u32(b,32),token:u32(b,36),state:u16(b,50),rule:u16(b,52),parser};}
     for(const space of spaces){const result=view.scan(space),rows=result.rows;
       namespaces.push({space,count:rows.length,recordBytes:rows.reduce((n,r)=>n+r.bytes.length,0),complete:result.complete});
       if(space==='BF')buffers=rows.map(r=>({id:r.id,length:u32(r.bytes,4),capacity:u32(r.bytes,8),pages:u32(r.bytes,16),small:!!(r.bytes[20]&1)}));
       if(space==='VC')vectors=rows.map(r=>({id:r.id,length:u32(r.bytes),capacity:u32(r.bytes,4),width:u16(r.bytes,12),bufferId:u32(r.bytes,8)}));
       if(space==='V32')values=rows.map(r=>{const b=r.bytes,tag=b[0],pv=[2,11].includes(tag)?buffer(u32(b,8),tag===11?0:u32(b,12),Math.min(u32(b,16),160)):null;
-        return {id:r.id,page:r.page,offset:r.offset,tag,flags:b[1],refcount:u32(b,4),payload:u32(b,8),extra:u32(b,28),position:u32(b,12),length:u32(b,16),constantValueId:tag===3&&(b[1]&4)?u32(b,8):null,cachedPrototype:tag===3&&!!(b[1]&16),childPrototypes:tag===10?u32(b,28):0,nativeMethod:tag===3&&(b[1]&64)?([null,'UNIVERSAL::isa','UNIVERSAL::can','UNIVERSAL::VERSION','UNIVERSAL::DOES','Regexp::DESTROY','version::normal','version::numify','version::stringify','version::new','version::parse','utf8::is_utf8','utf8::valid','utf8::upgrade','utf8::downgrade','utf8::encode','utf8::decode','utf8::native_to_unicode','utf8::unicode_to_native','CORE::chr','CORE::ord','CORE::length','CORE::index','CORE::rindex','CORE::substr'][u32(b,20)]??'unknown'):null,aliasKind:tag===9?(b[1]&16?'vec':'substr'):null,aux:u32(b,20),numeric:numericValue(b),iv:(u16(b,8)<<16)>>16,
+        return {id:r.id,page:r.page,offset:r.offset,tag,flags:b[1],refcount:u32(b,4),payload:u32(b,8),extra:u32(b,28),position:u32(b,12),length:u32(b,16),constantValueId:tag===3&&(b[1]&4)?u32(b,8):null,cachedPrototype:tag===3&&!!(b[1]&16),childPrototypes:tag===10?u32(b,28):0,nativeMethod:tag===3&&(b[1]&64)?([null,'UNIVERSAL::isa','UNIVERSAL::can','UNIVERSAL::VERSION','UNIVERSAL::DOES','Regexp::DESTROY','version::normal','version::numify','version::stringify','version::new','version::parse','utf8::is_utf8','utf8::valid','utf8::upgrade','utf8::downgrade','utf8::encode','utf8::decode','utf8::native_to_unicode','utf8::unicode_to_native','CORE::chr','CORE::ord','CORE::length','CORE::index','CORE::rindex','CORE::substr','builtin::blessed','builtin::refaddr','builtin::reftype','builtin::weaken','builtin::unweaken','builtin::is_weak','List::Util::bootstrap','PerlIO::get_layers','List::Util::first','Internals::V','Time::HiRes::time','Time::HiRes::gettimeofday','Time::HiRes::bootstrap','CORE::time','mro::get_linear_isa','mro::bootstrap'][u32(b,20)]??'unknown'):null,aliasKind:tag===9?(b[1]&16?'vec':'substr'):null,aux:u32(b,20),numeric:numericValue(b),iv:(u16(b,8)<<16)>>16,
           pendingRelease:u32(b,4)===0,classBufferId:u32(b,4)?u32(b,24):0,className:u32(b,4)&&u32(b,24)?attempt(()=>{const name=buffer(u32(b,24));return name?text(name.bytes):null;}):null,utf8:tag===2&&!!(b[3]&2),preview:pv?(tag===2&&!(b[3]&2)?String.fromCharCode(...pv.bytes):text(pv.bytes)):null,items:[3,4,6,10,12].includes(tag)&&!(tag===3&&(b[1]&4))?vector(u32(b,8)):null};});
       if(space==='FN32')functions=rows.map(r=>{const b=r.bytes,anonymous=!!(u32(b,24)&1),nameId=u32(b,4),name=anonymous&&!nameId?null:buffer(nameId);return {id:r.id,unit:u32(b),name:name?text(name.bytes):anonymous?'(anonymous)':'?',entry:u32(b,12),root:u32(b,16),flags:u32(b,24),padLayout:u32(b,44)};});
     }
@@ -199,7 +199,7 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
   });
   const regexPage=s.R36_ACTIVE_PAGE===undefined?0:u16(resident(s.R36_ACTIVE_PAGE,2));
   const regex=regexPage?attempt(()=>{const b=view.read(regexPage,0,160),mode=resident(s.R36_ACTIVE_MODE,1)[0];return mode===3?{page:regexPage,mode:'translate',position:u32(b,84),sourceLength:u32(b,8),program:null,arena:null}:{page:regexPage,mode:mode===1?'compile':'match',position:u32(b,12),sourceLength:u32(b,8),program:u32(b,16),arena:u32(b,128)};}):null;
-  const valueKinds=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB','REGEXP','CAPTURE','POS','IV64','UV64','NV','HINTS','HINTELEM','WARNINGS','ALAST','ERRNO','DBARG','IO','LINE','RECORD_SEPARATOR','AUTOFLUSH'].map((kind,tag)=>{
+  const valueKinds=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB','REGEXP','CAPTURE','POS','IV64','UV64','NV','HINTS','HINTELEM','WARNINGS','ALAST','ERRNO','DBARG','IO','LINE','RECORD_SEPARATOR','AUTOFLUSH','STATUS','INTERPRETER_STATE'].map((kind,tag)=>{
     const rows=values.filter(v=>v.tag===tag);
     return {kind,count:rows.length,recordBytes:rows.length*32,
       logicalStringBytes:tag===2?rows.reduce((n,v)=>n+v.length,0):0,

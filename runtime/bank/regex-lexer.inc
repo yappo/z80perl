@@ -66,6 +66,9 @@ regexlex36_delimiter:
     JP C,parser32_failed
     JP regex37_stage_open
 regexlex36_next:
+    CALL quote59_pending
+    RET C
+    RET NZ
     LD A,(RL36_PENDING)
     OR A
     JP NZ,regexlex36_end
@@ -142,11 +145,24 @@ regexlex36_byte:
     JP C,parser32_failed
     JP regexlex36_scan
 regexlex36_escape:
-    JP regex37_escape
+    LD A,(RL36_KIND)
+    CP TOK_TSTART
+    JP Z,regex37_escape
+    LD A,(RL37_SINGLE)
+    OR A
+    JP NZ,regex37_escape
+    LD A,(RL36_CLOSE)
+    CP 39
+    JP Z,regex37_escape
+    JP quote59_regex_escape
 regex36_escape_raw:
     LD A,92
     CALL lexer32_append
     JP C,parser32_failed
+    CALL source32_peek
+    JP C,source32_lexical_error
+    BIT 7,A
+    JP NZ,regex52_source_character
     CALL source32_take
     JP C,source32_lexical_error
     JP regexlex36_byte
@@ -162,6 +178,10 @@ regexlex36_dollar:
     CP 58
     JP C,quote32_variable
 regexlex36_dollar_name:
+    CP 36
+    JP Z,quote32_variable
+    CP 35
+    JP Z,quote32_variable
     CP 38
     JP Z,quote32_variable
     CP 39
@@ -176,6 +196,9 @@ regexlex36_dollar_name:
     JP C,quote32_variable
     JP regexlex36_take
 regexlex36_end:
+    CALL quote59_close_pending
+    RET C
+    RET NZ
     LD A,(RL37_STAGE)
     CP 1
     JP Z,regex37_separator

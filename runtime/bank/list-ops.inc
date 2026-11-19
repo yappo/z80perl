@@ -181,6 +181,10 @@ run32_list_truncate:
 run32_lvalue:
     CALL run32_binding_write
     RET C
+run59_push_writable:
+    LD A,(X32_OP+3)
+    AND 3
+    JP NZ,run59_vivify_operand
     JP run32_push_borrowed
 run32_store:
     CALL globwarn32_before_store

@@ -7,6 +7,20 @@ module48_exists:
     IN A,(0xA5)
     AND 1
     RET Z
+    ; A machine without an attached filesystem has a zero-byte medium.
+    ; Catalogue lookup still works, but there is no disk path to search.
+    ; Keep errors from nonempty (including damaged) media distinguishable.
+    IN A,(0xA8)
+    LD B,A
+    IN A,(0xA9)
+    OR B
+    LD B,A
+    IN A,(0xAA)
+    OR B
+    LD B,A
+    IN A,(0xAB)
+    OR B
+    RET Z
     LD HL,(ML32_FRAME+4)
     LD DE,(ML32_FRAME+6)
     CALL sv32_view

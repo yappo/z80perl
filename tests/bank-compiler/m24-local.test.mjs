@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compile} from './compile-fixture.mjs';
-import {perl} from '../bank-runtime/fixture.mjs';
+import {ExecutionSession,imageText,metadata,source as inputSource,run,s} from '../bank-b6/fixture.mjs';
+import {reference} from '../../tools/m41/reference.mjs';
 import {checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
 export const sources=[
  'sub inner{local @_=(4);print @_}sub outer{local @_=(3);inner(8);print @_}outer(1,2);',
@@ -33,8 +34,13 @@ export const sources=[
  'sub f{my $n=shift;local $x=$n;f($n-1) if $n>0;print $x} $x=9;f(3);print $x;',
  'local $x=2;print $x;',
 ];
-for(const source of sources)test('M24 local matches Perl: '+source,()=>{
- const r=compile(source,{maxTstates:300_000_000,inspect(f){assert.deepEqual(checkBankOwnership(f.memory,f.symbols).problems,[]);}});
- assert.equal(r.compileError,0);assert.equal(r.runtimeError,0);assert.equal(r.output,perl(source));
+// The low-level compiler driver predates standard IO initialization. Keep
+// these language inputs unchanged, but execute them through normal startup.
+for(const [index,source] of sources.entries())test('M24 local matches Perl: '+source,async()=>{
+ const p=reference('m24-local-'+index,source);
+ const a=await ExecutionSession.create(metadata,imageText,[inputSource(source)],{maxTstates:300_000_000}),r=run(a);
+ assert.equal(p.status,0,p.stderr);assert.equal(r.exitCode,p.status,r.stderr);
+ assert.equal(r.stdout,p.stdout);assert.equal(r.stderr,p.stderr);
+ assert.deepEqual(checkBankOwnership(a.memory,s,{machineRoots:true}).problems,[]);
 });
 for(const source of ['my $x;local $x;','my @a;local @a;','my %h;local %h;'])test('M24 rejects local on lexical storage: '+source,()=>assert.notEqual(compile(source).compileError,0));

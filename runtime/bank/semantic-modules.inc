@@ -417,6 +417,8 @@ module32_visible_function:
     DEC HL
     JP NZ,stash42_cv_metadata
     INC HL
+    BIT 6,(HL)
+    JR NZ,module59_visible_native
     LD A,(HL)
     AND 96
     DEC HL
@@ -429,6 +431,26 @@ module32_visible_function:
     CALL function32_read
     POP HL
     POP DE
+    RET
+module59_visible_native:
+    ; Populate the name/unit fields from this compile unit's placeholder.
+    ; Native prototype metadata replaces only the flags and bounds below.
+    LD HL,(CC32_FN_ID)
+    LD DE,(CC32_FN_ID+2)
+    CALL function32_read
+    RET C
+    LD HL,(ST42_VALUE)
+    LD DE,(ST42_VALUE+2)
+    CALL sv32_view
+    RET C
+    CALL globwarn32_stub_flags
+    RET C
+    LD A,(FN32_CACHE+24)
+    OR 8
+    LD (FN32_CACHE+24),A
+    LD HL,(CC32_FN_ID)
+    LD DE,(CC32_FN_ID+2)
+    OR A
     RET
 module32_no_visible:
     LD HL,0

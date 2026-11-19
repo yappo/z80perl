@@ -59,6 +59,9 @@ warning41_numeric_start:
     LD DE,WN41_OP
     LD BC,4
     LDIR
+    LD A,(X32_OP)
+    CP 165
+    JP Z,warning59_reverse_begin
     LD HL,(WN41_END)
     LD DE,(WN41_END+2)
     CALL warning41_arity
@@ -284,6 +287,8 @@ warning41_operand_name:
     LD (WN41_NAME),HL
     LD (WN41_NAME+2),HL
     LD A,(X32_OP)
+    CP 165
+    JP Z,warning59_reverse_name
     CP 90
     JP Z,warning49_io_operand
     CP 28
@@ -313,6 +318,18 @@ warning41_operand_name:
     POP HL
     JR NZ,warning41_operand_node
     LD A,(X32_OP)
+    CP 166
+    JR Z,warning41_operand_node
+    CP 172
+    JR Z,warning41_operand_node
+    CP 173
+    JR Z,warning41_operand_node
+    CP 168
+    JR Z,warning41_operand_node
+    CP 164
+    JR Z,warning41_operand_node
+    CP 163
+    JR Z,warning41_operand_node
     CP 142
     JR Z,warning41_operand_node
     CP 141
@@ -560,6 +577,10 @@ warning41_hook_resume:
     LD A,1
     OR A
     RET
+warning59_lc_text:
+    DB "lc",0
+warning59_exit_text:
+    DB "exit",0
 warning41_argument_text:
     DB 'Argument "',0
 warning41_numeric_text:
@@ -568,7 +589,25 @@ warning41_undef_text:
     DB 'Use of uninitialized value',0
 warning41_in_text:
     DB ' in ',0
+warning59_quotemeta_text:
+    DB "quotemeta",0
+warning59_ucfirst_text:
+    DB "ucfirst",0
 warning41_operation_names:
+    DB 172
+    DW warning59_quotemeta_text
+    DB 173
+    DW warning59_ucfirst_text
+    DB 168
+    DW warning59_lc_text
+    DB 166
+    DW warning59_exit_text
+    DB 165
+    DW warning59_reverse_text
+    DB 164
+    DW warning59_uc_text
+    DB 163
+    DW warning59_sleep_text
     DB 90
     DW warning56_substr_text
     DB 145
@@ -701,6 +740,9 @@ warning41_freeze_legacy:
     LD DE,(WN41_INDEX+2)
     JR warning41_freeze_start
 warning41_freeze_left_first:
+    LD A,(X32_OP)
+    CP 165
+    JP Z,warning59_reverse_freeze
     LD HL,(WN41_END)
     LD DE,(WN41_END+2)
     CALL warning41_arity
@@ -880,6 +922,18 @@ warning56_arity_fixed:
     DEC BC
     RET
 warning49_arity_ready:
+    CP 166
+    JR Z,warning42_unary
+    CP 172
+    JR Z,warning42_unary
+    CP 173
+    JR Z,warning42_unary
+    CP 168
+    JR Z,warning42_unary
+    CP 164
+    JR Z,warning42_unary
+    CP 163
+    JR Z,warning42_unary
     CP 142
     JR Z,warning42_unary
     CP 141
@@ -905,6 +959,16 @@ warning56_operand_end:
     JP caller32_depth_decrement
 warning41_is_string:
     LD A,(X32_OP)
+    CP 165
+    JR Z,warning41_is_string_yes
+    CP 172
+    JR Z,warning41_is_string_yes
+    CP 173
+    JR Z,warning41_is_string_yes
+    CP 168
+    JR Z,warning41_is_string_yes
+    CP 164
+    JR Z,warning41_is_string_yes
     CP 28
     JR Z,warning41_is_string_yes
     CP 142
@@ -963,3 +1027,40 @@ warning41_negative_number:
 
 warning42_rand_text:
     DB "rand",0
+
+warning59_sleep_text:
+    DB "sleep",0
+
+warning59_uc_text:
+    DB "uc",0
+
+warning59_reverse_text:
+    DB "reverse",0
+warning59_reverse_begin:
+    CALL run32_mark_top
+    RET C
+    LD HL,X32_LIST_BEGIN
+    LD DE,WN41_INDEX
+    LD BC,4
+    LDIR
+    JP warning41_numeric_next
+
+warning59_reverse_name:
+    CALL run32_mark_top
+    RET C
+    LD HL,X32_LIST_BEGIN
+    LD DE,X32_START
+    LD BC,4
+    LDIR
+    LD HL,WN41_INDEX
+    LD DE,X32_INDEX
+    LD BC,4
+    LDIR
+    JP warning41_print_name
+
+warning59_reverse_freeze:
+    CALL run32_mark_top
+    RET C
+    LD HL,(X32_LIST_BEGIN)
+    LD DE,(X32_LIST_BEGIN+2)
+    JP warning41_freeze_start

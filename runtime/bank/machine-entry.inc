@@ -63,6 +63,8 @@ machine32_initialize:
     SCF
     RET
 machine53_initialize_inner:
+    CALL phase59_initialize
+    CALL status59_init
     PUSH HL
     LD HL,0xE000
     LD DE,0xE001
@@ -128,6 +130,8 @@ machine53_initialize_inner:
     RET C
     CALL version39_globals
     RET C
+    CALL platform59_initialize
+    RET C
     JP io47_initialize
 machine32_initialize_failed:
     PUSH AF
@@ -150,6 +154,8 @@ machine32_source:
     LD A,(M32_INPUT_KIND)
     OR A
     JP NZ,module32_register
+    CALL platform59_program
+    RET C
     CALL machine32_compile
     RET C
     CP 5

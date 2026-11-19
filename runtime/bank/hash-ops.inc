@@ -216,7 +216,7 @@ run32_helem_resolve:
     OR L
     OR D
     OR E
-    JP NZ,run32_push_borrowed
+    JP NZ,run59_push_writable
     LD A,(X32_OP+2)
     AND 2
     JP Z,run32_push_borrowed
@@ -232,7 +232,7 @@ run32_exists:
     RET C
     JR Z,run32_exists_result
     CALL run32_hash_query
-    CALL hv32_exists
+    CALL tie59_exists
     RET C
 run32_exists_result:
     LD (X32_ORDER),A
@@ -254,7 +254,7 @@ run32_delete:
     JR run32_delete_result
 run32_delete_value:
     CALL run32_hash_query
-    CALL hv32_delete
+    CALL tie59_delete
     RET C
 run32_delete_result:
     LD (X32_EXTRA),HL

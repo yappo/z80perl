@@ -514,6 +514,24 @@ object32_caller_package_ready:
     LD A,(OB32_MODE)
     OR A
     RET Z
+    LD HL,(OB32_KEY)
+    LD DE,(OB32_KEY+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,object59_caller_unit_name
+    CALL location32_view
+    RET C
+    LD DE,36
+    ADD HL,DE
+    CALL named32_read_id
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,object59_caller_named_file
+object59_caller_unit_name:
     LD HL,(OB32_FRAME+4)
     LD DE,(OB32_FRAME+6)
     CALL unit32_view
@@ -526,6 +544,7 @@ object32_caller_package_ready:
     OR D
     OR E
     JR Z,object32_caller_default_file
+object59_caller_named_file:
     CALL sv32_make_pv
     JR object32_caller_file_ready
 object32_caller_default_file:

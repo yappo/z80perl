@@ -1263,6 +1263,21 @@ run32_call_bad_reference:
     RET
 
 run32_call_stub_undefined:
+    LD HL,(X32_LEFT)
+    LD DE,(X32_LEFT+2)
+    CALL sv32_view
+    RET C
+    INC HL
+    BIT 5,(HL)
+    JR NZ,run59_call_gv_stub
+    LD HL,(X32_CALL_UNIT)
+    LD DE,(X32_CALL_UNIT+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP NZ,prototype59_call_stub
+run59_call_gv_stub:
     LD HL,(X32_CALL_FUNCTION)
     LD DE,(X32_CALL_FUNCTION+2)
     JP autoload35_stub

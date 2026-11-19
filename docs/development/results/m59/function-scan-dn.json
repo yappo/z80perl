@@ -1,0 +1,140 @@
+{
+  "image": "e8b185e1efc7fff8113dfe788ef6628e01f400ad06d20111d687f8a124992c01",
+  "scope": "separate function definitions with _carp declared; no module imports and no function calls",
+  "byFile": [
+    {
+      "file": "Test/Builder.pm",
+      "selected": 46,
+      "passed": 31,
+      "failures": [
+        {
+          "function": "isnt_eq",
+          "line": 884,
+          "exit": 29
+        },
+        {
+          "function": "isnt_num",
+          "line": 902,
+          "exit": 29
+        },
+        {
+          "function": "like",
+          "line": 921,
+          "exit": 29
+        },
+        {
+          "function": "unlike",
+          "line": 930,
+          "exit": 29
+        },
+        {
+          "function": "cmp_ok",
+          "line": 945,
+          "exit": 29
+        },
+        {
+          "function": "skip",
+          "line": 1065,
+          "exit": 29
+        },
+        {
+          "function": "todo_skip",
+          "line": 1095,
+          "exit": 29
+        },
+        {
+          "function": "_regex_ok",
+          "line": 1149,
+          "exit": 39
+        },
+        {
+          "function": "use_numbers",
+          "line": 1221,
+          "exit": 29
+        },
+        {
+          "function": "no_ending",
+          "line": 1260,
+          "exit": 29
+        },
+        {
+          "function": "current_test",
+          "line": 1430,
+          "exit": 29
+        },
+        {
+          "function": "is_passing",
+          "line": 1464,
+          "exit": 29
+        },
+        {
+          "function": "find_TODO",
+          "line": 1504,
+          "exit": 39
+        },
+        {
+          "function": "todo",
+          "line": 1521,
+          "exit": 39
+        },
+        {
+          "function": "in_todo",
+          "line": 1540,
+          "exit": 39
+        }
+      ]
+    },
+    {
+      "file": "Test/More.pm",
+      "selected": 39,
+      "passed": 30,
+      "failures": [
+        {
+          "function": "import_extra",
+          "line": 176,
+          "exit": 39
+        },
+        {
+          "function": "isa_ok",
+          "line": 631,
+          "exit": 31
+        },
+        {
+          "function": "new_ok",
+          "line": 732,
+          "exit": 29
+        },
+        {
+          "function": "require_ok",
+          "line": 904,
+          "exit": 31
+        },
+        {
+          "function": "use_ok",
+          "line": 998,
+          "exit": 31
+        },
+        {
+          "function": "skip",
+          "line": 1384,
+          "exit": 39
+        },
+        {
+          "function": "todo_skip",
+          "line": 1479,
+          "exit": 39
+        },
+        {
+          "function": "_deep_check",
+          "line": 1622,
+          "exit": 81
+        },
+        {
+          "function": "eq_set",
+          "line": 1779,
+          "exit": 39
+        }
+      ]
+    }
+  ]
+}

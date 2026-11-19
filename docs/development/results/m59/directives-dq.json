@@ -1,0 +1,70 @@
+{
+  "mode": "next normal source via E0/E1 after runner required already loaded Test/More.pm",
+  "image": "a74221ebab9e7360e456c1985f035ebde56941ad0c065e2b4350fa25bd067c71",
+  "results": [
+    {
+      "name": "skip",
+      "code": "use Test::More;\nSKIP: { skip \"unavailable\", 1; }\ndone_testing();\n",
+      "image": "a74221ebab9e7360e456c1985f035ebde56941ad0c065e2b4350fa25bd067c71",
+      "status": "abnormal",
+      "tstates": 29609953520,
+      "stdout": "",
+      "stderr": "Can't use an undefined value as an ARRAY reference at lib/Test2/Event/Ok.pm line 78.\nA context appears to have been destroyed without first calling release().\nBased on $@ it does not look like an exception was thrown (this is not always\na reliable test)\n\nThis is a problem because the global error variables ($!, $@, and $?) will\nnot be restored. In addition some release callbacks will not work properly from\ninside a DESTROY method.\n\nHere are the context creation details, just in case a tool forgot to call\nrelease():\n  File: skip.pl\n  Line: 2\n  Tool: Test::More::skip\n\nHere is a trace to the code that caused the context to be destroyed, this could\nbe an exit(), a goto, or simply the end of a scope:\nContext destroyed at lib/Test/Builder.pm line 78.\n\n\nCleaning up the CONTEXT stack...\n",
+      "exitCode": 52,
+      "reference": {
+        "stdout": "ok 1 # skip unavailable\n1..1\n",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "ownership": []
+    },
+    {
+      "name": "todo",
+      "code": "use Test::More;\n{ local $TODO=\"future\"; is(1,2,\"expected failure\"); }\ndone_testing();\n",
+      "image": "a74221ebab9e7360e456c1985f035ebde56941ad0c065e2b4350fa25bd067c71",
+      "status": "normal",
+      "tstates": 31022708828,
+      "stdout": "not ok 1 - expected failure # TODO future\n#   Failed (TODO) test 'expected failure'\n#   at todo.pl line 2.\n#          got: '1'\n#     expected: '2'\n1..1\n",
+      "stderr": "",
+      "exitCode": 0,
+      "reference": {
+        "stdout": "not ok 1 - expected failure # TODO future\n#   Failed (TODO) test 'expected failure'\n#   at todo.pl line 2.\n#          got: '1'\n#     expected: '2'\n1..1\n",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "ownership": []
+    },
+    {
+      "name": "subtest",
+      "code": "use Test::More;\nsubtest \"nested test\" => sub { plan tests=>1; ok(1,\"inner\"); };\ndone_testing();\n",
+      "image": "a74221ebab9e7360e456c1985f035ebde56941ad0c065e2b4350fa25bd067c71",
+      "status": "normal",
+      "tstates": 32080049880,
+      "stdout": "# Subtest: nested test\n    1..1\n    ok 1 - inner\nok 1 - nested test\n1..1\n",
+      "stderr": "",
+      "exitCode": 0,
+      "reference": {
+        "stdout": "# Subtest: nested test\n    1..1\n    ok 1 - inner\nok 1 - nested test\n1..1\n",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "ownership": []
+    },
+    {
+      "name": "done",
+      "code": "use Test::More;\nok(1,\"passes\");\ndone_testing();\n",
+      "image": "a74221ebab9e7360e456c1985f035ebde56941ad0c065e2b4350fa25bd067c71",
+      "status": "normal",
+      "tstates": 30010772529,
+      "stdout": "ok 1 - passes\n1..1\n",
+      "stderr": "",
+      "exitCode": 0,
+      "reference": {
+        "stdout": "ok 1 - passes\n1..1\n",
+        "stderr": "",
+        "exitCode": 0
+      },
+      "ownership": []
+    }
+  ]
+}

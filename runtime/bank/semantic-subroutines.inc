@@ -338,3 +338,15 @@ LDIR
 CALL semantic32_leaf
 RET C
 JP semantic32_pop_loaded
+
+semantic32_59_block_code:
+LD HL,1
+LD BC,0
+JP semantic32_sub_finish
+semantic32_59_block_args:
+CALL semantic32_first
+RET C
+LD HL,1
+CALL semantic32_right
+RET C
+JP semantic32_combine_list

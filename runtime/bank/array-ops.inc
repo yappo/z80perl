@@ -334,7 +334,7 @@ run32_element_resolve:
     OR L
     OR D
     OR E
-    JP NZ,run32_push_borrowed
+    JP NZ,run59_push_writable
     LD A,(X32_OP+2)
     AND 2
     JP Z,run32_push_borrowed

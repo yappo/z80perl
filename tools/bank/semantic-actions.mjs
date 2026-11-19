@@ -2,6 +2,20 @@ import fs from 'node:fs';
 // Build-time correspondence with grammar actions. Every not-yet-ported
 // action reports a checked error; no action silently becomes a no-op.
 const direct={
+ m59_word_or:"59_word_or",
+ m59_reverse:"59_reverse",m59_reverse_call:"59_reverse_call",m59_reverse_empty:"59_reverse_empty",
+ m59_alarm:"59_alarm",m59_alarm_call:"59_alarm_call",m59_alarm_empty:"59_alarm_empty",
+ m59_exit:"59_exit",m59_exit_call:"59_exit_call",m59_exit_empty:"59_exit_empty",
+ m59_lc:"59_lc",m59_lc_call:"59_lc_call",m59_lc_default:"59_lc_default",
+ m59_uc:"59_uc",m59_uc_call:"59_uc_call",m59_uc_default:"59_uc_default",
+ m59_time:"59_time",m59_sleep:"59_sleep",m59_sleep_call:"59_sleep_call",m59_sleep_empty:"59_sleep_empty",
+ m59_undef_value:"59_undef_value",
+m59_tie_head:"59_tie_head",m59_tie_call_head:"59_tie_call_head",m59_tie:"59_tie",m59_tied:"59_tied",m59_tied_call:"59_tied_call",m59_untie:"59_untie",m59_untie_call:"59_untie_call",
+m59_chomp:"59_chomp",m59_chomp_call:"59_chomp_call",m59_chomp_default:"59_chomp_default",
+ m59_label:"59_label",m59_last:"59_last",m59_next:"59_next",m59_redo:"59_redo",m59_goto_label:"59_goto_label",
+ m59_fexists:"59_fexists",m59_fregular:"59_fregular",m59_fdirectory:"59_fdirectory",m59_fsize:"59_fsize",
+ m59_declare_sub:"59_declare_sub",
+ m59_block_code:"59_block_code",m59_block_args:"59_block_args",
  m58_fileno:"58_fileno",m58_fileno_call:"58_fileno_call",
  m51_rindex:"51_rindex",m51_rindex_call:"51_rindex_call",
  m51_package_version:"51_package_version",m51_package_integer:"51_package_integer",
@@ -55,6 +69,10 @@ const direct={
  m23_our_scalar:"our_scalar",m23_our_array:"our_array",m23_our_hash:"our_hash",m23_our_list:"our_list",m2_action_none:'none',m3_action_first:'first',m3_action_second:'second',m4_action_program:'program',m4_action_sequence:'sequence',m3_action_const:'const',m13_action_undef:'undef',m3_action_positive:'second',m10_action_print:'print',m10_action_print_call:'print_call',m11_action_discard:'discard',m10_action_quote_parts:'quote_parts',m10_action_quoted:'quoted',m13_action_simple_done:'simple_done',m3_action_variable:'variable',m13_action_my:'my',m14_action_assign:'assign',m4_action_scope_enter:'scope_enter',m4_action_block:'block',m16_action_bare:'bare',m13_action_condition:'condition',m4_action_if:'if',m16_action_unless:'unless',m16_action_while:'while',m16_action_until:'until',m16_post_if:'post_if',m16_post_unless:'post_unless',m16_post_while:'post_while',m16_post_until:'post_until'};
 const binary={m32_band:115,m32_bor:116,m32_bxor:117,m32_shl:119,m32_shr:120,m3_action_add:7,m3_action_subtract:8,m3_action_multiply:9,m3_action_divide:10,m10_action_concat:27,m13_action_eq:17,m13_action_ne:18,m13_action_lt:19,m13_action_le:20,m13_action_gt:21,m13_action_ge:22,m13_action_ncmp:40,m13_action_seq:41,m13_action_sne:42,m13_action_slt:43,m13_action_sle:44,m13_action_sgt:45,m13_action_sge:46,m13_action_scmp:47};
 const unary={m32_bnot:118,m3_action_negate:12,m13_action_not:38,m13_action_defined:39};
+direct.m59_defined_default='59_defined_default';
+direct.m59_ref_default='59_ref_default';
+direct.m59_local_target='59_local_target';
+direct.m59_quote_array_value='59_quote_array_value';
 const update={m14_action_preinc:[13,8,1],m14_action_predec:[14,8,1],m14_action_postinc:[13,10,0],m14_action_postdec:[14,10,0]};
 const control={m16_last:0,m16_next:1,m16_redo:2};
 const short={m13_action_and:35,m13_action_or:36,m13_action_dor:37};

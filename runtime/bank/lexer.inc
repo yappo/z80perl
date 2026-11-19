@@ -103,13 +103,6 @@ lexer32_nonnumber:
     CALL lexer32_is_word
     JP C,lexer32_word
     JP lexer32_operator
-lexer32_eof:
-    JP regex38_eof
-lexer38_plain_eof:
-    LD A,(CC32_ERRNO)
-    OR A
-    JP NZ,parser32_sticky_error
-    XOR A
 lexer32_emit:
     LD C,A
     LD A,(CC32_USE_HEAD)
@@ -309,6 +302,13 @@ lexer32_word_scan:
     OR A
     JP NZ,lexer32_keyword
     CALL lexer32_trivia
+    CP 58
+    JR NZ,lexer59_not_label
+    CALL lexer59_label
+    RET C
+    RET NZ
+lexer59_not_label:
+    CALL source32_peek
     CP 61
     JR Z,lexer32_word_arrow
     CP 125
@@ -387,6 +387,9 @@ lexer32_text_token:
     LD A,(CC32_LEX_KIND)
     JP lexer32_emit
 lexer32_keyword_missing:
+    CALL lexer59_control_name
+    RET C
+    RET NZ
     CALL lexer32_source_constant
     RET C
     OR A
@@ -396,6 +399,23 @@ lexer32_keyword_missing:
     JP NZ,lexer32_identifier
     JP lexer32_general_word
 lexer32_keyword_emit:
+    CP TOK_UC
+    JR NZ,lexer59_not_upper
+    LD A,(IX+0)
+    JP lexer59_upper_keyword
+lexer59_not_upper:
+    CP TOK_WOR
+    JR NZ,lexer59_not_word_or
+    LD A,(IX+0)
+    JP lexer59_word_or
+lexer59_not_word_or:
+    CP TOK_CHOMP
+    JR NZ,lexer59_not_chop
+    LD A,(IX+0)
+    JP lexer59_chop_keyword
+lexer59_not_chop:
+    CP TOK_TIME
+    JP Z,lexer59_time
     CP TOK_REPEAT
     JR NZ,lexer32_keyword_regular
     CALL source32_peek
@@ -434,7 +454,7 @@ lexer32_keyword_ordinary:
     JP Z,module48_source_data
     CP 255
     JP Z,lexer32_unsupported
-    CP TOK_Q
+    CP TOK_QSTART
     JP Z,quote32_keyword
     CP TOK_QQ
     JP Z,quote32_keyword
@@ -542,9 +562,11 @@ lexer32_sigil:
     POP BC
     JP C,source32_lexical_error
     CP 36
-    JR Z,lexer32_deref
+    JP Z,lexer59_dollar
     CP 123
     JP Z,lexer41_braced_sigil
+    CP 63
+    JP Z,lexer32_exception_name
     CP 33
     JP Z,lexer32_exception_name
     CP 38
@@ -618,7 +640,7 @@ lexer32_variable_classify:
     LD A,(CC32_LEX_PREVIOUS)
     CP TOK_GLOBSTAR
     JR Z,lexer32_variable_value
-    CALL lexer32_trivia
+    CALL quote59_variable_follow
     CP 91
     LD A,TOK_ELEMVAR
     JR Z,lexer32_variable_kind
@@ -628,7 +650,7 @@ lexer32_variable_classify:
     JR NZ,lexer32_variable_value
     JR lexer32_variable_kind
 lexer32_slice_variable:
-    CALL lexer32_trivia
+    CALL quote59_variable_follow
     CP 91
     LD A,TOK_ASLICE
     JR Z,lexer32_variable_kind
@@ -660,26 +682,14 @@ lexer32_exception_name:
 lexer32_deref:
     LD A,B
     JP lexer32_emit
-lexer32_refgen:
-    CALL source32_take
-    CALL source32_peek
-    LD B,A
-    LD A,(RC38_ACTIVE_CLOSE)
-    OR A
-    JR Z,lexer38_reference
-    CP B
-    LD A,B
-    JP Z,lexer38_character
-lexer38_reference:
-    LD A,B
-    CP 38
-    LD A,TOK_REFGEN
-    JP NZ,lexer32_emit
-    CALL source32_take
-    CALL symbollex32_expect_name
-    LD A,TOK_CODEREF
-    JP lexer32_emit
 lexer32_lbrace:
+    LD A,(CC59_LEX_HASH_TERM)
+    OR A
+    JR Z,lexer59_brace_context
+    XOR A
+    LD (CC59_LEX_HASH_TERM),A
+    JP lexer32_anon_hash
+lexer59_brace_context:
     LD HL,TOK_FHOPEN
     CALL parser32_token_position
     JP C,parser32_failed
@@ -701,10 +711,17 @@ lexer32_block_check:
     CALL lexer32_restore
     POP AF
     CP 123
-    JP Z,lexer32_unsupported
+    JR Z,lexer59_block_hash
     CP 125
     JP Z,lexer32_syntax
     LD A,(CC32_LEX_PREVIOUS)
+    JR lexer32_brace_context
+lexer59_block_hash:
+    ; Perl yyl_leftcurly: an XREF block starting with { expects a term.
+    LD A,1
+    LD (CC59_LEX_HASH_TERM),A
+    LD A,TOK_LBRACE
+    JP lexer32_brace_emit
 lexer32_brace_context:
     PUSH AF
     LD HL,TOK_HOPEN
@@ -747,12 +764,23 @@ lexer32_brace_emit:
     POP AF
     JP lexer32_emit
 lexer32_paren_keywords:
+    DB TOK_UNDEF,TOK_UNDEFP
+    DB TOK_ALARM,TOK_ALARMP
+    DB TOK_EXIT,TOK_EXITP
+    DB TOK_REVERSE,TOK_REVERSEP
+    DB TOK_UC,TOK_UCP
+    DB TOK_LC,TOK_LCP
+    DB TOK_SLEEP,TOK_SLEEPP
+    DB TOK_CHOMP,TOK_CHOMPP
     DB TOK_RINDEX,TOK_RINDEXP
     DB TOK_READLINE,TOK_READLINEP,TOK_SELECTIO,TOK_SELECTIOP
     DB TOK_OPEN,TOK_OPENP
     DB TOK_CLOSE,TOK_CLOSEP
     DB TOK_READ,TOK_READP
     DB TOK_SEEK,TOK_SEEKP
+    DB TOK_TIE,TOK_TIEP
+    DB TOK_TIED,TOK_TIEDP
+    DB TOK_UNTIE,TOK_UNTIEP
     DB TOK_FILENO,TOK_FILENOP
     DB TOK_TELL,TOK_TELLP
     DB TOK_EOF,TOK_EOFP
@@ -781,12 +809,27 @@ lexer32_hopen_contexts:
 lexer32_hopen_contexts_end:
 
 lexer32_keywords:
+    DB 4,TOK_CHOMP,"chop"
+    DB 4,TOK_TIME,"time"
+    DB 4,TOK_TIME,"wait"
+    DB 5,TOK_ALARM,"alarm"
+    DB 4,TOK_EXIT,"exit"
+    DB 7,TOK_REVERSE,"reverse"
+    DB 2,TOK_LC,"lc"
+    DB 2,TOK_UC,"uc"
+    DB 7,TOK_UC,"ucfirst"
+    DB 9,TOK_UC,"quotemeta"
+    DB 5,TOK_SLEEP,"sleep"
+    DB 5,TOK_CHOMP,"chomp"
     DB 8,TOK_READLINE,"readline"
     DB 6,TOK_SELECTIO,"select"
     DB 4,TOK_OPEN,"open"
     DB 5,TOK_CLOSE,"close"
     DB 4,TOK_READ,"read"
     DB 4,TOK_SEEK,"seek"
+    DB 3,TOK_TIE,"tie"
+    DB 4,TOK_TIED,"tied"
+    DB 5,TOK_UNTIE,"untie"
     DB 6,TOK_FILENO,"fileno"
     DB 4,TOK_TELL,"tell"
     DB 3,TOK_EOF,"eof"
@@ -868,10 +911,11 @@ lexer32_keywords:
     DB 5,TOK_WHILE,"while"
     DB 4,TOK_WARN,"warn"
     DB 3,TOK_DIE,"die"
-    DB 1,TOK_Q,"q"
+    DB 1,TOK_QSTART,"q"
     DB 2,TOK_QQ,"qq"
     DB 3,TOK_WAND,"and"
     DB 2,TOK_WOR,"or"
+    DB 3,TOK_WOR,"xor"
     DB 3,TOK_WNOT,"not"
     DB 7,TOK_DEFINED,"defined"
     DB 5,TOK_UNDEF,"undef"
@@ -885,6 +929,12 @@ lexer32_keywords:
     DB 0
 
 lexer32_operator:
+    CP 60
+    JP Z,heredoc59_operator
+    JP lexer47_not_angle
+lexer59_angle_restore:
+    LD A,60
+lexer59_angle_ready:
     CP 60
     JR NZ,lexer47_not_angle
     LD HL,TOK_ANGLEOPEN
@@ -1010,6 +1060,9 @@ lexer32_op_43:
     LD A,TOK_PLUS
     JP lexer32_emit
 lexer32_op_45:
+    CALL lexer59_filetest
+    RET C
+    RET NZ
     CALL source32_take
     JP C,parser32_failed
     CALL source32_peek
@@ -1115,21 +1168,6 @@ lexer32_op_124:
     CP 124
     JP Z,lexer32_pair_124_124
     JP bytelex32_or
-lexer32_pair_43_43:
-    CALL source32_take
-    JP C,parser32_failed
-    LD A,TOK_INC
-    JP lexer32_emit
-lexer32_pair_45_45:
-    CALL source32_take
-    JP C,parser32_failed
-    LD A,TOK_DEC
-    JP lexer32_emit
-lexer32_pair_45_62:
-    CALL source32_take
-    JP C,parser32_failed
-    LD A,TOK_ARROW
-    JP lexer32_emit
 lexer32_pair_43_61:
     CALL source32_take
     JP C,parser32_failed
@@ -1254,24 +1292,6 @@ lexer32_phase_keywords:
     DB 3,TOK_END,"END"
     DB 0
 
-lexer32_assign_ador:
-    CALL source32_take
-    JP C,parser32_failed
-    LD A,TOK_ADOR
-    JP lexer32_emit
-
-lexer32_assign_aand:
-    CALL source32_take
-    JP C,parser32_failed
-    LD A,TOK_AAND
-    JP lexer32_emit
-
-lexer32_assign_aor:
-    CALL source32_take
-    JP C,parser32_failed
-    LD A,TOK_AOR
-    JP lexer32_emit
-
 regex37_offset_name:
     CALL lexer32_clear
     RET C
@@ -1279,3 +1299,22 @@ regex37_offset_name:
     CALL lexer32_append
     RET C
     JP lexer32_variable_classify
+
+; Whitespace after a bare interpolated name belongs to the quoted text.
+; Inside explicit delimiters, ordinary expression trivia is still skipped.
+quote59_variable_follow:
+    LD HL,(QI42_COUNT)
+    LD DE,(QI42_COUNT+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,lexer32_trivia
+    LD HL,(QI42_DEPTH)
+    LD DE,(QI42_DEPTH+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP NZ,lexer32_trivia
+    JP source32_peek

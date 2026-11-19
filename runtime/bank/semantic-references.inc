@@ -30,6 +30,11 @@ JP semantic32_reference_append
 semantic32_ref:
 CALL semantic32_second
 RET C
+JR semantic59_ref_ready
+semantic32_59_ref_default:
+CALL semantic32_default
+RET C
+semantic59_ref_ready:
 LD A,82
 JP semantic32_reference_append
 semantic32_deref:

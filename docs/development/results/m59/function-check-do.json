@@ -1,0 +1,197 @@
+{
+  "image": "07ed8e509840a4aa70ae55c918a9391bdddc152ab786e80af1acba720e81fcb4",
+  "scope": "isolated function compilation of 24 earlier stops, no calls to function bodies",
+  "heredoc": {
+    "passed": 26,
+    "total": 26
+  },
+  "voidWarnings": {
+    "passed": 28,
+    "total": 28
+  },
+  "passed": 24,
+  "reports": [
+    {
+      "file": "Test/Builder.pm",
+      "rows": [
+        {
+          "name": "isnt_eq",
+          "line": 884,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "isnt_num",
+          "line": 902,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "like",
+          "line": 921,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "unlike",
+          "line": 930,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "cmp_ok",
+          "line": 945,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "skip",
+          "line": 1065,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "todo_skip",
+          "line": 1095,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "_regex_ok",
+          "line": 1149,
+          "initial": "timeout",
+          "initiallyMatched": false,
+          "afterSharedPragmas": "normal",
+          "passed": true
+        },
+        {
+          "name": "use_numbers",
+          "line": 1221,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "no_ending",
+          "line": 1260,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "current_test",
+          "line": 1430,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "is_passing",
+          "line": 1464,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "find_TODO",
+          "line": 1504,
+          "initial": "timeout",
+          "initiallyMatched": false,
+          "afterSharedPragmas": "normal",
+          "passed": true
+        },
+        {
+          "name": "todo",
+          "line": 1521,
+          "initial": "timeout",
+          "initiallyMatched": false,
+          "afterSharedPragmas": "normal",
+          "passed": true
+        },
+        {
+          "name": "in_todo",
+          "line": 1540,
+          "initial": "timeout",
+          "initiallyMatched": false,
+          "afterSharedPragmas": "normal",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "file": "Test/More.pm",
+      "rows": [
+        {
+          "name": "import_extra",
+          "line": 176,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "isa_ok",
+          "line": 631,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "new_ok",
+          "line": 732,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "require_ok",
+          "line": 904,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "use_ok",
+          "line": 998,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "skip",
+          "line": 1384,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "todo_skip",
+          "line": 1479,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "_deep_check",
+          "line": 1622,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        },
+        {
+          "name": "eq_set",
+          "line": 1779,
+          "initial": "normal",
+          "initiallyMatched": true,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

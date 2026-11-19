@@ -1,0 +1,1306 @@
+{
+  "reference": "Perl 5.44.0",
+  "versions": {
+    "Test::More": "1.302219",
+    "Test::Builder": "1.302219",
+    "Test2": "1.302219",
+    "Scalar::Util": "1.70",
+    "List::Util": "1.70",
+    "XSLoader": "0.32",
+    "Time::HiRes": "1.9780",
+    "mro": "1.30"
+  },
+  "scope": "Test and Test2 distribution sources plus known dependencies; includes optional modules not yet executed. Generated reference Config describes the reference host, not the Z80 target.",
+  "files": [
+    {
+      "name": "Carp.pm",
+      "bytes": 35994,
+      "sha256": "f2e590a6925ed3574197edf157db4baf8e14cf074636839e0123b1f3b70efa75",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Config.pm",
+      "bytes": 3720,
+      "sha256": "2b8189c958966eb9afc5698c056f963e48412c219e9bcec8d00e84f89def706d",
+      "kind": "reference-build-generated"
+    },
+    {
+      "name": "Config_heavy.pl",
+      "bytes": 43314,
+      "sha256": "9d4774897458198ba535b7aa49706f7a64cc5051c3a436a96faaf9954c5418aa",
+      "kind": "reference-build-generated"
+    },
+    {
+      "name": "Exporter.pm",
+      "bytes": 19212,
+      "sha256": "7a42143aced58a894db85eec1619b27f35471343aaaf46c2a694d3897035c654",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Exporter/Heavy.pm",
+      "bytes": 6457,
+      "sha256": "8e5c0bd132d6fe6e15e92d63c0643aa49a4e205c198446423e95ba892daf6410",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "List/Util.pm",
+      "bytes": 26992,
+      "sha256": "b51214d8d098b94ce61d345c403eb33564b88bcb649ea90e84cb94654db9ed70",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Scalar/Util.pm",
+      "bytes": 10985,
+      "sha256": "b13cc69c47ff5df3c3651c54ddeb3fa05fa563df9c9178db66192d000abd3af8",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Builder.pm",
+      "bytes": 64897,
+      "sha256": "87cb2954d8a692823e9c167ce429bd2f933e668464c1b1be9e42f2285f9ad8c7",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Builder/Formatter.pm",
+      "bytes": 2119,
+      "sha256": "44aa6701c5470ef1193e95dbf8e140a3b01dbc8837344ab707ea60714f601e97",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Builder/Module.pm",
+      "bytes": 4079,
+      "sha256": "0a98667cf0bf11567b87c93187169aa87adf8ca558d2d3c49adb95147fd043ae",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Builder/Tester.pm",
+      "bytes": 18035,
+      "sha256": "743de388074a1835964960978558f42a962376eb051e19845e902f257d584bdf",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Builder/Tester/Color.pm",
+      "bytes": 973,
+      "sha256": "4e9ce8b46076c62726e076910323e933040e029f9a27d96c675a813c749b89a5",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Builder/TodoDiag.pm",
+      "bytes": 1078,
+      "sha256": "b0034d341e8016379e7d167ba67ba976436547725bec3e1d9e1046b7f3daf88c",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Harness.pm",
+      "bytes": 16531,
+      "sha256": "6a7a1ece28d159a31c09e7c57b92e4a867fcca8122a86ed2d35e4534bef35f63",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/More.pm",
+      "bytes": 54412,
+      "sha256": "b6a38ef196b70f01cf8c9ecab56626eb88403dc84f5f200f4eb093da5f4413e3",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Simple.pm",
+      "bytes": 6479,
+      "sha256": "a0a313e898f8657478eddb76226bdc51826ef95ff28ef01babc47c52a7ee5f82",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Tester.pm",
+      "bytes": 18339,
+      "sha256": "7c7407c429fab45620cdd68efba4e7357a00c06fb5a069d6b1aac918ade852a9",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Tester/Capture.pm",
+      "bytes": 4397,
+      "sha256": "d4f5f5e661af39b1c48fd764885866da8cda1ec0224d26580bb72bb25ce82039",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Tester/CaptureRunner.pm",
+      "bytes": 1292,
+      "sha256": "85900642b15dd5b868bf8fc9a659ab8451469cdf4a1f37ff5f52a288c1aeaac2",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/Tester/Delegate.pm",
+      "bytes": 552,
+      "sha256": "dd2839b549c5c989c0d5d8255a64a9da61dfb8f057c0d5939bb88fbd900488da",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test/use/ok.pm",
+      "bytes": 1364,
+      "sha256": "19990a3f6b3cca6ed8cbb45418b60b085dbe6edc2c3fa848bf0a422f68f63923",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2.pm",
+      "bytes": 6390,
+      "sha256": "d80a850bec15d7c95ff3ec943debb4c5dd4a80b91508bf360eef8547ce025297",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/API.pm",
+      "bytes": 51918,
+      "sha256": "9ebf68ae10675a4bc7378a24fe433b92d1c55028e7099a51369a6ae46553dc66",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/API/Breakage.pm",
+      "bytes": 4824,
+      "sha256": "f58c9dff329855c9cc6f7833f9918bd492b92c6e03361cd0a0cd1aef5bdee163",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/API/Context.pm",
+      "bytes": 28126,
+      "sha256": "fe1e5069ef0c511f959128c95c937fe79357a45454e732a66d87bda95c2a8583",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/API/Instance.pm",
+      "bytes": 21741,
+      "sha256": "5db482e27087a575962aaff92bdefa1885031afd0ca95610b9dceb4674ea7ace",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/API/InterceptResult.pm",
+      "bytes": 18157,
+      "sha256": "bb8142fec991f86db9ca63b59f8c5b02a338c5ef81292154e989c02da0c1c2d7",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/API/InterceptResult/Event.pm",
+      "bytes": 28782,
+      "sha256": "22cf6e89709d74e6d915ba7f9fd2113c6d4ea0716baeb94643e35211de7a2fef",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/API/InterceptResult/Facet.pm",
+      "bytes": 380,
+      "sha256": "42beadb6906cb05ae593d2564b7fc399ce0a404cd687d6fdac5bc65c5b942867",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/API/InterceptResult/Hub.pm",
+      "bytes": 964,
+      "sha256": "beefd92d34c4dda9ef89ca10f268e998a5136c472b816a22034af9dbd455ce66",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/API/InterceptResult/Squasher.pm",
+      "bytes": 3671,
+      "sha256": "5eadb5291aac30501132dbc72790db0e2dff4ce451c02203b384397fbd7ae9dd",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/API/Stack.pm",
+      "bytes": 4859,
+      "sha256": "da7b9fb1dacb2a5ddae3f25eee29e99693992ba820c3a24bd3d7365d9b609761",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/AsyncSubtest.pm",
+      "bytes": 19534,
+      "sha256": "cc3edef8c2dfcc4773e8c53340eacd38b74946ea46b162e3187f90a4634363de",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/AsyncSubtest/Event/Attach.pm",
+      "bytes": 1713,
+      "sha256": "fdda8ef8ad7d0592b1aae074a176e9278fc4891d299da405b7bf92a678762692",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/AsyncSubtest/Event/Detach.pm",
+      "bytes": 1723,
+      "sha256": "95a5146afdf702cd9af85ec223270f855e097eca3bd16f60fc173fca0f3122e8",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/AsyncSubtest/Formatter.pm",
+      "bytes": 135,
+      "sha256": "de0b41257057c0b95078f097d9aa659530a034e7564de9ef295582ddcd95b8d7",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/AsyncSubtest/Hub.pm",
+      "bytes": 2475,
+      "sha256": "a0ddc8a96cda7a40bbdf377e9cde444c2f766a077be868ce4ed229d81305506c",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Bundle.pm",
+      "bytes": 1546,
+      "sha256": "c950e9a19d3bb48eb2cd7a69123354ea47bd127b6079769aac2e474b6b9d6c53",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Bundle/Extended.pm",
+      "bytes": 7755,
+      "sha256": "15edaaac2f57a07856e38b1f4db6e15d01a8d7ee31107681b7a9f854bb35ea1c",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Bundle/More.pm",
+      "bytes": 3971,
+      "sha256": "2209c158698bc8879f4647a7cd991d5072ac5b0970a643b43cb84c97ae5d0d65",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Bundle/Simple.pm",
+      "bytes": 2011,
+      "sha256": "b28728b07c41cf7461ed19c658482d515d444f297e923ff100ebc56d31bda1a1",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare.pm",
+      "bytes": 11843,
+      "sha256": "21df166f00bdcaa249c8d925bc5b71e24b04b173a91a4e3bfff0b1dc1f0b5d70",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Array.pm",
+      "bytes": 8251,
+      "sha256": "ef2b0836cb165c5b71ef7266ec85b13773acdabac473dc52b64c216effbd1969",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Bag.pm",
+      "bytes": 5537,
+      "sha256": "af969a0e06333e6e72222a617f9cc4b61f18427a54088b033504759fea0ff06a",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Base.pm",
+      "bytes": 5734,
+      "sha256": "1656ba6cd02d99adcb54f1f8339b5d316a116015bd39d6ae7c5192923f8165c3",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Bool.pm",
+      "bytes": 1861,
+      "sha256": "4976d8517e274ae6f2683a99ade466ee65d4c9d92192715f7ef8a41569be91f2",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Custom.pm",
+      "bytes": 3473,
+      "sha256": "9bbb07a4c2e63778a47fabf557269aca95773f950fe97bd84c5de811d6487bb8",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/DeepRef.pm",
+      "bytes": 1983,
+      "sha256": "9cc5e2dfd20cd4bb9539b1ee87618e5291fe985f7348310e4e257453180a4fbe",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Delta.pm",
+      "bytes": 14056,
+      "sha256": "724a24aaf9b9a088ea4e673dbfa088cfc7073e0d31e017255b934d5e5b12da30",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Event.pm",
+      "bytes": 1345,
+      "sha256": "5cd00a58dce13c2a26f1e93a9bf7f7aa64e4204a11ed0347a45d9db7b214a59f",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/EventMeta.pm",
+      "bytes": 1651,
+      "sha256": "4bb89c9a2adcb032a3e24b16254231c436bc98d693e131d45f6c3ecde4db86c6",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Float.pm",
+      "bytes": 4071,
+      "sha256": "bb616f43414e4362a3a00c41c03bc5d33e713659148f92a8ca9d65fb131c52bc",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Hash.pm",
+      "bytes": 5877,
+      "sha256": "a0264e3c6b5f0f3c549fe2c1d3289f6f1797ee6cb7bc9fcac5d110cefb9813f2",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Isa.pm",
+      "bytes": 1678,
+      "sha256": "15333cf442e322870a1bc7daf067ac321e5b086bdbb6154c6c5b70694b31b080",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Meta.pm",
+      "bytes": 3512,
+      "sha256": "a180e4db92a20f098ca062806a2bcc08b2c394a23afb97c74526132145976fa2",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Negatable.pm",
+      "bytes": 2249,
+      "sha256": "6c16fce8239b343643077337a834c0dcae61c89bfd833bb677d4fffee9c45c03",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Number.pm",
+      "bytes": 3179,
+      "sha256": "039628e183455184de581dfdc05ca343aef9fea237034cf91e1b41699f048bf8",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Object.pm",
+      "bytes": 6219,
+      "sha256": "5c427047e9d716a0282999d37b7100e04cd780793ab83ad91b9d267cf5f5b212",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/OrderedSubset.pm",
+      "bytes": 3464,
+      "sha256": "2cc13e9c58646b61183f3dd4f471b2074db8eab8e319b0f17009ca656060e453",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Pattern.pm",
+      "bytes": 1706,
+      "sha256": "d0c9bdfedeb6c685a569d64bfb627037548ee05a811548eb66dba57fddcd64da",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Ref.pm",
+      "bytes": 1958,
+      "sha256": "897eec058e99228ca5374df2bae8a841fb8fc3000387e4c572d1c53e17e9043c",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Regex.pm",
+      "bytes": 1551,
+      "sha256": "fba226863cacf523cda9b2fffd6affd17f7e1e5ff35a7ad642914692595bb304",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Scalar.pm",
+      "bytes": 2036,
+      "sha256": "556afe92bde20dd213b594b54c83c300fda38c24ea97a276eca3a2c44bb2419b",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Set.pm",
+      "bytes": 2969,
+      "sha256": "7bef2336e24985a5d050e94f78b1a8a4ebfc3ee6cb2633a96da843902d233e9f",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/String.pm",
+      "bytes": 1823,
+      "sha256": "2cfd37654e432fce909057c8c4c86e094e221122da4ed873a947909c29fefcc6",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Undef.pm",
+      "bytes": 1293,
+      "sha256": "61bade0d9b6fe5c3b117117e1ce0e5bd3eb866b03792a4d9bbdb815cc66b56b5",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Compare/Wildcard.pm",
+      "bytes": 1152,
+      "sha256": "9478aab846dc36cac93d868a8157eaea89745d5d90ebc3fad5580bd15b710306",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Env.pm",
+      "bytes": 3183,
+      "sha256": "3d6f83a243d21a6d3861e86df81e1baba3de3e39d9fbc6f397bbec25b56fafe1",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event.pm",
+      "bytes": 22629,
+      "sha256": "d2a70ba91bcdaa099ad1b20e02458688db27fb8eb3be06d2587b916a2924c879",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Bail.pm",
+      "bytes": 1693,
+      "sha256": "f27415293cbc381585ed81b5d04dff55f5a2b78b2ce774bc9a68f258a67d392c",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Diag.pm",
+      "bytes": 1452,
+      "sha256": "e79fdeecbc39bbfd87202a6f7ee9c287ad6ed7b07e33810a2b1a22e7f1c28c12",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Encoding.pm",
+      "bytes": 1766,
+      "sha256": "635933e92143e451cf3176f21bb71765f97ef51a40fb876ce77f19dc8812d6e6",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Exception.pm",
+      "bytes": 1778,
+      "sha256": "53fc5c92d97f886887d75e4b3fbc09bd86616d8beeec7c912b07ad86a4e1811e",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Fail.pm",
+      "bytes": 2015,
+      "sha256": "7bcdad5ff5e1bfdfad1eeadb6c3fca437fde9ca63c55ea7efd9c8092ff20973d",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Generic.pm",
+      "bytes": 5899,
+      "sha256": "13c9785ae3a9034448e5f02a9c5b9f15d849917aed3959e6260b81558813a8ff",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Note.pm",
+      "bytes": 1414,
+      "sha256": "3b0726d2994a6e2d8a06ab13876058b9c68648d0ac0455655dda50c330cd379e",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Ok.pm",
+      "bytes": 3161,
+      "sha256": "f1e8c88452c83f25534835e8fff3ec96ca93a9abb8b8b7e3ac3ff4d262fe23b3",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Pass.pm",
+      "bytes": 1931,
+      "sha256": "819ae47df438fbe61da345d702793a91bf5fbca63d5fb4991f8738a33b151d06",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Plan.pm",
+      "bytes": 3385,
+      "sha256": "4a79525eb4281cf88f159533def2518cd85567e811c74149528c09e29fc57bd5",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Skip.pm",
+      "bytes": 1993,
+      "sha256": "7c48c2276c10f8bbd696c3fa2ef1f2dc7fc471779d97fe6782eaabad9b5af0e4",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Subtest.pm",
+      "bytes": 3383,
+      "sha256": "a0f959be8ec022c0cea4bfce0cc41da2166e4035ef5c78f610e93d9ba1182296",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/TAP/Version.pm",
+      "bytes": 1641,
+      "sha256": "1ac6a215bcdfd51ca4aec73f7ad23cbdc482e873024655012e646d54d16d2f20",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/V2.pm",
+      "bytes": 4904,
+      "sha256": "663f0ab9cbb0da4e060664840f45c391ee5f7f03fd789d913ed20284e6573ba6",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Event/Waiting.pm",
+      "bytes": 1235,
+      "sha256": "a6f9d2b6b54aeb3d44c59afa624f1d41d64ee7b00dab3a1c25a8c9fca5d0715e",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet.pm",
+      "bytes": 1491,
+      "sha256": "e0ec557108b5ffbcb9199dc7763c1965cf3a29bf681e4cf63b26d0485b2a8856",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/About.pm",
+      "bytes": 1481,
+      "sha256": "adb219e020cf0e8e465231635e506324f75bf861f2d2a3f0cc780fe4e65ca75e",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Amnesty.pm",
+      "bytes": 1640,
+      "sha256": "aef68aa7233248b15f82b84961f3944fc6dc4115bc72a98be537cd9d4bc0af06",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Assert.pm",
+      "bytes": 1709,
+      "sha256": "febb5652b9b6c1571cfb73c782c994768744eb11e74617c4dff644ecf37f0d74",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Control.pm",
+      "bytes": 2005,
+      "sha256": "7e23fc0963161748cf7f119e14d097ea08ee39d07a146923a4efa9932b880530",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Error.pm",
+      "bytes": 1800,
+      "sha256": "2f6fe2b27feb67874f39ec60556f44297c6ecef381226498567d548ba5cab23d",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Hub.pm",
+      "bytes": 1874,
+      "sha256": "b7f8b9891311a8873b37c57ac37e7fcdd6b761b48ae6320bec952d59998ec32e",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Info.pm",
+      "bytes": 3123,
+      "sha256": "a6bf4fea0a28a6caea92c3fa452af7ba3a529d9dfeb922b00f21827959b4f7ff",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Info/Table.pm",
+      "bytes": 2853,
+      "sha256": "d08d55242cf899d1b10447ced84db07244ff4f4c8c125c6b056697d7d1afa296",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Meta.pm",
+      "bytes": 1839,
+      "sha256": "0764afb4b497c2553548729664d8a42f74d99811c490de0da54cd2ca488799e8",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Parent.pm",
+      "bytes": 1770,
+      "sha256": "ee33744677d8ee17dbdd5c970561ba1efc7bebf9db1ed375c2ba384e96e8100e",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Plan.pm",
+      "bytes": 1883,
+      "sha256": "37a252ac3341058fcd1c7cd31151a7a13c1c18f527a9ed86c4afdce7c6c2671a",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Render.pm",
+      "bytes": 2044,
+      "sha256": "c58a8027f367d345db3acc4fa44f6c094bb3ce7e6b3f81cd7f28f228ac14183b",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/EventFacet/Trace.pm",
+      "bytes": 6867,
+      "sha256": "4b6c72cd4817864d5505f78491c011034b0c569fc9e7079e973f9b503d195d16",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Formatter.pm",
+      "bytes": 3950,
+      "sha256": "d63494f210e58b62410127f4b3be8b9a2fbfdfdc2655cc50acb2481ccfab0501",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Formatter/TAP.pm",
+      "bytes": 13982,
+      "sha256": "2a02b2ba80cd33a75979e39da49750c7d873f7e3f3d481dc44783ed181d7faee",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Handle.pm",
+      "bytes": 6236,
+      "sha256": "c9e3c5704c7ab9e2905f18e6fb936e4f797beca508dbab92a7c841ee23ecdcb1",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Hub.pm",
+      "bytes": 23201,
+      "sha256": "d078b17842e1a94846bc5e4cc47bb7cd010e1116e79e88ac5aaa0ad9e088a5d8",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Hub/Interceptor.pm",
+      "bytes": 2723,
+      "sha256": "5d0c546b33d08537f526cd42be85d623b76fa3961893b5f0034f2f9a6cae4b7e",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Hub/Interceptor/Terminator.pm",
+      "bytes": 733,
+      "sha256": "eb0927adf7bc4d5bb7c5213c71e7cad9f2200201952a5cfcf3c81daf63e7903c",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Hub/Subtest.pm",
+      "bytes": 2637,
+      "sha256": "a8e53d6934c60ae9fa5f35a97362b619c68eeafa353e8272d8f4455c9ca2c6f8",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/IPC.pm",
+      "bytes": 3171,
+      "sha256": "427f7753d3c99853998c393c73670104ed2c8203948abcfca4d0b3a7e2820f99",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/IPC/Driver.pm",
+      "bytes": 6519,
+      "sha256": "b3c822a25b9faa179c1b74e0082274ac4ce8338e990bb0bb87a78318ae1401c5",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/IPC/Driver/Files.pm",
+      "bytes": 13591,
+      "sha256": "1d8129cde185fea9f4379529bc99b1cec853c5b787b5a825ac824197ade0bc0a",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual.pm",
+      "bytes": 1517,
+      "sha256": "d40a2380449cd55e9d2bc49fb41e06e91e18c6edd1ecf621f6810cf367b78756",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Anatomy.pm",
+      "bytes": 1783,
+      "sha256": "63e8e8527ea759ecfa73f2ceb5607942d19356a98228b22ed9df0dda28a3f116",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Anatomy/API.pm",
+      "bytes": 1926,
+      "sha256": "af7b28b5de1186e47cbabf1bb06b416d35f11bef30a906d82123b78d8f74ec1d",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Anatomy/Context.pm",
+      "bytes": 3789,
+      "sha256": "2e398bf829075c2e60d5f0bdb757d077a37ea4d99ad09f2923017a59ac3d77cb",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Anatomy/EndToEnd.pm",
+      "bytes": 11067,
+      "sha256": "09aecbf0a9a3c5fce5e17b89303be40297c96dfa6c81d2a4b77d475968504937",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Anatomy/Event.pm",
+      "bytes": 12691,
+      "sha256": "d02c71f3fdb4b182f3641e48ec1777eca99b1bb2ade3ea0e33612d715446cbb3",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Anatomy/Hubs.pm",
+      "bytes": 3507,
+      "sha256": "b912396e3c5a8538db59e49e4e7aa4465adb17c0f62ec7fbd5dc147ad11b8ec1",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Anatomy/IPC.pm",
+      "bytes": 2613,
+      "sha256": "5e8d7a5cc59409499b44dd12fa93bc3caab5c055d2d835a5df94abf8eeb3937a",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Anatomy/Utilities.pm",
+      "bytes": 1621,
+      "sha256": "5c66f1fc9e094d02d6c35fb5b5b884bb2e5fdc580f9dfd2d1103e54db4e47fe8",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Concurrency.pm",
+      "bytes": 4303,
+      "sha256": "334b4f94ffe6f85f8402fd6b34cef0347653f71da5cb335ab9a54a01eb70d838",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Contributing.pm",
+      "bytes": 2710,
+      "sha256": "58b9e06a7a2e1d9da1c5893124d5ae09c2f5ba02700c04b75d92c17f182c4594",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Testing.pm",
+      "bytes": 5356,
+      "sha256": "47e7d8135b92de1c11fd9d78deaa3127798b9cf9187ad09d6c60839712fb3d98",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Testing/Introduction.pm",
+      "bytes": 8046,
+      "sha256": "9dfd55cdd467209ea78e2c128cdf4c7e60cc1d357e76b79ba6a97ccbc4a16228",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Testing/Migrating.pm",
+      "bytes": 13319,
+      "sha256": "68e93fed4e2085ced037d964109dca0e4f4903ebba6c551d957e19d9dd30c249",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Testing/Planning.pm",
+      "bytes": 2130,
+      "sha256": "3f3427c5b05701f7380dd21e13b5172894c6ad918b0501de842ceea4abd43762",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Testing/Todo.pm",
+      "bytes": 2803,
+      "sha256": "f68fac79c97f396b6fb3cd0d131cee853c8127e84f7a854f69df4b426940b92b",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Tooling.pm",
+      "bytes": 2528,
+      "sha256": "0cbd3ea7a742a2e8395a5dcbde5812fa5c2cdd0d9ace21a78a6b9535d08b16a8",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Tooling/FirstTool.pm",
+      "bytes": 3624,
+      "sha256": "461ce25fe4fc7bf4239233ac028651271bf75c3a8aa968dbbeda541f8f34ef54",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Tooling/Formatter.pm",
+      "bytes": 2835,
+      "sha256": "4e9a66eef11e29e10e03a985eef90775e938bddbf33474ac46f0ad3b41865ee7",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Tooling/Nesting.pm",
+      "bytes": 3634,
+      "sha256": "136a099032c2d5edf67cd52ac68c323ecdd72b62bb2640e7700122efca5ed8de",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Tooling/Plugin/TestExit.pm",
+      "bytes": 2301,
+      "sha256": "b43e47e00eb610ba04818a2905784396e50b7df094c876d9b95d94d9ba56b474",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Tooling/Plugin/TestingDone.pm",
+      "bytes": 2806,
+      "sha256": "f438ef73c47814c70426a94b42e54c1bae0d4653d3eca897e219cb066d0c2103",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Tooling/Plugin/ToolCompletes.pm",
+      "bytes": 1865,
+      "sha256": "b5537bea45b10574076b012fb21a9419769ce255a4f812bbfd6fc8704e1c2d8b",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Tooling/Plugin/ToolStarts.pm",
+      "bytes": 3058,
+      "sha256": "1ea06a2787223dd4defcf35c2141030a064f281dfc05403ab58e2063461ad86d",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Tooling/Subtest.pm",
+      "bytes": 4042,
+      "sha256": "3c3917316c0a493681ff54447a4dfb813e7c844aec91ae32369edeabcb0d4960",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Tooling/TestBuilder.pm",
+      "bytes": 3866,
+      "sha256": "23d489d1b1055a7daddd6aa7f923e21211b68f509b621d5e123aebd1b05bade3",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Manual/Tooling/Testing.pm",
+      "bytes": 4506,
+      "sha256": "d476869c1c2d6a3b4f9ccb9b027d14f86d81f955a868d027e6eb215f7ced77bb",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Mock.pm",
+      "bytes": 22800,
+      "sha256": "0ce7136cb8f77ae004cb3fd1c3fd56a5c510d8cd46a4ae4f649e2898f225c423",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Plugin.pm",
+      "bytes": 1864,
+      "sha256": "7fc88673e9bb851da3514c06f5043ebbdf42350d261c2a2769975dba97f980ae",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Plugin/BailOnFail.pm",
+      "bytes": 1499,
+      "sha256": "7297b1b9550c43113bf71c3c408ab23a778375901dfc2f2ffa63936a51905637",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Plugin/DieOnFail.pm",
+      "bytes": 1468,
+      "sha256": "ecc4374423da64dad4c921268a0ef7b7c3bdcbd5354bb609d8dcfe5804fbbef0",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Plugin/ExitSummary.pm",
+      "bytes": 1927,
+      "sha256": "d83b3cf630fc208b5178d2ae2f130f1c725ee25f43e970b6bdc85fd39a87aa32",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Plugin/SRand.pm",
+      "bytes": 4491,
+      "sha256": "461872868ae17c20346095aa8af2799d32412d2934cec464996653879f354932",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Plugin/Times.pm",
+      "bytes": 3140,
+      "sha256": "4297278552e4bb38132caec1c42247c11063f8733b876e66b7a4580ad9e191b2",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Plugin/UTF8.pm",
+      "bytes": 2804,
+      "sha256": "576544c74b093066b067f301be61b997e9dba8e92fb8cb28ca4dc132ec761a96",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require.pm",
+      "bytes": 2708,
+      "sha256": "d978e09374223367209e1bbc1f1e7ca53b50c78a7642d35e75e47f5a2c2ccbfe",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require/AuthorTesting.pm",
+      "bytes": 1228,
+      "sha256": "41c15bc386d5d522357fa3da45c69bff66dcf5d25be6fed792859b1636de04c6",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require/AutomatedTesting.pm",
+      "bytes": 1252,
+      "sha256": "bd445ad4300c414179c71ee7301327cc2363d237570e166087e8c2220777bdbf",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require/EnvVar.pm",
+      "bytes": 1279,
+      "sha256": "bf3bdbc55997ca79572e0605f55f4dd5b040fd3563d6a0108cba9c701810e86e",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require/ExtendedTesting.pm",
+      "bytes": 1244,
+      "sha256": "f11469bb7510fca7afe94438401cedbe74886eabb6d89d683af3226246116273",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require/Fork.pm",
+      "bytes": 2323,
+      "sha256": "e677816b354960b1f6aa5bce9b0a549ad0878ef4725f4ee21051d717f69ac0bd",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require/Module.pm",
+      "bytes": 2486,
+      "sha256": "c9935e174cf365329c045eef6a7b09c6dc9bb19a54bceb8ef9a9988027f106f8",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require/NonInteractiveTesting.pm",
+      "bytes": 1292,
+      "sha256": "4254ee85ff6f69f2687ad74828a756d320f95865012f9e2535fac4f32045d5e6",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require/Perl.pm",
+      "bytes": 1410,
+      "sha256": "2736be0c0681c46c54a9907155b7c9c1e84361d3f6240213138445778a04df37",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require/RealFork.pm",
+      "bytes": 1473,
+      "sha256": "93e72be4ec2d505cc2c859b26420ebf74a10af8b781739c3a983d9bd72c393a5",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require/ReleaseTesting.pm",
+      "bytes": 1236,
+      "sha256": "a8c7b64607bfd20fc4c26da1a0f3f0dbad1aed915e36233bb86606101c9f597f",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Require/Threads.pm",
+      "bytes": 2136,
+      "sha256": "2f10052500a5c1a571f39419bc75c90d4eb89c2a91c122dd11d27359b622d7ff",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Suite.pm",
+      "bytes": 9197,
+      "sha256": "0d97d5aae588cda75ee141c50711f7d2a62b1d7916ef3c727383ccbac668f719",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Todo.pm",
+      "bytes": 3852,
+      "sha256": "dbac022de439e68a2ca5102b103757628ba2d83deaee18b1c48d7dcc014014ed",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools.pm",
+      "bytes": 2562,
+      "sha256": "c2bc7b17100ee194d0b096c79b4a508d862ef118f73df232e339c985560d39ff",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/AsyncSubtest.pm",
+      "bytes": 3990,
+      "sha256": "28542e4268ebeead20cc102a0aeac0f34642045075878eb6548e99f587dc98fc",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Basic.pm",
+      "bytes": 7115,
+      "sha256": "b95e805ec28d4043a922cf4f6d0b6b5c5ee5e7ae58350d09c34975921900deeb",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Class.pm",
+      "bytes": 4840,
+      "sha256": "9de025a95ac9a6195de55a157b4c84b2dbf1d800f01d405b1bc18d6330aed147",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/ClassicCompare.pm",
+      "bytes": 12067,
+      "sha256": "daa2d2103ee97ee12c193f24f0c6e99bfc6ba8e4fa820af1d819f7c5a64bac63",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Compare.pm",
+      "bytes": 50162,
+      "sha256": "19bc7c1549796d106fcafcc5bfb815f9fcafdc0641bfd3deb91ee34f414391c0",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Defer.pm",
+      "bytes": 3394,
+      "sha256": "411c21a956c9086daa2193fd9d2351739e71fe17fde612370ac5104c53a8f71f",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Encoding.pm",
+      "bytes": 1572,
+      "sha256": "379a7580a18af873b7c8dbf9cc4c26786af55cd3716f8b88f0275bc1d8579991",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Event.pm",
+      "bytes": 1751,
+      "sha256": "a70a27b492ad8ad45ea5e41f91635ac2f5067eb936f8b192c334d4793e53245f",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Exception.pm",
+      "bytes": 3970,
+      "sha256": "b91520ff3274af8d5a321ecc2e27142e261c385edfa06acfa66ee5747ef39dc5",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Exports.pm",
+      "bytes": 3973,
+      "sha256": "0ede1bd038b74a5e99cadff8de2f9f01887ed50670ce36d58fef3ab7dba75010",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/GenTemp.pm",
+      "bytes": 2446,
+      "sha256": "4338d803af5b91d3f6a5e2fc95a53ed5a682000b422de2a08b588b47e659f858",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Grab.pm",
+      "bytes": 2542,
+      "sha256": "60230cb101a78596c985229ec90b4fa455c2cf98dc4f45901b653b2f659e095f",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Mock.pm",
+      "bytes": 12883,
+      "sha256": "9a2852b792abb9b541aff816cdef63b06a66cc68d237c217a30de9997fdac2f1",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Ref.pm",
+      "bytes": 3697,
+      "sha256": "17b12712ebcb103bd4aa5f929df9c7281fa0dd232cb422c4581093fad02fd699",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Refcount.pm",
+      "bytes": 8759,
+      "sha256": "9fb53c35e62b0bb49dc5c3e470ed67d41c90848f5300a14a188dd59e3cda0589",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Spec.pm",
+      "bytes": 16679,
+      "sha256": "35170c625a9d13e38efb5ec98b4d3a75ca4fa37f197b56845b708fa9868b00c0",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Subtest.pm",
+      "bytes": 3748,
+      "sha256": "6ce608d57844624f5f0c5641de6dd03c0de4c8ad5794de1b23a33018aec85bac",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Target.pm",
+      "bytes": 2031,
+      "sha256": "f36746f47417b16c759281dc1abe120d12f7051d39f8e7f55ad63c414c4b11d3",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Tester.pm",
+      "bytes": 7697,
+      "sha256": "3cba899609709ad232d6418f7d9bb15619a723478bfd80440a2985d620f95902",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Tiny.pm",
+      "bytes": 8720,
+      "sha256": "5708e12e4765fc842327351c8714fee641bafe91aa01df8feef5e5acac316f84",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Tools/Warnings.pm",
+      "bytes": 3374,
+      "sha256": "c623f3c5e6c5efde9cf3ca48432abbd10abef45644c3cb38febf6dd6f60d2923",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util.pm",
+      "bytes": 9470,
+      "sha256": "d249389e23df6f1c59180d8ed91b1162e052bacb3e57be6329a40834127a2e3e",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/ExternalMeta.pm",
+      "bytes": 3776,
+      "sha256": "aa36d10fff26003245d9d2907736b1c8fa25570d46470d69c00600253cb9c1e2",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Facets2Legacy.pm",
+      "bytes": 6935,
+      "sha256": "38e8fdb0817ab4b015dc028d97c0e0727093989ec142f7bb294033c29984d4f6",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Grabber.pm",
+      "bytes": 5672,
+      "sha256": "2b773e57ee270083f9ed04869e945d87af495c331248a841b629b14f1505993a",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Guard.pm",
+      "bytes": 1286,
+      "sha256": "3fbb1d66f941643b49b84343d76e7634d67a71c85961d43d41fa5a596aaa6626",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/HashBase.pm",
+      "bytes": 13218,
+      "sha256": "54832bf52eeed77a8e4675a80e5b5badd60736b06a5572b921cb66232137fd0c",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Importer.pm",
+      "bytes": 22555,
+      "sha256": "fbb2853d88527517096e33c5be644de49971e674fb8552c740f00aa7ff47740f",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Ref.pm",
+      "bytes": 2359,
+      "sha256": "15e072af51118861ec6c13165310d1d48d1f57c59c9f3619800a5b2ad457503e",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Sig.pm",
+      "bytes": 2203,
+      "sha256": "06da11028b5397823b221b67281a6587d015b3fafc8de79ced0adffa7a5277e5",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Stash.pm",
+      "bytes": 5769,
+      "sha256": "b56d5576281391dc55b28c9400da67fab86260efc297acba5899ac4295da4c81",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Sub.pm",
+      "bytes": 4775,
+      "sha256": "7fdf50691b678838059787c0aafd6c916d65f91e2683de1477df09e71f1e55a2",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Table.pm",
+      "bytes": 4917,
+      "sha256": "aef64c4901c93338b16fe70e8447a9181a88148efbc1fad56ca7d33b6b576aef",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Table/Cell.pm",
+      "bytes": 123,
+      "sha256": "ef81e3fda153221ed12128036948994f819fd660166a8b958108d1f2cdb2c343",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Table/LineBreak.pm",
+      "bytes": 1089,
+      "sha256": "0fcb918604581664055d11530550a1cf48edd710b6593141baea3179807c2848",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Term.pm",
+      "bytes": 291,
+      "sha256": "ae65022fd12a542a22208ce330c590f8ee162ba04ca3c9209b609a00aa2e0728",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Times.pm",
+      "bytes": 3158,
+      "sha256": "1d72661e0f97c0d97a7f1a82c64b862b93a5fc51f037c3c8368319b076f358fb",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Util/Trace.pm",
+      "bytes": 880,
+      "sha256": "7d857dd9a1afbf22478e37d465696c5bc71ff1b552732cd2966ea0a3c68797c4",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/V0.pm",
+      "bytes": 12006,
+      "sha256": "e08e35edb4b26413add8d60ff172b32f23cb5227cbcbb1ebc06421422aac73bd",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/V1.pm",
+      "bytes": 24163,
+      "sha256": "c072b23552a72e7d205c879ed0a51c1ff73bec5557d8dd5a2f4a883b9ef82148",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/V1/Base.pm",
+      "bytes": 2402,
+      "sha256": "af6a0d68004493cabde0caa3dba5709d236cc410a24ff277cca7c6c296f10402",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/V1/Handle.pm",
+      "bytes": 1175,
+      "sha256": "77ada890a40b09bfcdcb39ec92756c081f0341e03aa779a0151633d1b2e91215",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Workflow.pm",
+      "bytes": 7289,
+      "sha256": "661885606a9cf5699d51ce9f16e3b5b85737a3ad7d9889d4862de78596aedc66",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Workflow/BlockBase.pm",
+      "bytes": 3152,
+      "sha256": "100550c8afab225b18814b302dcbf98a71f1475a009f5ec229e97a376541cd12",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Workflow/Build.pm",
+      "bytes": 3675,
+      "sha256": "7fa9d30cdd07e9f2bd65ab6cad5ec3437d8c5ae5c38af5301a796e177e65f8e0",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Workflow/Runner.pm",
+      "bytes": 12858,
+      "sha256": "6a93b707fa0056c6c0a14871f1005731b6a28710e40cb0ef19b098b72e41bb91",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Workflow/Task.pm",
+      "bytes": 3890,
+      "sha256": "2aff63f561d10f1cde947d005254a5230de1e6b0ea16252f1e970a9c67a79b29",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Workflow/Task/Action.pm",
+      "bytes": 784,
+      "sha256": "550d8baf45beb03e01414f70b2c21fcd8aea429f185c21a8f3d5b6a91c5357e3",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Test2/Workflow/Task/Group.pm",
+      "bytes": 2166,
+      "sha256": "92aa52a89905ec040fc491009bd5e131184a64b1a63df45cdbf78724d0ffcf32",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "Time/HiRes.pm",
+      "bytes": 25652,
+      "sha256": "bc11f4b60afc6c1e13b2fd93e8a5b69948c9c180398d1bf5a9052b8ae7c88846",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "XSLoader.pm",
+      "bytes": 11545,
+      "sha256": "fd4547f5835f7a238377f35a81307c1e7a1f2f81628d191b3bcb6806d32612e0",
+      "kind": "reference-build-generated"
+    },
+    {
+      "name": "mro.pm",
+      "bytes": 9842,
+      "sha256": "f2ea4ef5d9243a140a2ea5e85c320e38823cdac27bbfbe8ebda85d2c5d1dd0c1",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "overload.pm",
+      "bytes": 54723,
+      "sha256": "57fc79aed75783721ad9b23429b92a768b89c3db393631e91be381edc3626733",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "overloading.pm",
+      "bytes": 1732,
+      "sha256": "ad720d95e2af5ea82ff7e0719c63d73135234d9b7c7113cbbf5eb3c3ad05f2b4",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "strict.pm",
+      "bytes": 5491,
+      "sha256": "0872f18b118ef3a8b4a77449d43c16b98e6dbfd0c58b5ea310736d91b557d62e",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "warnings.pm",
+      "bytes": 58855,
+      "sha256": "732b1dfd9140f79d5a98f48f67beb70db5457bd7ab2612b114181e98f7af3d25",
+      "kind": "distribution-source"
+    },
+    {
+      "name": "warnings/register.pm",
+      "bytes": 768,
+      "sha256": "c7971403a276f78dc7fad5cde69846c39bcc2587310999160592fc7c6b9bd2e3",
+      "kind": "distribution-source"
+    }
+  ]
+}

@@ -20,6 +20,7 @@ N32_VALUE EQU 0xC270
 N32_PARENT EQU 0xC274
 N32_TARGET EQU 0xC278
 N32_ERROR EQU 0xC27C
+N32_PHASE_PASS EQU 0xC27D
 X32_PENDING_PAD EQU 0xC280
 X32_CALLEE_PENDING EQU 0xC284
 MM_E_UNDEFINED_SUB EQU 24
@@ -196,7 +197,7 @@ named32_scan_done:
     OR D
     OR E
     JP Z,named32_ready
-    CALL phase32_named_seeds
+    CALL pad32_new
     JP C,named32_failed
     LD (N32_SEEDS),HL
     LD (N32_SEEDS+2),DE
@@ -431,7 +432,35 @@ named32_capture_seed:
     OR D
     OR E
     JP NZ,sv32_retain
+    ; A previous publication or a BEGIN may already own this binding.
+    LD HL,(X32_PHASE_SEEDS)
+    LD DE,(X32_PHASE_SEEDS+2)
+    CALL named32_existing_seed
+    RET C
+    JP NZ,sv32_retain
+    LD HL,(N32_PARENT)
+    LD DE,(N32_PARENT+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,named32_allocate_seed
+    LD HL,(X32_PENDING_PAD)
+    LD DE,(X32_PENDING_PAD+2)
+    CALL named32_existing_seed
+    RET C
+    JP NZ,sv32_retain
+    ; A compile-time import can initialize a root lexical before its my OP.
+    LD HL,(X32_PAD_ID)
+    LD DE,(X32_PAD_ID+2)
+    CALL named32_existing_seed
+    RET C
+    JR Z,named32_allocate_seed
+    CALL sv32_retain
+    JR named32_record_seed
+named32_allocate_seed:
     CALL named32_new_seed
+named32_record_seed:
     RET C
     LD (N32_VALUE),HL
     LD (N32_VALUE+2),DE
@@ -449,6 +478,20 @@ named32_capture_seed:
     LD DE,(N32_VALUE+2)
     ; Transfer this temporary owner to the capture loop's N32_VALUE cell.
     XOR A
+    RET
+; Test a borrowed pad for the binding. A nonzero result is borrowed.
+named32_existing_seed:
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+    CALL pad32_get
+    RET C
+    LD A,H
+    OR L
+    OR D
+    OR E
     RET
 named32_new_seed:
     LD A,(B32_CACHE+12)
@@ -480,8 +523,24 @@ named32_publish_loop:
     JR named32_publish_loop
 
 named32_distribute_seeds:
+    ; Give older nested declarations to parents completed in this batch.
+    LD HL,(X32_PHASE_SEEDS)
+    LD DE,(X32_PHASE_SEEDS+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,named32_distribute_batch
+    LD A,1
+    LD (N32_PHASE_PASS),A
+    CALL named32_distribute_pad
+    RET C
+named32_distribute_batch:
+    XOR A
+    LD (N32_PHASE_PASS),A
     LD HL,(N32_SEEDS)
     LD DE,(N32_SEEDS+2)
+named32_distribute_pad:
     CALL sv32_view
     RET C
     CALL sv32_payload_id
@@ -498,6 +557,11 @@ named32_distribute_loop:
     LDIR
     LD HL,(VC_ITEM+4)
     LD DE,(VC_ITEM+6)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JP Z,named32_distribute_advance
     CALL sv32_retain
     RET C
     LD (N32_VALUE),HL
@@ -516,7 +580,7 @@ named32_distribute_loop:
     OR L
     OR D
     OR E
-    JR Z,named32_distribute_root
+    JP Z,named32_distribute_root
     CALL function32_read
     RET C
     LD HL,FN32_CACHE+4
@@ -531,7 +595,7 @@ named32_distribute_loop:
     OR L
     OR D
     OR E
-    JR Z,named32_distribute_next
+    JP Z,named32_wait_for_parent
     CALL sv32_view
     RET C
     CALL sv32_payload_id
@@ -581,6 +645,9 @@ named32_parent_matches:
     LD (X32_RESULT+2),BC
     JR named32_distribute_target
 named32_distribute_root:
+    LD A,(N32_PHASE_PASS)
+    OR A
+    JR NZ,named32_distribute_next ; phase32_capture already installed the root
     LD HL,(X32_PENDING_PAD)
     LD DE,(X32_PENDING_PAD+2)
     LD A,H
@@ -603,11 +670,49 @@ named32_distribute_target:
     OR L
     OR D
     OR E
-    JR NZ,named32_distribute_next
+    JR NZ,named32_parent_installed
     LD HL,X32_PAD_ID
     LD DE,N32_TARGET
     LD BC,4
     LDIR
+    CALL named32_store_seed
+    RET C
+    JR named32_distribute_next
+named32_parent_installed:
+    LD A,(N32_PHASE_PASS)
+    OR A
+    JR Z,named32_distribute_next
+    ; The parent's CV now owns the first-call slot. Drop the temporary owner.
+    LD HL,N32_BINDING
+    LD DE,C32_BINDING
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (C32_VALUE),HL
+    LD (C32_VALUE+2),HL
+    LD HL,(X32_PHASE_SEEDS)
+    LD DE,(X32_PHASE_SEEDS+2)
+    CALL pad32_set
+    RET C
+    JR named32_distribute_next
+named32_wait_for_parent:
+    LD A,(N32_PHASE_PASS)
+    OR A
+    JR NZ,named32_distribute_next
+    LD HL,(X32_PHASE_SEEDS)
+    LD DE,(X32_PHASE_SEEDS+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,named32_keep_nested
+    CALL pad32_new
+    RET C
+    LD (X32_PHASE_SEEDS),HL
+    LD (X32_PHASE_SEEDS+2),DE
+named32_keep_nested:
+    LD (N32_TARGET),HL
+    LD (N32_TARGET+2),DE
     CALL named32_store_seed
     RET C
 named32_distribute_next:
@@ -617,6 +722,7 @@ named32_distribute_next:
     LD HL,N32_VALUE
     CALL sv32_clear_owner
     RET C
+named32_distribute_advance:
     CALL named32_iter_next
     JP named32_distribute_loop
 named32_store_seed:

@@ -291,6 +291,14 @@ semantic32_undef:
     LD A,1
     CALL semantic32_setup
     JP semantic32_leaf
+; An omitted defined operand reads the ordinary package-independent $_ binding.
+; Build the same LOAD / DEFINED pair as an explicit scalar operand.
+semantic32_59_defined_default:
+    CALL semantic32_default
+    RET C
+    LD A,39
+    CALL semantic32_setup
+    JP semantic32_append
 semantic32_unary:
     LD (CC32_ACTION),A
     CALL semantic32_second
@@ -510,6 +518,17 @@ semantic32_quote_parts:
     RET C
     JP semantic32_combine
 semantic32_quoted:
+    CALL quote59_build
+    RET C
+    LD HL,0
+    CALL compile32_rhs
+    RET C
+    LD A,(CC32_FRAME+4)
+    OR A
+    RET Z
+    CALL semantic32_setup
+    JP semantic32_append
+quote59_build:
     CALL semantic32_second
     RET C
     LD HL,(CC32_SEM+14)

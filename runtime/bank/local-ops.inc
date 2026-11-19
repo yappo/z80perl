@@ -47,6 +47,10 @@ local32_bind:
     JP C,local32_failed
 local32_make_value:
     LD A,(LC32_KIND)
+    CP 136
+    JR Z,local59_phase
+    CP 135
+    JR Z,local59_status
     CP 134
     JR Z,local58_flush
     CP 133
@@ -68,6 +72,12 @@ local32_make_value:
     CP 4
     JR Z,local32_hash
     CALL sv32_new
+    JR local32_created
+local59_phase:
+    CALL phase59_local_new
+    JR local32_created
+local59_status:
+    CALL status59_new
     JR local32_created
 local58_flush:
     CALL io58_flush_new

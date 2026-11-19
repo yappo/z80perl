@@ -1,0 +1,12 @@
+{
+  "run": "regression-de",
+  "image": "6d6d89deb66c87f62d6bffab869bf7a30b6d248220fbd4b2346befa22f9fde14",
+  "abi": 68,
+  "command": "BANK_IMAGE_PATH=build/m59/candidate-de/image.json node --test --test-concurrency=2 tests/bank-m59/*.test.mjs",
+  "tests": 549,
+  "pass": 549,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "note": "All M59 additional tests on candidate de. Includes the additional recursive local hash self-initializer. This is not acceptance of the complete original Test::More load or assertions."
+}

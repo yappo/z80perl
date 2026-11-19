@@ -26,6 +26,9 @@ run46_file:
     POP AF
     RET
 run46_dispatch:
+    LD A,(X32_OP)
+    CP 154
+    JP Z,run59_filetest
     XOR A
     LD (I49_SKIP_UNDEF),A
     LD A,(X32_OP)

@@ -145,10 +145,12 @@ av32_absent:
     RET
 ; Return a borrowed element identity, creating mutable undef only on write.
 av32_ensure:
-    CALL av32_mutable
+    CALL av32_load
     RET C
-    ; av32_mutable already loaded and validated this AV; nothing between
-    ; here and the read can mutate it, so enter av32_get past its reload.
+    CALL inheritance34_mutating
+    ; Array readonly protects structural changes, not fetching an existing
+    ; element as an lvalue (Perl av_fetch). Its own SV controls writability.
+    ; av32_set below still checks readonly when a missing slot is created.
     LD HL,(A32_ID)
     LD DE,(A32_ID+2)
     CALL stack32_is_active
@@ -191,8 +193,35 @@ av32_ensure_new:
     SCF
     RET
 av32_set:
-    CALL av32_mutable
+    CALL av32_load
     RET C
+    CALL inheritance34_mutating
+    INC HL
+    BIT 7,(HL)
+    JR Z,av32_set_allowed
+    ; Like av_store, a readonly AV may replace/fill an existing slot,
+    ; but may not grow. The element's scalar readonly is checked by assign.
+    LD HL,(A32_VECTOR)
+    LD DE,(A32_VECTOR+2)
+    CALL vec_length
+    RET C
+    LD BC,(A32_INDEX)
+    OR A
+    SBC HL,BC
+    EX DE,HL
+    LD BC,(A32_INDEX+2)
+    SBC HL,BC
+    JR C,av32_set_readonly
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR NZ,av32_set_allowed
+av32_set_readonly:
+    LD A,V32_E_READONLY
+    SCF
+    RET
+av32_set_allowed:
     ; Compute index+1 without wrapping, before taking an extra owner.
     LD HL,(A32_INDEX)
     LD DE,(A32_INDEX+2)

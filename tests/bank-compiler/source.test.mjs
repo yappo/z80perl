@@ -8,9 +8,9 @@ const read=`read_next:\nCALL source32_take\nJR C,read_done\nOUT (0xF0),A\nJR rea
 for(const length of [0,1,4095,4096,4097,65535,65536,65537])test(`source byte reader consumes ${length} bytes and retains u32 positions`,()=>{
  const f=fixture({length,byte:65,...(length?{tailByte:10}:{})},read);run(f);assert.equal(f.machine.stdout.length,length);if(length){assert.equal(f.machine.stdout.at(-1),10);assert.ok(f.machine.stdout.slice(0,-1).every(b=>b===65));}assert.equal(storedId(f,0xE840),length);assert.equal(storedId(f,0xE844),length?2:1);assert.equal(storedId(f,0xE848),1);assert.equal(f.memory.read(0xE820),0);assert.equal(f.memory.read(0xE821),0);
 });
-test('ASCII validation rewinds before lexing and tracks CRLF as one line break',()=>{const f=fixture('a\r\nb\t','CALL source32_validate\nJP C,failed\n'+read);run(f);assert.equal(Buffer.from(f.machine.stdout).toString(),'a\r\nb\t');assert.equal(storedId(f,0xE844),2);assert.equal(storedId(f,0xE848),3);});
-for(const byte of [0,1,8,11,12,31,127,128,255])test(`ASCII validation rejects byte ${byte} inside a comment`,()=>{
- const f=fixture('# '+String.fromCharCode(byte),'CALL source32_validate\nOUT (0xF0),A\nCALL source32_peek\nOUT (0xF0),A');run(f);assert.deepEqual(f.machine.stdout,[31,31]);assert.equal(storedId(f,0xE840),2);assert.equal(storedId(f,0xE844),1);assert.equal(storedId(f,0xE848),3);
+test('Source preparation rewinds before lexing and tracks CRLF as one line break',()=>{const f=fixture('a\r\nb\t','CALL source32_prepare\nJP C,failed\n'+read);run(f);assert.equal(Buffer.from(f.machine.stdout).toString(),'a\r\nb\t');assert.equal(storedId(f,0xE844),2);assert.equal(storedId(f,0xE848),3);});
+for(const byte of [0,1,8,11,12,31,127,128,255])test(`source preparation retains byte ${byte} for context-sensitive lexing`,()=>{
+ const input='# '+String.fromCharCode(byte),f=fixture(input,'CALL source32_prepare\nJP C,failed\n'+read);run(f);assert.deepEqual(f.machine.stdout,[35,32,byte]);assert.equal(storedId(f,0xE840),3);assert.equal(storedId(f,0xE844),1);assert.equal(storedId(f,0xE848),4);
 });
 test('source cache restores a deliberately changed window and repeated peek does not consume',()=>{
  const body=`CALL source32_peek\nJP C,failed\nOUT (0xF0),A\nLD A,7\nOUT (0x8C),A\nCALL source32_peek\nJP C,failed\nOUT (0xF0),A\nIN A,(0x8C)\nLD (0xE822),A\nLD A,6\nOUT (0x8C),A\n${read}`;

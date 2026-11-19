@@ -1,0 +1,9 @@
+{
+  "imageSha256": "e8b185e1efc7fff8113dfe788ef6628e01f400ad06d20111d687f8a124992c01",
+  "scope": "Save/restore while the bare interpolation frame is suspended",
+  "tests": 1,
+  "passed": 1,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0
+}

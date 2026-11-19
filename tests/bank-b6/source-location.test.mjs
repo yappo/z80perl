@@ -20,3 +20,15 @@ test('virtual module source follows its retained compile unit without an input i
   const result={phase:3,input:{sources:[],associations:[]},activeOp:{unit:9,line:2},generatedSource:generated};
   assert.deepEqual(sourceLocation(result,[]),{sourceIndex:null,unit:9,name:'lib/A.pm',generated,line:2,kind:'実行'});
 });
+
+test('line directives retain physical editor positions',()=>{
+  const text='#line 80 "logical.pl"\nprint "x";';
+  const bytes=new TextEncoder().encode(text),offset=text.indexOf('print');
+  const sources=[{name:'case.pl',bytes}];
+  const input={sources:[{name:'case.pl',length:bytes.length}],associations:[{unitId:2,inputIndex:0}]};
+  const activeOp={unit:2,line:80,lineDirected:true,sourceOffset:offset};
+  assert.equal(sourceLocation({phase:3,input,activeOp},sources).line,2);
+  assert.equal(sourceLocation({phase:1,input,compiler:{...activeOp,position:offset}},sources).line,2);
+  const generated={unit:2,name:'(eval 1)',origin:'eval',text,length:bytes.length};
+  assert.equal(sourceLocation({phase:3,input,activeOp,generatedSource:generated},[]).line,2);
+});

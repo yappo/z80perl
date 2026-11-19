@@ -747,6 +747,8 @@ match37_gpos:
     JP match36_true
 match36_atom:
     LD A,(RM36_NODE)
+    CP 21
+    JP Z,match59_reference
     CP 19
     JP Z,match37_gpos
     CP 4

@@ -140,7 +140,20 @@ pack32_have:
     CP 110
     JR Z,pack32_numeric
     CP 118
-    JP NZ,byte32_unsupported
+    JR Z,pack32_numeric
+    CP 108
+    JP Z,pack59_wide
+    CP 76
+    JP Z,pack59_wide
+    CP 78
+    JP Z,pack59_wide
+    CP 86
+    JP Z,pack59_wide
+    CP 113
+    JP Z,pack59_wide
+    CP 81
+    JP Z,pack59_wide
+    JP byte32_unsupported
 pack32_numeric:
     LD A,(PB32_MODE)
     OR A

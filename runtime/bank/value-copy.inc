@@ -143,7 +143,7 @@ sv32_copy_into:
     LD A,0
     JR NZ,sv51_copy_attributes
     LD A,(V32_COPY_CACHE+3)
-    AND 2
+    AND 6
 sv51_copy_attributes:
     INC HL
     INC HL
@@ -164,10 +164,16 @@ sv32_assign:
     LD A,(HL)
     CP V32_GV
     JP Z,stash42_assign_glob
+    CP V32_HALIAS
+    JP Z,tie59_store
     CP V32_HELEM
     JP Z,hints40_element_write
     CP V32_RS
     JP Z,io47_rs_write
+    CP V32_GLOBAL_PHASE
+    JP Z,phase59_write
+    CP V32_STATUS
+    JP Z,status59_write
     CP V32_FLUSH
     JP Z,io58_flush_write
     CP V32_LINE

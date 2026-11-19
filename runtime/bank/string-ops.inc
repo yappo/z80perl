@@ -20,6 +20,9 @@ run32_interpolate:
     RET C
     OR A
     RET NZ
+; Internal callers have already converted each piece to an owned PV. They
+; must not run an operand-warning pass using an unrelated current OP kind.
+run32_interpolate_pieces:
     CALL run32_fixed_range
     RET C
     LD HL,X32_START

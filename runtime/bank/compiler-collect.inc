@@ -170,6 +170,12 @@ collect48_before_io:
     JR Z,collect32_package
     CP 99
     JR Z,collect32_package
+    CP 155
+    JR Z,collect32_literal
+    CP 156
+    JR Z,collect32_literal
+    CP 68
+    JR Z,collect32_literal
     CP 96
     JR Z,collect32_literal
     CP 1

@@ -186,7 +186,7 @@ context32_do:
     ADD A,11
     CALL context32_push
     JP C,context32_failed
-    JP context32_next
+    JP context32_visit_done
 context32_do_expression:
     LD HL,(CC32_TREE_ID)
     LD DE,(CC32_TREE_ID+2)
@@ -388,13 +388,13 @@ context32_repeat:
     JP C,context32_failed
     LD A,(CC32_TREE_CACHE+2)
     AND 16
-    JP Z,context32_next
+    JP Z,context32_visit_done
     LD HL,(CC32_TREE_CACHE+8)
     LD DE,(CC32_TREE_CACHE+10)
     LD A,(CC32_CONTEXT_MODE)
     CALL context32_push
     JP C,context32_failed
-    JP context32_next
+    JP context32_visit_done
 
 semantic32_local_aslice:
     CALL semantic32_aslice

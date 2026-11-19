@@ -265,6 +265,18 @@ diagnostic32_owner:
     LD DE,X32_DIAG_LINE
     LD BC,4
     LDIR
+    LD DE,28
+    ADD HL,DE
+    CALL named32_read_id
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,diagnostic32_filename
+    LD (X32_DIAG_NAME),HL
+    LD (X32_DIAG_NAME+2),DE
+    XOR A
+    RET
 diagnostic32_filename:
     LD HL,(X32_UNIT_ID)
     LD DE,(X32_UNIT_ID+2)

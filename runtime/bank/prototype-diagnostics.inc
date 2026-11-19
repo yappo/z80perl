@@ -284,6 +284,9 @@ prototype56_text:
 prototype56_rom_table:
     DW prototype56_empty,prototype56_scalar,prototype56_default
     DW prototype56_index,prototype56_substr
+    DW prototype59_first
+prototype59_first:
+    DB "&@",0
 prototype56_empty:
     DB 0
 prototype56_scalar:

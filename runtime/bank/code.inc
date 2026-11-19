@@ -314,6 +314,12 @@ cv32_drop_unit_owner:
     DJNZ cv32_drop_unit_owner
     LD HL,(C32_DROP_UNIT)
     LD DE,(C32_DROP_UNIT+2)
+    ; An explicitly undefined named CV keeps its GV, but no compiled unit.
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,cv32_drop_vector
     CALL code42_release
     RET C
 cv32_drop_vector:

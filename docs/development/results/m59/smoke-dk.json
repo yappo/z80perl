@@ -1,0 +1,9 @@
+{
+  "imageSha256": "ef7ae0b2cc2f62f05c630e5da1049b73fa9d256f981c77943b064b7e094a635c",
+  "command": "BANK_IMAGE_PATH=build/m59/candidate-dk/image.json node tools/m54/test.mjs smoke",
+  "tests": 14,
+  "pass": 14,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0
+}

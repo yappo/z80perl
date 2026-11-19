@@ -56,10 +56,6 @@ semantic32_amp_finish:
 semantic32_goto:
     CALL semantic32_second
     RET C
-    LD HL,(CC32_SEM+8)
-    LD DE,(CC32_SEM+10)
-    CALL hints40_called_coderef
-    RET C
     XOR A
     CALL context32_sem
     RET C
@@ -161,6 +157,8 @@ semantic32_defined_code:
     OR A
     JR NZ,semantic32_not_defined_code
     LD (HL),131
+    CALL hints59_uncalled_coderef
+    RET C
     LD A,1
     OR A
     RET
@@ -191,7 +189,7 @@ semantic32_local_symbolic:
     XOR A
     RET
 
-; Dynamic CODE lookup is allowed for \&{name}, but a subsequent &call/goto
+; Dynamic CODE lookup is allowed for \&{name} and goto. An actual &call
 ; resolves under strict refs. Named CODE references remain unaffected.
 hints40_called_coderef:
     CALL op32_view
@@ -205,5 +203,24 @@ hints40_called_dynamic:
     INC HL
     INC HL
     SET 0,(HL)
+    XOR A
+    RET
+
+; HL = former implicit AMP_CALL OP. defined/undef consume its CODE
+; reference rather than calling it; undo the strict-refs call annotation
+; on the immediate callee only. Calls inside its expression stay checked.
+hints59_uncalled_coderef:
+    LD DE,8
+    ADD HL,DE
+    CALL named32_read_id
+    CALL op32_view
+    RET C
+    LD A,(HL)
+    CP 127
+    JR NZ,hints59_uncalled_done
+    INC HL
+    INC HL
+    RES 0,(HL)
+hints59_uncalled_done:
     XOR A
     RET

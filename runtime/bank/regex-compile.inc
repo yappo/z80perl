@@ -46,6 +46,8 @@ regex36_compile:
     LD BC,127
     LD (HL),0
     LDIR
+    LD HL,0
+    LD (R59_MAXREF),HL
     POP HL
     LD (R36_PAGE),HL
     ; Saved caller mapping, input low/high and flags are still on SP.
@@ -99,6 +101,8 @@ regex52_compile_range:
     CALL regex36_syntax
     JR regex36_compile_done
 regex36_header:
+    CALL regex59_check_references
+    JR C,regex36_compile_done
     CALL regex36_clear_node
     LD HL,R36_ROOT
     LD DE,R36_NODE+4
@@ -564,9 +568,18 @@ regex36_escape:
     PUSH BC
     CALL regex36_take
     POP BC
-    XOR A
-    LD (R52_WIDE),A
+    LD A,(R52_WIDE)
+    OR A
+    LD C,1
+    JP NZ,regex36_atom_emit
     LD A,B
+    BIT 7,A
+    JP NZ,regex36_atom_emit
+    CP 49
+    JR C,regex59_escape_other
+    CP 58
+    JP C,regex59_reference
+regex59_escape_other:
     CP 120
     JP Z,regex36_hex
     CP 48

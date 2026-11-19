@@ -415,6 +415,9 @@ namespace32_not_special:
     OR A
     RET
 namespace32_special_names:
+    DB 12,7,"LOBAL_PHASE",5,20,"AINT",1,3
+    DB 1,"|",1,"?"
+    DB 1,48,1,24,1,15,1,36
     DB 1,44,1,92
     DB 1,33,1,5
     DB 12,23,"ARNING_BITS",7,12,"AST_FH"

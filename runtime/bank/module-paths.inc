@@ -66,6 +66,7 @@ module32_init_globals:
     LD HL,module32_path_text
 module32_global_publish:
     LD BC,4
+module59_global_publish_key:
     CALL module32_text
     JP C,module32_path_failed
     LD (ML32_TEMP),HL
@@ -272,6 +273,8 @@ module32_find_direct:
     JP Z,module32_missing
     JP module32_frame_write
 module32_find_inc:
+    LD A,1
+    LD (ML32_FRAME+35),A
     LD HL,module32_path_text
     CALL module32_global_get
     RET C
@@ -426,3 +429,156 @@ module32_find_existing_slash:
     CALL module32_frame_write
     RET C
     JP module32_find_join_name
+
+; Perl pp_ctl.c removes an initial ./ (including repeated slashes) from
+; tryname after opening an @INC candidate, but not an explicit require path.
+; Keep the exact catalogue/disk name until module32_open has loaded it. Then
+; publish the display name in both the unit and %INC before compiling source.
+module59_loaded_name:
+    LD A,(ML32_FRAME+35)
+    OR A
+    RET Z
+    LD HL,(ML32_FRAME+4)
+    LD DE,(ML32_FRAME+6)
+    CALL namespace32_scan
+    RET C
+    CALL namespace32_head
+    RET C
+    LD A,(NS32_HEAD)
+    CP 46
+    JP NZ,module59_name_unchanged
+    LD A,(NS32_HEAD+1)
+    CP 47
+    JP NZ,module59_name_unchanged
+    LD HL,2
+    LD (P32_OFFSET),HL
+    LD HL,0
+    LD (P32_OFFSET+2),HL
+module59_name_slash:
+    LD HL,(NS32_RANGE+8)
+    LD BC,(P32_OFFSET)
+    OR A
+    SBC HL,BC
+    LD (P32_COUNT),HL
+    LD HL,(NS32_RANGE+10)
+    LD BC,(P32_OFFSET+2)
+    SBC HL,BC
+    LD (P32_COUNT+2),HL
+    LD DE,(P32_COUNT)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,module59_name_slice
+    LD HL,P32_OFFSET
+    LD DE,BF_POS
+    LD BC,4
+    LDIR
+    LD HL,(NS32_RANGE)
+    LD DE,(NS32_RANGE+2)
+    CALL buf_page
+    RET C
+    LD A,L
+    OUT (0x9A),A
+    LD A,H
+    OUT (0x9B),A
+    LD HL,0xD000
+    ADD HL,DE
+    LD A,(HL)
+    CP 47
+    JR NZ,module59_name_slice
+    LD HL,(P32_OFFSET)
+    INC HL
+    LD (P32_OFFSET),HL
+    LD A,H
+    OR L
+    JR NZ,module59_name_slash
+    LD HL,(P32_OFFSET+2)
+    INC HL
+    LD (P32_OFFSET+2),HL
+    JR module59_name_slash
+module59_name_slice:
+    LD HL,(ML32_FRAME+4)
+    LD DE,(ML32_FRAME+6)
+    CALL pv32_slice
+    RET C
+    LD (ML32_TEMP),HL
+    LD (ML32_TEMP+2),DE
+    CALL scalar32_key
+    RET C
+    LD (ML32_TEMP2),HL
+    LD (ML32_TEMP2+2),DE
+    LD HL,ML32_TEMP
+    CALL sv32_clear_owner
+    RET C
+    LD HL,ML32_FRAME+4
+    CALL sv32_clear_owner
+    RET C
+    LD HL,ML32_TEMP2
+    LD DE,ML32_FRAME+4
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (ML32_TEMP2),HL
+    LD (ML32_TEMP2+2),HL
+    CALL module32_frame_write
+    RET C
+    LD HL,(ML32_FRAME+4)
+    LD DE,(ML32_FRAME+6)
+    CALL sv32_view
+    RET C
+    CALL sv32_payload_id
+    PUSH DE
+    PUSH HL
+    CALL buf_retain
+    POP HL
+    POP DE
+    RET C
+    LD (ML32_NAME),HL
+    LD (ML32_NAME+2),DE
+    LD HL,(M32_UNIT)
+    LD DE,(M32_UNIT+2)
+    CALL unit32_view
+    RET C
+    LD DE,28
+    ADD HL,DE
+    PUSH HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    LD C,(HL)
+    INC HL
+    LD B,(HL)
+    PUSH BC
+    PUSH DE
+    LD HL,ML32_NAME
+    POP BC
+    POP IX
+    POP DE
+    PUSH IX
+    PUSH BC
+    LD BC,4
+    LDIR
+    LD HL,0
+    LD (ML32_NAME),HL
+    LD (ML32_NAME+2),HL
+    POP HL
+    POP DE
+    CALL unit32_release_buffer
+    RET C
+    LD HL,ML32_FRAME+24
+    LD DE,ML32_INC
+    LD BC,4
+    LDIR
+    LD HL,ML32_FRAME+4
+    LD DE,H32_VALUE
+    LD BC,4
+    LDIR
+    CALL module32_inc_key
+    RET C
+    JP hv32_set
+
+module59_name_unchanged:
+    XOR A
+    RET

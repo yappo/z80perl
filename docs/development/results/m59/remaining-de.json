@@ -1,0 +1,113 @@
+{
+  "imageSha256": "6d6d89deb66c87f62d6bffab869bf7a30b6d248220fbd4b2346befa22f9fde14",
+  "scope": "Independent diagnostic inputs; not execution of original modules",
+  "tests": 25,
+  "passed": 14,
+  "failed": 11,
+  "cases": [
+    {
+      "name": "quote-array-expression",
+      "result": "fail"
+    },
+    {
+      "name": "quote-method-expression",
+      "result": "fail"
+    },
+    {
+      "name": "quote-array-reference",
+      "result": "fail"
+    },
+    {
+      "name": "quote-call-reference",
+      "result": "fail"
+    },
+    {
+      "name": "quote-scalar-expression",
+      "result": "fail"
+    },
+    {
+      "name": "quote-scalar-reference",
+      "result": "fail"
+    },
+    {
+      "name": "quote-nested",
+      "result": "fail"
+    },
+    {
+      "name": "quote-separator",
+      "result": "fail"
+    },
+    {
+      "name": "quote-named-braces",
+      "result": "pass"
+    },
+    {
+      "name": "quote-literal-braces",
+      "result": "pass"
+    },
+    {
+      "name": "quote-regex-expression",
+      "result": "fail"
+    },
+    {
+      "name": "quote-replacement-expression",
+      "result": "fail"
+    },
+    {
+      "name": "slice-reference",
+      "result": "pass"
+    },
+    {
+      "name": "slice-nested",
+      "result": "pass"
+    },
+    {
+      "name": "method-chain-container",
+      "result": "pass"
+    },
+    {
+      "name": "symbolic-package-local",
+      "result": "pass"
+    },
+    {
+      "name": "array-reference-length",
+      "result": "pass"
+    },
+    {
+      "name": "hash-key-count-condition",
+      "result": "pass"
+    },
+    {
+      "name": "default-ref-grep",
+      "result": "pass"
+    },
+    {
+      "name": "recursive-hash-local",
+      "result": "pass"
+    },
+    {
+      "name": "glob-handle-local",
+      "result": "pass"
+    },
+    {
+      "name": "eval-diagnostic-local",
+      "result": "pass"
+    },
+    {
+      "name": "eval-line-directive",
+      "result": "fail"
+    },
+    {
+      "name": "capture-two-values",
+      "result": "pass"
+    },
+    {
+      "name": "sort-reference-values",
+      "result": "pass"
+    }
+  ],
+  "failureGroups": {
+    "quote-reference-expression": 10,
+    "line-directive": 1
+  }
+}

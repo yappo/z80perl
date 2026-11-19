@@ -63,7 +63,11 @@ const exact={
 for(const [name,code] of cases)test('all source OPs have locations: '+name,async()=>{
   const ref=spawnSync('build/m0/reference/perl-5.44.0/perl',['-e',code],{encoding:'utf8'});
   assert.equal(ref.status,0,ref.stderr);
-  const session=await ExecutionSession.create(metadata,imageText,[source(code)]),r=run(session);
+  const session=await ExecutionSession.create(metadata,imageText,[source(code)]);
+  run(session);
+  // This test checks every OP, not the console's bounded initial page.
+  // Native function records may fill that page even for a short program.
+  const r=session.observe({maxRows:1024});
   assert.equal(r.status,'normal',r.stderr);assert.equal(r.stdout,ref.stdout);
   assert.equal(r.stderr,ref.stderr.replaceAll(' at -e line ',' at case.pl line '));
   assert.deepEqual(r.issues,[]);

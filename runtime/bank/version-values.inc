@@ -79,8 +79,8 @@ version39_parse:
     LD (VR39_TEXT+2),DE
     CALL scalar32_capture
     JP C,version39_failed
-    LD A,(S32_CACHE+1)
-    AND 8
+    LD A,(S32_CACHE+3)
+    AND 4
     LD (VR39_QV),A
     LD HL,S32_CACHE+8
     LD DE,VR39_RANGE

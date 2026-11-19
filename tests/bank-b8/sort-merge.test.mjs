@@ -1,8 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compile} from '../bank-compiler/compile-fixture.mjs';
-import {perl} from '../bank-runtime/fixture.mjs';
-import {readU32,checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
+import {ExecutionSession,metadata,imageText,source,run,s} from '../bank-b6/fixture.mjs';
+import {reference} from '../../tools/m41/reference.mjs';
+import {checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
+// Exercise the current Z80 machine's initialization, including standard IO.
+// Direct compiler fixtures do not establish the runtime's global owners.
+async function check(name,code,mode){
+ const p=reference('sort-regression-'+name.replaceAll(/[^a-z0-9]/gi,'-'),code);
+ const a=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:800000000});run(a);
+ const r=a.observe({maxRows:1024});assert.equal(r.exitCode,0,r.stderr);assert.equal(r.stdout,p.stdout);assert.equal(r.stderr,p.stderr);assert.equal(p.status,0);
+ assert.deepEqual(checkBankOwnership(a.memory,s,{machineRoots:true}).problems,[]);
+ if(mode!==undefined)assert.deepEqual(r.ops.filter(o=>o.kind===93).map(o=>o.operand),[mode]);
+}
 const cases=[
  ['empty','my @x=();print sort {$a<=>$b} @x;',1],
  ['singleton','my @x=(4);print sort {$a<=>$b} @x;',1],
@@ -17,14 +26,9 @@ const cases=[
  ['stable aliases','my @x=(2,1,2,1,2,1);my $i=0;foreach (sort {$a<=>$b} @x){$_=++$i;}print join q{,},@x;',1],
  ['stable strings','my @x=(q{b},q{a},q{b},q{a});my $i=0;foreach(sort @x){$_=++$i;}print join q{,},@x;',3],
 ];
-for(const [name,source,mode] of cases)test('sort specialization and ownership: '+name,()=>{
- const r=compile(source,{maxTstates:500_000_000,inspect(f,{nodes}){
-  assert.deepEqual(checkBankOwnership(f.memory,f.symbols).problems,[]);
-  assert.deepEqual(nodes.filter(n=>n.kind===93).map(n=>readU32(n.bytes,16)),[mode]);
- }});assert.equal(r.compileError,0);assert.equal(r.runtimeError,0);assert.equal(r.output,perl(source));
-});
+for(const [name,code,mode] of cases)test('sort specialization and ownership: '+name,()=>check(name,code,mode));
 for(const n of [2,3,7,16,17,32,65])for(const shape of ['ascending','descending','mixed','duplicates']){
  const values=Array.from({length:n},(_,i)=>shape==='ascending'?i:shape==='descending'?n-i:shape==='mixed'?(i*43+11)%n:i%3);
  const source=`my @x=(${values.join(',')});print join q{,},sort {$a<=>$b} @x;`;
- test(`natural merge ${shape}/${n}`,()=>{const r=compile(source,{maxTstates:800_000_000});assert.equal(r.compileError,0);assert.equal(r.runtimeError,0);assert.equal(r.output,perl(source));});
+ test(`natural merge ${shape}/${n}`,()=>check(shape+'-'+n,source));
 }

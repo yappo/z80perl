@@ -497,7 +497,7 @@ substitute37_join_push:
     LD DE,X32_OP+16
     LD BC,4
     LDIR
-    CALL run32_interpolate
+    CALL run32_interpolate_pieces
     RET C
     CALL run32_cleanup_values
     RET C

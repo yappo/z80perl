@@ -1,0 +1,92 @@
+[
+  {
+    "run": "local-dd",
+    "image": "a94dbaa781f8d696137f16e6cc4c7e74fbdf2a9e36530fd91efbe73ca7c18f13",
+    "tests": 14,
+    "pass": 14,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "note": "14 new language inputs"
+  },
+  {
+    "run": "local-state-dd",
+    "image": "a94dbaa781f8d696137f16e6cc4c7e74fbdf2a9e36530fd91efbe73ca7c18f13",
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "note": "One snapshot and restoration with an active method-selected local element"
+  },
+  {
+    "run": "local-specials-dd",
+    "image": "a94dbaa781f8d696137f16e6cc4c7e74fbdf2a9e36530fd91efbe73ca7c18f13",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "note": "Output separators and diagnostic hook localization"
+  },
+  {
+    "run": "local-related-dd",
+    "image": "a94dbaa781f8d696137f16e6cc4c7e74fbdf2a9e36530fd91efbe73ca7c18f13",
+    "tests": 56,
+    "pass": 30,
+    "fail": 26,
+    "cancelled": 0,
+    "skipped": 0,
+    "note": "Includes one file with no selected test; 26 failures came from the old M24 execution fixture"
+  },
+  {
+    "run": "local-fixture-baseline-dc",
+    "image": "ba64d45b05f620ecb84d71251501ebbb544f5047f217c88ddfc91fdd43024a5d",
+    "tests": 1,
+    "pass": 0,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "note": "One representative old-fixture failure reproduced before the local grammar change"
+  },
+  {
+    "run": "local-current-dd",
+    "image": "a94dbaa781f8d696137f16e6cc4c7e74fbdf2a9e36530fd91efbe73ca7c18f13",
+    "tests": 29,
+    "pass": 29,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "note": "26 unchanged language inputs through normal startup and three existing lexical-local rejection tests"
+  },
+  {
+    "run": "local-final-de",
+    "image": "6d6d89deb66c87f62d6bffab869bf7a30b6d248220fbd4b2346befa22f9fde14",
+    "tests": 72,
+    "pass": 72,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "note": "Final local target tests, existing global and symbolic local behavior, slices, source lexical rejection, and three save/restore paths; all selected tests completed."
+  },
+  {
+    "run": "local-self-de",
+    "image": "6d6d89deb66c87f62d6bffab869bf7a30b6d248220fbd4b2346befa22f9fde14",
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "note": "A separate recursive local hash self-initializer case, matching the pattern used by Test::More::_deep_check"
+  },
+  {
+    "run": "local-reference-de",
+    "image": "6d6d89deb66c87f62d6bffab869bf7a30b6d248220fbd4b2346befa22f9fde14",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "note": "Array/hash localization through a hard reference is rejected at runtime, matching pinned Perl diagnostics; target contents remain unchanged. No runtime change."
+  }
+]

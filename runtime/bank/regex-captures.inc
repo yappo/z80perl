@@ -160,6 +160,10 @@ regex36_global_mode:
     RET C
     OR A
     JR NZ,quote37_global_magic
+    CALL phase59_key
+    RET C
+    OR A
+    JP NZ,quote37_global_magic
     CALL warning41_key
     RET C
     OR A

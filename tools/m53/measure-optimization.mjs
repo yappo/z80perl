@@ -29,6 +29,7 @@ if(process.env.M53_MEASURE_EXTENDED)cases.push(
  {name:'sort-comparator',code:'my @v=(9,2,4,7,1,8,3,6,5);for(1..4){my @s=sort {$a <=> $b} @v;print join(",",@s),"\\n";}'}
 );
 const results=[];
+let failures=0;
 for(const c of cases.filter(c=>!process.env.M53_MEASURE_CASES||new RegExp(process.env.M53_MEASURE_CASES).test(c.name))){
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'z80perl-m49-measure-'));
  try{
@@ -45,6 +46,13 @@ for(const c of cases.filter(c=>!process.env.M53_MEASURE_CASES||new RegExp(proces
   const body=r.phases.find(p=>p.phase===3&&p.tstates>=parsed)?.tstates,ended=r.phases.find(p=>p.phase===4&&p.tstates>body)?.tstates;
   results.push({name:c.name,code:c.code,wallMs,image:metadata.imageSha256,tstates:r.tstates,parseStart:start,parsed,bodyStart:body,bodyEnd:ended,compileAndUse:parsed-start,body:ended-body,end:r.tstates-ended,stdout:r.stdout,stderr:r.stderr,phases:r.phases});
   process.stderr.write(c.name+' '+r.tstates+'\n');
+ }catch(error){
+  // Complete the selected batch before reporting failure. Failed inputs
+  // have no timing result and must not enter performance aggregates.
+  failures++;
+  results.push({name:c.name,code:c.code,image:metadata.imageSha256,status:'failed',error:error.message});
+  process.stderr.write(c.name+' FAILED: '+error.message+'\n');
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 }
 console.log(JSON.stringify(results,null,2));
+process.exitCode=failures?1:0;

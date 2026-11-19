@@ -1,0 +1,122 @@
+; Expose the existing DFS walk through the ordinary native-CV interface.
+; No host-side inheritance calculation and no UNIVERSAL fallback in this list.
+mro59_native:
+    CP 40
+    JP Z,mro59_bootstrap
+    LD A,D
+    OR E
+    OR H
+    JP NZ,mro59_unsupported
+    LD A,L
+    CP 1
+    JR Z,mro59_class
+    CP 2
+    JP NZ,mro59_unsupported
+    LD HL,1
+    LD (A32_INDEX),HL
+    LD HL,0
+    LD (A32_INDEX+2),HL
+    LD HL,(UN34_ARGS)
+    LD DE,(UN34_ARGS+2)
+    CALL av32_get
+    CALL NC,scalar32_capture
+    JP C,universal34_failed
+    LD A,(S32_CACHE)
+    CP V32_PV
+    JP NZ,mro59_unsupported
+    LD HL,(S32_CACHE+18)
+    LD A,H
+    OR L
+    JP NZ,mro59_unsupported
+    LD HL,(S32_CACHE+16)
+    LD DE,3
+    OR A
+    SBC HL,DE
+    JP NZ,mro59_unsupported
+    LD HL,S32_CACHE+8
+    LD DE,G32_RANGE
+    LD BC,12
+    LDIR
+    CALL glob32_read_byte
+    JP C,universal34_failed
+    CP 100
+    JP NZ,mro59_unsupported
+    CALL glob32_read_byte
+    JP C,universal34_failed
+    CP 102
+    JP NZ,mro59_unsupported
+    CALL glob32_read_byte
+    JP C,universal34_failed
+    CP 115
+    JP NZ,mro59_unsupported
+mro59_class:
+    LD HL,0
+    LD (A32_INDEX),HL
+    LD (A32_INDEX+2),HL
+    LD HL,(UN34_ARGS)
+    LD DE,(UN34_ARGS+2)
+    CALL av32_get
+    JP C,universal34_failed
+    LD (UN34_INVOCANT),HL
+    LD (UN34_INVOCANT+2),DE
+    CALL scalar32_key
+    JP C,universal34_failed
+    LD (MR34_CLASS),HL
+    LD (MR34_CLASS+2),DE
+    CALL mro34_class_exists
+    JP C,universal34_failed
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,mro59_absent
+    CALL mro34_build
+    JP C,universal34_failed
+    LD HL,(MR34_ORDER)
+    LD DE,(MR34_ORDER+2)
+    CALL sv32_view
+    JP C,universal34_failed
+    INC HL
+    SET 7,(HL)
+    JR mro59_reference
+mro59_absent:
+    CALL av32_new
+    JP C,universal34_failed
+    LD (MR34_ORDER),HL
+    LD (MR34_ORDER+2),DE
+    LD HL,(UN34_INVOCANT)
+    LD DE,(UN34_INVOCANT+2)
+    CALL sv32_clone
+    JP C,universal34_failed
+    LD (MR34_PART),HL
+    LD (MR34_PART+2),DE
+    LD (A32_VALUE),HL
+    LD (A32_VALUE+2),DE
+    LD HL,0
+    LD (A32_INDEX),HL
+    LD (A32_INDEX+2),HL
+    LD HL,(MR34_ORDER)
+    LD DE,(MR34_ORDER+2)
+    CALL av32_set
+    JP C,universal34_failed
+mro59_reference:
+    LD HL,(MR34_ORDER)
+    LD DE,(MR34_ORDER+2)
+    CALL sv32_make_rv
+    JP C,universal34_failed
+    JP universal34_result
+mro59_unsupported:
+    LD A,MM_E_UNSUPPORTED
+    JP universal34_failed
+mro59_bootstrap:
+    LD HL,mro59_name
+    LD DE,S32_BYTES
+    LD BC,19
+    LDIR
+    LD HL,19
+    LD (S32_LOCAL_LENGTH),HL
+    CALL reference59_boot_install
+    JP C,universal34_failed
+    JP universal34_undef
+mro59_name:
+    DB "mro::get_linear_isa"

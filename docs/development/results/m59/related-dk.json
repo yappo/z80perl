@@ -1,0 +1,16 @@
+{
+  "imageSha256": "ef7ae0b2cc2f62f05c630e5da1049b73fa9d256f981c77943b064b7e094a635c",
+  "scope": "Quoted expressions, line directives, related quote/heredoc regressions, snapshot restore and source positions",
+  "files": [
+    "tests/bank-m59/quote*.test.mjs",
+    "tests/bank-m59/line-directive.test.mjs",
+    "tests/bank-m59/remaining-constructs.test.mjs",
+    "tests/bank-m59/heredoc.test.mjs",
+    "tests/bank-b6/source-location.test.mjs"
+  ],
+  "tests": 123,
+  "pass": 123,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0
+}

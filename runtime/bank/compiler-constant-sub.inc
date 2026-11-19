@@ -82,6 +82,22 @@ fold32_bare_token:
     LD A,(FN32_CACHE+24)
     AND 8
     JP Z,hints40_bareword
+    LD A,(FN32_CACHE+62)
+    BIT 3,A
+    JR Z,fold59_ordinary_token
+    LD A,(FN32_CACHE+62)
+    BIT 1,A
+    LD A,TOK_BLOCKCALL
+    JP NZ,lexer32_emit
+    LD HL,(FN32_CACHE+60)
+    DEC HL
+    LD A,H
+    OR L
+    LD A,TOK_BLOCKCALL
+    JP NZ,lexer32_emit
+    LD A,TOK_UBLOCKCALL
+    JP lexer32_emit
+fold59_ordinary_token:
     LD A,(FN32_CACHE+24)
     AND 32
     LD A,TOK_SCALARCALL
@@ -384,6 +400,24 @@ fold32_redefined:
     RET C
     JR fold41_redefinition_begin
 fold41_regular_redefinition:
+    ; A forward declaration has no body to redefine.
+    LD HL,(CC32_SUB_PREVIOUS)
+    LD DE,(CC32_SUB_PREVIOUS+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,fold59_redefinition_warning
+    CALL function32_read
+    RET C
+    LD HL,(FN32_CACHE+12)
+    LD DE,(FN32_CACHE+14)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
+fold59_redefinition_warning:
     LD A,38
     LD B,0
     CALL warning41_compile_enabled

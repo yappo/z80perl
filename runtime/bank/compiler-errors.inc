@@ -29,6 +29,8 @@ prototype42_error_vector:
 prototype42_error_row:
     POP AF
     LD (VC_ITEM),A
+    LD A,(P59_BADOP)
+    LD (VC_ITEM+3),A
     LD HL,CC32_FN_NAME
     LD DE,VC_ITEM+4
     LD BC,4
@@ -179,6 +181,9 @@ prototype42_save_row:
     LD A,(IY+0)
     CP MM_E_STRICT_VARS
     JP Z,compiler56_strict_row
+    CP 60
+    LD HL,prototype59_type_prefix
+    JR Z,prototype42_list_prefix
     LD HL,prototype42_few_text
     CP 57
     JR Z,prototype42_list_prefix
@@ -198,6 +203,9 @@ prototype42_list_prefix:
     POP DE
     CALL sv32_release
     JP C,prototype42_row_return
+    LD A,(IY+0)
+    CP 60
+    CALL Z,prototype59_type_suffix
     LD HL,machine32_at_text
     CALL machine32_text
     LD HL,(M32_FILE)
@@ -345,3 +353,38 @@ compiler56_strict_row:
     LD (M32_LINE+2),DE
     CALL hints40_diagnostic
     JP prototype42_row_return
+
+prototype59_type_prefix:
+    DB "Type of arg 1 to ",0
+prototype59_type_suffix:
+    LD HL,prototype59_type_text
+    CALL machine32_text
+    LD A,(IY+3)
+    LD HL,prototype59_private
+    CP 3
+    JR Z,prototype59_type_kind
+    LD HL,prototype59_global
+    CP 4
+    JR Z,prototype59_type_kind
+    LD HL,prototype59_constant
+    CP 1
+    JR Z,prototype59_type_kind
+    CP 95
+    JR Z,prototype59_type_kind
+    LD HL,prototype59_expression
+prototype59_type_kind:
+    CALL machine32_text
+    LD HL,prototype59_close
+    JP machine32_text
+prototype59_close:
+    DB ")",0
+prototype59_type_text:
+    DB " must be block or sub {} (not ",0
+prototype59_private:
+    DB "private variable",0
+prototype59_global:
+    DB "scalar dereference",0
+prototype59_constant:
+    DB "constant item",0
+prototype59_expression:
+    DB "expression",0

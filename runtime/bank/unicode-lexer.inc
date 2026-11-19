@@ -41,6 +41,7 @@ unicode51_lex_bad:
 unicode51_source_character:
     CALL source32_take
     RET C
+unicode59_source_first:
     LD (U51_STAGE),A
     CALL unicode51_width
     JR C,unicode51_lex_bad
@@ -89,8 +90,7 @@ unicode51_qw_source:
     JP C,parser32_failed
     JP quote32_qw_scan
 unicode51_literal_source:
-    LD A,(CC32_HINTS+2)
-    BIT 7,A
+    CALL unicode59_source_mode
     JR Z,unicode51_source_byte
     CALL unicode51_source_character
     RET C
@@ -211,8 +211,7 @@ unicode51_word_continue:
     XOR A
 unicode51_word_check:
     LD (U51_WORD_KIND),A
-    LD A,(CC32_HINTS+2)
-    BIT 7,A
+    CALL unicode59_source_mode
     JR Z,unicode51_word_no
     LD HL,CC32_POSITION
     LD DE,U51_SOURCE_MARK
@@ -280,3 +279,52 @@ unicode51_name_character:
     CALL unicode51_literal_append
     JP C,parser32_failed
     JP lexer51_word_peek
+
+; toke.c UTF: a Unicode eval source supplies character semantics independently
+; of the caller's utf8 pragma. Do not change $^H just to mark the source.
+; Under bytes, only the explicit utf8 hint enables source decoding.
+unicode59_source_mode:
+    LD A,(CC32_HINTS+2)
+    BIT 7,A
+    RET NZ
+    LD A,(CC32_HINTS)
+    AND 8
+    JR NZ,unicode59_source_bytes
+    LD A,(CC59_SOURCE_UTF8)
+    OR A
+    RET
+unicode59_source_bytes:
+    XOR A
+    RET
+
+; The first byte after a backslash was already consumed. Decode the complete
+; character before classification; a continuation byte is not a new character.
+unicode59_quoted_escape:
+    CALL unicode59_source_mode
+    LD A,(CC32_LEX_CHAR)
+    JP Z,quote59_escape_ascii
+    LD A,(CC32_LEX_QUOTE)
+    CP 2
+    JR NZ,unicode59_escape_character
+    LD A,(CC32_LEX_CHAR)
+    PUSH AF
+    LD A,92
+    CALL lexer32_append
+    POP BC
+    JP C,parser32_failed
+    LD A,B
+    LD (CC32_LEX_CHAR),A
+    JR unicode59_escape_character
+unicode59_double_escape:
+    CALL unicode59_source_mode
+    LD A,(CC32_LEX_CHAR)
+    JP Z,quote32_append
+unicode59_escape_character:
+    LD A,(CC32_LEX_CHAR)
+    CALL unicode59_source_first
+    JP C,parser32_failed
+    LD A,1
+    LD (U51_LITERAL_FORCE),A
+    CALL unicode51_literal_append
+    JP C,parser32_failed
+    JP quote32_scan

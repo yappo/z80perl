@@ -142,6 +142,15 @@ warning56_once_name:
     LD (CC56_ONCE_NAME_LENGTH+2),DE
     LD (CC56_ONCE_OFFSET),HL
     LD (CC56_ONCE_OFFSET+2),DE
+    ; %:: names the root stash: its canonical symbol name is empty.
+    ; A trailing :: likewise has no variable component to warn about.
+    XOR A
+    LD (CC56_ONCE_CHAR),A
+    LD A,H
+    OR L
+    OR D
+    OR E
+    RET Z
 warning56_once_last_component:
     LD HL,CC56_ONCE_OFFSET
     CALL slice32_decrement_cell

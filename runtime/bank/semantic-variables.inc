@@ -88,6 +88,8 @@ semantic32_scalar_lvalue:
     JR Z,semantic32_variable_lvalue
     CP 4
     JR Z,semantic32_variable_lvalue
+    CP 57
+    JP Z,semantic32_lvalue
     CP 51
     JP Z,semantic32_lvalue
     CP 52

@@ -109,7 +109,13 @@ INC HL
 OR (HL)
 JP Z,semantic32_syntax
 semantic32_list_operator_build:
-CALL semantic32_foreach_arguments
+LD A,(CC32_LIST_MODE)
+CP 2
+LD A,7
+JR NZ,semantic59_list_input
+LD A,CTX59_SORT
+semantic59_list_input:
+CALL semantic59_alias_arguments
 RET C
 LD A,(CC32_LIST_MODE)
 CP 2

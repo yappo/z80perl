@@ -299,6 +299,12 @@ function32_location_owner:
     INC DE
     INC HL
     DJNZ function32_location_owner
+    JR function32_define_publish
+function59_declare:
+    LD (FN32_ID),HL
+    LD (FN32_ID+2),DE
+    CALL function32_read
+    RET C
 function32_define_publish:
     ; Keep publication order distinct from allocation order: an enclosing
     ; definition finishes after its nested definitions. The unit owns every

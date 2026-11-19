@@ -25,6 +25,8 @@ machine32_diagnostic:
     RET NZ
 machine32_diagnostic_current:
     LD A,(M32_ERROR)
+    CP MM_E_EXIT
+    RET Z
     CP MM_E_DIE
     RET Z
     LD HL,1
@@ -136,6 +138,17 @@ machine32_read_location:
     LD DE,M32_LINE
     LD BC,4
     LDIR
+    LD DE,28
+    ADD HL,DE
+    CALL named32_read_id
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,machine32_filename
+    LD (M32_FILE),HL
+    LD (M32_FILE+2),DE
+    JP machine32_format_error
 machine32_filename:
     LD HL,(M32_OWNER)
     LD DE,(M32_OWNER+2)
@@ -186,6 +199,9 @@ machine32_status_message:
     CP 53
     JP NC,hints40_version_diagnostic
 machine40_status_regular:
+    CP MM_E_UNDEF_ACTIVE
+    LD HL,machine59_undef_active_text
+    JP Z,machine32_message
     CP MM_E_STRICT_REFS
     JP Z,hints40_refs_diagnostic
     CP MM_E_STRICT_VARS
@@ -215,6 +231,13 @@ machine40_status_regular:
 machine32_type_error:
     LD HL,machine32_numeric_text
     LD A,(M32_KIND)
+    CP 77
+    LD HL,machine59_array_reference_text
+    JR Z,machine32_message
+    CP 78
+    LD HL,machine59_hash_reference_text
+    JR Z,machine32_message
+    LD HL,machine32_numeric_text
     CP 73
     JR C,machine32_message
     CP 88
@@ -302,6 +325,8 @@ machine32_messages:
     DW machine32_goto_outside_text,machine32_goto_eval_text,machine32_local_reference_text,machine32_not_code_reference_text
 machine32_not_code_reference_text:
     DB "Not a CODE reference",0
+machine59_undef_active_text:
+    DB "Can't undef active subroutine",0
 machine32_local_reference_text:
     DB "Can't localize through a reference",0
 machine32_goto_outside_text:
@@ -332,6 +357,10 @@ machine32_overflow_text:
     DB "Z80 metadata overflow",0
 machine32_numeric_text:
     DB "Z80 numeric type error",0
+machine59_array_reference_text:
+    DB "Not an ARRAY reference",0
+machine59_hash_reference_text:
+    DB "Not a HASH reference",0
 machine32_reference_text:
     DB "Z80 reference type error",0
 machine32_readonly_text:

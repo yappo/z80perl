@@ -1,0 +1,100 @@
+{
+  "image": "07ed8e509840a4aa70ae55c918a9391bdddc152ab786e80af1acba720e81fcb4",
+  "baseline": "e8b185e1",
+  "passed": 11,
+  "totals": {
+    "tstates": {
+      "before": 882509191,
+      "after": 882541161,
+      "delta": 31970
+    },
+    "parseStart": {
+      "before": 152302549,
+      "after": 152302549,
+      "delta": 0
+    },
+    "compileAndUse": {
+      "before": 191928607,
+      "after": 191960577,
+      "delta": 31970
+    },
+    "body": {
+      "before": 412065913,
+      "after": 412065913,
+      "delta": 0
+    },
+    "end": {
+      "before": 123552269,
+      "after": 123552269,
+      "delta": 0
+    }
+  },
+  "rows": [
+    {
+      "name": "print-string",
+      "tstates": 23412976,
+      "compileAndUse": 646199,
+      "body": 839672
+    },
+    {
+      "name": "arithmetic",
+      "tstates": 41225267,
+      "compileAndUse": 4187909,
+      "body": 14830321
+    },
+    {
+      "name": "hash",
+      "tstates": 62926836,
+      "compileAndUse": 7033359,
+      "body": 31659240
+    },
+    {
+      "name": "methods",
+      "tstates": 65339991,
+      "compileAndUse": 19844041,
+      "body": 15105379
+    },
+    {
+      "name": "records",
+      "tstates": 52141629,
+      "compileAndUse": 12492416,
+      "body": 14137974
+    },
+    {
+      "name": "file-modules",
+      "tstates": 98820741,
+      "compileAndUse": 50021478,
+      "body": 21869847
+    },
+    {
+      "name": "checksum",
+      "tstates": 75176249,
+      "compileAndUse": 7715946,
+      "body": 43622786
+    },
+    {
+      "name": "object-ledger",
+      "tstates": 132032555,
+      "compileAndUse": 35063580,
+      "body": 69141507
+    },
+    {
+      "name": "order-totals",
+      "tstates": 96234141,
+      "compileAndUse": 22541270,
+      "body": 48535202
+    },
+    {
+      "name": "status-report",
+      "tstates": 120752291,
+      "compileAndUse": 17971613,
+      "body": 77024826
+    },
+    {
+      "name": "word-counts",
+      "tstates": 114478485,
+      "compileAndUse": 14442766,
+      "body": 75299159
+    }
+  ]
+}

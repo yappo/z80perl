@@ -20,7 +20,7 @@ quote32_started:
     LD A,TOK_QSTART
     JP lexer32_emit
 quote32_keyword:
-    CP TOK_Q
+    CP TOK_QSTART
     LD A,2
     JR Z,quote32_keyword_mode
     LD A,1
@@ -65,12 +65,24 @@ quote41_delimiter:
     LD (CC32_LEX_PENDING),A
     JR quote32_started
 quote32_next:
+    CALL quote59_pending
+    RET C
+    RET NZ
     LD A,(CC32_LEX_PENDING)
     OR A
     JP NZ,quote32_end
     CALL lexer32_clear
     JP C,parser32_failed
 quote32_scan:
+    LD A,(HD59_ACTIVE)
+    CP 1
+    JR NZ,quote59_scan_body
+    LD A,(CC32_LEX_CLOSE)
+    OR A
+    JR NZ,quote59_scan_body
+    CALL heredoc59_quote_boundary
+    JP Z,quote32_closed
+quote59_scan_body:
     LD A,(RL36_ACTIVE)
     OR A
     JP NZ,regexlex36_scan
@@ -78,9 +90,13 @@ quote32_scan:
     JP C,source32_lexical_error
     BIT 7,A
     JP NZ,unicode51_quote_source
+    LD A,(HD59_ACTIVE)
+    OR A
+    JR NZ,quote59_no_bulk
     CALL quote32_bulk
     JP C,parser32_failed
     JR NZ,quote32_scan
+quote59_no_bulk:
     LD A,(CC32_BYTE)
     LD (CC32_LEX_CHAR),A
     LD A,(CC32_LEX_QUOTE)
@@ -95,6 +111,17 @@ quote32_take:
     CALL source32_take
     JP C,parser32_failed
     LD (CC32_LEX_CHAR),A
+    LD A,(HD59_ACTIVE)
+    OR A
+    JR Z,quote59_escape_ready
+    LD A,(CC32_LEX_CLOSE)
+    OR A
+    JR NZ,quote59_escape_ready
+    LD A,(CC32_LEX_QUOTE)
+    CP 2
+    JP Z,quote32_append_char
+quote59_escape_ready:
+    LD A,(CC32_LEX_CHAR)
     CP 92
     JR NZ,quote41_not_backslash
     LD A,(CC32_LEX_CLOSE)
@@ -167,6 +194,9 @@ quote32_string:
     LD A,TOK_STRING
     JP lexer32_text_token
 quote32_end:
+    CALL quote59_close_pending
+    RET C
+    RET NZ
     XOR A
     LD (CC32_LEX_QUOTE),A
     LD (CC32_LEX_PENDING),A
@@ -180,6 +210,9 @@ quote32_escape:
     CALL source32_take
     JP C,source32_lexical_error
     LD (CC32_LEX_CHAR),A
+    BIT 7,A
+    JP NZ,unicode59_quoted_escape
+quote59_escape_ascii:
     LD B,A
     LD A,(RC38_ACTIVE_CLOSE)
     OR A
@@ -214,6 +247,12 @@ quote32_preserve_escape:
     JR quote32_append
 quote32_double_escape:
     LD A,(CC32_LEX_CHAR)
+    BIT 7,A
+    JP NZ,unicode59_double_escape
+    CP 81
+    JP Z,quote59_escape_start
+    CP 69
+    JP Z,quote59_escape_end
     CP 110
     JR Z,quote32_lf
     CP 114
@@ -252,6 +291,15 @@ quote32_tab:
     LD A,9
     JR quote32_append
 quote32_variable:
+    CALL source32_peek
+    CP 64
+    JR NZ,quote59_variable_token
+    CALL quote59_array_interpolation
+    JR C,quote59_variable_token
+    CALL source32_take
+    LD A,64
+    JP quote32_append
+quote59_variable_token:
     CALL quote32_has_bytes
     JP NZ,quote32_string
     CALL source32_take
@@ -265,14 +313,26 @@ quote37_scalar:
     LD (CC32_LEX_INTERP),A
     CALL source32_peek
     JP C,source32_lexical_error
+    CP 36
+    JP Z,quote59_indirect_dollar
+    CP 35
+    JP Z,quote59_array_last
     CP 123
     JR NZ,quote32_variable_first
+    CALL quote59_braced_expression
+    JP C,parser32_failed
+    CP 2
+    JP Z,quote59_braced_element
+    OR A
+    JP NZ,quote59_expression
     CALL source32_take
     LD A,1
     LD (CC32_LEX_INTERP),A
-    CALL source32_peek
+    CALL lexer32_space
     JP C,source32_lexical_error
 quote32_variable_first:
+    CP 63
+    JR Z,quote37_special
     CP 33
     JR Z,quote37_special
     CP 93
@@ -319,6 +379,8 @@ quote32_variable_scanned:
     LD A,(CC32_LEX_INTERP)
     OR A
     JR Z,quote32_variable_unbraced
+    CALL lexer32_space
+    JP C,source32_lexical_error
     CALL source32_take
     JP C,source32_lexical_error
     CP 125
@@ -337,7 +399,7 @@ quote32_variable_unbraced:
     JR NZ,quote32_variable_done
     CALL lexer32_ahead
     CP 62
-    JP Z,quote49_reference
+    JP Z,quote59_arrow_reference
     JR quote32_variable_done
 quote32_variable_colon:
     CALL lexer32_ahead
@@ -481,14 +543,3 @@ quote32_qw_closed:
     LD (CC32_LEX_QW),A
     LD A,TOK_RPAREN
     JP lexer32_emit
-
-quote39_control_name:
-    CALL lexer41_control_first
-    RET C
-    LD A,(CC32_LEX_INTERP)
-    OR A
-    JR Z,quote41_control_ready
-    CALL lexer41_control_tail
-    RET C
-quote41_control_ready:
-    JP quote32_variable_scanned

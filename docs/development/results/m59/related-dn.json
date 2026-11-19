@@ -1,0 +1,9 @@
+{
+  "imageSha256": "e8b185e1efc7fff8113dfe788ef6628e01f400ad06d20111d687f8a124992c01",
+  "scope": "Quote, heredoc, line directive and source position regression, including 43 indirect interpolation inputs",
+  "tests": 166,
+  "passed": 166,
+  "failed": 0,
+  "cancelled": 0,
+  "skipped": 0
+}

@@ -42,6 +42,8 @@ hints40_error_footer:
     OR A
     RET NZ
     LD A,(M32_ERROR)
+    CP 60
+    JR Z,hints40_print_footer
     CP 57
     JR Z,hints40_print_footer
     CP 58

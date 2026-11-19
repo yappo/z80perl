@@ -1,0 +1,195 @@
+[
+  {
+    "candidate": "dq",
+    "image": "a74221ebab9e7360e456c1985f035ebde56941ad0c065e2b4350fa25bd067c71",
+    "suite": "list-deref",
+    "cases": [
+      {
+        "name": "grep-array",
+        "passed": false
+      },
+      {
+        "name": "grep-hash-element",
+        "passed": false
+      },
+      {
+        "name": "map-array-element",
+        "passed": false
+      },
+      {
+        "name": "foreach-array",
+        "passed": false
+      },
+      {
+        "name": "foreach-hash-element",
+        "passed": false
+      },
+      {
+        "name": "sub-arguments",
+        "passed": false
+      },
+      {
+        "name": "method-arguments",
+        "passed": false
+      },
+      {
+        "name": "sort-input",
+        "passed": true
+      },
+      {
+        "name": "grep-whole-hash",
+        "passed": false
+      },
+      {
+        "name": "map-whole-hash",
+        "passed": false
+      },
+      {
+        "name": "key-expression",
+        "passed": false
+      },
+      {
+        "name": "existing-array",
+        "passed": true
+      },
+      {
+        "name": "ordinary-list",
+        "passed": true
+      },
+      {
+        "name": "ordinary-list-nonstrict",
+        "passed": true
+      },
+      {
+        "name": "empty-nonstrict-grep",
+        "passed": false
+      },
+      {
+        "name": "constant-undef",
+        "passed": false
+      },
+      {
+        "name": "computed-undef",
+        "passed": true
+      },
+      {
+        "name": "wrong-type",
+        "passed": false
+      },
+      {
+        "name": "symbolic-name",
+        "passed": true
+      },
+      {
+        "name": "event-facets",
+        "passed": false
+      },
+      {
+        "name": "conditional-first",
+        "passed": false
+      },
+      {
+        "name": "conditional-second",
+        "passed": false
+      },
+      {
+        "name": "conditional-rvalue",
+        "passed": true
+      },
+      {
+        "name": "conditional-other-rvalue",
+        "passed": false
+      },
+      {
+        "name": "scalar-reference",
+        "passed": false
+      },
+      {
+        "name": "nested-scalar-reference",
+        "passed": false
+      },
+      {
+        "name": "package-scalar",
+        "passed": false
+      },
+      {
+        "name": "sort-block",
+        "passed": true
+      },
+      {
+        "name": "reverse",
+        "passed": true
+      },
+      {
+        "name": "scalar-count",
+        "passed": true
+      },
+      {
+        "name": "wrong-hash-type",
+        "passed": false
+      }
+    ]
+  },
+  {
+    "candidate": "dr",
+    "image": "8cd3c15f01da08c1a1e2b0d8f1be7f1ffcf8e6b1d5f38130a6a6064673b23cac",
+    "matchedPreviousCases": 31,
+    "snapshotsPassed": 1,
+    "allocationFailuresPassed": 1,
+    "extraChecksPassed": [
+      "readonly-argument",
+      "undef-empty-arithmetic",
+      "tied-element with prior my declaration"
+    ],
+    "separateSyntaxDifference": "tie my %t, \"T\" rejected before dereference",
+    "relatedTests": {
+      "total": 192,
+      "passed": 190,
+      "failedInputs": [
+        "\"${a[0]}\"",
+        "\"${"
+      ]
+    }
+  },
+  {
+    "candidate": "ds",
+    "image": "ad92cd95b6d92422f7bfd84894812d482cfaa665babdadee251d37edd4bc6054",
+    "cliAndWebMatch": true,
+    "relatedTests": {
+      "total": 148,
+      "passed": 148
+    },
+    "additionalDerefChecks": {
+      "total": 8,
+      "passed": 8
+    },
+    "bracedElements": {
+      "initialTotal": 7,
+      "initialPassed": 6,
+      "referenceRejectedInput": "nested double quotes in hash index",
+      "correctedInput": "qq($k) in hash index",
+      "correctedRerunPassed": 1
+    },
+    "generalPrograms": {
+      "passed": 11,
+      "tstates": 882321712,
+      "versusDq": {
+        "total": -224489,
+        "compileAndUse": -250319,
+        "body": 25830,
+        "end": 0
+      }
+    },
+    "milestoneSuite": {
+      "files": [
+        "tests/bank-m59/*.test.mjs",
+        "tests/bank-m54/smoke.test.mjs"
+      ],
+      "tests": 717,
+      "passed": 717,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0
+    }
+  }
+]

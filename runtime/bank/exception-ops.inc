@@ -469,6 +469,8 @@ exception32_caught:
 ; Classify language errors explicitly. Corrupt IDs, allocator exhaustion,
 ; broken frames and host/CPU stops must not be disguised as caught die.
 exception32_language_error:
+    CP MM_E_UNDEF_ACTIVE
+    RET Z
     CP 3
     RET Z
     CP 9

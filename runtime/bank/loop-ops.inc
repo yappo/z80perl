@@ -594,6 +594,15 @@ loop32_control_list:
     RET C
     JP loop32_control_find
 loop32_control_regular:
+    CALL label59_matches
+    RET C
+    JR Z,label59_control_match
+    CALL loop32_unwind
+    RET C
+    CALL loop32_pop
+    RET C
+    JP loop32_control_find
+label59_control_match:
     CALL loop32_unwind
     RET C
     LD A,(LP32_FRAME+16)

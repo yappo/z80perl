@@ -48,11 +48,11 @@ warning56_void_node:
     CP O32_DRAFT_IV
     JR Z,warning56_void_constant
     CP 1
-    JP NZ,context32_next
+    JP NZ,context32_visit_done
 warning56_void_constant:
     LD A,(CC32_TREE_CACHE+3)
     BIT 4,A
-    JP NZ,context32_next
+    JP NZ,context32_visit_done
     LD A,90
     LD (WC41_BIT),A
     XOR A
@@ -67,7 +67,7 @@ warning56_void_constant:
     CALL warning41_enabled_mask
     JP C,context32_failed
     OR A
-    JP Z,context32_next
+    JP Z,context32_visit_done
     LD (CC41_DIAG_MODE),A
     LD HL,(CC32_TREE_ID)
     LD DE,(CC32_TREE_ID+2)
@@ -88,7 +88,7 @@ warning56_void_constant:
     LD A,(S32_CACHE)
     LD (CC56_VOID_KIND),A
     OR A
-    JP Z,context32_next
+    JP Z,context32_visit_done
     CP V32_PV
     JR Z,warning56_void_message
     CALL scalar32_local
@@ -100,9 +100,9 @@ warning56_void_constant:
     JR NZ,warning56_void_message
     LD A,(S32_BYTES)
     CP 48
-    JP Z,context32_next
+    JP Z,context32_visit_done
     CP 49
-    JP Z,context32_next
+    JP Z,context32_visit_done
 warning56_void_message:
     LD HL,(CC32_TREE_CACHE+20)
     LD DE,(CC32_TREE_CACHE+22)
@@ -133,14 +133,14 @@ warning56_void_suffix:
     JP C,context32_failed
     CALL warning41_compile_finish
     JP C,context32_failed
-    JP context32_next
+    JP context32_visit_done
 warning56_void_child:
     LD HL,(CC32_TREE_CACHE+8)
     LD DE,(CC32_TREE_CACHE+10)
     LD A,16
     CALL context32_push
     JP C,context32_failed
-    JP context32_next
+    JP context32_visit_done
 warning56_void_list:
     LD HL,(CC32_TREE_CACHE+8)
     LD DE,(CC32_TREE_CACHE+10)
@@ -148,7 +148,7 @@ warning56_void_queue_siblings:
     LD A,17
     CALL context32_push
     JP C,context32_failed
-    JP context32_next
+    JP context32_visit_done
 warning56_void_siblings:
     ; Queue the rest before this node: the work vector is a stack, whereas
     ; diagnostics must follow source order.
@@ -162,7 +162,7 @@ warning56_void_siblings:
     LD A,16
     CALL context32_push
     JP C,context32_failed
-    JP context32_next
+    JP context32_visit_done
 warning56_void_branches:
     LD HL,(CC32_TREE_CACHE+8)
     LD DE,(CC32_TREE_CACHE+10)
@@ -213,7 +213,7 @@ warning56_void_chosen:
     LD A,16
     CALL context32_push
     JP C,context32_failed
-    JP context32_next
+    JP context32_visit_done
 warning56_void_prefix:
     DB 'Useless use of a constant (',0
 warning56_void_tail:

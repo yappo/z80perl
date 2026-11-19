@@ -97,6 +97,12 @@ exec32_view:
     CALL exec32_map
     LD HL,0xC000
     XOR A
+    ; Re-selecting an execution does not select its value-stack window 8.
+    ; Invalidate physical stack views before any out-of-runops pop/push,
+    ; including constant folding and require inside synchronous callbacks.
+    ; ST32_ACTIVE is the caller's state and must remain unchanged.
+    LD (ST32_VALID),A
+    LD (ST32_DATA_VALID),A
     RET
 exec32_new:
     LD (X32_UNIT),HL

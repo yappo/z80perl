@@ -19,12 +19,15 @@ run32_require:
     LD A,(S32_CACHE)
     CP V32_PV
     JP NZ,run39_require_version
-    LD A,(S32_CACHE+1)
-    AND 8
+    LD A,(S32_CACHE+3)
+    AND 4
     JP NZ,run39_require_version
     LD HL,(X32_LEFT)
     LD DE,(X32_LEFT+2)
-    CALL scalar32_string
+    ; Module keys and file readers consume complete buffers. chomp/substr
+    ; may leave a valid PV range inside a larger buffer; retain only that
+    ; range, as for an ordinary hash key, before publishing the request.
+    CALL scalar32_key
     RET C
     LD (X32_REQUEST),HL
     LD (X32_REQUEST+2),DE
@@ -123,6 +126,9 @@ module38_enter_child:
     JP C,module32_drive_fail
     CALL sv32_payload_id
     CALL module32_open
+    JP C,module32_drive_fail
+    CALL module32_map
+    CALL module59_loaded_name
     JP C,module32_drive_fail
     LD HL,(M32_UNIT)
     LD DE,(M32_UNIT+2)
@@ -236,6 +242,8 @@ module32_drive_cached:
 module32_drive_false:
     LD A,MM_E_MODULE_FALSE
 module32_drive_fail:
+    CP MM_E_EXIT
+    JP Z,module59_exit
     PUSH AF
     CALL module32_map
     POP AF
@@ -378,6 +386,38 @@ module32_drive_error_done:
     JP module32_runtime_return
 module32_drive_done:
     XOR A
+    JP module32_runtime_return
+
+; exit is not an exception: do not invoke DIE hooks, catch eval, or attach
+; require/use diagnostics. Restore child machines so locals unwind normally.
+module59_exit:
+    CALL module32_map
+    LD HL,ML32_RESULT
+    CALL sv32_clear_owner
+    JP C,module32_runtime_return
+    CALL module32_path_clear
+module59_exit_next:
+    CALL module32_map
+    CALL module32_depth
+    OR A
+    JR Z,module59_exit_done
+    CALL module32_frame_read
+    JP C,module32_runtime_return
+    LD A,(ML32_FRAME+33)
+    OR A
+    JR Z,module59_exit_pop
+    CALL machine32_restore
+    JP C,module32_runtime_return
+module59_exit_pop:
+    CALL module32_map
+    CALL module32_frame_pop
+    JP C,module32_runtime_return
+    JR module59_exit_next
+module59_exit_done:
+    LD A,1
+    LD (ML32_DIAG_DONE),A
+    LD A,MM_E_EXIT
+    SCF
     JP module32_runtime_return
 
 module32_capture:
@@ -748,7 +788,12 @@ module32_caller:
     LD HL,(M32_MODULE_PAGE)
     LD A,H
     OR L
+    JR NZ,module59_caller_ready
+    CALL caller59_ensure
+    RET C
+    OR A
     RET Z
+module59_caller_ready:
     CALL exec32_mapping
     PUSH HL
     LD HL,(OB32_INDEX)
@@ -767,6 +812,7 @@ module32_caller:
     JP C,module32_runtime_return
     LD (ML32_CALL_MODULE),HL
     LD (ML32_CALL_MODULE+2),DE
+    CALL caller59_init
 module32_caller_next:
     LD HL,(ML32_CALL_EXEC)
     LD DE,(ML32_CALL_EXEC+2)
@@ -821,7 +867,13 @@ module32_caller_boundary:
     OR L
     OR D
     OR E
+    JR NZ,module59_caller_have_module
+    CALL caller59_parent
+    JP C,module32_runtime_return
+    OR A
     JP Z,module32_runtime_return
+    JP module32_caller_next
+module59_caller_have_module:
     LD A,H
     OR L
     DEC HL
@@ -832,8 +884,8 @@ module32_caller_module_index:
     LD (ML32_CALL_MODULE+2),DE
     LD (VC_INDEX),HL
     LD (VC_INDEX+2),DE
-    LD HL,(ML32_FRAMES)
-    LD DE,(ML32_FRAMES+2)
+    LD HL,(ML59_CALL_FRAMES)
+    LD DE,(ML59_CALL_FRAMES+2)
     CALL vec_read
     JP C,module32_runtime_return
     LD A,(VC_ITEM+32)

@@ -761,16 +761,31 @@ DG35_PASS EQU 0xEE90
 DG53_MISSING_CLASS EQU 0xEE94
 
 destroy35_finish:
+    OR A
+    CALL Z,status59_init
     CALL phase32_finish
     PUSH AF
     CALL destroy35_global
     POP BC
-    RET C
+    JR C,destroy59_result
     PUSH BC
     POP AF
+destroy59_result:
+    OR A
+    JR Z,destroy59_status
+    CP MM_E_EXIT
+    SCF
+    RET NZ
+destroy59_status:
+    LD A,(ST59_STATUS)
+    OR A
+    RET Z
+    SCF
     RET
 
 destroy35_global:
+    LD A,6
+    LD (GP59_PHASE),A
     LD A,(DG35_NEEDED)
     OR A
     RET Z

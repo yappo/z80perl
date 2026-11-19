@@ -315,6 +315,7 @@ phase32_compile_unit:
     LD A,2
     LD (CC32_PHASE_STAGE),A
 phase32_compile_stage:
+    CALL phase59_compile_queue
     CP 5
     JR NC,phase32_compile_finished
     LD (CC32_PHASE_KIND),A
@@ -476,6 +477,8 @@ phase32_main_started:
     LD A,(M32_LIFECYCLE)
     OR 1
     LD (M32_LIFECYCLE),A
+    LD A,4
+    CALL phase59_set
 phase32_started_done:
     XOR A
     JP phase32_mapping_return
@@ -507,6 +510,8 @@ PH32_PENDING EQU 0xC31C
 ; A=program result. This is an explicit language shutdown, never called by
 ; host stop/pause/budget exhaustion or by the ownership-only machine_close.
 phase32_finish:
+    CP MM_E_EXIT
+    JR Z,phase32_finish_allowed
     OR A
     JR Z,phase32_finish_allowed
     PUSH AF
@@ -550,6 +555,7 @@ phase32_finish_kind:
     LD (PH32_FINISH_KIND),A
 phase32_finish_next:
     LD A,(PH32_FINISH_KIND)
+    CALL phase59_finish_queue
     LD HL,0
     LD DE,0
     CALL phase32_take
@@ -604,6 +610,10 @@ phase32_finish_next:
     CALL exec32_view
     POP AF
     LD (X32_PHASE_KIND),A
+    ; This execution only invokes an existing phase CV. Republishing the
+    ; unit here would replace live named CVs (and their captured variables).
+    LD A,1
+    LD (X32_NAMED_BOOT),A
     LD HL,0
     LD (X32_NEXT),HL
     LD (X32_NEXT+2),HL
@@ -623,6 +633,8 @@ phase32_finish_restore:
     CALL module32_map
     LD A,(M32_ERROR)
     LD (PH32_EXIT),A
+    CP MM_E_EXIT
+    JR Z,phase32_finish_success
     CALL exception32_language_error
     JR Z,phase32_finish_language_error
     LD A,1
@@ -785,16 +797,6 @@ phase32_capture_done:
     LD DE,(X32_PHASE_SEED+2)
     XOR A
     RET
-phase32_named_seeds:
-    LD HL,(X32_PHASE_SEEDS)
-    LD DE,(X32_PHASE_SEEDS+2)
-    LD A,H
-    OR L
-    OR D
-    OR E
-    JP Z,pad32_new
-    JP sv32_retain
-
 ; Failed require discards that unit's unrun UNITCHECK list. Parent queues
 ; belong to their own compilation boundary and must remain available.
 phase32_forget_unitchecks:

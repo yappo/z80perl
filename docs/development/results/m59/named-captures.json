@@ -1,0 +1,155 @@
+{
+  "reference": "Perl 5.44.0",
+  "images": {
+    "do": "07ed8e509840a4aa70ae55c918a9391bdddc152ab786e80af1acba720e81fcb4",
+    "dp": "24033c25d7d7cbad497fc2426c3eb99e82aef77c36fe03856b223320641d2d49",
+    "dq": "a74221ebab9e7360e456c1985f035ebde56941ad0c065e2b4350fa25bd067c71"
+  },
+  "do": {
+    "captures": [
+      {
+        "tests": 7,
+        "pass": 1,
+        "fail": 6,
+        "skipped": 0,
+        "cancelled": 0
+      },
+      {
+        "tests": 4,
+        "pass": 2,
+        "fail": 2,
+        "skipped": 0,
+        "cancelled": 0
+      }
+    ],
+    "failedCaptures": [
+      "M59 shared lexical across declarations scalar-write",
+      "M59 shared lexical across declarations hash-object",
+      "M59 shared lexical across declarations array",
+      "M59 shared lexical across declarations across-BEGIN",
+      "M59 shared lexical across declarations nested-use",
+      "M59 shared lexical across declarations caller-pad",
+      "M59 shared lexical across declarations scalar-write",
+      "M59 shared lexical across declarations hash-object",
+      "M59 shared lexical across declarations array",
+      "M59 shared lexical across declarations across-BEGIN",
+      "M59 shared lexical across declarations nested-use",
+      "M59 shared lexical across declarations caller-pad",
+      "M59 shared lexical across declarations inner-parent",
+      "M59 shared lexical across declarations hash",
+      "M59 shared lexical across declarations inner-parent",
+      "M59 shared lexical across declarations hash"
+    ],
+    "importAcrossModules": {
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "weakReferenceInputs": 9
+  },
+  "dp": {
+    "captures": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "importAcrossModules": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "savedNestedCapture": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "phaseFunctionVisibility": {
+      "tests": 5,
+      "pass": 0,
+      "fail": 5,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "failures": [
+      "M59 phase calls existing named function END",
+      "M59 phase calls existing named function two-END",
+      "M59 phase calls existing named function CHECK-INIT-END",
+      "M59 phase calls existing named function dynamic-replacement",
+      "M59 phase calls existing named function module-END",
+      "M59 phase calls existing named function END",
+      "M59 phase calls existing named function two-END",
+      "M59 phase calls existing named function CHECK-INIT-END",
+      "M59 phase calls existing named function dynamic-replacement",
+      "M59 phase calls existing named function module-END"
+    ],
+    "callAndDeclaration": {
+      "tests": 100,
+      "pass": 100,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "phaseReleaseAndEval": {
+      "tests": 59,
+      "pass": 59,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "weakReferenceInputs": 9
+  },
+  "dq": {
+    "captureAndPhaseFunctionVisibility": {
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "phaseExitRegression": {
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "generalWorkloads": {
+      "count": 11,
+      "baseline": "do",
+      "totals": {
+        "tstates": {
+          "before": 882541161,
+          "after": 882546201
+        },
+        "compileAndUse": {
+          "before": 191960577,
+          "after": 191965617
+        },
+        "body": {
+          "before": 412065913,
+          "after": 412065913
+        },
+        "end": {
+          "before": 123552269,
+          "after": 123552269
+        }
+      }
+    },
+    "browser": {
+      "browser": "in-app browser",
+      "source": "my $v=7;\nsub bump { ++$v }\nEND { print bump() }\nEND { print bump() }\n",
+      "stdout": "89",
+      "stderr": "",
+      "exitCode": 0,
+      "tstates": 34244201
+    }
+  }
+}

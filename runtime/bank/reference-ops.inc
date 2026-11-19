@@ -157,8 +157,14 @@ run32_deref_container:
     LD (X32_HASH_MODE),A
     JP run32_hash_enumerate
 run32_deref_scalar:
+    CP V32_HALIAS
+    JP Z,run32_avref_push
     LD A,(HL)
     CP V32_HELEM
+    JP Z,run32_avref_push
+    CP V32_GLOBAL_PHASE
+    JP Z,run32_avref_push
+    CP V32_STATUS
     JP Z,run32_avref_push
     CP V32_ERRSTATE
     JP Z,run32_avref_push
@@ -177,7 +183,64 @@ run32_deref_scalar:
     ; A CV, AV or HV is not a scalar referent. Another RV is a scalar.
     CALL sv32_scalar_tag
     RET C
-    JP run32_avref_push
+    LD HL,(X32_CONTAINER)
+    LD DE,(X32_CONTAINER+2)
+    JP run59_push_writable
+
+; The operand ID is borrowed from a live pad, element or scalar reference.
+; RECORD_TEMP owns the fresh referent until dispatch cleanup. The temporary
+; RV is released after assignment on both the success and the failure path.
+run59_vivify_operand:
+    LD (X32_TARGET),HL
+    LD (X32_TARGET+2),DE
+    XOR A
+    CALL alias32_resolve
+    RET C
+    CALL sv32_view
+    RET C
+    LD A,(HL)
+    OR A
+    JR NZ,run59_vivified
+    LD A,(X32_OP+3)
+    AND 3
+    CP 2
+    JR Z,run59_new_array
+    JR NC,run59_new_hash
+    CALL sv32_new
+    JR run59_new_referent
+run59_new_array:
+    CALL av32_new
+    JR run59_new_referent
+run59_new_hash:
+    CALL hv32_new
+run59_new_referent:
+    RET C
+    LD (X32_RECORD_TEMP),HL
+    LD (X32_RECORD_TEMP+2),DE
+    CALL sv32_make_rv
+    RET C
+    PUSH DE
+    PUSH HL
+    LD (V32_SOURCE_ID),HL
+    LD (V32_SOURCE_ID+2),DE
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    LD A,1
+    CALL alias32_resolve
+    CALL NC,sv32_assign
+    POP HL
+    POP DE
+    PUSH AF
+    CALL sv32_release
+    POP BC
+    RET C
+    PUSH BC
+    POP AF
+    RET C
+run59_vivified:
+    LD HL,(X32_TARGET)
+    LD DE,(X32_TARGET+2)
+    JP run32_push_borrowed
 
 ; The parser places container then index on the value stack. Reuse the
 ; existing element handlers with an indirect-container flag in the copied

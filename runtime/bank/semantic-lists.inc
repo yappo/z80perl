@@ -198,6 +198,8 @@ semantic32_discard_build:
     CALL op32_view
     RET C
     LD A,(HL)
+    CP 165
+    JP Z,semantic32_discard_marked
     CP 112
     JP Z,semantic32_discard_marked
     CP 111

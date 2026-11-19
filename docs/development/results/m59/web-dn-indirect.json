@@ -1,0 +1,26 @@
+{
+  "imageSha256": "e8b185e1efc7fff8113dfe788ef6628e01f400ad06d20111d687f8a124992c01",
+  "browser": "Chrome",
+  "code": "my $n=7;\nmy $r=\\$n;\nprint \"value $$r\\n\";\nmy $a=[1,2];\nprint \"array @$a, last $#$a\\n\";",
+  "compileStop": 19332006,
+  "opStop": {
+    "tstates": 19625325,
+    "op": 1,
+    "physicalSourceLine": 1
+  },
+  "result": {
+    "tstates": 31311018,
+    "status": "normal",
+    "exitCode": 0,
+    "stdout": "value 7\narray 1 2, last 1\n",
+    "stderr": ""
+  },
+  "reference": {
+    "version": "5.44.0",
+    "exitCode": 0,
+    "stdout": "value 7\narray 1 2, last 1\n",
+    "stderr": ""
+  },
+  "screenshot": "build/m59/browser-dn-complete.jpg",
+  "timingScope": "Functional verification only; original preparation ran concurrently"
+}

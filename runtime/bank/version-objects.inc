@@ -138,7 +138,9 @@ version39_new_text:
     CALL sv32_view
     JP C,version39_object_failed
     INC HL
-    BIT 3,(HL)
+    INC HL
+    INC HL
+    BIT 2,(HL)
     JR Z,version39_new_hv
     LD HL,(VO39_ORIGINAL)
     LD DE,(VO39_ORIGINAL+2)
