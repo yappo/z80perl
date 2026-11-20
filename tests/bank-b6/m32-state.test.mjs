@@ -29,7 +29,22 @@ for(const [code,out] of [
 ])test('M39 widens the former M32 signed16 boundary: '+code,async()=>{
  const a=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:100_000_000});const r=run(a);assert.equal(r.status,'normal',r.stderr);assert.equal(r.stdout,out);assert.deepEqual(checkBankOwnership(a.memory,s,{machineRoots:true}).problems,[]);
 });
-for(const code of ['print chr(256);','print "\\x{100}";','print vec("A",0,32);','my $s="A";vec($s,-1,8)=2;','print sprintf("%f",1);','print sprintf(q{%2$d},1);','print pack("L",1);','print unpack("U","A");','print "1"&1;'])test('M32 rejects unsupported byte operation: '+code,async()=>{
+for(const [name,code] of [
+ ['wide-chr','print chr(256);'],
+ ['wide-escape','print "\\x{100}";'],
+ ['pack-long','print pack("L",1);'],
+ ['mixed-bit-and','print "1"&1;'],
+])test('M32 supported byte operation '+name,async()=>{
+ const ref=reference('supported-'+name,code);
+ assert.equal(ref.status,0,ref.stderr);
+ const session=await ExecutionSession.create(metadata,imageText,[source(code)]);
+ const result=run(session);
+ assert.equal(result.status,'normal',result.stderr);
+ assert.deepEqual([...session.machine.stdout],ref.stdoutBytes);
+ assert.equal(result.stderr,ref.stderr);
+ assert.deepEqual(checkBankOwnership(session.memory,s,{machineRoots:true}).problems,[]);
+});
+for(const code of ['print vec("A",0,32);','my $s="A";vec($s,-1,8)=2;','print sprintf("%f",1);','print sprintf(q{%2$d},1);','print unpack("U","A");'])test('M32 rejects unsupported byte operation: '+code,async()=>{
  const a=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:100_000_000});const r=run(a);assert.equal(r.status,'abnormal');assert.equal(r.stdout,'');assert.deepEqual(checkBankOwnership(a.memory,s,{machineRoots:true}).problems,[]);
 });
 test('M32 compiler scratch does not overlap names or parser frames',()=>{

@@ -23,7 +23,28 @@ function worker({manual=false}={}){
   new vm.Script(fs.readFileSync('build/web/worker.js','utf8')).runInContext(context);
   return {messages,send:data=>context.onmessage({data}),close:()=>{if(!manual)for(const t of timers)clearTimeout(t);timers.clear();},
     turn:()=>{const fn=timers.values().next().value;if(fn){timers.delete(fn);fn();}},
-    async wait(predicate){const start=performance.now();while(performance.now()-start<deadline){const found=messages.find(predicate);if(found)return found;const err=messages.find(m=>m.type==='error');if(err)throw Error(err.message);const terminal=messages.filter(m=>m.type==='snapshot').at(-1);if(['timeout','abnormal','fault'].includes(terminal?.result.status))throw Error('Worker terminated before the expected state: '+JSON.stringify({status:terminal.result.status,tstates:terminal.result.tstates,stderr:terminal.result.stderr}));await delay(10);}const last=messages.filter(m=>m.type==='snapshot').at(-1);throw Error('Worker test host deadline exceeded: '+JSON.stringify({deadline,status:last?.result.status,tstates:last?.result.tstates,pauseReason:last?.result.pauseReason}));}};
+    async wait(predicate){
+      let lastProgress=performance.now();
+      let observed;
+      while(true){
+        const found=messages.find(predicate);
+        if(found)return found;
+        const err=messages.find(m=>m.type==='error');
+        if(err)throw Error(err.message);
+        const latest=messages.findLast(m=>m.type==='snapshot');
+        const result=latest?.result;
+        if(['timeout','abnormal','fault'].includes(result?.status))
+          throw Error('Worker terminated before the expected state: '+JSON.stringify(result));
+        if(latest && (!observed || latest.job!==observed.job || result.tstates>observed.result.tstates)){
+          lastProgress=performance.now();
+          observed=latest;
+        }
+        if(performance.now()-lastProgress>=deadline)
+          throw Error('Worker made no progress: '+JSON.stringify({deadline,status:result?.status,tstates:result?.tstates}));
+        await delay(10);
+      }
+    }};
+
 }
 
 test('worker new, compile, boundary, save, restore and resume retain the shared machine state',async()=>{
@@ -33,7 +54,7 @@ test('worker new, compile, boundary, save, restore and resume retain the shared 
     // This test covers Worker state transitions, not the guest timeout limit.
     await w.send({type:'new',job:1,sources:[source('print "worker";')],ramPages:64,maxTstates:50_000_000,mode:'compile'});
     const compiled=await w.wait(m=>m.type==='snapshot'&&m.result.pauseReason==='compile');assert.equal(compiled.result.stdout,'');
-    console.log(JSON.stringify({workerStage:'compiled',tstates:compiled.result.tstates,wallMilliseconds:performance.now()-start,hostDeadline:deadline}));
+    console.log(JSON.stringify({workerStage:'compiled',tstates:compiled.result.tstates,wallMilliseconds:performance.now()-start,maxStallMilliseconds:deadline}));
     await w.send({type:'resume',job:1,mode:'boundary'});
     await w.wait(m=>m.type==='snapshot'&&m.result.pauseReason==='boundary');
     await w.send({type:'save',job:1});const saved=await w.wait(m=>m.type==='saved');
@@ -42,7 +63,7 @@ test('worker new, compile, boundary, save, restore and resume retain the shared 
     const restored=await w.wait(m=>m.type==='snapshot'&&m.job===2);assert.equal(restored.result.status,'paused');assert.equal(restored.result.stdout,'');
     await w.send({type:'resume',job:2,mode:'run'});const resumed=await w.wait(m=>m.type==='snapshot'&&m.job===2&&m.result.status==='normal');
     assert.deepEqual(resumed.result,original.result);assert.equal(resumed.result.stdout,'worker');
-    console.log(JSON.stringify({workerStage:'resumed',tstates:resumed.result.tstates,wallMilliseconds:performance.now()-start,hostDeadline:deadline}));
+    console.log(JSON.stringify({workerStage:'resumed',tstates:resumed.result.tstates,wallMilliseconds:performance.now()-start,maxStallMilliseconds:deadline}));
   }finally{w.close();}
 });
 

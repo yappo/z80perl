@@ -67,20 +67,31 @@ pos37_read:
     LD (PS37_TARGET+2),DE
     CALL sv32_view
     RET C
+    LD A,(HL)
     LD DE,3
     ADD HL,DE
     BIT 0,(HL)
-    LD BC,0
     JR Z,pos37_read_undef
+    ; Only a UTF-8 PV needs a byte-to-character conversion. Numeric and
+    ; undefined targets still own their match position on the original SV.
+    CP V32_PV
+    LD A,0
+    JR NZ,pos37_read_byte
+    LD A,(HL)
+    AND V51_UTF8
+pos37_read_byte:
     LD DE,25
     ADD HL,DE
     CALL named32_read_id
+    OR A
+    JR Z,pos37_read_number
     LD (U51_TARGET),HL
     LD (U51_TARGET+2),DE
     LD HL,(PS37_TARGET)
     LD DE,(PS37_TARGET+2)
     CALL unicode51_charpos
     RET C
+pos37_read_number:
     CALL n39_from_u32
     CALL n39_make
     RET C
@@ -139,7 +150,7 @@ pos37_write:
     LD DE,3
     ADD HL,DE
     LD A,(HL)
-    AND 2
+    AND 246
     LD (HL),A
     XOR A
     RET
@@ -158,12 +169,9 @@ pos37_write_defined:
     PUSH DE
     PUSH HL
     CALL unicode51_length
+    JR C,pos37_release_text_error
     LD (PS37_LENGTH),HL
     LD (PS37_LENGTH+2),DE
-    POP HL
-    POP DE
-    CALL sv32_release
-    RET C
     LD A,(PS39_NEGATIVE)
     OR A
     JR Z,pos37_positive
@@ -199,12 +207,18 @@ pos37_store:
     LD DE,U51_TARGET
     LD BC,4
     LDIR
-    LD HL,(PS37_TARGET)
-    LD DE,(PS37_TARGET+2)
+    POP HL
+    POP DE
+    PUSH DE
+    PUSH HL
     CALL unicode51_offset
-    RET C
+    JR C,pos37_release_text_error
     LD (PS37_NUMBER),HL
     LD (PS37_NUMBER+2),DE
+    POP HL
+    POP DE
+    CALL sv32_release
+    RET C
     LD HL,(PS37_TARGET)
     LD DE,(PS37_TARGET+2)
     CALL sv32_view
@@ -212,7 +226,7 @@ pos37_store:
     LD DE,3
     ADD HL,DE
     LD A,(HL)
-    AND 2
+    AND 246
     OR 1
     LD (HL),A
     LD DE,25
@@ -222,4 +236,11 @@ pos37_store:
     LD BC,4
     LDIR
     XOR A
+    RET
+pos37_release_text_error:
+    POP HL
+    POP DE
+    PUSH AF
+    CALL sv32_release
+    POP AF
     RET

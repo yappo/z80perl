@@ -631,7 +631,7 @@ universal39_version_compare:
 universal34_version_ok:
     LD HL,(UN34_VERSION)
     LD DE,(UN34_VERSION+2)
-    CALL sv32_clone
+    CALL version39_parse_spelling
     JP C,universal34_failed
     JP universal34_result
 universal34_no_version:

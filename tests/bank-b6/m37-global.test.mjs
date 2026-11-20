@@ -11,6 +11,9 @@ const cases=[
  ['pos-argument','sub f{$_[0]=2}my $s="abc";f(pos($s));print pos($s);'],
  ['pos-reference','my $s="abc";my $p=\\pos($s);$$p=2;print $$p,":",pos($s);'],
  ['pos-iv-update','my $n=12;pos($n)=1;$n++;print defined(pos($n))?1:0;'],
+ ['pos-numeric-bounds','my $n=123;pos($n)=-1;print pos($n),":";pos($n)=9;print pos($n),":",$n;'],
+ ['pos-v-string','package P;our $VERSION=v1.2.3;pos($VERSION)=1;print P->VERSION,":",pos($VERSION);pos($VERSION)=undef;print ":",P->VERSION;'],
+ ['match-v-string','package P;our $VERSION=v1.2.3;$VERSION =~ /()/g;print P->VERSION;$VERSION =~ /z/g;print ":",P->VERSION;'],
  ['pos-new-default','pos=0;print pos;'],
  ['global-new-default','print /()/g?1:0,":",pos;'],
 

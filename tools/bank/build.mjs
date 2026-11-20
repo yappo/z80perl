@@ -1,4 +1,11 @@
 import { build } from 'esbuild';
+import { checkReferencePerl } from '../m50/properties.mjs';
+try {
+  checkReferencePerl();
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 await build({ entryPoints: ['tools/bank/index.mjs'], bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile: 'build/bank/tools.mjs' });
 await build({ entryPoints: ['tools/shared/perl-computer.mjs'], bundle: true, platform: 'browser', format: 'esm', target: 'es2022', outfile: 'build/bank/browser-machine.mjs' });
 // Bison generation is a build-time operation; Perl parsing stays on the Z80.

@@ -6,9 +6,14 @@ import {checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
 
 test('M25 public object example',async()=>{
  const a=await ExecutionSession.create(metadata,imageText,[source(fs.readFileSync('examples/m25/objects.pl','utf8'))]);
+ a.start();
+ a.machine.advance(a.options.maxTstates, machine => machine.stdout.length > 0);
+ assert(a.machine.stdout.length > 0 && !a.machine.done);
+ // The lexical object is still alive while print is writing the first line.
+ assert(a.observe({maxRows:4096,maxSteps:65536,maxBytes:4*1024*1024}).values.some(v=>v.className==='Record'));
+ a.pause();
  const r=run(a);assert.equal(r.status,'normal');assert.equal(r.stdout,'Record:Z80:3\ncalled from:main\n');
  assert.deepEqual(checkBankOwnership(a.memory,s,{machineRoots:true}).problems,[]);
- assert(r.values.some(v=>v.className==='Record'));
 });
 
 test('M25 preserves objects, active methods and caller metadata across saved machine restoration',async()=>{

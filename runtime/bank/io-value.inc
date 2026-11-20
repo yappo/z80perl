@@ -6,7 +6,6 @@
 V32_IO EQU 24
 IO46_ID EQU 0xCF00
 IO46_BUF EQU 0xCF04
-IO46_PAGE EQU 0xCF08
 IO46_FUNCTION EQU 0xCF0A
 IO46_MODE EQU 0xCF0B
 IO46_POINTER EQU 0xCF0C
@@ -129,7 +128,7 @@ io46_operation:
     PUSH HL
     CALL mm_page_alloc
     JP C,io46_no_page
-    LD (IO46_PAGE),HL
+    LD (IO46_ACTIVE_PAGE),HL
     CALL mm_map5
     LD HL,(IO46_ID)
     LD DE,(IO46_ID+2)
@@ -193,8 +192,7 @@ io46_free_page:
     PUSH BC
     PUSH DE
     PUSH HL
-    LD HL,(IO46_PAGE)
-    CALL mm_page_free
+    CALL io46_release_page
     POP HL
     POP DE
     POP BC
@@ -218,6 +216,13 @@ io46_restore:
     POP IX
     EXX
     EX AF,AF'
+    RET
+io46_release_page:
+    LD HL,(IO46_ACTIVE_PAGE)
+    CALL mm_page_free
+    RET C
+    LD HL,0
+    LD (IO46_ACTIVE_PAGE),HL
     RET
 io46_state_pointer:
     LD HL,0

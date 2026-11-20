@@ -70,6 +70,8 @@ mm_init_upper_ok:
     LD (MM_VIRGIN_PAGE),HL
     LD HL,0xFFFF
     LD (MM_FREE_HEAD),HL
+    INC HL
+    LD (IO46_ACTIVE_PAGE),HL
     XOR A
     LD (0xE4B9),A
     LD (0xE4BA),A

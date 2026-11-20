@@ -131,7 +131,7 @@ file59_lookup:
     LD (IO46_SYSTEM),A
     CALL mm_page_alloc
     JR C,file59_no_page
-    LD (IO46_PAGE),HL
+    LD (IO46_ACTIVE_PAGE),HL
     CALL mm_map5
     CALL fs45_mount
     JR C,file59_lookup_done
@@ -149,8 +149,7 @@ file59_lookup_done:
     PUSH BC
     PUSH DE
     PUSH HL
-    LD HL,(IO46_PAGE)
-    CALL mm_page_free
+    CALL io46_release_page
     POP HL
     POP DE
     POP BC

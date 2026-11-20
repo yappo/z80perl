@@ -27,7 +27,7 @@ for(const [name,code,label]of [
  ['db-arguments','sub f {shift;package DB;my @c=caller;print join(":",@DB::args)}my $x=7;f($x,8);','CALLER42_DBARGS'],
  ['warning-conversion','BEGIN {${^WARNING_BITS}=pack("H*","0000000400000000000004");}my $x="bad";$SIG{__WARN__}=sub {$x=7};print $x+1;','WARNING42_SAVE'],
  ['fragment-require','BEGIN {eval {require "absent.pm"};print "ok";}','EXCEPTION32_MODULE_CATCH'],
- ['prototype-parse','sub f ($){print $_[0]}f(7);','SEMANTIC32_SCALAR_PROTOTYPE'],
+ ['prototype-parse','sub f ($){print $_[0]}f(7);','SEMANTIC32_51_PROTOTYPE'],
  ['prototype-call','sub f ($){print $_[0]}my @a=(1,2);f(@a);','PROTOTYPE42_ARGUMENTS'],
  ['quoted-element','my @a=(7);print qq{$a[0]};','QUOTE42_RESTORE'],
  ['quoted-nested-element','my %h=(x=>7);my @a=("x");print qq{$h{qq{$a[0]}}};','QUOTE42_PUSH'],

@@ -64,4 +64,13 @@ test('M36 AST respects sequence/alternative/quantifier precedence',()=>{
  const {nodes}=compile('ab|c+');const root=nodes[u32(nodes[0],4)];assert.equal(root[0],12);
  assert.equal(nodes[u32(root,4)][0],11);const repeat=nodes[u32(root,8)];assert.equal(repeat[0],13);assert.equal(u32(repeat,12),1);assert.equal(u32(repeat,16),0xffffffff);
 });
-for(const p of ['(?)','[[:digit:]]','\\x{100}','(',')','[abc','*x','a{4,2}','(?q:x)','\\p{L}','a{4294967296}'])test('M36 malformed/unsupported pattern '+p,()=>{assert.notEqual(compile(p).status,0);});
+for(const p of ['(?)','[[:digit:]]','(',')','[abc','*x','a{4,2}','(?q:x)','\\p{L}','a{4294967296}'])test('M36 malformed/unsupported pattern '+p,()=>{assert.notEqual(compile(p).status,0);});
+
+test('M36 parser retains the full Unicode escape in the literal node',()=>{
+ const {status,nodes}=compile('\\x{100}');
+ assert.equal(status,0);
+ const literal=nodes[u32(nodes[0],4)];
+ assert.equal(literal[0],20);
+ assert.equal(u32(literal,24),256);
+ assert.equal(u32(literal,28),0);
+});

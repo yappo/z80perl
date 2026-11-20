@@ -4,45 +4,24 @@ Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って�
 
 [開発全体の振り返りレポート](docs/development-retrospective.md)に、M0〜M53・B0〜B8で実施したこと、問題と解決の経緯、残る課題、全88コミットの索引をまとめました。
 
-M53まで実装し、原本のConfig::Tiny 2.30とClass::Accessor::Lite 0.08（C::A::L）を使って、日本語の設定ファイルを読み、変更し、保存して読み直す例を動かしました。現在のmainには[PR #4の追加高速化とレビュー修正](docs/development/m53-route-b-id-bank.md)を統合し、ABI63/image `6aa5f8e7`に対応しています。M53以降の各版で、全出力と結果ファイルのPerl 5.44.0との一致、保存復帰と読取り専用媒体の失敗を確認してきました。版ごとの検証範囲は[現行状態](docs/current-status.md)、[利用例](examples/m53/README.md)、[M53の開発記録と残る制約](docs/development/m53.md)を参照してください。
+M60まで実装しました。Z80上で原本の Config::Tiny 2.30 と Class::Accessor::Lite 0.08 を読み、日本語の設定ファイルを変更・保存し、読み直せます。点検後の修正版でも、出力と仮想ディスク上の全9ファイルがPerl 5.44.0と一致しました。[実行例](examples/m53/README.md)・[修正版の検証結果](docs/reviews/z80perl-2026-11-19/fixes.md)
 
-次の案は[M54〜M60の実装計画](docs/post-m53-implementation-plan.md)です。既存試験の不一致の解消、共通処理の高速化、Perl互換性、弱参照とI/O、Test::MoreとCPAN配布物の試験の順に進めることを提案しています。M54以降はまだ開始していません。
-
-[M53後の速度改善](docs/development/m53-optimization.md)と[追加改善](docs/development/m53-optimization-followup.md)では、名前・ハッシュ・メソッド検索、組込み関数の登録、配列アクセスとメモリ管理を改善しました。最初のM53版との比較で、`print "foo\n";`に必要なZ80の処理量は約71%減り、一般用途11入力の総量合計は51.60%、本文合計は17.40%減りました。原本モジュールの統合例は約20.7億から12.8億T-stateへ減っています。追加改善だけでは本文が増えた入力も2件あり、すべての入力が同じ割合で速くなる結果ではありません。少量RAMで終了時の回収を完了できない既存問題も記録しています。WebではM53時点の統合全体と、改善後の短いprintの正常終了を確認しています。各版で確認した範囲は記録で区別しています。
-
-[改善済み版からの追加短縮](docs/development/m53-further-optimization.md)では、短いバッファ転送、文字列のバイト列の再利用、メソッド名の生成、終了時の不要な準備を改善しました。直前の改善済み版と同じアプリ内ブラウザで交互に各3回測り、文字列printは中央値4.234→3.136秒、ハッシュの例は10.143→8.924秒でした。**「前回からさらに半分」という目標は未達です。** 一般11入力の全体処理量合計は11.21%減、本文合計は3.02%減で、本文が6.01%増えた入力もあります。原本統合・保存復帰・読取り専用の失敗も、この段階のimageで確認しています。
-
-[処理全般の追加点検](docs/development/m53-general-optimization.md)では、解析器・OP・変数・配列が共用する管理レコード取得と、通常の値の取得を短くしました。前段のf269d4d6から一般11入力の全体が追加で2.45%、本文が3.31%減り、変更後に追加したclosure・例外・Unicode・sortの4入力でも改善しました。原本統合は約12.28億から12.02億T-stateへ2.11%減。半減目標は未達で、低水準の既存試験で再現した不一致も記録しています。
-
-**M49でファイル処理の警告と寿命、原本Config::Tinyとの統合を検証しました。** ABI59です。[開発記録](docs/development/m49.md)に結果と処理量の比較、[互換性棚卸し](docs/m49-compatibility-inventory.md)に残る差を記載しています。当時のASCIIファイル統合と、M50以降の文字対応の結果を区別して記録しています。
-
-**M42の追加修正を実装・検証しました。** ABI54で、C::A::L・Carp・warnings・strictの無改変原本を含む統合入力が固定Perlと全文一致し、正常終了しました。[対応範囲](docs/m42-remaining-symbols.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。追加分はmainの`ba475e0`へコミット済みです。次の段階として[仮想ファイルI/Oの設計と試作](docs/m43-virtual-io-design.md)を行いました。[M43以降の計画案](docs/post-m42-implementation-plan.md)も参照してください。
-
-M44では、[仮想ストレージと実行用の標準入力](docs/development/m44.md)をCLI/Webへ接続しました。媒体の読み書きはZ80のIN/OUTで行い、媒体の内容も機械の保存・復帰に含めます。M45でZ80のファイル管理、M46でPerlの基本操作を接続しました。
-
-[M40後の点検と速度改善](docs/development/m40-optimization.md)では、解析・実行・メモリ管理・ホストの実行制御を調べ、重複処理を減らしています。一般用途5入力の全体処理量は合計0.46%減、解析は2.36%減です。宣言数やステップ操作による効果の違いと、次に改善すべきデータ構造も記録しています。この改善は`1ebf848`へコミット済みです。
-
-[数値処理の改善](docs/development/m39-optimization.md)では、演算・変換・値の再利用を見直し、用途別の処理量を比較しています。
-
-Webサンプル「warningsと警告制御」では、[warnings.pm原本と公開例](examples/m41/warnings.pl)を使い、警告の抑止・表示・FATALによる例外化を確認できます。原本の解析量に合わせ、このサンプルは実行上限を最低20億T-stateへ設定します。全警告の発生箇所に対応したわけではなく、未接続の例を[M41記録](docs/development/m41.md)に記載しています。
-
-Webサンプル「strictとコンパイル時の設定」では、[strict.pm原本と公開例](examples/m40/strict-hints.pl)をZ80で解析・実行できます。
-
-Webサンプル「64ビット数値とバージョン」で[M39の公開例](examples/m39/numbers-versions.pl)を試せます。64ビットIV/UV、小数、文字列の数値化をZ80命令で処理します。
-
-my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。互換性の確認対象は **Class::Accessor::Lite 0.08（C::A::L）**。M40で原本の読込みと引数なしimportが正常終了した。M42ではアクセサ生成・更新と失敗時の診断を含む統合入力が一致した。Test::Moreを使うCPAN配布試験全体は未実行である。M22では`(undef, my @properties)=@_`などのリスト構文、M23では名前空間とour、M24では文字列名へのCODE登録・更新とlocal、M25ではオブジェクト、[M26ではモジュール読込み](docs/m26-modules.md)を追加した。strictはM40、warningsの設定と代表的な警告はM41で接続した。Carp経由の原本診断はM42で確認した。警告発生箇所の網羅には不足が残る。
+M60では原本のTest::Moreを使い、2つの配布物に含まれる試験16ファイルを実行しました。Class::Accessor::Lite は4本すべて成功。Config::Tiny は通常試験5本が成功し、4本はファイルの実行権限を調べる `-x` で停止、作者向け3本は固定Perlと同じ理由でスキップしました。[現行の対応範囲](docs/current-status.md)・[M60の試験別結果](docs/development/results/m60/distributions-final.json)・[M55の速度比較](docs/development/m55.md)
 
 ## Web console で試す
 
-Node.js 22以降を想定（検証版25.5.0）、Python 3.9以降、GNU Bison **2.3** が必要。Bison の版を固定した理由は [D015](docs/design-decisions.md#d015m2-でも-bison-の圧縮解析表を-z80-から読む)。リポジトリルートで実行する。
+Node.js 22以降を想定（検証版25.5.0）、Python 3.9以降、GNU Bison **2.3**、Cコンパイラ、makeが必要。初回はPerl 5.44.0も手元で構築する。ビルド時にこのPerlからUnicode 17.0.0の文字特性を読み出し、Z80用のROM表を生成する。Bison の版を固定した理由は [D015](docs/design-decisions.md#d015m2-でも-bison-の圧縮解析表を-z80-から読む)。リポジトリルートで実行する。
 
 ```sh
 git submodule update --init --recursive
 npm ci
+python3 tools/m0/build_reference.py
 npm start
 ```
 
 [http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。複数の名前付きソース、stdout/stderr、単位ごとのOP tree、CPU/物理メモリ、管理ID、値と呼出し/反復の状態を観測できる。サンプルの「正規表現と捕捉」では[M36の実行例](examples/m36/regular-expressions.pl)を試せる。「AUTOLOADとDESTROY」では[M35の実行例](examples/m35/autoload-destroy.pl)を試せる。「継承と共通メソッド」では[M34の実行例](examples/m34/inheritance.pl)を試せる。「シンボル表と関数への転送」では[M33の実行例](examples/m33/symbols-forwarding.pl)を試せる。「ビット演算とバイト列」では[M32の実行例](examples/m32/bytes.pl)を試せる。「for・do・スライス・範囲・繰り返し」では[M31の実行例](examples/m31/basic-syntax.pl)を試せる。「呼出元と診断フック」では[M30の実行例](examples/m30/diagnostics.pl)を試せる。ほかにclosureやmap/grep/sort、[レコード加工例](examples/m21/records.pl)、[リスト代入の例](examples/m22/lists.pl)、[packageとourの例](examples/m23/packages.pl)、[例外を捕捉して継続する例](examples/m28/exceptions.pl)、[初期化から終了までの例](examples/m29/phases.pl)を選べる。
+
+サンプルを選ぶと、編集中のソース一覧・仮想媒体・標準入力が、その例の内容に入れ替わる。RAMや実行上限を自動で引き上げる例から通常の例へ戻ると、手入力した値に戻る。
 
 既定RAMは256ページ（1 MiB）、実行上限は10億T-state。長い反復やsortには上限を増やす。「解析まで」「次のOP」「1 T-state」で止めて観測できる。表示は量を制限した部分結果であり、途中状態と完全な所有権検査を区別する。
 
@@ -77,24 +56,49 @@ Webの「モジュールからアクセサを生成」は、2クラスから自�
 
 ## 試験と記録
 
-比較用Perlは **5.44.0** 固定。参照版の構築にはCコンパイラとmakeも必要。
+初回は上のWebコンソールの手順で固定Perlと依存パッケージを準備する。用途に応じて次のコマンドを選べる。
 
-```sh
-python3 tools/m0/build_reference.py
-npm test
-# 標準CLI/Web接続の試験
-npm run test:bank-b6
-```
+| コマンド | 検証する内容 |
+|---|---|
+| `npm test` | 現行版の短い動作確認。ソース解析、OP単位の実行、停止と再開、メモリからのレコード取得 |
+| `npm run test:dependencies` | サブモジュールのCPUとアセンブラ |
+| `npm run test:web` | Webコンソールと共有実行環境。過去の各段階の言語・保存復帰の試験も含む |
+| `npm run test:current:integration` | 原本モジュールでの日本語設定の処理、全ファイルの照合、保存・復帰、書込み禁止媒体 |
+| `npm run test:legacy` | 旧入口を含む回帰試験 |
 
-`npm test`はCPU/ASM、移行前の比較用回帰、バンク装置・管理値・ソース解析・実行・標準入口を検証する。最新の結果は[現行状態](docs/current-status.md)。B4/B5以前の保存成果は書き換えず、各段階の記録とGit履歴から参照する。旧ABI21用のM20/M21コマンドは移行比較の試験道具であり、標準実行入口ではない。
-
-260個の`END`を登録・実行・解放する容量試験は、過去の測定で約13分かかったため、通常の`npm test`・`test:bank`・`test:bank-b5`から分離している。登録処理・メモリ確保・所有権を変更した場合や、容量の受け入れ確認時に、次の専用コマンドで実行する。短い入力での実行順序、`END`内の`die`、解放・確保失敗の検証は通常の試験に残す。
+260個の`END`を登録・実行・解放する容量試験は、過去の測定で約13分かかったため、通常の`npm test`・`test:bank`・`test:bank-b5`から分離している。登録処理・メモリ確保・所有権を変更した場合や、容量の受け入れ確認時に、次の専用コマンドで実行する。終了時の処理と解放は `npm run test:current:shutdown` で、短い `END` の順序や例外は `npm run test:bank-b5` でも確認できる。
 
 ```sh
 npm run test:capacity:m29
 # M31の長い定数列と260 ENDをまとめて確認する場合
 npm run test:capacity:m31
 ```
+
+## これまでの開発
+
+[M53後の速度改善](docs/development/m53-optimization.md)と[追加改善](docs/development/m53-optimization-followup.md)では、名前・ハッシュ・メソッド検索、組込み関数の登録、配列アクセスとメモリ管理を改善しました。最初のM53版との比較で、`print "foo\n";`に必要なZ80の処理量は約71%減り、一般用途11入力の総量合計は51.60%、本文合計は17.40%減りました。原本モジュールの統合例は約20.7億から12.8億T-stateへ減っています。追加改善だけでは本文が増えた入力も2件あり、すべての入力が同じ割合で速くなる結果ではありません。少量RAMで終了時の回収を完了できない既存問題も記録しています。WebではM53時点の統合全体と、改善後の短いprintの正常終了を確認しています。各版で確認した範囲は記録で区別しています。
+
+[改善済み版からの追加短縮](docs/development/m53-further-optimization.md)では、短いバッファ転送、文字列のバイト列の再利用、メソッド名の生成、終了時の不要な準備を改善しました。直前の改善済み版と同じアプリ内ブラウザで交互に各3回測り、文字列printは中央値4.234→3.136秒、ハッシュの例は10.143→8.924秒でした。**「前回からさらに半分」という目標は未達です。** 一般11入力の全体処理量合計は11.21%減、本文合計は3.02%減で、本文が6.01%増えた入力もあります。原本統合・保存復帰・読取り専用の失敗も、この段階のimageで確認しています。
+
+[処理全般の追加点検](docs/development/m53-general-optimization.md)では、解析器・OP・変数・配列が共用する管理レコード取得と、通常の値の取得を短くしました。前段のf269d4d6から一般11入力の全体が追加で2.45%、本文が3.31%減り、変更後に追加したclosure・例外・Unicode・sortの4入力でも改善しました。原本統合は約12.28億から12.02億T-stateへ2.11%減。半減目標は未達で、低水準の既存試験で再現した不一致も記録しています。
+
+**M49でファイル処理の警告と寿命、原本Config::Tinyとの統合を検証しました。** ABI59です。[開発記録](docs/development/m49.md)に結果と処理量の比較、[互換性棚卸し](docs/m49-compatibility-inventory.md)に残る差を記載しています。当時のASCIIファイル統合と、M50以降の文字対応の結果を区別して記録しています。
+
+**M42の追加修正を実装・検証しました。** ABI54で、C::A::L・Carp・warnings・strictの無改変原本を含む統合入力が固定Perlと全文一致し、正常終了しました。[対応範囲](docs/m42-remaining-symbols.md)、[開発記録](docs/development/m42.md)、[現行仕様](docs/current-status.md)を参照してください。追加分はmainの`ba475e0`へコミット済みです。次の段階として[仮想ファイルI/Oの設計と試作](docs/m43-virtual-io-design.md)を行いました。[M43以降の計画案](docs/post-m42-implementation-plan.md)も参照してください。
+
+M44では、[仮想ストレージと実行用の標準入力](docs/development/m44.md)をCLI/Webへ接続しました。媒体の読み書きはZ80のIN/OUTで行い、媒体の内容も機械の保存・復帰に含めます。M45でZ80のファイル管理、M46でPerlの基本操作を接続しました。
+
+[M40後の点検と速度改善](docs/development/m40-optimization.md)では、解析・実行・メモリ管理・ホストの実行制御を調べ、重複処理を減らしています。一般用途5入力の全体処理量は合計0.46%減、解析は2.36%減です。宣言数やステップ操作による効果の違いと、次に改善すべきデータ構造も記録しています。この改善は`1ebf848`へコミット済みです。
+
+[数値処理の改善](docs/development/m39-optimization.md)では、演算・変換・値の再利用を見直し、用途別の処理量を比較しています。
+
+Webサンプル「warningsと警告制御」では、[warnings.pm原本と公開例](examples/m41/warnings.pl)を使い、警告の抑止・表示・FATALによる例外化を確認できます。原本の解析量に合わせ、このサンプルは実行上限を最低20億T-stateへ設定します。全警告の発生箇所に対応したわけではなく、未接続の例を[M41記録](docs/development/m41.md)に記載しています。
+
+Webサンプル「strictとコンパイル時の設定」では、[strict.pm原本と公開例](examples/m40/strict-hints.pl)をZ80で解析・実行できます。
+
+Webサンプル「64ビット数値とバージョン」で[M39の公開例](examples/m39/numbers-versions.pl)を試せます。64ビットIV/UV、小数、文字列の数値化をZ80命令で処理します。
+
+my・制御構文・scalar・配列・ハッシュ・参照・sub/closure・引数と文脈・文字列関数・map/grep/sort・定数畳み込みをZ80で処理する。互換性の確認対象は **Class::Accessor::Lite 0.08（C::A::L）**。M40で原本の読込みと引数なしimportが正常終了した。M42ではアクセサ生成・更新と失敗時の診断を含む統合入力が一致した。M60で原本のTest::Moreを使い、C::A::Lの配布試験26項目が成功した。M22では`(undef, my @properties)=@_`などのリスト構文、M23では名前空間とour、M24では文字列名へのCODE登録・更新とlocal、M25ではオブジェクト、[M26ではモジュール読込み](docs/m26-modules.md)を追加した。strictはM40、warningsの設定と代表的な警告はM41で接続した。Carp経由の原本診断はM42で確認した。警告発生箇所の網羅には不足が残る。
 
 ## 発表に使う開発記録
 

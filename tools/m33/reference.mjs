@@ -101,6 +101,7 @@ cases.push(
 
 cases.push(
  ['glob-warning-alias','sub f(){1}*g=*f;*g=sub{2};my $r=\\&f;print $r->();'],
+ ['glob-warning-hook-dies','sub f(){1}$SIG{__WARN__}=sub{die "hook\n"};eval{*f=sub{2}};print $@;'],
  ['glob-warning-nested-hook','sub f(){1}sub g(){2}$SIG{__WARN__}=sub{print "W:",$_[0];*g=sub{3};};*f=sub{4};'],
  ['glob-warning-local','sub f(){1}{local *f=sub{2};my $r=\\&f;print $r->()}'],
 );

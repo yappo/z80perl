@@ -459,16 +459,16 @@ run32_handlers:
     DW run42_gate_rand,run42_gate_srand
     DW run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file,run46_gate_file
     DW run47_gate_readline,run47_gate_select
-    DW run58_gate_fileno,run46_gate_file,run59_gate_label,run59_gate_goto_label
+    DW run58_gate_fileno,run46_gate_file,run59_gate_label,run59_unsupported
     DW run59_gate_tie,run59_gate_tied,run59_gate_untie
     DW run59_gate_chomp
     DW run59_gate_undef_code,run59_gate_time,run59_gate_sleep
-    DW run59_gate_uc,run59_gate_reverse,run59_gate_exit,run59_gate_alarm,run59_gate_uc
+    DW run59_gate_uc,run59_gate_reverse,run59_gate_exit,run59_unsupported,run59_gate_uc
     DW run59_gate_chomp
-    DW run59_gate_xor,run59_gate_alarm,run59_gate_uc,run59_gate_uc
+    DW run59_gate_xor,run59_unsupported,run59_gate_uc,run59_gate_uc
 run59_gate_xor:
     JP xor59_run
-run59_gate_alarm:
+run59_unsupported:
     LD A,MM_E_UNSUPPORTED
     SCF
     RET
@@ -488,8 +488,6 @@ run59_gate_untie:
     JP run59_untie
 run59_gate_label:
     JP label59_run
-run59_gate_goto_label:
-    JP run32_unported
 run58_gate_fileno:
     JP io58_fileno
 run42_gate_rand:

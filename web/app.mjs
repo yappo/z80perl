@@ -1,3 +1,4 @@
+import {loadSample} from './samples.mjs';
 import {sourceLocation} from './source-location.mjs';
 const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s??'—';
 const number=n=>Number.isFinite(n)?n.toLocaleString():'—',hex=(n,width=4)=>Number.isInteger(n)?'0x'+n.toString(16).toUpperCase().padStart(width,'0'):'—';
@@ -72,11 +73,28 @@ function sourceEditor(generated=null){
 function sourceInfo(){text('source-size',`${generatedSource?(generatedSource.origin==='file'?'仮想ファイル':'生成ソース')+'（読取り専用）'+(generatedSource.truncated?'・表示は先頭64 KiBまで':'')+' · ':''}${number(generatedSource?.length??sources[selected].bytes.length)} bytes · 全 ${number(sources.reduce((n,s)=>n+s.bytes.length,0))} bytes / ${sources.length} 入力`);gutter();controls();}
 function invalidate(){followCurrentOp=false;lastFollowedOp=null;lastFollowedSource=null;result=null;status='ready';selectedOp=null;view={};clearError();render();}
 for(const id of ['storage-file','stdin-file'])$(id).addEventListener('change',async()=>{
-  const file=$(id).files[0];if(!file)return;
-  try{const bytes=new Uint8Array(await file.arrayBuffer());if(id==='storage-file')storageBytes=bytes;else stdinBytes=bytes;invalidate();}catch(error){showError(error.message);}$(id).value='';
+  const input = $(id), file = input.files[0];
+  if (!file) return;
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (input.files[0] !== file) return;
+    if (id === 'storage-file') storageBytes = bytes;
+    else stdinBytes = bytes;
+    invalidate();
+  } catch (error) {
+    if (input.files[0] === file) showError(error.message);
+  } finally {
+    if (input.files[0] === file) input.value = '';
+  }
 });
 $('storage-readonly').addEventListener('change',invalidate);
-$('devices-clear').addEventListener('click',()=>{storageBytes=new Uint8Array();stdinBytes=new Uint8Array();$('storage-readonly').checked=false;invalidate();});
+$('devices-clear').addEventListener('click',()=>{
+  $('storage-file').value = $('stdin-file').value = '';
+  storageBytes = new Uint8Array();
+  stdinBytes = new Uint8Array();
+  $('storage-readonly').checked = false;
+  invalidate();
+});
 $('storage-export').addEventListener('click',()=>post('storage-export'));
 $('source').addEventListener('input',()=>{sources[selected].bytes=encoder.encode($('source').value);invalidate();sourceInfo();});
 $('source').addEventListener('scroll',gutter);
@@ -85,17 +103,38 @@ $('source-name').addEventListener('input',()=>{sources[selected].name=$('source-
 $('source-select').addEventListener('change',()=>{if($('source-select').value==='generated')return;selected=Number($('source-select').value);sourceEditor();});
 $('source-add').addEventListener('click',()=>{sources.push({name:`source-${sources.length+1}.pl`,bytes:new Uint8Array()});selected=sources.length-1;invalidate();sourceEditor();});
 $('source-remove').addEventListener('click',()=>{if(sources.length<2)return;sources.splice(selected,1);selected=Math.min(selected,sources.length-1);invalidate();sourceEditor();});
-$('source-files').addEventListener('change',async()=>{try{const list=await Promise.all([...$('source-files').files].map(async f=>({name:f.name,bytes:new Uint8Array(await f.arrayBuffer())})));sources.push(...list);selected=sources.length-1;invalidate();sourceEditor();$('source-files').value='';}catch(e){showError(e.message);}});
-$('sample').addEventListener('change',()=>{
-  if($('sample').value==='configModules'){
-    sources=[{name:'settings.pl',bytes:encoder.encode(metadata.configExample.text)}];selected=0;
-    storageBytes=Uint8Array.from(atob(metadata.configExample.storage),c=>c.charCodeAt(0));stdinBytes=new Uint8Array();
-    $('storage-readonly').checked=false;$('ram-pages').value=Math.max(Number($('ram-pages').value),512);
-    $('max-tstates').value=Math.max(Number($('max-tstates').value),5_000_000_000);
-    invalidate();sourceEditor();return;
-  }
-if($('sample').value==='fileModules'){sources=[{name:'file-modules.pl',bytes:encoder.encode(metadata.fileModuleExample.text)}];selected=0;storageBytes=Uint8Array.from(atob(metadata.fileModuleExample.storage),c=>c.charCodeAt(0));stdinBytes=new Uint8Array();$('storage-readonly').checked=false;invalidate();sourceEditor();return;}if($('sample').value==='records'){sources=[{name:'records.pl',bytes:encoder.encode(metadata.recordIoExample.text)}];selected=0;storageBytes=Uint8Array.from(atob(metadata.recordIoExample.storage),c=>c.charCodeAt(0));stdinBytes=Uint8Array.from(atob(metadata.recordIoExample.stdin),c=>c.charCodeAt(0));$('storage-readonly').checked=false;invalidate();sourceEditor();return;}if($('sample').value==='files'){sources=[{name:'files.pl',bytes:encoder.encode(metadata.fileIoExample.text)}];selected=0;storageBytes=Uint8Array.from(atob(metadata.fileIoExample.storage),c=>c.charCodeAt(0));$('storage-readonly').checked=false;invalidate();sourceEditor();return;}if(['modules','accessors','strict','warnings','unicode'].includes($('sample').value)){sources=metadata[{unicode:'unicodeExample',accessors:'accessorExample',modules:'moduleExample',strict:'strictExample',warnings:'warningsExample'}[$('sample').value]].map(s=>({name:s.name,kind:s.kind,bytes:encoder.encode(s.text)}));selected=0;if($('sample').value==='warnings')$('max-tstates').value=Math.max(Number($('max-tstates').value),2_000_000_000);invalidate();sourceEditor();return;}sources[selected].bytes=encoder.encode(samples[$('sample').value]);invalidate();sourceEditor();});
-for(const id of ['ram-pages','max-tstates'])$(id).addEventListener('change',invalidate);
+$('source-files').addEventListener('change', async () => {
+  const input = $('source-files');
+  const files = [...input.files];
+  if (!files.length) return;
+  try {
+    const list = await Promise.all(files.map(async f => ({name: f.name, bytes: new Uint8Array(await f.arrayBuffer())})));
+    if (input.files[0] !== files[0]) return;
+    sources.push(...list);
+    selected = sources.length - 1;
+    input.value = '';
+    invalidate();
+    sourceEditor();
+  } catch (e) { if (input.files[0] === files[0]) showError(e.message); }
+});
+// Remember the user's settings separately from a sample's automatic increases.
+let requestedRamPages = $('ram-pages').value;
+let requestedTstates = $('max-tstates').value;
+$('sample').addEventListener('change', () => {
+  const sample = loadSample($('sample').value, metadata, samples);
+  sources = sample.sources;
+  selected = 0;
+  storageBytes = sample.storageBytes;
+  stdinBytes = sample.stdinBytes;
+  for (const id of ['source-files', 'storage-file', 'stdin-file']) $(id).value = '';
+  $('storage-readonly').checked = false;
+  $('ram-pages').value = sample.minRamPages ? Math.max(Number(requestedRamPages), sample.minRamPages) : requestedRamPages;
+  $('max-tstates').value = sample.minTstates ? Math.max(Number(requestedTstates), sample.minTstates) : requestedTstates;
+  invalidate();
+  sourceEditor();
+});
+$('ram-pages').addEventListener('input', () => { requestedRamPages = $('ram-pages').value; invalidate(); });
+$('max-tstates').addEventListener('input', () => { requestedTstates = $('max-tstates').value; invalidate(); });
 function execute(mode){
   clearError();followCurrentOp=mode==='op';lastFollowedOp=null;
   if(followCurrentOp){view.unitId=null;view.followOp=true;selectedOp=null;$('unit-select').value='';}else view.followOp=false;
@@ -190,7 +229,7 @@ worker.onmessage=({data})=>{
     for(const [key,name] of [['configModules','原本モジュールで日本語の設定ファイルを処理'],['unicode','Unicodeの文字操作'],['fileModules','仮想ファイルからモジュールを読み、複数ファイルを処理'],['records','標準入力から行を読み、ファイルへ保存'],['files','バイナリファイルの読み書き（空の媒体を用意）'],['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ'],['packages','package と our'],['symbols','CODE登録とlocal'],['objects','オブジェクトとメソッド'],['modules','複数モジュールとimport'],['accessors','モジュールからアクセサを生成'],['exceptions','例外を捕捉して継続'],['phases','初期化から終了まで'],['diagnostics','呼出元と診断フック'],['basicSyntax','for・do・スライス・範囲・繰り返し'],['bytes','ビット演算とバイト列'],['symbolForwarding','シンボル表と関数への転送'],['inheritance','継承と共通メソッド'],['autoloadDestroy','AUTOLOADとDESTROY'],['regex','正規表現と捕捉'],['stringMatching','置換・分割・連続照合'],['dynamicCode','文字列evalと動的コード'],['numbers','64ビット数値とバージョン'],['strict','strictとコンパイル時の設定'],['warnings','warningsと警告制御'],['runtime','参照・乱数・エラー状態・引数表示']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
   if(data.job!==job)return;
   if(data.type==='snapshot'){result=data.result;status=result.status;render();}
-  else if(data.type==='restored'){sources=data.sources;storageBytes=data.storageBytes;stdinBytes=data.stdinBytes;$('storage-readonly').checked=data.storageReadOnly;selected=0;$('ram-pages').value=data.ramPages;$('max-tstates').value=data.maxTstates;sourceEditor();}
+  else if(data.type==='restored'){sources=data.sources;storageBytes=data.storageBytes;stdinBytes=data.stdinBytes;$('storage-readonly').checked=data.storageReadOnly;selected=0;requestedRamPages=$('ram-pages').value=data.ramPages;requestedTstates=$('max-tstates').value=data.maxTstates;sourceEditor();}
   else if(data.type==='storage-exported'){const url=URL.createObjectURL(new Blob([data.bytes],{type:'application/octet-stream'}));const a=el('a');a.href=url;a.download='z80perl-storage.bin';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   else if(data.type==='saved')showRecord('z80perl-machine.json',data.saved,'機械状態 · 再開可能なJSON','CPU・物理メモリ・選択レジスタ・入力と出力を含みます。同じimageで「機械を復帰」から読み込めます。');
   else if(data.type==='error'){status=data.status;showError(data.message);controls();}

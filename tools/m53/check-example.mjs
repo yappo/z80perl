@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
+import {compareMediaFiles} from './compare-files.mjs';
 import {spawnSync} from 'node:child_process';
 import {ExecutionSession} from '../../build/bank/tools.mjs';
 import {formatMedia,inspectMedia} from '../m45/media.mjs';
@@ -46,10 +46,10 @@ try{
   if(a.status==='running'&&!saved&&a.machine.stdout.length){a.pause();a.start('boundary');while(a.status==='running')a.advance();saved=await a.save();fs.writeFileSync(out+'/after-first-output.snapshot.json',saved);a.start();}
  }
  const r=a.observe(),actualFiles=inspectMedia(a.machine.storage.bytes).files;
- const compareFiles=actualFiles.map(f=>({name:f.name,equal:Buffer.from(f.bytes).equals(fs.readFileSync(path.join(dir,f.name))),bytes:f.bytes.length,sha256:createHash('sha256').update(f.bytes).digest('hex')}));
+ const compareFiles=compareMediaFiles(dir,'settings.pl',actualFiles);
  const report={image:metadata.imageSha256,abi:metadata.abi,ramPages:512,tstates:r.tstates,status:r.status,exitCode:r.exitCode,stdout:r.stdout,stderr:r.stderr,reference:{status:p.status,stdout:p.stdout.toString(),stderr:p.stderr.toString()},files:compareFiles,ownership:checkBankOwnership(a.memory,a.image.kernel.symbols,{machineRoots:true}).problems,phases:r.phases};
  fs.writeFileSync(out+'/integration.json',JSON.stringify(report,null,2)+'\n');
- assert.equal(r.exitCode,0,r.stderr);assert.deepEqual(Buffer.from(a.machine.stdout),p.stdout);assert.deepEqual(Buffer.from(a.machine.stderr),p.stderr);assert(compareFiles.every(f=>f.equal));assert.deepEqual(report.ownership,[]);assert(saved);
+ assert.equal(r.exitCode,0,r.stderr);assert.deepEqual(Buffer.from(a.machine.stdout),p.stdout);assert.deepEqual(Buffer.from(a.machine.stderr),p.stderr);assert.deepEqual(compareFiles.filter(f=>!f.equal),[]);assert.deepEqual(report.ownership,[]);assert(saved);
  process.stderr.write('Original-module comparison passed at '+r.tstates+' T-state; checking restore\n');
  fs.writeFileSync(out+'/result.ini',Buffer.from(actualFiles.find(f=>f.name==='result.ini').bytes));
  const b=await ExecutionSession.restore(metadata,imageText,saved);b.start();while(b.status==='running')b.advance();const q=b.observe();

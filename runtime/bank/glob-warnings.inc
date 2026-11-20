@@ -1,7 +1,7 @@
 ; STORE warnings inspect its existing value-stack operands. A user warning
 ; hook suspends before installation; the operands remain owned by that stack.
-; Stage/flags are copied into the managed hook frame, so nested hooks and
-; saved-machine continuation do not rely on a pending Z80 CALL.
+; A nonfatal redefinition hook owns the two original CVs until its
+; subsequent prototype check, even if the hook replaces a CODE slot.
 GW32_OP EQU 0xCFA0
 GW32_STAGE EQU 0xCFA4
 GW32_OLD_FLAGS EQU 0xCFA5
@@ -74,7 +74,7 @@ globwarn32_target:
     JP NZ,globwarn32_done
     LD A,(GW32_STAGE)
     OR A
-    JP NZ,globwarn32_prototype
+    JP NZ,globwarn32_resumed_store
     LD HL,(GW32_SOURCE)
     LD DE,(GW32_SOURCE+2)
     CALL globwarn32_cv
@@ -214,6 +214,52 @@ globwarn32_done:
     LD (GW32_OP+2),HL
     XOR A
     RET
+
+; On returning from the first warning, the hook frame has transferred its
+; pair to HK32_VALUE. Keep both CVs live until the prototype check finishes.
+; Scheduling a second callback can reuse every run-loop temporary.
+globwarn32_resumed_store:
+    LD A,(GW32_LOCAL)
+    OR A
+    JR NZ,globwarn32_done
+    LD A,(GW32_STAGE)
+    CP 2
+    JR Z,globwarn32_done
+    LD HL,0
+    CALL globwarn32_saved_cv
+    RET C
+    LD (GW32_OLD_CV),HL
+    LD (GW32_OLD_CV+2),DE
+    LD HL,1
+    CALL globwarn32_saved_cv
+    RET C
+    LD (GW32_NEW_CV),HL
+    LD (GW32_NEW_CV+2),DE
+    LD HL,(HK32_VALUE)
+    LD DE,(HK32_VALUE+2)
+    PUSH DE
+    PUSH HL
+    LD HL,0
+    LD (HK32_VALUE),HL
+    LD (HK32_VALUE+2),HL
+    CALL globwarn32_prototype
+    POP HL
+    POP DE
+    PUSH AF
+    CALL sv32_release
+    JR C,globwarn32_release_failed
+    POP AF
+    RET
+globwarn32_release_failed:
+    POP BC
+    RET
+globwarn32_saved_cv:
+    LD (A32_INDEX),HL
+    LD HL,0
+    LD (A32_INDEX+2),HL
+    LD HL,(HK32_VALUE)
+    LD DE,(HK32_VALUE+2)
+    JP av32_get
 ; Borrowed RV -> CV, A=1 if callable, zero for other values.
 globwarn32_cv:
     CALL sv32_view
@@ -468,7 +514,33 @@ globwarn42_freed_array:
 globwarn42_freed_text:
     DB 'Attempt to set length of freed array',0
 globwarn41_hook_started:
-    ; The hook frame retains the continuation, not a raw CPU return address.
+    ; For warn (not a fatal diagnostic) the handler already has a copy of
+    ; its message. Use that frame owner's slot for the remaining operands.
+    LD A,(HK32_KIND)
+    CP 1
+    JR NZ,globwarn32_save_frame
+    LD A,(GW32_LOCAL)
+    OR A
+    JR NZ,globwarn32_save_frame
+    LD A,(GW32_STAGE)
+    CP 1
+    JR Z,globwarn32_save_cvs
+    CP 3
+    JR NZ,globwarn32_save_frame
+globwarn32_save_cvs:
+    CALL av32_new
+    RET C
+    LD (HK32_VALUE),HL
+    LD (HK32_VALUE+2),DE
+    LD HL,GW32_OLD_CV
+    LD BC,0
+    CALL globwarn32_save_cv
+    RET C
+    LD HL,GW32_NEW_CV
+    LD BC,1
+    CALL globwarn32_save_cv
+    RET C
+globwarn32_save_frame:
     LD HL,(HK32_FRAMES)
     LD DE,(HK32_FRAMES+2)
     CALL vec_length
@@ -495,6 +567,36 @@ globwarn32_hook_last:
     LD (VC_ITEM+13),A
     LD A,(GW32_LOCAL)
     LD (VC_ITEM+14),A
+    LD HL,(HK32_VALUE)
+    LD DE,(HK32_VALUE+2)
+    LD A,H
+    OR L
+    OR D
+    OR E
+    JR Z,globwarn32_write_frame
+    LD A,1
+    LD (VC_ITEM+15),A
+    LD HL,(VC_ITEM)
+    LD DE,(VC_ITEM+2)
+    PUSH DE
+    PUSH HL
+    LD HL,HK32_VALUE
+    LD DE,VC_ITEM
+    LD BC,4
+    LDIR
+    CALL globwarn32_write_frame
+    POP HL
+    POP DE
+    RET C
+    LD BC,0
+    LD (HK32_VALUE),BC
+    LD (HK32_VALUE+2),BC
+    CALL sv32_release
+    RET C
+    LD A,1
+    OR A
+    RET
+globwarn32_write_frame:
     LD HL,(HK32_FRAMES)
     LD DE,(HK32_FRAMES+2)
     CALL vec_write
@@ -502,6 +604,16 @@ globwarn32_hook_last:
     LD A,1
     OR A
     RET
+globwarn32_save_cv:
+    LD (A32_INDEX),BC
+    LD BC,0
+    LD (A32_INDEX+2),BC
+    LD DE,A32_VALUE
+    LD BC,4
+    LDIR
+    LD HL,(HK32_VALUE)
+    LD DE,(HK32_VALUE+2)
+    JP av32_set
 globwarn32_text:
     LD A,(HL)
     OR A
@@ -537,6 +649,9 @@ globwarn32_hook_resume:
     LD (GW32_NEW_FLAGS),A
     LD A,(HK32_ROW+14)
     LD (GW32_LOCAL),A
+    LD A,(HK32_ROW+15)
+    OR A
+    RET NZ
     LD HL,HK32_VALUE
     CALL sv32_clear_owner
     RET C

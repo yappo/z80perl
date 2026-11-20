@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {compareMediaFiles} from './compare-files.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -38,7 +39,8 @@ for(const c of cases.filter(c=>!process.env.M53_MEASURE_CASES||new RegExp(proces
   const ref=spawnSync(path.resolve('build/m0/reference/perl-5.44.0/perl'),['-Ilib','case.pl'],{cwd:dir,input:c.stdin});assert.equal(ref.status,0,String(ref.stderr));
   const a=await ExecutionSession.create(metadata,imageText,[{name:'case.pl',bytes:Buffer.from(c.code)}],{storageBytes:formatMedia(c.files??[],{bytes:32768}),stdinBytes:c.stdin??new Uint8Array(),maxTstates:800000000});
   const started=performance.now();a.start();while(a.status==='running')a.advance();const wallMs=performance.now()-started;const r=a.observe();assert.equal(r.exitCode,0,r.stderr);assert.equal(r.stdout,String(ref.stdout));assert.equal(r.stderr,String(ref.stderr));
-  for(const f of inspectMedia(a.machine.storage.bytes).files)assert.deepEqual(Buffer.from(f.bytes),fs.readFileSync(path.join(dir,f.name)));
+  const compared=compareMediaFiles(dir,'case.pl',inspectMedia(a.machine.storage.bytes).files);
+  assert.deepEqual(compared.filter(file=>!file.equal),[]);
   // These inputs load modules during use, and do not compile new code in
   // their main body. The final phase 2 is therefore the outer compilation.
   // Time before it includes BEGIN/use execution, not just parser work.

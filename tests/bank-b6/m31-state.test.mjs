@@ -6,7 +6,8 @@ import {reference} from '../../tools/m31/reference.mjs';
 const cases=[
  ['do','my @a=do{print "ready";(1..20)};print @a;',104,()=>true],
  ['slice','my @a=(1..6);print @a[4,2,1];',107,m=>readU32(m.memory.peekCpu(s.X32_SLICE_INDEX,4))===1],
- ['repeat','print "abcd" x 4;',111,m=>readU32(Uint8Array.from([...m.memory.peekCpu(s.X32_REPEAT_LEFT,2),0,0]))===2],
+ // REPEAT doubles the initialized prefix. Pause with half of the 16 bytes copied.
+ ['repeat','print "abcd" x 4;',111,m=>readU32(m.memory.peekCpu(s.X32_JOIN_OFFSET,4))===8&&readU32(m.memory.peekCpu(s.X32_REPEAT_LEFT,4))===8],
  ['range','print 1..8;',114,m=>readU32(Uint8Array.from([...m.memory.peekCpu(s.X32_RANGE_FROM,2),0,0]))===3],
  ['local-slice','my @a=(1);{local @a[0,3]=(7,8);print "ready"}print @a;',2,m=>Buffer.from(m.stdout).toString()==='ready'],
 ];

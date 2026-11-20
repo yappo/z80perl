@@ -6,6 +6,9 @@ MM_TARGET EQU 0xE026
 MM_NEXT EQU 0xE028
 MM_VIRGIN_PAGE EQU 0xE02A
 MM_ALLOC_KIND EQU 0xE02C
+; The filesystem uses one whole scratch page per synchronous I/O operation.
+; Zero means no operation owns a page. No Perl callbacks run while it is set.
+IO46_ACTIVE_PAGE EQU 0xE02E
 MM_BITMAP_PAGE EQU 16
 MM_FIRST_FREE EQU 17
 MM_WINDOW EQU 0x5000

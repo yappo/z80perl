@@ -2,6 +2,12 @@
 
 M60まで完了した。Perl 5.44.0を基準に、Class::Accessor::Lite 0.08の原本4本・26項目がZ80で全て成功した。Config::Tiny 2.30の通常試験は5本・14項目が成功し、4本はCwd.pmの159行目で停止した。作者向け3本は固定Perlと同じ理由でskipした。全16ファイルを実行し、未実行ファイルは0本。M59で停止したTest::MoreのSKIP・TODO・subtestの複合入力も、修正版で出力全文と終了0が一致した。 [M60の記録と残る差](development/m60.md)
 
+現行版はABI 69、実ROM 166ページ、常駐部8,140バイト。Web試験は全104ファイル・1,918件を実行し、全件成功した。正規表現の照合位置、サブルーチン再定義中の警告、バージョン番号の取得を修正した。出力中に機械を保存する際、容量検査ではファイルI/Oが使っているRAMも集計する。[Web試験の修正と検証](reviews/z80perl-2026-11-19/web-suite.md)・[初回構築とWebサンプルの修正](reviews/z80perl-2026-11-19/fixes.md)・[M60の配布試験結果](development/results/m60/distributions-final.json)・[速度の比較条件と実測](development/m55.md)
+
+## 各段階の作業当時の状況
+
+以下は開発中に記録した進捗を新しい順に並べたもの。「未着手」「検証中」や機械語の識別値は、その記録を書いた時点の状況を示す。
+
 原本Test::More 1.302219をZ80で読み込み、同じ保存状態から独立に3入力を実行した。候補dsでは基本3項目の出力と終了0、意図的な失敗の診断全文と終了1がPerl 5.44.0と一致した。複合試験は8番目のSKIPを表示した直後に終了5となり、残りのTODO・subtest・最終計画まで到達しなかった。この3機能は候補dqでは独立入力で一致した。dsの関連テスト717件は成功し、原本3入力とも終了後の所有者と媒体構造に問題はなかった。 [M59の記録](development/m59.md)
 
 M59の候補ds（image `ad92cd95`）で、未定義の変数から配列・ハッシュへの参照を作る処理と、波括弧の中に添字を書く変数の字句解析を修正した。字句解析・引用・保存復帰等148件、原本で問題になった参照を含む別の8件が成功した。一般11入力の出力も固定Perlと一致した。CLIとWebのimageは同一。255ファイルを載せた同じ候補でTest::More原本の準備を開始した。
@@ -118,7 +124,7 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 | 開発に時間がかかった理由 | [作業時間の事後分析](development/memory-bank-work-duration.md)。経過時間と検証・手戻り・中断を区別 |
 | なぜこの方式にしたか | [技術選定](design-decisions.md)。メモリ基盤はD080以降 |
 | Z80命令とレジスタの使い方 | [Z80活用記録](z80-implementation-notes.md)の最新節 |
-| 次の機能の計画 | [M54〜M60の承認済み計画](post-m53-implementation-plan.md)。M54〜M58は完了、M59の原本統合を実装・検証中、M60は未着手。[M43〜M53の承認済み計画](post-m42-implementation-plan.md)は実施済みの記録 |
+| 完了した実装計画 | [M54〜M60の計画](post-m53-implementation-plan.md)と[M60の結果・残った課題](development/m60.md)。[M43〜M53の計画](post-m42-implementation-plan.md)と[M53の結果](development/m53.md) |
 | Perl Computerの仮想ハードウェア基盤 | [メモリコントローラ設計](perl-computer-memory-controller.md) / [B0〜B7実施計画](memory-bank-plan.md)。B0〜B7を完了。全体の受け入れ結果はB7記録を参照 |
 | 発表に利用できる材料 | [題材と根拠](presentation-plan.md) |
 
@@ -159,12 +165,16 @@ B0〜B8は[PR #3](https://github.com/yappo/z80perl/pull/3)でmain `c342ba8`へ�
 
 全Perl構文を受理するという意味ではない。Unicodeの基本演算とUTF-8の仮想ファイル入出力は対応済み。文字クラスの複数文字fold、不正な内部UTF-8の警告・継続、非Unicode出力時の一部警告、高度な正規表現構文、Unicodeの一部pack/unpack等には未対応がある。循環GCとホストOSのファイル操作は未対応。M41の警告設定は接続済みだが、全警告の発生箇所は揃っていない。M40では固定strict.pm原本のimport/unimportを実行できる。C::A::L・Carpの原本統合は[M42の記録](development/m42.md)を参照。原本を加工した試作を原本の実行実績と数えない。
 
-## 現在の進行
+## 段階ごとの実施記録
 
 B0〜B8はmainへ統合済み。M22は通常コミット済み。M23は`da60b4d`、M24は`8d3bcc8`へコミット済み。M25は`aedc9f0`へコミット済み。M26はPOD部分を`f3ad0b7`へコミット済みで、読込み部分は`060c5fe`へコミット済み。
 
 | 段階 | 現在の状態と証拠 |
 |---|---|
+| M60 | 原本Test::Moreを使った配布試験16ファイルの結果と残る差。[記録](development/m60.md) |
+| M59 | 原本Test::Moreの読込み、実時計、試験の診断と保存状態からの再実行。[記録](development/m59.md) |
+| M57・M58 | 弱参照とI/Oハンドルの複製・層。[M57](development/m57.md)・[M58](development/m58.md) |
+| M54〜M56 | 現行版の回帰試験の整備、共通処理の高速化、既知の互換性の差への対応。[M54](development/m54.md)・[M55](development/m55.md)・[M56](development/m56.md) |
 | M53 | 原本Config::TinyとC::A::Lによる日本語設定・保存復帰・読取り専用・一般6入力を検証。75fdc38へコミット済み。Webの正常終了・全出力・媒体内9ファイルも一致。[記録](development/m53.md) |
 | M52 | Unicode正規表現とUTF-8入出力。533a8e5へコミット済み。[記録](development/m52.md) |
 | M51 | Unicodeの値・基本演算と原本utf8/bytes。9df0f92へコミット済み。[記録](development/m51.md) |
@@ -211,20 +221,20 @@ B8追加改善（ABI27）は、冒頭の最終検証結果と[保存成果](deve
 
 B8初版の[保存成果](development/results/bank-b8/README.md)には、その時点の原本比較・測定・再構築・失敗履歴を残した。当時の固定Perlとの分類はB7と同じ1,510一致・識別子の差2・相違/参照未完了194だった。
 
-現在の標準imageはABI59/image `902d4005`、93物理ROMページ、常駐部8,156 Bである。B8初版のABI24・31ページ・常駐部7,829 Bは当時の記録である。B7の33ページの受け入れ記録は当時の結果として残す。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
+M49の標準imageはABI59/image `902d4005`、93物理ROMページ、常駐部8,156 Bである。B8初版のABI24・31ページ・常駐部7,829 Bは当時の記録である。B7の33ページの受け入れ記録は当時の結果として残す。字句解析、構文解析、OP生成、実行、メモリの割当てと所有権管理はZ80命令で行う。メモリ装置は各byteのOUTを直接反映する選択レジスタ、入力装置はbyte FIFOであり、Perlの値や参照数を解釈しない。
 
 B7では、旧容量制限17原本と性能測定7入力が固定Perlと一致し、所有者検査にも成功した。同一の代表5入力は、旧ABI21に対して総T-stateが約19.07〜42.11倍である。65,537 BのPVを解析した入力の動的RAMピークは360,448 Bだった。新checkoutの4,105試験と生成物一致、全1,706原本の比較を完了した。移行前との出力・終了一致1,703件、参照の識別子の差2件、旧誤りの修正1件で、未解決の移行差は0。固定Perlは一致1,510件、識別子の差2件、相違/参照未完了194件で、全互換とは扱わない。測定の定義と生結果への入口は[B7記録](development/bank-b7.md)を参照する。
 
 最終の[保存成果](development/results/bank-b7/README.md)に原本・測定・再構築・初回失敗の記録を残した。実ブラウザのファイル選択による復帰とdownload完了は未確認で、CLI/共有codec/Workerの検証済み範囲と区別する。
 
-B4の各imageの試験件数・途中の不具合・性能は[B4記録](development/bank-b4.md)と[保存成果](development/results/bank-b4/README.md)に残す。過去のimageでの成功数を、現在のABI39の結果へ繰り越さない。
+B4の各imageの試験件数・途中の不具合・性能は[B4記録](development/bank-b4.md)と[保存成果](development/results/bank-b4/README.md)に残す。過去のimageでの成功数を、ABI39当時の結果へ繰り越さない。
 
 直前の言語仕様はPR #1からmain `56ccc34`へ統合済み。修正の最終結果は[対応結果](reviews/z80perl-2026-09-29/completion.md)。メモリ基盤の目的・範囲と完了条件は[設計](perl-computer-memory-controller.md)・[実施計画](memory-bank-plan.md)を参照する。
 
 ## 起動・測定・過去記録
 
 - `npm start`: 現行処理系のWeb console。実行上限を入力できる。
-- `npm test`: CPU/ASM、現行処理系、統合例、B0試作と新しいbank経路の回帰。
+- `npm test` は現行版の短い動作確認。CPU・アセンブラは `npm run test:dependencies`、原本モジュールの統合例は `npm run test:current:integration` で検証する。
 - `npm run build:bank` / `node tools/bank/run.mjs 'print 7;'`: 現行ABIの構築と実ソース実行。
 - `npm run test:bank`: 新しい装置・管理部品・parser/runopsと分割ROMの試験。
 - `npm run test:bank-b0`: Z80によるメモリバンク試作の検証。

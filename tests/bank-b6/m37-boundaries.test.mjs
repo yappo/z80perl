@@ -5,6 +5,7 @@ import {ExecutionSession,imageText,metadata,source,run,s} from './fixture.mjs';
 import {checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
 import {reference} from '../../tools/m37/reference.mjs';
 const cases=[
+ ['evaluated-replacement','print "before";my $s="a";$s =~ s/a/7/e;print $s;'],
  ['translate-unaligned','my $s=("a" x 4095)."bb".("a" x 4096)."c";my $t=substr($s,4094);my $n=($t =~ tr/b//d);print $n,":",length($t),":",substr($t,0,2),":",substr($t,-2);'],
  ['global-32bit',String.raw`my $s=pack("x65536")."ab";$s =~ /a/g;print(pos($s)&65535);$s =~ /\G(b)/gc;print ":",$1,":",(pos($s)&65535);`],
  ['substitute-page','my $s=pack("x4095")."abc";$s =~ s/abc/XYZ/;print substr($s,4094,4);'],
@@ -21,7 +22,7 @@ for(const [name,code] of cases)test('M37 boundary '+name,async()=>{
  assert.deepEqual(checkBankOwnership(a.memory,s,{machineRoots:true}).problems,[]);
  fs.mkdirSync('build/m37/boundaries',{recursive:true});fs.writeFileSync('build/m37/boundaries/'+name+'.json',JSON.stringify({image:metadata.imageSha256,code,stdout:r.stdout,tstates:r.tstates})+'\n');
 });
-for(const code of ['print "before";my $s="a";$s =~ s/a/7/e;','print "before";my $s="a";$s =~ tr/z-a/X/;','print "before";"a" =~ s/a/X/;','print "before";"a" =~ tr/a/X/;','print "before";my $s="a";$s !~ s/a/X/r;'])test('M37 rejects unsupported/invalid source before execution: '+code,async()=>{
+for(const code of ['print "before";my $s="a";$s =~ tr/z-a/X/;','print "before";"a" =~ s/a/X/;','print "before";"a" =~ tr/a/X/;','print "before";my $s="a";$s !~ s/a/X/r;'])test('M37 rejects unsupported/invalid source before execution: '+code,async()=>{
  const a=await ExecutionSession.create(metadata,imageText,[source(code)]);const r=run(a);assert.equal(r.status,'abnormal');assert.equal(r.stdout,'');
  assert.deepEqual(checkBankOwnership(a.memory,s,{machineRoots:true}).problems,[]);
 });

@@ -19,6 +19,10 @@ VR39_UNDER EQU 0xCE27
 VR39_TEMP EQU 0xCE28
 VR39_OUTPUT EQU 0xCE2C
 VR39_WIDTH EQU 0xCE30
+VR39_SPELLING EQU 0xCE31
+VR39_START EQU 0xCE32
+VR39_END EQU 0xCE36
+VR39_TRIMMED EQU 0xCE3A
 VR39_LEFT EQU 0xCE90
 VR39_RIGHT EQU 0xCE94
 VR39_ORDER EQU 0xCE98
@@ -63,13 +67,26 @@ version39_negative:
     LD HL,version39_invalid_negative
     LD BC,23
     JP version39_invalid_message
+; VERSION exposes the spelling accepted by the same parser that compares
+; the numeric parts. Preserve decimal zeroes and alpha suffixes.
+version39_parse_spelling:
+    LD A,1
+    JR version39_parse_input
 version39_parse:
+    XOR A
+version39_parse_input:
+    LD (VR39_SPELLING),A
     CALL scalar32_capture
     RET C
     CALL version39_is_object
     RET C
     OR A
-    JP NZ,version39_object_parts
+    JR Z,version39_parse_scalar
+    LD A,(VR39_SPELLING)
+    OR A
+    JP NZ,version39_string
+    JP version39_object_parts
+version39_parse_scalar:
     LD HL,(S32_ID)
     LD DE,(S32_ID+2)
     CALL version39_init
@@ -118,17 +135,31 @@ version39_scan_done:
     LD A,1
     LD (VR39_QV),A
 version39_scan_ready:
+    XOR A
+    LD (VR39_TRIMMED),A
     LD HL,0
     LD (VR39_POS),HL
     LD (VR39_POS+2),HL
+    LD HL,VR39_RANGE+8
+    LD DE,VR39_END
+    LD BC,4
+    LDIR
 version39_leading:
+    LD HL,VR39_POS
+    LD DE,VR39_START
+    LD BC,4
+    LDIR
     CALL version39_take
     JP C,version39_failed
-    JP Z,version39_invalid
-    CP 32
-    JR Z,version39_leading
-    CP 9
-    JR Z,version39_leading
+    JP Z,version39_required
+    CALL version39_space
+    JR NZ,version39_first_char
+    LD A,1
+    LD (VR39_TRIMMED),A
+    JR version39_leading
+version39_first_char:
+    CP 117
+    JP Z,version39_undef_text
     CP 118
     JR NZ,version39_character
     CALL version39_take
@@ -172,17 +203,26 @@ version39_separator:
     JR Z,version39_underscore
     CP 46
     JR Z,version39_dot
-    CP 32
-    JR Z,version39_trailing
-    CP 9
+    CALL version39_space
     JP NZ,version39_invalid
+    LD A,1
+    LD (VR39_TRIMMED),A
+    ; The first trailing space has already been consumed.
+    LD HL,(VR39_POS)
+    LD DE,(VR39_POS+2)
+    LD A,H
+    OR L
+    DEC HL
+    JR NZ,version39_end_ready
+    DEC DE
+version39_end_ready:
+    LD (VR39_END),HL
+    LD (VR39_END+2),DE
 version39_trailing:
     CALL version39_take
     JP C,version39_failed
     JR Z,version39_finish
-    CP 32
-    JR Z,version39_trailing
-    CP 9
+    CALL version39_space
     JR Z,version39_trailing
     JP version39_invalid
 version39_underscore:
@@ -264,6 +304,58 @@ version39_parsed:
     JP C,version39_failed
     JR version39_parsed
 version39_parsed_ready:
+    LD A,(VR39_SPELLING)
+    OR A
+    JR Z,version39_return_parts
+    LD A,(VR39_QV)
+    CP 4
+    JR NZ,version39_text_range
+    CALL version39_return_parts
+    RET C
+    XOR A
+    JP version39_render
+version39_text_range:
+    LD HL,(VR39_TEXT)
+    LD DE,(VR39_TEXT+2)
+    CALL version39_original_text
+    JP C,version39_failed
+    PUSH DE
+    PUSH HL
+    CALL version39_clear
+    POP HL
+    POP DE
+    RET
+; Borrow the validated text; return a new PV containing its version spelling.
+; Both VERSION and the version object's original field use these byte bounds.
+version39_original_text:
+    LD A,(VR39_MODE)
+    CP 2
+    JR Z,version39_zero_string
+    ; The caller already stringified to a private PV. Only a shortened
+    ; spelling needs a new descriptor over the underlying buffer.
+    LD A,(VR39_TRIMMED)
+    OR A
+    JP Z,sv32_retain
+    PUSH DE
+    PUSH HL
+    LD HL,VR39_END
+    LD DE,VR39_START
+    LD BC,P32_COUNT
+    CALL substr32_sub
+    LD HL,VR39_START
+    LD DE,P32_OFFSET
+    LD BC,4
+    LDIR
+    POP HL
+    POP DE
+    JP pv32_slice
+version39_zero_string:
+    LD A,48
+    LD (S32_BYTES),A
+    LD HL,1
+    LD (S32_LOCAL_LENGTH),HL
+    JP scalar32_local_pv
+version39_return_parts:
     LD HL,VR39_TEXT
     CALL sv32_clear_owner
     JP C,version39_failed
@@ -320,6 +412,51 @@ version39_inside:
     OR A
     LD A,B
     RET
+version39_space:
+    ; isSPACE in the ASCII version grammar accepts space and 0x09..0x0D.
+    CP 32
+    RET Z
+    CP 9
+    RET C
+    CP 14
+    JR C,version39_space_yes
+    CP 1
+    RET
+version39_space_yes:
+    CP A
+    RET
+version39_required:
+    LD HL,version39_required_text
+    LD BC,16
+    JP version39_invalid_message
+version39_required_text:
+    DB "version required"
+version39_undef_text:
+    ; vutil.c accepts precisely the remaining text "undef" as version zero.
+    LD HL,version39_undef_tail
+    LD B,4
+version39_undef_next:
+    PUSH HL
+    PUSH BC
+    CALL version39_take
+    POP BC
+    POP HL
+    JP C,version39_failed
+    JP Z,version39_invalid
+    CP (HL)
+    JP NZ,version39_invalid
+    INC HL
+    DJNZ version39_undef_next
+    CALL version39_take
+    JP C,version39_failed
+    JP NZ,version39_invalid
+    LD A,2
+    LD (VR39_MODE),A
+    CALL version39_part
+    JP C,version39_failed
+    JP version39_parsed_ready
+version39_undef_tail:
+    DB "ndef"
 version39_decimal_digit:
     ; Component bounds are those of vutil.c's signed 32-bit VERSION_MAX.
     LD HL,(VR39_NUMBER)

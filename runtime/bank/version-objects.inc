@@ -141,10 +141,14 @@ version39_new_text:
     INC HL
     INC HL
     BIT 2,(HL)
-    JR Z,version39_new_hv
     LD HL,(VO39_ORIGINAL)
     LD DE,(VO39_ORIGINAL+2)
+    JR NZ,version39_new_vstring
+    CALL version39_original_text
+    JR version39_new_spelling
+version39_new_vstring:
     CALL version39_normal
+version39_new_spelling:
     JP C,version39_object_failed
     PUSH DE
     PUSH HL

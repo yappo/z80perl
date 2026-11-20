@@ -13,8 +13,22 @@ regexlex36_slash:
     JP C,parser32_failed
     OR A
     RET Z
+    ; Perl's UNIDOR keywords accept an argument, but a following // ends
+    ; the argumentless call. A single slash can still start its argument.
+    LD A,(CC32_LEX_PREVIOUS)
+    LD HL,regexlex36_unidor
+    LD BC,regexlex36_unidor_end-regexlex36_unidor
+    CPIR
+    JR NZ,regexlex36_match_start
+    CALL lexer32_ahead
+    CP 47
+    RET Z                       ; NC/Z: lexer32_op_47 handles // and //=
+regexlex36_match_start:
     LD A,TOK_MSTART
     JP regexlex36_open
+regexlex36_unidor:
+    DB TOK_UNDEF,TOK_POS,TOK_READLINE,TOK_POP,TOK_SHIFT
+regexlex36_unidor_end:
 regexlex36_keyword:
     LD (RL36_KIND),A
     CALL lexer32_space

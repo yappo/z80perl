@@ -7,6 +7,7 @@ const snapshots=[
  ['local-glob','our $x=3;{local *x;$x=7;print "ready"}print $x;',2,m=>Buffer.from(m.stdout).toString()==='ready'],
  ['tail-call','sub g{print $_[0];return 7}sub f{goto &g}print f(3);',129,()=>true],
  ['slot','our @x=(2,3);my $r=*x{ARRAY};print @$r;',130,()=>true],
+ ['nested-warn-hook','sub f(){1}sub g(){2}$SIG{__WARN__}=sub{print "W:",$_[0];*g=sub{3};};*f=sub{4};',2,m=>Buffer.from(m.stdout).toString().startsWith('W:')],
  ['warn-hook','sub f(){1}$SIG{__WARN__}=sub{print "W:",$_[0]};*f=sub{2};my $r=\\&f;print $r->();',2,m=>readU32(m.memory.peekCpu(s.HK32_FRAMES,4))!==0],
  ['stub','my $r=\\&f;*f=sub{7};print "ready";*f=sub{8};print $r->();',2,m=>Buffer.from(m.stdout).toString()==='ready'],
  ['stash','package P;sub f{7}package main;my $h=*P::{HASH};print "ready";my $r=*{$h->{f}}{CODE};print $r->();',2,m=>Buffer.from(m.stdout).toString()==='ready'],
@@ -25,7 +26,7 @@ for(const [name,code,pc,space] of [
  ['glob slots','my $n="dynamic";*{$n}=sub{7};','GLOBAL32_CREATE','V32_NAMESPACE'],
  ['package parent','my $n="Deep::Child::f";*{$n}=sub{7};','PACKAGE32_STASH','BF_NAMESPACE'],
  ['scalar slot','my $r=*empty{SCALAR};','GLOB32_SLOT_SELECTED','V32_NAMESPACE'],
- ['stub','my $r=\\&f;','SYMBOLREF32_ENSURE_CODE','V32_NAMESPACE'],
+ ['stub','my $r=\\&f;','SYMBOLREF42_CODE_SLOT','V32_NAMESPACE'],
  ['warning','sub f(){1}$SIG{__WARN__}=sub{print $_[0]};*f=sub{2};','GLOBWARN32_MESSAGE','V32_NAMESPACE'],
  ['tail pad','sub g{7}sub f{goto &g}print f();','FORWARD32_RUN','V32_NAMESPACE'],
 ])test('M33 allocation failure during '+name,async()=>{

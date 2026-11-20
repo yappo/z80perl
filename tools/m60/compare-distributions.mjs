@@ -2,7 +2,7 @@
 // run as a standalone program. Let Perl's TAP parser validate its own protocol.
 import fs from 'node:fs';
 import path from 'node:path';
-import {createHash} from 'node:crypto';
+import {referenceFileHashes} from '../m53/compare-files.mjs';
 import {spawnSync} from 'node:child_process';
 
 const [batchDir, snapshotManifest, directFile, destination] = process.argv.slice(2);
@@ -32,18 +32,6 @@ function differences(before, after) {
 const initial = new Map(base.files.map(f => [f.name, f.sha256]));
 const omitted = new Set(['lib/Config.pm','lib/Config_heavy.pl','lib/Config_git.pl']);
 const hostInitial = new Map([...initial].filter(([name]) => !omitted.has(name)));
-const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-function hostChanges(directory) {
-  const files = fs.readdirSync(directory, {recursive:true, withFileTypes:true}).filter(f => f.isFile());
-  const content = new Map();
-  for (const file of files) {
-    const absolute = path.resolve(file.parentPath, file.name);
-    const name = path.relative(directory, absolute);
-    if (name === 'runner.pl') continue;
-    content.set(name, hash(fs.readFileSync(absolute)));
-  }
-  return differences(hostInitial, content);
-}
 const tests = [];
 for (const host of direct) {
   const i = batch.selected.indexOf(host.file), row = batch.results[i];
@@ -60,7 +48,7 @@ for (const host of direct) {
   test.wrapperPerl={exitCode:r.reference.status,stdout:r.reference.stdout,stderr:r.reference.stderr};
   test.wrapperChecks = r.checks;
   test.mediaChanges = r.mediaAfter && differences(initial,new Map(r.mediaAfter.map(f=>[f.name,f.sha256])));
-  test.hostMediaChanges = hostChanges(r.referenceDirectory);
+  test.hostMediaChanges = differences(hostInitial, referenceFileHashes(r.referenceDirectory, 'runner.pl'));
   const same = r.passed && status === 'normal' && exitCode === 0 && host.exitCode === exitCode &&
     stdout === host.stdout && stderr === host.stderr &&
     !test.guest.tap.errors.length && !test.guest.tap.failed.length &&

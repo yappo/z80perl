@@ -47,6 +47,10 @@ export function measureCapacity(memory,symbols) {
   buffers.push({id,length,capacity,small,pages:u32(b,16)});
  }
  if(symbols.R36_ACTIVE_PAGE!==undefined){const p=u16(resident(symbols.R36_ACTIVE_PAGE,2));if(p)page(p,'regular expression scratch');}
+ if(symbols.IO46_ACTIVE_PAGE!==undefined){
+  const p=u16(resident(symbols.IO46_ACTIVE_PAGE,2));
+  if(p)page(p,'file I/O scratch');
+ }
  if(symbols.M32_MODULE_PAGE!==undefined){const p=u16(resident(symbols.M32_MODULE_PAGE,2));if(p)page(p,'module control');}
  for(const d of inspectDestructors(memory,symbols)){page(d.page,'suspended destructor');const p=u16(d.read(symbols.M32_MODULE_PAGE,2));if(p)page(p,'suspended module control');}
  for(const name of ['X32','CC32'])for(const r of all.get(name).values())page(u16(r.bytes),name+' state');

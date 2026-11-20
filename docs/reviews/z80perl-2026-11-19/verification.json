@@ -1,0 +1,188 @@
+{
+  "commit": "8666d8964e5a8859577278417aeee0a2597da87d",
+  "imageSha256": "80c01f9326eb6c44735214a895d9261863cd205be621e9ef3b631e1baaa68fd0",
+  "abi": 68,
+  "referencePerl": "5.44.0",
+  "shortInputOptions": {"filename": "case.pl", "ramPages": 256, "maxTstates": 200000000},
+  "settingsIntegration": {
+    "ramPages": 512,
+    "status": "normal",
+    "exitCode": 0,
+    "tstates": 1176765425,
+    "stdout": "日本語 | characters=3 | 東京/Z80 | count=2\n日本の設定 | count=3\nzero=0; empty=0\nstring-roundtrip=1\nmissing=Failed to open file 'absent.ini' for reading: No such file or directory\nsyntax=Syntax error at line 1: 'broken'\ninvalid-bytes=bad\\xFF\n",
+    "stderr": "",
+    "reference": {
+      "status": 0,
+      "stdout": "日本語 | characters=3 | 東京/Z80 | count=2\n日本の設定 | count=3\nzero=0; empty=0\nstring-roundtrip=1\nmissing=Failed to open file 'absent.ini' for reading: No such file or directory\nsyntax=Syntax error at line 1: 'broken'\ninvalid-bytes=bad\\xFF\n",
+      "stderr": ""
+    },
+    "files": [
+      {
+        "name": "result.ini",
+        "equal": true,
+        "bytes": 85,
+        "sha256": "3c7c6125638d90c7e3c3ecb4244cfde89070c0ae1741417e00e15a0e89843689"
+      },
+      {
+        "name": "malformed.ini",
+        "equal": true,
+        "bytes": 11,
+        "sha256": "2bdd65547e7adf1a35e3937c302f6c79e90a4b77c4b900b93e3731258993dcec"
+      },
+      {
+        "name": "settings.ini",
+        "equal": true,
+        "bytes": 78,
+        "sha256": "d4f178843c340e03ae0099b4ba0ca3710c900549aee4b92610f8904134111aff"
+      },
+      {
+        "name": "lib/utf8.pm",
+        "equal": true,
+        "bytes": 10997,
+        "sha256": "21e36d52a4fae2c70ec1686b82b8366389edc81f8ef5019af24c036e28fd1031"
+      },
+      {
+        "name": "lib/strict.pm",
+        "equal": true,
+        "bytes": 5491,
+        "sha256": "0872f18b118ef3a8b4a77449d43c16b98e6dbfd0c58b5ea310736d91b557d62e"
+      },
+      {
+        "name": "lib/App/Report.pm",
+        "equal": true,
+        "bytes": 246,
+        "sha256": "3595d476d4eae8410b62cf581485805915837859f84c975f869ddc1ad4749af7"
+      },
+      {
+        "name": "lib/App/Settings.pm",
+        "equal": true,
+        "bytes": 118,
+        "sha256": "2db8920946db48bcc086eebcd002451619ffcf86649c31372e8f6bea63757f90"
+      },
+      {
+        "name": "lib/Class/Accessor/Lite.pm",
+        "equal": true,
+        "bytes": 6801,
+        "sha256": "75483b63aa55ff6ee416106b7a9c5147c636e07b0d2b846fd7eec11d862342c1"
+      },
+      {
+        "name": "lib/Config/Tiny.pm",
+        "equal": true,
+        "bytes": 15026,
+        "sha256": "d4d9293855a91b436198b1f6dacd26d73d5e6d6f2c342ca21bf4ab6488d37496"
+      }
+    ],
+    "ownership": [],
+    "restore": {
+      "snapshotTstates": 794575008,
+      "tstates": 1176765425,
+      "equal": true,
+      "ownership": []
+    },
+    "readOnly": {
+      "status": "abnormal",
+      "exitCode": 35,
+      "tstates": 895138344,
+      "stdout": "日本語 | characters=3 | 東京/Z80 | count=2\n",
+      "stderr": "Failed to open file 'result.ini' for writing: Read-only file system at settings.pl line 21.\n",
+      "unchanged": true,
+      "ownership": []
+    }
+  },
+  "workloads": [
+    {
+      "name": "print-string",
+      "code": "print \"foo\\n\";",
+      "tstates": 23429973,
+      "compileAndUse": 646360,
+      "body": 839677,
+      "end": 7900748
+    },
+    {
+      "name": "arithmetic",
+      "code": "my $n=0;for(1..30){$n += $_*3}print $n;",
+      "tstates": 41243341,
+      "compileAndUse": 4188247,
+      "body": 14831226,
+      "end": 8135364
+    },
+    {
+      "name": "hash",
+      "code": "my %h;for(1..20){$h{\"key\".$_}=$_}my $n=0;for(1..20){$n += $h{\"key\".$_}}print $n;",
+      "tstates": 62946387,
+      "compileAndUse": 7033874,
+      "body": 31661445,
+      "end": 10147640
+    },
+    {
+      "name": "methods",
+      "code": "package A;sub value{7}package B;our @ISA=(\"A\");package main;my $o=bless {},\"B\";for(1..3){print $o->value()}",
+      "tstates": 65356954,
+      "compileAndUse": 19844158,
+      "body": 15105394,
+      "end": 16407682
+    }
+  ],
+  "shortInputs": [
+    {"id": "closure", "source": "sub counter { my $n=3; return sub { ++$n } } my $c=counter(); print $c->(),\":\",$c->();", "perl": {"exit": 0, "stdout": "4:5", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "4:5", "stderr": "", "tstates": 34971513}, "sameOutputAndNumericStatus": true},
+    {"id": "alias", "source": "sub edit { $_[0]=\"XY\" } my $s=\"abc\"; edit(substr($s,1,1)); print $s;", "perl": {"exit": 0, "stdout": "aXYc", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "aXYc", "stderr": "", "tstates": 31939395}, "sameOutputAndNumericStatus": true},
+    {"id": "scope", "source": "my $n=2; while($n){ my $x=$n--; print $x; } print \":\",$n;", "perl": {"exit": 0, "stdout": "21:0", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "21:0", "stderr": "", "tstates": 28959021}, "sameOutputAndNumericStatus": true},
+    {"id": "hash", "source": "my %h=(x=>3,y=>4); print join(\",\",sort keys %h),\":\",$h{x}+$h{y};", "perl": {"exit": 0, "stdout": "x,y:7", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "x,y:7", "stderr": "", "tstates": 33390036}, "sameOutputAndNumericStatus": true},
+    {"id": "unicode-regex", "source": "my $s=chr(0x3042).\"a\"; $s =~ s/(a)/$1$1/g; print length($s),\":\",index($s,\"a\");", "perl": {"exit": 0, "stdout": "3:1", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "3:1", "stderr": "", "tstates": 37414588}, "sameOutputAndNumericStatus": true},
+    {"id": "number", "source": "my $n=4294967296; print $n+1,\":\",5/3,\":\",\"12\"+3;", "perl": {"exit": 0, "stdout": "4294967297:1.66666666666667:15", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "4294967297:1.66666666666667:15", "stderr": "", "tstates": 28959480}, "sameOutputAndNumericStatus": true},
+    {"id": "large-decimal", "source": "my $s=\"9007199254740993\"; print $s+0,\":\",(\"0.1\"+0)+(\"0.2\"+0);", "perl": {"exit": 0, "stdout": "9007199254740993:0.3", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "9007199254740993:0.3", "stderr": "", "tstates": 30605744}, "sameOutputAndNumericStatus": true},
+    {"id": "eval", "source": "my $v=7; { my $v=9; print eval q{$v+1}; } print \":\",$v;", "perl": {"exit": 0, "stdout": "10:7", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "10:7", "stderr": "", "tstates": 32915117}, "sameOutputAndNumericStatus": true},
+    {"id": "list-context", "source": "sub ctx { return wantarray ? (2,3) : 4 } my @a=ctx(); print scalar(ctx()),\":\",join(\",\",@a);", "perl": {"exit": 0, "stdout": "4:2,3", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "4:2,3", "stderr": "", "tstates": 34389490}, "sameOutputAndNumericStatus": true},
+    {"id": "goto", "source": "goto DONE; print \"before\"; DONE: {print \"after\";}", "perl": {"exit": 0, "stdout": "after", "stderr": ""}, "z80": {"state": "abnormal", "notification": 13, "stdout": "", "stderr": "Z80 invalid OP at case.pl line 1.\n", "tstates": 24410825}, "sameOutputAndNumericStatus": false},
+    {"id": "shortcircuit", "source": "my $n=0; 0 && ++$n; my $x=0 // ++$n; print $n,\":\",$x;", "perl": {"exit": 0, "stdout": "0:0", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "0:0", "stderr": "", "tstates": 28047327}, "sameOutputAndNumericStatus": true},
+    {"id": "division", "source": "my $x=1; eval { $x/=0 }; print $@;", "perl": {"exit": 0, "stdout": "Illegal division by zero at case.pl line 1.\n", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "Illegal division by zero at case.pl line 1.\n", "stderr": "", "tstates": 28112105}, "sameOutputAndNumericStatus": true},
+    {"id": "subst-capture", "source": "my $s=\"aba\"; $s =~ s/(a)/uc($1)/eg; print $s;", "perl": {"exit": 0, "stdout": "AbA", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "AbA", "stderr": "", "tstates": 33814761}, "sameOutputAndNumericStatus": true},
+    {"id": "for-alias", "source": "my @v=(1,2,3); for my $x (@v) { $x+=5; } print join(\",\",@v);", "perl": {"exit": 0, "stdout": "6,7,8", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "6,7,8", "stderr": "", "tstates": 28838694}, "sameOutputAndNumericStatus": true},
+    {"id": "sort", "source": "my @v=(10,2,4); print join(\",\",sort { $a<=>$b } @v);", "perl": {"exit": 0, "stdout": "2,4,10", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "2,4,10", "stderr": "", "tstates": 32334589}, "sameOutputAndNumericStatus": true},
+    {"id": "postinc-string", "source": "my $v=\"zz\"; print $v++,\":\",$v;", "perl": {"exit": 0, "stdout": "zz:aaa", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "zz:aaa", "stderr": "", "tstates": 26012942}, "sameOutputAndNumericStatus": true},
+    {"id": "utf8-substr", "source": "my $s=chr(0x3042).\"b\"; substr($s,0,1)=\"XX\"; print $s;", "perl": {"exit": 0, "stdout": "XXb", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "XXb", "stderr": "", "tstates": 27482969}, "sameOutputAndNumericStatus": true},
+    {"id": "empty-split", "source": "my @parts=split //,\"abc\"; print join(\"-\",@parts);", "perl": {"exit": 0, "stdout": "a-b-c", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "a-b-c", "stderr": "", "tstates": 28261281}, "sameOutputAndNumericStatus": true},
+    {"id": "conditional", "source": "my $z=0; my $s=$z ? 41 : 10; print $s;", "perl": {"exit": 0, "stdout": "10", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "10", "stderr": "", "tstates": 25272469}, "sameOutputAndNumericStatus": true},
+    {"id": "logic", "source": "my $n=0; print defined(undef // ++$n),q{:},$n;", "perl": {"exit": 0, "stdout": "1:1", "stderr": ""}, "z80": {"state": "abnormal", "notification": 32, "stdout": "", "stderr": "Z80 unsupported assignment target at case.pl line 1.\n", "tstates": 24174655}, "sameOutputAndNumericStatus": false},
+    {"id": "regexp-capture-scope", "source": "q{aa} =~ /(a)/; { q{bb} =~ /(b)/; print $1; } print $1;", "perl": {"exit": 0, "stdout": "ba", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "ba", "stderr": "", "tstates": 32524193}, "sameOutputAndNumericStatus": true},
+    {"id": "regexp-zero", "source": "my $s=q{aba}; $s =~ s/(?=a)/X/g; print $s;", "perl": {"exit": 0, "stdout": "XabXa", "stderr": ""}, "z80": {"state": "abnormal", "notification": 49, "stdout": "", "stderr": "Z80 invalid or unsupported regular expression at case.pl line 1.\n", "tstates": 23608774}, "sameOutputAndNumericStatus": false},
+    {"id": "split-trailing", "source": "my @v=split /,/,q{a,,},-1; print scalar(@v),q{:},join(q{|},@v);", "perl": {"exit": 0, "stdout": "3:a||", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "3:a||", "stderr": "", "tstates": 31274970}, "sameOutputAndNumericStatus": true},
+    {"id": "foreach-closures", "source": "my @f; for my $n (1,2,3) { push @f, sub { $n }; } print $f[0]->(), $f[1]->(), $f[2]->();", "perl": {"exit": 0, "stdout": "123", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "123", "stderr": "", "tstates": 33871103}, "sameOutputAndNumericStatus": true},
+    {"id": "ref-truth", "source": "my $x=0; my $r=\\$x; print $r ? 1 : 0;", "perl": {"exit": 0, "stdout": "1", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "1", "stderr": "", "tstates": 25488101}, "sameOutputAndNumericStatus": true},
+    {"id": "index-wide", "source": "my $s=chr(0x100).chr(0xe9); print index($s,chr(0xe9)),q{:},length($s);", "perl": {"exit": 0, "stdout": "1:2", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "1:2", "stderr": "", "tstates": 28699719}, "sameOutputAndNumericStatus": true},
+    {"id": "hash-undef", "source": "my %h=(a=>undef); print exists $h{a}?1:0; delete $h{a}; print exists $h{a}?1:0;", "perl": {"exit": 0, "stdout": "10", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "10", "stderr": "", "tstates": 28279578}, "sameOutputAndNumericStatus": true},
+    {"id": "sort-stable", "source": "my @s=sort {length($a)<=>length($b)} qw(b ca a bb); print join(q{,},@s);", "perl": {"exit": 0, "stdout": "b,a,ca,bb", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "b,a,ca,bb", "stderr": "", "tstates": 37308586}, "sameOutputAndNumericStatus": true},
+    {"id": "float-exp", "source": "my $x=1e-100; print $x*10,q{:},$x/10;", "perl": {"exit": 0, "stdout": "1e-99:1e-101", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "1e-99:1e-101", "stderr": "", "tstates": 30657319}, "sameOutputAndNumericStatus": true},
+    {"id": "mixed-compare", "source": "my $n=9007199254740993; my $f=9007199254740992.0; print $n<=>$f;", "perl": {"exit": 0, "stdout": "0", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "0", "stderr": "", "tstates": 26101656}, "sameOutputAndNumericStatus": true},
+    {"id": "negshift", "source": "my $n=-1; print $n>>1;", "perl": {"exit": 0, "stdout": "9223372036854775807", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "9223372036854775807", "stderr": "", "tstates": 24300464}, "sameOutputAndNumericStatus": true},
+    {"id": "copy-on-write", "source": "my $s=q{orig}; my $t=$s; substr($t,1,1)=q{!}; print $s,q{:},$t;", "perl": {"exit": 0, "stdout": "orig:o!ig", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "orig:o!ig", "stderr": "", "tstates": 27789470}, "sameOutputAndNumericStatus": true},
+    {"id": "arrayholes", "source": "my @a; $a[3]=7; print exists $a[0]?1:0; print q{:},scalar(@a),q{:},$a[-1];", "perl": {"exit": 0, "stdout": "0:4:7", "stderr": ""}, "z80": {"state": "abnormal", "notification": 32, "stdout": "", "stderr": "Z80 unsupported syntax at case.pl line 1.\n", "tstates": 23658807}, "sameOutputAndNumericStatus": false},
+    {"id": "dynamic-local", "source": "our $n=1; sub getn { $n } { local $n=4; print getn(); } print getn();", "perl": {"exit": 0, "stdout": "41", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "41", "stderr": "", "tstates": 33284534}, "sameOutputAndNumericStatus": true},
+    {"id": "hash-listassign", "source": "my (%h,@v); (%h,@v)=(a=>1,b=>2); print scalar(keys %h),q{:},scalar @v;", "perl": {"exit": 0, "stdout": "2:0", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "2:0", "stderr": "", "tstates": 29083037}, "sameOutputAndNumericStatus": true},
+    {"id": "regex-position", "source": "my $v=q{ab}; $v =~ /a/g; print pos($v); $v .= q{x}; print defined pos($v)?1:0;", "perl": {"exit": 0, "stdout": "10", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "10", "stderr": "", "tstates": 29960196}, "sameOutputAndNumericStatus": true},
+    {"id": "undef-dor", "source": "print undef // 7;", "perl": {"exit": 0, "stdout": "7", "stderr": ""}, "z80": {"state": "abnormal", "notification": 32, "stdout": "", "stderr": "Z80 unsupported syntax at case.pl line 1.\n", "tstates": 23265104}, "sameOutputAndNumericStatus": false},
+    {"id": "undef-dor-inc", "source": "my $n=0; my $v=undef // ++$n; print $v,q{:},$n;", "perl": {"exit": 0, "stdout": "1:1", "stderr": ""}, "z80": {"state": "abnormal", "notification": 32, "stdout": "", "stderr": "Z80 unsupported assignment target at case.pl line 1.\n", "tstates": 24265477}, "sameOutputAndNumericStatus": false},
+    {"id": "undef-parens", "source": "print undef() // 7;", "perl": {"exit": 0, "stdout": "7", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "7", "stderr": "", "tstates": 23841131}, "sameOutputAndNumericStatus": true},
+    {"id": "undef-var", "source": "my $x; print $x // 7;", "perl": {"exit": 0, "stdout": "7", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "7", "stderr": "", "tstates": 24229343}, "sameOutputAndNumericStatus": true},
+    {"id": "undef-or", "source": "print undef || 7;", "perl": {"exit": 0, "stdout": "7", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "7", "stderr": "", "tstates": 23581105}, "sameOutputAndNumericStatus": true},
+    {"id": "undef-defined", "source": "print defined(undef // 7);", "perl": {"exit": 0, "stdout": "1", "stderr": ""}, "z80": {"state": "abnormal", "notification": 32, "stdout": "", "stderr": "Z80 unsupported syntax at case.pl line 1.\n", "tstates": 23415654}, "sameOutputAndNumericStatus": false},
+    {"id": "scope-regex", "source": "my $s=q{aba}; $s =~ s/a/X/g; print $s;", "perl": {"exit": 0, "stdout": "XbX", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "XbX", "stderr": "", "tstates": 29676106}, "sameOutputAndNumericStatus": true},
+    {"id": "empty-utf8", "source": "my $s=chr(0x100); print length(substr($s,1));", "perl": {"exit": 0, "stdout": "0", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "0", "stderr": "", "tstates": 25472923}, "sameOutputAndNumericStatus": true},
+    {"id": "missing-method", "source": "package Example; package main; Example->missing();", "perl": {"exit": 255, "stdout": "", "stderr": "Can't locate object method \"missing\" via package \"Example\" at case.pl line 1.\n"}, "z80": {"state": "abnormal", "notification": 47, "stdout": "", "stderr": "Can't locate object method \"missing\" via package \"Example\" at case.pl line 1.\n", "tstates": 37939665}, "sameOutputAndNumericStatus": false},
+    {"id": "missing-method-eval", "source": "package Example; package main; eval { Example->missing() }; print $@;", "perl": {"exit": 0, "stdout": "Can't locate object method \"missing\" via package \"Example\" at case.pl line 1.\n", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "Can't locate object method \"missing\" via package \"Example\" at case.pl line 1.\n", "stderr": "", "tstates": 42791623}, "sameOutputAndNumericStatus": true},
+    {"id": "die-simple", "source": "die q{no};", "perl": {"exit": 255, "stdout": "", "stderr": "no at case.pl line 1.\n"}, "z80": {"state": "abnormal", "notification": 35, "stdout": "", "stderr": "no at case.pl line 1.\n", "tstates": 22976571}, "sameOutputAndNumericStatus": false},
+    {"id": "trailing-die", "source": "print q{before}; die qq{stop\\n};", "perl": {"exit": 255, "stdout": "before", "stderr": "stop\n"}, "z80": {"state": "abnormal", "notification": 35, "stdout": "before", "stderr": "stop\n", "tstates": 24529944}, "sameOutputAndNumericStatus": false},
+    {"id": "lengthhole", "source": "my @a; $a[3]=7; print scalar(@a),q{:},$a[-1];", "perl": {"exit": 0, "stdout": "4:7", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "4:7", "stderr": "", "tstates": 26743860}, "sameOutputAndNumericStatus": true},
+    {"id": "existshole", "source": "my @a; print exists $a[0] ? 1 : 0;", "perl": {"exit": 0, "stdout": "0", "stderr": ""}, "z80": {"state": "abnormal", "notification": 32, "stdout": "", "stderr": "Z80 unsupported syntax at case.pl line 1.\n", "tstates": 23040447}, "sameOutputAndNumericStatus": false},
+    {"id": "null-array-exists", "source": "my @a=(undef); print exists $a[0] ? 1 : 0;", "perl": {"exit": 0, "stdout": "1", "stderr": ""}, "z80": {"state": "abnormal", "notification": 32, "stdout": "", "stderr": "Z80 unsupported syntax at case.pl line 1.\n", "tstates": 23420917}, "sameOutputAndNumericStatus": false},
+    {"id": "utf8-value", "source": "my %h; $h{chr(233)}=q{v}; print $h{chr(233)};", "perl": {"exit": 0, "stdout": "v", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "v", "stderr": "", "tstates": 26142358}, "sameOutputAndNumericStatus": true},
+    {"id": "lazy-label", "source": "OUT: while(1){last OUT} print q{ok};", "perl": {"exit": 0, "stdout": "ok", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "ok", "stderr": "", "tstates": 24554584}, "sameOutputAndNumericStatus": true},
+    {"id": "shift-dor", "source": "sub arg { return shift // 7 } print arg(),q{:},arg(0),q{:},arg(3);", "perl": {"exit": 0, "stdout": "7:0:3", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "7:0:3", "stderr": "", "tstates": 34526273}, "sameOutputAndNumericStatus": true},
+    {"id": "pop-dor", "source": "sub arg { return pop // 7 } print arg(),q{:},arg(0),q{:},arg(3);", "perl": {"exit": 0, "stdout": "7:0:3", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "7:0:3", "stderr": "", "tstates": 34287589}, "sameOutputAndNumericStatus": true},
+    {"id": "shift-paren", "source": "sub arg { return shift() // 7 } print arg(),q{:},arg(0),q{:},arg(3);", "perl": {"exit": 0, "stdout": "7:0:3", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "7:0:3", "stderr": "", "tstates": 34790976}, "sameOutputAndNumericStatus": true},
+    {"id": "shift-array", "source": "my @a=(0); print shift @a // 7;", "perl": {"exit": 0, "stdout": "0", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "0", "stderr": "", "tstates": 25105723}, "sameOutputAndNumericStatus": true},
+    {"id": "pos-dor", "source": "$_=q{a}; print pos // 7;", "perl": {"exit": 0, "stdout": "7", "stderr": ""}, "z80": {"state": "abnormal", "notification": 29, "stdout": "", "stderr": "Z80 syntax error at case.pl line 1.\n", "tstates": 24270556}, "sameOutputAndNumericStatus": false},
+    {"id": "defined-empty", "source": "my $x=q{}; print q{[},$x // 7,q{]};", "perl": {"exit": 0, "stdout": "[]", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "[]", "stderr": "", "tstates": 26133892}, "sameOutputAndNumericStatus": true},
+    {"id": "readline-dor", "source": "print readline(STDIN) // 7;", "perl": {"exit": 0, "stdout": "7", "stderr": ""}, "z80": {"state": "normal", "notification": 0, "stdout": "7", "stderr": "", "tstates": 25378354}, "sameOutputAndNumericStatus": true}
+  ]
+}

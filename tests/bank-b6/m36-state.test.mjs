@@ -14,12 +14,14 @@ for(const [name,code,label,phase,mode] of snapshots)test('M36 saves and resumes 
  const a=await ExecutionSession.create(metadata,imageText,[source(code)],{maxTstates:200_000_000});a.start();
  a.machine.advance(200_000_000,m=>m.phase===phase&&(label?at(m,label):m.memory.peekCpu(s.X32_OP,1)[0]===2&&Buffer.from(m.stdout).toString().endsWith('ready')));
  assert.equal(a.machine.done,false,label);a.pause();if(!label)run(a,'boundary');
- measureCapacity(a.memory,s);
+ const capacity=measureCapacity(a.memory,s);
+ if(!label)assert.equal(capacity.physical.wholePageKinds['file I/O scratch'],1);
  if(mode)assert.equal(a.observe().regex.mode,mode);
  const b=await ExecutionSession.restore(metadata,imageText,await a.save());const first=run(a),second=run(b),ref=reference('snapshot-'+name,code);
  assert.equal(first.status,'normal',first.stderr);assert.equal(first.stdout,ref.stdout);assert.equal(first.stderr,ref.stderr);
  assert.equal(second.tstates,first.tstates);assert.deepEqual(b.memory.snapshot(),a.memory.snapshot());
  assert.equal(b.observe().regex,null);
+ if(!label)assert.equal(measureCapacity(b.memory,s).physical.wholePageKinds['file I/O scratch']??0,0);
  assert.deepEqual(checkBankOwnership(b.memory,s,{machineRoots:true}).problems,[]);
 });
 for(const [name,code,pc,space] of [

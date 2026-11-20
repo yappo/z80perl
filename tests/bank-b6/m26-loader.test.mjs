@@ -6,6 +6,9 @@ import {spawnSync} from 'node:child_process';
 import {ExecutionSession,imageText,metadata,source,run} from './fixture.mjs';
 import {checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
 const cases=[
+ ['minimum-use-version','use 5;',{}],
+ ['minimum-require-version','require 5;',{}],
+ ['missing-package-version','use A 1;',{'lib/A.pm':'print "loaded";1;'},255],
  ['qualified-module','use Foo::Bar;my $file="Baz.pm";print require $file;print $INC{"Foo/Bar.pm"};',{'lib/Foo/Bar.pm':'package Foo::Bar;sub import{print $_[0],":";}1;','lib/Baz.pm':'7;'}],
  ['use-parenthesized-args','use A (1,2);',{'lib/A.pm':'package A;sub import{print join(":",@_);}1;'}],
  ['use-inside-sub','my $other=8;sub f{my $n=3;use A $n;print $n;} f();',{'lib/A.pm':'package A;sub import{print defined $_[1]?$_[1]:"undef";}1;'}],
@@ -40,13 +43,13 @@ const cases=[
  ['use-constant','use A;print FOO+2;',{'lib/A.pm':'package A;sub value(){7}sub import{*{"main::FOO"}=\\&value;}1;'}],
 ];
 const perl=path.resolve('build/m0/reference/perl-5.44.0/perl');
-for(const [name,code,modules] of cases)test('M26 '+name,async()=>{
+for(const [name,code,modules,expectedStatus=0] of cases)test('M26 '+name,async()=>{
  const cwd=path.resolve('build/m26/loader-reference',name);fs.mkdirSync(cwd,{recursive:true});
  for(const [name,text] of Object.entries(modules)){const file=path.join(cwd,name);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,text);}
  fs.writeFileSync(path.join(cwd,'case.pl'),code);
- const ref=spawnSync(perl,['-Ilib','case.pl'],{cwd,encoding:'utf8'});assert.equal(ref.status,0,ref.stderr);
+ const ref=spawnSync(perl,['-Ilib','case.pl'],{cwd,encoding:'utf8'});assert.equal(ref.status,expectedStatus,ref.stderr);
  const session=await ExecutionSession.create(metadata,imageText,[source(code),...Object.entries(modules).map(([name,text])=>({...source(text,name),kind:'module'}))]);
- const result=run(session);fs.writeFileSync(path.join(cwd,'z80.json'),JSON.stringify(result,null,2));assert.equal(result.stdout,ref.stdout,result.stderr);assert.equal(result.status,'normal',result.stderr);
+ const result=run(session);fs.writeFileSync(path.join(cwd,'z80.json'),JSON.stringify(result,null,2));assert.equal(result.stdout,ref.stdout,result.stderr);assert.equal(result.status,ref.status===0?'normal':'abnormal',result.stderr);assert.equal(result.stderr,ref.stderr);
  assert.deepEqual(checkBankOwnership(session.memory,session.image.kernel.symbols,{machineRoots:true}).problems,[]);
 });
 for(const [name,code,modules,marker] of [
@@ -61,9 +64,6 @@ for(const [name,code,modules,marker] of [
  assert.deepEqual(checkBankOwnership(b.memory,b.image.kernel.symbols,{machineRoots:true}).problems,[]);
  const modulesSeen=rb.input.associations.filter(r=>rb.input.sources[r.inputIndex].kind==='module');assert.ok(modulesSeen.length>=1);
  if(name==='reloaded')assert.equal(modulesSeen.length,2);
-});
-for(const code of ['use A 1;','use 5;','require 5;'])test('M26 rejects deferred version/pragma syntax '+code,async()=>{
- const a=await ExecutionSession.create(metadata,imageText,[source(code),{...source('print "bad";1;','lib/A.pm'),kind:'module'}]);const r=run(a);assert.equal(r.status,'abnormal');assert.equal(r.stdout,'');assert.deepEqual(checkBankOwnership(a.memory,a.image.kernel.symbols,{machineRoots:true}).problems,[]);
 });
 test('M26 a loaded source retains diagnostics and its own filename',async()=>{
  const a=await ExecutionSession.create(metadata,imageText,[source('require A;'),{...source('package A;\nmy ;','lib/A.pm'),kind:'module'}]);const r=run(a);assert.equal(r.exitCode,29);assert.equal(r.stderr,'Z80 syntax error at lib/A.pm line 2.\nCompilation failed in require at case.pl line 1.\n');

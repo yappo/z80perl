@@ -27,3 +27,12 @@ for (const [name, subs, body, expected] of cases) {
     assert.deepEqual(checkBankOwnership(a.memory, s, {machineRoots:true}).problems, []);
   });
 }
+
+test('executed goto LABEL reports an unsupported operation', async () => {
+  const code = 'goto DONE; print "before"; DONE: { print "after"; }';
+  const session = await ExecutionSession.create(metadata, imageText, [source(code)]);
+  const actual = run(session);
+  assert.equal(actual.exitCode, 32);
+  assert.equal(actual.stdout, '');
+  assert.match(actual.stderr, /Z80 unsupported syntax at case.pl line 1/);
+});
