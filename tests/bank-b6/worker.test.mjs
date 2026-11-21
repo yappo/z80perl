@@ -54,11 +54,17 @@ test('worker new, compile, boundary, save, restore and resume retain the shared 
     // This test covers Worker state transitions, not the guest timeout limit.
     await w.send({type:'new',job:1,sources:[source('print "worker";')],ramPages:64,maxTstates:50_000_000,mode:'compile'});
     const compiled=await w.wait(m=>m.type==='snapshot'&&m.result.pauseReason==='compile');assert.equal(compiled.result.stdout,'');
+    assert(compiled.result.latestCompiledOp);
     console.log(JSON.stringify({workerStage:'compiled',tstates:compiled.result.tstates,wallMilliseconds:performance.now()-start,maxStallMilliseconds:deadline}));
     await w.send({type:'resume',job:1,mode:'boundary'});
     await w.wait(m=>m.type==='snapshot'&&m.result.pauseReason==='boundary');
     await w.send({type:'save',job:1});const saved=await w.wait(m=>m.type==='saved');
-    await w.send({type:'resume',job:1,mode:'run'});const original=await w.wait(m=>m.type==='snapshot'&&m.job===1&&m.result.status==='normal');
+    await w.send({type:'view',job:1,view:{unitId:compiled.result.selectedUnit.id}});
+    assert.equal(w.messages.at(-1).result.latestCompiledOp,null);
+    await w.send({type:'resume',job:1,mode:'run'});
+    assert(w.messages.at(-1).result.latestCompiledOp);
+    const original=await w.wait(m=>m.type==='snapshot'&&m.job===1&&m.result.status==='normal');
+    assert(original.result.ops.some(op=>op.id===original.result.activeOp.id));assert.equal(original.result.latestCompiledOp,null);
     await w.send({type:'restore',job:2,saved:saved.saved});
     const restored=await w.wait(m=>m.type==='snapshot'&&m.job===2);assert.equal(restored.result.status,'paused');assert.equal(restored.result.stdout,'');
     await w.send({type:'resume',job:2,mode:'run'});const resumed=await w.wait(m=>m.type==='snapshot'&&m.job===2&&m.result.status==='normal');

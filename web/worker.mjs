@@ -7,7 +7,7 @@ const cancel=()=>{turnToken++;};
 const schedule=()=>turns.port2.postMessage(++turnToken);
 turns.port1.onmessage=({data})=>{if(data===turnToken)pump();};
 const send=(type,extra={})=>postMessage({type,job,...extra});
-function snapshot(){send('snapshot',{result:session.observe(view)});lastUpdate=performance.now();}
+function snapshot(){send('snapshot',{result:session.observe({...view,followOp:view.unitId==null})});lastUpdate=performance.now();}
 function pump(){
   if(session?.status!=='running')return;
   // Keep each turn bounded by both emulated clocks and host time. Commands
@@ -37,13 +37,13 @@ onmessage=async({data})=>{
       const created=data.type==='restore'?await ExecutionSession.restore(metadata,imageText,data.saved):
         await ExecutionSession.create(metadata,imageText,data.sources,{maxTstates:data.maxTstates,ramPages:data.ramPages,storageBytes:data.storageBytes,storageReadOnly:data.storageReadOnly,stdinBytes:data.stdinBytes});
       if(job!==ticket)return;
-      session=created;view={followOp:data.mode==='op'};
+      session=created;
       if(data.type==='restore')send('restored',{sources:session.inputs.map(i=>({name:i.name,kind:i.kind,bytes:i.bytes})),ramPages:session.options.ramPages,maxTstates:session.options.maxTstates,storageBytes:session.machine.storage.bytes.slice(),storageReadOnly:session.machine.storage.readOnly,stdinBytes:session.machine.stdin.bytes.slice()});
       else session.start(data.mode);
       snapshot();schedule();return;
     }
     if(data.job!==job||!session)return;
-    if(data.type==='resume'){cancel();view={...view,...data.view,followOp:data.mode==='op'};if(view.followOp)view.unitId=null;session.start(data.mode);snapshot();schedule();}
+    if(data.type==='resume'){cancel();view={...view,unitId:null,...data.view};session.start(data.mode);snapshot();schedule();}
     else if(data.type==='pause'){cancel();session.pause();snapshot();}
     else if(data.type==='stop'){cancel();session.stop();snapshot();}
     else if(data.type==='reset'){cancel();session.reset();view={};snapshot();}

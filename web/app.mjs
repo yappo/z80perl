@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s??'—';
 const number=n=>Number.isFinite(n)?n.toLocaleString():'—',hex=(n,width=4)=>Number.isInteger(n)?'0x'+n.toString(16).toUpperCase().padStart(width,'0'):'—';
 const el=(tag,value,className)=>{const e=document.createElement(tag);if(value!==undefined)e.textContent=value;if(className)e.className=className;return e;};
 const worker=new Worker('./worker.js',{type:'module'}),encoder=new TextEncoder(),decoder=new TextDecoder();
-let followCurrentOp=false,lastFollowedOp=null,lastFollowedSource=null,generatedSource=null;
+let revealFirstOp=false,lastFollowedOp=null,lastFollowedSource=null,generatedSource=null;
 let storageBytes=new Uint8Array(),stdinBytes=new Uint8Array();
 let metadata,ready=false,result=null,status='loading',job=0,selected=0,selectedOp=null,view={},recordUrl=null,sources=[{name:'case.pl',bytes:encoder.encode('print "hello Z80\\n";')}];
 const states={loading:'準備中',ready:'実行できます',running:'実行中',paused:'一時停止',normal:'正常終了',abnormal:'異常終了',timeout:'実行上限',stopped:'停止',error:'エラー','machine-fault':'機械エラー','halt-without-exit':'終了通知なしのHALT'};
@@ -71,7 +71,7 @@ function sourceEditor(generated=null){
   $('source-kind').value=display.kind??'run';$('source-name').value=display.name;$('source').value=generatedSource?generatedSource.text:decoder.decode(display.bytes);$('source').scrollTop=0;sourceInfo();
 }
 function sourceInfo(){text('source-size',`${generatedSource?(generatedSource.origin==='file'?'仮想ファイル':'生成ソース')+'（読取り専用）'+(generatedSource.truncated?'・表示は先頭64 KiBまで':'')+' · ':''}${number(generatedSource?.length??sources[selected].bytes.length)} bytes · 全 ${number(sources.reduce((n,s)=>n+s.bytes.length,0))} bytes / ${sources.length} 入力`);gutter();controls();}
-function invalidate(){followCurrentOp=false;lastFollowedOp=null;lastFollowedSource=null;result=null;status='ready';selectedOp=null;view={};clearError();render();}
+function invalidate(){revealFirstOp=false;lastFollowedOp=null;lastFollowedSource=null;result=null;status='ready';selectedOp=null;view={};clearError();render();}
 for(const id of ['storage-file','stdin-file'])$(id).addEventListener('change',async()=>{
   const input = $(id), file = input.files[0];
   if (!file) return;
@@ -136,17 +136,23 @@ $('sample').addEventListener('change', () => {
 $('ram-pages').addEventListener('input', () => { requestedRamPages = $('ram-pages').value; invalidate(); });
 $('max-tstates').addEventListener('input', () => { requestedTstates = $('max-tstates').value; invalidate(); });
 function execute(mode){
-  clearError();followCurrentOp=mode==='op';lastFollowedOp=null;
-  if(followCurrentOp){view.unitId=null;view.followOp=true;selectedOp=null;$('unit-select').value='';}else view.followOp=false;
-  if(status==='paused'||status==='ready'&&result){post('resume',{mode,view});status='running';controls();return;}
+  clearError();
+  const resume=status==='paused'||status==='ready'&&!!result;
   const maxTstates=Number($('max-tstates').value),ramPages=Number($('ram-pages').value);
-  if(!Number.isSafeInteger(maxTstates)||maxTstates<1||!Number.isInteger(ramPages)||ramPages<17||ramPages>32768){showError('実行上限は正の安全な整数、RAMは17〜32768ページにしてください。');return;}
+  if(!resume&&(!Number.isSafeInteger(maxTstates)||maxTstates<1||!Number.isInteger(ramPages)||ramPages<17||ramPages>32768)){showError('実行上限は正の安全な整数、RAMは17〜32768ページにしてください。');return;}
+  if(mode==='run'||mode==='compile'||mode==='op'){
+    view.unitId=null;selectedOp=null;lastFollowedOp=null;
+    $('unit-select').value='';
+    selectTab($('tab-tree'),false);
+    revealFirstOp=true;
+  }
+  if(resume){post('resume',{mode,view});status='running';controls();return;}
   result=null;selectedOp=null;view={};job++;status='running';controls();post('new',{sources,ramPages,maxTstates,mode,storageBytes,stdinBytes,storageReadOnly:$('storage-readonly').checked});
 }
 for(const [id,mode] of [['run','run'],['compile','compile'],['step','op'],['tstate','tstate'],['boundary','boundary']])$(id).addEventListener('click',()=>execute(mode));
-for(const id of ['pause','stop','reset'])$(id).addEventListener('click',()=>{clearError();post(id);});
+for(const id of ['pause','stop','reset'])$(id).addEventListener('click',()=>{clearError();if(id==='reset'){revealFirstOp=false;view={};selectedOp=null;}post(id);});
 $('source').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!$('run').disabled){e.preventDefault();execute('run');}});
-$('unit-select').addEventListener('change',()=>{followCurrentOp=false;view.followOp=false;view.unitId=$('unit-select').value?Number($('unit-select').value):null;selectedOp=null;post('view',{view});});
+$('unit-select').addEventListener('change',()=>{revealFirstOp=false;lastFollowedOp=null;view.unitId=$('unit-select').value?Number($('unit-select').value):null;selectedOp=null;post('view',{view});});
 $('raw-read').addEventListener('click',()=>{const kind=$('raw-kind').value,a=Number($('raw-address').value),offset=Number($('raw-offset').value);if(!Number.isInteger(a)||a<0||a>65535||!Number.isInteger(offset)||offset<0||offset>4095){showError('番地・ページは0〜65535、offsetは0〜4095です。');return;}view.raw=kind==='cpu'?{kind,address:a}:{kind,page:a,offset};post('view',{view});});
 function showRecord(name,contents,title,description){
   if(recordUrl)URL.revokeObjectURL(recordUrl);recordUrl=URL.createObjectURL(new Blob([contents],{type:'application/json'}));
@@ -156,24 +162,77 @@ function showRecord(name,contents,title,description){
 }
 $('save').addEventListener('click',()=>post('save'));
 $('restore-file').addEventListener('change',async()=>{const f=$('restore-file').files[0];if(!f)return;try{const saved=await f.text();job++;status='loading';result=null;controls();post('restore',{saved});}catch(e){showError(e.message);}$('restore-file').value='';});
-function selectTab(tab){for(const button of document.querySelectorAll('[role=tab]')){const yes=button===tab;button.setAttribute('aria-selected',String(yes));button.tabIndex=yes?0:-1;$(button.dataset.view).hidden=!yes;}if(tab.id==='tab-tree')revealCurrentOp(true);}
+function selectTab(tab,reveal=true){
+  revealFirstOp=false;
+  for(const button of document.querySelectorAll('[role=tab]')){
+    const yes=button===tab;
+    button.setAttribute('aria-selected',String(yes));button.tabIndex=yes?0:-1;$(button.dataset.view).hidden=!yes;
+  }
+  if(reveal&&tab.id==='tab-tree')revealCurrentOp(true);
+}
 for(const tab of document.querySelectorAll('[role=tab]')){tab.addEventListener('click',()=>selectTab(tab));tab.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...document.querySelectorAll('[role=tab]')],i=tabs.indexOf(tab),next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;selectTab(tabs[next]);tabs[next].focus();});}
 function revealCurrentOp(force=false){
-  if(!followCurrentOp||status!=='paused'||$('tree-view').hidden)return;
-  const node=$('op-tree').querySelector('.current');if(!node)return;
-  const key=`${job}:${result.tstates}:${result.execution.currentOp}`;
-  if(!force&&key===lastFollowedOp)return;
-  node.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});lastFollowedOp=key;
+  const host=$('op-tree');
+  if(view.unitId!=null||$('tree-view').hidden)return;
+  const node=host.querySelector('[aria-current]');if(!node)return;
+  if(revealFirstOp){
+    // The Run button can be below the tree. Bring the whole list into view
+    // once so the first rows of the next module are visible too.
+    const box=host.getBoundingClientRect();
+    if(box.height<=innerHeight&&(box.top<0||box.bottom>innerHeight))
+      host.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  }
+  if(revealFirstOp||status==='paused'&&result.pauseReason==='op'){
+    const key=`${job}:${result.tstates}:${node.dataset.opId}`;
+    if(revealFirstOp||force||key!==lastFollowedOp)node.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    revealFirstOp=false;
+    lastFollowedOp=key;
+    return;
+  }
+  // Keep the row in view without pulling the page away from the controls.
+  const box=host.getBoundingClientRect(),row=node.getBoundingClientRect();
+  let top=box.top+host.clientTop,bottom=top+host.clientHeight;
+  if(Math.min(bottom,innerHeight)-Math.max(top,0)>=row.height){
+    top=Math.max(top,0);bottom=Math.min(bottom,innerHeight);
+  }
+  if(row.top<top)host.scrollTop+=row.top-top;
+  else if(row.bottom>bottom)host.scrollTop+=row.bottom-bottom;
+  const left=box.left+host.clientLeft,right=left+host.clientWidth;
+  if(row.left<left)host.scrollLeft+=row.left-left;
+  else if(row.right>right)host.scrollLeft+=row.right-right;
 }
 function renderTree(){
   const r=result,host=$('op-tree'),top=host.scrollTop,left=host.scrollLeft;host.replaceChildren();
   if(!r?.ops.length){host.append(el('div','解析すると、この単位のOPを表示します。','empty-state'));text('op-detail','OPを選ぶと、接続先と物理位置を表示します。');text('execution-order','—');return;}
-  const byId=new Map(r.ops.map(o=>[o.id,o])),seen=new Set(),pending=[{id:r.selectedUnit?.root,depth:0}],rows=[];
-  while(pending.length&&rows.length<256){const {id,depth}=pending.pop(),o=byId.get(id);if(!o||seen.has(id))continue;seen.add(id);rows.push({o,depth});if(o.sibling)pending.push({id:o.sibling,depth});if(o.child)pending.push({id:o.child,depth:depth+1});}
+  const focus=r.latestCompiledOp??r.activeOp;
+  const byId=new Map(r.ops.map(o=>[o.id,o])),seen=new Set(),rows=[];
+  // A bounded view can contain several subtrees whose parents are outside it.
+  const linked=new Set(r.ops.flatMap(o=>[o.child,o.sibling]));
+  const roots=[r.selectedUnit?.root,...r.ops.filter(o=>!linked.has(o.id)).map(o=>o.id)];
+  const pending=roots.reverse().map(id=>({id,depth:0}));
+  while(pending.length){
+    const {id,depth}=pending.pop(),o=byId.get(id);
+    if(!o||seen.has(id))continue;
+    seen.add(id);rows.push({o,depth});
+    if(o.sibling)pending.push({id:o.sibling,depth});
+    if(o.child)pending.push({id:o.child,depth:depth+1});
+  }
   for(const o of r.ops)if(!seen.has(o.id))rows.push({o,depth:0});
-  for(const {o,depth} of rows){const b=el('button',undefined,'op-node'+(o.id===r.execution?.currentOp?' current':'')+(o.id===selectedOp?' selected':''));b.dataset.opId=o.id;b.style.marginLeft=Math.min(depth,10)*12+'px';b.append(el('span','#'+o.id,'op-id'),el('span',opName(o),'op-name'),el('span',`operand ${o.operand}`,'op-preview'),el('span',`L${o.line??'?'}`,'line-label'));b.addEventListener('click',()=>{selectedOp=o.id;renderTree();});host.append(b);}
+  for(const {o,depth} of rows){
+    const button=el('button',undefined,'op-node');
+    if(o.id===focus?.id){
+      button.classList.add(r.latestCompiledOp?'latest':'current');
+      button.setAttribute('aria-current',r.latestCompiledOp?'true':'step');
+    }
+    if(o.id===selectedOp)button.classList.add('selected');
+    button.dataset.opId=o.id;
+    button.style.marginLeft=Math.min(depth,10)*12+'px';
+    button.append(el('span','#'+o.id,'op-id'),el('span',opName(o),'op-name'),el('span',`operand ${o.operand}`,'op-preview'),el('span',`L${o.line??'?'}`,'line-label'));
+    button.addEventListener('click',()=>{selectedOp=o.id;renderTree();});
+    host.append(button);
+  }
   host.scrollTop=top;host.scrollLeft=left;
-  const o=byId.get(selectedOp)??byId.get(r.execution?.currentOp);
+  const o=byId.get(selectedOp)??byId.get(focus?.id);
   text('op-detail',o?`${opName(o)} ID ${o.id} · unit ${o.unit} · physical ${hex(o.page)}:${hex(o.offset,3)}\nchild #${o.child} / sibling #${o.sibling} / next #${o.next}\noperand ${o.operand} / aux ${o.aux} / flags ${hex(o.flags)} / owner slot ${o.ownerSlot}`:'ノードを選択してください。');
   const sequence=[],walked=new Set();let at=r.selectedUnit?.entry;while(at&&sequence.length<128&&!walked.has(at)){walked.add(at);sequence.push('#'+at);at=byId.get(at)?.next;}text('execution-order',sequence.join(' → ')+(at?' → …':''));
 }
@@ -181,13 +240,18 @@ function render(){
   controls();const r=result;
   text('device-state',`媒体 ${number(r?.storage?.capacity??storageBytes.length)} bytes · 位置 ${number(r?.storage?.address??0)} · エラー ${r?.storage?.error??0} / 標準入力 ${number(r?.stdin?.position??0)} / ${number(r?.stdin?.length??stdinBytes.length)} bytes`);
   text('stdout',r?.stdout??'');text('stderr',r?.stderr??'');text('stdout-count',number(r?.stdoutBytes.length??0)+' bytes');text('stderr-count',number(r?.stderrBytes.length??0)+' bytes');
-  text('exit-status','終了通知 '+(r?.exitCode??'—'));text('tstates',number(r?.tstates??0));text('pc',hex(r?.registers.pc));text('sp',hex(r?.registers.sp));text('current-op',r?.execution?.currentOp?'#'+r.execution.currentOp:'—');text('phase-label',r?phases[r.phase]??r.phase:'待機');
+  text('exit-status','終了通知 '+(r?.exitCode??'—'));text('tstates',number(r?.tstates??0));text('pc',hex(r?.registers.pc));text('sp',hex(r?.registers.sp));text('current-op',r?.activeOp?'#'+r.activeOp.id:'—');text('phase-label',r?phases[r.phase]??r.phase:'待機');
   text('pc-symbol',r?`CPU ${hex(r.pc.address)} → 物理 ${hex(r.pc.page)}:${hex(r.pc.offset,3)} · ${r.pc.symbol??'シンボルなし'}${r.pc.displacement?' +'+hex(r.pc.displacement):''}`:'');
   text('observation-note',r?`表示は1種類256レコード・256 KiB読取りまで。命令途中では書換え途中の値を含みます。${r.issues.length?'\n今回の部分結果: '+r.issues.join(' / '):''}`:'');
   text('op-count',r?.ops.length??0);text('trace-count',r?.traceCount??0);text('token-count',r?.compiler?.token??'—');
-  const selectedUnit=$('unit-select').value,currentUnitId=r?.activeOp?.unit??r?.roots.M32_UNIT;
+  const parsing=r?.phase===1||r?.phase===2;
+  const focus=parsing?r.latestCompiledOp:r?.activeOp;
+  const label=parsing?'直近に生成したOP':r?.phase===4?'最後に実行したOP':'現在のOP';
+  text('op-focus-label',focus?`${label} #${focus.id} ${opName(focus)}`:label);
+  $('op-focus-legend').classList.toggle('latest',parsing);
+  const selectedUnit=view.unitId??'',currentUnitId=r?.activeOp?.unit??r?.roots.M32_UNIT;
   const currentUnit=r?.units.find(u=>u.id===currentUnitId)??(currentUnitId&&r?.selectedUnit?.id===currentUnitId?r.selectedUnit:null);
-  const currentLabel=currentUnit?`現在: #${currentUnit.id} ${currentUnit.name}`:currentUnitId?`現在: #${currentUnitId}`:'現在';
+  const currentLabel=currentUnit?`自動追従: #${currentUnit.id} ${currentUnit.name}`:currentUnitId?`自動追従: #${currentUnitId}`:'自動追従';
   $('unit-select').replaceChildren(el('option',currentLabel),...(r?.units??[]).map(u=>{const o=el('option',`#${u.id} ${u.name}`);o.value=u.id;return o;}));$('unit-select').firstChild.value='';$('unit-select').value=selectedUnit;
   text('tree-source',r?.selectedUnit?`表示中: #${r.selectedUnit.id} ${r.selectedUnit.name}`:'');
   const c=r?.compiler,x=r?.execution;
@@ -229,7 +293,7 @@ worker.onmessage=({data})=>{
     for(const [key,name] of [['configModules','原本モジュールで日本語の設定ファイルを処理'],['unicode','Unicodeの文字操作'],['fileModules','仮想ファイルからモジュールを読み、複数ファイルを処理'],['records','標準入力から行を読み、ファイルへ保存'],['files','バイナリファイルの読み書き（空の媒体を用意）'],['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ'],['packages','package と our'],['symbols','CODE登録とlocal'],['objects','オブジェクトとメソッド'],['modules','複数モジュールとimport'],['accessors','モジュールからアクセサを生成'],['exceptions','例外を捕捉して継続'],['phases','初期化から終了まで'],['diagnostics','呼出元と診断フック'],['basicSyntax','for・do・スライス・範囲・繰り返し'],['bytes','ビット演算とバイト列'],['symbolForwarding','シンボル表と関数への転送'],['inheritance','継承と共通メソッド'],['autoloadDestroy','AUTOLOADとDESTROY'],['regex','正規表現と捕捉'],['stringMatching','置換・分割・連続照合'],['dynamicCode','文字列evalと動的コード'],['numbers','64ビット数値とバージョン'],['strict','strictとコンパイル時の設定'],['warnings','warningsと警告制御'],['runtime','参照・乱数・エラー状態・引数表示']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
   if(data.job!==job)return;
   if(data.type==='snapshot'){result=data.result;status=result.status;render();}
-  else if(data.type==='restored'){sources=data.sources;storageBytes=data.storageBytes;stdinBytes=data.stdinBytes;$('storage-readonly').checked=data.storageReadOnly;selected=0;requestedRamPages=$('ram-pages').value=data.ramPages;requestedTstates=$('max-tstates').value=data.maxTstates;sourceEditor();}
+  else if(data.type==='restored'){revealFirstOp=false;view={};selectedOp=null;lastFollowedOp=null;sources=data.sources;storageBytes=data.storageBytes;stdinBytes=data.stdinBytes;$('storage-readonly').checked=data.storageReadOnly;selected=0;requestedRamPages=$('ram-pages').value=data.ramPages;requestedTstates=$('max-tstates').value=data.maxTstates;sourceEditor();}
   else if(data.type==='storage-exported'){const url=URL.createObjectURL(new Blob([data.bytes],{type:'application/octet-stream'}));const a=el('a');a.href=url;a.download='z80perl-storage.bin';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   else if(data.type==='saved')showRecord('z80perl-machine.json',data.saved,'機械状態 · 再開可能なJSON','CPU・物理メモリ・選択レジスタ・入力と出力を含みます。同じimageで「機械を復帰」から読み込めます。');
   else if(data.type==='error'){status=data.status;showError(data.message);controls();}

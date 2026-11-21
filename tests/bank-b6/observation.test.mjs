@@ -52,6 +52,36 @@ test('a missing nonzero location still produces an observation issue',async()=>{
  assert.equal(observed.stdout,r.stdout);assert.equal(observed.status,r.status);
 });
 
+test('continuous compilation follows the newest published OP beyond the row limit',async()=>{
+ const a=await ExecutionSession.create(metadata,imageText,[source('print 1+2;\n'.repeat(12))],{sliceTstates:250000});
+ const positions=new Set();
+ a.start('compile');
+ while(a.status==='running'){
+  a.advance();
+  if(a.machine.phase!==1)continue;
+  const r=a.observe({followOp:true,maxRows:4}),op=r.latestCompiledOp;
+  assert.equal(r.activeOp,null);
+  if(!op)continue;
+  assert.deepEqual(op,r.ops.at(-1));
+  assert.equal(op.unit,r.selectedUnit.id);
+  assert(r.ops.length<=4);
+  if(op.ownerSlot>=4)positions.add(op.ownerSlot);
+ }
+ assert(positions.size>=2);
+ const all=a.observe(),last=all.ops.at(-1);
+ assert.equal(a.observe({followOp:true,maxRows:4}).latestCompiledOp.id,last.id);
+ const pinned=a.observe({unitId:last.unit,followOp:true,maxRows:4});
+ assert.equal(pinned.latestCompiledOp,null);
+ assert(pinned.ops.every(op=>op.ownerSlot<4));
+ // Model an observation during publication. Even if a whole window is
+ // empty or unfinished, the last complete OP must still be available.
+ for(const op of all.ops.filter(op=>op.ownerSlot>=last.ownerSlot-3)){
+  a.memory.load(op.page,op.offset,new Uint8Array(2));
+ }
+ const previous=all.ops.findLast(op=>op.ownerSlot<last.ownerSlot-3);
+ assert.equal(a.observe({followOp:true,maxRows:4}).latestCompiledOp.id,previous.id);
+});
+
 test('OP following includes the stopped instruction beyond the row limit and across module calls',async()=>{
  const sources=[source('use A ();my $n=0;while($n<2){print A::f(++$n);}print "done";'),{...source('package A;sub f{$_[0]+1}1;','lib/A.pm'),kind:'module'}];
  const a=await ExecutionSession.create(metadata,imageText,sources);

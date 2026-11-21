@@ -70,11 +70,12 @@ export function createDisplayReader(memory,symbols,{maxBytes=262144,maxSteps=819
     }
     return {id,length,capacity,bytes:out,truncated:start+n<length};
   });}
-  function vector(id){if(!id)return {id:0,length:0,capacity:0,width:0,rows:[],truncated:false};return attempt(()=>{
+  function vector(id,firstSlot=0){if(!id)return {id:0,length:0,capacity:0,width:0,rows:[],truncated:false};return attempt(()=>{
     const r=record('VC',id);if(!r)throw Error('Vector unavailable');
     const b=r.bytes,length=u32(b),capacity=u32(b,4),width=u16(b,12),bufferId=u32(b,8);
     if(![1,2,4,8,16,32,64].includes(width)||length>capacity)throw Error('Partial vector descriptor');
-    const n=Math.min(length,maxRows),data=n?buffer(bufferId,0,n*width):{bytes:new Uint8Array()};
+    const n=Math.min(length,maxRows),start=Math.min(firstSlot,length-n);
+    const data=n?buffer(bufferId,start*width,n*width):{bytes:new Uint8Array()};
     if(!data||data.bytes.length!==n*width)throw Error('Partial vector buffer');
     return {id,length,capacity,width,bufferId,rows:Array.from({length:n},(_,i)=>[...data.bytes.slice(i*width,(i+1)*width)]),truncated:n<length};
   });}
@@ -121,30 +122,61 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
   const x=initialized?context('X32',roots.M32_EXECUTION):null;
   function readOp(id,unit){const r=record('O32',id);if(!r)return null;const b=r.bytes,loc=u32(b,20)?record('T32',u32(b,20)):null;
     return {id:r.id,page:r.page,offset:r.offset,kind:u16(b),flags:u16(b,2),next:u32(b,4),child:u32(b,8),sibling:u32(b,12),operand:u32(b,16),location:u32(b,20),aux:u32(b,24),ownerSlot:u32(b,28),unit,line:loc?u32(loc.bytes,4):null,sourceOffset:loc?u32(loc.bytes,8):null,lineDirected:!!(loc&&s.CC59_LINE_ACTIVE!==undefined&&loc.bytes[40])};}
-  // Resolve the stopped OP before bounded directory/owner scans. It may be
-  // in another compilation unit, or past the first page of displayed rows.
-  const activeOp=machine.phase!==1&&machine.phase!==2&&x&&u32(x.bytes,8)?readOp(u32(x.bytes,8),u32(x.bytes)):null;
-  const focus=followOp?activeOp:null;
-  const selectedId=focus?.unit??unitId??activeOp?.unit??roots.M32_UNIT;
-  const sourceUnitId=(machine.phase===1||machine.phase===2)?roots.M32_UNIT:activeOp?.unit;
+  const parsing=machine.phase===1||machine.phase===2;
+  const activeOp=!parsing&&x&&u32(x.bytes,8)?readOp(u32(x.bytes,8),u32(x.bytes)):null;
+  const following=followOp&&unitId==null;
+  const focus=following?activeOp:null;
+  const selectedId=unitId??activeOp?.unit??roots.M32_UNIT;
+  const sourceUnitId=parsing?roots.M32_UNIT:activeOp?.unit;
   const generatedSource=sourceUnitId?attempt(()=>{
     const unit=record('U32',sourceUnitId);if(!unit||!(unit.bytes[40]&6))return null;
     const name=buffer(u32(unit.bytes,28)),data=buffer(u32(unit.bytes,24),0,65536);
     return name&&data?{unit:sourceUnitId,origin:unit.bytes[40]&4?'file':'eval',name:text(name.bytes),text:text(data.bytes),length:data.length,truncated:data.truncated}:null;
   }):null;
   const selectedRecord=initialized&&selectedId?record('U32',selectedId):null;
+  const ops=[];
+  let latestCompiledOp=null;
+  if(selectedRecord){
+    const tail=following&&parsing;
+    const maxRows=view.stats().maxRows;
+    const vectorId=u32(selectedRecord.bytes,4);
+    let start=0;
+    if(tail)start=Infinity;
+    else if(focus)start=Math.max(0,focus.ownerSlot-Math.floor(maxRows/2));
+    // New OPs are appended in creation order. Read newest first so that a
+    // partially initialized or folded-away OP does not hide its predecessor.
+    while(true){
+      const owned=vector(vectorId,start);
+      if(!owned)break;
+      const rows=owned.rows,first=Math.min(start,owned.length-rows.length);
+      if(owned.truncated)view.issues.add('OP display limit reached');
+      for(let i=0;i<rows.length;i++){
+        const index=tail?rows.length-1-i:i;
+        const id=u32(Uint8Array.from(rows[index]));
+        if(!id)continue;
+        const op=readOp(id,selectedId);
+        if(!op)continue;
+        if(tail&&(!op.kind||op.ownerSlot!==first+index))continue;
+        if(tail&&!latestCompiledOp)latestCompiledOp=op;
+        ops.push(op);
+      }
+      if(!tail||latestCompiledOp||!first)break;
+      start=Math.max(0,first-maxRows);
+    }
+    if(tail)ops.reverse();
+  }
+  if(focus&&!ops.some(o=>o.id===focus.id)){
+    if(ops.length>=view.stats().maxRows)ops.pop();
+    ops.push(focus);
+  }
   const modulePage=initialized&&s.M32_MODULE_PAGE!==undefined?u16(resident(s.M32_MODULE_PAGE,2)):0;
   const modules=modulePage?attempt(()=>{const b=view.read(modulePage,0,48),catalogueId=u32(b),r=record('V32',catalogueId),v=r?vector(u32(r.bytes,8)):null;return {page:modulePage,catalogueId,frames:vector(u32(b,4)),resultId:u32(b,12),error:b[17],diagnosticWritten:!!b[18],entries:(v?.rows??[]).map(row=>{const x=Uint8Array.from(row),name=buffer(u32(x)),sv=record('V32',u32(x,4)),source=sv?buffer(u32(sv.bytes,8)):null;return {name:name?text(name.bytes):'?',sourceId:sv?u32(sv.bytes,8):null,length:source?.length??null};}),truncated:v?.truncated??false};}):null;
-  const units=[];let selectedUnit=null,ops=[],values=[],functions=[],namespaces=[],buffers=[],vectors=[],execution=null,compiler=null;
+  const units=[];let selectedUnit=null,values=[],functions=[],namespaces=[],buffers=[],vectors=[],execution=null,compiler=null;
   if(initialized){
     const scanned=view.scan('U32');
     for(const r of scanned.rows){const b=r.bytes,name=buffer(u32(b,28));units.push({id:r.id,page:r.page,offset:r.offset,refcount:u32(b),name:name?text(name.bytes):'?',nameBufferId:u32(b,28),entry:u32(b,32),root:u32(b,36),sourceId:u32(b,24),padLayout:u32(b,48),packageRegistry:u32(b,52),anonymousPrototypes:u32(b,60)});}
     const id=selectedId,unit=selectedRecord;selectedUnit=units.find(u=>u.id===id)??null;
     if(!selectedUnit&&unit){const b=unit.bytes,name=buffer(u32(b,28));selectedUnit={id,entry:u32(b,32),root:u32(b,36),name:name?text(name.bytes):'?'};}
-    if(unit){const v=vector(u32(unit.bytes,4));for(const row of v?.rows??[]){const opId=u32(Uint8Array.from(row));if(!opId)continue;const op=readOp(opId,id);if(op)ops.push(op);}
-      if(v?.truncated)view.issues.add('OP display limit reached');
-    }
-    if(focus&&!ops.some(o=>o.id===focus.id)){if(ops.length>=view.stats().maxRows)ops.pop();ops.push(focus);}
     const c=context('CC32',roots.M32_COMPILER);
     if(x){const b=x.bytes,svList=id=>{const r=record('V32',id);return r?vector(u32(r.bytes,8)):null;};
       execution={id:x.id,page:x.page,unit:u32(b),currentOp:u32(b,8),nextOp:u32(b,12),busy:b[20],error:b[22],pad:u32(b,0x80),global:u32(b,0x84),arguments:u32(b,0x198),cv:u32(b,0x194),
@@ -206,7 +238,7 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
       vectorUsedBytes:rows.reduce((n,v)=>n+(v.items?.length??0)*(v.items?.width??0),0),
       vectorCapacityBytes:rows.reduce((n,v)=>n+(v.items?.capacity??0)*(v.items?.width??0),0)};
   });
-  return {initialized,roots,modules,destructors,regex,units,selectedUnit,activeOp,generatedSource,ops,values,functions,namespaces,buffers,vectors,valueKinds,execution,compiler,
+  return {initialized,roots,modules,destructors,regex,units,selectedUnit,activeOp,latestCompiledOp,generatedSource,ops,values,functions,namespaces,buffers,vectors,valueKinds,execution,compiler,
     issues:[...view.issues],observationBudget:view.stats(),rawMemory,
     pc:locateCode(image,memory,state.registers.pc),
     windows:memory.mapping.map((page,i)=>({address:i*4096,page,bytes:[...memory.peekPhysical(page,0,16)]})),
