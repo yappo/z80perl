@@ -427,18 +427,39 @@ cv35_unit_detached:
 cv35_drop_children:
     LD HL,(C32_DROP_VECTOR)
     LD DE,(C32_DROP_VECTOR+2)
-    LD (C32_VECTOR),HL
-    LD (C32_VECTOR+2),DE
-    LD HL,0
-    LD (C32_BINDING),HL
-    LD (C32_BINDING+2),HL
-    CALL cv32_find_loaded
+    ; Destruction can run inside a live pad scan. Do not borrow its C32
+    ; vector, binding or cursor to find the private (zero-key) capture.
+    CALL vec_length
     RET C
-    LD A,(C32_FOUND)
-    OR A
+cv35_drop_find:
+    LD A,H
+    OR L
+    OR D
+    OR E
     RET Z
-    LD HL,(C32_OLD_VALUE)
-    LD DE,(C32_OLD_VALUE+2)
+    LD A,H
+    OR L
+    DEC HL
+    JR NZ,cv35_drop_index
+    DEC DE
+cv35_drop_index:
+    LD (VC_INDEX),HL
+    LD (VC_INDEX+2),DE
+    PUSH DE
+    PUSH HL
+    CALL vec_read_loaded
+    POP HL
+    POP DE
+    RET C
+    LD BC,(VC_ITEM)
+    LD A,B
+    OR C
+    LD BC,(VC_ITEM+2)
+    OR B
+    OR C
+    JR NZ,cv35_drop_find
+    LD HL,(VC_ITEM+4)
+    LD DE,(VC_ITEM+6)
     PUSH DE
     PUSH HL
     CALL sv32_view

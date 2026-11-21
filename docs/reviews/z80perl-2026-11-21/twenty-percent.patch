@@ -1,0 +1,693 @@
+--- a/runtime/bank/buffer.inc
++++ b/runtime/bank/buffer.inc
+@@ -11,15 +11,8 @@
+ ; alternate registers are scratch, except documented results. No callbacks
+ ; or interrupt handlers may reenter this kernel while its scratch is live.
+ 
+-buf_init:
+-    XOR A
+-    LD (GPC_VALID),A
+-    LD (SI53_ENABLED),A
+-    PUSH IX
+-    LD IX,BF_NAMESPACE
+-    CALL id_namespace_init
+-    POP IX
+-    RET
++BF_LAST_VALID EQU 0xF60E
++BF_LAST_ID EQU 0xF60A
+ buf_map_desc:
+     LD HL,(BF_DESC)
+     CALL mm_map5
+@@ -29,6 +22,8 @@
+     RET
+ ; Only fields 0..20 are active; reserved bytes were cleared at creation.
+ buf_read_desc:
++    XOR A
++    LD (BF_LAST_VALID),A
+     CALL buf_map_desc
+ buf_read_mapped:
+     LD DE,BF_CACHE
+@@ -48,8 +43,39 @@
+     RET
+ buf_lookup:
+     LD IX,BF_NAMESPACE
++    CALL buf_matches
++    JR NZ,buf_lookup_cold
++    LD HL,(BF_DESC)
++    CALL mm_map5
++    XOR A
++    RET
++buf_matches:
++    LD A,(BF_LAST_VALID)
++    DEC A
++    RET NZ
++    LD BC,(BF_LAST_ID)
++    LD A,L
++    XOR C
++    RET NZ
++    LD A,H
++    XOR B
++    RET NZ
++    LD BC,(BF_LAST_ID+2)
++    LD A,E
++    XOR C
++    RET NZ
++    LD A,D
++    XOR B
++    RET
++buf_lookup_cold:
++    LD (BF_LAST_ID),HL
++    LD (BF_LAST_ID+2),DE
++    XOR A
++    LD (BF_LAST_VALID),A
+     CALL id_get
+     RET C
++    LD A,1
++    LD (BF_LAST_VALID),A
+     LD (BF_DESC),HL
+     LD (BF_DESC+2),DE
+     CALL mm_map5
+@@ -75,6 +101,8 @@
+     CALL buf_new_inner
+     JP buf_return
+ buf_new_inner:
++    XOR A
++    LD (BF_LAST_VALID),A
+     ; ceil(length / 4096), checked before allocating anything.
+     LD HL,(BF_LENGTH)
+     LD DE,(BF_LENGTH+2)
+@@ -231,6 +259,8 @@
+ ; Destroy all pages described by BF_CACHE, then free BF_DESC. Does not
+ ; touch the namespace link. Also used on an unpublished allocation failure.
+ buf_destroy_cache:
++    XOR A
++    LD (BF_LAST_VALID),A
+     LD A,(BF_CACHE+20)
+     BIT 0,A
+     JR Z,buf_destroy_pages
+@@ -347,6 +377,12 @@
+ buf_page:
+     LD (BF_ID),HL
+     LD (BF_ID+2),DE
++    CALL buf_matches
++    JR NZ,buf_page_slow
++    LD A,(BF_CACHE+20)
++    BIT 0,A
++    JP NZ,buf_page_bounds
++buf_page_slow:
+     PUSH IX
+     CALL mm_get5
+     PUSH HL
+@@ -355,6 +391,8 @@
+ buf_length:
+     LD (BF_ID),HL
+     LD (BF_ID+2),DE
++    CALL buf_matches
++    JR Z,buf_length_ready
+     PUSH IX
+     CALL mm_get5
+     PUSH HL
+@@ -363,8 +401,10 @@
+ buf_length_inner:
+     LD HL,(BF_ID)
+     LD DE,(BF_ID+2)
+-    CALL buf_lookup
+-    RET C
++    LD IX,BF_NAMESPACE
++    CALL buf_lookup_cold
++    RET C
++buf_length_ready:
+     LD HL,(BF_CACHE+4)
+     LD DE,(BF_CACHE+6)
+     XOR A
+@@ -374,6 +414,7 @@
+     LD DE,(BF_ID+2)
+     CALL buf_lookup
+     RET C
++buf_page_bounds:
+     ; Require position < length; no byte exists at the end of a buffer.
+     LD HL,(BF_POS)
+     LD DE,(BF_CACHE+4)
+--- a/runtime/bank/destructor-state.inc
++++ b/runtime/bank/destructor-state.inc
+@@ -171,6 +171,8 @@
+     JR destroy35_merge_next
+ 
+ destroy35_restore_work:
++    XOR A
++    LD (BF_LAST_VALID),A
+     LD HL,0xD000
+     LD DE,0xE000
+     LD BC,2048
+--- a/runtime/bank/hash-index.inc
++++ b/runtime/bank/hash-index.inc
+@@ -597,12 +597,22 @@
+ hx_hash_mix:
+     LD HL,(HX_HASH)
+     LD DE,(HX_HASH+2)
+-    LD B,5
+ hx_hash_shift:
+     ADD HL,HL
+     RL E
+     RL D
+-    DJNZ hx_hash_shift
++    ADD HL,HL
++    RL E
++    RL D
++    ADD HL,HL
++    RL E
++    RL D
++    ADD HL,HL
++    RL E
++    RL D
++    ADD HL,HL
++    RL E
++    RL D
+     LD BC,(HX_HASH)
+     ADD HL,BC
+     EX DE,HL
+--- a/runtime/bank/id-directory-scan.inc
++++ b/runtime/bank/id-directory-scan.inc
+@@ -195,3 +195,80 @@
+     LD DE,(ID_KEY+2)
+     XOR A
+     JP id_scan_return
++
++id_cache_reset_namespace:
++    XOR A
++    LD (BF_LAST_VALID),A
++    LD A,(ID_CACHE_LIVE)
++    OR A
++    RET Z
++    PUSH IX
++    POP DE
++    LD A,D
++    AND 0xF0
++    CP 0xE0
++    RET NZ
++    LD HL,ID_CACHE
++    LD B,64
++id_cache_reset_namespace_next:
++    LD A,(HL)
++    CP E
++    JR NZ,id_cache_reset_namespace_advance
++    INC HL
++    LD A,(HL)
++    DEC HL
++    CP D
++    JR NZ,id_cache_reset_namespace_advance
++    LD (HL),0
++    INC HL
++    LD (HL),0
++    DEC HL
++id_cache_reset_namespace_advance:
++    LD A,L
++    ADD A,16
++    LD L,A
++    JR NC,id_cache_reset_namespace_no_carry
++    INC H
++id_cache_reset_namespace_no_carry:
++    DJNZ id_cache_reset_namespace_next
++    RET
++id_cache_reset:
++    ; Only tags determine validity; payload bytes may be from a prior boot.
++    LD HL,ID_CACHE
++    LD B,64
++id_cache_reset_tag:
++    LD (HL),0
++    INC HL
++    LD (HL),0
++    LD A,L
++    ADD A,15
++    LD L,A
++    JR NC,id_cache_reset_tag_next
++    INC H
++id_cache_reset_tag_next:
++    DJNZ id_cache_reset_tag
++    XOR A
++    LD (ID_CACHE_LIVE),A
++    LD (BF_LAST_VALID),A
++    RET
++
++buf_init:
++    XOR A
++    LD (BF_LAST_VALID),A
++    XOR A
++    LD (GPC_VALID),A
++    LD (SI53_ENABLED),A
++    PUSH IX
++    LD IX,BF_NAMESPACE
++    CALL id_namespace_init
++    POP IX
++    RET
++
++mm_small_init:
++    LD HL,SM_HEADS
++    LD DE,SM_HEADS+1
++    LD BC,13
++    LD (HL),255
++    LDIR
++    XOR A
++    RET
+--- a/runtime/bank/id-directory.inc
++++ b/runtime/bank/id-directory.inc
+@@ -396,58 +396,6 @@
+     RET
+ ; Only permanent E-window roots can have cached entries. Invalidate this
+ ; namespace, preserving other live namespaces and switched-window roots.
+-id_cache_reset_namespace:
+-    LD A,(ID_CACHE_LIVE)
+-    OR A
+-    RET Z
+-    PUSH IX
+-    POP DE
+-    LD A,D
+-    AND 0xF0
+-    CP 0xE0
+-    RET NZ
+-    LD HL,ID_CACHE
+-    LD B,64
+-id_cache_reset_namespace_next:
+-    LD A,(HL)
+-    CP E
+-    JR NZ,id_cache_reset_namespace_advance
+-    INC HL
+-    LD A,(HL)
+-    DEC HL
+-    CP D
+-    JR NZ,id_cache_reset_namespace_advance
+-    LD (HL),0
+-    INC HL
+-    LD (HL),0
+-    DEC HL
+-id_cache_reset_namespace_advance:
+-    LD A,L
+-    ADD A,16
+-    LD L,A
+-    JR NC,id_cache_reset_namespace_no_carry
+-    INC H
+-id_cache_reset_namespace_no_carry:
+-    DJNZ id_cache_reset_namespace_next
+-    RET
+-id_cache_reset:
+-    ; Only tags determine validity; payload bytes may be from a prior boot.
+-    LD HL,ID_CACHE
+-    LD B,64
+-id_cache_reset_tag:
+-    LD (HL),0
+-    INC HL
+-    LD (HL),0
+-    LD A,L
+-    ADD A,15
+-    LD L,A
+-    JR NC,id_cache_reset_tag_next
+-    INC H
+-id_cache_reset_tag_next:
+-    DJNZ id_cache_reset_tag
+-    XOR A
+-    LD (ID_CACHE_LIVE),A
+-    RET
+ ; ID_KEY and IX namespace -> IY entry. Entries are 16 bytes:
+ ; namespace:u16, ID:u32, page:u16, offset:u16, reserved:6.
+ id_cache_slot:
+@@ -474,6 +422,13 @@
+     LD (ID_KEY),HL
+     LD (ID_KEY+2),DE
+     CALL id_cache_slot
++    ; id_cache_slot leaves the namespace in BC. A low-byte collision
++    ; only discards a buffer hint. The backing directory owns the record.
++    LD A,C
++    SUB 0x80
++    JR NZ,id_cache_forget_tag
++    LD (BF_LAST_VALID),A
++id_cache_forget_tag:
+     LD (IY+0),0
+     LD (IY+1),0
+     POP IY
+@@ -508,34 +463,34 @@
+     LD A,(HL)
+     CP C
+     JR NZ,id_cache_miss_ns
+-    INC HL
++    INC L
+     LD A,(HL)
+     CP B
+     JR NZ,id_cache_miss_ns
+-    INC HL
++    INC L
+     POP BC
+     LD A,(HL)
+     CP C
+     JR NZ,id_cache_plain_miss
+-    INC HL
++    INC L
+     LD A,(HL)
+     CP B
+     JR NZ,id_cache_plain_miss
+-    INC HL
++    INC L
+     LD A,(HL)
+     CP E
+     JR NZ,id_cache_plain_miss
+-    INC HL
++    INC L
+     LD A,(HL)
+     CP D
+     JR NZ,id_cache_plain_miss
+-    INC HL
++    INC L
+     LD C,(HL)
+-    INC HL
++    INC L
+     LD B,(HL)
+-    INC HL
++    INC L
+     LD E,(HL)
+-    INC HL
++    INC L
+     LD D,(HL)
+     LD H,B
+     LD L,C
+--- a/runtime/bank/small-allocator.inc
++++ b/runtime/bank/small-allocator.inc
+@@ -5,14 +5,6 @@
+ ; mm_small_alloc HL=size -> HL=page, DE=offset, A=0/NC; A=error/C on failure.
+ ; mm_small_free HL=page, DE=offset. Window 5 and IX/IY are preserved.
+ 
+-mm_small_init:
+-    LD HL,SM_HEADS
+-    LD DE,SM_HEADS+1
+-    LD BC,13
+-    LD (HL),255
+-    LDIR
+-    XOR A
+-    RET
+ mm_small_head:
+     LD A,(SM_CLASS)
+     ADD A,A
+@@ -22,23 +14,21 @@
+     ADD HL,DE
+     RET
+ mm_small_info:
+-    LD A,(SM_CLASS)
++    ; One ROM row per size class: number of slots and little-endian width.
++    LD A,(SM_CLASS)
++    LD L,A
++    ADD A,A
++    ADD A,L
+     LD L,A
+     LD H,0
+     LD DE,mm_small_slots
+     ADD HL,DE
+     LD A,(HL)
+     LD (SM_SLOTS),A
+-    LD DE,16
+-    LD A,(SM_CLASS)
+-    OR A
+-    JR Z,mm_small_info_done
+-    LD B,A
+-mm_small_size_shift:
+-    SLA E
+-    RL D
+-    DJNZ mm_small_size_shift
+-mm_small_info_done:
++    INC HL
++    LD E,(HL)
++    INC HL
++    LD D,(HL)
+     LD (SM_SIZE),DE
+     RET
+ mm_small_choose:
+@@ -357,4 +347,4 @@
+     SCF
+     RET
+ mm_small_slots:
+-    DB 252,126,63,31,15,7,3
++    DB 252,16,0,126,32,0,63,64,0,31,128,0,15,0,1,7,0,2,3,0,4
+--- a/runtime/bank/value.inc
++++ b/runtime/bank/value.inc
+@@ -66,6 +66,63 @@
+     XOR A
+     RET
+ sv32_raw_object:
++    LD B,H
++    LD C,L
++    LD A,L
++    AND 63
++    RRCA
++    RRCA
++    RRCA
++    RRCA
++    LD L,A
++    AND 3
++    ADD A,0xF1
++    LD H,A
++    LD A,L
++    AND 0xF0
++    LD L,A
++    LD A,(HL)
++    CP 0x40
++    JR NZ,sv_lookup_normal
++    INC L
++    LD A,(HL)
++    CP 0xE1
++    JR NZ,sv_lookup_normal
++    INC L
++    LD A,(HL)
++    CP C
++    JR NZ,sv_lookup_normal
++    INC L
++    LD A,(HL)
++    CP B
++    JR NZ,sv_lookup_normal
++    INC L
++    LD A,(HL)
++    CP E
++    JR NZ,sv_lookup_normal
++    INC L
++    LD A,(HL)
++    CP D
++    JR NZ,sv_lookup_normal
++    INC L
++    LD A,(HL)
++    OUT (0x94),A
++    INC L
++    LD A,(HL)
++    OUT (0x95),A
++    INC L
++    LD A,(HL)
++    INC L
++    LD H,(HL)
++    LD L,A
++    LD BC,0xA000
++    ADD HL,BC
++    LD BC,V32_BYTES
++    XOR A
++    RET
++sv_lookup_normal:
++    LD H,B
++    LD L,C
+     PUSH IX
+     LD IX,V32_NAMESPACE
+     CALL record_view10
+--- a/tools/bank/link-kernel.mjs
++++ b/tools/bank/link-kernel.mjs
+@@ -175,15 +175,45 @@
+     return [name,body.map(r=>r.source).join('\n')];
+   }));
+   const ioSource=pageSource.slice(pageSource.indexOf('mm_map5:'),pageSource.indexOf('mm_bit:'));
++  // Experimental budget indexed by the existing ROM layout. The final link
++  // still rejects section overflow. Recompute the sizes when changing layouts.
++  const previousSectionSizes=[8165, 7026, 7373, 7874, 5567, 7316, 7230, 7925, 6618, 5397, 6737, 5370, 5688, 7053, 473, 7404, 7872, 6517, 7836, 6412, 5288, 4826, 4454, 8048, 6389, 6552, 6450, 7864, 5843, 5087, 8148, 1891, 2823, 2293, 6583, 2685, 7742, 3863, 1571, 3180, 2048, 5319, 2414, 3687, 1656, 2089, 1990, 2556, 1527, 2074, 2371, 2637, 2385, 6213, 3246];
++  const leaves = new Map();
++  const leafInstruction = /^(LD|INC|DEC|ADD|ADC|SBC|SUB|XOR|AND|OR|CP|BIT|SET|RES|EX|IN|OUT|RLCA|RRCA|RLA|RRA|SRL|SLA|RL|RR|SCF|CCF|CPL)\b/i;
++  for (const rows of bodies) {
++    for (let index = 0; index < rows.length; index++) {
++      const label = /^(\w+):$/.exec(rows[index].source);
++      if (!label) continue;
++      const instructions = [];
++      for (const row of rows.slice(index + 1, index + 12)) {
++        const instruction = row.source;
++        if (instruction === 'RET') {
++          if (instructions.length) leaves.set(label[1].toUpperCase(), instructions);
++          break;
++        }
++        if (!leafInstruction.test(instruction) || /\bSP\b|\(PC\)/i.test(instruction)) break;
++        const operands = instruction.match(/[a-zA-Z_]\w*/g) ?? [];
++        if (operands.some(word => owners.has(word.toUpperCase()))) break;
++        instructions.push(instruction);
++      }
++    }
++  }
+   const transfers=[];
+   const generated=bodies.map((rows,group)=>{
+     const out=[];let serial=0;
++    let room = group ? Math.max(0, 8192 - previousSectionSizes[group] - 80) : 0;
+     for(const row of rows){
+       const s=row.source;out.push('; runtime/bank/'+row.file+'.inc:'+row.line);
+       const branch=s.match(/^(CALL|JP|JR)\s+(?:(NZ|Z|NC|C|PO|PE|P|M),\s*)?(\w+)$/i);
+       if(branch){
+         const [,op,condition,name]=branch,target=name.toUpperCase(),owner=owners.get(target);
+         if(owner===undefined)throw Error('Unknown kernel branch '+name);
++        const leaf = leaves.get(target);
++        if (group && !condition && op.toUpperCase() === 'CALL' && leaf && room >= 4 * leaf.length) {
++          out.push(...leaf);
++          room -= 4 * leaf.length;
++          continue;
++        }
+         if(owner===group||owner===0||localIo.has(target))out.push((op.toUpperCase()==='JR'&&!target.startsWith('STREAM32_')&&!target.startsWith('BULK32_')?'JP':op)+' '+(condition?condition+',':'')+name);
+         else{
+           const skip='kernel_skip_'+group+'_'+serial++;
+@@ -242,7 +272,7 @@
+   for(let pass=0;pass<32;pass++){
+     sources=generated.map((body,group)=>{
+       const imports=[...owners].filter(([name,owner])=>owner!==group&&!localIo.has(name)).map(([name])=>name+' EQU '+values[name]);
+-      return 'ORG '+(group===0?'0x0200':'0x2000')+'\nkernel_bank_call EQU '+image.symbols.BANK_CALL+'\nkernel_bank_call_known EQU '+image.symbols.BANK_CALL_KNOWN+'\n'+constants.join('\n')+'\n'+imports.join('\n')+'\n'+body+'\n';
++      return 'ORG '+(group===0?'0x01b8':'0x2000')+'\nkernel_bank_call EQU '+image.symbols.BANK_CALL+'\nkernel_bank_call_known EQU '+image.symbols.BANK_CALL_KNOWN+'\n'+constants.join('\n')+'\n'+imports.join('\n')+'\n'+body+'\n';
+     });
+     assembled=sources.map((source,i)=>assembleSource(source,'runtime/bank/kernel-'+i+'.asm'));
+     const tables=assembled.map(symbolsOf),next=Object.fromEntries([...owners].map(([name,owner])=>[name,tables[owner][name]]));
+@@ -258,7 +288,7 @@
+   }
+   for(const t of transfers)if(t.from&&!(values[t.target]>=0x2000&&values[t.target]<0x4000))throw Error('Known gate target outside code pair: '+t.target);
+   const sections=assembled.map((im,i)=>{
+-    const origin=i===0?0x0200:0x2000,bytes=Math.max(...im.listing.map(r=>r.address+r.bytes.length))-origin,page=i===0?0x8000:firstPage+i*2;
++    const origin=i===0?0x01b8:0x2000,bytes=Math.max(...im.listing.map(r=>r.address+r.bytes.length))-origin,page=i===0?0x8000:firstPage+i*2;
+     if(bytes>(i===0?8192-origin:8192))throw Error('Memory kernel section '+i+' exceeds its ROM pair: '+bytes);
+     if(i&&image.placements.some(p=>page<p.firstPage+2&&p.firstPage<page+2))throw Error('Memory kernel page conflict');
+     const pages=[new Uint8Array(4096).fill(255),new Uint8Array(4096).fill(255)];
+--- a/tools/shared/perl-computer.mjs
++++ b/tools/shared/perl-computer.mjs
+@@ -5,6 +5,20 @@
+ import { StorageDevice } from './storage-device.mjs';
+ import { StandardInput } from './standard-input.mjs';
+ import { ClockDevice } from './clock-device.mjs';
++
++// Conservative union of unprefixed and prefixed opcode bytes which may
++// write SP. A prefix keeps sampling enabled until the next fetch is known.
++const stackOpcode = new Uint8Array(256);
++for (const byte of [0x31, 0x33, 0x3b, 0xf9, 0x7b, 0xed, 0xdd, 0xfd, 0xcb,
++                    0xc9, 0xcd, 0x45, 0x4d, 0x55, 0x5d, 0x65, 0x6d, 0x75, 0x7d]) {
++  stackOpcode[byte] = 1;
++}
++for (let byte = 0; byte < 256; byte++) {
++  // Conditional RET/CALL, RST, and register-pair PUSH/POP.
++  if ([0xc0, 0xc4, 0xc7].includes(byte & 0xc7) || [0xc1, 0xc5].includes(byte & 0xcf)) {
++    stackOpcode[byte] = 1;
++  }
++}
+ 
+ export class PerlComputer {
+   constructor({ memory = new MemoryController(standardMemoryProfile()), entry = 0,
+@@ -102,18 +116,36 @@
+     if (until || this.options.observeBus || this.options.readIo) return this.advanceObserved(budget,
+       eventReached ? m => until?.(m) || eventReached() : until);
+     let ticks = 0, tstates = this.cpu.getState().tstates;
+-    let previousBus = -2, previousM1 = false, haltCandidate = false;
++    let previousBus = -2, previousM1 = false, haltCandidate = false, stackActive = true;
+     const input = { data: 255, wait: false, int: false, nmi: false, busrq: false, reset: false };
++    let pins = this.pins;
++    const cpu = this.cpu, mem = this.memory, limit = this.options.maxTstates;
+     try {
+       while (!this.done) {
+-        this.observe();
+-        const p = this.pins;
++        const p = pins;
++        if (p.iorq) {
++          this.pins = p;
++          this.observe();
++        } else {
++          this.readLatch = null;
++          if (p.wr && p.mreq && p.dataOut !== null) {
++            if (!this.previousWrite) {
++              const key = mem.physicalAddress(p.addr);
++              mem.write(p.addr, p.dataOut);
++              this.memoryWrites++;
++              this.writes.set(key, (this.writes.get(key) ?? 0) + 1);
++            }
++            this.previousWrite = true;
++          } else {
++            this.previousWrite = false;
++          }
++        }
+         const bus = p.mreq ? (p.addr & 65535) | (p.rd ? 0x10000 : 0) | (p.wr ? 0x20000 : 0) : -1;
+         // PUSH/POP can expose an intermediate SP between memory cycles.
+         // Inspect each new memory cycle, not only the next opcode fetch.
+-        if (!ticks || (p.m1 && !previousM1) || (bus !== -1 && bus !== previousBus) ||
+-            haltCandidate || p.halt || ticks >= budget || tstates >= this.options.maxTstates) {
+-          const state = this.cpu.getState();
++        if (!ticks || (stackActive && ((p.m1 && !previousM1) || (bus !== -1 && bus !== previousBus))) ||
++            haltCandidate || p.halt || ticks >= budget || tstates >= limit) {
++          const state = cpu.getState();
+           tstates = state.tstates;
+           if (state.registers.sp >= 0xf000) this.minSp = Math.min(this.minSp, state.registers.sp);
+           if (state.halted && state.queueDepth === 0) {
+@@ -122,16 +154,20 @@
+           if (!state.queueDepth) haltCandidate = false;
+         }
+         previousBus = bus; previousM1 = p.m1;
+-        if (tstates >= this.options.maxTstates) { this.termination = 'timeout'; break; }
++        if (tstates >= limit) { this.termination = 'timeout'; break; }
+         if (eventReached?.()) break;
+         if (ticks >= budget) break;
+-        input.data = p.rd ? p.mreq ? this.memory.read(p.addr) : p.iorq ? this.readLatch ?? 255 : 255 : 255;
++        input.data = p.rd ? p.mreq ? mem.read(p.addr) : p.iorq ? this.readLatch ?? 255 : 255 : 255;
+         // HALT becomes effective before the HALT pin's next fetch cycle.
+         // A candidate byte triggers public-state checks until that boundary.
+-        if (p.m1 && p.mreq && p.rd && input.data === 0x76) haltCandidate = true;
+-        this.pins = this.cpu.tick(input); tstates++; ticks++;
++        if (p.m1 && p.mreq && p.rd) {
++          stackActive = stackOpcode[input.data];
++          if (input.data === 0x76) haltCandidate = true;
++        }
++        pins = cpu.tick(input); tstates++; ticks++;
+       }
+     } catch (error) { this.fault = String(error.message ?? error); this.termination = 'machine-fault'; }
++    this.pins = pins;
+     return ticks;
+   }
+   advanceObserved(budget = 25000, until) {
+--- /dev/null
++++ b/tests/bank-b4/buffer-identity.test.mjs
+@@ -0,0 +1,41 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {kernelFixture} from './kernel-fixture.mjs';
++
++for (const [operation, instructions] of [
++  ['final release', 'CALL buf_release'],
++  ['direct directory removal', 'LD IX,BF_NAMESPACE\nCALL id_remove'],
++  ['directory reinitialization', 'LD IX,BF_NAMESPACE\nCALL id_namespace_init'],
++]) {
++  test('looking up a previously read buffer after ' + operation, () => {
++    const buffer = 'LD HL,(0xEA00)\nLD DE,(0xEA02)';
++    const {machine, symbols} = kernelFixture(`LD HL,64
++CALL mm_init
++CALL mm_small_init
++CALL buf_init
++LD HL,25
++LD DE,0
++CALL buf_new
++JP C,unexpected
++LD (0xEA00),HL
++LD (0xEA02),DE
++CALL buf_length
++JP C,unexpected
++${buffer}
++${instructions}
++JP C,unexpected
++${buffer}
++CALL buf_length
++JP NC,unexpected
++OUT (0xF0),A
++XOR A
++OUT (0xF2),A
++HALT
++unexpected:
++LD A,255
++OUT (0xF2),A`);
++    machine.run();
++    assert.equal(machine.exitCode, 0);
++    assert.deepEqual(machine.stdout, [symbols.MM_E_ABSENT]);
++  });
++}

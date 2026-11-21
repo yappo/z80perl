@@ -148,6 +148,24 @@ io47_print_pv_bytes:
     LD HL,0
     LD (I46_DONE),HL
     LD (I46_DONE+2),HL
+    ; The chunk reader selects window 6, including for default STDOUT and
+    ; warning output that do not enter through run46_file.
+    IN A,(0x8C)
+    LD L,A
+    IN A,(0x8D)
+    LD H,A
+    PUSH HL
+    CALL io46_print_bytes
+    EX AF,AF'
+    EXX
+    POP HL
+    LD A,L
+    OUT (0x8C),A
+    LD A,H
+    OUT (0x8D),A
+    EXX
+    EX AF,AF'
+    RET
 io46_print_bytes:
     LD HL,(I46_LENGTH)
     LD DE,(I46_LENGTH+2)

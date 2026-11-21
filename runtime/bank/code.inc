@@ -255,9 +255,7 @@ cv32_capture_count:
     LD DE,VC_ITEM
     LD BC,8
     LDIR
-    LD HL,(C32_VECTOR)
-    LD DE,(C32_VECTOR+2)
-    CALL vec_write
+    CALL vec_write_loaded
     RET NC
 cv32_capture_rollback:
     LD (C32_ERRNO),A

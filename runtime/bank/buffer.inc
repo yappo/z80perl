@@ -11,15 +11,8 @@
 ; alternate registers are scratch, except documented results. No callbacks
 ; or interrupt handlers may reenter this kernel while its scratch is live.
 
-buf_init:
-    XOR A
-    LD (GPC_VALID),A
-    LD (SI53_ENABLED),A
-    PUSH IX
-    LD IX,BF_NAMESPACE
-    CALL id_namespace_init
-    POP IX
-    RET
+BF_LAST_VALID EQU 0xF60E
+BF_LAST_ID EQU 0xF60A
 buf_map_desc:
     LD HL,(BF_DESC)
     CALL mm_map5
@@ -29,7 +22,10 @@ buf_map_desc:
     RET
 ; Only fields 0..20 are active; reserved bytes were cleared at creation.
 buf_read_desc:
+    XOR A
+    LD (BF_LAST_VALID),A
     CALL buf_map_desc
+buf_read_mapped:
     LD DE,BF_CACHE
     LD BC,21
     LDIR
@@ -47,11 +43,45 @@ buf_write_common:
     RET
 buf_lookup:
     LD IX,BF_NAMESPACE
+    CALL buf_matches
+    JR NZ,buf_lookup_cold
+    LD HL,(BF_DESC)
+    CALL mm_map5
+    XOR A
+    RET
+buf_matches:
+    LD A,(BF_LAST_VALID)
+    DEC A
+    RET NZ
+    LD BC,(BF_LAST_ID)
+    LD A,L
+    XOR C
+    RET NZ
+    LD A,H
+    XOR B
+    RET NZ
+    LD BC,(BF_LAST_ID+2)
+    LD A,E
+    XOR C
+    RET NZ
+    LD A,D
+    XOR B
+    RET
+buf_lookup_cold:
+    LD (BF_LAST_ID),HL
+    LD (BF_LAST_ID+2),DE
+    XOR A
+    LD (BF_LAST_VALID),A
     CALL id_get
     RET C
+    LD A,1
+    LD (BF_LAST_VALID),A
     LD (BF_DESC),HL
     LD (BF_DESC+2),DE
-    JP buf_read_desc
+    CALL mm_map5
+    LD HL,MM_WINDOW
+    ADD HL,DE
+    JP buf_read_mapped
 buf_return:
     EX AF,AF'
     EXX
@@ -71,6 +101,8 @@ buf_new:
     CALL buf_new_inner
     JP buf_return
 buf_new_inner:
+    XOR A
+    LD (BF_LAST_VALID),A
     ; ceil(length / 4096), checked before allocating anything.
     LD HL,(BF_LENGTH)
     LD DE,(BF_LENGTH+2)
@@ -227,6 +259,8 @@ buf_overflow:
 ; Destroy all pages described by BF_CACHE, then free BF_DESC. Does not
 ; touch the namespace link. Also used on an unpublished allocation failure.
 buf_destroy_cache:
+    XOR A
+    LD (BF_LAST_VALID),A
     LD A,(BF_CACHE+20)
     BIT 0,A
     JR Z,buf_destroy_pages
@@ -343,6 +377,12 @@ buf_release_corrupt:
 buf_page:
     LD (BF_ID),HL
     LD (BF_ID+2),DE
+    CALL buf_matches
+    JR NZ,buf_page_slow
+    LD A,(BF_CACHE+20)
+    BIT 0,A
+    JP NZ,buf_page_bounds
+buf_page_slow:
     PUSH IX
     CALL mm_get5
     PUSH HL
@@ -351,6 +391,8 @@ buf_page:
 buf_length:
     LD (BF_ID),HL
     LD (BF_ID+2),DE
+    CALL buf_matches
+    JR Z,buf_length_ready
     PUSH IX
     CALL mm_get5
     PUSH HL
@@ -359,8 +401,10 @@ buf_length:
 buf_length_inner:
     LD HL,(BF_ID)
     LD DE,(BF_ID+2)
-    CALL buf_lookup
+    LD IX,BF_NAMESPACE
+    CALL buf_lookup_cold
     RET C
+buf_length_ready:
     LD HL,(BF_CACHE+4)
     LD DE,(BF_CACHE+6)
     XOR A
@@ -370,6 +414,7 @@ buf_page_inner:
     LD DE,(BF_ID+2)
     CALL buf_lookup
     RET C
+buf_page_bounds:
     ; Require position < length; no byte exists at the end of a buffer.
     LD HL,(BF_POS)
     LD DE,(BF_CACHE+4)

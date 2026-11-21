@@ -40,25 +40,58 @@ id_dir_delete:
 id_dir_get:
     LD (ID_KEY),HL
     LD (ID_KEY+2),DE
+    LD L,(IX+0)
+    LD H,(IX+1)
+    LD A,H
+    AND L
+    CP 255
+    JP Z,id_header_absent
+    LD E,(IX+2)
+    LD D,(IX+3)
     PUSH IY
+    PUSH HL
     CALL mm_get5
-    PUSH HL
-    CALL id_load_header
-    JR NC,id_read_header_loaded
+    EX (SP),HL
+    CALL mm_map5
+    LD HL,MM_WINDOW
+    ADD HL,DE
+    ; The nine header bytes are contiguous within a single allocation.
+    ; Keep the projected physical child on the CPU stack across the prefix check.
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    PUSH DE
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
+    INC HL
+    PUSH DE
+    LD DE,4
+    ADD HL,DE
+    LD A,(HL)
+    CP 5
+    JR NC,id_read_bad_header
+    LD C,A
+    LD DE,ID_KEY+3
+    OR A
+    JR Z,id_read_prefix_done
     LD B,A
-    JR id_read_failure
-id_read_header_loaded:
-    CALL id_prefix_match
-    JR NZ,id_read_absent
-    PUSH HL
+id_read_compare_prefix:
+    DEC HL
+    LD A,(DE)
+    CP (HL)
+    JR NZ,id_read_prefix_absent
+    DEC DE
+    DJNZ id_read_compare_prefix
+id_read_prefix_done:
+    PUSH DE
     POP IY
-    LD A,(ID_START)
-    LD B,A
+    POP DE
+    POP HL
     LD A,4
-    SUB B
+    SUB C
     LD B,A
-    LD HL,(ID_BLOCK)
-    LD DE,(ID_BLOCK+2)
     JR Z,id_read_complete
 id_read_next:
     LD A,H
@@ -99,6 +132,15 @@ id_read_complete:
     POP IY
     XOR A
     RET
+id_read_bad_header:
+    LD B,MM_E_CORRUPT
+    JR id_read_drop_child
+id_read_prefix_absent:
+    LD B,MM_E_ABSENT
+id_read_drop_child:
+    POP HL
+    POP HL
+    JR id_read_failure
 id_read_absent:
     LD B,MM_E_ABSENT
 id_read_failure:
@@ -169,17 +211,6 @@ id_prefix_next:
     RET
 ; Namespace = root:4, next_id:u32, live:u32 (12 bytes).
 ; next_id=0 means exhausted. Successful IDs are never reused.
-id_namespace_init:
-    CALL id_dir_init
-    LD (IX+4),1
-    LD (IX+5),0
-    LD (IX+6),0
-    LD (IX+7),0
-    LD (IX+8),0
-    LD (IX+9),0
-    LD (IX+10),0
-    LD (IX+11),0
-    RET
 id_new_record:
     LD L,(IX+4)
     LD H,(IX+5)
@@ -396,58 +427,6 @@ id_cache_publish_done:
     RET
 ; Only permanent E-window roots can have cached entries. Invalidate this
 ; namespace, preserving other live namespaces and switched-window roots.
-id_cache_reset_namespace:
-    LD A,(ID_CACHE_LIVE)
-    OR A
-    RET Z
-    PUSH IX
-    POP DE
-    LD A,D
-    AND 0xF0
-    CP 0xE0
-    RET NZ
-    LD HL,ID_CACHE
-    LD B,64
-id_cache_reset_namespace_next:
-    LD A,(HL)
-    CP E
-    JR NZ,id_cache_reset_namespace_advance
-    INC HL
-    LD A,(HL)
-    DEC HL
-    CP D
-    JR NZ,id_cache_reset_namespace_advance
-    LD (HL),0
-    INC HL
-    LD (HL),0
-    DEC HL
-id_cache_reset_namespace_advance:
-    LD A,L
-    ADD A,16
-    LD L,A
-    JR NC,id_cache_reset_namespace_no_carry
-    INC H
-id_cache_reset_namespace_no_carry:
-    DJNZ id_cache_reset_namespace_next
-    RET
-id_cache_reset:
-    ; Only tags determine validity; payload bytes may be from a prior boot.
-    LD HL,ID_CACHE
-    LD B,64
-id_cache_reset_tag:
-    LD (HL),0
-    INC HL
-    LD (HL),0
-    LD A,L
-    ADD A,15
-    LD L,A
-    JR NC,id_cache_reset_tag_next
-    INC H
-id_cache_reset_tag_next:
-    DJNZ id_cache_reset_tag
-    XOR A
-    LD (ID_CACHE_LIVE),A
-    RET
 ; ID_KEY and IX namespace -> IY entry. Entries are 16 bytes:
 ; namespace:u16, ID:u32, page:u16, offset:u16, reserved:6.
 id_cache_slot:
@@ -474,6 +453,13 @@ id_cache_forget:
     LD (ID_KEY),HL
     LD (ID_KEY+2),DE
     CALL id_cache_slot
+    ; id_cache_slot leaves the namespace in BC. A low-byte collision
+    ; only discards a buffer hint. The backing directory owns the record.
+    LD A,C
+    SUB 0x80
+    JR NZ,id_cache_forget_tag
+    LD (BF_LAST_VALID),A
+id_cache_forget_tag:
     LD (IY+0),0
     LD (IY+1),0
     POP IY
@@ -508,34 +494,34 @@ id_cached_get:
     LD A,(HL)
     CP C
     JR NZ,id_cache_miss_ns
-    INC HL
+    INC L
     LD A,(HL)
     CP B
     JR NZ,id_cache_miss_ns
-    INC HL
+    INC L
     POP BC
     LD A,(HL)
     CP C
     JR NZ,id_cache_plain_miss
-    INC HL
+    INC L
     LD A,(HL)
     CP B
     JR NZ,id_cache_plain_miss
-    INC HL
+    INC L
     LD A,(HL)
     CP E
     JR NZ,id_cache_plain_miss
-    INC HL
+    INC L
     LD A,(HL)
     CP D
     JR NZ,id_cache_plain_miss
-    INC HL
+    INC L
     LD C,(HL)
-    INC HL
+    INC L
     LD B,(HL)
-    INC HL
+    INC L
     LD E,(HL)
-    INC HL
+    INC L
     LD D,(HL)
     LD H,B
     LD L,C

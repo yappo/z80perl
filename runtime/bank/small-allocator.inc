@@ -5,14 +5,6 @@
 ; mm_small_alloc HL=size -> HL=page, DE=offset, A=0/NC; A=error/C on failure.
 ; mm_small_free HL=page, DE=offset. Window 5 and IX/IY are preserved.
 
-mm_small_init:
-    LD HL,SM_HEADS
-    LD DE,SM_HEADS+1
-    LD BC,13
-    LD (HL),255
-    LDIR
-    XOR A
-    RET
 mm_small_head:
     LD A,(SM_CLASS)
     ADD A,A
@@ -22,23 +14,21 @@ mm_small_head:
     ADD HL,DE
     RET
 mm_small_info:
+    ; One ROM row per size class: number of slots and little-endian width.
     LD A,(SM_CLASS)
+    LD L,A
+    ADD A,A
+    ADD A,L
     LD L,A
     LD H,0
     LD DE,mm_small_slots
     ADD HL,DE
     LD A,(HL)
     LD (SM_SLOTS),A
-    LD DE,16
-    LD A,(SM_CLASS)
-    OR A
-    JR Z,mm_small_info_done
-    LD B,A
-mm_small_size_shift:
-    SLA E
-    RL D
-    DJNZ mm_small_size_shift
-mm_small_info_done:
+    INC HL
+    LD E,(HL)
+    INC HL
+    LD D,(HL)
     LD (SM_SIZE),DE
     RET
 mm_small_choose:
@@ -357,4 +347,4 @@ mm_small_error:
     SCF
     RET
 mm_small_slots:
-    DB 252,126,63,31,15,7,3
+    DB 252,16,0,126,32,0,63,64,0,31,128,0,15,0,1,7,0,2,3,0,4

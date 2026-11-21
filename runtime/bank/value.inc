@@ -66,6 +66,63 @@ sv32_raw_view:
     XOR A
     RET
 sv32_raw_object:
+    LD B,H
+    LD C,L
+    LD A,L
+    AND 63
+    RRCA
+    RRCA
+    RRCA
+    RRCA
+    LD L,A
+    AND 3
+    ADD A,0xF1
+    LD H,A
+    LD A,L
+    AND 0xF0
+    LD L,A
+    LD A,(HL)
+    CP 0x40
+    JR NZ,sv_lookup_normal
+    INC L
+    LD A,(HL)
+    CP 0xE1
+    JR NZ,sv_lookup_normal
+    INC L
+    LD A,(HL)
+    CP C
+    JR NZ,sv_lookup_normal
+    INC L
+    LD A,(HL)
+    CP B
+    JR NZ,sv_lookup_normal
+    INC L
+    LD A,(HL)
+    CP E
+    JR NZ,sv_lookup_normal
+    INC L
+    LD A,(HL)
+    CP D
+    JR NZ,sv_lookup_normal
+    INC L
+    LD A,(HL)
+    OUT (0x94),A
+    INC L
+    LD A,(HL)
+    OUT (0x95),A
+    INC L
+    LD A,(HL)
+    INC L
+    LD H,(HL)
+    LD L,A
+    LD BC,0xA000
+    ADD HL,BC
+    LD BC,V32_BYTES
+    XOR A
+    RET
+sv_lookup_normal:
+    LD H,B
+    LD L,C
     PUSH IX
     LD IX,V32_NAMESPACE
     CALL record_view10
@@ -230,19 +287,30 @@ sv49_queue_ready:
     LD HL,V32_PENDING
     LD BC,4
     LDIR
+    ; DE now points to byte 28 of the linked record in window A.
     LD HL,V32_ARGUMENT
-    LD DE,V32_PENDING
-    LD BC,4
-    LDIR
     LD A,(V32_ACTIVE)
     OR A
     JR Z,sv32_drain_start
+    LD DE,V32_PENDING
+    LD BC,4
+    LDIR
     XOR A
     RET
 sv32_drain_start:
+    ; The first record is still mapped. Its successor is already in
+    ; V32_PENDING. Further queued records must be looked up after callbacks.
     LD (V32_DRAIN_ERROR),A
     INC A
     LD (V32_ACTIVE),A
+    PUSH DE
+    LD DE,V32_DROPPING
+    LD BC,4
+    LDIR
+    POP HL
+    LD DE,-28
+    ADD HL,DE
+    JR sv32_drain_payload
 sv32_drain:
     LD HL,(V32_PENDING)
     LD DE,(V32_PENDING+2)
@@ -262,6 +330,7 @@ sv32_drain:
     LD BC,4
     LDIR
     POP HL
+sv32_drain_payload:
     LD A,(WR57_HEAD)
     LD B,A
     LD A,(WR57_HEAD+1)

@@ -33,9 +33,7 @@ run32_mark:
 run32_mark_count:
     LD (VC_COUNT),HL
     LD (VC_COUNT+2),DE
-    LD HL,(X32_MARKS)
-    LD DE,(X32_MARKS+2)
-    CALL vec_resize
+    CALL vec_resize_loaded
     RET C
     LD HL,X32_MARK_INDEX
     LD DE,VC_INDEX
@@ -45,9 +43,7 @@ run32_mark_count:
     LD DE,VC_ITEM
     LD BC,4
     LDIR
-    LD HL,(X32_MARKS)
-    LD DE,(X32_MARKS+2)
-    JP vec_write
+    JP vec_write_loaded
 run32_mark_top:
     LD HL,(X32_MARKS)
     LD DE,(X32_MARKS+2)
@@ -68,9 +64,7 @@ run32_mark_last:
     LD (X32_MARK_INDEX+2),DE
     LD (VC_INDEX),HL
     LD (VC_INDEX+2),DE
-    LD HL,(X32_MARKS)
-    LD DE,(X32_MARKS+2)
-    CALL vec_read
+    CALL vec_read_loaded
     RET C
     LD HL,VC_ITEM
     LD DE,X32_LIST_BEGIN

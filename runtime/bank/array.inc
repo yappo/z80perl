@@ -253,9 +253,7 @@ av32_set_count:
     LD BC,(VC_COUNT+2)
     SBC HL,BC
     JR NC,av32_set_existing
-    LD HL,(A32_VECTOR)
-    LD DE,(A32_VECTOR+2)
-    CALL vec_resize
+    CALL vec_resize_loaded
     JP C,av32_set_rollback
 av32_set_existing:
     ; Both vec_length and successful vec_resize leave the descriptor current.
@@ -312,9 +310,7 @@ av32_pop_index:
     RET C
     LD (A32_OLD),HL
     LD (A32_OLD+2),DE
-    LD HL,(A32_VECTOR)
-    LD DE,(A32_VECTOR+2)
-    CALL vec_resize
+    CALL vec_resize_loaded
     RET C
     LD HL,(A32_OLD)
     LD DE,(A32_OLD+2)
@@ -385,9 +381,7 @@ av32_shift_count:
     LD DE,VC_COUNT
     LD BC,4
     LDIR
-    LD HL,(A32_VECTOR)
-    LD DE,(A32_VECTOR+2)
-    CALL vec_resize
+    CALL vec_resize_loaded
     RET C
     LD HL,(A32_OLD)
     LD DE,(A32_OLD+2)

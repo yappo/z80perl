@@ -7,6 +7,53 @@ const set=(name,n)=>`LD HL,${n%65536}\nLD (${name}),HL\nLD HL,${Math.floor(n/655
 const load=`LD HL,(0xE800)\nLD DE,(0xE802)`;
 const create=width=>`LD BC,${width}\nCALL vec_new\nJP C,failed\nLD (0xE800),HL\nLD (0xE802),DE`;
 const fail=`HALT\nfailed:\nOUT (0xF2),A`;
+test('prepared resize remaps the descriptor after window 5 is used for another page',()=>{
+  const f=allocatorFixture(`${init(128)}
+${create(4)}
+${set('VC_COUNT',1)}
+${load}
+CALL vec_resize
+JP C,failed
+LD HL,6
+CALL mm_map5
+LD HL,(VC_LOADED_VIEW)
+LD (HL),0xA5
+${set('VC_COUNT',1100)}
+CALL vec_resize_loaded
+JP C,failed
+LD HL,(VC_LOADED_VIEW)
+LD A,(HL)
+OUT (0xF0),A
+${set('VC_INDEX',1099)}
+${set('VC_ITEM',0x12345678)}
+CALL vec_write_loaded
+JP C,failed
+${load}
+CALL vec_length
+JP C,failed
+LD (0xE810),HL
+${load}
+CALL vec_read
+JP C,failed
+LD HL,VC_ITEM
+LD DE,0xE812
+LD BC,4
+LDIR
+${load}
+CALL vec_delete
+JP C,failed
+XOR A
+OUT (0xF2),A
+${fail}`,options);
+  f.machine.run();
+  assert.equal(f.machine.exitCode,0,f.machine.fault);
+  assert.deepEqual(f.machine.stdout,[0xA5]);
+  assert.equal(f.memory.mapping[5],6);
+  assert.equal(word(f.memory,0xE810),1100);
+  assert.equal(word(f.memory,0xE812),0x5678);
+  assert.equal(word(f.memory,0xE814),0x1234);
+  assert.equal(word(f.memory,f.symbols.MM_FREE_COUNT),111);
+});
 for(const width of [1,2,4,8,16,32,64])test(`vector width ${width} grows, preserves elements, clears truncated tail and releases every page`,()=>{
   const count=Math.floor(4096/width)+3;
   const f=allocatorFixture(`${init(128)}\n${create(width)}

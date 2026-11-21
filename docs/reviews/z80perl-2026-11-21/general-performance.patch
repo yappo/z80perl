@@ -1,0 +1,482 @@
+--- a/runtime/bank/id-directory.inc
++++ b/runtime/bank/id-directory.inc
+@@ -40,25 +40,58 @@
+ id_dir_get:
+     LD (ID_KEY),HL
+     LD (ID_KEY+2),DE
++    LD L,(IX+0)
++    LD H,(IX+1)
++    LD A,H
++    AND L
++    CP 255
++    JP Z,id_header_absent
++    LD E,(IX+2)
++    LD D,(IX+3)
+     PUSH IY
++    PUSH HL
+     CALL mm_get5
+-    PUSH HL
+-    CALL id_load_header
+-    JR NC,id_read_header_loaded
++    EX (SP),HL
++    CALL mm_map5
++    LD HL,MM_WINDOW
++    ADD HL,DE
++    ; The nine header bytes are contiguous within a single allocation.
++    ; Keep the projected physical child on the CPU stack across the prefix check.
++    LD E,(HL)
++    INC HL
++    LD D,(HL)
++    INC HL
++    PUSH DE
++    LD E,(HL)
++    INC HL
++    LD D,(HL)
++    INC HL
++    PUSH DE
++    LD DE,4
++    ADD HL,DE
++    LD A,(HL)
++    CP 5
++    JR NC,id_read_bad_header
++    LD C,A
++    LD DE,ID_KEY+3
++    OR A
++    JR Z,id_read_prefix_done
+     LD B,A
+-    JR id_read_failure
+-id_read_header_loaded:
+-    CALL id_prefix_match
+-    JR NZ,id_read_absent
+-    PUSH HL
+-    POP IY
+-    LD A,(ID_START)
++id_read_compare_prefix:
++    DEC HL
++    LD A,(DE)
++    CP (HL)
++    JR NZ,id_read_prefix_absent
++    DEC DE
++    DJNZ id_read_compare_prefix
++id_read_prefix_done:
++    PUSH DE
++    POP IY
++    POP DE
++    POP HL
++    LD A,4
++    SUB C
+     LD B,A
+-    LD A,4
+-    SUB B
+-    LD B,A
+-    LD HL,(ID_BLOCK)
+-    LD DE,(ID_BLOCK+2)
+     JR Z,id_read_complete
+ id_read_next:
+     LD A,H
+@@ -99,6 +132,15 @@
+     POP IY
+     XOR A
+     RET
++id_read_bad_header:
++    LD B,MM_E_CORRUPT
++    JR id_read_drop_child
++id_read_prefix_absent:
++    LD B,MM_E_ABSENT
++id_read_drop_child:
++    POP HL
++    POP HL
++    JR id_read_failure
+ id_read_absent:
+     LD B,MM_E_ABSENT
+ id_read_failure:
+@@ -169,17 +211,6 @@
+     RET
+ ; Namespace = root:4, next_id:u32, live:u32 (12 bytes).
+ ; next_id=0 means exhausted. Successful IDs are never reused.
+-id_namespace_init:
+-    CALL id_dir_init
+-    LD (IX+4),1
+-    LD (IX+5),0
+-    LD (IX+6),0
+-    LD (IX+7),0
+-    LD (IX+8),0
+-    LD (IX+9),0
+-    LD (IX+10),0
+-    LD (IX+11),0
+-    RET
+ id_new_record:
+     LD L,(IX+4)
+     LD H,(IX+5)
+--- a/runtime/bank/id-directory-scan.inc
++++ b/runtime/bank/id-directory-scan.inc
+@@ -108,7 +108,7 @@
+     JR Z,id_next_empty_child
+     LD A,(ID_DEPTH)
+     CP 4
+-    JR Z,id_next_found
++    JP Z,id_next_found
+     CALL mm_map5
+     LD A,(ID_DEPTH)
+     LD B,A
+@@ -272,3 +272,96 @@
+     LDIR
+     XOR A
+     RET
++
++id_namespace_init:
++    CALL id_dir_init
++    LD (IX+4),1
++    LD (IX+5),0
++    LD (IX+6),0
++    LD (IX+7),0
++    LD (IX+8),0
++    LD (IX+9),0
++    LD (IX+10),0
++    LD (IX+11),0
++    RET
++
++mm_init:
++    LD A,H
++    CP 0x80
++    JR C,mm_init_upper_ok
++    JP NZ,mm_range
++    LD A,L
++    OR A
++    JP NZ,mm_range
++mm_init_upper_ok:
++    PUSH HL
++    LD DE,MM_FIRST_FREE
++    OR A
++    SBC HL,DE
++    POP HL
++    JP C,mm_range
++    LD (MM_RAM_COUNT),HL
++    LD DE,MM_FIRST_FREE
++    OR A
++    SBC HL,DE
++    LD (MM_FREE_COUNT),HL
++    LD HL,MM_FIRST_FREE
++    LD (MM_VIRGIN_PAGE),HL
++    LD HL,0xFFFF
++    LD (MM_FREE_HEAD),HL
++    INC HL
++    LD (IO46_ACTIVE_PAGE),HL
++    XOR A
++    LD (0xE4B9),A
++    LD (0xE4BA),A
++    LD (0xF507),A
++    CALL id_cache_reset
++    CALL id_alloc_reset
++    CALL mm_get5
++    PUSH HL
++    LD HL,MM_BITMAP_PAGE
++    CALL mm_map5
++    LD HL,(MM_RAM_COUNT)
++    LD DE,7
++    ADD HL,DE
++    SRL H
++    RR L
++    SRL H
++    RR L
++    SRL H
++    RR L
++    LD B,H
++    LD C,L
++    DEC BC
++    LD HL,MM_WINDOW
++    LD DE,MM_WINDOW+1
++    LD (HL),0
++    LDIR
++    LD HL,MM_WINDOW
++    LD (HL),255
++    INC HL
++    LD (HL),255
++    INC HL
++    LD (HL),1
++    ; Mark unused bits in the last byte unavailable without touching bytes
++    ; beyond the installed RAM range. DE points one byte after that byte.
++    LD HL,(MM_RAM_COUNT)
++    LD A,L
++    AND 7
++    JR Z,mm_init_done
++    LD B,A
++    LD A,255
++mm_init_padding:
++    ADD A,A
++    DJNZ mm_init_padding
++    EX DE,HL
++    DEC HL
++    OR (HL)
++    LD (HL),A
++mm_init_done:
++    POP HL
++    CALL mm_map5
++    XOR A
++    RET
++
++; Preserve input HL on success. No selector writes on an invalid page.
+--- a/runtime/bank/page-allocator.inc
++++ b/runtime/bank/page-allocator.inc
+@@ -46,86 +46,6 @@
+     RET
+ 
+ ; Called once per power-on by Z80, with HL from the boot ROM RAM count.
+-mm_init:
+-    LD A,H
+-    CP 0x80
+-    JR C,mm_init_upper_ok
+-    JP NZ,mm_range
+-    LD A,L
+-    OR A
+-    JP NZ,mm_range
+-mm_init_upper_ok:
+-    PUSH HL
+-    LD DE,MM_FIRST_FREE
+-    OR A
+-    SBC HL,DE
+-    POP HL
+-    JP C,mm_range
+-    LD (MM_RAM_COUNT),HL
+-    LD DE,MM_FIRST_FREE
+-    OR A
+-    SBC HL,DE
+-    LD (MM_FREE_COUNT),HL
+-    LD HL,MM_FIRST_FREE
+-    LD (MM_VIRGIN_PAGE),HL
+-    LD HL,0xFFFF
+-    LD (MM_FREE_HEAD),HL
+-    INC HL
+-    LD (IO46_ACTIVE_PAGE),HL
+-    XOR A
+-    LD (0xE4B9),A
+-    LD (0xE4BA),A
+-    LD (0xF507),A
+-    CALL id_cache_reset
+-    CALL id_alloc_reset
+-    CALL mm_get5
+-    PUSH HL
+-    LD HL,MM_BITMAP_PAGE
+-    CALL mm_map5
+-    LD HL,(MM_RAM_COUNT)
+-    LD DE,7
+-    ADD HL,DE
+-    SRL H
+-    RR L
+-    SRL H
+-    RR L
+-    SRL H
+-    RR L
+-    LD B,H
+-    LD C,L
+-    DEC BC
+-    LD HL,MM_WINDOW
+-    LD DE,MM_WINDOW+1
+-    LD (HL),0
+-    LDIR
+-    LD HL,MM_WINDOW
+-    LD (HL),255
+-    INC HL
+-    LD (HL),255
+-    INC HL
+-    LD (HL),1
+-    ; Mark unused bits in the last byte unavailable without touching bytes
+-    ; beyond the installed RAM range. DE points one byte after that byte.
+-    LD HL,(MM_RAM_COUNT)
+-    LD A,L
+-    AND 7
+-    JR Z,mm_init_done
+-    LD B,A
+-    LD A,255
+-mm_init_padding:
+-    ADD A,A
+-    DJNZ mm_init_padding
+-    EX DE,HL
+-    DEC HL
+-    OR (HL)
+-    LD (HL),A
+-mm_init_done:
+-    POP HL
+-    CALL mm_map5
+-    XOR A
+-    RET
+-
+-; Preserve input HL on success. No selector writes on an invalid page.
+ mm_validate:
+     PUSH HL
+     LD DE,MM_FIRST_FREE
+--- a/tools/bank/link-kernel.mjs
++++ b/tools/bank/link-kernel.mjs
+@@ -1,3 +1,4 @@
++import {generateWordMoves} from './word-moves.mjs';
+ import fs from 'node:fs';
+ import {unicodeTables} from './unicode-tables.mjs';
+ import {parserTables} from './parser-tables.mjs';
+@@ -141,6 +142,13 @@
+ // returning through a local caller. Same-group calls can therefore stay direct.
+ // This links Z80 assembly only; no runtime allocation runs on the host.
+ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='runtime/bank'}={}) {
++  // Measure the linked banks, including relaxed branches, before trading ROM
++  // space for shorter execution. The sizing pass does not modify the image.
++  const sizes = emitKernel(image, output, sourceDirectory, null);
++  return emitKernel(image, output, sourceDirectory, sizes);
++}
++
++function emitKernel(image, output, sourceDirectory, sizes) {
+   const readSource=name=>fs.readFileSync(sourceDirectory+'/'+name+'.inc','utf8');
+   const parser=parserTables(firstPage+groups.length*2),actions=semanticActions();
+   const read=name=>name==='parser-table-readers'?parser.reader:name==='semantic-action-table'?actions.source:readSource(name);
+@@ -266,6 +274,7 @@
+       }
+       count = 0;
+     }
++    if (sizes) generateWordMoves(lines, constants, Math.max(0, 8192 - sizes[group] - 16));
+     return lines.join('\n');
+   });
+   let values=Object.fromEntries([...owners].map(([name])=>[name,0x2000])),assembled=[],sources=[];
+@@ -285,6 +294,10 @@
+     }
+     if(!relaxed&&JSON.stringify(values)===JSON.stringify(next)){values=next;break;}
+     values=next;if(pass===31)throw Error('Kernel addresses did not converge');
++  }
++  if (!sizes) {
++    return assembled.map((bank, group) =>
++      Math.max(...bank.listing.map(row => row.address + row.bytes.length)) - (group ? 0x2000 : 0));
+   }
+   for(const t of transfers)if(t.from&&!(values[t.target]>=0x2000&&values[t.target]<0x4000))throw Error('Known gate target outside code pair: '+t.target);
+   const sections=assembled.map((im,i)=>{
+--- /dev/null
++++ b/tools/bank/word-moves.mjs
+@@ -0,0 +1,74 @@
++// Work only within one straight-line block. Unknown instructions and labels
++// conservatively require the original result registers and flags.
++function overwritten(code, at, pair) {
++  const parts = [...pair];
++  const live = new Set(parts);
++  for (let i = at; i < code.length && i < at + 24; ++i) {
++    const s = code[i].s.toUpperCase();
++    if (pair === 'F' && /^(AND|OR|XOR|SUB|CP)\s|^ADD A,/.test(s)) return true;
++    const ld = /^LD ([^,]+),(.+)$/.exec(s);
++    if (!ld) return false;
++    // LD A,I / LD A,R have special flag semantics. Do not look past them.
++    if (/^LD A,[IR]$/.test(s)) return false;
++    if (pair === 'F') continue;
++    const reads = ld[2] + (ld[1].startsWith('(') ? ' ' + ld[1] : '');
++    for (const token of reads.match(/[A-Z_][A-Z0-9_]*/g) ?? []) {
++      if (token === pair || live.has(token)) return false;
++    }
++    if (ld[1] === pair) return true;
++    live.delete(ld[1]);
++    if (!live.size) return true;
++  }
++  return false;
++}
++
++export function generateWordMoves(lines, constants, room) {
++  const addresses = new Map();
++  for (const line of constants) {
++    const a = /^(\w+) EQU (0x[\da-f]+|\d+)$/i.exec(line);
++    if (a) addresses.set(a[1].toUpperCase(), Number(a[2]));
++  }
++  function address(expr) {
++    const m = /^(\w+)(?:\+(\d+))?$/.exec(expr);
++    if (!m) return NaN;
++    const base = /^(?:0x[\da-f]+|\d+)$/i.test(m[1]) ? Number(m[1]) : addresses.get(m[1].toUpperCase());
++    return base + Number(m[2] ?? 0);
++  }
++  const code = lines.map((s, i) => ({s:s.trim(), i})).filter(row => row.s && !row.s.startsWith(';'));
++  let wordMoves = 0, shortMoves = 0;
++  for (let i=0; i<code.length; i++) {
++    if (code[i].s !== 'LDIR') continue;
++    const count = /^LD BC,(\d+)$/i.exec(code[i-1]?.s ?? '');
++    if (!count) continue;
++    const n = Number(count[1]);
++    if (n < 2 || n > 7) continue;
++    const setup = [code[i-3], code[i-2]].filter(Boolean);
++    const origin = setup.map(r=>/^LD HL,([\w+]+)$/i.exec(r.s)).find(Boolean);
++    const target = setup.map(r=>/^LD DE,([\w+]+)$/i.exec(r.s)).find(Boolean);
++    if (n===4 && origin && target && overwritten(code,i+1,'F')) {
++      const a=address(origin[1]), b=address(target[1]);
++      // Indexed windows may be aliases of the same physical page. Restrict
++      // both ranges to a single window and exclude overlap even under aliasing.
++      const ao=a & 4095, bo=b & 4095;
++      if (a>=0x4000 && b>=0x4000 && a<=65532 && b<=65532 && ao<=4092 && bo<=4092 && Math.abs(ao-bo)>=4) {
++        const result=[`LD HL,(${a})`,`LD (${b}),HL`,`LD HL,(${a+2})`,`LD (${b+2}),HL`];
++        if (!overwritten(code,i+1,'HL')) result.push('LD HL,'+((a+4)&65535));
++        if (!overwritten(code,i+1,'DE')) result.push('LD DE,'+((b+4)&65535));
++        if (!overwritten(code,i+1,'BC')) result.push('LD BC,0');
++        const growth = 1 + 3*(result.length-4);
++        if (growth<=room) {
++          for(const row of setup) lines[row.i]='';
++          lines[code[i-1].i]='';
++          lines[code[i].i]=result.join('\n');
++          room-=growth;wordMoves++;continue;
++        }
++      }
++    }
++    const growth=2*(n-1);
++    if (room>=growth) {
++      lines[code[i].i]=Array(n).fill('LDI').join('\n');
++      room-=growth;shortMoves++;
++    }
++  }
++  return {wordMoves,shortMoves};
++}
+--- a/tests/bank-b3/helpers.mjs
++++ b/tests/bank-b3/helpers.mjs
+@@ -1,6 +1,6 @@
+ import {MemoryController,standardMemoryProfile,PerlComputer,assembleSource,symbolsOf} from '../../build/bank/tools.mjs';
+ export function allocatorFixture(body,{pages=256,maxTstates=30_000_000,extraIncludes=[]}={}) {
+-  const source=`ORG 0\nJP probe\nINCLUDE "memory-abi.inc"\nINCLUDE "page-allocator.inc"\nINCLUDE "small-allocator.inc"\nINCLUDE "id-directory.inc"\nINCLUDE "id-record-cache.inc"\nINCLUDE "id-directory-mutation.inc"\nINCLUDE "id-record-cache-mutation.inc"\nINCLUDE "buffer.inc"\nINCLUDE "buffer-transfer.inc"\n${extraIncludes.map(n=>`INCLUDE "${n}"`).join("\n")}\nprobe:\nDI\nLD SP,0xFFFE\n${body}\nHALT`;
++  const source=`ORG 0\nJP probe\nINCLUDE "memory-abi.inc"\nINCLUDE "page-allocator.inc"\nINCLUDE "small-allocator.inc"\nINCLUDE "id-directory.inc"\nINCLUDE "id-directory-scan.inc"\nINCLUDE "id-record-cache.inc"\nINCLUDE "id-directory-mutation.inc"\nINCLUDE "id-record-cache-mutation.inc"\nINCLUDE "buffer.inc"\nINCLUDE "buffer-transfer.inc"\n${extraIncludes.map(n=>`INCLUDE "${n}"`).join("\n")}\nprobe:\nDI\nLD SP,0xFFFE\n${body}\nHALT`;
+   const image=assembleSource(source,(process.env.BANK_SOURCE_DIRECTORY??'runtime/bank')+'/probe.asm');
+   const end=Math.max(...image.listing.map(row=>row.address+row.bytes.length));
+   if(end>0x4000)throw Error('Standalone memory probe code exceeds code windows 0..3');
+--- /dev/null
++++ b/tests/bank-b3/short-moves.test.mjs
+@@ -0,0 +1,45 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {generateWordMoves} from '../../tools/bank/word-moves.mjs';
++import {assembleSource, MemoryController, standardMemoryProfile, PerlComputer} from '../../build/bank/tools.mjs';
++
++function execute(lines, alias) {
++  const profile = standardMemoryProfile(32);
++  if (alias) profile.reset[7] = profile.reset[5];
++  const memory = new MemoryController(profile);
++  for (const page of [5, 6, 7, 8]) {
++    const bytes = Uint8Array.from({length:4096}, (_, i) => (i * 17 + (i >>> 8) + page) & 255);
++    memory.load(page, 0, bytes);
++  }
++  const program = ['ORG 0','DI','LD SP,0xFFFE','XOR A','DEC A','SCF',...lines,'HALT'].join('\n');
++  for (const row of assembleSource(program,'word-copy-test.asm').listing) {
++    if (row.bytes.length) memory.load(0x8000,row.address,Uint8Array.from(row.bytes));
++  }
++  const machine = new PerlComputer({memory,maxTstates:2000,traceLimit:0});
++  machine.run();
++  assert.equal(machine.fault,null);
++  assert.equal(machine.cpu.getState().halted,true);
++  const state=machine.cpu.getState().registers;
++  const registers=Object.fromEntries(['a','f','b','c','d','e','h','l','ix','iy','sp'].map(k=>[k,state[k]]));
++  return {registers, bytes:[5,6,7,8].map(page=>memory.peekPhysical(page,0,4096))};
++}
++
++const cases=[
++  {name:'four bytes with final pointers and count live',mode:'word',after:['OR A']},
++  {name:'register pairs overwritten after the copy',mode:'word',after:['LD H,3','LD L,2','LD B,8','LD C,1','LD DE,1','OR A']},
++  {name:'partially overwritten pointer is read',mode:'word',after:['LD H,3','LD A,L','XOR A']},
++  {name:'flags consumed before overwrite',mode:'short',after:['PUSH AF','POP IY','OR A']},
++  {name:'intervening branch label',mode:'short',after:['join_here:','OR A']},
++  {name:'possibly overlapping physical aliases',mode:'short',target:0x7081,alias:true},
++  {name:'word crosses page boundary',mode:'short',source:0x5ffe},
++  {name:'overlapping fill',mode:'short',target:0x5081,count:7},
++  {name:'insufficient free ROM',mode:'none',room:0},
++];
++for(const c of cases) test(c.name,()=>{
++  const original=['LD HL,'+(c.source??0x5080),'LD DE,'+(c.target??0x70a0),'LD BC,'+(c.count??4),'LDIR',...(c.after??['OR A'])];
++  const candidate=[...original];
++  const {wordMoves,shortMoves}=generateWordMoves(candidate,[],c.room??64);
++  assert.equal(wordMoves,c.mode==='word'?1:0);
++  assert.equal(shortMoves,c.mode==='short'?1:0);
++  assert.deepEqual(execute(candidate,c.alias),execute(original,c.alias));
++});

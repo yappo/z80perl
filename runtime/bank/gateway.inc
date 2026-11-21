@@ -162,33 +162,26 @@ bank_jump:
 bank_call_known:
     EX AF,AF'
     EXX
+    LD HL,65536-CPU_STACK_MIN-66
+    ADD HL,SP
+    JP NC,bank_error
+    LD HL,BANK_DEPTH
+    LD A,(HL)
+    CP 96
+    JP NC,bank_error
+    INC (HL)
     POP HL
-    LD E,(HL)
+    LD A,(HL)
     INC HL
-    LD D,(HL)
+    LD E,(HL)
     INC HL
     LD C,(HL)
     INC HL
     LD B,(HL)
     INC HL
     PUSH HL
+    LD D,0x80
     PUSH DE
-    LD HL,0
-    ADD HL,SP
-    LD DE,CPU_STACK_MIN+64
-    OR A
-    SBC HL,DE
-    JP C,bank_error
-    LD A,(BANK_DEPTH)
-    CP 96
-    JP NC,bank_error
-    INC A
-    LD (BANK_DEPTH),A
-    POP DE
-    LD L,D
-    LD H,0x80
-    PUSH HL
-    LD A,E
     OUT (0x84),A
     INC A
     OUT (0x86),A
@@ -206,9 +199,8 @@ bank_return_known:
     OUT (0x84),A
     INC A
     OUT (0x86),A
-    LD A,(BANK_DEPTH)
-    DEC A
-    LD (BANK_DEPTH),A
+    LD HL,BANK_DEPTH
+    DEC (HL)
     EX AF,AF'
     EXX
     RET

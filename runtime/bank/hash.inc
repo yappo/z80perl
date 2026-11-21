@@ -140,14 +140,8 @@ hv32_find_loaded:
     RET C
     OR A
     JP NZ,hx_find
-    LD HL,(H32_VECTOR)
-    LD DE,(H32_VECTOR+2)
-    CALL vec_length
-    RET C
-    LD HL,VC_CACHE+8
-    LD DE,H49_SCAN_BUFFER
-    LD BC,4
-    LDIR
+    ; hx_prepare may visit other buffers or rebuild the optional index,
+    ; but never replaces the dense rows or writes H49_SCAN_BUFFER.
 hv32_find_loop:
     LD HL,(H32_INDEX)
     LD DE,(H32_LENGTH)

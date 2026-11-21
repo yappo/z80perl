@@ -1,6 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {kernelLine,validateLocalHelper,relaxKernelLoops} from '../../tools/bank/link-kernel.mjs';
+import {canInlineRegisterInstruction,kernelLine,validateLocalHelper,relaxKernelLoops} from '../../tools/bank/link-kernel.mjs';
+
+test('automatic call inlining accepts only ROM-independent register operations', () => {
+  const owners = new Map([['KEYWORDS', 14]]);
+  for (const instruction of ['ADD HL,DE','INC H','LD A,SV_TAG','EX DE,HL','SCF']) {
+    assert.equal(canInlineRegisterInstruction(instruction, owners), true, instruction);
+  }
+  for (const instruction of [
+    'LD A,(HL)','LD HL,(0x2100)','LD HL,keywords','LD HL,$','INC SP',
+    'LD A,R','LD I,A',"EX AF,AF'",'IN A,(0xA5)','OUT (0xA5),A','PUSH AF','JP (IX)',
+  ]) {
+    assert.equal(canInlineRegisterInstruction(instruction, owners), false, instruction);
+  }
+});
 test('kernel linker preserves quoted diagnostics and ignores their punctuation and symbol names',()=>{
  const line=' DB "Warning: unit32_view; something\\\"wrong",0 ; comment';
  const parsed=kernelLine(line);

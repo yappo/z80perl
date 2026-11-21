@@ -92,9 +92,8 @@ compiler32_pad_scan:
     LD DE,VC_INDEX
     LD BC,4
     LDIR
-    LD HL,(CC32_PAD_LAYOUT)
-    LD DE,(CC32_PAD_LAYOUT+2)
-    CALL vec_read
+    ; Scanning compares IDs and increments an index, without other vector calls.
+    CALL vec_read_loaded
     RET C
     LD HL,(VC_ITEM)
     LD DE,(CC32_NODE+16)

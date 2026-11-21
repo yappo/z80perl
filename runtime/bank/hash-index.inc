@@ -236,7 +236,11 @@ hx_build_probe:
     CALL hx_next_slot
     JR hx_build_probe
 hx_build_insert:
-    CALL hx_store_slot
+    ; The empty row number was checked at offsets 4..7. Its page is
+    ; still mapped and HL points at byte 7 of this same slot.
+    LD DE,-7
+    ADD HL,DE
+    CALL hx_store_mapped
     JP C,hx_build_abandon
     LD HL,H32_INDEX
     CALL source32_increment
@@ -351,6 +355,7 @@ hx_map:
 hx_store_slot:
     CALL hx_slot_view
     RET C
+hx_store_mapped:
     EX DE,HL
     LD HL,HX_HASH
     LD BC,4
@@ -365,6 +370,7 @@ hx_store_slot:
 hx_write_header:
     CALL hx_header
     RET C
+    PUSH HL
     EX DE,HL
     LD HL,H32_LENGTH
     LD BC,4
@@ -372,6 +378,7 @@ hx_write_header:
     LD HL,HX_MASK
     LD BC,4
     LDIR
+    POP HL
     XOR A
     RET
 hx_find:
@@ -445,8 +452,7 @@ hx_appended:
     RET C
     CALL hx_write_header
     RET C
-    CALL hx_header
-    RET C
+    ; Increment the count in the header whose bytes were just written.
     JP source32_increment
 hx_vector_delete:
     LD A,(VC_CACHE+14)
@@ -597,12 +603,22 @@ hx_hash_bytes_done:
 hx_hash_mix:
     LD HL,(HX_HASH)
     LD DE,(HX_HASH+2)
-    LD B,5
 hx_hash_shift:
     ADD HL,HL
     RL E
     RL D
-    DJNZ hx_hash_shift
+    ADD HL,HL
+    RL E
+    RL D
+    ADD HL,HL
+    RL E
+    RL D
+    ADD HL,HL
+    RL E
+    RL D
+    ADD HL,HL
+    RL E
+    RL D
     LD BC,(HX_HASH)
     ADD HL,BC
     EX DE,HL

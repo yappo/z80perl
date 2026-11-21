@@ -23,6 +23,10 @@ VC_BYTES EQU 0xE1F8
 VC_WIDTH EQU 0xE1FC
 VC_ERRNO EQU 0xE1FE
 VC_TEMP EQU 0xE200
+; Location of the vector descriptor corresponding to the current VC_CACHE.
+; Only private continuations directly following vec_load/vec_resize use it.
+VC_LOADED_PAGE EQU 0xE202
+VC_LOADED_VIEW EQU 0xE204
 VC_ITEM EQU 0xE240
 
 vec_init:
@@ -39,8 +43,13 @@ vec_load:
     PUSH HL
     LD HL,(VC_ID)
     LD DE,(VC_ID+2)
-    CALL record_view5
+    CALL id_cached_get
     JR C,vec_load_restore
+    LD (VC_LOADED_PAGE),HL
+    CALL mm_map5
+    LD HL,MM_WINDOW
+    ADD HL,DE
+    LD (VC_LOADED_VIEW),HL
     LD DE,VC_CACHE
     LD BC,16
     LDIR
@@ -52,7 +61,36 @@ vec_load_restore:
     EX AF,AF'
     POP IX
     RET
+; Public save can follow a different vector access or initialization.
 vec_save:
+    CALL vec_invalidate_stack_views
+    PUSH IX
+    LD IX,VC_NAMESPACE
+    CALL mm_get5
+    PUSH HL
+    LD HL,(VC_ID)
+    LD DE,(VC_ID+2)
+    CALL record_view5
+    JR C,vec_load_restore
+    EX DE,HL
+    JR vec_save_copy
+; Inside resize/append the live vector owns this descriptor. Buffer
+; operations can remap window 5, but cannot replace or delete the vector.
+vec_save_loaded:
+    CALL vec_invalidate_stack_views
+    PUSH IX
+    CALL mm_get5
+    PUSH HL
+    LD HL,(VC_LOADED_PAGE)
+    CALL mm_map5
+    LD DE,(VC_LOADED_VIEW)
+vec_save_copy:
+    LD HL,VC_CACHE
+    LD BC,16
+    LDIR
+    XOR A
+    JR vec_load_restore
+vec_invalidate_stack_views:
     ; Any generic mutation of this vector expires the execution's view.
     LD A,(0xE4B9)
     OR A
@@ -72,34 +110,20 @@ vec_save:
 vec_save_ready:
     LD A,(0xE4BA)
     OR A
-    JR Z,vec_save_parser_ready
+    RET Z
     LD HL,(VC_ID)
     LD DE,(0xC804)
     OR A
     SBC HL,DE
-    JR NZ,vec_save_parser_ready
+    RET NZ
     LD HL,(VC_ID+2)
     LD DE,(0xC806)
     OR A
     SBC HL,DE
-    JR NZ,vec_save_parser_ready
+    RET NZ
     XOR A
     LD (0xC800),A
-vec_save_parser_ready:
-    PUSH IX
-    LD IX,VC_NAMESPACE
-    CALL mm_get5
-    PUSH HL
-    LD HL,(VC_ID)
-    LD DE,(VC_ID+2)
-    CALL record_view5
-    JR C,vec_load_restore
-    EX DE,HL
-    LD HL,VC_CACHE
-    LD BC,16
-    LDIR
-    XOR A
-    JR vec_load_restore
+    RET
 vec_stack_new:
     CALL vec_new
     RET C
@@ -294,6 +318,11 @@ vec_chunk_ready:
     RET
 vec_write:
     CALL vec_get
+    JR vec_write_copy
+; Same lifetime and index/byte bounds as vec_read_loaded.
+vec_write_loaded:
+    CALL vec_get_loaded
+vec_write_copy:
     RET C
     EX DE,HL
     LD HL,VC_ITEM
@@ -306,6 +335,8 @@ vec_resize:
     LD (VC_ID+2),DE
     CALL vec_load
     RET C
+; VC_CACHE and its physical descriptor must still belong to this vector.
+vec_resize_loaded:
     ; Is requested length greater than the existing capacity?
     LD HL,(VC_COUNT)
     LD DE,(VC_CACHE+4)
@@ -482,7 +513,7 @@ vec_store_length:
     LD DE,VC_CACHE
     LD BC,4
     LDIR
-    CALL vec_save
+    CALL vec_save_loaded
     RET C
     JP vec_result
 
@@ -521,9 +552,7 @@ vec_append_count:
     OR B
     OR C
     JR Z,vec_append_room
-    LD HL,(VC_ID)
-    LD DE,(VC_ID+2)
-    CALL vec_resize
+    CALL vec_resize_loaded
     RET C
 vec_append_room:
     ; The index is the old length, so within-capacity append need not load

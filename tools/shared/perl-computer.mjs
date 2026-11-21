@@ -6,6 +6,20 @@ import { StorageDevice } from './storage-device.mjs';
 import { StandardInput } from './standard-input.mjs';
 import { ClockDevice } from './clock-device.mjs';
 
+// Conservative union of unprefixed and prefixed opcode bytes which may
+// write SP. A prefix keeps sampling enabled until the next fetch is known.
+const stackOpcode = new Uint8Array(256);
+for (const byte of [0x31, 0x33, 0x3b, 0xf9, 0x7b, 0xed, 0xdd, 0xfd, 0xcb,
+                    0xc9, 0xcd, 0x45, 0x4d, 0x55, 0x5d, 0x65, 0x6d, 0x75, 0x7d]) {
+  stackOpcode[byte] = 1;
+}
+for (let byte = 0; byte < 256; byte++) {
+  // Conditional RET/CALL, RST, and register-pair PUSH/POP.
+  if ([0xc0, 0xc4, 0xc7].includes(byte & 0xc7) || [0xc1, 0xc5].includes(byte & 0xcf)) {
+    stackOpcode[byte] = 1;
+  }
+}
+
 export class PerlComputer {
   constructor({ memory = new MemoryController(standardMemoryProfile()), entry = 0,
     maxTstates = 20_000_000, traceLimit = 4096, readIo = null, observeBus = null, observePhase = null, input = new ByteInput(), storage = new StorageDevice(), stdin = new StandardInput(), clock = new ClockDevice() } = {}) {
@@ -102,18 +116,36 @@ export class PerlComputer {
     if (until || this.options.observeBus || this.options.readIo) return this.advanceObserved(budget,
       eventReached ? m => until?.(m) || eventReached() : until);
     let ticks = 0, tstates = this.cpu.getState().tstates;
-    let previousBus = -2, previousM1 = false, haltCandidate = false;
+    let previousBus = -2, previousM1 = false, haltCandidate = false, stackActive = true;
     const input = { data: 255, wait: false, int: false, nmi: false, busrq: false, reset: false };
+    let pins = this.pins;
+    const cpu = this.cpu, mem = this.memory, limit = this.options.maxTstates;
     try {
       while (!this.done) {
-        this.observe();
-        const p = this.pins;
+        const p = pins;
+        if (p.iorq) {
+          this.pins = p;
+          this.observe();
+        } else {
+          this.readLatch = null;
+          if (p.wr && p.mreq && p.dataOut !== null) {
+            if (!this.previousWrite) {
+              const key = mem.physicalAddress(p.addr);
+              mem.write(p.addr, p.dataOut);
+              this.memoryWrites++;
+              this.writes.set(key, (this.writes.get(key) ?? 0) + 1);
+            }
+            this.previousWrite = true;
+          } else {
+            this.previousWrite = false;
+          }
+        }
         const bus = p.mreq ? (p.addr & 65535) | (p.rd ? 0x10000 : 0) | (p.wr ? 0x20000 : 0) : -1;
         // PUSH/POP can expose an intermediate SP between memory cycles.
         // Inspect each new memory cycle, not only the next opcode fetch.
-        if (!ticks || (p.m1 && !previousM1) || (bus !== -1 && bus !== previousBus) ||
-            haltCandidate || p.halt || ticks >= budget || tstates >= this.options.maxTstates) {
-          const state = this.cpu.getState();
+        if (!ticks || (stackActive && ((p.m1 && !previousM1) || (bus !== -1 && bus !== previousBus))) ||
+            haltCandidate || p.halt || ticks >= budget || tstates >= limit) {
+          const state = cpu.getState();
           tstates = state.tstates;
           if (state.registers.sp >= 0xf000) this.minSp = Math.min(this.minSp, state.registers.sp);
           if (state.halted && state.queueDepth === 0) {
@@ -122,16 +154,20 @@ export class PerlComputer {
           if (!state.queueDepth) haltCandidate = false;
         }
         previousBus = bus; previousM1 = p.m1;
-        if (tstates >= this.options.maxTstates) { this.termination = 'timeout'; break; }
+        if (tstates >= limit) { this.termination = 'timeout'; break; }
         if (eventReached?.()) break;
         if (ticks >= budget) break;
-        input.data = p.rd ? p.mreq ? this.memory.read(p.addr) : p.iorq ? this.readLatch ?? 255 : 255 : 255;
+        input.data = p.rd ? p.mreq ? mem.read(p.addr) : p.iorq ? this.readLatch ?? 255 : 255 : 255;
         // HALT becomes effective before the HALT pin's next fetch cycle.
         // A candidate byte triggers public-state checks until that boundary.
-        if (p.m1 && p.mreq && p.rd && input.data === 0x76) haltCandidate = true;
-        this.pins = this.cpu.tick(input); tstates++; ticks++;
+        if (p.m1 && p.mreq && p.rd) {
+          stackActive = stackOpcode[input.data];
+          if (input.data === 0x76) haltCandidate = true;
+        }
+        pins = cpu.tick(input); tstates++; ticks++;
       }
     } catch (error) { this.fault = String(error.message ?? error); this.termination = 'machine-fault'; }
+    this.pins = pins;
     return ticks;
   }
   advanceObserved(budget = 25000, until) {

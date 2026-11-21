@@ -207,9 +207,7 @@ function32_new_count:
     LD DE,VC_ITEM
     LD BC,4
     LDIR
-    LD HL,(FN32_VECTOR)
-    LD DE,(FN32_VECTOR+2)
-    CALL vec_write
+    CALL vec_write_loaded
     JP C,function32_failed_record
     LD A,(FN32_CREATED)
     OR A

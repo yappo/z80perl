@@ -171,6 +171,8 @@ destroy35_merge_next:
     JR destroy35_merge_next
 
 destroy35_restore_work:
+    XOR A
+    LD (BF_LAST_VALID),A
     LD HL,0xD000
     LD DE,0xE000
     LD BC,2048

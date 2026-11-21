@@ -1,0 +1,277 @@
+--- a/runtime/bank/gateway.inc
++++ b/runtime/bank/gateway.inc
+@@ -162,53 +162,145 @@
+ bank_call_known:
+     EX AF,AF'
+     EXX
+-    POP HL
++    LD HL,65536-CPU_STACK_MIN-66
++    ADD HL,SP
++    JP NC,bank_error
++    LD HL,BANK_DEPTH
++    LD A,(HL)
++    CP 96
++    JP NC,bank_error
++    INC (HL)
++    POP HL
++    LD A,(HL)
++    INC HL
+     LD E,(HL)
+     INC HL
+-    LD D,(HL)
+-    INC HL
+     LD C,(HL)
+     INC HL
+     LD B,(HL)
+     INC HL
+     PUSH HL
++    LD D,0x80
+     PUSH DE
+-    LD HL,0
+-    ADD HL,SP
+-    LD DE,CPU_STACK_MIN+64
+-    OR A
+-    SBC HL,DE
+-    JP C,bank_error
+-    LD A,(BANK_DEPTH)
+-    CP 96
+-    JP NC,bank_error
++    OUT (0x84),A
+     INC A
+-    LD (BANK_DEPTH),A
+-    POP DE
+-    LD L,D
+-    LD H,0x80
+-    PUSH HL
+-    LD A,E
++    OUT (0x86),A
++    LD HL,bank_return_known
++    PUSH HL
++    PUSH BC
++    EXX
++    EX AF,AF'
++    RET
++bank_return_known:
++    EXX
++    EX AF,AF'
++    POP HL
++    LD A,L
+     OUT (0x84),A
+     INC A
+     OUT (0x86),A
+-    LD HL,bank_return_known
+-    PUSH HL
+-    PUSH BC
+-    EXX
+-    EX AF,AF'
+-    RET
+-bank_return_known:
+-    EXX
+-    EX AF,AF'
+-    POP HL
+-    LD A,L
+-    OUT (0x84),A
+-    INC A
+-    OUT (0x86),A
+-    LD A,(BANK_DEPTH)
+-    DEC A
+-    LD (BANK_DEPTH),A
+-    EX AF,AF'
+-    EXX
+-    RET
++    LD HL,BANK_DEPTH
++    DEC (HL)
++    EX AF,AF'
++    EXX
++    RET
++
++perf_copy_32:
++    LDI
++perf_copy_31:
++    LDI
++perf_copy_30:
++    LDI
++perf_copy_29:
++    LDI
++perf_copy_28:
++    LDI
++perf_copy_27:
++    LDI
++perf_copy_26:
++    LDI
++perf_copy_25:
++    LDI
++perf_copy_24:
++    LDI
++perf_copy_23:
++    LDI
++perf_copy_22:
++    LDI
++perf_copy_21:
++    LDI
++perf_copy_20:
++    LDI
++perf_copy_19:
++    LDI
++perf_copy_18:
++    LDI
++perf_copy_17:
++    LDI
++perf_copy_16:
++    LDI
++perf_copy_15:
++    LDI
++perf_copy_14:
++    LDI
++perf_copy_13:
++    LDI
++perf_copy_12:
++    LDI
++perf_copy_11:
++    LDI
++perf_copy_10:
++    LDI
++perf_copy_9:
++    LDI
++perf_copy_8:
++    LDI
++perf_copy_7:
++    LDI
++perf_copy_6:
++    LDI
++perf_copy_5:
++    LDI
++perf_copy_4:
++    LDI
++perf_copy_3:
++    LDI
++perf_copy_2:
++    LDI
++perf_copy_1:
++    LDI
++    RET
++perf_loop_16:
++    LDI
++perf_loop_15:
++    LDI
++perf_loop_14:
++    LDI
++perf_loop_13:
++    LDI
++perf_loop_12:
++    LDI
++perf_loop_11:
++    LDI
++perf_loop_10:
++    LDI
++perf_loop_9:
++    LDI
++perf_loop_8:
++    LDI
++perf_loop_7:
++    LDI
++perf_loop_6:
++    LDI
++perf_loop_5:
++    LDI
++perf_loop_4:
++    LDI
++perf_loop_3:
++    LDI
++perf_loop_2:
++    LDI
++perf_loop_1:
++    LDI
++    JP PE,perf_loop_16
++    RET
+--- a/runtime/bank/buffer.inc
++++ b/runtime/bank/buffer.inc
+@@ -30,6 +30,7 @@
+ ; Only fields 0..20 are active; reserved bytes were cleared at creation.
+ buf_read_desc:
+     CALL buf_map_desc
++buf_read_mapped:
+     LD DE,BF_CACHE
+     LD BC,21
+     LDIR
+@@ -51,7 +52,10 @@
+     RET C
+     LD (BF_DESC),HL
+     LD (BF_DESC+2),DE
+-    JP buf_read_desc
++    CALL mm_map5
++    LD HL,MM_WINDOW
++    ADD HL,DE
++    JP buf_read_mapped
+ buf_return:
+     EX AF,AF'
+     EXX
+--- a/runtime/bank/id-directory-scan.inc
++++ b/runtime/bank/id-directory-scan.inc
+@@ -126,6 +126,34 @@
+     ADD HL,DE
+     LD DE,MM_WINDOW
+     ADD HL,DE
++    LD A,(ID_DEPTH)
++    CP 3
++    JR NZ,id_next_descend
++    LD A,(ID_KEY)
++    LD B,A
++id_next_leaf_slot:
++    LD A,(HL)
++    INC HL
++    AND (HL)
++    CP 255
++    JR NZ,id_next_leaf_found
++    INC B
++    JR Z,id_next_leaf_end
++    INC HL
++    INC HL
++    INC HL
++    JR id_next_leaf_slot
++id_next_leaf_found:
++    LD A,B
++    LD (ID_KEY),A
++    JP id_next_found
++id_next_leaf_end:
++    LD A,255
++    LD (ID_KEY),A
++    LD A,4
++    LD (ID_DEPTH),A
++    JP id_next_empty_child
++id_next_descend:
+     LD DE,ID_BLOCK
+     LD BC,4
+     LDIR
+--- a/tools/bank/link-kernel.mjs
++++ b/tools/bank/link-kernel.mjs
+@@ -215,7 +215,28 @@
+     }
+     if(group)out.push(ioSource);
+     for(const [name,body] of wrappers)if(owners.get(name)!==group)out.push(body);
+-    return out.join('\n');
++    // Select a resident copy routine only when the byte count is known.
++    // A label or any other intervening instruction cancels that knowledge.
++    const lines = out.join('\n').split('\n');
++    let count = 0;
++    for (let index = 0; index < lines.length; index++) {
++      const instruction = lines[index].trim();
++      if (!instruction || instruction.startsWith(';')) continue;
++      const loadCount = /^LD BC,(\d+)$/i.exec(instruction);
++      if (loadCount) {
++        count = Number(loadCount[1]);
++        continue;
++      }
++      if (/^LD \(HL\),(0|255)$/i.test(instruction)) continue;
++      if (instruction === 'LDIR' && count >= 8 && count <= 65535) {
++        const label = count <= 32 ? 'PERF_COPY_' + count : 'PERF_LOOP_' + (count % 16 || 16);
++        const entry = image.symbols[label];
++        if (!Number.isInteger(entry)) throw Error('Missing resident copy routine: ' + label);
++        lines[index] = 'CALL ' + entry;
++      }
++      count = 0;
++    }
++    return lines.join('\n');
+   });
+   let values=Object.fromEntries([...owners].map(([name])=>[name,0x2000])),assembled=[],sources=[];
+   for(let pass=0;pass<32;pass++){

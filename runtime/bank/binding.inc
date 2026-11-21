@@ -131,9 +131,7 @@ binding32_count:
     LD DE,VC_ITEM
     LD BC,4
     LDIR
-    LD HL,(B32_VECTOR)
-    LD DE,(B32_VECTOR+2)
-    CALL vec_write
+    CALL vec_write_loaded
     JR C,binding32_failed_record
     LD A,(B32_CREATED)
     OR A

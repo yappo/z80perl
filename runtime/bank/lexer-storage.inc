@@ -117,10 +117,7 @@ lexer32_append_reserve:
     LD DE,(CC32_LEX_SCRATCH+2)
     CALL vec_resize
     RET C
-    LD HL,(CC32_LEX_SCRATCH)
-    LD DE,(CC32_LEX_SCRATCH+2)
-    CALL vec_length
-    RET C
+    ; The result includes the new backing buffer in VC_CACHE.
     LD HL,VC_CACHE+8
     LD DE,CC32_LEX_WRITE_BUFFER
     LD BC,4

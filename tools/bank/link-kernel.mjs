@@ -1,3 +1,4 @@
+import {generateWordMoves} from './word-moves.mjs';
 import fs from 'node:fs';
 import {unicodeTables} from './unicode-tables.mjs';
 import {parserTables} from './parser-tables.mjs';
@@ -104,6 +105,15 @@ export function kernelLine(line){
   return {source:line.trim(),code:code.trim()};
 }
 
+// Moving a call into another ROM must not change the address it reads, the
+// stack frame it sees, or its I/O. Named immediate ABI constants are allowed.
+export function canInlineRegisterInstruction(instruction, owners) {
+  if (!/^(LD|INC|DEC|ADD|ADC|SBC|SUB|XOR|AND|OR|CP|BIT|SET|RES|EX|RLCA|RRCA|RLA|RRA|SRL|SLA|RL|RR|SCF|CCF|CPL)\b/i.test(instruction)) return false;
+  if (/[()$']|\b(?:SP|PC|I|R)\b/i.test(instruction)) return false;
+  const words = instruction.match(/[a-zA-Z_]\w*/g) ?? [];
+  return !words.some(word => owners.has(word.toUpperCase()));
+}
+
 // D148: copied helpers may reference only resident code or another local copy.
 // Reject indirect transfers and embedded addresses instead of emitting a raw
 // call into whichever unrelated ROM happens to be selected.
@@ -141,6 +151,13 @@ export function relaxKernelLoops(body,listing,symbols){
 // returning through a local caller. Same-group calls can therefore stay direct.
 // This links Z80 assembly only; no runtime allocation runs on the host.
 export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='runtime/bank'}={}) {
+  // Measure the linked banks, including relaxed branches, before trading ROM
+  // space for shorter execution. The sizing pass does not modify the image.
+  const sizes = emitKernel(image, output, sourceDirectory, null);
+  return emitKernel(image, output, sourceDirectory, sizes);
+}
+
+function emitKernel(image, output, sourceDirectory, sizes) {
   const readSource=name=>fs.readFileSync(sourceDirectory+'/'+name+'.inc','utf8');
   const parser=parserTables(firstPage+groups.length*2),actions=semanticActions();
   const read=name=>name==='parser-table-readers'?parser.reader:name==='semantic-action-table'?actions.source:readSource(name);
@@ -175,15 +192,40 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
     return [name,body.map(r=>r.source).join('\n')];
   }));
   const ioSource=pageSource.slice(pageSource.indexOf('mm_map5:'),pageSource.indexOf('mm_bit:'));
+  const residentOrigin = image.placements[0].bytes;
+  const leaves = new Map();
+  for (const rows of bodies) {
+    for (let index = 0; index < rows.length; index++) {
+      const label = /^(\w+):$/.exec(rows[index].source);
+      if (!label) continue;
+      const instructions = [];
+      for (const row of rows.slice(index + 1, index + 12)) {
+        const instruction = row.source;
+        if (instruction === 'RET') {
+          if (instructions.length) leaves.set(label[1].toUpperCase(), instructions);
+          break;
+        }
+        if (!canInlineRegisterInstruction(instruction, owners)) break;
+        instructions.push(instruction);
+      }
+    }
+  }
   const transfers=[];
   const generated=bodies.map((rows,group)=>{
     const out=[];let serial=0;
+    let room = sizes ? Math.max(0, 8192 - sizes[group] - 64) : 0;
     for(const row of rows){
       const s=row.source;out.push('; runtime/bank/'+row.file+'.inc:'+row.line);
       const branch=s.match(/^(CALL|JP|JR)\s+(?:(NZ|Z|NC|C|PO|PE|P|M),\s*)?(\w+)$/i);
       if(branch){
         const [,op,condition,name]=branch,target=name.toUpperCase(),owner=owners.get(target);
         if(owner===undefined)throw Error('Unknown kernel branch '+name);
+        const leaf = leaves.get(target);
+        if (group && !condition && op.toUpperCase() === 'CALL' && leaf && room >= 4 * leaf.length) {
+          out.push(...leaf);
+          room -= 4 * leaf.length;
+          continue;
+        }
         if(owner===group||owner===0||localIo.has(target))out.push((op.toUpperCase()==='JR'&&!target.startsWith('STREAM32_')&&!target.startsWith('BULK32_')?'JP':op)+' '+(condition?condition+',':'')+name);
         else{
           const skip='kernel_skip_'+group+'_'+serial++;
@@ -215,13 +257,15 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
     }
     if(group)out.push(ioSource);
     for(const [name,body] of wrappers)if(owners.get(name)!==group)out.push(body);
-    return out.join('\n');
+    const lines = out.join('\n').split('\n');
+    if (sizes) generateWordMoves(lines, constants, room);
+    return lines.join('\n');
   });
   let values=Object.fromEntries([...owners].map(([name])=>[name,0x2000])),assembled=[],sources=[];
   for(let pass=0;pass<32;pass++){
     sources=generated.map((body,group)=>{
       const imports=[...owners].filter(([name,owner])=>owner!==group&&!localIo.has(name)).map(([name])=>name+' EQU '+values[name]);
-      return 'ORG '+(group===0?'0x0200':'0x2000')+'\nkernel_bank_call EQU '+image.symbols.BANK_CALL+'\nkernel_bank_call_known EQU '+image.symbols.BANK_CALL_KNOWN+'\n'+constants.join('\n')+'\n'+imports.join('\n')+'\n'+body+'\n';
+      return 'ORG '+(group===0?residentOrigin:'0x2000')+'\nkernel_bank_call EQU '+image.symbols.BANK_CALL+'\nkernel_bank_call_known EQU '+image.symbols.BANK_CALL_KNOWN+'\n'+constants.join('\n')+'\n'+imports.join('\n')+'\n'+body+'\n';
     });
     assembled=sources.map((source,i)=>assembleSource(source,'runtime/bank/kernel-'+i+'.asm'));
     const tables=assembled.map(symbolsOf),next=Object.fromEntries([...owners].map(([name,owner])=>[name,tables[owner][name]]));
@@ -235,9 +279,13 @@ export function linkKernel(image,output='build/bank/runtime',{sourceDirectory='r
     if(!relaxed&&JSON.stringify(values)===JSON.stringify(next)){values=next;break;}
     values=next;if(pass===31)throw Error('Kernel addresses did not converge');
   }
+  if (!sizes) {
+    return assembled.map((bank, group) =>
+      Math.max(...bank.listing.map(row => row.address + row.bytes.length)) - (group ? 0x2000 : 0));
+  }
   for(const t of transfers)if(t.from&&!(values[t.target]>=0x2000&&values[t.target]<0x4000))throw Error('Known gate target outside code pair: '+t.target);
   const sections=assembled.map((im,i)=>{
-    const origin=i===0?0x0200:0x2000,bytes=Math.max(...im.listing.map(r=>r.address+r.bytes.length))-origin,page=i===0?0x8000:firstPage+i*2;
+    const origin=i===0?residentOrigin:0x2000,bytes=Math.max(...im.listing.map(r=>r.address+r.bytes.length))-origin,page=i===0?0x8000:firstPage+i*2;
     if(bytes>(i===0?8192-origin:8192))throw Error('Memory kernel section '+i+' exceeds its ROM pair: '+bytes);
     if(i&&image.placements.some(p=>page<p.firstPage+2&&p.firstPage<page+2))throw Error('Memory kernel page conflict');
     const pages=[new Uint8Array(4096).fill(255),new Uint8Array(4096).fill(255)];
