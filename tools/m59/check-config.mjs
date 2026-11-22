@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {ExecutionSession} from '../../build/bank/tools.mjs';
+import {licensedTestFiles} from './test-media-notices.mjs';
 import {formatMedia} from '../m45/media.mjs';
 import {checkBankOwnership,inspectBankRecords,readU32} from '../shared/bank-inspect.mjs';
 const lib='build/m0/reference/perl-5.44.0/lib';
@@ -12,7 +13,7 @@ const text=fs.readFileSync('build/bank/runtime/image.json','utf8'),metadata=JSON
 const code=process.env.M59_SOURCE??'use Config;print $Config{osname},":",$Config{useithreads}//"undef","\\n";';
 const maxTstates=Number(process.env.M59_LIMIT??3000000000);
 const a=process.env.M59_RESTORE?await ExecutionSession.restore(metadata,text,fs.readFileSync(process.env.M59_RESTORE,'utf8')):
- await ExecutionSession.create(metadata,text,[{name:'case.pl',bytes:Buffer.from(code)}],{ramPages:512,storageBytes:formatMedia(files,{bytes:1048576}),maxTstates});
+ await ExecutionSession.create(metadata,text,[{name:'case.pl',bytes:Buffer.from(code)}],{ramPages:512,storageBytes:formatMedia(licensedTestFiles(files),{bytes:1048576}),maxTstates});
 if(process.env.M59_RESTORE){
  if(a.inputs.length!==1||Buffer.from(a.inputs[0].bytes).toString()!==code)throw Error('Checkpoint source differs');
  a.options.maxTstates=maxTstates;a.machine.options.maxTstates=maxTstates;

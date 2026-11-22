@@ -1,5 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {reference} from '../../tools/m36/reference.mjs';import {ExecutionSession,imageText,metadata,source,run,s} from '../bank-b6/fixture.mjs';import {checkBankOwnership} from '../../tools/shared/bank-inspect.mjs';
+// Config::Tiny 2.30 read_string patterns adapted for small inputs, 2026-10-30. Copyright 2002-2011 Adam Kennedy, Perl terms.
+// https://fastapi.metacpan.org/v1/source/RSAVAGE/Config-Tiny-2.30/lib/Config/Tiny.pm
 const cases=[
  ['pattern',String.raw`for my $s ('zero=0','name=alpha','broken') {print $s =~ /^\s*([^=]+?)\s*=\s*(.*?)\s*$/ ? "$1:$2|" : 'NO|';}`],
  ['default',String.raw`for ('zero=0','name=alpha','broken') {print /^\s*([^=]+?)\s*=\s*(.*?)\s*$/ ? "$1:$2|" : 'NO|';}`],

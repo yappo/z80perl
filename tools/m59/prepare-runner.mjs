@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {ExecutionSession} from '../../build/bank/tools.mjs';
+import {licensedTestFiles} from './test-media-notices.mjs';
 import {formatMedia} from '../m45/media.mjs';
 import {originalFiles} from './original-files.mjs';
 import {runnerSource,prepareRunner} from './preloaded-runner.mjs';
@@ -10,20 +11,27 @@ import {checkBankOwnership} from '../shared/bank-inspect.mjs';
 const imagePath=process.env.BANK_IMAGE_PATH??'build/bank/runtime/image.json';
 const imageText=fs.readFileSync(imagePath,'utf8'),metadata=JSON.parse(fs.readFileSync(path.join(path.dirname(imagePath),'runtime.json')));
 const output=process.argv[2]??'build/m59/preloaded.snapshot.json';
-const files=[...originalFiles(),...Object.entries(cases).map(([name,code])=>({name:'m59/'+name+'.pl',bytes:Buffer.from(code)}))];
+const inputFiles=[...originalFiles(),...Object.entries(cases).map(([name,code])=>({name:'m59/'+name+'.pl',bytes:Buffer.from(code)}))];
 // Extra unchanged distribution files may be listed in a manifest by M60.
 if(process.env.PERL_TEST_FILE_MANIFEST)for(const f of JSON.parse(fs.readFileSync(process.env.PERL_TEST_FILE_MANIFEST))){
  const bytes=fs.readFileSync(f.source);
  if(createHash('sha256').update(bytes).digest('hex')!==f.sha256)throw Error('Test fixture hash mismatch: '+f.source);
- if(files.some(p=>p.name===f.name))throw Error('Duplicate virtual path: '+f.name);
- files.push({name:f.name,bytes});
+ if(inputFiles.some(p=>p.name===f.name))throw Error('Duplicate virtual path: '+f.name);
+ inputFiles.push({name:f.name,bytes});
 }
+let files=licensedTestFiles(inputFiles);
 const a=process.env.M59_RESUME?await ExecutionSession.restore(metadata,imageText,fs.readFileSync(process.env.M59_RESUME,'utf8')):
  await ExecutionSession.create(metadata,imageText,[{name:'runner.pl',bytes:Buffer.from(runnerSource)}],{ramPages:4096,storageBytes:formatMedia(files,{bytes:4*1024*1024}),maxTstates:60000000000});
 if(a.inputs.length!==1||Buffer.from(a.inputs[0].bytes).toString()!==runnerSource)throw Error('Wrong runner source');
 // Preparation only reads distribution files. A resumed run must have the
 // exact requested medium; do not attribute another fixture set to its state.
-if(!Buffer.from(a.machine.storage.bytes).equals(Buffer.from(formatMedia(files,{bytes:4*1024*1024}))))throw Error('Runner medium differs from requested fixtures');
+const sameMedium = entries => Buffer.from(a.machine.storage.bytes).equals(Buffer.from(formatMedia(entries,{bytes:4*1024*1024})));
+if (!sameMedium(files)) {
+  if (!process.env.M59_RESUME || !sameMedium(inputFiles)) throw Error('Runner medium differs from requested fixtures');
+  const index = files.find(f => f.name === 'licenses/test-media-sources.txt');
+  a.metadata.notices = {...metadata.notices, 'test-media-sources.txt': index.bytes.toString()};
+  files = inputFiles;
+}
 let next=a.machine.cpu.getState().tstates+100000000;
 fs.mkdirSync(path.dirname(output),{recursive:true});
 let saved;

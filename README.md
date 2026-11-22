@@ -4,9 +4,11 @@ Perl 構文の一部を Z80 アセンブリで解析し、OP tree を作って�
 
 [開発全体の振り返りレポート](docs/development-retrospective.md)に、M0〜M53・B0〜B8で実施したこと、問題と解決の経緯、残る課題、全88コミットの索引をまとめました。
 
-M60まで実装しました。Z80上で原本の Config::Tiny 2.30 と Class::Accessor::Lite 0.08 を読み、日本語の設定ファイルを変更・保存し、読み直せます。点検後の修正版でも、出力と仮想ディスク上の全9ファイルがPerl 5.44.0と一致しました。[実行例](examples/m53/README.md)・[修正版の検証結果](docs/reviews/z80perl-2026-11-19/fixes.md)
+M60まで実装しました。Z80上で原本の Config::Tiny 2.30 と Class::Accessor::Lite 0.08 を読み、日本語の設定ファイルを変更・保存し、読み直せます。ライセンス文書を同梱した媒体で、実行後の出力と全15ファイルの内容がPerl 5.44.0と一致しました。[実行例](examples/m53/README.md)・[媒体と実行結果の検証](docs/reviews/z80perl-2026-11-21/license-audit.md#調査後の対応)
 
 M60では原本のTest::Moreを使い、2つの配布物に含まれる試験16ファイルを実行しました。Class::Accessor::Lite は4本すべて成功。Config::Tiny は通常試験5本が成功し、4本はファイルの実行権限を調べる `-x` で停止、作者向け3本は固定Perlと同じ理由でスキップしました。[現行の対応範囲](docs/current-status.md)・[M60の試験別結果](docs/development/results/m60/distributions-final.json)・[M55の速度比較](docs/development/m55.md)
+
+独自コードはPerl 5と同じ条件（Perl版Artistic LicenseまたはGPL v1以降）で利用できます。原本モジュール、ROMのUnicodeデータ、ソートの移植元については各部品の条件を参照してください。[ライセンス](LICENSE)・[第三者の著作物とコピー元](THIRD-PARTY.md)
 
 ## Web console で試す
 

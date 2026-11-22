@@ -40,6 +40,8 @@ const cases = [
   ['tied-element', 'my %t; tie %t,"T"; my @a=grep {1} 7,@{$t{x}}; print @a,ref($t{x});'],
   ['readonly-argument', 'sub operate {my @a=grep {1} @{$_[0]}} operate(undef);'],
   ['undef-empty-arithmetic', 'my $n=undef()+3; print $n;'],
+// 2026-11-19: Reduced the Test2::Event::Ok facet expression to a standalone input. Copyright Chad Granum, Perl terms.
+// https://github.com/Perl/perl5/blob/v5.44.0/cpan/Test-Simple/lib/Test2/Event/Ok.pm
   ['event-facets', 'my @extra=({tag=>"SKIP",details=>"reason"}); my %seen; $h->{v}=[grep {!$seen{defined($_->{tag})?$_->{tag}:""}->{defined($_->{details})?$_->{details}:""}++} @extra,@{$h->{v}}]; print $h->{v}[0]{tag};'],
 ];
 for (const [name, expression, strict = true] of cases) {

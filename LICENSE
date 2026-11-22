@@ -1,0 +1,20 @@
+z80perl
+Copyright (c) 2026 yappo and the z80perl contributors.
+
+The original code in z80perl is free software. You may redistribute it and/or
+modify it under the same terms as Perl 5.44.0, at your option under either
+
+  (a) the Artistic License as distributed with Perl, or
+  (b) the GNU General Public License as published by the Free Software
+      Foundation, either version 1 or any later version.
+
+SPDX-License-Identifier: Artistic-1.0-Perl OR GPL-1.0-or-later
+
+In this repository the full texts are in examples/m40/Artistic and
+licenses/Copying. In the binary distribution they are named Artistic.txt
+and Copying. The software is distributed without warranty, as specified in
+the applicable license.
+
+Third-party code and data retain their own copyright notices and terms.
+See THIRD-PARTY.md in the repository and the notices accompanying the ROM,
+Web console and sample media.

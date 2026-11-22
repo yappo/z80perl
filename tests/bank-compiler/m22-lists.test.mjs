@@ -65,6 +65,8 @@ export const sources=[
  'print length("ab",,,);print defined(undef,);print scalar(1,);',
  'print((1?(2,3,):(4,5,)));',
  'my @a;print scalar(my @b);print scalar(my %h);',
+// 2026-10-08: Adapted __m_new from Class::Accessor::Lite 0.08. Copyright 2008-2010 Kazuho Oku, Perl terms.
+// https://fastapi.metacpan.org/v1/source/KAZUHO/Class-Accessor-Lite-0.08/lib/Class/Accessor/Lite.pm
  'sub make{my $klass=shift;return {(@_==1 && ref($_[0]) eq "HASH" ? %{$_[0]} : @_),};}my $a=make("Class",a=>1,b=>2,);my $b=make("Class",{a=>3,b=>4,},);print $a->{a},$a->{b},$b->{a},$b->{b};',
 ];
 for(const source of sources)test('M22 list semantics match Perl 5.44.0: '+source,()=>{

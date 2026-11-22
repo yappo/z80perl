@@ -1,5 +1,5 @@
-# The argument extraction and record construction follow C::A::L syntax.
-# This example does not load the module or create blessed objects.
+# Class::Accessor::Lite 0.08, Kazuho Oku (2008-2010), Perl terms. Argument/constructor examples adapted 2026-10-08.
+# https://fastapi.metacpan.org/v1/source/KAZUHO/Class-Accessor-Lite-0.08/lib/Class/Accessor/Lite.pm
 sub properties {
     (undef, my @properties) = @_;
     return join(':', @properties);

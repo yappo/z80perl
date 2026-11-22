@@ -6,6 +6,7 @@ import {originalFiles} from './original-files.mjs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {ExecutionSession} from '../../build/bank/tools.mjs';
+import {licensedTestFiles} from './test-media-notices.mjs';
 import {formatMedia} from '../m45/media.mjs';
 import {checkBankOwnership} from '../shared/bank-inspect.mjs';
 import {locateCode} from '../shared/bank-observation.mjs';
@@ -18,7 +19,7 @@ if(!(caseName in cases))throw Error('Unknown acceptance case: '+caseName);
 const code=process.env.M59_SOURCE??cases[caseName];
 const output=process.env.M59_RESULT??'build/m59/test-more.json';
 const ramPages=Number(process.env.M59_RAM_PAGES??2048),maxTstates=Number(process.env.M59_LIMIT??30000000000);
-const a=process.env.M59_RESUME?await ExecutionSession.restore(metadata,imageText,fs.readFileSync(process.env.M59_RESUME,'utf8')):await ExecutionSession.create(metadata,imageText,[{name:'case.pl',bytes:Buffer.from(code)}],{ramPages,storageBytes:formatMedia(files,{bytes:4*1024*1024}),maxTstates});
+const a=process.env.M59_RESUME?await ExecutionSession.restore(metadata,imageText,fs.readFileSync(process.env.M59_RESUME,'utf8')):await ExecutionSession.create(metadata,imageText,[{name:'case.pl',bytes:Buffer.from(code)}],{ramPages,storageBytes:formatMedia(licensedTestFiles(files),{bytes:4*1024*1024}),maxTstates});
 if(Buffer.from(a.inputs[0].bytes).toString()!==code)throw Error('Resume source differs from requested source');
 // The execution budget is a runner setting, not part of Perl's state.
 // Preserve the saved budget unless the caller explicitly supplies a new one.

@@ -1,5 +1,6 @@
 {
   "name": "z80-perl",
+  "license": "(Artistic-1.0-Perl OR GPL-1.0-or-later)",
   "private": true,
   "type": "module",
   "engines": {

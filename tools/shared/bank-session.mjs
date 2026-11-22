@@ -122,7 +122,7 @@ export class ExecutionSession {
     machine.input.bytes=hex(machine.input.bytes);machine.observation.writes=[...machine.observation.writes];
     machine.storage.bytes=hex(machine.storage.bytes);machine.stdin.bytes=hex(machine.stdin.bytes);
     const payload={version:SNAPSHOT_VERSION,machineVersion:5,abi:CURRENT_BANK_ABI,imageSha256:this.metadata.imageSha256,
-      options:this.options,sources:this.inputs.map(i=>({name:i.name,kind:i.kind,bytes:hex(i.bytes),sha256:i.sha256})),
+      notices:this.metadata.notices,options:this.options,sources:this.inputs.map(i=>({name:i.name,kind:i.kind,bytes:hex(i.bytes),sha256:i.sha256})),
       associations:structuredClone(this.associations),machine};
     const data=JSON.stringify(payload);
     return JSON.stringify({format:'z80perl-machine-snapshot',version:SNAPSHOT_VERSION,sha256:await sha256(data),data})+'\n';
@@ -135,6 +135,7 @@ export class ExecutionSession {
     const sources=p.sources.map(s=>({name:s.name,kind:s.kind,bytes:unhex(s.bytes)}));
     const storageBytes=unhex(p.machine?.storage?.bytes),stdinBytes=unhex(p.machine?.stdin?.bytes);
     const session=await ExecutionSession.create(metadata,imageText,sources,{...p.options,storageBytes,stdinBytes,storageReadOnly:p.machine?.storage?.readOnly});
+    if(p.notices)session.metadata.notices={...p.notices,...metadata.notices};
     if(session.inputs.some((i,n)=>i.sha256!==p.sources[n].sha256))throw Error('Snapshot source hash mismatch');
     const saved=p.machine;
     validateCpu(saved?.cpu);

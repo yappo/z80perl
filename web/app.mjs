@@ -284,7 +284,7 @@ function render(){
   $('phase-history').replaceChildren(...(r?.phases??[]).slice(-30).map(p=>el('li',`${phases[p.phase]??p.phase} @ ${number(p.tstates)} T`)));
   followSource();renderTree();revealCurrentOp();gutter();if(r?.fault)showError(r.fault);
 }
-$('export').addEventListener('click',()=>{if(!result)return;showRecord('z80perl-observation.json',JSON.stringify({observation:result,sources:sources.map(s=>({name:s.name,kind:s.kind??'run',bytes:[...s.bytes]}))},null,2)+'\n','実行記録 · JSON','読取り専用の観測記録です。再開するには「機械を保存」を使ってください。');});
+$('export').addEventListener('click',()=>{if(!result)return;showRecord('z80perl-observation.json',JSON.stringify({observation:result,notices:metadata.notices,sources:sources.map(s=>({name:s.name,kind:s.kind??'run',bytes:[...s.bytes]}))},null,2)+'\n','実行記録 · JSON','読取り専用の観測記録です。再開するには「機械を保存」を使ってください。');});
 $('close-record').addEventListener('click',()=>$('record-dialog').close());
 $('copy-record').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('record-json').value);text('copy-status','コピーしました。');}catch{$('record-json').focus();$('record-json').select();text('copy-status','選択したJSONをコピーしてください。');}});
 worker.onmessage=({data})=>{

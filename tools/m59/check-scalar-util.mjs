@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {ExecutionSession} from '../../build/bank/tools.mjs';
+import {licensedTestFiles} from './test-media-notices.mjs';
 import {formatMedia} from '../m45/media.mjs';
 import {checkBankOwnership} from '../shared/bank-inspect.mjs';
 const lib='build/m0/reference/perl-5.44.0/lib';
@@ -10,7 +11,7 @@ const names=['Scalar/Util.pm','List/Util.pm','XSLoader.pm','Exporter.pm','Export
 const files=names.map(n=>({name:'lib/'+n,bytes:fs.readFileSync(path.join(lib,n))}));
 const text=fs.readFileSync('build/bank/runtime/image.json','utf8'),metadata=JSON.parse(fs.readFileSync('build/bank/runtime/runtime.json'));
 const code='use Scalar::Util qw(blessed reftype refaddr weaken isweak);my$r=bless {},"A";my$w=$r;weaken($w);print blessed($r),":",reftype($r),":",refaddr($r)==refaddr($w)?1:0,":",isweak($w)?1:0;$r=undef;print ":",defined($w)?1:0,"\\n";';
-const a=await ExecutionSession.create(metadata,text,[{name:'case.pl',bytes:Buffer.from(code)}],{ramPages:512,storageBytes:formatMedia(files,{bytes:1048576}),maxTstates:2000000000});
+const a=await ExecutionSession.create(metadata,text,[{name:'case.pl',bytes:Buffer.from(code)}],{ramPages:512,storageBytes:formatMedia(licensedTestFiles(files),{bytes:1048576}),maxTstates:2000000000});
 a.start();let next=100000000;
 while(a.status==='running'){a.advance();const t=a.machine.cpu.getState().tstates;if(t>=next){process.stderr.write('T-state '+t+'\n');next+=100000000;}}
 const r=a.observe();

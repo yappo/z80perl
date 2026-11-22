@@ -1,6 +1,7 @@
 import {exampleFiles as configExampleFiles} from '../m53/example-files.mjs';
 import {exampleFiles as moduleExampleFiles} from '../m48/example-files.mjs';
 import {build} from 'esbuild';
+import {writeLicensePage} from './license-page.mjs';
 import fs from 'node:fs';
 import {formatMedia} from '../m45/media.mjs';
 import {moduleNames} from '../m27/inputs.mjs';
@@ -15,7 +16,9 @@ await build({entryPoints:['web/session.mjs'],bundle:true,platform:'node',format:
 for(const file of ['index.html','styles.css'])fs.copyFileSync('web/'+file,'build/web/'+file);
 const bytes=fs.readFileSync('build/bank/runtime/image.json'),image=JSON.parse(bytes);
 fs.writeFileSync('build/web/image.json',bytes);
-fs.writeFileSync('build/web/runtime.json',JSON.stringify({...JSON.parse(fs.readFileSync('build/bank/runtime/runtime.json','utf8')),
+const runtime=JSON.parse(fs.readFileSync('build/bank/runtime/runtime.json','utf8'));
+writeLicensePage('build/web',runtime.notices);
+fs.writeFileSync('build/web/runtime.json',JSON.stringify({...runtime,
   configExample:{text:fs.readFileSync('examples/m53/settings.pl','utf8'),storage:Buffer.from(formatMedia(configExampleFiles(),{bytes:1048576})).toString('base64')},
   unicodeExample:[['unicode.pl','run'],['lib/utf8.pm','module']].map(([name,kind])=>({name,kind,text:fs.readFileSync('examples/m51/'+name,'utf8')})),
   fileModuleExample:{text:fs.readFileSync('examples/m48/file-modules.pl','utf8'),storage:Buffer.from(formatMedia(moduleExampleFiles(),{bytes:32768})).toString('base64')},

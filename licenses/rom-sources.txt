@@ -1,0 +1,17 @@
+Z80 ROMの出典
+
+Perl 5.44.0のソート処理
+pp_sort.c: Copyright (C) 1991–2008 by Larry Wall and others.
+ソートの実装はPeter M. Mcilroy、Perlへの組込みはJohn P. Lindermanによるものです。原典にはカリフォルニア大学バークレー校のBSD Computer Software Research Groupとの協力も記されています。
+2026-10-03にdynprepとS_sortsv_flags_implをZ80に移植しました。Cのポインタを添字とIDに置き換え、比較関数の実行後に番号を使って処理を再開します。上流はPerlと同じ条件での配布を認めています。移植したソースにもPerlと同じ条件が適用されます。ROMの配布には同梱のArtistic Licenseの方法を選び、対応する生成器とZ80ソースを添付しています。Perlの著作権・免責表示はPerl-README.txt、許諾原文はArtistic.txtに収録しました。
+https://github.com/Perl/perl5/blob/v5.44.0/pp_sort.c
+https://www.cpan.org/src/5.0/perl-5.44.0.tar.gz
+
+Unicode Character Database 17.0.0
+© 2025 Unicode®, Inc.
+Unicode and the Unicode Logo are registered trademarks of Unicode, Inc. in the U.S. and other countries.
+固定PerlのUnicode::UCDと文字列演算から文字特性、ケースフォールディング、大小文字変換などの表を抽出し、Z80用のROMに格納しました。Perl固有の文字特性も含みます。Unicodeの著作権表示・許諾文・免責事項はUnicode-3.0.txtに全文を収録しました。
+https://www.unicode.org/Public/17.0.0/ucd/ReadMe.txt
+https://www.unicode.org/Public/17.0.0/ucd/CaseFolding.txt
+https://github.com/Perl/perl5/tree/v5.44.0/lib/unicore
+https://www.unicode.org/license.txt

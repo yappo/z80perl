@@ -3,6 +3,8 @@ import {uppercaseTable,lowercaseTable,titlecaseTable} from '../m59/uppercase-tab
 import {casefoldTable} from '../m52/casefold.mjs';
 import {properties} from '../m50/properties.mjs';
 import {createHash} from 'node:crypto';
+// UCD 17.0.0: https://www.unicode.org/Public/17.0.0/ucd/ReadMe.txt
+// Copyright 2025 Unicode, Inc. See licenses/rom-sources.txt and licenses/Unicode-3.0.txt.
 export function unicodeTables(firstPage){
  const data=properties(),pages=[],constants=[],tables={};let page=firstPage,total=0;
  for(const [name,bounds] of Object.entries({...data.tables,Quotemeta:quotemetaBoundaries()})){

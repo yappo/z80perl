@@ -1,5 +1,5 @@
-package Demo::Accessors;
-
+package Demo::Accessors; # Constructor adapted 2026-10-11 from Class::Accessor::Lite 0.08, Kazuho Oku (2008-2010), Perl terms.
+# https://fastapi.metacpan.org/v1/source/KAZUHO/Class-Accessor-Lite-0.08/lib/Class/Accessor/Lite.pm
 sub constructor {
     return sub {
         my $class = shift;

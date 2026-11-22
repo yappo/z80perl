@@ -85,6 +85,8 @@ cases.push(
 );
 
 cases.push(
+// 2026-10-16: Adapted Carp::_fetch_sub for stash lookup tests; Larry Wall and Andrew Main (Zefram), Perl terms.
+// https://github.com/Perl/perl5/blob/v5.44.0/dist/Carp/lib/Carp.pm#L28-L39
  ['stash-fetch-sub',`sub fetch_sub { my($pack,$sub)=@_; $pack.='::';return unless exists($::{$pack}); for($::{$pack}){return unless ref \\$_ eq 'GLOB' && *$_{HASH} && exists $$_{$sub};for($$_{$sub}){return ref \\$_ eq 'GLOB' ? *$_{CODE} : undef}} } package P;sub f{7}package main;my $r=fetch_sub('P','f');print $r->();print defined(fetch_sub('P','absent'))?1:0;print defined(fetch_sub('Absent','f'))?1:0;print exists($P::{absent})?1:0;print exists($::{'Absent::'})?1:0;`],
  ['glob-deref','our $x=3;my $g=*x;print $$g;$$g=4;print $x;our @x=(5,6);print @$g;'],
 );

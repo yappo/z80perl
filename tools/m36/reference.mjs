@@ -13,6 +13,8 @@ export const patterns=[
  ['bol-final-newline','\\n^','\n','m'],['bol-empty','^','','m'],
  ['repeat-empty-min','(a?){2,3}','a'],['repeat-retains-capture','(a|(b))*','aba'],
  ['flag-branch','a(?i)b|c','C'],['octal-byte','a\\000b','a\0b'],
+// Carp diagnostic patterns adapted for matching tests, 2026-10-18. Larry Wall and Andrew Main (Zefram), Perl terms.
+// https://github.com/Perl/perl5/blob/v5.44.0/dist/Carp/lib/Carp.pm
  ['carp-regexp-display',String.raw`\A\(\?\^?([a-z]*)(?:-[a-z]*)?:(.*)\)\z`,'(?^i:a.b)','s'],
  ['carp-died',String.raw`^Died at .*(, <.*?> (?:line|chunk) \d+).$`,'Died at a.pl line 1, <FH> line 12.'],
  ['exporter-import',String.raw`^[/!:]`,':DEFAULT'],['exporter-pattern',String.raw`^/(.*)/$`,'/ab.*/'],

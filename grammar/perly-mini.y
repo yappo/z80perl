@@ -1,5 +1,6 @@
 /* M0 grammar prototype. No Z80 runtime or OP-building actions yet.
  * Original rules for this subset, informed by Perl v5.44.0 perly.y.
+ * https://github.com/Perl/perl5/blob/v5.44.0/perly.y
  * Host execution accepts TOKEN NUMBERS ONLY for grammar experiments.
  * Language scope is recorded in docs/language-spec.md.
  */

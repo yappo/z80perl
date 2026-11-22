@@ -9,3 +9,9 @@ dialog{width:min(850px,92vw);max-height:88vh;border:1px solid var(--line);border
 
 .op-node.latest, #op-focus-legend.latest .legend-active{border-color:#93691e;background:#fff1cc}
 .op-node.latest .op-name{color:#704b12}
+
+.license-page main { max-width: 64rem; margin: 2rem auto; padding: 2rem; background: var(--paper); font-size: 1.1rem; line-height: 1.7; }
+.license-page h2 { margin: 2rem 0 0.5rem; font-size: 1.25rem; }
+.license-page pre { margin: 0.5rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.license-page summary { padding: 0.4rem 0; cursor: pointer; }
+.license-page a, .page-footer a { color: var(--green); }

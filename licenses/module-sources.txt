@@ -1,0 +1,27 @@
+サンプルで使用するPerlモジュールの出典
+
+下記の5本は各配布物の無改変のコピーです。Webの個別サンプルはstrict、warnings、utf8を登録します。設定ファイルを扱うサンプルの仮想ディスクにはstrict、utf8、Class::Accessor::Lite、Config::Tinyの4本が入っています。
+
+strict 1.14 / warnings 1.78 / utf8 1.29
+Perl 5.44.0. Copyright (C) 1993 - 2026 by Larry Wall and others. All rights reserved.
+この表示はPerl配布物のREADMEによるものです。上流はGPL v1以降と同梱のArtistic Licenseの選択を認めています。ここでは同梱のArtistic Licenseに従って配布します。著作権・免責表示はPerl-README.txt、許諾原文はArtistic.txtに収録しました。
+https://www.cpan.org/src/5.0/perl-5.44.0.tar.gz
+https://raw.githubusercontent.com/Perl/perl5/v5.44.0/README
+https://raw.githubusercontent.com/Perl/perl5/v5.44.0/Artistic
+https://raw.githubusercontent.com/Perl/perl5/v5.44.0/Copying
+https://raw.githubusercontent.com/Perl/perl5/v5.44.0/lib/strict.pm
+https://raw.githubusercontent.com/Perl/perl5/v5.44.0/lib/warnings.pm
+https://raw.githubusercontent.com/Perl/perl5/v5.44.0/lib/utf8.pm
+
+Class::Accessor::Lite 0.08
+Copyright (C) 2008 - 2010 Kazuho Oku
+原本のPODはPerl 5.8.6または利用者が選ぶそれ以降のPerl 5と同じ条件を指定しています。ここではPerl 5.44.0に同梱のArtistic Licenseに従って配布します。M22の引数取り出しとハッシュの構築例、M27のDemo::Accessorsのコンストラクタはこのモジュールのコードをもとにした例です。
+https://fastapi.metacpan.org/v1/source/KAZUHO/Class-Accessor-Lite-0.08/lib/Class/Accessor/Lite.pm
+https://cpan.metacpan.org/authors/id/K/KA/KAZUHO/Class-Accessor-Lite-0.08.tar.gz
+
+Config::Tiny 2.30
+Copyright 2002 - 2011 Adam Kennedy.
+保守担当者はRon Savage。原本はPerlと同じ条件を指定しています。同梱のConfig-Tiny-LICENSE.txtは配布元のLICENSE全文です。
+https://fastapi.metacpan.org/v1/source/RSAVAGE/Config-Tiny-2.30/lib/Config/Tiny.pm
+https://fastapi.metacpan.org/v1/source/RSAVAGE/Config-Tiny-2.30/LICENSE
+https://cpan.metacpan.org/authors/id/R/RS/RSAVAGE/Config-Tiny-2.30.tgz

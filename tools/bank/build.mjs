@@ -1,4 +1,5 @@
 import { build } from 'esbuild';
+import {distributionNotices, writeNotices} from '../shared/distribution-notices.mjs';
 import { checkReferencePerl } from '../m50/properties.mjs';
 try {
   checkReferencePerl();
@@ -16,7 +17,8 @@ const {linkResident}=await import('./link-resident.mjs');
 const {linkKernel}=await import('./link-kernel.mjs');
 const output=process.env.BANK_BUILD_DIRECTORY??'build/bank/runtime';
 const resident=linkResident(output);
-const image=linkKernel(resident,output,{sourceDirectory:process.env.BANK_SOURCE_DIRECTORY??'runtime/bank'});
+const sourceDirectory=process.env.BANK_SOURCE_DIRECTORY??'runtime/bank';
+const image=linkKernel(resident,output,{sourceDirectory});
 image.romPages=Math.max(64,...image.placements.map(p=>p.firstPage+(p.pageCount??2)-0x8000));
 const boot=linkResident(output,{page:image.kernel.symbolPages.MACHINE32_BOOT,address:image.kernel.symbols.MACHINE32_BOOT},image.romPages);
 if(boot.symbols.BANK_CALL!==image.symbols.BANK_CALL)throw Error('Resident gateway moved after linking');
@@ -36,7 +38,9 @@ loadBankImage(image); // Reject invalid physical placement before publishing an 
 const imageText=JSON.stringify(image)+'\n';
 fs.writeFileSync(output+'/image.json',imageText);
 const {createHash}=await import('node:crypto');
+const notices=distributionNotices(sourceDirectory);
+writeNotices(output+'/licenses',notices);
 fs.writeFileSync(output+'/runtime.json',JSON.stringify({version:1,machine:'perl-computer',abi:image.abi,
   imageSha256:createHash('sha256').update(imageText).digest('hex'),
-  perl:JSON.parse(fs.readFileSync('reference-perl.json')).version},null,2)+'\n');
+  notices,perl:JSON.parse(fs.readFileSync('reference-perl.json')).version},null,2)+'\n');
 console.log(`Bank image: ${image.pages.length} physical ROM pages; resident ${image.placements[0].bytes} bytes`);

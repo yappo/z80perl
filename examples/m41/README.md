@@ -2,7 +2,7 @@
 
 `lib/warnings.pm`はPerl 5.44.0の原本（バージョン1.78）を変更せずに置いたものです。
 SHA-256: `732b1dfd9140f79d5a98f48f67beb70db5457bd7ab2612b114181e98f7af3d25`。
-Perlと同じライセンス条件です。原本末尾のCOPYRIGHTを参照してください。
+著作権・免責表示は[PerlのREADME](../../licenses/Perl-README.txt)、再配布条件は[同梱のArtistic License](../m40/Artistic)にあります。[warnings.pmの原本](https://raw.githubusercontent.com/Perl/perl5/v5.44.0/lib/warnings.pm)
 
 ```sh
 npm run build:bank

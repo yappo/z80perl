@@ -1,4 +1,5 @@
 // Run Perl's unmodified Config generator with the virtual target's settings.
+// Upstream generator: https://github.com/Perl/perl5/blob/v5.44.0/configpm
 // This describes available runtime capabilities, not a host C/XS build ABI.
 import fs from 'node:fs';
 import path from 'node:path';

@@ -5,9 +5,10 @@ const root = path.resolve('build/web');
 const port = Number(process.env.PORT || 8080);
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.inc': 'text/plain; charset=utf-8', '.mjs': 'text/plain; charset=utf-8',
   '.bin': 'application/octet-stream', '.map': 'application/json; charset=utf-8' };
 // Serve only browser assets, never repository files or source submitted in the UI.
-const allowed = new Set(['index.html', 'styles.css', 'app.js', 'app.js.map', 'worker.js', 'worker.js.map', 'runtime.json', 'image.json']);
+const allowed = new Set(['index.html', 'styles.css', 'app.js', 'app.js.map', 'licenses.html', 'licenses/sort-perl.inc', 'licenses/generate-perl-sort.mjs', 'worker.js', 'worker.js.map', 'runtime.json', 'image.json']);
 const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
