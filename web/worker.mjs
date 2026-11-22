@@ -1,4 +1,5 @@
 import {ExecutionSession} from './session.mjs';
+import {inspectOp} from './op-inspection.mjs';
 let metadata,imageText,session=null,job=0,turnToken=0,lastUpdate=0,view={};
 // A posted task yields to commands without the nested timer's minimum delay.
 // Tokens invalidate already queued turns on pause, reset and job replacement.
@@ -43,7 +44,13 @@ onmessage=async({data})=>{
       snapshot();schedule();return;
     }
     if(data.job!==job||!session)return;
-    if(data.type==='resume'){cancel();view={...view,unitId:null,...data.view};session.start(data.mode);snapshot();schedule();}
+    if(data.type==='inspect-op'){
+      // An incomplete record during compilation should only affect this tip.
+      let detail=null;
+      try{detail=inspectOp(session,data.op,data.tstates);}catch{}
+      send('op-detail',{ticket:data.ticket,detail});
+    }
+    else if(data.type==='resume'){cancel();view={...view,unitId:null,...data.view};session.start(data.mode);snapshot();schedule();}
     else if(data.type==='pause'){cancel();session.pause();snapshot();}
     else if(data.type==='stop'){cancel();session.stop();snapshot();}
     else if(data.type==='reset'){cancel();session.reset();view={};snapshot();}

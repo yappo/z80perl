@@ -55,6 +55,13 @@ test('worker new, compile, boundary, save, restore and resume retain the shared 
     await w.send({type:'new',job:1,sources:[source('print "worker";')],ramPages:64,maxTstates:50_000_000,mode:'compile'});
     const compiled=await w.wait(m=>m.type==='snapshot'&&m.result.pauseReason==='compile');assert.equal(compiled.result.stdout,'');
     assert(compiled.result.latestCompiledOp);
+    const literal=compiled.result.ops.find(op=>op.kind===1);
+    await w.send({type:'inspect-op',job:1,ticket:8,op:literal,tstates:compiled.result.tstates});
+    const detail=w.messages.at(-1);
+    assert.equal(detail.type,'op-detail');
+    assert.equal(detail.ticket,8);
+    assert.deepEqual(detail.detail.fields,[['定数','"worker"']]);
+    assert.equal(detail.detail.active,false);
     console.log(JSON.stringify({workerStage:'compiled',tstates:compiled.result.tstates,wallMilliseconds:performance.now()-start,maxStallMilliseconds:deadline}));
     await w.send({type:'resume',job:1,mode:'boundary'});
     await w.wait(m=>m.type==='snapshot'&&m.result.pauseReason==='boundary');

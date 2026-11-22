@@ -23,6 +23,8 @@ npm start
 
 [http://127.0.0.1:8080/](http://127.0.0.1:8080/) を開く。複数の名前付きソース、stdout/stderr、単位ごとのOP tree、CPU/物理メモリ、管理ID、値と呼出し/反復の状態を観測できる。サンプルの「正規表現と捕捉」では[M36の実行例](examples/m36/regular-expressions.pl)を試せる。「AUTOLOADとDESTROY」では[M35の実行例](examples/m35/autoload-destroy.pl)を試せる。「継承と共通メソッド」では[M34の実行例](examples/m34/inheritance.pl)を試せる。「シンボル表と関数への転送」では[M33の実行例](examples/m33/symbols-forwarding.pl)を試せる。「ビット演算とバイト列」では[M32の実行例](examples/m32/bytes.pl)を試せる。「for・do・スライス・範囲・繰り返し」では[M31の実行例](examples/m31/basic-syntax.pl)を試せる。「呼出元と診断フック」では[M30の実行例](examples/m30/diagnostics.pl)を試せる。ほかにclosureやmap/grep/sort、[レコード加工例](examples/m21/records.pl)、[リスト代入の例](examples/m22/lists.pl)、[packageとourの例](examples/m23/packages.pl)、[例外を捕捉して継続する例](examples/m28/exceptions.pl)、[初期化から終了までの例](examples/m29/phases.pl)を選べる。
 
+右ペインの OP tree では、各 OP にマウスを合わせるか Tab キーで移動すると、日本語の説明と定数・変数名などが表示される。「次の OP」で止めた位置では、たとえば `ADD` なら加算する直前の左辺と右辺、`PRINT` なら出力する値を順に確認できる。Esc キーで閉じる。
+
 サンプルを選ぶと、編集中のソース一覧・仮想媒体・標準入力が、その例の内容に入れ替わる。RAMや実行上限を自動で引き上げる例から通常の例へ戻ると、手入力した値に戻る。
 
 既定RAMは256ページ（1 MiB）、実行上限は10億T-state。長い反復やsortには上限を増やす。「解析まで」「次のOP」「1 T-state」で止めて観測できる。表示は量を制限した部分結果であり、途中状態と完全な所有権検査を区別する。

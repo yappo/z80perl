@@ -1,3 +1,5 @@
+import {opName} from './op-name.mjs';
+import {attachOpTooltip} from './op-tooltip.mjs';
 import {loadSample} from './samples.mjs';
 import {sourceLocation} from './source-location.mjs';
 const $=id=>document.getElementById(id),text=(id,s)=>$(id).textContent=s??'—';
@@ -10,14 +12,13 @@ let metadata,ready=false,result=null,status='loading',job=0,selected=0,selectedO
 const states={loading:'準備中',ready:'実行できます',running:'実行中',paused:'一時停止',normal:'正常終了',abnormal:'異常終了',timeout:'実行上限',stopped:'停止',error:'エラー','machine-fault':'機械エラー','halt-without-exit':'終了通知なしのHALT'};
 const phases=['入力を準備','解析中','解析完了','OP実行中','単位の実行完了'];
 const samples={hello:'print "hello Z80\\n";',steps:'my $n=0;while($n<3){print ++$n,"\\n";}',error:'my $n = ;',escape:'print "one\\ntwo\\n";',closures:'sub counter { my $n=0; return sub {++$n} } my $c=counter(); print $c->(), ":", $c->();',die:"die 'hello'"};
-const opNames = ['?', 'CONST', 'PRINT', 'PADSV', 'GVSV', 'DECLARE', 'SASSIGN', 'ADD', 'SUBTRACT', 'MULTIPLY', 'DIVIDE', 'POSITIVE', 'NEGATE', 'INC', 'DEC', 'ENTER', 'LEAVE', 'EQ', 'NE', 'LT', 'LE', 'GT', 'GE', 'COND_EXPR', 'NULL', 'WARN', 'DIE', 'CONCAT', 'INTERPOLATE', 'DISCARD', 'ENTERSUB', 'RETURN', 'LEAVESUB', 'ANONCODE', 'CALLREF', 'AND', 'OR', 'DOR', 'NOT', 'DEFINED', 'NCMP', 'SEQ', 'SNE', 'SLT', 'SLE', 'SGT', 'SGE', 'SCMP', 'SELECT', 'JOIN', 'AV', 'AELEM', 'ALAST', 'MARK', 'LIST', 'AVREF', 'LVALUE', 'STORE', 'LASSIGN', 'FREEZE', 'APUSH', 'APOP', 'DUP', 'SCALAR', 'WANTARRAY', 'LOOP_ENTER', 'ITER', 'LOOP_EXIT', 'LOOP_CONTROL', 'HV', 'HELEM', 'HVREF', 'KEYS', 'VALUES', 'EXISTS', 'DELETE', 'RV2SV', 'RV2AV', 'RV2HV', 'REFGEN', 'ANONAV', 'ANONHV', 'REF', 'AELEM_REF', 'HELEM_REF', 'CODEREF', 'EXISTS_REF', 'DELETE_REF', 'LENGTH', 'INDEX', 'SUBSTR', 'STRING_JOIN', 'LIST_ENTER', 'LIST_STEP', 'LIST_CAPTURE', 'DRAFT_IV', 'GLOB', 'BLESS', 'METHOD', 'CALLER', 'REQUIRE', 'ENTERTRY', 'LEAVETRY', 'PHASE', 'DO_CAPTURE', 'ENTERDO', 'LEAVEDO', 'ASLICE', 'HSLICE', 'LSLICE', 'SLICE_SOURCE', 'REPEAT', 'RANGE', 'FLIP', 'FLOP', 'BIT_AND', 'BIT_OR', 'BIT_XOR', 'COMPLEMENT', 'LEFT_SHIFT', 'RIGHT_SHIFT', 'ORD', 'CHR', 'VEC', 'SPRINTF', 'PACK', 'UNPACK', 'RV2CV', 'AMP_CALL', 'GOTO', 'GLOB_SLOT', 'DEFINED_CV', 'REGCOMP', 'MATCH', 'REGEX_VALUE', 'POS', 'SPLIT', 'SUBST', 'SUBSTCONT', 'TRANS', 'ENTEREVAL', 'RAND', 'SRAND', 'OPEN', 'CLOSE', 'READ', 'SEEK', 'TELL', 'EOF', 'BINMODE', 'PRINT_FILE', 'READLINE', 'SELECT_IO', 'FILENO', 'FILETEST', 'LABEL', 'GOTO_LABEL', 'TIE', 'TIED', 'UNTIE', 'CHOMP', 'UNDEF_CV', 'TIME', 'SLEEP', 'UC', 'REVERSE', 'EXIT', 'ALARM', 'LC', 'CHOP', 'XOR', 'WAIT', 'QUOTEMETA', 'UCFIRST'];
-const opName=op=>op?.kind===89&&(op.flags&1)?'RINDEX':opNames[op?.kind]??'?';
 const valueName=['undef','IV','PV','CV','AV','AELEM','HV','HELEM','RV','SUBSTR','PAD','GLOB','REGEXP','CAPTURE','POS','IV64','UV64','NV','HINTS','HINTELEM','WARNINGS','ALAST','ERRNO','DBARG','IO','LINE_NUMBER','RECORD_SEPARATOR','AUTOFLUSH','STATUS','INTERPRETER_STATE'];
 const spaceName={U32:'コンパイル単位',O32:'OP',V32:'SV',VC:'可変長vector',BF:'byteバッファ',B32:'変数の名前',FN32:'関数情報',T32:'ソース位置',X32:'実行文脈',CC32:'解析文脈'};
 const read32=(a,p=0)=>(a[p]+a[p+1]*256+a[p+2]*65536+a[p+3]*16777216);
 function valueText(v){return v?`${v.tag===9&&v.flags&16?'VEC':valueName[v.tag]??'?'} #${v.id}${v.className?' · class '+v.className:''} · refs ${v.refcount}${v.flags&128?' · readonly':''} · `+(v.nativeMethod?`${v.nativeMethod}（Z80実装）`:v.tag===1?(v.flags&1?'""':String(v.iv)+(v.flags&2?'E0':'')):v.numeric?v.numeric.text+(v.flags&2?'E0':''):v.tag===2?JSON.stringify(v.preview)+(v.length>160?'…':'')+(v.utf8?' [UTF-8]':' [bytes]'):v.tag===13?`捕捉 $${v.payload}`:`payload ID ${v.payload}`):'未公開';}
 function rowTable(id,rows){$(id).replaceChildren(...rows.map(cols=>{const r=el('tr');r.append(...cols.map(v=>el('td',String(v??'—'))));return r;}));}
 function post(type,extra={}){worker.postMessage({type,job,...extra});}
+const opTooltip=attachOpTooltip($('op-tree'),()=>({result,job}),(ticket,op,tstates)=>post('inspect-op',{ticket,op,tstates}));
 function showError(message){text('error',message);$('error').hidden=false;}
 function clearError(){$('error').hidden=true;}
 function controls(){
@@ -164,6 +165,7 @@ $('save').addEventListener('click',()=>post('save'));
 $('restore-file').addEventListener('change',async()=>{const f=$('restore-file').files[0];if(!f)return;try{const saved=await f.text();job++;status='loading';result=null;controls();post('restore',{saved});}catch(e){showError(e.message);}$('restore-file').value='';});
 function selectTab(tab,reveal=true){
   revealFirstOp=false;
+  opTooltip.hide();
   for(const button of document.querySelectorAll('[role=tab]')){
     const yes=button===tab;
     button.setAttribute('aria-selected',String(yes));button.tabIndex=yes?0:-1;$(button.dataset.view).hidden=!yes;
@@ -202,8 +204,8 @@ function revealCurrentOp(force=false){
   else if(row.right>right)host.scrollLeft+=row.right-right;
 }
 function renderTree(){
-  const r=result,host=$('op-tree'),top=host.scrollTop,left=host.scrollLeft;host.replaceChildren();
-  if(!r?.ops.length){host.append(el('div','解析すると、この単位のOPを表示します。','empty-state'));text('op-detail','OPを選ぶと、接続先と物理位置を表示します。');text('execution-order','—');return;}
+  const r=result,host=$('op-tree'),top=host.scrollTop,left=host.scrollLeft;
+  if(!r?.ops.length){opTooltip.hide();host.replaceChildren(el('div','解析すると、この単位のOPを表示します。','empty-state'));text('op-detail','OPを選ぶと、接続先と物理位置を表示します。');text('execution-order','—');return;}
   const focus=r.latestCompiledOp??r.activeOp;
   const byId=new Map(r.ops.map(o=>[o.id,o])),seen=new Set(),rows=[];
   // A bounded view can contain several subtrees whose parents are outside it.
@@ -218,20 +220,38 @@ function renderTree(){
     if(o.child)pending.push({id:o.child,depth:depth+1});
   }
   for(const o of r.ops)if(!seen.has(o.id))rows.push({o,depth:0});
+  // Keep the actual buttons under the pointer and keyboard focus alive
+  // across observations. A managed OP ID is only meaningful in its unit.
+  const existing=new Map(Array.from(host.children,b=>[b.dataset.unit+':'+b.dataset.opId,b]));
+  let index=0;
   for(const {o,depth} of rows){
-    const button=el('button',undefined,'op-node');
+    const key=o.unit+':'+o.id;
+    let button=existing.get(key);
+    if(!button){
+      button=el('button',undefined,'op-node');
+      button.dataset.opId=o.id;
+      button.dataset.unit=o.unit;
+      button.append(el('span','#'+o.id,'op-id'),el('span','','op-name'),el('span','','op-preview'),el('span','','line-label'));
+      button.addEventListener('click',()=>{selectedOp=o.id;renderTree();});
+    }
+    existing.delete(key);
+    button.className='op-node';
+    button.removeAttribute('aria-current');
     if(o.id===focus?.id){
       button.classList.add(r.latestCompiledOp?'latest':'current');
       button.setAttribute('aria-current',r.latestCompiledOp?'true':'step');
     }
     if(o.id===selectedOp)button.classList.add('selected');
-    button.dataset.opId=o.id;
     button.style.marginLeft=Math.min(depth,10)*12+'px';
-    button.append(el('span','#'+o.id,'op-id'),el('span',opName(o),'op-name'),el('span',`operand ${o.operand}`,'op-preview'),el('span',`L${o.line??'?'}`,'line-label'));
-    button.addEventListener('click',()=>{selectedOp=o.id;renderTree();});
-    host.append(button);
+    [opName(o),`operand ${o.operand}`,`L${o.line??'?'}`].forEach((label,i)=>{
+      if(button.children[i+1].textContent!==label)button.children[i+1].textContent=label;
+    });
+    if(host.children[index]!==button)host.insertBefore(button,host.children[index]??null);
+    index++;
   }
+  for(const stale of existing.values())stale.remove();
   host.scrollTop=top;host.scrollLeft=left;
+  opTooltip.sync();
   const o=byId.get(selectedOp)??byId.get(focus?.id);
   text('op-detail',o?`${opName(o)} ID ${o.id} · unit ${o.unit} · physical ${hex(o.page)}:${hex(o.offset,3)}\nchild #${o.child} / sibling #${o.sibling} / next #${o.next}\noperand ${o.operand} / aux ${o.aux} / flags ${hex(o.flags)} / owner slot ${o.ownerSlot}`:'ノードを選択してください。');
   const sequence=[],walked=new Set();let at=r.selectedUnit?.entry;while(at&&sequence.length<128&&!walked.has(at)){walked.add(at);sequence.push('#'+at);at=byId.get(at)?.next;}text('execution-order',sequence.join(' → ')+(at?' → …':''));
@@ -292,7 +312,8 @@ worker.onmessage=({data})=>{
     samples.integration=metadata.integrationExample;samples.list=metadata.example;samples.listSyntax=metadata.listSyntaxExample;samples.packages=metadata.packageExample;samples.symbols=metadata.symbolsExample;samples.objects=metadata.objectExample;samples.exceptions=metadata.exceptionExample;samples.phases=metadata.phaseExample;samples.diagnostics=metadata.diagnosticsExample;samples.basicSyntax=metadata.basicSyntaxExample;samples.bytes=metadata.byteOperationsExample;samples.symbolForwarding=metadata.symbolForwardingExample;samples.inheritance=metadata.inheritanceExample;samples.autoloadDestroy=metadata.autoloadDestroyExample;samples.regex=metadata.regexExample;samples.stringMatching=metadata.stringMatchingExample;samples.dynamicCode=metadata.dynamicCodeExample;samples.numbers=metadata.numericExample;samples.runtime=metadata.runtimeExample;
     for(const [key,name] of [['configModules','原本モジュールで日本語の設定ファイルを処理'],['unicode','Unicodeの文字操作'],['fileModules','仮想ファイルからモジュールを読み、複数ファイルを処理'],['records','標準入力から行を読み、ファイルへ保存'],['files','バイナリファイルの読み書き（空の媒体を用意）'],['closures','クロージャ'],['die','die による終了'],['list','map・grep・sort'],['integration','レコードの抽出・整列・加工'],['listSyntax','リスト代入と末尾カンマ'],['packages','package と our'],['symbols','CODE登録とlocal'],['objects','オブジェクトとメソッド'],['modules','複数モジュールとimport'],['accessors','モジュールからアクセサを生成'],['exceptions','例外を捕捉して継続'],['phases','初期化から終了まで'],['diagnostics','呼出元と診断フック'],['basicSyntax','for・do・スライス・範囲・繰り返し'],['bytes','ビット演算とバイト列'],['symbolForwarding','シンボル表と関数への転送'],['inheritance','継承と共通メソッド'],['autoloadDestroy','AUTOLOADとDESTROY'],['regex','正規表現と捕捉'],['stringMatching','置換・分割・連続照合'],['dynamicCode','文字列evalと動的コード'],['numbers','64ビット数値とバージョン'],['strict','strictとコンパイル時の設定'],['warnings','warningsと警告制御'],['runtime','参照・乱数・エラー状態・引数表示']]){const o=el('option',name);o.value=key;$('sample').append(o);}sourceEditor();render();return;}
   if(data.job!==job)return;
-  if(data.type==='snapshot'){result=data.result;status=result.status;render();}
+  if(data.type==='op-detail')opTooltip.reply(data.ticket,data.detail);
+  else if(data.type==='snapshot'){result=data.result;status=result.status;render();}
   else if(data.type==='restored'){revealFirstOp=false;view={};selectedOp=null;lastFollowedOp=null;sources=data.sources;storageBytes=data.storageBytes;stdinBytes=data.stdinBytes;$('storage-readonly').checked=data.storageReadOnly;selected=0;requestedRamPages=$('ram-pages').value=data.ramPages;requestedTstates=$('max-tstates').value=data.maxTstates;sourceEditor();}
   else if(data.type==='storage-exported'){const url=URL.createObjectURL(new Blob([data.bytes],{type:'application/octet-stream'}));const a=el('a');a.href=url;a.download='z80perl-storage.bin';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   else if(data.type==='saved')showRecord('z80perl-machine.json',data.saved,'機械状態 · 再開可能なJSON','CPU・物理メモリ・選択レジスタ・入力と出力を含みます。同じimageで「機械を復帰」から読み込めます。');
