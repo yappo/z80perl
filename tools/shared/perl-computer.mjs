@@ -105,15 +105,15 @@ export class PerlComputer {
   // Debugger predicates and external callbacks use the exact per-tick path.
   advance(budget = 25000, until, untilEvent) {
     if (!Number.isSafeInteger(budget) || budget < 1) throw Error('Invalid execution slice');
-    // OP and phase predicates can change only when an output event is observed.
+    // OP, phase and stdout predicates change only on an output event.
     // Keep arbitrary debugger predicates on the exact per-tick path.
-    let traceCount = this.traceCount, phaseCount = this.phases.length;
+    let traceCount = this.traceCount, phaseCount = this.phases.length, outputLength = this.stdout.length;
     const eventReached = untilEvent ? () => {
-      if (this.traceCount === traceCount && this.phases.length === phaseCount) return false;
-      traceCount = this.traceCount; phaseCount = this.phases.length;
+      if (this.traceCount === traceCount && this.phases.length === phaseCount && this.stdout.length === outputLength) return false;
+      traceCount = this.traceCount; phaseCount = this.phases.length; outputLength = this.stdout.length;
       return untilEvent(this);
     } : null;
-    if (until || this.options.observeBus || this.options.readIo) return this.advanceObserved(budget,
+    if (until || this.options.observeBus || this.options.readIo || this.instructionObserver) return this.advanceObserved(budget,
       eventReached ? m => until?.(m) || eventReached() : until);
     let ticks = 0, tstates = this.cpu.getState().tstates;
     let previousBus = -2, previousM1 = false, haltCandidate = false, stackActive = true;
@@ -177,6 +177,10 @@ export class PerlComputer {
       while (!this.done) {
         this.observe();
         const state = this.cpu.getState();
+        // The last tick of an instruction empties the micro-op queue, including
+        // for prefixed opcodes. A slice can end here and restart at the same
+        // T-state; only the slice which actually executed the tick reports it.
+        if (ticks && !state.queueDepth) this.instructionObserver?.complete(state);
         if (state.registers.sp >= 0xf000) this.minSp = Math.min(this.minSp, state.registers.sp);
         if (state.halted && state.queueDepth === 0) {
           this.termination = this.exitCode === null ? 'halt-without-exit' : this.exitCode ? 'abnormal' : 'normal'; break;
@@ -185,6 +189,7 @@ export class PerlComputer {
         if (ticks >= budget || until?.(this)) break;
         const p = this.pins;
         const data = p.rd ? p.mreq ? this.memory.read(p.addr) : p.iorq ? this.readLatch ?? 255 : 255 : 255;
+        this.instructionObserver?.bus(p, data);
         this.pins = this.cpu.tick({ data, wait: false, int: false, nmi: false, busrq: false, reset: false });
         ticks++;
       }

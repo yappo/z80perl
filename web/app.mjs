@@ -1,3 +1,4 @@
+import {opTreeRows} from './op-tree.mjs';
 import {opName} from './op-name.mjs';
 import {attachOpTooltip} from './op-tooltip.mjs';
 import {loadSample} from './samples.mjs';
@@ -207,19 +208,8 @@ function renderTree(){
   const r=result,host=$('op-tree'),top=host.scrollTop,left=host.scrollLeft;
   if(!r?.ops.length){opTooltip.hide();host.replaceChildren(el('div','解析すると、この単位のOPを表示します。','empty-state'));text('op-detail','OPを選ぶと、接続先と物理位置を表示します。');text('execution-order','—');return;}
   const focus=r.latestCompiledOp??r.activeOp;
-  const byId=new Map(r.ops.map(o=>[o.id,o])),seen=new Set(),rows=[];
-  // A bounded view can contain several subtrees whose parents are outside it.
-  const linked=new Set(r.ops.flatMap(o=>[o.child,o.sibling]));
-  const roots=[r.selectedUnit?.root,...r.ops.filter(o=>!linked.has(o.id)).map(o=>o.id)];
-  const pending=roots.reverse().map(id=>({id,depth:0}));
-  while(pending.length){
-    const {id,depth}=pending.pop(),o=byId.get(id);
-    if(!o||seen.has(id))continue;
-    seen.add(id);rows.push({o,depth});
-    if(o.sibling)pending.push({id:o.sibling,depth});
-    if(o.child)pending.push({id:o.child,depth:depth+1});
-  }
-  for(const o of r.ops)if(!seen.has(o.id))rows.push({o,depth:0});
+  const byId=new Map(r.ops.map(o=>[o.id,o]));
+  const rows=opTreeRows(r.ops,r.selectedUnit?.root);
   // Keep the actual buttons under the pointer and keyboard focus alive
   // across observations. A managed OP ID is only meaningful in its unit.
   const existing=new Map(Array.from(host.children,b=>[b.dataset.unit+':'+b.dataset.opId,b]));

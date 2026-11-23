@@ -5,11 +5,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {setTimeout as delay} from 'node:timers/promises';
-import {imageText,metadata,source} from './fixture.mjs';
+import {imageText,metadata,source,PerlComputer} from './fixture.mjs';
+import {opName} from '../../web/op-name.mjs';
+import {sampleCpuBus} from '../../web/deck-bus.mjs';
+import {historyState,instructionTrace} from '../../web/deck-cpu-trace.mjs';
 const deadline=Number(process.env.BANK_WORKER_TEST_DEADLINE_MS??60000);
 if(!Number.isSafeInteger(deadline)||deadline<1000||deadline>600000)throw Error('Invalid Worker test host deadline');
 
-function worker({manual=false}={}){
+function worker({manual=false, script='worker.js'}={}){
   const messages=[],timers=new Set();
   const enqueue=fn=>{if(manual){timers.add(fn);return fn;}const id=setTimeout(()=>{timers.delete(id);fn();},0);timers.add(id);return id;};
   class TestMessageChannel {
@@ -20,7 +23,7 @@ function worker({manual=false}={}){
     crypto,performance:manual?{now:()=>0}:performance,TextEncoder,TextDecoder,Uint8Array,Uint16Array,Uint32Array,DataView,structuredClone,
     MessageChannel:TestMessageChannel,setTimeout:enqueue,
     clearTimeout:id=>{if(!manual)clearTimeout(id);timers.delete(id);}});
-  new vm.Script(fs.readFileSync('build/web/worker.js','utf8')).runInContext(context);
+  new vm.Script(fs.readFileSync('build/web/'+script,'utf8')).runInContext(context);
   return {messages,send:data=>context.onmessage({data}),close:()=>{if(!manual)for(const t of timers)clearTimeout(t);timers.clear();},
     turn:()=>{const fn=timers.values().next().value;if(fn){timers.delete(fn);fn();}},
     async wait(predicate){
@@ -141,4 +144,119 @@ test('a queued turn from before resume cannot execute the replacement command',a
   await w.send({type:'view',job:1});assert.equal(w.messages.at(-1).result.tstates,0);
   assert.equal(w.messages.at(-1).result.status,'ready');
  }finally{w.close();}
+});
+
+test('the projection samples the bus without reading an I/O device a second time', () => {
+  const addr = 0x1234;
+  const memory = {read(address) { assert.equal(address,addr); return 0xa5; }};
+  const sample = signals => sampleCpuBus({memory,readLatch:0x42,pins:{addr,dataOut:null,...signals}}).data;
+  assert.equal(sample({mreq:true,rd:true}),0xa5);
+  assert.equal(sample({iorq:true,rd:true}),0x42);
+  assert.equal(sample({mreq:true,wr:true,dataOut:0}),0);
+  assert.equal(sample({iorq:true,wr:true,dataOut:0x37}),0x37);
+  assert.equal(sample({}),0xff);
+});
+
+test('CPU history counts prefixed instructions once across T-state slices and ring wrap', () => {
+  const machine = new PerlComputer();
+  // LD IX,1234h; INC A; DEC A; NOP; HALT
+  machine.memory.load(0x8000,0,Uint8Array.of(0xdd,0x21,0x34,0x12,0x3c,0x3d,0,0x76));
+  const trace = instructionTrace(machine,4);
+  machine.instructionObserver = trace;
+  while (!machine.done) machine.advance(1);
+  assert.equal(trace.count,5);
+  const saved = trace.history();
+  const states = Array.from({length:saved.length},(_,i) => historyState(saved,i));
+  assert.equal(saved.first,2);
+  assert.deepEqual(states.map(s=>s.startPc),[4,5,6,7]);
+  assert.deepEqual(states.slice(0,2).map(s=>s.registers.af>>>8),[1,0]);
+  assert.ok(states.every(s=>s.registers.ix===0x1234));
+  assert.ok(trace.frame().changes & (1<<2));
+  assert.equal(trace.frame().changes,0);
+});
+
+test('the projection runs while waiting for keys and emits each slide body only once', async () => {
+  const {gunzipSync} = await import('node:zlib');
+  const w = worker({script:'projection-worker.js'});
+  try {
+    const saved = gunzipSync(fs.readFileSync('build/web/projection-start.gz')).toString();
+    await w.send({type:'start',saved});
+    const title = await w.wait(m => m.type === 'slide');
+    assert.match(title.line,/^0\t\d+\ttitle\t/);
+    assert.match(title.line,/は誰が作ってもよい/);
+    const idle = await w.wait(m => m.type === 'snapshot' && m.result.waitingForKey && w.messages.indexOf(m) > w.messages.indexOf(title));
+    assert.ok(Number.isInteger(idle.result.shadowRegisters.a));
+    assert.ok(Number.isInteger(idle.result.bus.data) && idle.result.bus.data >= 0 && idle.result.bus.data <= 255);
+    assert.equal(typeof idle.result.bus.pins.mreq,'boolean');
+    await w.wait(m => m.type === 'snapshot' && m.result.waitingForKey && m.result.tstates > idle.result.tstates &&
+      m.result.traceCount > idle.result.traceCount && m.result.registers.pc !== idle.result.registers.pc);
+    assert.equal(w.messages.filter(m => m.type === 'slide').length,1);
+    await w.send({type:'frame-clock',visible:true});
+    let clock = await w.wait(m=>m.type==='cpu' && m.paced);
+    for (let i=0; i<3; i++) {
+      const before = w.messages.length;
+      await w.send({type:'cpu-frame'});
+      const step = await w.wait(m=>m.type==='cpu' && w.messages.indexOf(m)>=before);
+      assert.equal(step.cpu.count,clock.cpu.count+1);
+      clock = step;
+    }
+    await w.send({type:'cpu-history'});
+    const {history} = await w.wait(m=>m.type==='cpu-history');
+    const last = historyState(history,history.length-1);
+    assert.equal(last.count,clock.cpu.count);
+    assert.equal(last.registers.pc,clock.cpu.registers.pc);
+    await w.send({type:'key',key:'>'});
+    const second = await w.wait(m => m.type === 'slide' && m.line.startsWith('1\t'));
+    assert.match(second.line,/なぜ Z80 なのか/);
+    assert.ok(w.messages.some(m => m.type === 'snapshot' && m.result.activeOp && !m.result.waitingForKey));
+    await w.send({type:'key',key:'<'});
+    const back = await w.wait(m => m.type === 'slide' && w.messages.indexOf(m) > w.messages.indexOf(second));
+    assert.equal(back.line.slice(0,-1).split('\t')[6],'');
+    assert.match(back.line,/^0\t\d+\ttitle\t/);
+  } finally { w.close(); }
+});
+
+test('the same READ remains visible outside the annotated input loop', async () => {
+  const w = worker({script:'projection-worker.js'});
+  try {
+    const script = [
+      'print "テスト開始\\n";', 'my $key;', 'while (!read(STDIN, $key, 1)) {}',
+      'print "入力待ち\\n";', '# begin key wait', 'while (!read(STDIN, $key, 1)) {}', '# end key wait'
+    ].join('\n');
+    await w.send({type:'start',source:new TextEncoder().encode(script)});
+    const readAt = line => m => m.type === 'snapshot' && m.result.activeOp?.line === line && opName(m.result.activeOp) === 'READ';
+    assert.equal((await w.wait(readAt(3))).result.waitingForKey,false);
+    await w.send({type:'key',key:'>'});
+    assert.equal((await w.wait(readAt(6))).result.waitingForKey,true);
+    const tree = w.messages.find(m => m.result?.tree?.complete).result.tree;
+    const reads = tree.ops.filter(op => opName(op) === 'READ');
+    assert.deepEqual(reads.map(op => op.line),[3]);
+    assert.equal(w.messages.filter(m => m.result?.tree?.complete).length,1);
+  } finally { w.close(); }
+});
+
+test('a projected example publishes its own OP tree and follows it through execution', async () => {
+  const w = worker();
+  try {
+    await w.send({type:'init',deck:true});
+    await w.send({type:'new',job:1,deck:true,withTree:true,mode:'compile',sources:[source('print "hello, YAPC!\\n";','hello.pl')]});
+    await w.wait(m => m.result?.pauseReason === 'compile');
+    const tree = w.messages.find(m => m.result?.tree?.complete).result.tree;
+    assert.equal(tree.name,'hello.pl');
+    const print = tree.ops.find(op => opName(op) === 'PRINT');
+    const child = tree.ops.find(op => op.id === print.child);
+    assert.equal(opName(child),'CONST');
+    assert.equal(child.preview,'"hello, YAPC!\\n"');
+    for (;;) {
+      const count = w.messages.length;
+      await w.send({type:'resume',job:1,mode:'op'});
+      const stop = await w.wait(m => w.messages.indexOf(m)>=count && ['paused','normal'].includes(m.result?.status));
+      if (stop.result.status === 'normal') {
+        assert.equal(stop.result.line,'hello, YAPC!\n');
+        break;
+      }
+    }
+    assert.ok(w.messages.some(m => m.result?.activeOp?.id === print.id));
+    assert.equal(w.messages.filter(m => m.result?.tree?.complete).length,1);
+  } finally { w.close(); }
 });

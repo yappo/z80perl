@@ -9,6 +9,10 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
   '.bin': 'application/octet-stream', '.map': 'application/json; charset=utf-8' };
 // Serve only browser assets, never repository files or source submitted in the UI.
 const allowed = new Set(['index.html', 'styles.css', 'app.js', 'app.js.map', 'licenses.html', 'licenses/sort-perl.inc', 'licenses/generate-perl-sort.mjs', 'worker.js', 'worker.js.map', 'runtime.json', 'image.json']);
+for (const file of ['projection.html','deck.css','projection.js','projection-worker.js','classic.js']) {
+  allowed.add(file);
+  if (file.endsWith('.js')) allowed.add(file+'.map');
+}
 const server = http.createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -16,7 +20,8 @@ const server = http.createServer(async (req, res) => {
   try {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
     const url = new URL(req.url, 'http://localhost');
-    const name = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+    const projection = url.searchParams.has('deck');
+    const name = url.pathname === '/' ? (projection ? 'projection.html' : 'index.html') : url.pathname.slice(1);
     if (!allowed.has(name)) { res.writeHead(404); res.end('Not found'); return; }
     const bytes = await fs.readFile(path.join(root, name));
     res.setHeader('Content-Type', mime[path.extname(name)]);

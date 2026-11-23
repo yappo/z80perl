@@ -79,10 +79,13 @@ function binding(view, op, unit) {
   return b && u32(b,16)===unit ? {name:bufferText(view,u32(b)),flags:b[12]} : null;
 }
 
+export function staticOperand(view, op, unit) {
+  if (opName(op)==='CONST') return valueText(view,op.operand);
+  return binding(view,op,unit)?.name ?? null;
+}
+
 function staticValue(view, op, unit) {
-  const name = opName(op);
-  if (name==='CONST') return valueText(view,op.operand);
-  return binding(view,op,unit)?.name ?? name+' (#'+op.id+')';
+  return staticOperand(view,op,unit) ?? opName(op)+' (#'+op.id+')';
 }
 
 function stackRange(view, op, context, length) {

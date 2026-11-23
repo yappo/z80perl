@@ -112,7 +112,7 @@ export function locateCode(image,memory,address){
   return {address,...physical,section:section.section,symbol:match?.[0]??null,displacement:match?local-match[1]:null};
 }
 
-export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,...limits}={}){
+export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,activeOnly=false,treeOnly=false,...limits}={}){
   const s=image.kernel.symbols,memory=machine.memory,state=machine.cpu.getState();
   const view=createDisplayReader(memory,s,limits),{record,buffer,vector,resident,attempt}=view;
   const root=name=>u32(resident(s[name],4));
@@ -127,8 +127,16 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
   const following=followOp&&unitId==null;
   const focus=following?activeOp:null;
   const selectedId=unitId??activeOp?.unit??roots.M32_UNIT;
+  if(activeOnly){
+    const unit=selectedId && record('U32',selectedId);
+    const name=unit && buffer(u32(unit.bytes,28));
+    const c=parsing && context('CC32',roots.M32_COMPILER);
+    const compiler=c?{position:u32(c.bytes,20),line:u32(c.bytes,24),length:u32(c.bytes,32),state:u16(c.bytes,50)}:null;
+    return {activeOp,compiler,selectedUnit:name?{id:selectedId,name:text(name.bytes)}:null,
+      pc:locateCode(image,memory,state.registers.pc)};
+  }
   const sourceUnitId=parsing?roots.M32_UNIT:activeOp?.unit;
-  const generatedSource=sourceUnitId?attempt(()=>{
+  const generatedSource=!treeOnly&&sourceUnitId?attempt(()=>{
     const unit=record('U32',sourceUnitId);if(!unit||!(unit.bytes[40]&6))return null;
     const name=buffer(u32(unit.bytes,28)),data=buffer(u32(unit.bytes,24),0,65536);
     return name&&data?{unit:sourceUnitId,origin:unit.bytes[40]&4?'file':'eval',name:text(name.bytes),text:text(data.bytes),length:data.length,truncated:data.truncated}:null;
@@ -168,6 +176,11 @@ export function observeBank(machine,image,{unitId=null,followOp=false,raw=null,.
   if(focus&&!ops.some(o=>o.id===focus.id)){
     if(ops.length>=view.stats().maxRows)ops.pop();
     ops.push(focus);
+  }
+  if(treeOnly){
+    const b=selectedRecord?.bytes;
+    const name=b&&buffer(u32(b,28));
+    return {activeOp,latestCompiledOp,ops,selectedUnit:b?{id:selectedId,root:u32(b,36),name:name?text(name.bytes):null}:null};
   }
   const modulePage=initialized&&s.M32_MODULE_PAGE!==undefined?u16(resident(s.M32_MODULE_PAGE,2)):0;
   const modules=modulePage?attempt(()=>{const b=view.read(modulePage,0,48),catalogueId=u32(b),r=record('V32',catalogueId),v=r?vector(u32(r.bytes,8)):null;return {page:modulePage,catalogueId,frames:vector(u32(b,4)),resultId:u32(b,12),error:b[17],diagnosticWritten:!!b[18],entries:(v?.rows??[]).map(row=>{const x=Uint8Array.from(row),name=buffer(u32(x)),sv=record('V32',u32(x,4)),source=sv?buffer(u32(sv.bytes,8)):null;return {name:name?text(name.bytes):'?',sourceId:sv?u32(sv.bytes,8):null,length:source?.length??null};}),truncated:v?.truncated??false};}):null;

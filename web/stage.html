@@ -1,0 +1,57 @@
+<main>
+    <header class="mast">
+      <div class="identity"><span class="chip" aria-hidden="true">Z80</span><span>Yet Another Perl Computer</span></div>
+      <div class="event">YAPC::Tokyo 2026</div>
+    </header>
+    <section class="titlebar" aria-label="デモの選択">
+      <h1>Perl on <em>Z80</em></h1>
+      <label>サンプル <select id="sample">
+        <option value="print">print で挨拶する</option>
+        <option value="add">変数と足し算</option>
+        <option value="begin">BEGIN と本文の実行順</option>
+        <option value="die">die で終わる</option>
+      </select></label>
+    </section>
+    <div class="desk">
+      <div class="io">
+      <section class="source pane">
+        <header><h2>Perl ソース</h2><span>stage.pl</span></header>
+        <textarea id="source" aria-label="Perl ソース" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+      </section>
+      <section class="output pane">
+        <header><h2>Z80 からの出力</h2><span id="exit"></span></header>
+        <div class="streams">
+          <p id="empty">出力待ち</p>
+          <div id="out-stream" hidden><h3>stdout</h3><pre id="stdout"></pre></div>
+          <div id="err-stream" hidden><h3>stderr</h3><pre id="stderr"></pre></div>
+        </div>
+      </section>
+      </div>
+      <section class="guide pane" aria-labelledby="guide-title">
+        <header><h2 id="guide-title">OP ツリー</h2><span id="tree-origin"></span></header>
+        <p id="tree-empty">解析すると、ここに Z80 が生成した OP が並びます。</p>
+        <div class="guide-body" id="guide-body" hidden>
+          <nav id="op-list" aria-label="解説する OP を選ぶ"></nav>
+          <article class="op-reading" aria-label="選択した OP の解説">
+            <span id="op-location"></span>
+            <h3 id="op-name"></h3>
+            <p id="op-explanation"></p>
+            <div id="op-values"></div>
+          </article>
+        </div>
+      </section>
+    </div>
+    <section class="machine" aria-label="Z80の観測">
+      <div class="observation"><h2 id="status" role="status">準備中</h2><div id="live-op"></div><div id="ops">解析後に OP の実行順を表示</div></div>
+      <div class="metrics"><div><span>PC</span><strong id="pc">—</strong></div><div><span>T-state</span><strong id="cycles">0</strong></div></div>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <footer>
+      <div class="actions">
+        <button id="advance" class="primary" disabled>解析まで進む <kbd>→</kbd></button>
+        <button id="step" disabled>次の OP <kbd>N</kbd></button>
+        <button id="reset" disabled>最初に戻す</button>
+      </div>
+      <nav><a href="?deck">発表スライド</a> · <a href="./">開発用コンソール ↗</a></nav>
+    </footer>
+  </main>

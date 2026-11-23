@@ -81,21 +81,31 @@ export class ExecutionSession {
   };
   start(mode='run'){
     if(this.machine.done)return;
-    if(!['run','compile','op','boundary','tstate'].includes(mode))throw Error('Unknown execution mode');
+    if(!['run','compile','op','boundary','tstate','stdout-line','op-or-stdout'].includes(mode))throw Error('Unknown execution mode');
     this.mode=mode;this.pauseReason=null;this.status='running';this.targetTrace=this.machine.traceCount+1;
     this.targetPhase=this.machine.phases.filter(p=>p.phase===2).length+1;
     this.targetTstate=this.machine.cpu.getState().tstates+1;
+    this.stdoutStart=this.machine.stdout.length;
   }
-  reachedTarget=m=>this.mode==='compile'?m.phases.filter(p=>p.phase===2).length>=this.targetPhase:
+  reachedTarget=m=>this.mode==='op-or-stdout'?m.traceCount>=this.targetTrace || m.stdout.length>this.stdoutStart:
+    this.mode==='stdout-line'?m.stdout.length>this.stdoutStart && m.stdout.at(-1)===10:
+    this.mode==='compile'?m.phases.filter(p=>p.phase===2).length>=this.targetPhase:
     this.mode==='op'?m.traceCount>=this.targetTrace:this.mode==='boundary'?snapshotBoundary(m).available:
     this.mode==='tstate'?m.cpu.getState().tstates>=this.targetTstate:false;
   advance(){
     if(this.status!=='running')return;
-    const eventMode=this.mode==='compile'||this.mode==='op';
+    const eventMode=this.mode==='compile'||this.mode==='op'||this.mode==='stdout-line'||this.mode==='op-or-stdout';
     this.machine.advance(this.options.sliceTstates,
       this.mode==='run'||eventMode?undefined:this.reachedTarget,eventMode?this.reachedTarget:undefined);
     if(this.machine.done)this.status=this.machine.termination;
-    else if(this.reachedTarget(this.machine)){this.status='paused';this.pauseReason=this.mode;}
+    else if(this.reachedTarget(this.machine)){
+      this.status='paused';
+      this.pauseReason=this.mode;
+      if(this.mode==='op-or-stdout'){
+        this.pauseReason=this.machine.stdout.length===this.stdoutStart?'op':
+          this.machine.stdout.at(-1)===10?'stdout-line':'stdout-byte';
+      }
+    }
   }
   pause(){if(this.status==='running'){this.status='paused';this.pauseReason='manual';}}
   stop(){this.machine.stop();this.status=this.machine.termination;this.pauseReason=null;}

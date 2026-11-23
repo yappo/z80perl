@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 392" role="img" aria-labelledby="pc-title pc-desc" font-family="'Helvetica Neue','Hiragino Sans','Yu Gothic',sans-serif" fill="#f3f4f7">
+  <title id="pc-title">ブラウザの中の Perl Computer</title>
+  <desc id="pc-desc">Z80 上の Z80Perl が Perl のソースを解析して実行し、結果をコンソールに出力します。処理系は ROM に、VM の命令や変数は RAM に置きます。バンクを切り替えると、Z80 から見えるメモリも切り替わります。モジュールや設定ファイルの保存先は仮想ディスクです。</desc>
+  <defs>
+    <marker id="pc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#ea5520"/>
+    </marker>
+  </defs>
+  <path d="M19 19H2V389H898V19H132" fill="none" stroke="#83909e" stroke-dasharray="7 5" stroke-width="2"/>
+  <text x="29" y="27" font-size="22" fill="#b2bbc6">ブラウザ</text>
+  <g fill="none" stroke="#838d98" stroke-width="2.5">
+    <path d="M186 114H291" stroke="#ea5520" marker-end="url(#pc-arrow)"/>
+    <path d="M609 114H696" stroke="#ea5520" marker-end="url(#pc-arrow)"/>
+    <path d="M450 185V217 M238 249V217H690V249"/>
+    <rect x="297" y="49" width="306" height="136" fill="#20252c" stroke="#ea5520"/>
+    <path d="M35 249H447 M507 249H867"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="100" y="106" font-size="26">Perl のソース</text>
+    <text x="100" y="140" font-size="24" font-family="Menlo,monospace">.pl</text>
+    <text x="450" y="92" font-size="37" font-weight="700" fill="#ea5520">Z80 CPU</text>
+    <text x="450" y="132" font-size="27">Perl 処理系 Z80Perl</text>
+    <text x="450" y="165" font-size="22">構文解析 → Perl VM で実行</text>
+    <text x="789" y="106" font-size="26">コンソール</text>
+    <text x="789" y="140" font-size="23">標準出力</text>
+    <text x="238" y="287" font-size="28" font-weight="700">メモリ</text>
+    <text x="238" y="323" font-size="23">ROM に処理系、RAM に変数など</text>
+    <text x="238" y="358" font-size="21">アドレス空間 64 KiB（バンク切り替え）</text>
+    <text x="690" y="287" font-size="28" font-weight="700">仮想ディスク</text>
+    <text x="690" y="323" font-size="23">モジュールや設定ファイル</text>
+  </g>
+</svg>

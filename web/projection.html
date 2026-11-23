@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yet Another Perl Computer · YAPC::Tokyo 2026</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./deck.css">
+  <script type="module" src="./projection.js"></script>
+</head>
+<body>
+  <main>
+    <div class="projection live-deck">
+      <div class="screen"><h1>読み込み中</h1></div>
+      <aside class="monitor-pane" aria-label="実行中のプログラムとマシンの状態">
+        <div id="monitor-size" role="group" aria-label="モニタの表示サイズ">
+          <button type="button" data-size="small" aria-controls="machine-monitor" aria-pressed="false">縮小</button>
+          <button type="button" data-size="normal" aria-controls="machine-monitor" aria-pressed="true">通常</button>
+          <button type="button" data-size="large" aria-controls="machine-monitor" aria-pressed="false">拡大</button>
+        </div>
+        <div id="machine-monitor" class="machine">
+          <section class="vm">
+            <h2>Perl VM <span>OP ツリー</span></h2>
+            <div class="tree-caption"><small id="monitor-program"></small><span id="tree-state"></span></div>
+            <div id="monitor-tree" role="group" aria-label="OP ツリー"></div>
+            <p id="monitor-detail" hidden></p>
+          </section>
+          <section class="cpu">
+            <h2>Z80 CPU <small id="cpu-program"></small></h2>
+            <dl id="cpu-registers" aria-label="Z80 のレジスタ（16進数）"></dl>
+            <dl id="cpu-shadow" aria-label="裏レジスタ（16進数）"></dl>
+            <div class="cpu-flags"><span>F</span><div id="cpu-flags" aria-label="フラグ"></div></div>
+            <div class="cpu-bus">
+              <div class="bus-caption">アドレスバス <span id="address-hex"></span></div>
+              <div class="bus-bits" id="address-bits" aria-hidden="true"></div>
+              <div class="bus-caption">データバス <span id="data-hex"></span></div>
+              <div class="bus-bits" id="data-bits" aria-hidden="true"></div>
+            </div>
+            <div id="cpu-pins" aria-label="CPU の制御信号"></div>
+            <details id="cpu-history">
+              <summary>命令履歴 <span id="cpu-count"></span></summary>
+              <input type="range" id="cpu-cursor" min="0" max="0" value="0" step="1" aria-label="表示する命令">
+              <output id="cpu-instruction" for="cpu-cursor"></output>
+            </details>
+          </section>
+        </div>
+      </aside>
+    </div>
+    <p id="problem" role="alert" hidden></p>
+    <footer>
+      <details class="tools">
+        <summary aria-label="発表者用の操作" title="発表者用の操作">⋯</summary>
+        <div class="controls">
+          <button id="edit" disabled>projection.pl を編集</button>
+          <button id="open-demo">発表用コンソール</button>
+        </div>
+      </details>
+      <nav aria-label="スライドの切り替え">
+        <span id="page-number" aria-label="ページ番号"></span>
+        <button id="back" aria-label="前のページ" disabled>←</button>
+        <button id="next" aria-label="次のページ" disabled>→</button>
+      </nav>
+    </footer>
+    <dialog id="live-demo" aria-label="発表用コンソール"><div id="demo-host"></div></dialog>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form method="dialog">
+        <h2 id="editor-title">projection.pl</h2>
+        <textarea id="source" aria-label="上映に使う Perl のソース" spellcheck="false"></textarea>
+        <div class="controls"><button value="run">最初から実行</button><button value="cancel">閉じる</button></div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

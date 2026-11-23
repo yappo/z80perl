@@ -1,6 +1,7 @@
 import {exampleFiles as configExampleFiles} from '../m53/example-files.mjs';
 import {exampleFiles as moduleExampleFiles} from '../m48/example-files.mjs';
 import {build} from 'esbuild';
+import {prepareProjection} from './deck-media.mjs';
 import {writeLicensePage} from './license-page.mjs';
 import fs from 'node:fs';
 import {formatMedia} from '../m45/media.mjs';
@@ -11,9 +12,18 @@ const bankBuild = spawnSync(process.execPath, ['tools/bank/build.mjs'], {stdio: 
 if (bankBuild.error) throw bankBuild.error;
 if (bankBuild.status !== 0) process.exit(bankBuild.status ?? 1);
 fs.mkdirSync('build/web',{recursive:true});
-await build({entryPoints:{app:'web/app.mjs',worker:'web/worker.mjs'},bundle:true,platform:'browser',format:'esm',target:'es2022',outdir:'build/web',sourcemap:true});
+const {prepareAccessor} = await import('./deck-snapshot.mjs');
+await prepareAccessor();
+await prepareProjection();
+await build({
+  loader:{'.gz':'binary','.html':'text','.css':'text','.pl':'text','.svg':'text'},
+  entryPoints:{app:'web/console.mjs',worker:'web/worker.mjs',projection:'web/projection-entry.mjs',
+    'projection-worker':'web/projection-worker.mjs',classic:'web/deck.mjs'},
+  external:['./classic.js'],
+  bundle:true,platform:'browser',format:'esm',target:'es2022',outdir:'build/web',sourcemap:true
+});
 await build({entryPoints:['web/session.mjs'],bundle:true,platform:'node',format:'esm',target:'node22',outfile:'build/web/session.mjs'});
-for(const file of ['index.html','styles.css'])fs.copyFileSync('web/'+file,'build/web/'+file);
+for(const file of ['index.html','styles.css','projection.html','deck.css'])fs.copyFileSync('web/'+file,'build/web/'+file);
 const bytes=fs.readFileSync('build/bank/runtime/image.json'),image=JSON.parse(bytes);
 fs.writeFileSync('build/web/image.json',bytes);
 const runtime=JSON.parse(fs.readFileSync('build/bank/runtime/runtime.json','utf8'));

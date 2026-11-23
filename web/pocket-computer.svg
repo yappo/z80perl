@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690 310" role="img" aria-label="シャープ PC-G815 の模式図。左上に液晶、左下に英字キー、右側に関数キーとテンキーが並ぶ。">
+<rect x="4" y="4" width="682" height="302" rx="17" fill="#b6bab5" stroke="#53615b" stroke-width="4"/>
+<rect x="11" y="24" width="415" height="145" rx="6" fill="#363b39"/>
+<text x="33" y="53" fill="#f1f0e2" font-family="sans-serif" font-size="21" font-weight="bold">SHARP</text>
+<text x="129" y="53" fill="#f1f0e2" font-family="sans-serif" font-size="15">POCKET COMPUTER   PC-G815</text>
+<rect x="50" y="74" width="342" height="82" rx="2" fill="#b9c6a3"/>
+<text x="63" y="107" fill="#42533f" font-family="monospace" font-size="20">PC-G815</text>
+<g font-family="monospace" text-anchor="middle">
+<rect x="31.0" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="45.0833" y="197.87" font-size="11.78" fill="#f8f8ec">ON</text>
+<rect x="63.166666666666664" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="77.25" y="197.87" font-size="11.78" fill="#f8f8ec">Q</text>
+<rect x="95.33333333333333" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="109.417" y="197.87" font-size="11.78" fill="#f8f8ec">W</text>
+<rect x="127.5" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="141.583" y="197.87" font-size="11.78" fill="#f8f8ec">E</text>
+<rect x="159.66666666666666" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="173.75" y="197.87" font-size="11.78" fill="#f8f8ec">R</text>
+<rect x="191.83333333333331" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="205.917" y="197.87" font-size="11.78" fill="#f8f8ec">T</text>
+<rect x="224.0" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="238.083" y="197.87" font-size="11.78" fill="#f8f8ec">Y</text>
+<rect x="256.16666666666663" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="270.25" y="197.87" font-size="11.78" fill="#f8f8ec">U</text>
+<rect x="288.3333333333333" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="302.417" y="197.87" font-size="11.78" fill="#f8f8ec">I</text>
+<rect x="320.5" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="334.583" y="197.87" font-size="11.78" fill="#f8f8ec">O</text>
+<rect x="352.66666666666663" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="366.75" y="197.87" font-size="11.78" fill="#f8f8ec">P</text>
+<rect x="384.8333333333333" y="184" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="398.917" y="197.87" font-size="11.78" fill="#f8f8ec">BS</text>
+<rect x="31.0" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="45.0833" y="223.87" font-size="11.78" fill="#f8f8ec">OFF</text>
+<rect x="63.166666666666664" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="77.25" y="223.87" font-size="11.78" fill="#f8f8ec">A</text>
+<rect x="95.33333333333333" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="109.417" y="223.87" font-size="11.78" fill="#f8f8ec">S</text>
+<rect x="127.5" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="141.583" y="223.87" font-size="11.78" fill="#f8f8ec">D</text>
+<rect x="159.66666666666666" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="173.75" y="223.87" font-size="11.78" fill="#f8f8ec">F</text>
+<rect x="191.83333333333331" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="205.917" y="223.87" font-size="11.78" fill="#f8f8ec">G</text>
+<rect x="224.0" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="238.083" y="223.87" font-size="11.78" fill="#f8f8ec">H</text>
+<rect x="256.16666666666663" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="270.25" y="223.87" font-size="11.78" fill="#f8f8ec">J</text>
+<rect x="288.3333333333333" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="302.417" y="223.87" font-size="11.78" fill="#f8f8ec">K</text>
+<rect x="320.5" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="334.583" y="223.87" font-size="11.78" fill="#f8f8ec">L</text>
+<rect x="352.66666666666663" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="366.75" y="223.87" font-size="11.78" fill="#f8f8ec">=</text>
+<rect x="384.8333333333333" y="210" width="28.166666666666664" height="19" rx="4" fill="#484d4b"/><text x="398.917" y="223.87" font-size="11.78" fill="#f8f8ec">INS</text>
+<rect x="31.0" y="236" width="31.090909090909093" height="19" rx="4" fill="#5b7261"/><text x="46.5455" y="249.87" font-size="11.78" fill="#f8f8ec">BASIC</text>
+<rect x="66.0909090909091" y="236" width="31.090909090909093" height="19" rx="4" fill="#484d4b"/><text x="81.6364" y="249.87" font-size="11.78" fill="#f8f8ec">Z</text>
+<rect x="101.18181818181819" y="236" width="31.090909090909093" height="19" rx="4" fill="#484d4b"/><text x="116.727" y="249.87" font-size="11.78" fill="#f8f8ec">X</text>
+<rect x="136.27272727272728" y="236" width="31.090909090909093" height="19" rx="4" fill="#484d4b"/><text x="151.818" y="249.87" font-size="11.78" fill="#f8f8ec">C</text>
+<rect x="171.36363636363637" y="236" width="31.090909090909093" height="19" rx="4" fill="#484d4b"/><text x="186.909" y="249.87" font-size="11.78" fill="#f8f8ec">V</text>
+<rect x="206.45454545454547" y="236" width="31.090909090909093" height="19" rx="4" fill="#484d4b"/><text x="222" y="249.87" font-size="11.78" fill="#f8f8ec">B</text>
+<rect x="241.54545454545456" y="236" width="31.090909090909093" height="19" rx="4" fill="#484d4b"/><text x="257.091" y="249.87" font-size="11.78" fill="#f8f8ec">N</text>
+<rect x="276.6363636363636" y="236" width="31.090909090909093" height="19" rx="4" fill="#484d4b"/><text x="292.182" y="249.87" font-size="11.78" fill="#f8f8ec">M</text>
+<rect x="311.72727272727275" y="236" width="31.090909090909093" height="19" rx="4" fill="#484d4b"/><text x="327.273" y="249.87" font-size="11.78" fill="#f8f8ec">,</text>
+<rect x="346.81818181818187" y="236" width="31.090909090909093" height="19" rx="4" fill="#484d4b"/><text x="362.364" y="249.87" font-size="11.78" fill="#f8f8ec">.</text>
+<rect x="381.90909090909093" y="236" width="31.090909090909093" height="19" rx="4" fill="#484d4b"/><text x="397.455" y="249.87" font-size="11.78" fill="#f8f8ec">CONST</text>
+<rect x="31.0" y="262" width="34.6" height="19" rx="4" fill="#5b7261"/><text x="48.3" y="275.87" font-size="11.78" fill="#f8f8ec">SHIFT</text>
+<rect x="69.6" y="262" width="34.6" height="19" rx="4" fill="#484d4b"/><text x="86.9" y="275.87" font-size="11.78" fill="#f8f8ec">CAPS</text>
+<rect x="108.2" y="262" width="34.6" height="19" rx="4" fill="#484d4b"/><text x="125.5" y="275.87" font-size="11.78" fill="#f8f8ec">カナ</text>
+<rect x="146.8" y="262" width="34.6" height="19" rx="4" fill="#484d4b"/><text x="164.1" y="275.87" font-size="11.78" fill="#f8f8ec">TAB</text>
+<rect x="185.4" y="262" width="34.6" height="19" rx="4" fill="#484d4b"/><text x="202.7" y="275.87" font-size="11.78" fill="#f8f8ec">SPACE</text>
+<rect x="224.0" y="262" width="34.6" height="19" rx="4" fill="#484d4b"/><text x="241.3" y="275.87" font-size="11.78" fill="#f8f8ec">▼</text>
+<rect x="262.6" y="262" width="34.6" height="19" rx="4" fill="#484d4b"/><text x="279.9" y="275.87" font-size="11.78" fill="#f8f8ec">▲</text>
+<rect x="301.2" y="262" width="34.6" height="19" rx="4" fill="#484d4b"/><text x="318.5" y="275.87" font-size="11.78" fill="#f8f8ec">◀</text>
+<rect x="339.8" y="262" width="34.6" height="19" rx="4" fill="#484d4b"/><text x="357.1" y="275.87" font-size="11.78" fill="#f8f8ec">▶</text>
+<rect x="378.40000000000003" y="262" width="34.6" height="19" rx="4" fill="#484d4b"/><text x="395.7" y="275.87" font-size="11.78" fill="#f8f8ec">ANS</text>
+<rect x="447" y="62" width="29" height="17" rx="4" fill="#646866"/><text x="461.5" y="74.41" font-size="10.54" fill="#f8f8ec">2ndF</text>
+<rect x="481" y="62" width="29" height="17" rx="4" fill="#646866"/><text x="495.5" y="74.41" font-size="10.54" fill="#f8f8ec">sin</text>
+<rect x="515" y="62" width="29" height="17" rx="4" fill="#646866"/><text x="529.5" y="74.41" font-size="10.54" fill="#f8f8ec">cos</text>
+<rect x="549" y="62" width="29" height="17" rx="4" fill="#646866"/><text x="563.5" y="74.41" font-size="10.54" fill="#f8f8ec">tan</text>
+<rect x="583" y="62" width="29" height="17" rx="4" fill="#646866"/><text x="597.5" y="74.41" font-size="10.54" fill="#f8f8ec">F↔E</text>
+<rect x="617" y="62" width="29" height="17" rx="4" fill="#646866"/><text x="631.5" y="74.41" font-size="10.54" fill="#f8f8ec">CLS</text>
+<rect x="447" y="86" width="29" height="17" rx="4" fill="#646866"/><text x="461.5" y="98.41" font-size="10.54" fill="#f8f8ec">nPr</text>
+<rect x="481" y="86" width="29" height="17" rx="4" fill="#646866"/><text x="495.5" y="98.41" font-size="10.54" fill="#f8f8ec">ln</text>
+<rect x="515" y="86" width="29" height="17" rx="4" fill="#646866"/><text x="529.5" y="98.41" font-size="10.54" fill="#f8f8ec">log</text>
+<rect x="549" y="86" width="29" height="17" rx="4" fill="#646866"/><text x="563.5" y="98.41" font-size="10.54" fill="#f8f8ec">1/x</text>
+<rect x="583" y="86" width="29" height="17" rx="4" fill="#646866"/><text x="597.5" y="98.41" font-size="10.54" fill="#f8f8ec">(</text>
+<rect x="617" y="86" width="29" height="17" rx="4" fill="#646866"/><text x="631.5" y="98.41" font-size="10.54" fill="#f8f8ec">)</text>
+<rect x="447" y="110" width="29" height="17" rx="4" fill="#646866"/><text x="461.5" y="122.41" font-size="10.54" fill="#f8f8ec">π</text>
+<rect x="481" y="110" width="29" height="17" rx="4" fill="#646866"/><text x="495.5" y="122.41" font-size="10.54" fill="#f8f8ec">√</text>
+<rect x="515" y="110" width="29" height="17" rx="4" fill="#646866"/><text x="529.5" y="122.41" font-size="10.54" fill="#f8f8ec">x²</text>
+<rect x="549" y="110" width="29" height="17" rx="4" fill="#646866"/><text x="563.5" y="122.41" font-size="10.54" fill="#f8f8ec">yˣ</text>
+<rect x="583" y="110" width="29" height="17" rx="4" fill="#646866"/><text x="597.5" y="122.41" font-size="10.54" fill="#f8f8ec">CE</text>
+<rect x="617" y="110" width="29" height="17" rx="4" fill="#646866"/><text x="631.5" y="122.41" font-size="10.54" fill="#f8f8ec">MDF</text>
+<rect x="446" y="163" width="41" height="24" rx="4" fill="#303633"/><text x="466.5" y="180.52" font-size="14.88" fill="#f8f8ec">7</text>
+<rect x="499" y="163" width="41" height="24" rx="4" fill="#303633"/><text x="519.5" y="180.52" font-size="14.88" fill="#f8f8ec">8</text>
+<rect x="552" y="163" width="41" height="24" rx="4" fill="#303633"/><text x="572.5" y="180.52" font-size="14.88" fill="#f8f8ec">9</text>
+<rect x="605" y="163" width="41" height="24" rx="4" fill="#303633"/><text x="625.5" y="180.52" font-size="14.88" fill="#f8f8ec">÷</text>
+<rect x="446" y="195" width="41" height="24" rx="4" fill="#303633"/><text x="466.5" y="212.52" font-size="14.88" fill="#f8f8ec">4</text>
+<rect x="499" y="195" width="41" height="24" rx="4" fill="#303633"/><text x="519.5" y="212.52" font-size="14.88" fill="#f8f8ec">5</text>
+<rect x="552" y="195" width="41" height="24" rx="4" fill="#303633"/><text x="572.5" y="212.52" font-size="14.88" fill="#f8f8ec">6</text>
+<rect x="605" y="195" width="41" height="24" rx="4" fill="#303633"/><text x="625.5" y="212.52" font-size="14.88" fill="#f8f8ec">×</text>
+<rect x="446" y="227" width="41" height="24" rx="4" fill="#303633"/><text x="466.5" y="244.52" font-size="14.88" fill="#f8f8ec">1</text>
+<rect x="499" y="227" width="41" height="24" rx="4" fill="#303633"/><text x="519.5" y="244.52" font-size="14.88" fill="#f8f8ec">2</text>
+<rect x="552" y="227" width="41" height="24" rx="4" fill="#303633"/><text x="572.5" y="244.52" font-size="14.88" fill="#f8f8ec">3</text>
+<rect x="605" y="227" width="41" height="24" rx="4" fill="#303633"/><text x="625.5" y="244.52" font-size="14.88" fill="#f8f8ec">−</text>
+<rect x="446" y="259" width="41" height="24" rx="4" fill="#303633"/><text x="466.5" y="276.52" font-size="14.88" fill="#f8f8ec">0</text>
+<rect x="499" y="259" width="41" height="24" rx="4" fill="#303633"/><text x="519.5" y="276.52" font-size="14.88" fill="#f8f8ec">.</text>
+<rect x="552" y="259" width="41" height="24" rx="4" fill="#303633"/><text x="572.5" y="276.52" font-size="14.88" fill="#f8f8ec">=</text>
+<rect x="605" y="259" width="41" height="24" rx="4" fill="#303633"/><text x="625.5" y="276.52" font-size="14.88" fill="#f8f8ec">+</text>
+</g></svg>

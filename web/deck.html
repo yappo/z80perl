@@ -1,0 +1,173 @@
+<main>
+  <div class="projection">
+  <div class="screen">
+  <section class="slide" id="waiting"><h1>読み込み中</h1></section>
+  <section class="slide title-slide" data-scene="title" hidden>
+    <h1><span class="title-prefix">Yet Another </span><strong>Perl Computer</strong><br><span>は誰が作ってもよい</span></h1>
+    <p>Z80 CPU で動く Perl VM を作る話</p>
+    <p class="author">Yappo <span>YAPC::Tokyo 2026</span></p>
+  </section>
+  <section class="slide" data-scene="origin" hidden>
+    <h1>なぜ Z80 なのか</h1>
+    <p class="remark">ポケコンをブラウザで再現したときに、Z80 エミュレータを作りました。今度はこの Z80 で、普段書いている Perl のコードがどこまで動くか試してみることにしました。</p>
+  </section>
+  <section class="slide" data-scene="runtime" hidden>
+    <h1>Z80 のアセンブリで書いた Perl 処理系</h1>
+    <p class="remark">用意するのは、いつもと同じ <code>.pl</code> ファイルです。このファイルを読み込んで Z80 の上で実行するのが、今回作った Z80Perl です。</p>
+  </section>
+  <section class="slide" data-scene="machine" hidden>
+    <h1>Perl Computer の構成</h1>
+    <figure id="machine-diagram"></figure>
+  </section>
+  <section class="slide" data-scene="vm" hidden>
+    <h1>まずは Perl VM を作る</h1>
+    <p class="build-path"><span>手で並べた VM の命令（OP）</span><span aria-hidden="true">→</span><strong>Perl VM</strong></p>
+    <p class="remark">この時点では、まだ Perl のソースを解析する部分がありませんでした。そこで、文字列を用意する命令と、それを出力する命令を手で並べました。ところが、いざ動かすと VM は「不正な OP」というエラーで止まりました。</p>
+  </section>
+  <section class="slide" data-scene="compiler" hidden>
+    <h1>Perl のソースから VM の命令を作る</h1>
+    <p class="build-path"><span>Perl のソース</span><span aria-hidden="true">→</span><span>構文解析</span><span aria-hidden="true">→</span><strong>VM の命令</strong></p>
+    <p class="remark">VM が文字列を出力できるようになったところで、ソースを読む部分を作りました。Z80Perl は、Perl の文法をもとに作った解析表を使って、ソースを VM の命令に変換します。</p>
+  </section>
+  <section class="slide" data-scene="grammar" hidden>
+    <h1>使える構文が増えると、解析表も大きくなる</h1>
+    <p class="remark"><code>foreach</code> などの構文を追加したところ、それまでの保存形式では解析表のサイズが倍以上になりました。</p>
+    <p class="remark">表を調べると、同じ並びが何度も出てきました。そこで、同じ並びは一度だけ保存して、必要な箇所から参照するようにしました。</p>
+  </section>
+  <section class="slide" data-scene="source" hidden>
+    <h1>次に映すスライドは、Z80 上の Perl が決めています</h1>
+    <pre id="running-source" aria-label="deck.pl"></pre>
+    <p class="remark"><code>deck.pl</code> が <samp id="deck-output" aria-label="deck.pl の標準出力"></samp> と出力したので、ブラウザがこのスライドを映しました。</p>
+  </section>
+  <section class="slide" data-scene="hello" hidden>
+    <h1>今度は <code>print</code> でご挨拶</h1>
+    <pre data-source="hello" data-lines="" data-focus=""></pre>
+    <div class="demo-result">
+      <samp class="guest-output" aria-label="標準出力" aria-live="polite"></samp>
+    </div>
+  </section>
+  <section class="slide" data-scene="optree" hidden>
+    <h1><code>print</code> の一行を解析すると</h1>
+    <pre data-source="hello" data-lines="" data-focus=""></pre>
+    <div id="op-tree" aria-label="print と引数に対応する OP"></div>
+    <p class="remark"><code>print</code> に当たるのが <code>PRINT</code>、引数の文字列に当たるのが <code>CONST</code> です。OP ツリーでは、引数を表す <code>CONST</code> が <code>PRINT</code> の子になります。</p>
+  </section>
+  <section class="slide" data-scene="runops" hidden>
+    <h1>文字列を用意してから出力する</h1>
+    <div id="op-order" aria-label="挨拶を出力したときの OP の実行順"></div>
+    <samp class="guest-output" aria-label="標準出力"></samp>
+    <p class="remark">この二つの OP の処理は、どちらも Z80 のアセンブリで書いてあります。先に <code>CONST</code> で文字列を用意し、次に <code>PRINT</code> でコンソールに出力します。</p>
+  </section>
+  <section class="slide" data-scene="accessor" hidden>
+    <h1>CPAN のモジュールを使ってみる</h1>
+    <pre data-source="talk" data-lines="1-3" data-focus=""></pre>
+    <p class="remark">使うのは CPAN で配布されている <code>Class::Accessor::Lite</code> です。<code>rw</code> に <code>speaker</code> を指定すると、発表者名を読み書きするメソッドが <code>Talk</code> に加わります。</p>
+  </section>
+  <section class="slide" data-scene="speaker" hidden>
+    <h1>発表者名を読み書きする</h1>
+    <pre data-source="talk" data-lines="" data-focus=""></pre>
+    <div class="demo-result">
+      <samp class="guest-output" aria-label="標準出力" aria-live="polite"></samp>
+    </div>
+  </section>
+  <section class="slide" data-scene="method" hidden>
+    <h1><code>speaker</code> はどこで定義されたのか</h1>
+    <figure class="module-excerpt">
+      <figcaption>Class/Accessor/Lite.pm</figcaption>
+      <pre><code>*{$pkg . '::' . $n} = __m($n);</code></pre>
+    </figure>
+    <p class="remark">この例では <code>$pkg</code> が <code>Talk</code>、<code>$n</code> が <code>speaker</code> です。この一行で、<code>__m</code> が返したサブルーチンを <code>Talk::speaker</code> として登録しています。</p>
+  </section>
+  <section class="slide" data-scene="greet" hidden>
+    <h1>挨拶をサブルーチンにしてみる</h1>
+    <pre data-source="greet" data-lines="" data-focus=""></pre>
+    <div class="demo-result">
+      <samp class="guest-output" aria-label="標準出力" aria-live="polite"></samp>
+    </div>
+    <p class="remark"><code>speaker</code> の中身もサブルーチンでした。今度は <code>greet</code> を呼んで <code>print</code> に戻るまでを見てみます。</p>
+  </section>
+  <section class="slide" data-scene="call" hidden>
+    <h1><code>ENTERSUB</code> で <code>greet</code> を呼び出す</h1>
+    <pre data-source="greet" data-lines="" data-focus="5"></pre>
+    <div class="assembly"><strong>ENTERSUB</strong><span class="op-follow"></span><pre>LD HL,X32_CALL_ENTRY
+LD DE,X32_NEXT
+LD BC,4
+LDIR</pre><p>VM はまず、呼び出し元に戻るための OP 番号を保存します。この4行で、次に実行する OP を <code>greet</code> の先頭に切り替えます。</p></div>
+  </section>
+  <section class="slide" data-scene="lexical" hidden>
+    <h1><code>my</code> で宣言した変数の置き場所</h1>
+    <pre data-source="greet" data-lines="" data-focus="2"></pre>
+    <div class="assembly"><strong>DECLARE</strong><span class="op-follow"></span><pre>LD HL,(X32_PAD_ID)
+LD DE,(X32_PAD_ID+2)
+CALL pad32_set</pre><p><code>my</code> で宣言した <code>$name</code> は、<code>greet</code> を呼ぶたびに新しく作られます。<code>DECLARE</code> が <code>$name</code> に引数の <code>"YAPC"</code> を保存し、次の行で <code>PADSV</code> がその値を読み出します。</p></div>
+  </section>
+  <section class="slide" data-scene="return" hidden>
+    <h1><code>greet</code> の戻り値を <code>print</code> に渡す</h1>
+    <pre data-source="greet" data-lines="" data-focus="3,5"></pre>
+    <div class="assembly"><strong>RETURN</strong><span class="op-follow"></span><pre>LD HL,X32_CALL_CACHE+0
+LD DE,X32_NEXT
+LD BC,4
+LDIR</pre><p><code>RETURN</code> で、保存しておいた OP の番号を <code>X32_NEXT</code> に戻します。次に実行するのは呼び出し元の <code>PRINT</code> です。ここで <code>greet</code> が返した文字列を出力します。</p></div>
+  </section>
+  <section class="slide" data-scene="why" hidden>
+    <h1>なぜ今、Z80 で Perl の処理系を作るのか</h1>
+    <p class="remark">普段 Perl を書くときは、<code>$name</code> をどこに置くかも、<code>greet</code> からどうやって <code>print</code> に戻るかも、考えずに済みます。限られたメモリで同じコードを動かすには、その両方を自分で決める必要がありました。</p>
+  </section>
+  <section class="slide" data-scene="design" hidden>
+    <h1>変数も戻り先も Z80 のメモリに置く</h1>
+    <p class="remark">ブラウザで動かすなら、変数の管理を JavaScript に任せることもできます。Z80Perl では、サブルーチンの呼び出しも変数の読み書きも Z80 の上で処理します。</p>
+    <p class="remark">最初の VM が「不正な OP」で止まったときも、原因を調べるのに使ったのは Z80 のレジスタでした。</p>
+  </section>
+  <section class="slide" data-scene="experience" hidden>
+    <h1>VM が止まった原因は Z80 エミュレータにあった</h1>
+    <p class="remark">手で並べた OP は合っていました。Z80 の命令を一つずつ追うと、OP を読み出すアドレスが途中で変わっていました。</p>
+    <pre aria-label="原因を切り分けた Z80 命令">LD L,(IX+2)</pre>
+    <p class="remark">この命令は、<code>IX</code> を使ってメモリを読み、値を <code>L</code> に入れます。ところが当時のエミュレータで動かすと、<code>L</code> は変わらず、<code>IX</code> の値が変わっていました。</p>
+  </section>
+  <section class="slide" data-scene="verify" hidden>
+    <h1>生成 AI と開発するとき、テストをどこまで信用できるか</h1>
+    <p class="remark"><code>H</code> に値を読み込む命令には、すでにテストがありました。ところが、そのテストは <code>IX</code> の値が変われば通るように書かれていました。</p>
+    <p class="remark">Z80 のマニュアルで読み込み先を調べ、その命令だけを実行して、実際にどのレジスタが変わったかを確かめました。間違っていたのは、エミュレータの実装とテストの期待値の両方でした。</p>
+  </section>
+  <section class="slide" data-scene="closing" hidden>
+    <h1>今日の発表には、自作の Perl Computer を使いました</h1>
+    <pre id="closing-source" aria-label="deck.pl"></pre>
+    <p class="remark">Yet Another Perl Computer は誰が作ってもよい</p>
+  </section>
+  </div>
+  <aside class="machine" aria-label="実行中のプログラムとマシンの状態">
+    <section class="vm">
+      <h2>Perl VM <small id="monitor-program"></small></h2>
+      <code id="vm-op">—</code>
+    </section>
+    <section class="cpu">
+      <h2>Z80 CPU</h2>
+      <dl id="cpu-registers" aria-label="レジスタ"></dl>
+    </section>
+  </aside>
+  </div>
+  <p id="problem" role="alert" hidden></p>
+  <footer>
+    <details class="tools">
+      <summary aria-label="発表者用の操作" title="発表者用の操作">⋯</summary>
+      <div class="controls">
+        <button id="step" disabled>deck.pl を1ステップ進める <kbd>N</kbd></button>
+        <button id="edit">deck.pl を編集</button>
+        <button id="open-demo">発表用コンソール</button>
+      </div>
+    </details>
+    <nav aria-label="スライドの切り替え">
+      <button id="back" aria-label="前のページ" disabled>←</button>
+      <button id="next" aria-label="次のページ" disabled>→</button>
+    </nav>
+  </footer>
+  <dialog id="live-demo" aria-label="発表用コンソール"><div id="demo-host"></div></dialog>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form method="dialog">
+      <h2 id="editor-title">deck.pl</h2>
+      <p>スライド名：<code id="scene-names"></code></p>
+      <textarea id="source" aria-label="スライドの順番を決める deck.pl のソース" spellcheck="false"></textarea>
+      <div class="controls"><button value="run" id="apply">最初から実行</button><button value="cancel">閉じる</button></div>
+    </form>
+  </dialog>
+</main>
