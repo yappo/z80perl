@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 165" role="img" aria-label="当時の64 KiBのメモリ。構文解析器は同じメモリにあるPerlのソースを読み、構文解析表を参照してOPツリーを作る。">
+  <path class="frame-line" d="M16 16H3v143h794V16H363" />
+  <text class="legend" x="25" y="23">当時の Z80 のメモリ　64 KiB</text>
+  <g class="box">
+    <rect x="29" y="41" width="186" height="47" />
+    <rect x="307" y="41" width="180" height="47" />
+    <rect x="583" y="41" width="186" height="47" />
+  </g>
+  <g class="node" text-anchor="middle">
+    <text x="122" y="73">Perl のソース</text>
+    <text x="397" y="73">構文解析器</text>
+    <text x="676" y="73">OP ツリー</text>
+  </g>
+  <g class="wire">
+    <path d="M221 65h78m-8-6 8 6-8 6 M493 65h82m-8-6 8 6-8 6" />
+  </g>
+  <path class="focus-wire" d="M397 89v22m-6-7 6 7 6-7" />
+  <text class="small" x="410" y="109">参照</text>
+  <rect class="focus-box" x="221" y="117" width="353" height="33" />
+  <text class="node" text-anchor="middle" x="397" y="142">構文解析表（yytable など）</text>
+</svg>

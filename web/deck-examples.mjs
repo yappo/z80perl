@@ -4,37 +4,46 @@ import talk from './deck-examples/talk.pl';
 import greet from './deck-examples/greet.pl';
 import {opName} from './op-name.mjs';
 
-const programs = {hello, talk, greet};
+const programs = {hello: hello.trimEnd(), talk: talk.trimEnd(), greet: greet.trimEnd()};
 const examples = {hello:'hello', optree:'hello', runops:'hello', speaker:'talk', method:'talk',
   greet:'greet', call:'greet', lexical:'greet', return:'greet'};
 const prepareOn = {accessor:'talk', source:'hello', method:'greet'};
 const stops = {runops:['CONST','PRINT'], call:['ENTERSUB','ENTER'], lexical:['DECLARE','PADSV'], return:['RETURN','PRINT']};
 
-export function populateListings(root = document) {
+function populateListings(root, sources) {
   for (const pre of root.querySelectorAll('pre[data-source]')) {
-    const lines = programs[pre.dataset.source].trimEnd().split('\n');
+    const source = sources[pre.dataset.source];
+    const lines = source.split('\n');
     const [first, last = first] = pre.dataset.lines.split('-').map(Number);
     const focus = pre.dataset.focus.split(',').map(Number);
+    pre.replaceChildren();
     lines.forEach((line, i) => {
       if (first && (i + 1 < first || i + 1 > last)) return;
       const span = document.createElement('span');
       span.className = 'source-line';
       span.textContent = line || ' ';
-      span.classList.toggle('focus', focus.includes(i + 1));
+      span.classList.toggle('focus', source === programs[pre.dataset.source] && focus.includes(i + 1));
       pre.append(span);
     });
   }
 }
 
 export function mountExamples(redraw) {
-  populateListings();
+  const sources = {...programs};
+  const drafts = {...programs};
   const runs = new Map();
-  let scene, program, trace, selected, replayButton;
-  function reset() {
+  let scene, program, trace, selected, replayButton, editorLabel, talkMedia;
+  function removeControls() {
+    editorLabel?.remove();
     replayButton?.remove();
-    replayButton = null;
+    editorLabel = replayButton = null;
+  }
+  function reset() {
+    removeControls();
     for (const run of runs.values()) stop(run);
     runs.clear();
+    Object.assign(sources, programs);
+    Object.assign(drafts, programs);
     scene = program = trace = selected = null;
     for (const node of document.querySelectorAll('.guest-output, #op-tree, #op-order')) node.replaceChildren();
   }
@@ -81,10 +90,10 @@ export function mountExamples(redraw) {
     const finished = run.latest?.status === 'normal' || Boolean(run.error);
     if (output) {
       const pending = !finished && !run.stdout;
-      output.textContent = pending ? '実行中…' : run.error || run.stdout;
-      output.classList.toggle('pending', pending);
+      output.textContent = pending ? run.previousOutput || '実行中…' : run.error || run.stdout;
+      output.classList.toggle('pending', pending && !run.previousOutput);
     }
-    if (replayButton) replayButton.hidden = !finished;
+    updateRunButton(run);
     renderStops(run);
     redraw?.();
   }
@@ -102,29 +111,31 @@ export function mountExamples(redraw) {
   function start(run) {
     if (!run.ready || !run.requested || run.started || run.error) return;
     run.started = true;
-    if (run.name === 'talk') {
+    if (run.name === 'talk' && run.source === programs.talk) {
       run.worker.postMessage({type:'resume', job:1, mode:'run'});
     } else {
-      run.worker.postMessage({type:'new', job:1, mode:'compile', deck:true, withTree:true,
-        sources:[{name:run.name + '.pl', bytes:new TextEncoder().encode(programs[run.name])}]});
+      run.worker.postMessage({type:'new', job:1, mode:run.name === 'talk' ? 'run' : 'compile', deck:true, withTree:true,
+        storageBytes:run.name === 'talk' ? talkMedia : undefined,
+        sources:[{name:run.name + '.pl', bytes:new TextEncoder().encode(run.source)}]});
     }
   }
   function prepare(name) {
     if (runs.has(name)) return runs.get(name);
     const worker = new Worker('./worker.js', {type:'module'});
-    const run = {name, worker, trees:new Map(), trace:[], stdout:'', latest:null, ready:false, requested:false, started:false};
+    const run = {name, source:sources[name], worker, trees:new Map(), trace:[], stdout:'', latest:null, ready:false, requested:false, started:false};
     runs.set(name, run);
     worker.onerror = event => fail(run, event.message);
     worker.onmessage = async ({data}) => {
       if (runs.get(name) !== run) return;
       try {
         if (data.type === 'ready') {
-          if (name === 'talk') {
+          if (name === 'talk' && (run.source === programs.talk || !talkMedia)) {
             const stream = new Blob([preparedTalk]).stream().pipeThrough(new DecompressionStream('gzip'));
             const saved = await new Response(stream).text();
             if (runs.get(name) === run) worker.postMessage({type:'restore', deck:true, withTree:true, job:1, saved});
           } else { run.ready = true; start(run); }
         } else if (data.type === 'restored') {
+          talkMedia = data.storageBytes;
           run.ready = true;
           start(run);
         } else if (data.type === 'snapshot') {
@@ -155,19 +166,67 @@ export function mountExamples(redraw) {
   }
   function play(fresh) {
     const previous = runs.get(program);
-    if (fresh && previous && (previous.requested || previous.error)) {
+    if (previous && (previous.source !== sources[program] || (fresh && (previous.requested || previous.error)))) {
       stop(previous);
       runs.delete(program);
+      selected = null;
     }
     const run = prepare(program);
+    if (previous && run !== previous) {
+      run.previousOutput = previous.error || previous.stdout ||
+        (previous.latest?.status === 'normal' ? '' : previous.previousOutput);
+    }
     run.requested = true;
     start(run);
     render(run);
   }
+  function updateRunButton(run) {
+    if (!replayButton) return;
+    const changed = drafts[program] !== run.source;
+    const finished = run.latest?.status === 'normal' || Boolean(run.error);
+    replayButton.disabled = !changed && !finished;
+    replayButton.textContent = changed ? '実行' : finished ? '再実行' : '実行中…';
+  }
+  function mountEditor(slide, result) {
+    const listing = slide.querySelector('pre[data-source]');
+    editorLabel = document.createElement('label');
+    editorLabel.className = 'demo-editor';
+    editorLabel.append('編集できる Perl コード');
+    const input = document.createElement('textarea');
+    input.spellcheck = false;
+    input.autocapitalize = 'off';
+    input.setAttribute('autocorrect','off');
+    input.value = drafts[program];
+    input.rows = input.value.split('\n').length;
+    input.oninput = () => {
+      drafts[program] = input.value;
+      input.rows = input.value.split('\n').length;
+      updateRunButton(runs.get(program));
+    };
+    input.onkeydown = event => {
+      event.stopPropagation();
+      if (event.isComposing || event.repeat) return;
+      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        replayButton.click();
+      } else if (event.key === 'Escape') {
+        input.blur();
+      }
+    };
+    editorLabel.append(input);
+    listing.hidden = true;
+    listing.after(editorLabel);
+    replayButton = document.createElement('button');
+    replayButton.type = 'button';
+    replayButton.onclick = () => {
+      sources[program] = drafts[program];
+      play(true);
+    };
+    result.append(replayButton);
+  }
   function show(next, view) {
     if (next === scene && !view) return;
-    replayButton?.remove();
-    replayButton = null;
+    removeControls();
     const problem = document.getElementById('problem');
     if (runs.get(program)?.error === problem.textContent) problem.hidden = true;
     selected = null;
@@ -176,19 +235,13 @@ export function mountExamples(redraw) {
     trace = view ? view.trace : (scene === 'optree' ? 'tree' : stops[scene]);
     const upcoming = view ? view.prepare : prepareOn[scene];
     if (upcoming) prepare(upcoming);
+    const slide = document.querySelector('[data-scene="' + scene + '"]');
+    populateListings(slide, sources);
     if (program) {
-      const slide = document.querySelector('[data-scene="' + scene + '"]');
       slide.querySelectorAll('#op-tree, #op-order, .op-follow').forEach(node => node.replaceChildren());
       const result = slide.querySelector('.demo-result');
-      if (result) {
-        replayButton = document.createElement('button');
-        replayButton.type = 'button';
-        replayButton.textContent = '再実行';
-        replayButton.hidden = true;
-        replayButton.onclick = () => play(true);
-        result.append(replayButton);
-      }
-      play(Boolean(result));
+      if (result) mountEditor(slide, result);
+      play(Boolean(result) && drafts[program] === sources[program]);
     }
   }
   function monitor() {

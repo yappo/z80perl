@@ -4,7 +4,7 @@ import markup from './deck.html';
 import css from './deck.css';
 import initialSource from './deck.pl';
 import {mountExamples} from './deck-examples.mjs';
-import machineDiagram from './perl-computer.svg';
+import {populateDiagrams} from './deck-diagrams.mjs';
 
 document.title = 'Yet Another Perl Computer · YAPC::Tokyo 2026';
 const sheet = new CSSStyleSheet();
@@ -15,7 +15,7 @@ document.body.innerHTML = markup;
 
 const element = id => document.getElementById(id);
 const examples = mountExamples(queueMonitor);
-element('machine-diagram').innerHTML = machineDiagram;
+populateDiagrams(document);
 const scenes = new Map(Array.from(document.querySelectorAll('[data-scene]'), node => [node.dataset.scene, node]));
 element('scene-names').textContent = [...scenes.keys()].join(' ');
 const dialog = element('editor');

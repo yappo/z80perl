@@ -15,7 +15,8 @@ export function treeSampler(session, include = () => true) {
     const complete = machine.phase >= 2 && !!selectedUnit.root;
     if (complete) published.add(unitId);
     const view = createDisplayReader(machine.memory,image.kernel.symbols,limits);
-    return {...selectedUnit,complete,latest:latestCompiledOp?.id,ops:ops.filter(op => op.kind && include(op)).map(op => ({
+    const latest = latestCompiledOp && include(latestCompiledOp) ? latestCompiledOp.id : null;
+    return {...selectedUnit,complete,latest,ops:ops.filter(op => op.kind && include(op)).map(op => ({
       ...op, preview:complete ? staticOperand(view,op,unitId) : null
     }))};
   };

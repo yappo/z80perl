@@ -184,6 +184,19 @@ test('the projection runs while waiting for keys and emits each slide body only 
     const title = await w.wait(m => m.type === 'slide');
     assert.match(title.line,/^0\t\d+\ttitle\t/);
     assert.match(title.line,/は誰が作ってもよい/);
+    const tree = (await w.wait(m => m.result?.tree?.complete)).result.tree;
+    assert.ok(tree.ops.some(op => opName(op) === 'PRINT'));
+    assert.ok(!tree.ops.some(op => ['TIME','SPRINTF'].includes(opName(op))));
+    const sourceLines = fs.readFileSync('web/projection.pl','utf8').split('\n');
+    const timerLines = new Set();
+    let inTimer = false;
+    sourceLines.forEach((line,i) => {
+      if (line.trim() === '# begin timer') inTimer = true;
+      else if (line.trim() === '# end timer') inTimer = false;
+      else if (inTimer) timerLines.add(i+1);
+    });
+    assert.ok(timerLines.size > 0);
+    assert.deepEqual(tree.ops.filter(op => timerLines.has(op.line)).map(op => [opName(op),op.line]),[]);
     const idle = await w.wait(m => m.type === 'snapshot' && m.result.waitingForKey && w.messages.indexOf(m) > w.messages.indexOf(title));
     assert.ok(Number.isInteger(idle.result.shadowRegisters.a));
     assert.ok(Number.isInteger(idle.result.bus.data) && idle.result.bus.data >= 0 && idle.result.bus.data <= 255);
@@ -216,12 +229,13 @@ test('the projection runs while waiting for keys and emits each slide body only 
   } finally { w.close(); }
 });
 
-test('the same READ remains visible outside the annotated input loop', async () => {
+test('READ and TIME remain visible outside the marked input and timer code', async () => {
   const w = worker({script:'projection-worker.js'});
   try {
     const script = [
       'print "テスト開始\\n";', 'my $key;', 'while (!read(STDIN, $key, 1)) {}',
-      'print "入力待ち\\n";', '# begin key wait', 'while (!read(STDIN, $key, 1)) {}', '# end key wait'
+      'print "入力待ち\\n";', '# begin key wait', 'while (!read(STDIN, $key, 1)) {}', '# end key wait',
+      'print time;', '# begin timer', 'print time;', '# end timer'
     ].join('\n');
     await w.send({type:'start',source:new TextEncoder().encode(script)});
     const readAt = line => m => m.type === 'snapshot' && m.result.activeOp?.line === line && opName(m.result.activeOp) === 'READ';
@@ -231,6 +245,7 @@ test('the same READ remains visible outside the annotated input loop', async () 
     const tree = w.messages.find(m => m.result?.tree?.complete).result.tree;
     const reads = tree.ops.filter(op => opName(op) === 'READ');
     assert.deepEqual(reads.map(op => op.line),[3]);
+    assert.deepEqual(tree.ops.filter(op => opName(op) === 'TIME').map(op => op.line),[8]);
     assert.equal(w.messages.filter(m => m.result?.tree?.complete).length,1);
   } finally { w.close(); }
 });

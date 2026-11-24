@@ -1,8 +1,8 @@
 import checkpoint from '../build/web/projection-start.gz';
 import controller from './projection.pl';
-import diagram from './perl-computer.svg';
+import {populateDiagrams} from './deck-diagrams.mjs';
 import {mountProjectionCpu, mountProjectionMonitor} from './deck-monitor.mjs';
-import {mountExamples, populateListings} from './deck-examples.mjs';
+import {mountExamples} from './deck-examples.mjs';
 import {mountStage} from './stage.mjs';
 
 const byId = id => document.getElementById(id);
@@ -26,6 +26,29 @@ let controllerTree, controllerFocus;
 let closeConsole;
 let storageBytes;
 let paintFrame, pendingCpu, paced;
+const clock = document.querySelector('footer .talk-clock');
+const clocks = document.querySelectorAll('.talk-clock');
+const clockArrow = byId('clock-arrow');
+
+function positionClockArrow() {
+  const sample = byId('inline-talk-time');
+  if (!sample) {
+    clockArrow.setAttribute('hidden','');
+    return;
+  }
+  const origin = sample.getBoundingClientRect(), target = clock.getBoundingClientRect();
+  const x = origin.left + origin.width / 2, y = origin.bottom + 3;
+  const endX = target.left + target.width / 2, endY = target.top - 3;
+  const midY = (y + endY) / 2;
+  clockArrow.toggleAttribute('hidden', !sample.textContent || y < 0 || y >= endY);
+  byId('clock-arrow-line').setAttribute('d', `M ${x} ${y} C ${x} ${midY}, ${endX} ${midY}, ${endX} ${endY}`);
+}
+
+const clockLayout = new ResizeObserver(positionClockArrow);
+clockLayout.observe(screen);
+clockLayout.observe(clock);
+window.addEventListener('scroll',positionClockArrow,{passive:true});
+window.addEventListener('resize',positionClockArrow);
 
 function redraw() {
   const program = page >= reveal ? 'projection.pl' : '';
@@ -59,8 +82,8 @@ function parseSlide(html, name) {
   if (template.content.childElementCount !== 1 || root?.localName !== 'section' || root.dataset.scene !== name) {
     throw Error('スライドの HTML を読み込めませんでした。');
   }
-  const tags = new Set('section h1 p i br span code pre samp figure figcaption div strong'.split(' '));
-  const attributes = new Set('class id data-scene data-source data-lines data-focus aria-label aria-live aria-hidden'.split(' '));
+  const tags = new Set('section h1 p i b br span small code pre samp figure figcaption div strong table thead tbody tr th td'.split(' '));
+  const attributes = new Set('class id scope data-scene data-source data-lines data-focus aria-label aria-live aria-hidden'.split(' '));
   for (const node of [root, ...root.querySelectorAll('*')]) {
     if (!tags.has(node.localName) || [...node.attributes].some(attr => !attributes.has(attr.name))) {
       throw Error('スライドに使えない HTML が含まれています。');
@@ -82,8 +105,7 @@ function draw(line) {
   const slide = cache.get(name)?.cloneNode(true);
   if (!slide) throw Error('スライドの本文が届いていません。');
   screen.replaceChildren(slide);
-  populateListings(slide);
-  if (byId('machine-diagram')) byId('machine-diagram').innerHTML = diagram;
+  populateDiagrams(slide);
   if (name === 'source') {
     reveal = Math.min(reveal,page);
     const listing = byId('running-source');
@@ -91,7 +113,10 @@ function draw(line) {
       listing.setAttribute('aria-label','projection.pl');
       listing.textContent = inputExcerpt();
     }
+    const sample = byId('inline-talk-time');
+    if (sample) sample.textContent = clock.textContent;
   }
+  positionClockArrow();
   const closing = byId('closing-source');
   if (closing) {
     closing.setAttribute('aria-label','projection.pl');
@@ -105,8 +130,9 @@ function draw(line) {
 }
 
 function inputExcerpt() {
-  const start = source.indexOf('    my $key;');
-  return start < 0 ? source : source.slice(start).split('\n')
+  const excerpt = source.replace(/^[ \t]*# begin timer[ \t]*\r?\n[\s\S]*?^[ \t]*# end timer[ \t]*\r?\n/gm,'');
+  const start = excerpt.indexOf('    my $key;');
+  return start < 0 ? source : excerpt.slice(start).split('\n')
     .filter(line => line.trim() !== '# end key wait').slice(0,4).map(line => line.trimStart()).join('\n');
 }
 
@@ -132,6 +158,11 @@ async function start() {
       if (data.type === 'error') throw Error(data.message);
       if (data.type === 'media') { storageBytes = data.storageBytes; byId('edit').disabled = false; }
       if (data.type === 'slide') draw(data.line);
+      if (data.type === 'clock') {
+        for (const display of clocks) display.textContent = data.text;
+        const sample = byId('inline-talk-time');
+        if (sample) sample.textContent = data.text;
+      }
       if (data.type === 'cpu') queueCpu(data.cpu, data.paced);
       if (data.type === 'cpu-history') cpuMonitor.history(data.history);
       if (data.type === 'snapshot') {
@@ -148,6 +179,8 @@ async function start() {
   waiting = true;
   page = -1;
   byId('page-number').textContent = '';
+  for (const display of clocks) display.textContent = '';
+  clockArrow.setAttribute('hidden','');
   reveal = Infinity;
   result = null;
   controllerTree = controllerFocus = null;
@@ -163,10 +196,10 @@ async function start() {
     if (source === controller) {
       const stream = new Blob([checkpoint]).stream().pipeThrough(new DecompressionStream('gzip'));
       const saved = await new Response(stream).text();
-      if (worker === current) current.postMessage({type:'start',saved,frameClock:!document.hidden});
+      if (worker === current) current.postMessage({type:'start',saved,frameClock:!document.hidden,withClock:true});
     } else {
       if (!storageBytes) throw Error('原稿を読み込んでいます。');
-      current.postMessage({type:'start',storageBytes,source:new TextEncoder().encode(source),frameClock:!document.hidden});
+      current.postMessage({type:'start',storageBytes,source:new TextEncoder().encode(source),frameClock:!document.hidden,withClock:true});
     }
   } catch (error) { if (worker === current) fail(error); }
 }

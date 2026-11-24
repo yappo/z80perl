@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 134" role="img" aria-label="先ほどのコンマの例。圧縮前は別々の位置に、コンマの右側の式を読む状態を含む同じデータがある。圧縮後は各位置に記録した参照先が同じになり、中身を共有する。">
+  <text class="legend" x="113" y="25">圧縮前の yytable</text>
+  <text class="legend" x="426" y="25">圧縮後</text>
+  <g class="small">
+    <text x="1" y="65">print の例</text>
+    <text x="1" y="116">warn の例</text>
+  </g>
+  <g class="box">
+    <rect x="113" y="38" width="249" height="38" />
+    <rect x="113" y="89" width="249" height="38" />
+    <rect x="426" y="38" width="83" height="38" />
+    <rect x="426" y="89" width="83" height="38" />
+  </g>
+  <g class="node" text-anchor="middle">
+    <text x="237" y="65">…　右側の式を読む　…</text>
+    <text x="237" y="116">…　右側の式を読む　…</text>
+    <text x="468" y="65">参照先</text>
+    <text x="468" y="116">参照先</text>
+  </g>
+  <path class="wire" d="M376 82h32m-8-6 8 6-8 6" />
+  <path class="focus-wire" d="M509 57h23v25h16m-8-6 8 6-8 6 M509 108h23V82" />
+  <rect class="focus-box" x="552" y="63" width="246" height="38" />
+  <text class="node" text-anchor="middle" x="675" y="91">…　右側の式を読む　…</text>
+</svg>

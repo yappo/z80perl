@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 230" role="img" aria-label="修正後。同じメモリの 0x12 が L に入り、IX の上位 78 と下位 00 は元のまま。">
+  <title>LD L,(IX+2) で読んだ1バイトの行き先</title>
+  <desc>同じ 0x7802 番地の値 0x12 が L に入る。IX の上位は 78、下位は 00 のまま。</desc>
+  <text class="reg-command" x="8" y="25">LD L,(IX+2)</text>
+  <text class="reg-label" x="240" y="25">下位1バイトをメモリから読んで L に入れる</text>
+  <text class="reg-command" x="8" y="55">LD H,(IX+3)</text>
+  <text class="reg-label" x="240" y="55">次に上位1バイトを読んで H に入れる</text>
+  <path class="reg-divider" d="M8 68H790" />
+  <text class="reg-small" x="8" y="95">テストで用意したメモリ（IX = 0x7800）</text>
+  <text class="reg-small" x="537" y="95">修正後・1行目を実行した直後</text>
+  <rect class="reg-slot" x="8" y="107" width="314" height="85" />
+  <path class="reg-divider" d="M8 150H322 M223 107V192" />
+  <text class="reg-small" x="20" y="136">IX+2　0x7802 番地</text>
+  <text class="reg-byte" x="273" y="136" text-anchor="middle">0x12</text>
+  <text class="reg-small" x="20" y="180">IX+3　0x7803 番地</text>
+  <text class="reg-byte" x="273" y="180" text-anchor="middle">0x02</text>
+  <text class="reg-small" x="8" y="219">この2バイトで表す呼び出し先　0x0212</text>
+  <text class="reg-label" x="553" y="136">L</text>
+  <rect class="reg-slot" x="596" y="107" width="192" height="39" />
+  <text class="reg-label" x="541" y="188">IX</text>
+  <rect class="reg-slot" x="596" y="161" width="192" height="39" />
+  <path class="reg-rule" d="M665 161V200" />
+  <text class="reg-byte" x="630" y="188" text-anchor="middle">78</text>
+  <text class="reg-small" text-anchor="middle" x="630" y="222">上位</text>
+  <text class="reg-small" text-anchor="middle" x="727" y="222">下位</text>
+  <g>
+    <text class="reg-small" x="340" y="119">L に書き込む</text>
+    <path class="reg-wire" d="M327 128H538m-7 -6 7 6 -7 6" />
+    <path class="reg-focus" d="M596 107H788V146H596Z" />
+    <text class="reg-byte" x="692" y="136" text-anchor="middle">0x12</text>
+    <text class="reg-byte" x="727" y="188" text-anchor="middle">00</text>
+  </g>
+</svg>

@@ -9,26 +9,33 @@ let awaitingSlide = true;
 let scanFrom = 0;
 let lastSample = -Infinity;
 let timer;
+let clockWake, clockEnabled = false, hasClock = false, clockRequests = 0;
 const decoder = new TextDecoder();
-let keyWait;
+let monitorRanges;
 let sampleTree;
 let instructions, frameClock = false, waitingForKey = false;
+const workTurns = new MessageChannel();
+let workQueued = false;
+workTurns.port1.onmessage = () => {
+  workQueued = false;
+  if (timer === undefined && (awaitingSlide || clockRequests)) tick();
+};
 
-function isKeyWait(op) {
-  return Boolean(keyWait && op && op.sourceOffset !== null &&
-    op.sourceOffset >= keyWait.start && op.sourceOffset < keyWait.end &&
-    session.associations.some(unit => unit.inputIndex === 0 && unit.unitId === op.unit));
+function monitorBlock(op) {
+  if (!op || op.sourceOffset == null || !session.associations.some(unit => unit.inputIndex === 0 && unit.unitId === op.unit)) return;
+  return monitorRanges.find(range => op.sourceOffset >= range.start && op.sourceOffset < range.end)?.name;
 }
 
 // OP locations are byte offsets in the executing unit's source. Restrict the
 // display filter to the annotated block, including its compiler-generated OPs.
-function keyWaitRange(bytes) {
+function monitorBlocks(bytes) {
   const source = decoder.decode(bytes);
-  const block = /^[ \t]*# begin key wait[ \t]*\r?\n([\s\S]*?)^[ \t]*# end key wait[ \t]*\r?$/m.exec(source);
-  if (!block) return null;
+  const blocks = /^[ \t]*# begin (key wait|timer)[ \t]*\r?\n([\s\S]*?)^[ \t]*# end \1[ \t]*\r?$/gm;
   const encoder = new TextEncoder();
-  const start = encoder.encode(source.slice(0,source.indexOf('\n',block.index) + 1)).length;
-  return {start, end:start + encoder.encode(block[1]).length};
+  return Array.from(source.matchAll(blocks), block => {
+    const start = encoder.encode(source.slice(0,source.indexOf('\n',block.index) + 1)).length;
+    return {name:block[1],start,end:start + encoder.encode(block[2]).length};
+  });
 }
 
 function sendLines(output) {
@@ -37,8 +44,15 @@ function sendLines(output) {
     const line = decoder.decode(Uint8Array.from(output.splice(0, end + 1)));
     scanFrom = 0;
     if (line === 'ready\n') continue;
+    if (line.startsWith('clock\t')) {
+      hasClock = true;
+      if (clockRequests) --clockRequests;
+      postMessage({type:'clock', text:line.slice(6,-1)});
+      continue;
+    }
     postMessage({type:'slide', line});
     awaitingSlide = false;
+    if (clockEnabled && hasClock && !clockWake) scheduleClock();
   }
   // Keep partial UTF-8 sequences as bytes until the guest completes the line.
   scanFrom = output.length;
@@ -46,7 +60,29 @@ function sendLines(output) {
 
 function fail(error) {
   clearTimeout(timer);
+  timer = null;
+  clearTimeout(clockWake);
   postMessage({type:'error', message:String(error?.message ?? error)});
+}
+
+function sendInput(key) {
+  const input = session.stdin;
+  input.bytes = Uint8Array.of(...input.bytes.subarray(input.position),key.charCodeAt(0));
+  input.position = 0;
+  clearTimeout(timer);
+  tick();
+}
+
+function scheduleClock() {
+  // Wake the guest each wall-clock second, independently of the previous
+  // reply. The guest reads the clock and computes the displayed time.
+  clockWake = setTimeout(() => {
+    scheduleClock();
+    if (clockRequests < 2) {
+      ++clockRequests;
+      sendInput('T');
+    }
+  },1025 - Date.now() % 1000);
 }
 
 function tick(singleInstruction = false) {
@@ -64,20 +100,28 @@ function tick(singleInstruction = false) {
       if (machine.done || session.status !== 'running') {
         throw Error(decoder.decode(Uint8Array.from(machine.stderr)) || machine.fault || '上映を終了しました。');
       }
-    } while (awaitingSlide && performance.now() - started < 12);
+    } while ((awaitingSlide || clockRequests) && performance.now() - started < 12);
 
     const cpu = instructions.frame();
     if (started - lastSample >= 125) {
       const {activeOp,selectedUnit} = observeBank(machine,session.image,{activeOnly:true});
       const tree = sampleTree(selectedUnit?.id);
-      waitingForKey = isKeyWait(activeOp);
+      const block = monitorBlock(activeOp);
+      waitingForKey = block === 'key wait';
+      const clockOnly = block === 'timer' || (clockRequests > 0 && !awaitingSlide);
       postMessage({type:'snapshot', result:{...cpu,
-        activeOp,tree,waitingForKey,traceCount:machine.traceCount,phase:machine.phase}});
+        activeOp:clockOnly ? null : activeOp,tree,waitingForKey:waitingForKey || clockOnly,traceCount:machine.traceCount,phase:machine.phase}});
       lastSample = started;
     }
-    const paced = frameClock && waitingForKey && !awaitingSlide;
+    const paced = frameClock && waitingForKey && !awaitingSlide && !clockRequests;
     postMessage({type:'cpu',cpu,paced});
-    timer = paced ? null : setTimeout(tick, awaitingSlide ? 0 : 16);
+    if (awaitingSlide || clockRequests) {
+      timer = undefined;
+      if (!workQueued) {
+        workQueued = true;
+        workTurns.port2.postMessage(0);
+      }
+    } else timer = paced ? null : setTimeout(tick,16);
   } catch (error) { fail(error); }
 }
 
@@ -95,22 +139,20 @@ onmessage = async ({data}) => {
         session = await ExecutionSession.create(metadata,imageText,[{name:'projection.pl',bytes:data.source}],
           {storageBytes:data.storageBytes,storageReadOnly:true,maxTstates:Number.MAX_SAFE_INTEGER});
       }
-      keyWait = keyWaitRange(session.inputs[0].bytes);
-      sampleTree = treeSampler(session, op => !isKeyWait(op));
+      monitorRanges = monitorBlocks(session.inputs[0].bytes);
+      sampleTree = treeSampler(session, op => !monitorBlock(op));
       session.stdin.closed = false;
       session.machine.stdout.length = 0; // Discard the build checkpoint's greeting.
       instructions = instructionTrace(session.machine);
       session.machine.instructionObserver = instructions;
       frameClock = !!data.frameClock;
+      clockEnabled = !!data.withClock;
       session.start('run');
       tick();
     } else if (data.type === 'key' && ['<','>'].includes(data.key) && session && !awaitingSlide) {
-      session.stdin.bytes = Uint8Array.of(data.key.charCodeAt(0));
-      session.stdin.position = 0;
       awaitingSlide = true;
       waitingForKey = false;
-      clearTimeout(timer);
-      tick();
+      sendInput(data.key);
     } else if (data.type === 'cpu-frame' && session && frameClock && timer === null && !awaitingSlide) {
       tick(true);
     } else if (data.type === 'frame-clock') {

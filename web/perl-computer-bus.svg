@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 250" role="img" aria-labelledby="bus-title bus-desc" fill="#f3f4f7" font-family="'Helvetica Neue','Hiragino Sans','Yu Gothic',sans-serif">
+  <title id="bus-title">Z80 とメモリ、コンソール、仮想ディスクをつなぐバス</title>
+  <desc id="bus-desc">16ビットのアドレスバスと8ビットのデータバスを使う。オレンジの線は、Z80 が標準出力用の I/O ポート 0xF0 に文字 h を書き込むときの経路。</desc>
+  <g fill="none" stroke="#838d98" stroke-width="2.5">
+    <path d="M527 125V38H617 M527 125V212H617"/>
+    <path d="M177 125H618" stroke="#ea5520" stroke-width="4"/>
+    <path d="M607 118L618 125L607 132" stroke="#ea5520" stroke-width="4"/>
+    <rect x="6" y="84" width="171" height="82" stroke="#ea5520" fill="#20252c"/>
+    <rect x="623" y="5" width="271" height="67" fill="#20252c"/>
+    <rect x="623" y="89" width="271" height="72" stroke="#ea5520" fill="#20252c"/>
+    <rect x="623" y="179" width="271" height="66" fill="#20252c"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="91" y="136" font-size="32" font-weight="700">Z80 CPU</text>
+    <text x="354" y="107" font-size="24">アドレスバス（16ビット）</text>
+    <text x="354" y="160" font-size="24">データバス（8ビット）</text>
+    <text x="759" y="32" font-weight="700" font-size="25">メモリ</text>
+    <text x="759" y="62" font-size="21" fill="#b2bbc6">ROM・RAM</text>
+    <text x="759" y="119" font-weight="700" font-size="26" fill="#ea5520">コンソール</text>
+    <text x="759" y="148" font-size="23">I/O ポート 0xF0</text>
+    <text x="759" y="207" font-weight="700" font-size="25">仮想ディスク</text>
+    <text x="759" y="237" font-size="21" fill="#b2bbc6">I/O ポート経由</text>
+  </g>
+</svg>

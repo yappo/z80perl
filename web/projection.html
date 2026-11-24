@@ -55,15 +55,21 @@
           <button id="open-demo">発表用コンソール</button>
         </div>
       </details>
+      <span class="talk-clock" role="timer" aria-label="発表の経過時間"></span>
       <nav aria-label="スライドの切り替え">
         <span id="page-number" aria-label="ページ番号"></span>
         <button id="back" aria-label="前のページ" disabled>←</button>
         <button id="next" aria-label="次のページ" disabled>→</button>
       </nav>
     </footer>
-    <dialog id="live-demo" aria-label="発表用コンソール"><div id="demo-host"></div></dialog>
+    <svg id="clock-arrow" hidden aria-hidden="true">
+      <defs><marker id="clock-arrow-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1L9 5L1 9"/></marker></defs>
+      <path id="clock-arrow-line" marker-end="url(#clock-arrow-tip)"/>
+    </svg>
+    <dialog id="live-demo" aria-label="発表用コンソール"><div id="demo-host"></div><span class="talk-clock dialog-clock" role="timer" aria-label="発表の経過時間"></span></dialog>
     <dialog id="editor" aria-labelledby="editor-title">
       <form method="dialog">
+        <span class="talk-clock dialog-clock" role="timer" aria-label="発表の経過時間"></span>
         <h2 id="editor-title">projection.pl</h2>
         <textarea id="source" aria-label="上映に使う Perl のソース" spellcheck="false"></textarea>
         <div class="controls"><button value="run">最初から実行</button><button value="cancel">閉じる</button></div>

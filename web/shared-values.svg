@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 150" role="img" aria-label="print と warn の例。コンマまで読んだ時点で yytable の別々の位置を調べると、どちらにもコンマの右側の式を読むという同じ解析状態が記録されている。">
+  <text class="legend" x="8" y="25">コンマまでに読んだコード</text>
+  <text class="legend" x="382" y="25">元の yytable の別々の位置</text>
+  <g class="box">
+    <rect x="8" y="39" width="259" height="44" />
+    <rect x="8" y="97" width="259" height="44" />
+  </g>
+  <g class="node diagram-code" text-anchor="middle">
+    <text x="138" y="68">print 'Hello',</text>
+    <text x="138" y="127">warn  'Hello',</text>
+  </g>
+  <path class="wire" d="M279 61h88m-9-7 9 7-9 7 M279 119h88m-9-7 9 7-9 7" />
+  <rect class="focus-box" x="382" y="39" width="404" height="44" />
+  <rect class="focus-box" x="382" y="97" width="404" height="44" />
+  <g class="node" text-anchor="middle">
+    <text x="584" y="68">コンマの右側の式を読む</text>
+    <text x="584" y="127">コンマの右側の式を読む</text>
+  </g>
+</svg>

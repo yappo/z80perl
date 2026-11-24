@@ -9,35 +9,185 @@
   </section>
   <section class="slide" data-scene="origin" hidden>
     <h1>なぜ Z80 なのか</h1>
-    <p class="remark">ポケコンをブラウザで再現したときに、Z80 エミュレータを作りました。今度はこの Z80 で、普段書いている Perl のコードがどこまで動くか試してみることにしました。</p>
+    <p class="remark">今年の2月、ブラウザの中で Z80 を動かしてみたくて、CPU エミュレータを作り始めました。画面はシャープのポケットコンピュータ「PC-G815」の液晶に合わせて、手元のパソコンのキーボードからプログラムを入力できるようにしました。これが z80emuweb です。</p>
+    <p class="remark">そのあと、Z80 のアセンブラも作りました。ブラウザにアセンブリのコードを書くと、その場で機械語に変換して、自分で作った Z80 で実行できます。今回の Perl の処理系を作るのに使ったのが、この CPU とアセンブラです。</p>
   </section>
   <section class="slide" data-scene="runtime" hidden>
     <h1>Z80 のアセンブリで書いた Perl 処理系</h1>
-    <p class="remark">用意するのは、いつもと同じ <code>.pl</code> ファイルです。このファイルを読み込んで Z80 の上で実行するのが、今回作った Z80Perl です。</p>
+    <p class="remark">今度は、この Z80 に Perl のプログラムを渡して動かしたい。たとえば、いつものように <code>.pl</code> ファイルに <code>print "hello"</code> と書いたら、そのファイルを読み込んで、画面に <code>hello</code> と出るところまでを Z80 の上で動かす、ということです。</p>
+    <p class="remark">そのために、Perl のソースコードを読んで、そこに書かれた処理を実行するプログラムを、Z80 のアセンブリで書きました。それが今回の Z80Perl です。</p>
+  </section>
+  <section class="slide chapter-title-page" data-scene="section-machine" hidden>
+    <h1>Perl Computer の仕様</h1>
   </section>
   <section class="slide" data-scene="machine" hidden>
     <h1>Perl Computer の構成</h1>
-    <figure id="machine-diagram"></figure>
+    <figure class="computer-diagram" id="machine-diagram"></figure>
+    <p class="remark">Z80Perl のコンパイラは <code>print "hello"</code> を読むと、<code>"hello"</code> が <code>print</code> の引数だという関係を VM の命令（OP）で表した木を作ります。この OP ツリーを実行する Perl VM も、コンパイラも、Z80 のアセンブリで書いてあります。</p>
+    <p class="remark">この Z80 は、CPU のピンに出入りする信号も1クロックずつ再現しています。メモリを読むときは、CPU が番地を出して <code>MREQ</code> と <code>RD</code> で読み出しを知らせ、メモリがその番地の1バイトを返します。</p>
+  </section>
+  <section class="slide" data-scene="bus" hidden>
+    <h1>Z80 は文字を1バイトずつ出力する</h1>
+    <figure class="computer-diagram" id="bus-diagram"></figure>
+    <p class="remark">では、<code>print "hello"</code> の最初の <code>h</code> を出すときはどうでしょう。Z80 が <code>OUT</code> 命令を実行すると、今度は <code>IORQ</code> と <code>WR</code> が「I/O に書き込む」ことを知らせます。書き込み先は標準出力用のポート <code>0xF0</code>、データバスに出る値は <code>h</code> の文字コード <code>0x68</code> です。</p>
+    <p class="remark">続く <code>e</code> を出すときも、書き込み先は同じ <code>0xF0</code> です。変わるのはデータバスの値で、今度は <code>0x65</code> になります。こうして Z80 は、<code>hello</code> の5バイトを同じポートに順番に送り出します。</p>
+  </section>
+  <section class="slide" data-scene="wiring" hidden>
+    <h1>JavaScript で CPU と周辺装置をつなぐ</h1>
+    <figure class="computer-diagram" id="wiring-diagram"></figure>
+    <p class="remark">この図全体が、ブラウザの中で JavaScript として動く一台の Perl Computer です。CPU が <code>MREQ</code> と <code>RD</code> を出すと、<code>PerlComputer</code> は指定番地のメモリを1バイト読み、次の <code>cpu.tick(input)</code> の <code>input.data</code> で CPU に返します。</p>
+    <p class="remark"><code>h</code> を出すとき、<code>IORQ</code> と <code>WR</code> が知らせるのは「I/O に書く」ということです。<code>PerlComputer</code> はアドレスの下位8ビットを読んで、どこに書くかを決めます。<code>0xA4</code> なら仮想ディスクの現在位置に書きます。今回は標準出力用の <code>0xF0</code> なので、データバスの <code>0x68</code> を <code>stdout</code> 配列に加えます。次の <code>e</code> もその後ろに並びます。</p>
+  </section>
+  <section class="slide" data-scene="worker" hidden>
+    <h1>Perl Computer は Web Worker で動く</h1>
+    <figure class="computer-diagram" id="worker-diagram"></figure>
+    <p class="remark">コンソールで「実行」を押すと、画面側の JavaScript がファイル名と Perl のソースを <code>postMessage</code> で Web Worker に渡します。この Worker の中で Perl Computer が動いていて、その Z80 上で Z80Perl がソースを読んで実行します。</p>
+    <p class="remark">画面を更新するとき、Worker は標準出力にたまったバイト列を <code>TextDecoder</code> で文字列にして、レジスタの値と一緒に送り返します。画面側がその文字列を出力欄の <code>textContent</code> に入れると、ブラウザに <code>hello</code> と表示されます。</p>
+  </section>
+  <section class="slide chapter-title-page" data-scene="section-vm" hidden>
+    <h1>Perl VM の実装</h1>
   </section>
   <section class="slide" data-scene="vm" hidden>
     <h1>まずは Perl VM を作る</h1>
-    <p class="build-path"><span>手で並べた VM の命令（OP）</span><span aria-hidden="true">→</span><strong>Perl VM</strong></p>
-    <p class="remark">この時点では、まだ Perl のソースを解析する部分がありませんでした。そこで、文字列を用意する命令と、それを出力する命令を手で並べました。ところが、いざ動かすと VM は「不正な OP」というエラーで止まりました。</p>
+    <p class="build-path"><span>テスト用の OP ツリー（<code>hello.asm</code>）</span><span aria-hidden="true">→</span><strong>Perl VM</strong></p>
+    <p class="remark">Z80Perl のコンパイラと Perl VM のうち、先に作ったのは Perl VM です。まだコンパイラがないので、<code>print</code> と書いても、それを読んで OP ツリーを作ってくれるものがありません。</p>
+    <p class="remark">そこで、<code>Hello from Z80 Perl!</code> と一行表示するための OP ツリーを、Codex がテスト用に <code>hello.asm</code> に直接書きました。ところが、最初に動かすと、一文字も出ないうちに VM は「不正な OP」で止まりました。</p>
+  </section>
+  <section class="slide cpu-example" data-scene="cpu-bug" hidden>
+    <h1>VM が止まった原因は Z80 エミュレータにあった</h1>
+    <p class="remark">VM は、OP を処理するルーチンの番地を正しく読めずに止まりました。<code>IX</code> には、今の OP のデータが始まる番地が入っています。その2バイト先にルーチンの番地の下位1バイト、その隣に上位1バイトが入っています。</p>
+    <figure class="register-route" id="cpu-bug-diagram"></figure>
+    <p class="remark">1行目を実行する前と後でレジスタの値を比べると、<code>L</code> は変わらず、<code>IX</code> が書き換わっていました。同じ命令を短いプログラムで試した結果がこの図です。<code>IX</code> は <code>0x7812</code> になりました。これでは2行目で別の場所を読んでしまいます。</p>
+  </section>
+  <section class="slide cpu-example" data-scene="cpu-fix" hidden>
+    <h1>なぜ L に入るはずの値が IX に入ったのか</h1>
+    <p class="remark">VM を使わない短いプログラムでも同じことが起きたので、Z80 エミュレータがこの <code>LD</code> 命令をどう実行しているか調べました。すると、番地の計算に使った <code>IX</code> の指定を、読んだ値の書き込み先を選ぶときにも使っていました。</p>
+    <figure class="register-route" id="cpu-fix-diagram"></figure>
+    <figure class="emulator-patch"><figcaption>レジスタへの書き込み（修正後の TypeScript）。dstCode は L を表す番号、value は読んだ 0x12。</figcaption>
+    <pre><code>this.setRegByCode(dstCode, value, 'HL');</code></pre>
+    <table aria-label="第3引数と実際の書き込み先">
+    <tr><th scope="row">修正前の第3引数</th><td>indexMode（番地の計算と同じ 'IX'）</td><td>→  IX の下位に書く</td></tr>
+    <tr><th scope="row">修正後の第3引数</th><td>'HL'（通常の H・L を使う指定）</td><td>→  L に書く</td></tr></table></figure>
+    <p class="remark">同じ <code>hello.asm</code> で、今度は <code>Hello from Z80 Perl!</code> と一行出ました。</p>
+  </section>
+  <section class="slide hello-source greeting-flow" data-scene="hello-asm" hidden>
+    <h1>VM が <code>Hello from Z80 Perl!</code> を表示するまで</h1>
+    <pre class="greeting-intent"><code>print 'Hello', ' from Z80 Perl!', "\n";</code></pre>
+    <p class="remark">この一行と同じ動きをするように、<code>hello.asm</code> には、挨拶の前半、後半、改行を表す三つの値を用意しました。Perl 本体では、こうした文字列をスカラー値として扱うためのデータ型を <strong>SV</strong> と呼びます。</p>
+    <p class="remark">Z80Perl では、この三つの SV を表に並べています。各 <code>OP_CONST</code> には「表のどの項目を使うか」を書いておきます。この項目を指定する整数が、<strong>Z80Perl 独自の識別子 <code>SV ID</code></strong> です。Perl 本体の <code>OP_CONST</code> は SV へのポインタをスタックに積みます。Z80Perl が同じ場面で積むのは、この SV ID です。</p>
+    <p class="remark"><code>OP_PRINT</code> は、スタックから受け取った SV ID を使って、挨拶の前半、後半、改行を順に出力します。</p>
+  </section>
+  <section class="slide hello-source hello-record" data-scene="hello-record" hidden>
+    <h1>最初の OP は、どうやって「Hello」を選ぶのか</h1>
+    <p class="remark"><code>Hello from Z80 Perl!</code> を表示するとき、最初の <code>OP_CONST</code> が <code>print</code> に渡すのは <code>"Hello"</code> です。この文字列と OP は、<code>hello.asm</code> の中でこうつながっています。</p>
+    <figure class="hello-links" aria-label="最初の OP が使う値から、文字列 Hello まで">
+      <div class="hello-step">
+        <div><strong>最初の OP</strong><small><code>op_start</code></small></div>
+        <div><code class="hello-excerpt">OP_CONST</code><p>最初の <code>OP_CONST</code> が持つ SV ID は、<code>'Hello'</code> に対応する SV を指定しています。</p></div>
+      </div>
+      <div class="hello-arrow" aria-hidden="true">↓</div>
+      <div class="hello-step">
+        <div><strong><code>'Hello'</code> の番地と長さを持つ SV</strong><small><code>sv_start</code></small></div>
+        <div><code class="hello-excerpt">DW <strong class="hello-key">hello</strong>,hello_end-hello,0</code><p><code>DW</code> の直後にある <code>hello</code> が文字列の番地で、その隣が文字列の長さです。</p></div>
+      </div>
+      <div class="hello-arrow" aria-hidden="true">↓</div>
+      <div class="hello-step">
+        <div><strong>文字列の置き場所</strong></div>
+        <div><pre class="hello-labels"><code class="hello-excerpt"><strong class="hello-key">hello</strong>: DB &quot;<strong class="hello-key">Hello</strong>&quot;
+hello_end:</code></pre><p><code>hello</code> は <code>H</code> の番地、<code>hello_end</code> は最後の <code>o</code> のすぐ次の番地です。</p></div>
+      </div>
+    </figure>
+    <figure class="hello-output"><figcaption><code>OP_PRINT</code> が文字列を出力する箇所（VM 本体の <code>m1-runtime.inc</code>）</figcaption>
+      <div><pre><code>LD A,(HL)
+OUT (PORT_STDOUT),A</code></pre><p>最初は <code>HL</code> が「H」の番地を指しています。その1バイトを <code>A</code> に読み、標準出力のポートに送ります。これを文字列の長さだけ繰り返します。</p></div>
+    </figure>
+  </section>
+  <section class="slide chapter-title-page" data-scene="section-compiler" hidden>
+    <h1>Perl コンパイラの実装</h1>
   </section>
   <section class="slide" data-scene="compiler" hidden>
     <h1>Perl のソースから VM の命令を作る</h1>
-    <p class="build-path"><span>Perl のソース</span><span aria-hidden="true">→</span><span>構文解析</span><span aria-hidden="true">→</span><strong>VM の命令</strong></p>
-    <p class="remark">VM が文字列を出力できるようになったところで、ソースを読む部分を作りました。Z80Perl は、Perl の文法をもとに作った解析表を使って、ソースを VM の命令に変換します。</p>
+    <p class="remark">ここまで動かしてきた <code>hello.asm</code> には、挨拶を出すための <code>OP_CONST</code> と <code>OP_PRINT</code> が最初から書いてありました。次は、Perl で <code>print</code> と書けば、その命令を作れるようにします。</p>
+    <pre><code>print 'Hello', " from Z80 Perl!\n";</code></pre>
+    <p class="remark">この一行を読むのが、Z80 上に作った Z80Perl のコンパイラです。二つの文字列を <code>print</code> の引数として読み取り、それぞれの <code>OP_CONST</code> を <code>OP_PRINT</code> の子にした OP ツリーを作ります。できた OP を実行するのは、先ほど <code>hello.asm</code> を動かした VM です。</p>
   </section>
-  <section class="slide" data-scene="grammar" hidden>
-    <h1>使える構文が増えると、解析表も大きくなる</h1>
-    <p class="remark"><code>foreach</code> などの構文を追加したところ、それまでの保存形式では解析表のサイズが倍以上になりました。</p>
-    <p class="remark">表を調べると、同じ並びが何度も出てきました。そこで、同じ並びは一度だけ保存して、必要な箇所から参照するようにしました。</p>
+  <section class="slide parser-example" data-scene="parser-table" hidden>
+    <h1>どこまでが <code>print</code> の引数なのか</h1>
+    <pre class="source-comma"><code>print 'Hello', " from Z80 Perl!\n";</code></pre>
+    <figure class="actual-tree"><figcaption>この一行から Z80 上でできた OP ツリー</figcaption>
+    <pre><code>OP_PRINT
+├── OP_CONST   'Hello'
+└── OP_CONST   " from Z80 Perl!\n"</code></pre></figure>
+    <p class="remark">最初の <code>'Hello'</code> を読み終えたところで、次に来るのはコンマです。ここで <code>print</code> の引数がまだ続くと分かります。では、二つ目の文字列を読み終えたところはどうでしょう。今度はセミコロンが来て、ここで <code>print</code> の文が終わります。</p>
+    <p class="remark">この判断ができるように、<code>print</code> の引数をどう書けるか、文はどう終わるかを文法規則に書いておきます。開発時に Bison がその規則から作るのが<strong>構文解析表</strong>です。Z80 上のコンパイラは、どこまで読んだかと、次にどの記号が来たかをもとに、この表を調べて読み進めます。</p>
+  </section>
+  <section class="slide parser-example" data-scene="table-size" hidden>
+    <h1>コンパイラは <code>print 'Hello',</code> をどう読むのか</h1>
+    <pre class="source-comma"><code>print 'Hello', " from Z80 Perl!\n";</code></pre>
+    <p class="remark"><code>foreach</code> や文末の <code>if</code> にも対応した頃の Z80Perl で、この一行を先頭から読んでみます。<code>print</code> は五文字ありますが、ひとまとまりで <code>print</code> というキーワードです。次の <code>'Hello'</code> は引用符で囲まれた文字列で、そのすぐ後ろの <code>,</code> はコンマです。</p>
+    <table><thead><tr><th scope="col">ソースに書いたもの</th><th scope="col"><code>print</code></th><th scope="col"><code>'Hello'</code></th><th scope="col"><code>,</code></th></tr></thead><tbody><tr><td>トークンの種類</td><td><code>TOK_PRINT</code></td><td><code>TOK_STRING</code></td><td><code>TOK_COMMA</code></td></tr></tbody></table>
+    <p class="remark">ソースの文字をこうして読み分け、「キーワードの <code>print</code> を読んだ」「内容が <code>Hello</code> の文字列を読んだ」「コンマを読んだ」と順に伝えるのが、字句解析器、つまりトークナイザーです。構文解析器が受け取るこの一つひとつを、トークンと呼びます。</p>
+    <p class="remark">では、構文解析器が <code>TOK_COMMA</code> を受け取ったらどうするか。今は <code>print</code> の最初の引数 <code>'Hello'</code> まで読んだところです。構文解析器は、そこまで読んだ状態と <code>TOK_COMMA</code> の組み合わせを構文解析表で調べて、次の引数を読み始めます。</p>
+  </section>
+  <section class="slide parser-example read-table" data-scene="lookup-address" hidden>
+    <h1><code>'Hello'</code> のあとのコンマを、構文解析器はどう扱うのか</h1>
+    <pre class="source-comma"><code>print 'Hello', " from Z80 Perl!\n";</code></pre>
+    <p class="remark">字句解析器から <code>TOK_COMMA</code> が届きました。構文解析器は、すでに <code>print</code> の最初の引数 <code>'Hello'</code> を読み終えています。ここでコンマが来たらどう読み進めるかは、Bison が文法から作った構文解析表に書かれています。</p>
+    <table><thead><tr><th scope="col">ここまでに読んだもの</th><th scope="col" class="token-heading">次に届いたトークン</th><th scope="col">表に記録されている処理</th></tr></thead><tbody><tr><td><code>print</code> と最初の引数 <code>'Hello'</code></td><td><code>TOK_COMMA</code>（<code>,</code>）</td><td>コンマを受け取り、その右に続く式を待つ状態に進む</td></tr></tbody></table>
+    <p class="remark">この表を Z80 上で使うとき、構文解析器は「どこまで読んだか」と「次に何が来たか」の組み合わせから、<code>yytable</code> という配列のどの欄を見ればよいかを決めます。</p>
+    <p class="remark">構文解析器は <code>'Hello'</code> をひとつの式として読み終え、次にコンマを受け取ります。ここで <code>yytable</code> に記録されているのは、「コンマの左にある式と、コンマまでを読んだ。次はコンマの右にある式を読む」という解析状態です。この <code>print</code> 文で次に読む式は、二つ目の引数 <code>" from Z80 Perl!\n"</code> です。</p>
+  </section>
+  <section class="slide parser-example parser-memory" data-scene="table-position" hidden>
+    <h1>構文解析表も Z80 のメモリに置く</h1>
+    <p class="remark">コンマを受け取った構文解析器は、<code>yytable</code> を見て、<code>print</code> の二つ目の引数を読み始めました。<code>yytable</code> は、Bison が Z80Perl の文法から作る構文解析表の一部です。<code>foreach</code> や文末の <code>if</code> の読み方も、この構文解析表に入っています。</p>
+    <p class="remark">当時はまだメモリバンクを使っていなかったので、構文解析表も、Perl のソースも、そこから作る OP ツリーも、同じ 64 KiB に収めていました。</p>
+    <figure class="memory-drawing" id="table-position-diagram"></figure>
+    <p class="remark">読める文法を変えずに、構文解析表をもう少し小さくできないか。そこで、Bison が作った表の中身を調べました。</p>
+  </section>
+  <section class="slide parser-example parser-memory compact-sharing" data-scene="shared-values" hidden>
+    <h1>なぜ構文解析表に同じ値が出てくるのか</h1>
+    <p class="remark">Perl には、<code>print</code> や <code>warn</code> のように、コンマで区切って複数の引数を渡せる組み込み関数がいくつもあります。</p>
+    <pre class="source-comma"><code>print 'Hello', " from Z80 Perl!\n";
+warn  'Hello', " from Z80 Perl!\n";</code></pre>
+    <p class="remark">構文解析器が <code>yytable</code> のどこを調べるかは、文をどこまで読んだかと、そこで受け取った記号で決まります。</p>
+    <figure class="comma-drawing" id="shared-values-diagram"></figure>
+    <p class="remark"><code>'Hello'</code> に続くコンマを読んだので、構文解析器は右にある <code>" from Z80 Perl!\n"</code> を二つ目の引数として読みます。元の表では、この「コンマの右側の式を読む」という解析状態が、図のように別々の位置に記録されています。</p>
+  </section>
+  <section class="slide parser-example parser-memory" data-scene="table-storage" hidden>
+    <h1>構文解析表の重複を利用してメモリを節約する</h1>
+    <p class="remark">ほかの構文を解析する箇所にも重複があります。そこで、Z80Perl のビルド時には <code>yytable</code> 全体を一定の長さに区切って比べます。同じ内容が何か所にもあれば、圧縮後はそれぞれの位置に同じ参照先を記録します。構文解析器はそこから値を読み出します。</p>
+    <figure class="sharing-drawing" id="table-storage-diagram"></figure>
+    <p class="remark">圧縮した表を読むとき、Z80 はまず参照先を調べるので、メモリを読む回数は増えます。その代わり、配列ごとにいちばん小さくなる保存方法を選ぶことで、同じ文法を扱うのに必要なメモリを減らせました。</p>
+    <figure class="table-sizes"><figcaption>構文解析表全体の大きさ</figcaption><div><span>従来の形式なら <b>7 KiB</b></span><span aria-hidden="true">→</span><span>圧縮後は <b>約 4 KiB</b></span></div></figure>
   </section>
   <section class="slide" data-scene="source" hidden>
     <h1>次に映すスライドは、Z80 上の Perl が決めています</h1>
     <pre id="running-source" aria-label="deck.pl"></pre>
     <p class="remark"><code>deck.pl</code> が <samp id="deck-output" aria-label="deck.pl の標準出力"></samp> と出力したので、ブラウザがこのスライドを映しました。</p>
+  </section>
+  <section class="slide projection-io" data-scene="key-input" hidden>
+    <h1>右矢印を押すと、なぜ次のスライドが出るのか</h1>
+    <p class="remark">右矢印を押すと、ブラウザは <code>&gt;</code> という文字を Perl Computer の標準入力に渡します。Z80 上でその1文字を待っているのが、さっき見た <code>projection.pl</code> の <code>read</code> です。</p>
+    <pre><code>while (!read(STDIN, $key, 1)) {}
+if ($key eq '&gt;' &amp;&amp; $page &lt; $last) { ++$page; }</code></pre>
+    <p class="remark"><code>read</code> の中で、Z80 は <code>IN</code> 命令で入力用の I/O ポートを調べます。文字が届いていれば別のポートから1バイト読み取り、その文字が <code>$key</code> に入ります。</p>
+    <p class="remark"><code>&gt;</code> を受け取ったとき、次のページがあれば <code>$page</code> に 1 を足します。初めて映すページなら、<code>print</code> でその本文の HTML もブラウザに送ります。</p>
+  </section>
+  <section class="slide projection-io" data-scene="talk-timer" hidden>
+    <h1>キーを押さなくても、時計が進むのはなぜか</h1>
+    <p class="remark">同じ標準入力に、ブラウザは毎秒 <code>T</code> を送っています。<code>projection.pl</code> が <code>T</code> を読むと、今のページを映したままタイマーを更新します。</p>
+    <figure class="clock-listing">
+      <figcaption>表紙を映すときに、開始時刻を覚えておく</figcaption>
+      <pre><code>$started = time unless defined $started;</code></pre>
+    </figure>
+    <figure class="clock-listing">
+      <figcaption>時計を更新するたびに、経過した秒数を求める</figcaption>
+      <pre><code>if ($key eq 'T') {
+    show_clock(time() - $started);
+    next;
+}</code></pre>
+    </figure>
+    <p class="remark"><code>time</code> を実行すると、Z80 は <code>OUT</code> 命令で時計装置に現在時刻を記録させ、<code>IN</code> 命令でその値を1バイトずつ読み取ります。<code>show_clock</code> は経過時間を分と秒に直し、<code>print</code> で画面下に表示する文字列を送ります。</p>
   </section>
   <section class="slide" data-scene="hello" hidden>
     <h1>今度は <code>print</code> でご挨拶</h1>

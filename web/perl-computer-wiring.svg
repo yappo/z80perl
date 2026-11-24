@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -32 930 267" role="img" aria-labelledby="wiring-title wiring-desc" fill="#f3f4f7" font-family="'Helvetica Neue','Hiragino Sans','Yu Gothic',sans-serif">
+  <title id="wiring-title">ブラウザの JavaScript で動く Perl Computer</title>
+  <desc id="wiring-desc">図の外枠は、ブラウザで JavaScript として動く Perl Computer 全体です。左は TypeScript で書いた Z80 CPU、中央は CPU のピンと装置をつなぐ処理、右は仮想のメモリと周辺装置です。メモリの読み出しでは1バイトが CPU に戻り、標準出力用のポートに届いたバイトは stdout 配列に加わります。</desc>
+  <path d="M4 -16H-10V230H910V-16H480" fill="none" stroke="#83909e" stroke-width="2"/>
+  <text x="11" y="-8" font-size="22" fill="#dae0e7">ブラウザの JavaScript で動く Perl Computer</text>
+  <rect x="657" y="29" width="242" height="193" rx="3" fill="none" stroke="#838d98" stroke-dasharray="5 4" stroke-width="1.5"/>
+  <g stroke="#838d98" stroke-width="2" fill="#20252c">
+    <rect x="3" y="35" width="136" height="183"/>
+    <rect x="235" y="35" width="296" height="78"/>
+    <rect x="235" y="128" width="296" height="90"/>
+    <rect x="667" y="35" width="225" height="78"/>
+    <rect x="667" y="119" width="225" height="42"/>
+    <rect x="667" y="167" width="225" height="51" stroke="#ea5520"/>
+  </g>
+  <g text-anchor="middle" font-size="22">
+    <text x="383" y="24" font-size="22" font-weight="700">CPU と装置をつなぐ配線</text>
+    <text x="780" y="23" font-size="20" font-weight="700">仮想のメモリと周辺装置</text>
+    <text x="71" y="121" font-size="26" font-weight="700">Z80 CPU</text>
+    <text x="71" y="150" font-size="18" fill="#b2bbc6">TypeScript</text>
+    <text x="383" y="67">MREQ・RD と番地を読む</text>
+    <text x="383" y="98">1バイトを CPU に返す</text>
+    <text x="383" y="157">IORQ・WR を読む</text>
+    <text x="383" y="194">下位8ビットでポートを選ぶ</text>
+    <text x="780" y="66" font-size="24" font-weight="700">メモリ</text>
+    <text x="780" y="97" font-size="19" fill="#b2bbc6">ROM・RAM のバイト列</text>
+    <text x="780" y="148">仮想ディスク</text>
+    <text x="780" y="188" font-size="20" font-weight="700">標準出力ポート</text>
+    <text x="780" y="210" font-size="17">stdout 配列に1バイト追加</text>
+  </g>
+  <g fill="none" stroke-width="2.5" stroke="#b2bbc6">
+    <path d="M139 61H231 M222 56L231 61L222 66"/>
+    <path d="M234 103H143 M152 98L143 103L152 108"/>
+    <path d="M532 61H663 M654 56L663 61L654 66"/>
+    <path d="M666 96H535 M544 91L535 96L544 101"/>
+    <path d="M532 176H548V144H663 M654 139L663 144L654 149"/>
+    <path d="M140 178H231 M222 173L231 178L222 183 M532 176H548V199H663 M654 194L663 199L654 204" stroke="#ea5520" stroke-width="3.5"/>
+  </g>
+  <g text-anchor="middle" font-size="18">
+    <text x="186" y="52">出力</text>
+    <text x="186" y="95">入力</text>
+    <text x="186" y="166">出力</text>
+    <text x="186" y="205" fill="#ea5520">0x68 (h)</text>
+    <text x="603" y="135" font-family="Menlo,monospace">0xA4</text>
+    <text x="603" y="190" fill="#ea5520" font-family="Menlo,monospace">0xF0</text>
+  </g>
+</svg>

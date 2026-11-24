@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 182" role="img" aria-labelledby="worker-title worker-desc" fill="#f3f4f7" font-family="'Helvetica Neue','Hiragino Sans','Yu Gothic',sans-serif">
+  <title id="worker-title">ブラウザの画面と Web Worker の間を行き来するデータ</title>
+  <desc id="worker-desc">画面を受け持つメインスレッドから、Perl Computer 全体が動く Web Worker にファイル名とソースを渡します。Worker から画面に返すのは、標準出力と実行状態です。</desc>
+  <g fill="#20252c" stroke="#838d98" stroke-width="2.5">
+    <rect x="4" y="21" width="257" height="142"/>
+    <rect x="607" y="21" width="289" height="142"/>
+  </g>
+  <g fill="none" stroke="#ea5520" stroke-width="3.5">
+    <path d="M263 61H602 M592 54L602 61L592 68"/>
+    <path d="M605 126H266 M276 119L266 126L276 133"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="132" y="60" font-size="29" font-weight="700">ブラウザの画面</text>
+    <text x="132" y="98" font-size="23">メインスレッド</text>
+    <text x="132" y="136" font-size="22" fill="#b2bbc6">入力・操作・表示</text>
+    <text x="434" y="47" font-size="23">ファイル名とソース</text>
+    <text x="434" y="111" font-size="23">標準出力と実行状態</text>
+    <text x="752" y="60" font-size="30" font-weight="700">Web Worker</text>
+    <text x="752" y="100" font-size="26">Perl Computer</text>
+    <text x="752" y="136" font-size="21" fill="#b2bbc6">Z80・メモリ・周辺装置</text>
+  </g>
+</svg>
