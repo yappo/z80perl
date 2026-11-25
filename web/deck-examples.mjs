@@ -3,6 +3,7 @@ import hello from './deck-examples/hello.pl';
 import talk from './deck-examples/talk.pl';
 import greet from './deck-examples/greet.pl';
 import {opName} from './op-name.mjs';
+import {opTreeRows} from './op-tree.mjs';
 
 const programs = {hello: hello.trimEnd(), talk: talk.trimEnd(), greet: greet.trimEnd()};
 const examples = {hello:'hello', optree:'hello', runops:'hello', speaker:'talk', method:'talk',
@@ -55,14 +56,19 @@ export function mountExamples(redraw) {
   function renderStops(run) {
     if (trace === 'tree') {
       const parent = run.ops?.find(op => opName(op) === 'PRINT');
-      const child = parent && run.ops.find(op => op.id === parent.child);
-      if (child) {
+      if (parent) {
         const tree = document.getElementById('op-tree');
-        tree?.replaceChildren(...[parent, child].map(op => {
+        const lines = [];
+        for (const {o:op, depth} of opTreeRows(run.ops, parent.id)) {
+          if (lines.length && depth === 0) break;
           const code = document.createElement('code');
-          code.textContent = opName(op);
-          return code;
-        }));
+          const name = opName(op);
+          const branch = depth ? '   '.repeat(depth - 1) + (op.sibling ? '├─ ' : '└─ ') : '';
+          const value = name === 'CONST' && op.preview != null ? '   ' + op.preview : '';
+          code.textContent = branch + name + value;
+          lines.push(code);
+        }
+        tree?.replaceChildren(...lines);
       }
       selected = run.compiled;
       return;

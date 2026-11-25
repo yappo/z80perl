@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 845 185" role="img" aria-label="lib ディレクトリの inode に記録された最初の項目は utf8.pm。同じ lib にある次の項目を一つずつたどり、strict.pm、App、Class の順に名前を読む。Class で一致する。">
+      <g class="open-strip"><rect x="5" y="3" width="148" height="54"/><rect x="5" y="116" width="148" height="61"/><rect x="225" y="116" width="162" height="61"/><rect x="459" y="116" width="148" height="61"/><rect x="679" y="116" width="156" height="61"/></g>
+      <g class="note"><text x="18" y="25">ディレクトリ</text><text x="18" y="138">通常ファイル</text><text x="239" y="138">通常ファイル</text><text x="472" y="138">ディレクトリ</text><text x="692" y="138">ディレクトリ</text></g>
+      <g class="mono"><text x="18" y="49">lib/</text><text x="18" y="167">utf8.pm</text><text x="239" y="167">strict.pm</text><text x="472" y="167">App/</text><text class="highlight" x="692" y="167">Class/</text></g>
+      <g class="wire"><path d="M68 57V105m-6-8 6 8 6-8 M155 148h62m-8-6 8 6-8 6 M389 148h62m-8-6 8 6-8 6 M609 148h62m-8-6 8 6-8 6"/></g>
+      <g class="note"><text x="82" y="91">ディレクトリ内の最初の項目</text><text x="186" y="137" text-anchor="middle">次</text><text x="420" y="137" text-anchor="middle">次</text><text x="640" y="137" text-anchor="middle">次</text></g>
+    </svg>

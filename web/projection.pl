@@ -7,7 +7,7 @@ my %example = (
     speaker => 'talk', method => 'talk',
     greet => 'greet', call => 'greet', lexical => 'greet', return => 'greet',
 );
-my %prepare = (source => 'hello', accessor => 'talk', method => 'greet');
+my %prepare = (source => 'hello', accessor => 'talk', 'section-calls' => 'greet');
 my %trace = (
     optree => 'tree', runops => 'CONST,PRINT', call => 'ENTERSUB,ENTER',
     lexical => 'DECLARE,PADSV', return => 'RETURN,PRINT',
@@ -21,7 +21,7 @@ my $last = $#slides;
 sub slide_html {
     my $name = shift;
     if ($name eq 'source') {
-        return '<section class="slide" data-scene="source"><h1>この発表には Z80Perl を使っています</h1><pre id="running-source"></pre><p class="remark">矢印キーを押すと、この Perl が次に映すスライドを決めます。見出しと本文も、Z80 からブラウザに送っています。</p><p class="remark">画面下の発表タイマーも Z80Perl で動いています。表紙を映したときの時刻を覚えておいて、今の時刻との差を毎秒、分と秒に直して表示しています。</p><p class="clock-example">いまの経過時間 <samp id="inline-talk-time"></samp></p></section>';
+        return '<section class="slide talk-content" data-scene="source"><h1>このスライドも Z80Perl で動いています</h1><p class="remark">この発表では最初からずっと、右矢印を押すたびに Z80 上の Perl コードが次のスライドを選んでいます。このコードは、いま映っている見出しや本文も HTML としてブラウザに送っています。</p><p class="remark">画面下のタイマーも Z80Perl で動いています。表紙を映してからどれだけ時間がたったかを毎秒計算して、分と秒で表示しています。</p><p class="clock-example">いまの経過時間 <samp id="inline-talk-time"></samp></p></section>';
     }
     open(my $in, '<', "$name.html") or die $!;
     local $/;
@@ -53,9 +53,11 @@ sub show_clock {
 
 my $preload;
 read(STDIN, $preload, 1);
+my $revealed = 0;
 foreach my $name (@slides) {
     my $index = scalar @view;
-    push @view, join("\t", $index, $last, $name, $example{$name}, $prepare{$name}, $trace{$name});
+    $revealed = 1 if $name eq 'source';
+    push @view, join("\t", $index, $last, $name, $example{$name}, $prepare{$name}, $trace{$name}, $revealed);
     $body{$name} = slide_html($name) if $preload eq '*';
 }
 print "ready\n";
@@ -86,6 +88,22 @@ while (1) {
             next;
         }
         # end timer
+        if ($key eq 'J') {
+            read(STDIN, my $target, 2);
+            my $index = unpack('v', $target);
+            $page = $index if $index <= $last;
+            last;
+        }
+        if ($key eq '!' && $name eq 'closing') {
+            read(STDIN, my $length, 2);
+            read(STDIN, my $tag, 16);
+            read(STDIN, my $code, unpack('v', $length));
+            print "closing\t$tag\n";
+            eval $code;
+            die $@ if length $@;
+            print "\n$tag\n";
+            next;
+        }
         if ($key eq '>' && $page < $last) { ++$page; }
         if ($key eq '<' && $page > 0)     { --$page; }
         last if $key eq '>' || $key eq '<';

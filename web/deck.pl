@@ -6,11 +6,12 @@ sub pages {
 
 pages(qw(title origin runtime));
 pages(qw(section-machine machine bus wiring worker));
-pages(qw(section-vm vm cpu-bug cpu-fix hello-asm hello-record));
+pages(qw(section-vm vm hello-asm hello-record hello-print-bytes));
 pages(qw(section-compiler compiler parser-table table-size lookup-address));
 pages(qw(table-position shared-values table-storage));
-pages(qw(source key-input talk-timer));
+pages(qw(section-demos source key-input talk-timer));
+pages(qw(stdin-route stdin-read stdin-count stdin-poll));
 pages(qw(hello optree runops));
-pages(qw(accessor speaker method));
-pages(qw(greet call lexical return));
-pages(qw(why design experience verify closing));
+pages(qw(section-calls greet call lexical return));
+pages(qw(section-modules accessor speaker zpfs-overview module-load module-disk));
+pages(qw(section-design why design experience cpu-bug cpu-fix verify closing));

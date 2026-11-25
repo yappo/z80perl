@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 845 115" role="img" aria-label="呼び出しフレームから読み出した、呼び出し元の print 文の OP ID を Z80 の LDIR で X32_NEXT に書き戻す。">
+    <g class="note"><text x="8" y="19">VM の呼び出しフレーム</text><text x="485" y="19">次に実行する OP の ID（X32_NEXT）</text></g>
+    <g class="open-strip"><rect x="5" y="29" width="316" height="45"/><rect x="482" y="29" width="353" height="45"/></g>
+    <g class="mono"><text x="19" y="59">print 文に対応する OP の ID</text><text x="497" y="59" class="highlight">print 文に対応する OP の ID</text></g>
+    <g class="wire"><path d="M332 58H467m-9-6 9 6-9 6"/></g>
+    <text class="note" x="399" y="49" text-anchor="middle">LDIR</text><text class="note" x="8" y="104">読み出した ID は X32_CALL_CACHE+0 にある</text>
+  </svg>

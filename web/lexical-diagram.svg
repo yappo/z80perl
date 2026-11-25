@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 845 101" role="img" aria-label="shift で取り出した引数 YAPC が DECLARE で greet の PAD の $name に代入される。return の式では PADSV が同じ $name の値を読む。">
+    <g class="note"><text x="8" y="21">shift で取り出した引数</text><text x="347" y="21">greet の PAD</text><text x="680" y="21">return の式</text></g>
+    <g class="open-strip"><rect x="340" y="37" width="148" height="48"/></g>
+    <g class="mono"><text x="8" y="71">"YAPC"</text><text x="365" y="69" class="highlight">$name</text><text x="680" y="71">$name</text></g>
+    <g class="wire"><path d="M116 66H327m-9-6 9 6-9 6 M501 66H658m-9-6 9 6-9 6"/></g>
+    <g class="note" text-anchor="middle"><text x="221" y="55">DECLARE で代入</text><text x="578" y="55">PADSV で読む</text></g>
+  </svg>

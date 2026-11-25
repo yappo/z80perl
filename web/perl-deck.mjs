@@ -9,6 +9,7 @@ const byId = id => document.getElementById(id);
 const screen = document.querySelector('.screen');
 const back = byId('back');
 const next = byId('next');
+const pagePicker = byId('page-number');
 const editor = byId('editor');
 const consoleDialog = byId('live-demo');
 const consoleRoot = byId('demo-host').attachShadow({mode:'open'});
@@ -20,7 +21,9 @@ let source = controller;
 let worker;
 let waiting = true;
 let page = -1;
-let reveal = Infinity;
+let lastPage = -1, revealPage = Infinity, revealed = false, halted = false, directInput = false;
+let pendingHash, replaceHash;
+let closingDraft = "die 'hello!'", closingResult = '';
 let result;
 let controllerTree, controllerFocus;
 let closeConsole;
@@ -51,10 +54,10 @@ window.addEventListener('scroll',positionClockArrow,{passive:true});
 window.addEventListener('resize',positionClockArrow);
 
 function redraw() {
-  const program = page >= reveal ? 'projection.pl' : '';
+  const program = revealed ? 'projection.pl' : '';
   const vm = examples.monitor() ?? {program,tree:controllerTree,focus:controllerFocus,
-    state:result?.waitingForKey ? '入力待ち' : result?.phase >= 3 ? '実行中' : '解析中'};
-  displayMonitor(vm,program);
+    state:halted ? 'HALT' : result?.waitingForKey ? '入力待ち' : result?.phase >= 3 ? '実行中' : '解析中'};
+  displayMonitor(vm,halted ? program + ' · HALT' : program);
 }
 
 function queueCpu(cpu, nextPaced) {
@@ -82,7 +85,7 @@ function parseSlide(html, name) {
   if (template.content.childElementCount !== 1 || root?.localName !== 'section' || root.dataset.scene !== name) {
     throw Error('スライドの HTML を読み込めませんでした。');
   }
-  const tags = new Set('section h1 p i b br span small code pre samp figure figcaption div strong table thead tbody tr th td'.split(' '));
+  const tags = new Set('section h1 h2 p i b br span small code pre samp figure figcaption div strong table thead tbody tr th td dl dt dd'.split(' '));
   const attributes = new Set('class id scope data-scene data-source data-lines data-focus aria-label aria-live aria-hidden'.split(' '));
   for (const node of [root, ...root.querySelectorAll('*')]) {
     if (!tags.has(node.localName) || [...node.attributes].some(attr => !attributes.has(attr.name))) {
@@ -94,20 +97,28 @@ function parseSlide(html, name) {
 
 function draw(line) {
   const fields = line.replace(/\r?\n$/, '').split('\t');
-  if (fields.length !== 7) throw Error('projection.pl の出力をスライドとして読み込めませんでした。');
-  const [index, last, name, example, prepare, trace, html] = fields;
+  if (![7,8].includes(fields.length)) throw Error('projection.pl の出力をスライドとして読み込めませんでした。');
+  const [index, last, name, example, prepare, trace] = fields;
+  const html = fields.at(-1);
   if (!/^\d+$/.test(index) || !/^\d+$/.test(last) || Number(index) > Number(last) || !/^[\w-]+$/.test(name)) {
     throw Error('スライドの番号か名前が正しくありません。');
   }
   page = Number(index);
-  byId('page-number').textContent = (page + 1) + ' / ' + (Number(last) + 1);
+  lastPage = Number(last);
+  if (pagePicker.options.length !== lastPage + 1) {
+    pagePicker.replaceChildren(...Array.from({length:lastPage + 1}, (_,i) => new Option((i+1)+' / '+(lastPage+1),String(i))));
+  }
+  pagePicker.value = String(page);
+  directInput = fields.length === 8;
+  if (name === 'source') revealPage = Math.min(revealPage,page);
+  revealed = directInput ? fields[6] === '1' : page >= revealPage;
   if (html) cache.set(name,parseSlide(html,name));
+  if (followPendingLink()) return;
   const slide = cache.get(name)?.cloneNode(true);
   if (!slide) throw Error('スライドの本文が届いていません。');
   screen.replaceChildren(slide);
   populateDiagrams(slide);
   if (name === 'source') {
-    reveal = Math.min(reveal,page);
     const listing = byId('running-source');
     if (listing) {
       listing.setAttribute('aria-label','projection.pl');
@@ -121,12 +132,79 @@ function draw(line) {
   if (closing) {
     closing.setAttribute('aria-label','projection.pl');
     closing.textContent = source.split('\n').find(line => line.trimStart().startsWith('print $view['))?.trim() ?? inputExcerpt();
+    if (directInput) mountClosing();
   }
   examples.show(name,{example,prepare,trace:trace === 'tree' ? trace : trace ? trace.split(',') : null});
-  back.disabled = page === 0;
-  next.disabled = page === Number(last);
-  waiting = false;
+  setWaiting(false);
+  if (directInput) syncHash();
   redraw();
+}
+
+function syncHash() {
+  const hash = '#' + (page + 1);
+  if (location.hash !== hash) {
+    if (replaceHash) history.replaceState(null,'',hash);
+    else history.pushState(null,'',hash);
+  }
+  replaceHash = false;
+}
+
+// A newer history entry can arrive while the Z80 is still reading a page.
+function followPendingLink() {
+  if (!directInput || pendingHash == null) return false;
+  const number = /^#\d+$/.test(pendingHash) ? Number(pendingHash.slice(1)) : 1;
+  const target = number >= 1 && number <= lastPage + 1 ? number - 1 : 0;
+  pendingHash = null;
+  replaceHash = true;
+  if (target === page) return false;
+  setWaiting(true);
+  worker.postMessage({type:'jump',page:target});
+  return true;
+}
+
+function followLocation() {
+  pendingHash = location.hash;
+  if (halted) { start(); return; }
+  if (!waiting && directInput && !followPendingLink()) syncHash();
+}
+window.addEventListener('hashchange',followLocation);
+
+function setWaiting(value) {
+  waiting = value;
+  pagePicker.disabled = value || !directInput;
+  back.disabled = value || page <= 0;
+  next.disabled = value || page >= lastPage;
+}
+
+function mountClosing() {
+  const host = byId('closing-demo');
+  if (!host) return;
+  const label = document.createElement('label');
+  label.className = 'demo-editor';
+  label.append('編集できる Perl コード');
+  const input = document.createElement('textarea');
+  input.rows = 1;
+  input.spellcheck = false;
+  input.autocapitalize = 'off';
+  input.value = closingDraft;
+  input.oninput = () => { closingDraft = input.value; };
+  label.append(input);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = '実行';
+  button.onclick = () => {
+    if (waiting || halted) return;
+    if (new TextEncoder().encode(input.value).length > 65535) {
+      byId('closing-output').textContent = '実行できるコードは 65,535 バイトまでです。';
+      return;
+    }
+    setWaiting(true);
+    input.readOnly = button.disabled = true;
+    button.textContent = '実行中…';
+    worker.postMessage({type:'closing',code:input.value});
+  };
+  host.querySelector('.closing-controls').replaceChildren(label,button);
+  byId('closing-output').textContent = closingResult;
 }
 
 function inputExcerpt() {
@@ -138,13 +216,12 @@ function inputExcerpt() {
 
 function fail(error) {
   worker?.terminate();
-  waiting = true;
-  back.disabled = next.disabled = true;
+  setWaiting(true);
   byId('problem').textContent = String(error?.message ?? error);
   byId('problem').hidden = false;
 }
 
-async function start() {
+async function start(hash = location.hash) {
   worker?.terminate();
   cancelAnimationFrame(paintFrame);
   paintFrame = pendingCpu = null;
@@ -164,6 +241,26 @@ async function start() {
         if (sample) sample.textContent = data.text;
       }
       if (data.type === 'cpu') queueCpu(data.cpu, data.paced);
+      if (data.type === 'closing-output') byId('closing-output').textContent = data.text;
+      if (data.type === 'halt' || data.type === 'closing-result') {
+        halted = data.type === 'halt';
+        closingResult = data.text;
+        if (halted) {
+          cancelAnimationFrame(paintFrame);
+          paintFrame = pendingCpu = null;
+          cpuMonitor.live(data.cpu);
+          closingResult += (closingResult && !closingResult.endsWith('\n') ? '\n' : '') + 'Z80 HALT（終了コード ' + data.exitCode + '）';
+        }
+        setWaiting(halted);
+        const controls = byId('closing-demo');
+        controls.querySelector('textarea').readOnly = halted;
+        const button = controls.querySelector('button');
+        button.disabled = halted;
+        button.textContent = halted ? '実行終了' : '実行';
+        byId('closing-output').textContent = closingResult;
+        redraw();
+        if (pendingHash != null) followLocation();
+      }
       if (data.type === 'cpu-history') cpuMonitor.history(data.history);
       if (data.type === 'snapshot') {
         result = data.result;
@@ -176,12 +273,19 @@ async function start() {
       }
     } catch (error) { fail(error); }
   };
-  waiting = true;
   page = -1;
-  byId('page-number').textContent = '';
+  pendingHash = hash;
+  replaceHash = true;
+  lastPage = -1;
+  setWaiting(true);
+  pagePicker.replaceChildren();
   for (const display of clocks) display.textContent = '';
   clockArrow.setAttribute('hidden','');
-  reveal = Infinity;
+  revealed = halted = false;
+  revealPage = Infinity;
+  directInput = false;
+  closingDraft = "die 'hello!'";
+  closingResult = '';
   result = null;
   controllerTree = controllerFocus = null;
   cache.clear();
@@ -206,13 +310,18 @@ async function start() {
 
 function press(key) {
   if (waiting || (key === '<' ? back.disabled : next.disabled)) return;
-  waiting = true;
-  back.disabled = next.disabled = true;
+  setWaiting(true);
   worker.postMessage({type:'key',key});
 }
 
 back.onclick = () => press('<');
 next.onclick = () => press('>');
+pagePicker.onchange = () => {
+  const target = Number(pagePicker.value);
+  if (waiting || target === page) return;
+  setWaiting(true);
+  worker.postMessage({type:'jump',page:target});
+};
 const projection = document.querySelector('.live-deck');
 const sizeButtons = byId('monitor-size').querySelectorAll('button');
 for (const button of sizeButtons) {
@@ -222,7 +331,7 @@ for (const button of sizeButtons) {
   };
 }
 document.addEventListener('keydown', event => {
-  if (editor.open || consoleDialog.open || event.target.id === 'cpu-cursor' || event.repeat || event.isComposing ||
+  if (editor.open || consoleDialog.open || event.target.closest('textarea, input, select') || event.repeat || event.isComposing ||
       event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
   if (event.key === ' ' && event.target.closest('button, a, summary')) return;
   if (['ArrowRight','PageDown',' ','ArrowLeft','PageUp'].includes(event.key)) {
@@ -237,7 +346,7 @@ byId('edit').onclick = () => {
   editor.showModal();
 };
 editor.addEventListener('close', () => {
-  if (editor.returnValue === 'run') { source = byId('source').value; start(); }
+  if (editor.returnValue === 'run') { source = byId('source').value; start(''); }
 });
 byId('open-demo').onclick = () => {
   closeConsole = mountStage(consoleRoot,{onReturn:() => consoleDialog.close()});

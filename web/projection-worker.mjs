@@ -2,6 +2,7 @@ import {ExecutionSession} from './session.mjs';
 import {observeBank} from '../tools/shared/bank-observation.mjs';
 import {treeSampler} from './deck-tree-sampler.mjs';
 import {instructionTrace} from './deck-cpu-trace.mjs';
+import {sampleCpuBus} from './deck-bus.mjs';
 
 // One worker owns one machine for the lifetime of the projection.
 let session;
@@ -14,11 +15,13 @@ const decoder = new TextDecoder();
 let monitorRanges;
 let sampleTree;
 let instructions, frameClock = false, waitingForKey = false;
+let closing, stopped = false;
+let scene;
 const workTurns = new MessageChannel();
 let workQueued = false;
 workTurns.port1.onmessage = () => {
   workQueued = false;
-  if (timer === undefined && (awaitingSlide || clockRequests)) tick();
+  if (!stopped && timer === undefined && (awaitingSlide || clockRequests || closing)) tick();
 };
 
 function monitorBlock(op) {
@@ -43,6 +46,20 @@ function sendLines(output) {
   while ((end = output.indexOf(10, scanFrom)) >= 0) {
     const line = decoder.decode(Uint8Array.from(output.splice(0, end + 1)));
     scanFrom = 0;
+    if (closing?.started) {
+      if (line === closing.tag + '\n') {
+        // The guest adds one newline before its completion marker, including
+        // when the editor printed nothing or left its last line unterminated.
+        postMessage({type:'closing-result', text:closing.text.slice(0,-1) + closingStderr()});
+        closing = null;
+        if (clockEnabled && hasClock) scheduleClock();
+      } else closing.text += line;
+      continue;
+    }
+    if (closing && line === 'closing\t' + closing.tag + '\n') {
+      closing.started = true;
+      continue;
+    }
     if (line === 'ready\n') continue;
     if (line.startsWith('clock\t')) {
       hasClock = true;
@@ -50,6 +67,7 @@ function sendLines(output) {
       postMessage({type:'clock', text:line.slice(6,-1)});
       continue;
     }
+    scene = line.split('\t',3)[2];
     postMessage({type:'slide', line});
     awaitingSlide = false;
     if (clockEnabled && hasClock && !clockWake) scheduleClock();
@@ -59,15 +77,23 @@ function sendLines(output) {
 }
 
 function fail(error) {
+  stopped = true;
   clearTimeout(timer);
   timer = null;
   clearTimeout(clockWake);
   postMessage({type:'error', message:String(error?.message ?? error)});
 }
 
-function sendInput(key) {
+function closingStderr() {
+  return decoder.decode(Uint8Array.from(session.machine.stderr.slice(closing.stderrOffset)));
+}
+
+function sendInput(bytes) {
   const input = session.stdin;
-  input.bytes = Uint8Array.of(...input.bytes.subarray(input.position),key.charCodeAt(0));
+  const pending = input.bytes.subarray(input.position);
+  input.bytes = new Uint8Array(pending.length + bytes.length);
+  input.bytes.set(pending);
+  input.bytes.set(bytes,pending.length);
   input.position = 0;
   clearTimeout(timer);
   tick();
@@ -80,12 +106,13 @@ function scheduleClock() {
     scheduleClock();
     if (clockRequests < 2) {
       ++clockRequests;
-      sendInput('T');
+      sendInput([84]);
     }
   },1025 - Date.now() % 1000);
 }
 
 function tick(singleInstruction = false) {
+  if (stopped) return;
   try {
     const started = performance.now();
     const machine = session.machine;
@@ -97,10 +124,25 @@ function tick(singleInstruction = false) {
         machine.advanceObserved(session.options.sliceTstates, () => instructions.count >= target);
       } else session.advance();
       sendLines(machine.stdout);
+      if (closing?.started && machine.stderr.at(-1) === 10 && machine.stderr.length !== closing.reported) {
+        closing.reported = machine.stderr.length;
+        postMessage({type:'closing-output',text:closing.text + closingStderr()});
+      }
       if (machine.done || session.status !== 'running') {
+        const state = machine.cpu.getState();
+        if (closing?.started && state.halted) {
+          stopped = true;
+          clearTimeout(timer);
+          clearTimeout(clockWake);
+          const cpu = {...instructions.frame(), halted:state.halted, registers:state.registers, shadowRegisters:state.shadowRegisters,
+            tstates:state.tstates, bus:sampleCpuBus(machine)};
+          const text = closing.text + decoder.decode(Uint8Array.from(machine.stdout)) + closingStderr();
+          postMessage({type:'halt', cpu, exitCode:machine.exitCode, text});
+          return;
+        }
         throw Error(decoder.decode(Uint8Array.from(machine.stderr)) || machine.fault || '上映を終了しました。');
       }
-    } while ((awaitingSlide || clockRequests) && performance.now() - started < 12);
+    } while ((awaitingSlide || clockRequests || closing) && performance.now() - started < 12);
 
     const cpu = instructions.frame();
     if (started - lastSample >= 125) {
@@ -113,9 +155,9 @@ function tick(singleInstruction = false) {
         activeOp:clockOnly ? null : activeOp,tree,waitingForKey:waitingForKey || clockOnly,traceCount:machine.traceCount,phase:machine.phase}});
       lastSample = started;
     }
-    const paced = frameClock && waitingForKey && !awaitingSlide && !clockRequests;
+    const paced = frameClock && waitingForKey && !awaitingSlide && !clockRequests && !closing;
     postMessage({type:'cpu',cpu,paced});
-    if (awaitingSlide || clockRequests) {
+    if (awaitingSlide || clockRequests || closing) {
       timer = undefined;
       if (!workQueued) {
         workQueued = true;
@@ -149,10 +191,28 @@ onmessage = async ({data}) => {
       clockEnabled = !!data.withClock;
       session.start('run');
       tick();
-    } else if (data.type === 'key' && ['<','>'].includes(data.key) && session && !awaitingSlide) {
+    } else if (data.type === 'key' && ['<','>'].includes(data.key) && session && !awaitingSlide && !closing && !stopped) {
       awaitingSlide = true;
       waitingForKey = false;
-      sendInput(data.key);
+      sendInput([data.key.charCodeAt(0)]);
+    } else if (data.type === 'jump' && session && !awaitingSlide && !closing && !stopped &&
+               Number.isInteger(data.page) && data.page >= 0 && data.page <= 65535) {
+      awaitingSlide = true;
+      waitingForKey = false;
+      sendInput(['J'.charCodeAt(0), data.page & 255, data.page >> 8]);
+    } else if (data.type === 'closing' && scene === 'closing' && session && !awaitingSlide && !closing && !stopped) {
+      const code = new TextEncoder().encode(data.code);
+      if (code.length > 65535) throw Error('実行できるコードは 65,535 バイトまでです。');
+      const tag = crypto.randomUUID().replaceAll('-','').slice(0,16);
+      closing = {tag, started:false, text:'', stderrOffset:session.machine.stderr.length};
+      clearTimeout(clockWake);
+      clockWake = null;
+      waitingForKey = false;
+      const packet = new Uint8Array(19 + code.length);
+      packet.set([33, code.length & 255, code.length >> 8]);
+      packet.set(new TextEncoder().encode(tag),3);
+      packet.set(code,19);
+      sendInput(packet);
     } else if (data.type === 'cpu-frame' && session && frameClock && timer === null && !awaitingSlide) {
       tick(true);
     } else if (data.type === 'frame-clock') {

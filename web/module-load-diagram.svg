@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 845 248" role="img" aria-label="実演用ディスクの記録形式。Lite.pm のファイル情報には最初のデータブロック 144 とサイズ 6,801 バイトが記録されている。144 番のブロックの先頭 16 バイトが管理情報で、次のブロック番号 145 を含む。残り 496 バイトが package から始まる本文。145 番に本文の続きがある。">
+      <text class="node-label" x="5" y="24">ファイル情報<tspan class="note">（主な項目）</tspan></text>
+      <g class="open-strip"><rect x="4" y="35" width="832" height="64"/></g>
+      <g class="wire"><path d="M295 35v64 M537 35v64"/></g>
+      <g class="note"><text x="20" y="58">最初のデータブロック</text><text x="312" y="58">ファイルサイズ</text><text x="556" y="58">ファイル名</text></g>
+      <g class="mono"><text x="20" y="87" class="highlight">144</text><text x="312" y="87">6,801 バイト</text><text x="556" y="87">Lite.pm</text></g>
+      <g class="wire"><path d="M29 100v25h37m-8-6 8 6-8 6"/></g>
+      <text class="node-label" x="77" y="133">144 番のデータブロック</text>
+      <g class="open-strip"><rect x="78" y="145" width="758" height="65"/></g>
+      <g class="wire"><path d="M343 145v65"/></g>
+      <g class="note"><text x="93" y="168">管理情報（16 バイト）</text><text x="358" y="168">本文（496 バイト）</text></g>
+      <g class="mono"><text x="93" y="198">次のブロック <tspan class="highlight">145</tspan></text><text x="358" y="198" font-size="21">package Class::Accessor::Lite; …</text></g>
+      <g class="wire"><path d="M298 210v23h30m-8-6 8 6-8 6"/></g>
+      <text class="note" x="339" y="240">145 番のデータブロックに本文の続き</text>
+    </svg>

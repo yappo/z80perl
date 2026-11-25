@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 845 115" role="img" aria-label="VM の呼び出しフレームには呼び出し元の print 文の OP ID を残す。X32_CALL_ENTRY にある greet の先頭 OP の ID を LDIR で X32_NEXT にコピーする。">
+    <g class="note"><text x="8" y="19">VM の呼び出しフレーム</text><text x="485" y="19">次に実行する OP の ID（X32_NEXT）</text></g>
+    <g class="open-strip"><rect x="5" y="29" width="316" height="45"/><rect x="482" y="29" width="353" height="45"/></g>
+    <g class="mono"><text x="19" y="59">print 文に対応する OP の ID</text><text x="497" y="59" class="highlight">greet の先頭 OP の ID</text></g>
+    <g class="wire"><path d="M508 108V79m-6 8 6-8 6 8"/></g>
+    <text x="524" y="104" class="note">X32_CALL_ENTRY からコピー</text>
+  </svg>

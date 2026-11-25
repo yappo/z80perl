@@ -224,8 +224,37 @@ test('the projection runs while waiting for keys and emits each slide body only 
     assert.ok(w.messages.some(m => m.type === 'snapshot' && m.result.activeOp && !m.result.waitingForKey));
     await w.send({type:'key',key:'<'});
     const back = await w.wait(m => m.type === 'slide' && w.messages.indexOf(m) > w.messages.indexOf(second));
-    assert.equal(back.line.slice(0,-1).split('\t')[6],'');
+    assert.equal(back.line.slice(0,-1).split('\t').at(-1),'');
     assert.match(back.line,/^0\t\d+\ttitle\t/);
+  } finally { w.close(); }
+});
+
+test('jump to the closing slide, run edited Perl, then halt the projection CPU on die', async () => {
+  const {gunzipSync} = await import('node:zlib');
+  const w = worker({script:'projection-worker.js'});
+  try {
+    const saved = gunzipSync(fs.readFileSync('build/web/projection-start.gz')).toString();
+    await w.send({type:'start',saved});
+    const first = await w.wait(m => m.type === 'slide');
+    const last = Number(first.line.split('\t')[1]);
+    await w.send({type:'jump',page:last});
+    const slide = await w.wait(m => m.type === 'slide' && m.line.includes('\tclosing\t'));
+    assert.equal(Number(slide.line.split('\t')[0]),last);
+    assert.equal(slide.line.split('\t')[6],'1');
+    await w.send({type:'closing',code:'print "clock\\t甲\\n末尾";'});
+    const edited = await w.wait(m => m.type === 'closing-result');
+    assert.equal(edited.text,'clock\t甲\n末尾');
+    await w.send({type:'closing',code:"die 'hello!'"});
+    const halt = await w.wait(m => m.type === 'halt');
+    assert.match(halt.text,/hello!/);
+    assert.equal(halt.cpu.halted,true);
+    assert.ok(halt.exitCode > 0);
+    const count = w.messages.length;
+    await w.send({type:'frame-clock',visible:false});
+    await w.send({type:'jump',page:0});
+    await w.send({type:'cpu-frame'});
+    await delay(50);
+    assert.equal(w.messages.length,count);
   } finally { w.close(); }
 });
 

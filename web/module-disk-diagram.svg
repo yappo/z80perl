@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 845 222" role="img" aria-label="左は Z80 の実コードからの抜粋、右はブラウザのディスク装置。Z80 が OUT でポート 0xA0 から 0xA3 に読み取り位置を書き、INIR でデータポート 0xA4 から RAM へ転送する。装置は読み出すたびに位置を進める。">
+      <g class="node-label"><text x="5" y="25">Z80 のコード<tspan class="note">（抜粋）</tspan></text><text x="478" y="25">ブラウザの仮想ディスク</text></g>
+      <g class="mono"><text x="5" y="65">LD A,L</text><text x="5" y="92" class="highlight">OUT (0xA0),A</text><text x="5" y="145">LD BC,0x00A4</text><text x="5" y="172" class="highlight">INIR</text><text x="5" y="199">INIR</text></g>
+      <g class="wire"><path d="M245 84h203m-10-7 10 7-10 7 M448 177H245m10-7-10 7 10 7"/></g>
+      <g class="note" text-anchor="middle"><text x="346" y="69">読み取り位置を設定</text><text x="346" y="162">1 バイトずつ読む</text></g>
+      <g class="mono"><text x="478" y="76">0xA0 〜 0xA3</text><text x="478" y="162">0xA4</text></g>
+      <g class="note"><text x="478" y="103">0xA0 に位置の下位 1 バイトを書く</text><text x="478" y="189">指定された位置の 1 バイトを返し、</text><text x="478" y="214">ディスクの読み取り位置を一つ進める</text></g>
+    </svg>

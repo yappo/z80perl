@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -32 930 267" role="img" aria-labelledby="wiring-title wiring-desc" fill="#f3f4f7" font-family="'Helvetica Neue','Hiragino Sans','Yu Gothic',sans-serif">
   <title id="wiring-title">ブラウザの JavaScript で動く Perl Computer</title>
-  <desc id="wiring-desc">図の外枠は、ブラウザで JavaScript として動く Perl Computer 全体です。左は TypeScript で書いた Z80 CPU、中央は CPU のピンと装置をつなぐ処理、右は仮想のメモリと周辺装置です。メモリの読み出しでは1バイトが CPU に戻り、標準出力用のポートに届いたバイトは stdout 配列に加わります。</desc>
+  <desc id="wiring-desc">ブラウザで動く Perl Computer。左の CPU が番地と制御信号を出し、中央の JavaScript が右のメモリや周辺装置にアクセスする。メモリを読むときは指定番地の値を CPU のデータバス入力に設定し、標準出力に書くときは stdout 配列に1バイト追加する。</desc>
   <path d="M4 -16H-10V230H910V-16H480" fill="none" stroke="#83909e" stroke-width="2"/>
   <text x="11" y="-8" font-size="22" fill="#dae0e7">ブラウザの JavaScript で動く Perl Computer</text>
   <rect x="657" y="29" width="242" height="193" rx="3" fill="none" stroke="#838d98" stroke-dasharray="5 4" stroke-width="1.5"/>
@@ -18,7 +18,7 @@
     <text x="71" y="121" font-size="26" font-weight="700">Z80 CPU</text>
     <text x="71" y="150" font-size="18" fill="#b2bbc6">TypeScript</text>
     <text x="383" y="67">MREQ・RD と番地を読む</text>
-    <text x="383" y="98">1バイトを CPU に返す</text>
+    <text x="383" y="98">input.data に設定</text>
     <text x="383" y="157">IORQ・WR を読む</text>
     <text x="383" y="194">下位8ビットでポートを選ぶ</text>
     <text x="780" y="66" font-size="24" font-weight="700">メモリ</text>

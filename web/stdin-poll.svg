@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 170" role="img" aria-labelledby="stdin-poll-title stdin-poll-description">
+  <title id="stdin-poll-title">標準入力をポーリングするループ</title>
+  <desc id="stdin-poll-description">Perl が read を呼ぶと、Z80 はポート 0xE3 で入力の有無を調べます。入力がなければ read は 0 を返し、Perl がもう一度 read を呼びます。入力があれば、Z80 がポート 0xE2 から1バイト読み、Perl はループを抜けます。</desc>
+  <g class="poll-edge">
+  <path d="M220 85H320m-9 -6 9 6-9 6 M483 59V33H122V59m-6 -9 6 9 6-9 M645 85H712m-9 -6 9 6-9 6"/>
+  </g>
+  <text x="300" y="24" text-anchor="middle">入力なし：0 を返して、もう一度 read</text>
+  <text x="679" y="65" text-anchor="middle" class="poll-small">入力あり</text>
+  <rect x="22" y="60" width="198" height="66"/>
+  <text x="121" y="86" text-anchor="middle" class="poll-code">read</text>
+  <text x="121" y="113" text-anchor="middle">標準入力を読む</text>
+  <rect x="322" y="60" width="322" height="66"/>
+  <text x="483" y="86" text-anchor="middle" class="poll-code">IN A,(0xE3)</text>
+  <text x="483" y="113" text-anchor="middle">入力があるか調べる</text>
+  <rect x="714" y="60" width="182" height="66"/>
+  <text x="805" y="86" text-anchor="middle" class="poll-code">IN A,(0xE2)</text>
+  <text x="805" y="113" text-anchor="middle">1バイト読む</text>
+  <path class="poll-edge" d="M805 126V140m-6 -8 6 8 6-8"/>
+  <text x="805" y="164" text-anchor="middle">ループを抜ける</text>
+</svg>
