@@ -17,11 +17,6 @@ const element = id => document.getElementById(id);
 const examples = mountExamples(queueMonitor);
 populateDiagrams(document);
 const scenes = new Map(Array.from(document.querySelectorAll('[data-scene]'), node => [node.dataset.scene, node]));
-// The classic player executes deck.pl, while the default player executes projection.pl.
-const closing = scenes.get('closing');
-closing.querySelector('figcaption').textContent = 'スライドの順番を指定する deck.pl の一行';
-closing.querySelector('#closing-source').setAttribute('aria-label', 'deck.pl');
-closing.querySelector('.remark').textContent = 'Z80 上の deck.pl が出力したスライド名を使って、ブラウザが本文を表示します。';
 element('scene-names').textContent = [...scenes.keys()].join(' ');
 const dialog = element('editor');
 const demo = element('live-demo');
@@ -90,7 +85,6 @@ function restart() {
   element('running-source').textContent = source === initialSource
     ? [source.split('\n\n')[0], source.split('\n').find(line => /^pages\(.*\bsource\b/.test(line))].join('\n\n')
     : source;
-  element('closing-source').textContent = source.trimEnd().split('\n').at(-1);
   element('problem').hidden = true;
   latest = null;
   followLive = true;

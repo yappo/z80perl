@@ -14,4 +14,5 @@ pages(qw(stdin-route stdin-read stdin-count stdin-poll));
 pages(qw(hello optree runops));
 pages(qw(section-calls greet call lexical return));
 pages(qw(section-modules accessor speaker zpfs-overview module-load module-disk));
-pages(qw(section-design why design experience cpu-bug cpu-fix verify closing));
+pages(qw(section-design why design experience cpu-bug cpu-fix verify));
+pages(qw(section-ai hobby finish curiosity reserved closing));

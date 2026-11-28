@@ -61,8 +61,8 @@ pre code { font:inherit; }
 .source-line { display:block; }
 .source-line.focus, .slide mark { font-weight:700; color:var(--focus); background:none; }
 pre[data-source]:has(.focus) .source-line:not(.focus) { color:var(--muted); }
-.slide pre[data-source], .module-excerpt pre, #running-source, #closing-source { width:100%; }
-#running-source, #closing-source { font-size:clamp(17px,1.8vw,32px); }
+.slide pre[data-source], .module-excerpt pre, #running-source { width:100%; }
+#running-source { font-size:clamp(17px,1.8vw,32px); }
 .slide:has(pre[data-source]) h1 { font-size:clamp(26px,2.9vw,52px); }
 .slide[data-scene="hello"] pre, .slide[data-scene="optree"] pre { font-size:clamp(24px,3.7vw,68px); }
 .slide:has(pre[data-source="greet"]) pre[data-source] { font-size:clamp(22px,2.45vw,43px); }
@@ -425,6 +425,20 @@ main:has(.slide:is([data-scene="greet"], [data-scene="call"], [data-scene="lexic
 .slide.call-details .asm-row .listing { font-size:clamp(16px,1.72vw,31px); }
 .slide.call-details .asm-row .remark { font-size:clamp(16px,1.64vw,30px); }
 #closing-demo { width:100%; }
+.slide.talk-content[data-scene="closing"] {
+  --heading: clamp(42px,6.40625vw,115px);
+  --body: clamp(24px,3.36vw,60px);
+  gap: clamp(16px,2.344vw,42px);
+}
+.slide[data-scene="closing"] .demo-editor { min-width:0; font-size:clamp(14px,1.563vw,28px); }
+.slide[data-scene="closing"] .demo-editor textarea { font-size:clamp(24px,4.063vw,73px); }
+.slide[data-scene="closing"] .closing-controls button { font-size:clamp(16px,2.188vw,39px); }
+.ai-reflection { word-break:auto-phrase; text-wrap:pretty; }
+.ai-reflection .keep-phrase { display:inline-block; }
+.pad-save { border-collapse:collapse; width:100%; color:var(--ink); font-size:clamp(15px,1.641vw,30px); line-height:1.35; }
+.pad-save th, .pad-save td { padding:.24em .48em .24em 0; text-align:left; border-bottom:1px solid var(--line); }
+.pad-save tbody th { font-weight:500; }
+.pad-save thead th { color:var(--muted); }
 .closing-controls { display:flex; gap:1em; align-items:end; }
 .closing-controls button { white-space:nowrap; }
 #closing-output { display:block; max-height:15svh; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--focus); font:600 clamp(16px,1.6vw,28px)/1.35 var(--mono); }

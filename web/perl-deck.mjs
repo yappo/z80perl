@@ -128,12 +128,7 @@ function draw(line) {
     if (sample) sample.textContent = clock.textContent;
   }
   positionClockArrow();
-  const closing = byId('closing-source');
-  if (closing) {
-    closing.setAttribute('aria-label','projection.pl');
-    closing.textContent = source.split('\n').find(line => line.trimStart().startsWith('print $view['))?.trim() ?? inputExcerpt();
-    if (directInput) mountClosing();
-  }
+  if (name === 'closing' && directInput) mountClosing();
   examples.show(name,{example,prepare,trace:trace === 'tree' ? trace : trace ? trace.split(',') : null});
   setWaiting(false);
   if (directInput) syncHash();

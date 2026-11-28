@@ -23,7 +23,7 @@
   <section class="slide" data-scene="machine" hidden>
     <h1>Perl Computer の構成</h1>
     <figure class="computer-diagram" id="machine-diagram"></figure>
-    <p class="remark">コンパイラは <code>print "hello"</code> から、<code>print</code> と引数 <code>"hello"</code> の関係を表す OP ツリーを作ります。木の中の命令（OP）を実行する VM も、コンパイラも、Z80 のアセンブリで書きました。</p>
+    <p class="remark">パーサーは <code>print "hello"</code> から、<code>print</code> と引数 <code>"hello"</code> の関係を表す OP ツリーを作ります。木の中の命令（OP）を実行する VM も、パーサーも、Z80 のアセンブリで書きました。</p>
     <p class="remark">ピンの信号も1クロックずつ再現します。Z80 が番地をアドレスバスに出し、<code>MREQ</code> と <code>RD</code> を Low にすると、メモリはその番地の値をデータバスに出します。Z80 はそこから1バイト読み取ります。</p>
   </section>
   <section class="slide" data-scene="bus" hidden>
@@ -50,7 +50,7 @@
   <section class="slide" data-scene="vm" hidden>
     <h1>まずは Perl VM を作る</h1>
     <p class="build-path"><span>テスト用の OP ツリー（<code>hello.asm</code>）</span><span aria-hidden="true">→</span><strong>Perl VM</strong></p>
-    <p class="remark">Z80Perl のコンパイラと Perl VM のうち、先に作ったのは Perl VM です。まだコンパイラがないので、<code>print</code> と書いても、それを読んで OP ツリーを作ってくれるものがありません。</p>
+    <p class="remark">Z80Perl のパーサーと Perl VM のうち、先に作ったのは Perl VM です。まだパーサーがないので、<code>print</code> と書いても、それを読んで OP ツリーを作ってくれるものがありません。</p>
     <p class="remark">そこで、<code>Hello from Z80 Perl!</code> と一行表示するための OP ツリーを、Codex がテスト用に <code>hello.asm</code> に直接書きました。</p>
   </section>
   <section class="slide hello-source greeting-flow" data-scene="hello-asm" hidden>
@@ -107,13 +107,13 @@ OUT (PORT_STDOUT),A</code></pre>
     <p class="remark">次は <code>e</code> に進みます。<code>Hello</code> の5バイトを出力したら、次の引数に移ります。</p>
   </section>
   <section class="slide chapter-title-page" data-scene="section-compiler" hidden>
-    <h1>Perl コンパイラの実装</h1>
+    <h1>Perl パーサーの実装</h1>
   </section>
   <section class="slide" data-scene="compiler" hidden>
     <h1>Perl のソースから VM の命令を作る</h1>
     <p class="remark">ここまで動かしてきた <code>hello.asm</code> には、挨拶を出すための <code>OP_CONST</code> と <code>OP_PRINT</code> が最初から書いてありました。次は、Perl で <code>print</code> と書けば、その命令を作れるようにします。</p>
     <pre><code>print 'Hello', " from Z80 Perl!\n";</code></pre>
-    <p class="remark">そこで作ったのが、Perl のソースを Z80 上で読んで OP ツリーを作るコンパイラです。この一行では、二つの文字列をどちらも <code>print</code> の引数として読み取ります。できた OP ツリーを実行するのは、先ほど <code>hello.asm</code> を動かした VM です。</p>
+    <p class="remark">そこで作ったのが、Perl のソースを Z80 上で読んで OP ツリーを作るパーサーです。この一行では、二つの文字列をどちらも <code>print</code> の引数として読み取ります。できた OP ツリーを実行するのは、先ほど <code>hello.asm</code> を動かした VM です。</p>
   </section>
   <section class="slide parser-example" data-scene="parser-table" hidden>
     <h1>どこまでが <code>print</code> の引数なのか</h1>
@@ -125,11 +125,11 @@ OUT (PORT_STDOUT),A</code></pre>
     ├── CONST   "Hello"
     └── CONST   " from Z80 Perl!\n"</code></pre>
     </figure>
-    <p class="remark"><code>'Hello'</code> のあとのコンマで引数が続き、セミコロンで文が終わります。コンパイラは二つの文字列を <code>CONST</code> にして、引数をまとめる <code>LIST</code> の下に並べます。</p>
-    <p class="remark">引数の書き方や文の終わり方は文法規則に書きます。開発時に Bison がこの規則から<strong>構文解析表</strong>を作り、Z80 上のコンパイラがソースを読むときに使います。</p>
+    <p class="remark"><code>'Hello'</code> のあとのコンマで引数が続き、セミコロンで文が終わります。パーサーは二つの文字列を <code>CONST</code> にして、引数をまとめる <code>LIST</code> の下に並べます。</p>
+    <p class="remark">引数の書き方や文の終わり方は文法規則に書きます。開発時に Bison がこの規則から<strong>構文解析表</strong>を作り、Z80 上のパーサーがソースを読むときに使います。</p>
   </section>
   <section class="slide parser-example" data-scene="table-size" hidden>
-    <h1>コンパイラは <code>print 'Hello',</code> をどう読むのか</h1>
+    <h1>パーサーは <code>print 'Hello',</code> をどう読むのか</h1>
     <pre class="source-comma"><code>print 'Hello', " from Z80 Perl!\n";</code></pre>
     <p class="remark"><code>foreach</code> や文末の <code>if</code> にも対応した頃の Z80Perl で、この一行を読んでみます。字句解析器（トークナイザー）は、<code>print</code> の5文字を一つのキーワードとして読み取ります。</p>
     <table>
@@ -277,7 +277,7 @@ if ($key eq '&gt;' &amp;&amp; $page &lt; $last) { ++$page; }</code></pre>
         <samp class="guest-output" aria-label="標準出力" aria-live="polite"></samp>
       </div>
     </figure>
-    <p class="remark">この挨拶を表示するまでに、VM はどんな OP を実行したのでしょうか。まずは、この一行をコンパイルしてできた OP ツリーを見てみます。</p>
+    <p class="remark">この挨拶を表示するまでに、VM はどんな OP を実行したのでしょうか。まずは、パーサーがこの一行から作った OP ツリーを見てみます。</p>
   </section>
   <section class="slide talk-content" data-scene="optree" hidden>
     <h1><code>print</code> の引数は OP ツリーのどこにあるのか</h1>
@@ -288,7 +288,7 @@ if ($key eq '&gt;' &amp;&amp; $page &lt; $last) { ++$page; }</code></pre>
       <figcaption>この一行からできる OP ツリー</figcaption>
       <div id="op-tree" aria-label="print と引数に対応する OP"></div>
     </figure>
-    <p class="remark"><code>PRINT</code> の下に <code>CONST</code> が一つあります。<code>PRINT</code> は文字列を出力する OP です。その引数に書いた <code>"hello, YAPC!\n"</code> は文字列定数なので、コンパイラは <code>CONST</code> を <code>PRINT</code> の子にします。</p>
+    <p class="remark"><code>PRINT</code> の下に <code>CONST</code> が一つあります。<code>PRINT</code> は文字列を出力する OP です。その引数に書いた <code>"hello, YAPC!\n"</code> は文字列定数なので、パーサーは <code>CONST</code> を <code>PRINT</code> の子にします。</p>
   </section>
   <section class="slide talk-content" data-scene="runops" hidden>
     <h1>VM は <code>CONST</code>、<code>PRINT</code> の順に実行する</h1>
@@ -372,7 +372,7 @@ if ($key eq '&gt;' &amp;&amp; $page &lt; $last) { ++$page; }</code></pre>
     <p class="remark">さきほどは <code>greet</code> を呼び出し元と同じファイルに書きました。今度は CPAN から持ってきたモジュールを <code>use</code> してみます。</p>
     <div class="distribution">
       <h2><code>Class::Accessor::Lite</code> <small>0.08</small></h2>
-      <p class="remark">CPAN で配布されている Perl のソースを、Z80 上でコンパイルして動かしました。付属のテストも Z80Perl で全26項目が通りました。</p>
+      <p class="remark">CPAN で配布されている Perl のソースを Z80 上のパーサーで読み、VM で実行しました。付属のテストも Z80Perl で全26項目が通りました。</p>
     </div>
     <figure class="sample">
       <figcaption>次の実演で動かす <code>talk.pl</code> の冒頭</figcaption>
@@ -390,7 +390,7 @@ if ($key eq '&gt;' &amp;&amp; $page &lt; $last) { ++$page; }</code></pre>
         <samp class="guest-output" aria-label="標準出力" aria-live="polite"></samp>
       </div>
     </figure>
-    <p class="remark"><code>use</code> の行は、実演の準備で <code>talk.pl</code> をコンパイルするときに処理しています。スライドを開くと、Z80 上の VM が <code>Talk-&gt;new</code> から実行を再開します。</p>
+    <p class="remark">実演の準備でパーサーが <code>talk.pl</code> を読むときに、<code>use</code> の行も処理します。スライドを開くと、Z80 上の VM が <code>Talk-&gt;new</code> から実行を再開します。</p>
   </section>
   <section class="slide talk-content module-nest" data-scene="zpfs-overview" hidden>
     <h1><code>Lite.pm</code> はディスクのどこにある？</h1>
@@ -413,45 +413,40 @@ if ($key eq '&gt;' &amp;&amp; $page &lt; $last) { ++$page; }</code></pre>
     <p class="remark"><code>INIR</code> は、C で指定したポートから HL が指す RAM へ転送します。B を 0 にすると1回で 256 バイト。2回で1ブロックを読み終え、Z80 は <code>LDIR</code> で管理情報を除いた本文をコピーします。</p>
   </section>
   <section class="slide chapter-title-page" data-scene="section-design" hidden>
-    <h1>Z80Perl の設計と検証</h1>
+    <h1>開発こぼれ話</h1>
   </section>
   <section class="slide talk-content" data-scene="why" hidden>
-    <h1>なぜ今、Z80 で Perl の処理系を作るのか</h1>
-    <figure class="sample">
-      <pre class="listing"><code>print greet("YAPC");</code></pre>
-    </figure>
-    <p class="remark">普段 Perl を書くときは、<code>greet</code> が返した文字列を <code>print</code> に渡せば、挨拶が表示されます。<code>print</code> に戻るために、処理系が何をどこに保存したのかまで考えずに済みます。</p>
-    <p class="remark">同じ一行でも、Z80 の上で動かす処理系を作ると、戻り先をメモリのどこに保存するか、呼び出し元の変数をどう残すかまで、自分で決めることになります。</p>
+    <h1>再帰呼び出しとローカル変数</h1>
+    <p class="remark">Z80Perl にサブルーチンを実装したときのテストです。<code>$depth</code> に <code>5</code> を入れて <code>factorial()</code> を呼び、5 の階乗を求めます。</p>
+    <figure class="sample"><pre class="listing"><code>sub factorial {
+    my $n = $depth;
+    if ($n &lt; 2) {
+        return 1;
+    }
+    $depth--;
+    return $n * factorial();
+}</code></pre></figure>
+    <p class="remark">当時の VM は、<code>factorial()</code> を呼び出すたびに PAD の同じ場所に <code>$n</code> の SV ID を書きます。そこで、元の SV ID を別に保存しておき、呼び出し元に戻ったときに書き戻します。こうして変数を退避するために、VM は 2 KiB のメモリを確保していました。</p>
   </section>
   <section class="slide talk-content" data-scene="design" hidden>
-    <h1>再帰呼び出しでローカル変数をどう残すか</h1>
-    <p class="remark">再帰呼び出しから戻ったとき、<code>my</code> 変数には呼び出す前の値が残っていてほしい。Z80Perl にサブルーチンを実装したときは、その値を残すために二つの方法を検討しました。</p>
-    <dl class="choices">
-      <div>
-        <dt>ローカル変数の領域を丸ごとコピーする案</dt>
-        <dd>呼び出し先で使わない変数の分まで、コピー先のメモリが必要になります。</dd>
-      </div>
-      <div>
-        <dt>当時の VM で実装した方法</dt>
-        <dd>呼び出し先で使う変数だけを退避して、戻るときに元の値を復元します。</dd>
-      </div>
-    </dl>
-    <p class="remark">退避する変数を絞れば、それだけメモリを節約できます。その分、呼び出すたびに、どの変数を退避するか調べる処理が必要になります。</p>
+    <h1>呼び出し先の変数だけを退避する</h1>
+    <p class="remark">当時の VM では、<code>my</code> 変数の値を PAD にある SV ID で参照していました。呼び出すたびに PAD を丸ごとコピーすると、<code>factorial()</code> とは関係のない変数の分までメモリを使います。</p>
+    <p class="remark">そこで、<code>factorial()</code> を呼ぶときは、その中で宣言した <code>$n</code> の分だけを退避します。</p>
+    <table class="pad-save" aria-label="呼び出す前、実行中、戻ったあとでの PAD の変化">
+      <thead><tr><td></td><th scope="col">PAD の <code>$n</code></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">呼び出す前</th><td><code>5</code> を指す SV ID</td></tr>
+        <tr><th scope="row">内側の <code>factorial()</code> を実行中</th><td><code>4</code> を指す SV ID</td></tr>
+        <tr><th scope="row">呼び出し元に戻ったあと</th><td>退避しておいた SV ID を戻すので、再び <code>5</code></td></tr>
+      </tbody>
+    </table>
+    <p class="remark">退避に使うメモリは節約できます。その代わり、Z80 はサブルーチンを呼ぶたびに PAD を先頭から調べ、どの変数が呼び出し先に属するかを確かめます。</p>
   </section>
   <section class="slide talk-content" data-scene="experience" hidden>
-    <h1><code>hello.asm</code> が「不正な OP」で止まった</h1>
-    <p class="remark">サブルーチンを作る前、VM の最初のテストには、前半で紹介した <code>hello.asm</code> を使いました。挨拶を一行出すはずが、一文字も出ません。</p>
-    <dl class="choices">
-      <div>
-        <dt>OP の種類を調べる</dt>
-        <dd>VM は最初の OP を <code>OP_CONST</code> と認識しました。</dd>
-      </div>
-      <div>
-        <dt>呼び出し先を確かめる</dt>
-        <dd><code>OP_CONST</code> の処理ルーチンは <code>pp_const</code> です。ところが、OP から読み取った番地は <code>pp_const</code> の番地と一致しませんでした。</dd>
-      </div>
-    </dl>
-    <p class="remark">そこで、番地を読む Z80 の命令だけを動かして、メモリに書いた値が命令どおりのレジスタに入るか確かめました。</p>
+    <h1>最初の VM は <code>Hello</code> を出す前に止まった</h1>
+    <p class="remark">VM のテストには、自作の Z80 エミュレータを使っていました。前半で紹介した <code>hello.asm</code> を初めて動かしたときは、最初の命令を <code>OP_CONST</code> と認識したところで止まり、挨拶が一文字も出ませんでした。</p>
+    <p class="remark"><code>hello.asm</code> の最初の OP には、<code>Hello</code> を用意するルーチン <code>pp_const</code> の番地が書いてあります。VM はその番地をメモリから読み出して、<code>pp_const</code> を呼びます。ところが、呼び出す直前に照合すると、書いてある番地と読み出した番地が一致しませんでした。</p>
+    <p class="remark">そこで、番地を読み出す Z80 命令だけを同じエミュレータで動かしてみました。</p>
   </section>
   <section class="slide cpu-example" data-scene="cpu-bug" hidden>
     <h1>VM が止まった原因は Z80 エミュレータにあった</h1>
@@ -482,27 +477,36 @@ if ($key eq '&gt;' &amp;&amp; $page &lt; $last) { ++$page; }</code></pre>
     <p class="remark">同じ <code>hello.asm</code> をもう一度動かすと、<code>Hello from Z80 Perl!</code> と表示されました。</p>
   </section>
   <section class="slide talk-content" data-scene="verify" hidden>
-    <h1>生成 AI と開発するとき、テストの期待値をどう確かめるか</h1>
-    <p class="remark">よく似た命令 <code>LD H,(IX+1)</code> のテストも確認しました。テストが成功する条件を、Zilog のマニュアルと見比べてみます。</p>
+    <h1>テストの期待値にも同じ間違いがあった</h1>
+    <p class="remark">エミュレータには、よく似た命令 <code>LD H,(IX+1)</code> のテストがすでにありました。メモリから読んだ値がどこに入るか、テストの期待値を Zilog のマニュアルと見比べてみます。</p>
     <dl class="choices">
-      <div>
-        <dt>修正前のテストの期待値</dt>
-        <dd>メモリから読んだ値が <code>IX</code> の上位バイトに入る。</dd>
-      </div>
-      <div>
-        <dt>Zilog のマニュアルにある仕様</dt>
-        <dd>メモリから読んだ値は <code>H</code> に入る。アドレスの計算に使った <code>IX</code> の値は変わらない。</dd>
-      </div>
+      <div><dt>修正前のテスト</dt><dd>読んだ値が <strong>IX の上位バイト</strong>に入れば成功。</dd></div>
+      <div><dt>Zilog のマニュアル</dt><dd>読んだ値は <strong>H</strong> に入る。番地の計算に使った IX は変わらない。</dd></div>
     </dl>
-    <p class="remark">マニュアルで書き込み先を確認し、エミュレータとテストの期待値を両方直しました。生成 AI と開発するときも、テストが通ったら、その期待値を正しいと判断した根拠まで自分で確かめたいです。</p>
+    <p class="remark">これでは、エミュレータが書き込み先を間違えてもテストは通ります。修正後のテストでは、H にメモリから読んだ値が入ったことと、IX の上位バイトが変わっていないことを確かめています。</p>
   </section>
+  <section class="slide chapter-title-page" data-scene="section-ai" hidden>
+    <h1>生成AIに頼って<br>開発して思ったこと</h1>
+  </section>
+  <section class="slide talk-content ai-reflection" data-scene="hobby" hidden>
+    <h1>趣味で手を出せる範囲が広がった</h1>
+    <p class="remark">今年の2月、ブラウザで Z80 を動かしてみたくて、CPU エミュレータを作り始めました。そのあとアセンブラも作って、3月には自作の Z80 で DOOMもどきが動くようになりました。</p>
+    <p class="remark">今度はこの Z80 で Perl を動かしてみたい。ゲームを一本書くのと、Perl の処理系を作るのとでは、手間がずいぶん違います。でも、実装は Codex に頼める。そう思うと「じゃあ、まず VM から作ってみよう」と気軽に始められました。</p>
+  </section>
+  <section class="slide talk-content ai-reflection" data-scene="finish" hidden>
+    <h1><span class="keep-phrase">全部手で書いていたら、</span><span class="keep-phrase">たぶん完成していなかった</span></h1>
+    <p class="remark">ブラウザで <code class="keep-phrase">print "hello"</code> を試すには、VM に加えて、Z80 のアセンブリで Perl のパーサーを書く必要があります。どちらも一から手書きするとなると、正直、最後までやり切れる気はしませんでした。</p>
+    <p class="remark">Codex に実装を頼んで、まずは VM で挨拶を一行出せました。パーサーができると、今度はその挨拶を Perl で書けるようになりました。一つ動くと「じゃあ次もやってみよう」と思えるんですよね。面倒な実装もサクサク進んで、今日はその Perl でスライドを動かしています。</p>
+  </section>
+  <section class="slide talk-content ai-reflection" data-scene="curiosity" hidden>
+    <h1>わざわざ Z80 で作る楽しみ</h1>
+    <p class="remark">普段は Perl でサブルーチンを呼んでも、CPU のレジスタまで見ることはまずありません。この画面なら、右側に Perl の OP ツリーと Z80 のレジスタが並んでいるので、呼び出しの前後でレジスタの値がどう変わるか、その場で確かめられます。</p>
+    <p class="remark">今回はコードを全部 AI に書いてもらいました。主に Astra を使い、たまに Muse も使いました。動くものが手元にあると、「ここ、どうなってるんだろう」と思ったときに、納得するまで自分で調べられます。</p>
+  </section>
+  <section class="slide" data-scene="reserved" hidden></section>
   <section class="slide talk-content" data-scene="closing" hidden>
-    <h1>今日の発表には、自作の Perl Computer を使いました</h1>
-    <figure class="sample">
-      <figcaption>スライドを表示するたびに Z80 上で実行してきた <code>projection.pl</code> の一行</figcaption>
-      <pre class="listing" id="closing-source" aria-label="projection.pl"></pre>
-    </figure>
-    <p class="remark"><code>$view[$page]</code> には、いま映すスライドの情報が入っています。初めて映すときは、<code>$html</code> に本文の HTML も入ります。表紙からこの最後の一枚まで、Z80 上の Perl がこの一行を実行し、その出力をブラウザが受け取ってスライドを映してきました。</p>
+    <h1>発表は以上です</h1>
+    <p class="remark">終わりなのでシャットダウンしましょう</p>
     <div id="closing-demo">
       <div class="closing-controls"></div>
       <samp id="closing-output" aria-live="polite"></samp>

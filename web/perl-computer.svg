@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 286" role="img" aria-labelledby="pc-title pc-desc" font-family="'Helvetica Neue','Hiragino Sans','Yu Gothic',sans-serif" fill="#f3f4f7">
   <title id="pc-title">ブラウザの JavaScript で動く Perl Computer</title>
-  <desc id="pc-desc">Z80Perl のコンパイラが Perl のソースを読み、OP ツリーを作ります。Perl VM がその命令を実行し、結果をコンソールに出力します。コンパイラも VM も Z80 上で動きます。処理系は ROM に、VM の命令や変数は RAM に置きます。バンクを切り替えると、Z80 から見えるメモリも切り替わります。モジュールや設定ファイルの保存先は仮想ディスクです。</desc>
+  <desc id="pc-desc">Z80Perl のパーサーが Perl のソースを読み、OP ツリーを作ります。Perl VM がその命令を実行し、結果をコンソールに出力します。パーサーも VM も Z80 上で動きます。処理系は ROM に、VM の命令や変数は RAM に置きます。バンクを切り替えると、Z80 から見えるメモリも切り替わります。モジュールや設定ファイルの保存先は仮想ディスクです。</desc>
   <defs>
     <marker id="pc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
       <path d="M0 0L10 5L0 10z" fill="#ea5520"/>
@@ -21,7 +21,7 @@
     <text x="88" y="129" font-size="24" font-family="Menlo,monospace">.pl</text>
     <text x="309" y="73" font-size="32" font-weight="700" fill="#ea5520">Z80 CPU</text>
     <text x="532" y="73" font-size="25">Perl 処理系 Z80Perl</text>
-    <text x="308" y="126" font-size="27" font-weight="700">コンパイラ</text>
+    <text x="308" y="126" font-size="27" font-weight="700">パーサー</text>
     <text x="465" y="107" font-size="22">OP ツリー</text>
     <text x="604" y="126" font-size="27" font-weight="700">Perl VM</text>
     <text x="812" y="98" font-size="24">コンソール</text>
