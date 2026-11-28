@@ -3,9 +3,9 @@
   <div class="screen">
   <section class="slide" id="waiting"><h1>読み込み中</h1></section>
   <section class="slide title-slide" data-scene="title" hidden>
-    <h1><span class="title-prefix">Yet Another </span><strong>Perl Computer</strong><br><span>は誰が作ってもよい</span></h1>
+    <h1><span>Y</span>et <span>A</span>nother<br><span>P</span>erl <span>C</span>omputer<br>は誰が作ってもよい</h1>
     <p>Z80 CPU で動く Perl VM を作る話</p>
-    <p class="author">Yappo <span>YAPC::Tokyo 2026</span></p>
+    <p class="author">Yappo <span>YAPC::Tokyo 2026　2026/11/29</span></p>
   </section>
   <section class="slide" data-scene="origin" hidden>
     <h1>なぜ Z80 なのか</h1>
@@ -16,6 +16,7 @@
     <h1>Z80 のアセンブリで書いた Perl 処理系</h1>
     <p class="remark">今度は、この Z80 で Perl を動かしてみたい。いつものように <code>.pl</code> ファイルに <code>print "hello"</code> と書けば、Z80 がファイルを読み込んで、画面に <code>hello</code> と表示してくれる。そんなコンピュータを作ろうと思いました。</p>
     <p class="remark">そのために、Perl のソースコードを読んで、書いてあるとおりに実行する処理系を Z80 のアセンブリで書きました。それが今回の Z80Perl です。</p>
+    <p class="project-link"><a href="https://github.com/yappo/z80perl" target="_blank">https://github.com/yappo/z80perl</a></p>
   </section>
   <section class="slide chapter-title-page" data-scene="section-machine" hidden>
     <h1>Perl Computer の仕様</h1>
@@ -503,7 +504,31 @@ if ($key eq '&gt;' &amp;&amp; $page &lt; $last) { ++$page; }</code></pre>
     <p class="remark">普段は Perl でサブルーチンを呼んでも、CPU のレジスタまで見ることはまずありません。この画面なら、右側に Perl の OP ツリーと Z80 のレジスタが並んでいるので、呼び出しの前後でレジスタの値がどう変わるか、その場で確かめられます。</p>
     <p class="remark">今回はコードを全部 AI に書いてもらいました。主に Astra を使い、たまに Muse も使いました。動くものが手元にあると、「ここ、どうなってるんだろう」と思ったときに、納得するまで自分で調べられます。</p>
   </section>
-  <section class="slide" data-scene="reserved" hidden></section>
+  <section class="slide chapter-title-page" data-scene="section-author" hidden>
+    <h1>前ページまでAIが書いた<br>このページから人間が書いた</h1>
+  </section>
+  <section class="slide talk-content verbatim" data-scene="purpose" hidden>
+    <h1>今回の意義</h1>
+    <p class="remark">さっきもAIが書いてたけど、複雑な言語実装の内部挙動を CPU レベルで1ステップずつ辿って見れるというのは勉強になりますね。(左下の…からweb consoleに飛べます) Perl の Z80 の実装はオリジナルだけど、高級言語の1命令の処理は実際どういうバイトコードで配置されて、どうスタック処理されるか。みたいなのは一定勉強になる。</p>
+    <p class="remark">Perl 単体でもいわゆる IDE のデバッガみたいに OP ごとに観察できるのは、ソフトウェアを学ぶ上では理解の助けになりそう。だし、頭でわかってても視覚化されるととても便利に理解できる。</p>
+  </section>
+  <section class="slide talk-content verbatim" data-scene="ai-challenge" hidden>
+    <h1>この題材はAIに不向きすぎた！</h1>
+    <p class="remark">Z80 単体や Perl 単体だったらちゃんと学習してるんだけど、 Z80 で動く Perl 実装という前代未聞なことをやるとAI君がちょいちょい明後日なことし出す。特にいい感じのスライド構成を考えてアウトライン作るというのが壊滅して雑プロンプトだけで軌道修正するの時間がめちゃかかった。丁寧にやればいいんだけどそれ手で原稿書いた方がええとなる。。</p>
+    <p class="remark">AI側もどうしたらいいかわからんから Class::Accessor::Lite のテストケースに yappo, tokuhirom が入ってるのを見つけてきて、そのテストケースの内容をめっちゃ細かく書いてきててもうなんかねw</p>
+  </section>
+  <section class="slide talk-content verbatim" data-scene="fundamentals" hidden>
+    <h1>だからこそ基礎知識がいるよね</h1>
+    <p class="remark">普段の業務でもそうだけど、こういうAIが不得意な領域で設計実装する時は Z80 や Perl 内部の仕様についての知識が一定無いと厳しかった。</p>
+    <p class="remark">「PAD の処理どうすんの？ EX とか EXX  とか使う？ファイルシステムどう作るの？ IN, OUT 命令で仮想バス作るっしょブロック転送で ext2 とかその辺な感じで〜」みたいな指示を合間合間に入れないと AI におすすめされるがままに見当違いのを作っちゃうね。</p>
+    <p class="remark">最初の頃は Bison とかも使わずに力技でパーサー作り出しててやりすぎだよって言ったり、最適化に走りすぎて超便利 OP コード作り出してドン引きしたり。。</p>
+  </section>
+  <section class="slide talk-content verbatim" data-scene="compilers" hidden>
+    <h1>いつかはコンパイラ使うのと同列になる</h1>
+    <p class="remark">nginx とかのソースコード読んだとしても、今やもうコンパイル後のバイナリとか asm にして読み直す人めちゃ少ないでしょう。きっとそうなる。</p>
+    <p class="remark">それでも今でも何にもわかってないよりもわかってた方がいざという時に大きな力となるじゃんすか。AIがもっと発達してもそれは不変なんじゃ無いですかねー</p>
+    <p class="remark">いつか何も知らんくても正しくやってくれる世の中になってくれ〜</p>
+  </section>
   <section class="slide talk-content" data-scene="closing" hidden>
     <h1>発表は以上です</h1>
     <p class="remark">終わりなのでシャットダウンしましょう</p>

@@ -45,14 +45,26 @@ h1 { font-size:var(--heading); line-height:1.24; letter-spacing:-.03em; font-wei
   overflow-wrap:normal;
   text-wrap:wrap;
 }
-.title-slide { gap:clamp(14px,2.4svh,30px); }
-.title-slide h1 { margin:0; font-size:clamp(35px,4.15vw,76px); line-height:1.25; }
-.title-slide .title-prefix { display:block; font-size:.86em; font-weight:500; letter-spacing:-.025em; }
-.title-slide h1 strong { color:var(--focus); font-size:clamp(49px,7.2vw,133px); letter-spacing:-.055em; line-height:1.04; }
-.title-slide h1 span:last-child { display:inline-block; margin-top:.22em; }
-.title-slide > p { font-size:clamp(22px,2.25vw,40px); line-height:1.45; }
-.title-slide .author { margin-top:3svh; font-size:clamp(17px,1.5vw,27px); }
-.author span { margin-left:.9em; color:var(--muted); }
+.title-slide { container-type:inline-size; }
+.title-slide h1 {
+  margin:0;
+  font-size:min(11.3cqi,16svh);
+  line-height:1.07;
+  letter-spacing:-.04em;
+  white-space:nowrap;
+}
+.title-slide h1 span { color:var(--focus); }
+.title-slide > p { font-size:clamp(23px,4.9cqi,72px); line-height:1.35; }
+.title-slide .author {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:.2em .8em;
+  margin-block-start:.35em;
+  font-size:clamp(20px,4cqi,56px);
+  font-weight:600;
+}
+.title-slide .author span { color:var(--muted); font-size:.86em; font-weight:500; white-space:nowrap; }
 .slide[data-scene="origin"] h1, .slide[data-scene="why"] h1 { font-size:clamp(36px,5.1vw,90px); }
 .slide:has(.computer-diagram) { align-items:stretch; gap:clamp(10px,1.5svh,20px); }
 .slide:has(.computer-diagram) .remark { max-width:none; font-size:clamp(20px,1.75vw,32px); }
@@ -177,8 +189,6 @@ textarea { width:100%; height:32vh; font-size:20px; line-height:1.4; margin:6px 
 }
 @media(max-width:540px) {
   main { padding:24px 5vw 12px; }
-  .title-slide { padding-bottom:0; }
-  .title-slide h1 { font-size:clamp(32px,8vw,44px); }
   .slide pre { font-size:clamp(16px,3.8vw,20px); }
 }
 
@@ -382,6 +392,20 @@ textarea { width:100%; height:32vh; font-size:20px; line-height:1.4; margin:6px 
 }
 .slide.talk-content h1 { font-size: var(--heading); line-height: 1.22; margin: 0 0 .12em; text-wrap: pretty; }
 .slide.talk-content .remark { font-size: var(--body); line-height: 1.47; max-width: none; margin: 0; }
+.verbatim p.remark { white-space: pre-wrap; }
+.slide .project-link {
+  max-width: 100%;
+  margin-block-start: 1em;
+  font-size: calc(1.16 * var(--prose-size, clamp(22px, 3.6vw, 27px)));
+  font-weight: 650;
+  line-height: 1.2;
+}
+.project-link a {
+  color: var(--ink);
+  text-decoration-color: var(--focus);
+  text-underline-offset: .15em;
+  overflow-wrap: anywhere;
+}
 .talk-content .sample { width: 100%; }
 .sample figcaption { color: var(--muted); font-size: clamp(14px, 1.41vw, 25px); line-height: 1.4; margin-bottom: .25em; }
 .slide.talk-content .listing { font: 500 var(--source)/1.26 var(--mono); margin: 0; }
@@ -481,6 +505,7 @@ textarea { width:100%; height:32vh; font-size:20px; line-height:1.4; margin:6px 
 }
 
 .screen .slide[data-scene] { row-gap:clamp(7px,1.2svh,15px); }
+.screen .slide.title-slide { row-gap:clamp(12px,3svh,34px); }
 .screen .slide > .remark + .remark { margin-block-start:.55em; }
 .screen .talk-content > :is(.sample, .disk-route, .choices) + .remark,
 .screen .talk-content > .remark + :is(.sample, .disk-route, .choices),
@@ -494,18 +519,95 @@ textarea { width:100%; height:32vh; font-size:20px; line-height:1.4; margin:6px 
 
   .screen .slide:where(:not(.chapter-title-page, .title-slide)) > h1:first-child {
     min-height:clamp(46px,4.5vw,82px);
-    font-size:clamp(28px,2.85vw,51px);
+    font-size:clamp(30px,3.125vw,56px);
     line-height:1.2;
   }
-  /* Give short explanations a readable measure without moving the heading or first body line. */
-  .screen .slide:has(> h1 + .remark + .remark:last-child, > .build-path, > .clock-example, > .stdin-route) > .remark {
-    font-size:clamp(22px,2.25vw,40px);
-    max-width:29em;
-    line-height:1.55;
-  }
   .screen .slide:has(> h1 + .remark + .remark:last-child) > .remark + .remark,
+  .screen .slide > .remark + .remark:has(+ .project-link),
   .screen .slide > :is(.build-path, .greeting-intent, .stdin-route) + .remark,
   .screen .slide > .remark + .clock-example { margin-block-start:.8em; }
   #closing-demo { margin-block-start:clamp(18px,3svh,32px); }
   .screen .slide[data-scene="closing"] > h1:first-child { font-size:var(--heading); line-height:1.08; }
+}
+
+/* Sizes below are CSS pixels on a 1280 × 720 projector. Scale with the limiting
+   dimension, allowing a larger body on taller screens with room for more lines. */
+@media (min-width:821px) {
+  .screen {
+    --type-unit: min(.078125vw, .138889svh, 1.40625px);
+    --extra-height: clamp(0px, 2svh - 1.125vw, 3px);
+  }
+  .screen .slide {
+    --body-at-720p: 32;
+    --prose-size: min(calc(35 * var(--type-unit)), calc(var(--body-at-720p) * var(--type-unit) + var(--extra-height)));
+    --code-size: min(calc(31 * var(--type-unit)), calc(var(--prose-size) - 3 * var(--type-unit)));
+    --detail-size: min(calc(28 * var(--type-unit)), calc(var(--prose-size) - 4 * var(--type-unit)));
+    --caption-size: min(calc(24 * var(--type-unit)), calc(var(--prose-size) - 6 * var(--type-unit)));
+  }
+
+  /* Keep the same scale on successive slides with comparable amounts of prose,
+     code and diagrams. Title slides, the closing demo and the monitor have their own type. */
+  .screen .slide:is(
+    [data-scene="machine"], [data-scene="wiring"], [data-scene="call"],
+    [data-scene="return"], [data-scene="module-load"], [data-scene="cpu-fix"],
+    [data-scene="lookup-address"], [data-scene="talk-timer"], [data-scene="stdin-poll"],
+    [data-scene="lexical"], [data-scene="zpfs-overview"], [data-scene="module-disk"],
+    [data-scene="why"], [data-scene="design"]
+  ) { --body-at-720p: 26; }
+  .screen .slide:is(
+    [data-scene="bus"], [data-scene="hello-record"], [data-scene="table-storage"],
+    [data-scene="stdin-count"], [data-scene="experience"]
+  ) { --body-at-720p: 28; }
+  .screen .slide:is(
+    [data-scene="worker"], [data-scene="parser-table"], [data-scene="table-position"],
+    [data-scene="key-input"], [data-scene="hello"], [data-scene="greet"], [data-scene="fundamentals"]
+  ) { --body-at-720p: 30; }
+  .screen .slide:is(
+    [data-scene="compiler"], [data-scene="table-size"], [data-scene="speaker"], [data-scene="finish"]
+  ) { --body-at-720p: 34; }
+  .screen .slide:is(
+    [data-scene="origin"], [data-scene="runtime"], [data-scene="vm"], [data-scene="source"],
+    [data-scene="stdin-route"], [data-scene="optree"], [data-scene="runops"], [data-scene="accessor"],
+    [data-scene="hobby"], [data-scene="curiosity"], [data-scene="compilers"]
+  ) { --body-at-720p: 35; }
+
+  .screen .slide:not([data-scene="closing"]) > p.remark {
+    font-size: var(--prose-size);
+    line-height: 1.43;
+    max-width: none;
+  }
+  .screen .slide :is(.sample figcaption, .actual-tree figcaption, .table-sizes figcaption,
+    .hello-output figcaption, .emulator-patch figcaption, table caption) { font-size: var(--caption-size); }
+  .screen .slide :is(.sample pre.listing, .actual-tree pre, .greeting-intent, .hello-excerpt, .hello-labels) {
+    font-size: max(min(var(--source), calc(24 * var(--type-unit))), var(--code-size));
+  }
+  .screen .slide pre.source-comma { font-size: max(calc(28 * var(--type-unit)), var(--code-size)); }
+  .screen .slide :is(table, .choices dt, .choices dd, .hello-step p, .hello-output p, .asm-row p.remark) {
+    font-size: var(--detail-size);
+  }
+  .screen .slide:has(> .computer-diagram) { row-gap: clamp(5px, .9svh, 10px); }
+  .screen .slide > .computer-diagram { width: min(100%, 116svh); }
+  .screen .slide > :is(.disk-route, .sharing-drawing, .comma-drawing, .memory-drawing) { max-width: 128svh; }
+  .screen .slide.call-details { row-gap: clamp(5px, .85svh, 10px); }
+  .screen .slide.call-details > :is(.sample, .remark, .call-memory) { margin-block-start: 0; }
+  .screen .slide:is(.module-nest, .cpu-example, :has(> .computer-diagram)) > p.remark { line-height: 1.36; }
+  .screen .slide.module-nest { row-gap: clamp(6px, .9svh, 10px); }
+  .screen .slide.module-nest > .remark + .disk-route,
+  .screen .slide.module-nest > .disk-route + .remark { margin-block-start: 0; }
+  .screen .module-nest > .disk-route { max-width: min(100%, 120svh); }
+  .screen .cpu-example .register-route { width: min(100%, 96svh); }
+  .screen .slide.parser-example :is(th,td) { padding-block: min(5px, .6svh); }
+  .live-deck[data-monitor-size="large"] .byte-line { white-space: pre-wrap; }
+}
+@media (min-width:821px) and (max-height:700px), (min-width:821px) and (min-aspect-ratio:9/5) {
+  .screen { --type-unit: min(.075vw, .13svh); }
+  .screen .slide[data-scene] { row-gap: clamp(5px, .95svh, 8px); }
+  .screen .slide[data-scene="speaker"] { --body-at-720p: 32; }
+}
+@media (max-width:820px) {
+  .screen .slide:not([data-scene="closing"]) > p.remark {
+    font-size: clamp(22px, 3.6vw, 27px);
+    line-height: 1.48;
+    max-width: none;
+  }
 }

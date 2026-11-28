@@ -78,7 +78,7 @@ document.addEventListener('visibilitychange', () => {
   worker?.postMessage({type:'frame-clock',visible:!document.hidden});
 });
 
-// Only inert slide markup can cross from the guest's stdout into the page.
+// Validate slide markup before moving it from the guest's stdout into the page.
 function parseSlide(html, name) {
   const template = document.createElement('template');
   template.innerHTML = html;
@@ -89,6 +89,11 @@ function parseSlide(html, name) {
   const tags = new Set('section h1 h2 p i b br span small code pre samp figure figcaption div strong table thead tbody tr th td dl dt dd'.split(' '));
   const attributes = new Set('class id scope data-scene data-source data-lines data-focus aria-label aria-live aria-hidden'.split(' '));
   for (const node of [root, ...root.querySelectorAll('*')]) {
+    if (node.localName === 'a' && node.protocol === 'https:' && node.target === '_blank' &&
+        node.getAttributeNames().every(attr => attr === 'href' || attr === 'target')) {
+      node.rel = 'noopener noreferrer';
+      continue;
+    }
     if (!tags.has(node.localName) || [...node.attributes].some(attr => !attributes.has(attr.name))) {
       throw Error('スライドに使えない HTML が含まれています。');
     }

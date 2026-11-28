@@ -15,4 +15,5 @@ pages(qw(hello optree runops));
 pages(qw(section-calls greet call lexical return));
 pages(qw(section-modules accessor speaker zpfs-overview module-load module-disk));
 pages(qw(section-design why design experience cpu-bug cpu-fix verify));
-pages(qw(section-ai hobby finish curiosity reserved closing));
+pages(qw(section-ai hobby finish curiosity));
+pages(qw(section-author purpose ai-challenge fundamentals compilers closing));
