@@ -4,6 +4,7 @@ import {populateDiagrams} from './deck-diagrams.mjs';
 import {mountProjectionCpu, mountProjectionMonitor} from './deck-monitor.mjs';
 import {mountExamples} from './deck-examples.mjs';
 import {mountStage} from './stage.mjs';
+import {mountPresenter} from './deck-presenter.mjs';
 
 const byId = id => document.getElementById(id);
 const screen = document.querySelector('.screen');
@@ -34,19 +35,24 @@ const clocks = document.querySelectorAll('.talk-clock');
 const budgets = document.querySelectorAll('.page-budget');
 const clockArrow = byId('clock-arrow');
 
-function positionClockArrow() {
-  const sample = byId('inline-talk-time');
+function layoutClock(doc) {
+  const clockArrow = doc.getElementById('clock-arrow');
+  const sample = doc.getElementById('inline-talk-time');
   if (!sample) {
     clockArrow.setAttribute('hidden','');
     return;
   }
-  const origin = sample.getBoundingClientRect(), target = clock.getBoundingClientRect();
-  const x = origin.left + origin.width / 2, y = origin.bottom + 3;
-  const endX = target.left + target.width / 2, endY = target.top - 3;
-  const midY = (y + endY) / 2;
-  clockArrow.toggleAttribute('hidden', !sample.textContent || y < 0 || y >= endY);
-  byId('clock-arrow-line').setAttribute('d', `M ${x} ${y} C ${x} ${midY}, ${endX} ${midY}, ${endX} ${endY}`);
+  const origin = sample.getBoundingClientRect(), target = doc.querySelector('footer .talk-clock').getBoundingClientRect();
+  clockArrow.toggleAttribute('hidden', !sample.textContent || origin.bottom < 0 || origin.bottom >= target.top);
+  if (clockArrow.hasAttribute('hidden')) return;
+  const inverse = clockArrow.getScreenCTM().inverse();
+  const start = new DOMPoint(origin.left + origin.width / 2,origin.bottom + 3).matrixTransform(inverse);
+  const end = new DOMPoint(target.left + target.width / 2,target.top - 3).matrixTransform(inverse);
+  const mid = (start.y + end.y) / 2;
+  doc.getElementById('clock-arrow-line').setAttribute('d', `M ${start.x} ${start.y} C ${start.x} ${mid}, ${end.x} ${mid}, ${end.x} ${end.y}`);
 }
+const positionClockArrow = () => layoutClock(document);
+const presenter = mountPresenter({layoutClock,requestPreviews:() => worker?.postMessage({type:'preview'})});
 
 const clockLayout = new ResizeObserver(positionClockArrow);
 clockLayout.observe(screen);
@@ -134,9 +140,10 @@ function draw(line) {
     if (sample) sample.textContent = clock.textContent;
   }
   positionClockArrow();
-  if (name === 'closing' && directInput) mountClosing();
+  if (name === 'closing' && directInput) mountClosing(slide);
   examples.show(name,{example,prepare,trace:trace === 'tree' ? trace : trace ? trace.split(',') : null});
   setWaiting(false);
+  presenter.showPage(page,lastPage);
   if (directInput) syncHash();
   redraw();
 }
@@ -175,10 +182,11 @@ function setWaiting(value) {
   pagePicker.disabled = value || !directInput;
   back.disabled = value || page <= 0;
   next.disabled = value || page >= lastPage;
+  presenter.syncControls();
 }
 
-function mountClosing() {
-  const host = byId('closing-demo');
+function mountClosing(slide, preview = false) {
+  const host = slide.querySelector('#closing-demo');
   if (!host) return;
   const label = document.createElement('label');
   label.className = 'demo-editor';
@@ -188,11 +196,14 @@ function mountClosing() {
   input.spellcheck = false;
   input.autocapitalize = 'off';
   input.value = closingDraft;
-  input.oninput = () => { closingDraft = input.value; };
   label.append(input);
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = '実行';
+  host.querySelector('.closing-controls').replaceChildren(label,button);
+  host.querySelector('#closing-output').textContent = closingResult;
+  if (preview) return;
+  input.oninput = () => { closingDraft = input.value; };
   button.onclick = () => {
     if (waiting || halted) return;
     if (new TextEncoder().encode(input.value).length > 65535) {
@@ -204,8 +215,6 @@ function mountClosing() {
     button.textContent = '実行中…';
     worker.postMessage({type:'closing',code:input.value});
   };
-  host.querySelector('.closing-controls').replaceChildren(label,button);
-  byId('closing-output').textContent = closingResult;
 }
 
 function inputExcerpt() {
@@ -236,6 +245,15 @@ async function start(hash = location.hash) {
       if (data.type === 'error') throw Error(data.message);
       if (data.type === 'media') { storageBytes = data.storageBytes; byId('edit').disabled = false; }
       if (data.type === 'slide') draw(data.line);
+      if (data.type === 'preview' && data.page === page) {
+        const slide = parseSlide(data.html,data.name);
+        populateDiagrams(slide);
+        examples.preview(slide);
+        if (data.name === 'closing') mountClosing(slide,true);
+        const sample = slide.querySelector('#inline-talk-time');
+        if (sample) sample.textContent = clock.textContent;
+        presenter.preview(data.page,data.index,slide);
+      }
       if (data.type === 'clock') {
         for (const display of clocks) display.textContent = data.text;
         for (const display of budgets) {
@@ -282,6 +300,7 @@ async function start(hash = location.hash) {
   pendingHash = hash;
   replaceHash = true;
   lastPage = -1;
+  presenter.showPage(-1,-1);
   setWaiting(true);
   pagePicker.replaceChildren();
   for (const display of clocks) display.textContent = '';

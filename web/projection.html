@@ -9,7 +9,9 @@
   <script type="module" src="./projection.js"></script>
 </head>
 <body>
-  <main>
+  <div id="current-panel">
+    <h2 class="presenter-only">投影中</h2>
+    <div id="current-frame"><div id="current-surface"><main>
     <div class="projection live-deck">
       <div class="screen"><h1>読み込み中</h1></div>
       <aside class="monitor-pane" aria-label="実行中のプログラムとマシンの状態">
@@ -51,6 +53,7 @@
       <details class="tools">
         <summary aria-label="発表者用の操作" title="発表者用の操作">⋯</summary>
         <div class="controls">
+          <button id="open-presenter">発表者モード</button>
           <button id="edit" disabled>projection.pl を編集</button>
           <button id="open-demo">発表用コンソール</button>
         </div>
@@ -75,6 +78,20 @@
         <div class="controls"><button value="run">最初から実行</button><button value="cancel">閉じる</button></div>
       </form>
     </dialog>
-  </main>
+  </main></div></div></div>
+  <aside id="upcoming" class="presenter-only" aria-label="これからのスライド">
+    <figure><figcaption>次のスライド <span></span></figcaption><div class="thumbnail"></div></figure>
+    <figure><figcaption>次の次のスライド <span></span></figcaption><div class="thumbnail"></div></figure>
+  </aside>
+  <section id="presenter-controls" class="presenter-only" aria-label="発表者用の操作">
+    <div class="presenter-timing"><div>経過時間 <strong class="talk-clock"></strong></div><strong class="page-budget"></strong></div>
+    <div class="presenter-toolbar">
+      <nav aria-label="ページ操作"><button id="presenter-back" aria-label="前のページ">←</button>
+        <select id="presenter-page" aria-label="移動先のページ"></select><button id="presenter-next" aria-label="次のページ">→</button></nav>
+      <div id="presenter-monitor" role="group" aria-label="VMモニタのサイズ">VMモニタ</div>
+      <button id="stop-presenter">発表者モードを終了</button>
+    </div>
+  </section>
+  <p id="presenter-error" role="alert" hidden></p>
 </body>
 </html>

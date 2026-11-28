@@ -6,7 +6,7 @@ import {sampleCpuBus} from './deck-bus.mjs';
 
 // One worker owns one machine for the lifetime of the projection.
 let session;
-let awaitingSlide = true;
+let awaitingSlide = true, awaitingPreview = false;
 let scanFrom = 0;
 let lastSample = -Infinity;
 let timer;
@@ -21,8 +21,12 @@ const workTurns = new MessageChannel();
 let workQueued = false;
 workTurns.port1.onmessage = () => {
   workQueued = false;
-  if (!stopped && timer === undefined && (awaitingSlide || clockRequests || closing)) tick();
+  if (!stopped && timer === undefined && needsWork()) tick();
 };
+
+function needsWork() {
+  return awaitingSlide || awaitingPreview || clockRequests || closing;
+}
 
 function monitorBlock(op) {
   if (!op || op.sourceOffset == null || !session.associations.some(unit => unit.inputIndex === 0 && unit.unitId === op.unit)) return;
@@ -61,6 +65,12 @@ function sendLines(output) {
       continue;
     }
     if (line === 'ready\n') continue;
+    if (line === 'preview-end\n') { awaitingPreview = false; continue; }
+    if (line.startsWith('preview\t')) {
+      const [,page,index,name,html] = line.trimEnd().split('\t');
+      postMessage({type:'preview',page:Number(page),index:Number(index),name,html});
+      continue;
+    }
     if (line.startsWith('clock\t') || line.startsWith('page-clock\t')) {
       hasClock = true;
       const [event,text,remaining] = line.trimEnd().split('\t');
@@ -143,7 +153,7 @@ function tick(singleInstruction = false) {
         }
         throw Error(decoder.decode(Uint8Array.from(machine.stderr)) || machine.fault || '上映を終了しました。');
       }
-    } while ((awaitingSlide || clockRequests || closing) && performance.now() - started < 12);
+    } while (needsWork() && performance.now() - started < 12);
 
     const cpu = instructions.frame();
     if (started - lastSample >= 125) {
@@ -156,9 +166,9 @@ function tick(singleInstruction = false) {
         activeOp:clockOnly ? null : activeOp,tree,waitingForKey:waitingForKey || clockOnly,traceCount:machine.traceCount,phase:machine.phase}});
       lastSample = started;
     }
-    const paced = frameClock && waitingForKey && !awaitingSlide && !clockRequests && !closing;
+    const paced = frameClock && waitingForKey && !needsWork();
     postMessage({type:'cpu',cpu,paced});
-    if (awaitingSlide || clockRequests || closing) {
+    if (needsWork()) {
       timer = undefined;
       if (!workQueued) {
         workQueued = true;
@@ -192,6 +202,9 @@ onmessage = async ({data}) => {
       clockEnabled = !!data.withClock;
       session.start('run');
       tick();
+    } else if (data.type === 'preview' && session && !awaitingSlide && !closing && !stopped) {
+      awaitingPreview = true;
+      sendInput([80]);
     } else if (data.type === 'key' && ['<','>'].includes(data.key) && session && !awaitingSlide && !closing && !stopped) {
       awaitingSlide = true;
       waitingForKey = false;

@@ -261,5 +261,5 @@ export function mountExamples(redraw) {
       state:run.error ? 'エラー' : selected ? '' : result?.status === 'normal' ? '実行終了' :
         result?.phase >= 3 ? '実行中' : '解析中'};
   }
-  return {show, monitor, reset};
+  return {show, monitor, reset, preview:slide => populateListings(slide,sources)};
 }

@@ -50,6 +50,10 @@ test('the Perl clocks track elapsed time and recalculate the page budget on navi
   tick(0);
   tick(firstBudget);
   tick(firstBudget + 1);
+  assert.match(nextLine('P'),/^preview\t0\t1\torigin\t<section /);
+  assert.match(nextLine(),/^preview\t0\t2\truntime\t<section /);
+  assert.equal(nextLine(),'preview-end');
+  tick(firstBudget + 2); // Previewing must not reset this page's deadline.
   elapsed = 59;
   enter(1,nextLine('>'));
   assert.match(nextLine(),/^1\t\d+\torigin\t/);
@@ -59,6 +63,7 @@ test('the Perl clocks track elapsed time and recalculate the page budget on navi
   elapsed = 1188;
   enter(last,jump(last));
   assert.match(nextLine(),/\tclosing\t/);
+  assert.equal(nextLine('P'),'preview-end');
   tick(1199);
   tick(1200);
   tick(1201);

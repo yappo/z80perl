@@ -95,6 +95,16 @@ while (1) {
             next;
         }
         # end timer
+        if ($key eq 'P') {
+            foreach my $i ($page + 1, $page + 2) {
+                next if $i > $last;
+                my $preview = $slides[$i];
+                my $html = $body{$preview} || slide_html($preview);
+                print "preview\t", $page, "\t", $i, "\t", $preview, "\t", $html, "\n";
+            }
+            print "preview-end\n";
+            next;
+        }
         if ($key eq 'J') {
             read(STDIN, my $target, 2);
             my $index = unpack('v', $target);
