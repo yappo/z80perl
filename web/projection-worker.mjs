@@ -6,6 +6,7 @@ import {sampleCpuBus} from './deck-bus.mjs';
 
 // One worker owns one machine for the lifetime of the projection.
 let session;
+let previewOnly = false;
 let awaitingSlide = true, awaitingPreview = false;
 let scanFrom = 0;
 let lastSample = -Infinity;
@@ -65,7 +66,11 @@ function sendLines(output) {
       continue;
     }
     if (line === 'ready\n') continue;
-    if (line === 'preview-end\n') { awaitingPreview = false; continue; }
+    if (line === 'preview-end\n') {
+      awaitingPreview = false;
+      if (previewOnly) postMessage({type:'preview-end'});
+      continue;
+    }
     if (line.startsWith('preview\t')) {
       const [,page,index,name,html] = line.trimEnd().split('\t');
       postMessage({type:'preview',page:Number(page),index:Number(index),name,html});
@@ -111,15 +116,27 @@ function sendInput(bytes) {
 }
 
 function scheduleClock() {
-  // Wake the guest each wall-clock second, independently of the previous
-  // reply. The guest reads the clock and computes the displayed time.
+  // Each slide already prints its own page-clock. While idle one request
+  // suffices: the guest reads the current time when it handles that request.
   clockWake = setTimeout(() => {
     scheduleClock();
-    if (clockRequests < 2) {
+    if (!awaitingSlide && !closing && !clockRequests) {
       ++clockRequests;
       sendInput([84]);
     }
   },1025 - Date.now() % 1000);
+}
+
+function navigate(bytes) {
+  const input = session.stdin;
+  // A tick the guest has not read yet is superseded by the new page-clock.
+  if (clockRequests && input.bytes.length - input.position === 1 && input.bytes[input.position] === 84) {
+    input.position++;
+    clockRequests--;
+  }
+  awaitingSlide = true;
+  waitingForKey = false;
+  sendInput(bytes);
 }
 
 function tick(singleInstruction = false) {
@@ -155,6 +172,10 @@ function tick(singleInstruction = false) {
       }
     } while (needsWork() && performance.now() - started < 12);
 
+    if (previewOnly) {
+      timer = needsWork() ? setTimeout(tick,0) : null;
+      return;
+    }
     const cpu = instructions.frame();
     if (started - lastSample >= 125) {
       const {activeOp,selectedUnit} = observeBank(machine,session.image,{activeOnly:true});
@@ -181,6 +202,7 @@ function tick(singleInstruction = false) {
 onmessage = async ({data}) => {
   try {
     if (data.type === 'start') {
+      previewOnly = !!data.previewOnly;
       const [meta,image] = await Promise.all([fetch('./runtime.json'),fetch('./image.json')]);
       if (!meta.ok || !image.ok) throw Error('Z80Perl を読み込めませんでした。');
       const metadata = await meta.json();
@@ -192,12 +214,14 @@ onmessage = async ({data}) => {
         session = await ExecutionSession.create(metadata,imageText,[{name:'projection.pl',bytes:data.source}],
           {storageBytes:data.storageBytes,storageReadOnly:true,maxTstates:Number.MAX_SAFE_INTEGER});
       }
-      monitorRanges = monitorBlocks(session.inputs[0].bytes);
-      sampleTree = treeSampler(session, op => !monitorBlock(op));
+      if (!previewOnly) {
+        monitorRanges = monitorBlocks(session.inputs[0].bytes);
+        sampleTree = treeSampler(session, op => !monitorBlock(op));
+        instructions = instructionTrace(session.machine);
+        session.machine.instructionObserver = instructions;
+      }
       session.stdin.closed = false;
       session.machine.stdout.length = 0; // Discard the build checkpoint's greeting.
-      instructions = instructionTrace(session.machine);
-      session.machine.instructionObserver = instructions;
       frameClock = !!data.frameClock;
       clockEnabled = !!data.withClock;
       session.start('run');
@@ -206,14 +230,10 @@ onmessage = async ({data}) => {
       awaitingPreview = true;
       sendInput([80]);
     } else if (data.type === 'key' && ['<','>'].includes(data.key) && session && !awaitingSlide && !closing && !stopped) {
-      awaitingSlide = true;
-      waitingForKey = false;
-      sendInput([data.key.charCodeAt(0)]);
+      navigate([data.key.charCodeAt(0)]);
     } else if (data.type === 'jump' && session && !awaitingSlide && !closing && !stopped &&
                Number.isInteger(data.page) && data.page >= 0 && data.page <= 65535) {
-      awaitingSlide = true;
-      waitingForKey = false;
-      sendInput(['J'.charCodeAt(0), data.page & 255, data.page >> 8]);
+      navigate(['J'.charCodeAt(0), data.page & 255, data.page >> 8]);
     } else if (data.type === 'closing' && scene === 'closing' && session && !awaitingSlide && !closing && !stopped) {
       const code = new TextEncoder().encode(data.code);
       if (code.length > 65535) throw Error('実行できるコードは 65,535 バイトまでです。');

@@ -27,6 +27,10 @@ test('the Perl clocks track elapsed time and recalculate the page budget on navi
   const title = nextLine();
   assert.match(title,/^0\t\d+\ttitle\t/);
   const last = Number(title.split('\t')[1]);
+  const {order,bodies} = JSON.parse(fs.readFileSync('build/web/deck-previews.json','utf8'));
+  assert.equal(order.length,last + 1);
+  assert.equal(order[0],'title');
+  assert.equal(bodies.title,title.split('\t').at(-1));
   let deadline;
   function clockLine(event) {
     const minutes = String(Math.floor(elapsed / 60)).padStart(2,'0');
@@ -50,8 +54,9 @@ test('the Perl clocks track elapsed time and recalculate the page budget on navi
   tick(0);
   tick(firstBudget);
   tick(firstBudget + 1);
-  assert.match(nextLine('P'),/^preview\t0\t1\torigin\t<section /);
-  assert.match(nextLine(),/^preview\t0\t2\truntime\t<section /);
+  assert.deepEqual(order.slice(1,3),['origin','runtime']);
+  assert.equal(nextLine('P'),['preview',0,1,'origin',bodies.origin].join('\t'));
+  assert.equal(nextLine(),['preview',0,2,'runtime',bodies.runtime].join('\t'));
   assert.equal(nextLine(),'preview-end');
   tick(firstBudget + 2); // Previewing must not reset this page's deadline.
   elapsed = 59;

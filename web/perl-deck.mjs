@@ -1,10 +1,12 @@
 import checkpoint from '../build/web/projection-start.gz';
+import previews from '../build/web/deck-previews.json';
 import controller from './projection.pl';
 import {populateDiagrams} from './deck-diagrams.mjs';
 import {mountProjectionCpu, mountProjectionMonitor} from './deck-monitor.mjs';
 import {mountExamples} from './deck-examples.mjs';
 import {mountStage} from './stage.mjs';
 import {mountPresenter} from './deck-presenter.mjs';
+import {livePreviews} from './deck-live-previews.mjs';
 
 const byId = id => document.getElementById(id);
 const screen = document.querySelector('.screen');
@@ -52,7 +54,20 @@ function layoutClock(doc) {
   doc.getElementById('clock-arrow-line').setAttribute('d', `M ${start.x} ${start.y} C ${start.x} ${mid}, ${end.x} ${mid}, ${end.x} ${end.y}`);
 }
 const positionClockArrow = () => layoutClock(document);
-const presenter = mountPresenter({layoutClock,requestPreviews:() => worker?.postMessage({type:'preview'})});
+const editedPreviews = livePreviews(data => {
+  if (!waiting && data.page === page) presenter.preview(page,data.index,() => renderPreview(data.name,data.html));
+},() => presenter.previewFailed());
+const presenter = mountPresenter({
+  layoutClock,
+  getPreparedPreview(index) {
+    // After a live edit only the running controller knows the upcoming pages.
+    if (source !== controller) return null;
+    const name = previews.order[index];
+    return renderPreview(name,previews.bodies[name]);
+  },
+  requestPreviews:() => editedPreviews.request(page,source,storageBytes),
+  closePreviews:() => editedPreviews.close()
+});
 
 const clockLayout = new ResizeObserver(positionClockArrow);
 clockLayout.observe(screen);
@@ -105,6 +120,16 @@ function parseSlide(html, name) {
     }
   }
   return root;
+}
+
+function renderPreview(name,html) {
+  const slide = parseSlide(html,name);
+  populateDiagrams(slide);
+  examples.preview(slide);
+  if (name === 'closing') mountClosing(slide,true);
+  const sample = slide.querySelector('#inline-talk-time');
+  if (sample) sample.textContent = clock.textContent;
+  return slide;
 }
 
 function draw(line) {
@@ -178,6 +203,7 @@ function followLocation() {
 window.addEventListener('hashchange',followLocation);
 
 function setWaiting(value) {
+  if (value) presenter.cancelPreview();
   waiting = value;
   pagePicker.disabled = value || !directInput;
   back.disabled = value || page <= 0;
@@ -232,6 +258,7 @@ function fail(error) {
 }
 
 async function start(hash = location.hash) {
+  editedPreviews.close();
   worker?.terminate();
   cancelAnimationFrame(paintFrame);
   paintFrame = pendingCpu = null;
@@ -245,15 +272,6 @@ async function start(hash = location.hash) {
       if (data.type === 'error') throw Error(data.message);
       if (data.type === 'media') { storageBytes = data.storageBytes; byId('edit').disabled = false; }
       if (data.type === 'slide') draw(data.line);
-      if (data.type === 'preview' && data.page === page) {
-        const slide = parseSlide(data.html,data.name);
-        populateDiagrams(slide);
-        examples.preview(slide);
-        if (data.name === 'closing') mountClosing(slide,true);
-        const sample = slide.querySelector('#inline-talk-time');
-        if (sample) sample.textContent = clock.textContent;
-        presenter.preview(data.page,data.index,slide);
-      }
       if (data.type === 'clock') {
         for (const display of clocks) display.textContent = data.text;
         for (const display of budgets) {

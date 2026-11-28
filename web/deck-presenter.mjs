@@ -35,7 +35,7 @@ function thumbnail(host) {
   };
 }
 
-function dashboard(win,{stage,layoutClock,stop}) {
+function dashboard(win,{stage,layoutClock,getPreparedPreview,requestPreviews,stop}) {
   const doc = win.document;
   const local = id => doc.getElementById(id);
   const surface = local('current-surface'), frame = local('current-frame');
@@ -105,16 +105,31 @@ function dashboard(win,{stage,layoutClock,stop}) {
   return {
     syncControls,
     showPage(page,last) {
+      let needsPreviews = false;
       cards.forEach((card,i) => {
         const index = page + i + 1, exists = page >= 0 && index <= last;
         card.querySelector('figcaption span').textContent = exists ? String(index + 1) : '';
+        const slide = exists && getPreparedPreview(index);
+        if (slide) {
+          card.querySelector('.thumbnail').dataset.message = '';
+          thumbs[i].show(slide);
+          return;
+        }
         card.querySelector('.thumbnail').dataset.message = exists ? '読み込み中' : '次のスライドはありません';
         thumbs[i].clear();
+        if (exists) needsPreviews = true;
       });
+      if (needsPreviews) requestPreviews();
     },
     preview(slot,slide) {
       cards[slot].querySelector('.thumbnail').dataset.message = '';
       thumbs[slot].show(slide);
+    },
+    previewFailed() {
+      for (const card of cards) {
+        const host = card.querySelector('.thumbnail');
+        if (host.dataset.message === '読み込み中') host.dataset.message = 'プレビューを表示できません';
+      }
     },
     close() {
       events.abort();
@@ -126,19 +141,36 @@ function dashboard(win,{stage,layoutClock,stop}) {
   };
 }
 
-export function mountPresenter({requestPreviews,layoutClock}) {
+export function mountPresenter({requestPreviews,closePreviews,getPreparedPreview,layoutClock}) {
   const stage = document.querySelector('main'), error = byId('presenter-error');
   let speaker, panel, displays, closeCheck, opening = false;
   let page = -1, last = -1;
+  let previewTask;
+
+  function cancelPreview() {
+    previewTask?.abort();
+    previewTask = null;
+  }
+
+  function schedulePreview(paint) {
+    speaker.scheduler.postTask(paint,{priority:'background',signal:previewTask.signal})
+      .catch(error => { if (error.name !== 'AbortError') console.error(error); });
+  }
 
   function showPage(index,end) {
+    cancelPreview();
     page = index;
     last = end;
     if (!panel) return;
-    panel.showPage(page,last);
-    if (page >= 0 && page < last) requestPreviews();
+    if (page < 0) { panel.showPage(page,last); return; }
+    // Paint thumbnails outside the projection's page-change handler. A new
+    // navigation discards the pending update before it touches either frame.
+    previewTask = new AbortController();
+    schedulePreview(() => panel.showPage(index,end));
   }
   function stop() {
+    cancelPreview();
+    closePreviews();
     clearInterval(closeCheck);
     const win = speaker;
     speaker = null;
@@ -185,7 +217,7 @@ export function mountPresenter({requestPreviews,layoutClock}) {
   window.addEventListener('message',event => {
     if (!speaker || event.source !== speaker || event.origin !== location.origin || event.data !== 'presenter-ready') return;
     panel?.close();
-    panel = dashboard(speaker,{stage,layoutClock,stop});
+    panel = dashboard(speaker,{stage,layoutClock,getPreparedPreview,requestPreviews,stop});
     speaker.addEventListener('pagehide',stop,{once:true});
     showPage(page,last);
   });
@@ -195,11 +227,14 @@ export function mountPresenter({requestPreviews,layoutClock}) {
   window.addEventListener('pagehide',() => { if (speaker) stop(); });
   byId('open-presenter').onclick = open;
   return {
-    showPage,
+    showPage,cancelPreview,
+    previewFailed() { panel?.previewFailed(); },
     syncControls() { panel?.syncControls(); },
-    preview(current,index,slide) {
+    preview(current,index,render) {
       const slot = index - page - 1;
-      if (panel && current === page && index <= last && (slot === 0 || slot === 1)) panel.preview(slot,slide);
+      if (previewTask && current === page && index <= last && (slot === 0 || slot === 1)) {
+        schedulePreview(() => panel.preview(slot,render()));
+      }
     }
   };
 }

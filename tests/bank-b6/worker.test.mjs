@@ -229,6 +229,23 @@ test('the projection runs while waiting for keys and emits each slide body only 
   } finally { w.close(); }
 });
 
+test('the presenter can request live previews from a separate idle guest', async () => {
+  const {gunzipSync} = await import('node:zlib');
+  const w = worker({script:'projection-worker.js'});
+  try {
+    const saved = gunzipSync(fs.readFileSync('build/web/projection-start.gz')).toString();
+    await w.send({type:'start',saved,previewOnly:true});
+    await w.wait(m => m.type === 'slide');
+    await w.send({type:'jump',page:1});
+    await w.wait(m => m.type === 'slide' && m.line.startsWith('1\t'));
+    await w.send({type:'preview'});
+    await w.wait(m => m.type === 'preview-end');
+    assert.deepEqual(w.messages.filter(m => m.type === 'preview').map(m => [m.page,m.index,m.name]),
+      [[1,2,'runtime'],[1,3,'section-machine']]);
+    assert.ok(!w.messages.some(m => m.type === 'cpu' || m.type === 'snapshot'));
+  } finally { w.close(); }
+});
+
 test('jump to the closing slide, run edited Perl, then halt the projection CPU on die', async () => {
   const {gunzipSync} = await import('node:zlib');
   const w = worker({script:'projection-worker.js'});

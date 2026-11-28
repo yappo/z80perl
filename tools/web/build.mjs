@@ -2,6 +2,7 @@ import {exampleFiles as configExampleFiles} from '../m53/example-files.mjs';
 import {exampleFiles as moduleExampleFiles} from '../m48/example-files.mjs';
 import {build} from 'esbuild';
 import {prepareProjection} from './deck-media.mjs';
+import {preparePreviews} from './deck-previews.mjs';
 import {writeLicensePage} from './license-page.mjs';
 import fs from 'node:fs';
 import {formatMedia} from '../m45/media.mjs';
@@ -15,6 +16,7 @@ fs.mkdirSync('build/web',{recursive:true});
 const {prepareAccessor} = await import('./deck-snapshot.mjs');
 await prepareAccessor();
 await prepareProjection();
+await preparePreviews();
 await build({
   loader:{'.gz':'binary','.html':'text','.css':'text','.pl':'text','.svg':'text'},
   entryPoints:{app:'web/console.mjs',worker:'web/worker.mjs',projection:'web/projection-entry.mjs',
