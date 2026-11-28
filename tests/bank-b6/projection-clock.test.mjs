@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {ExecutionSession, imageText, metadata} from './fixture.mjs';
 
-test('the projected Perl clock starts on the title and keeps time across page turns and overtime', async () => {
+test('the Perl clocks track elapsed time and recalculate the page budget on navigation', async () => {
   const saved = gunzipSync(fs.readFileSync('build/web/projection-start.gz')).toString();
   const session = await ExecutionSession.restore(metadata,imageText,saved);
   const start = 1700000000;
@@ -23,17 +23,46 @@ test('the projected Perl clock starts on the title and keeps time across page tu
     return Buffer.from(session.machine.stdout).toString().trimEnd();
   }
 
-  assert.equal(nextLine(),'clock\t00:00 / 20:00');
-  assert.match(nextLine(),/^0\t\d+\ttitle\t/);
-  assert.equal(nextLine('T'),'clock\t00:00 / 20:00');
-  elapsed = 59;
-  assert.equal(nextLine('T'),'clock\t00:59 / 20:00');
-  assert.match(nextLine('>'),/^1\t\d+\torigin\t/);
-  elapsed = 60;
-  assert.equal(nextLine('T'),'clock\t01:00 / 20:00');
-  assert.match(nextLine('<'),/^0\t\d+\ttitle/);
-  for (const [seconds,expected] of [[1199,'19:59'],[1200,'20:00'],[1201,'20:01']]) {
-    elapsed = seconds;
-    assert.equal(nextLine('T'),'clock\t'+expected+' / 20:00');
+  const opening = nextLine();
+  const title = nextLine();
+  assert.match(title,/^0\t\d+\ttitle\t/);
+  const last = Number(title.split('\t')[1]);
+  let deadline;
+  function clockLine(event) {
+    const minutes = String(Math.floor(elapsed / 60)).padStart(2,'0');
+    const seconds = String(elapsed % 60).padStart(2,'0');
+    return [event,minutes + ':' + seconds + ' / 20:00',deadline - elapsed].join('\t');
   }
+  function enter(page, line) {
+    deadline = elapsed + Math.floor((1200 - elapsed) / (last + 1 - page));
+    assert.equal(line,clockLine('page-clock'));
+  }
+  function tick(at) {
+    elapsed = at;
+    assert.equal(nextLine('T'),clockLine('clock'));
+  }
+  function jump(page) {
+    return nextLine(Buffer.from([74,page & 255,page >> 8]));
+  }
+
+  enter(0,opening);
+  const firstBudget = deadline;
+  tick(0);
+  tick(firstBudget);
+  tick(firstBudget + 1);
+  elapsed = 59;
+  enter(1,nextLine('>'));
+  assert.match(nextLine(),/^1\t\d+\torigin\t/);
+  tick(60);
+  enter(0,nextLine('<'));
+  assert.match(nextLine(),/^0\t\d+\ttitle\t/);
+  elapsed = 1188;
+  enter(last,jump(last));
+  assert.match(nextLine(),/\tclosing\t/);
+  tick(1199);
+  tick(1200);
+  tick(1201);
+  enter(0,jump(0));
+  assert.match(nextLine(),/^0\t\d+\ttitle\t/);
+  tick(1202);
 });

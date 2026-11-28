@@ -23,7 +23,7 @@ main {
   min-height:100svh;
   max-width:1800px;
   margin:auto;
-  padding:clamp(24px,7svh,80px) 5vw clamp(12px,2svh,24px);
+  padding:clamp(32px,min(5vw,9svh),96px) 5vw clamp(12px,2svh,24px);
   display:flex;
   flex-direction:column;
 }
@@ -34,12 +34,17 @@ code { font-size:.96em; }
   display:grid; grid-template-columns:minmax(0,1fr) clamp(235px,23vw,400px);
   align-items:start; gap:4vw;
 }
-.screen { min-width:0; align-self:center; }
+.screen { min-width:0; align-self:start; }
 .slide { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space); min-width:0; }
 h1 { font-size:var(--heading); line-height:1.24; letter-spacing:-.03em; font-weight:700; overflow-wrap:anywhere; text-wrap:balance; }
 .slide h1 { margin-bottom:clamp(4px,1.6svh,20px); }
 .remark, .assembly p { max-width:32em; font-size:var(--body); color:#dae0e7; line-height:1.55; line-break:strict; overflow-wrap:anywhere; }
-.remark + .remark { margin-top:.25em; }
+.slide p.remark:not(figure *, table *) {
+  line-break:strict;
+  word-break:normal;
+  overflow-wrap:normal;
+  text-wrap:wrap;
+}
 .title-slide { gap:clamp(14px,2.4svh,30px); }
 .title-slide h1 { margin:0; font-size:clamp(35px,4.15vw,76px); line-height:1.25; }
 .title-slide .title-prefix { display:block; font-size:.86em; font-weight:500; letter-spacing:-.025em; }
@@ -130,7 +135,11 @@ footer nav button, .tools summary { padding:.2em .35em; border:0; background:tra
 #page-number { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:3px; padding:.3em; cursor:pointer; }
 #page-number:disabled { opacity:.6; cursor:default; }
 footer:has(.talk-clock) { position:sticky; bottom:0; z-index:1; background:var(--paper); }
-.talk-clock { margin-right:auto; padding:.25em .5em; font:600 clamp(15px,1.4vw,24px)/1.2 var(--mono); white-space:nowrap; }
+.clock-pair { display:inline-flex; gap:.65em; align-items:center; flex-wrap:wrap; }
+footer .clock-pair { margin-right:auto; }
+.page-budget { font:600 clamp(14px,1.4vw,24px)/1.2 var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.page-budget.overdue { color:#ff7575; }
+.talk-clock { padding:.25em .5em; font:600 clamp(15px,1.4vw,24px)/1.2 var(--mono); white-space:nowrap; }
 .clock-example { font-size:clamp(18px,1.75vw,30px); }
 #inline-talk-time { color:var(--focus); white-space:nowrap; }
 main:has(#inline-talk-time) .talk-clock { outline:2px solid var(--focus); border-radius:4px; color:var(--ink); }
@@ -139,7 +148,7 @@ main:has(#inline-talk-time) .talk-clock { outline:2px solid var(--focus); border
 .projection-io .remark { max-width:none; line-height:1.45; }
 .projection-io pre { font-size:clamp(16px,1.85vw,32px); }
 .clock-listing figcaption { margin-bottom:.2em; color:var(--muted); font-size:clamp(15px,1.4vw,24px); }
-.dialog-clock { display:block; width:max-content; margin-left:auto; background:var(--paper); color:var(--ink); }
+.dialog-clock { display:flex; width:max-content; margin-left:auto; background:var(--paper); color:var(--ink); }
 #live-demo .dialog-clock { position:fixed; top:.5em; left:50%; transform:translateX(-50%); }
 #clock-arrow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; }
 #clock-arrow-line, #clock-arrow-tip path { fill:none; stroke:var(--focus); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
@@ -159,9 +168,6 @@ dialog p { margin:10px 0; }
 textarea { width:100%; height:32vh; font-size:20px; line-height:1.4; margin:6px 0 14px; }
 #live-demo { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; }
 #problem { white-space:pre-wrap; overflow-wrap:anywhere; padding:.75em 0; color:#ffad9c; }
-@media(min-width:821px) {
-  .screen:has(.slide:not([hidden]) pre[data-source]) { align-self:start; margin-top:5svh; }
-}
 @media(max-width:820px) {
   .projection { grid-template-columns:minmax(0,1fr); gap:18px; }
   .machine { border:0; }
@@ -184,7 +190,7 @@ textarea { width:100%; height:32vh; font-size:20px; line-height:1.4; margin:6px 
   .live-deck[data-monitor-size="large"] .screen { zoom:.7; }
   .live-deck[data-monitor-size="large"] #monitor-tree { max-height:19svh; }
 }
-.monitor-pane { min-width:0; align-self:center; border-left:1px solid var(--line); padding-left:calc(clamp(14px,1.6vw,28px) * var(--monitor-scale)); }
+.monitor-pane { min-width:0; align-self:start; border-left:1px solid var(--line); padding-left:calc(clamp(14px,1.6vw,28px) * var(--monitor-scale)); }
 .live-deck .machine { zoom:var(--monitor-scale); border:0; padding:0; }
 .live-deck .machine section { min-width:0; }
 .live-deck .machine section + section { margin-top:1.1em; padding-top:1.1em; }
@@ -274,12 +280,10 @@ textarea { width:100%; height:32vh; font-size:20px; line-height:1.4; margin:6px 
 
 /* VM and compiler slides, with the same type scale as the approved projection. */
 .slide.cpu-example { --body: clamp(17px,1.875vw,34px); gap: 7px; }
-.slide.cpu-example .remark { max-width: none; }
+.slide.cpu-example .remark { max-width: none; line-height:1.38; }
 .slide.cpu-example pre { font-size: clamp(18px,1.953vw,35px); }
-.screen:has(.cpu-example:not([hidden])) { align-self: start; }
 .slide.cpu-example h1 { font-size: clamp(26px,2.891vw,52px); margin-bottom: 4px; }
-.cpu-example h1 + .remark { min-height: 4.65em; }
-.cpu-example .register-route { width: 100%; }
+.cpu-example .register-route { width:min(100%,100svh); }
 .register-route svg { width: 100%; display: block; }
 .emulator-patch { width: 100%; }
 .emulator-patch figcaption { color: var(--muted); font-size: clamp(14px,1.484vw,27px); line-height: 1.25; }
@@ -351,7 +355,6 @@ textarea { width:100%; height:32vh; font-size:20px; line-height:1.4; margin:6px 
 .slide[data-scene="table-storage"].parser-memory h1 { font-size: clamp(27px,2.969vw,53px); }
 .parser-memory strong { color: var(--ink); text-decoration: none; }
 .slide.chapter-title-page h1 { font-size: clamp(47px,5.234vw,94px); line-height: 1.2; margin: 0; }
-main:has(.read-table:not([hidden])) { padding-top: clamp(21px,2.344vw,42px); }
 .slide.read-table { gap: 6px; }
 .slide.read-table .remark { line-height: 1.36; }
 
@@ -366,7 +369,6 @@ main:has(.read-table:not([hidden])) { padding-top: clamp(21px,2.344vw,42px); }
 }
 
 /* The text and code share the projection column with the live machine monitor. */
-main:has(.cpu-example:not([hidden])) { padding-top: clamp(12px, 1.17vw, 24px); }
 .hello-print-bytes .hello-first-byte samp { font: clamp(32px, 3.75vw, 68px)/1.3 var(--mono); }
 .hello-print-bytes .hello-output > div { display: block; }
 .slide.hello-print-bytes .hello-output pre { font-size: clamp(23px, 2.5vw, 45px); margin: .25em 0 .4em; }
@@ -399,10 +401,6 @@ main:has(.cpu-example:not([hidden])) { padding-top: clamp(12px, 1.17vw, 24px); }
 .slide.talk-content:is([data-scene="call"], [data-scene="lexical"], [data-scene="return"]) {
   --body: clamp(17px, 1.72vw, 31px);
 }
-main:has(.slide:is([data-scene="greet"], [data-scene="call"], [data-scene="lexical"], [data-scene="return"]):not([hidden])) {
-  padding-top: clamp(12px, 2svh, 24px);
-}
-.screen:has(.slide:is([data-scene="call"], [data-scene="lexical"], [data-scene="return"]):not([hidden])) { align-self: start; }
 .slide.talk-content pre.listing[data-source="greet"] { font-size: var(--source); }
 .slide.talk-content[data-scene="greet"] .demo-editor textarea { font-size: clamp(21px, 2.12vw, 38px); }
 .talk-content .demo-editor textarea { line-height: 1.26; }
@@ -480,4 +478,34 @@ main:has(.slide:is([data-scene="greet"], [data-scene="call"], [data-scene="lexic
 @media (max-width: 700px) {
   .byte-pair, .io-asm .io-line, .talk-content .choices { grid-template-columns: 1fr; }
   .byte-line, .io-asm .io-inst { white-space: pre-wrap; }
+}
+
+.screen .slide[data-scene] { row-gap:clamp(7px,1.2svh,15px); }
+.screen .slide > .remark + .remark { margin-block-start:.55em; }
+.screen .talk-content > :is(.sample, .disk-route, .choices) + .remark,
+.screen .talk-content > .remark + :is(.sample, .disk-route, .choices),
+.screen .talk-content > .sample + .sample { margin-block-start:.4em; }
+.screen .slide > h1:first-child { margin:0; }
+@media (min-width:821px) {
+  /* Chapter titles sit in the middle of the projection. All content titles share the top margin. */
+  main:has(.chapter-title-page:not([hidden])) { padding-top:clamp(24px,7svh,80px); }
+  .screen:has(> .chapter-title-page:not([hidden])),
+  .screen:has(> .chapter-title-page:not([hidden])) + .monitor-pane { align-self:center; }
+
+  .screen .slide:where(:not(.chapter-title-page, .title-slide)) > h1:first-child {
+    min-height:clamp(46px,4.5vw,82px);
+    font-size:clamp(28px,2.85vw,51px);
+    line-height:1.2;
+  }
+  /* Give short explanations a readable measure without moving the heading or first body line. */
+  .screen .slide:has(> h1 + .remark + .remark:last-child, > .build-path, > .clock-example, > .stdin-route) > .remark {
+    font-size:clamp(22px,2.25vw,40px);
+    max-width:29em;
+    line-height:1.55;
+  }
+  .screen .slide:has(> h1 + .remark + .remark:last-child) > .remark + .remark,
+  .screen .slide > :is(.build-path, .greeting-intent, .stdin-route) + .remark,
+  .screen .slide > .remark + .clock-example { margin-block-start:.8em; }
+  #closing-demo { margin-block-start:clamp(18px,3svh,32px); }
+  .screen .slide[data-scene="closing"] > h1:first-child { font-size:var(--heading); line-height:1.08; }
 }

@@ -21,7 +21,7 @@ my $last = $#slides;
 sub slide_html {
     my $name = shift;
     if ($name eq 'source') {
-        return '<section class="slide talk-content" data-scene="source"><h1>このスライドも Z80Perl で動いています</h1><p class="remark">この発表では最初からずっと、右矢印を押すたびに Z80 上の Perl コードが次のスライドを選んでいます。このコードは、いま映っている見出しや本文も HTML としてブラウザに送っています。</p><p class="remark">画面下のタイマーも Z80Perl で動いています。表紙を映してからどれだけ時間がたったかを毎秒計算して、分と秒で表示しています。</p><p class="clock-example">いまの経過時間 <samp id="inline-talk-time"></samp></p></section>';
+        return '<section class="slide talk-content" data-scene="source"><h1>このスライドも Z80Perl で動いています</h1><p class="remark">この発表では最初からずっと、右矢印を押すたびに Z80 上の Perl コードが次のスライドを選んでいます。このコードは、いま映っている見出しや本文も HTML としてブラウザに送っています。</p><p class="remark">画面下のタイマーも Z80Perl で動いています。表紙を映してからの経過時間と、いま話しているページの残り秒数を毎秒更新しています。</p><p class="clock-example">いまの経過時間 <samp id="inline-talk-time"></samp></p></section>';
     }
     open(my $in, '<', "$name.html") or die $!;
     local $/;
@@ -33,21 +33,22 @@ sub slide_html {
 # begin timer
 my @clock_seconds;
 foreach my $second (0 .. 59) {
-    push @clock_seconds, sprintf("%02d / 20:00\n", $second);
+    push @clock_seconds, sprintf("%02d / 20:00", $second);
 }
 my $minute_base = 0;
-my $clock_prefix = "clock\t00:";
+my $clock_prefix = "00:";
+my $page_deadline;
 sub show_clock {
-    my $elapsed = shift;
+    my ($elapsed, $event) = @_;
     my $second = $elapsed - $minute_base;
     if ($second < 0 || $second >= 60) {
         $elapsed = 0 if $elapsed < 0;
         my $minutes = sprintf("%d", $elapsed / 60);
         $minute_base = $minutes * 60;
-        $clock_prefix = sprintf("clock\t%02d:", $minutes);
+        $clock_prefix = sprintf("%02d:", $minutes);
         $second = $elapsed - $minute_base;
     }
-    print $clock_prefix, $clock_seconds[$second];
+    print $event, "\t", $clock_prefix, $clock_seconds[$second], "\t", $page_deadline - $elapsed, "\n";
 }
 # end timer
 
@@ -63,7 +64,6 @@ foreach my $name (@slides) {
 print "ready\n";
 # begin timer
 my $started;
-show_clock(0);
 # end timer
 while (1) {
     my $name = $slides[$page];
@@ -72,10 +72,17 @@ while (1) {
         $html = $body{$name} || slide_html($name);
         $sent{$name} = 1;
     }
-    print $view[$page], "\t", $html, "\n";
     # begin timer
     $started = time unless defined $started;
+    my $elapsed = time() - $started;
+    my $remaining = 1200 - $elapsed;
+    my $pages_left = $last - $page + 1;
+    my $budget = sprintf("%d", $remaining / $pages_left);
+    if ($budget * $pages_left > $remaining) { $budget = $budget - 1; }
+    $page_deadline = $elapsed + $budget;
+    show_clock($elapsed, 'page-clock');
     # end timer
+    print $view[$page], "\t", $html, "\n";
 
     while (1) {
         # begin key wait
@@ -84,7 +91,7 @@ while (1) {
         # end key wait
         # begin timer
         if ($key eq 'T') {
-            show_clock(time() - $started);
+            show_clock(time() - $started, 'clock');
             next;
         }
         # end timer

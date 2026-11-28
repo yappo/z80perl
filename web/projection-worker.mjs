@@ -61,10 +61,11 @@ function sendLines(output) {
       continue;
     }
     if (line === 'ready\n') continue;
-    if (line.startsWith('clock\t')) {
+    if (line.startsWith('clock\t') || line.startsWith('page-clock\t')) {
       hasClock = true;
-      if (clockRequests) --clockRequests;
-      postMessage({type:'clock', text:line.slice(6,-1)});
+      const [event,text,remaining] = line.trimEnd().split('\t');
+      if (event === 'clock' && clockRequests) --clockRequests;
+      postMessage({type:'clock', text, remaining});
       continue;
     }
     scene = line.split('\t',3)[2];

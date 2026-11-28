@@ -31,6 +31,7 @@ let storageBytes;
 let paintFrame, pendingCpu, paced;
 const clock = document.querySelector('footer .talk-clock');
 const clocks = document.querySelectorAll('.talk-clock');
+const budgets = document.querySelectorAll('.page-budget');
 const clockArrow = byId('clock-arrow');
 
 function positionClockArrow() {
@@ -232,6 +233,10 @@ async function start(hash = location.hash) {
       if (data.type === 'slide') draw(data.line);
       if (data.type === 'clock') {
         for (const display of clocks) display.textContent = data.text;
+        for (const display of budgets) {
+          display.textContent = data.remaining == null ? '' : 'このページ　' + data.remaining + '秒';
+          display.classList.toggle('overdue', Number(data.remaining) < 0);
+        }
         const sample = byId('inline-talk-time');
         if (sample) sample.textContent = data.text;
       }
@@ -275,6 +280,7 @@ async function start(hash = location.hash) {
   setWaiting(true);
   pagePicker.replaceChildren();
   for (const display of clocks) display.textContent = '';
+  for (const display of budgets) display.textContent = '';
   clockArrow.setAttribute('hidden','');
   revealed = halted = false;
   revealPage = Infinity;
