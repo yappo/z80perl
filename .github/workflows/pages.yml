@@ -1,0 +1,58 @@
+name: Publish slides and Web console
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # macOS ships the Bison 2.3 required by the parser table generator.
+    runs-on: macos-15
+    permissions:
+      contents: read
+    env:
+      BISON: /usr/bin/bison
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Cache reference Perl
+        id: perl
+        uses: actions/cache@v6
+        with:
+          path: build/m0/reference/perl-*
+          key: reference-perl-macos-15-${{ runner.arch }}-${{ hashFiles('reference-perl.json', 'tools/m0/build_reference.py') }}
+      - name: Build reference Perl
+        if: steps.perl.outputs.cache-hit != 'true'
+        run: python3 tools/m0/build_reference.py
+      - run: npm run build:pages
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/pages
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

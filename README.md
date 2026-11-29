@@ -43,7 +43,7 @@ B7では容量を広げた代償として、代表5入力の総T-stateが旧配�
 
 ### GitHub Pages の更新
 
-`npm run build:pages` を実行すると、公開に使うファイルが `build/pages/` に揃う。このディレクトリの中身を `gh-pages` ブランチのルートにコミットして push すると、GitHub Pages が更新される。
+`main` に push すると、GitHub Actions がスライドと Web console をビルドし、成功したら両方を GitHub Pages に公開する。[公開状況は Actions で確認できる](https://github.com/yappo/z80perl/actions/workflows/pages.yml)。手元で同じ公開用ファイルを作るには `npm run build:pages` を実行する。出力先は `build/pages/`。
 
 ## CLIで実行する
 
