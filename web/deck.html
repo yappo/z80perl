@@ -63,7 +63,7 @@
   </section>
   <section class="slide hello-source hello-record" data-scene="hello-record" hidden>
     <h1>最初の OP はどうやって「Hello」を選ぶのか</h1>
-    <p class="remark"><code>hello.asm</code> では、文字列 <code>'Hello'</code> は最初の <code>OP_CONST</code> とは別の場所に置いてあります。</p>
+    <p class="remark">図の矢印に沿って、<code>hello.asm</code> の最初の <code>OP_CONST</code> から順に見ていきましょう。途中の SV に、文字列 <code>'Hello'</code> の番地が書いてあります。</p>
     <figure class="hello-links" aria-label="最初の OP が使う値から、文字列 Hello まで">
       <div class="hello-step">
         <div><strong>最初の OP</strong><small><code>op_start</code></small></div>
@@ -300,7 +300,7 @@ if ($key eq '&gt;' &amp;&amp; $page &lt; $last) { ++$page; }</code></pre>
       <figcaption>実行した順番</figcaption>
       <div class="op-route" id="op-order"></div>
     </figure>
-    <p class="remark">VM は子の <code>CONST</code> から実行します。引数の文字列が用意できたら、親の <code>PRINT</code> が標準出力に書き出します。</p>
+    <p class="remark">VM は子の <code>CONST</code> で文字列を用意し、親の <code>PRINT</code> で標準出力に書き出します。これで Z80 から皆さんにご挨拶できました。</p>
     <figure class="sample">
       <figcaption>標準出力</figcaption>
       <samp class="guest-output" aria-label="標準出力" aria-live="polite"></samp>
