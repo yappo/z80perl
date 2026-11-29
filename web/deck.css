@@ -507,7 +507,7 @@ textarea { width:100%; height:32vh; font-size:20px; line-height:1.4; margin:6px 
 }
 
 .screen .slide[data-scene] { row-gap:clamp(7px,1.2svh,15px); }
-.screen .slide.title-slide { row-gap:clamp(12px,3svh,34px); }
+.screen .slide.title-slide { row-gap:clamp(8px,1.5svh,18px); }
 .screen .slide > .remark + .remark { margin-block-start:.55em; }
 .screen .talk-content > :is(.sample, .disk-route, .choices) + .remark,
 .screen .talk-content > .remark + :is(.sample, .disk-route, .choices),
