@@ -21,7 +21,7 @@ my $last = $#slides;
 sub slide_html {
     my $name = shift;
     if ($name eq 'source') {
-        return '<section class="slide talk-content" data-scene="source"><h1>このスライドも Z80Perl で動いています</h1><p class="remark">この発表では最初からずっと、右矢印を押すたびに Z80 上の Perl コードが次のスライドを選んでいます。このコードは、いま映っている見出しや本文も HTML としてブラウザに送っています。</p><p class="remark">画面下のタイマーも Z80Perl で動いています。表紙を映してからの経過時間と、いま話しているページの残り秒数を毎秒更新しています。</p><p class="clock-example">いまの経過時間 <samp id="inline-talk-time"></samp></p></section>';
+        return '<section class="slide talk-content" data-scene="source"><h1>このスライドも Z80Perl で動いています</h1><p class="remark">最初からずっと、右矢印を押すたびに Z80 上の Perl コードが次のスライドを選んでいました。いま映っているこの見出しも本文も、そのコードが HTML としてブラウザに送っています。</p><p class="remark">画面下のタイマーも Z80Perl で動いています。表紙を映してからの経過時間と、このページの残り秒数を毎秒更新しています。</p><p class="clock-example">いまの経過時間 <samp id="inline-talk-time"></samp></p></section>';
     }
     open(my $in, '<', "$name.html") or die $!;
     local $/;
