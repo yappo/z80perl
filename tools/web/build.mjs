@@ -25,7 +25,7 @@ await build({
   bundle:true,platform:'browser',format:'esm',target:'es2022',outdir:'build/web',sourcemap:true
 });
 await build({entryPoints:['web/session.mjs'],bundle:true,platform:'node',format:'esm',target:'node22',outfile:'build/web/session.mjs'});
-for(const file of ['index.html','styles.css','projection.html','deck.css'])fs.copyFileSync('web/'+file,'build/web/'+file);
+for(const file of ['index.html','styles.css','projection.html','deck.css','yapc-tokyo-2026-card.png','z80perl-console-card.png'])fs.copyFileSync('web/'+file,'build/web/'+file);
 // The public slide URL shares the console's scripts, workers and ROM.
 const slideDirectory = 'build/web/yapcjapan2026-slide';
 fs.mkdirSync(slideDirectory, {recursive:true});
