@@ -127,7 +127,7 @@ export function mountExamples(redraw) {
   }
   function prepare(name) {
     if (runs.has(name)) return runs.get(name);
-    const worker = new Worker('./worker.js', {type:'module'});
+    const worker = new Worker(new URL('./worker.js', import.meta.url), {type:'module'});
     const run = {name, source:sources[name], worker, trees:new Map(), trace:[], stdout:'', latest:null, ready:false, requested:false, started:false};
     runs.set(name, run);
     worker.onerror = event => fail(run, event.message);

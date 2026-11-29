@@ -12,6 +12,8 @@ M60では原本のTest::Moreを使い、2つの配布物に含まれる試験16�
 
 ## Web console で試す
 
+GitHub Pages では [Web console](https://yappo.github.io/z80perl/) と [YAPC::Tokyo 2026 のスライド](https://yappo.github.io/z80perl/yapcjapan2026-slide/) を公開している。スライドの URL の末尾に `#12` のようにページ番号を付けると、そのページから開ける。
+
 Node.js 22以降を想定（検証版25.5.0）、Python 3.9以降、GNU Bison **2.3**、Cコンパイラ、makeが必要。初回はPerl 5.44.0も手元で構築する。ビルド時にこのPerlからUnicode 17.0.0の文字特性を読み出し、Z80用のROM表を生成する。Bison の版を固定した理由は [D015](docs/design-decisions.md#d015m2-でも-bison-の圧縮解析表を-z80-から読む)。リポジトリルートで実行する。
 
 ```sh
@@ -38,6 +40,10 @@ npm start
 B7では容量を広げた代償として、代表5入力の総T-stateが旧配置の約19〜42倍になった。B8の追加改善後、固定7入力はB7比で総T-stateが約4.37〜71.56倍、同じホストの実時間が約4.40〜71.02倍に改善した。全1,706原本でも総T-stateの増加はなく、改善の中央値は4.51倍だった。入力ごとの違い、旧配置との比較、残る管理費用は[完了レポート](docs/development/b8-completion.md)を参照。
 
 「機械を保存」は対応する命令境界でCPU・メモリ・媒体・ソースと標準入力の位置をJSONへ保存する。「機械を復帰」は同じimageで再開し、「電源リセット」はCPUと入力を先頭へ戻す。「実行記録」は読取り専用の観測記録。実ブラウザで確認した範囲と制約は[B6記録](docs/development/bank-b6.md)を参照。
+
+### GitHub Pages の更新
+
+`npm run build:pages` を実行すると、公開に使うファイルが `build/pages/` に揃う。このディレクトリの中身を `gh-pages` ブランチのルートにコミットして push すると、GitHub Pages が更新される。
 
 ## CLIで実行する
 

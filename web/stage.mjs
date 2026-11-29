@@ -21,7 +21,7 @@ export function mountStage(root, {sample, onReturn} = {}) {
   const phases = ['入力を準備中', 'Perl を解析中', '解析完了', 'OP を実行中', '本文の実行完了'];
   const endings = {normal: '実行終了', abnormal: '異常終了', 'machine-fault': '機械エラー', fault: '機械エラー', timeout: '実行上限に到達', stopped: '停止'};
   const element = id => root.getElementById(id);
-  const worker = new Worker('./worker.js', {type: 'module'});
+  const worker = new Worker(new URL('./worker.js', import.meta.url), {type: 'module'});
   const source = element('source');
   const advance = element('advance');
   const step = element('step');

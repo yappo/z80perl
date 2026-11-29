@@ -26,6 +26,11 @@ await build({
 });
 await build({entryPoints:['web/session.mjs'],bundle:true,platform:'node',format:'esm',target:'node22',outfile:'build/web/session.mjs'});
 for(const file of ['index.html','styles.css','projection.html','deck.css'])fs.copyFileSync('web/'+file,'build/web/'+file);
+// The public slide URL shares the console's scripts, workers and ROM.
+const slideDirectory = 'build/web/yapcjapan2026-slide';
+fs.mkdirSync(slideDirectory, {recursive:true});
+const slidePage = fs.readFileSync('web/projection.html', 'utf8');
+fs.writeFileSync(slideDirectory + '/index.html', slidePage.replace(/(href|src)="\.\//g, '$1="../'));
 const bytes=fs.readFileSync('build/bank/runtime/image.json'),image=JSON.parse(bytes);
 fs.writeFileSync('build/web/image.json',bytes);
 const runtime=JSON.parse(fs.readFileSync('build/bank/runtime/runtime.json','utf8'));

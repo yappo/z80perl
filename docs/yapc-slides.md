@@ -24,6 +24,10 @@ Z80 CPU で動く Perl VM を作る話
 
 Yappo　YAPC::Tokyo 2026　2026/11/29
 
+Slide: <https://yappo.github.io/z80perl/yapcjapan2026-slide/>
+
+Web console: <https://yappo.github.io/z80perl/>
+
 ### 2. なぜ Z80 なのか
 
 今年の2月、ブラウザの中で Z80 を動かしてみたくて、CPU エミュレータを作り始めました。画面はシャープのポケットコンピュータ「PC-G815」の液晶に合わせました。プログラムは手元のパソコンのキーボードから入力できます。これが z80emuweb です。

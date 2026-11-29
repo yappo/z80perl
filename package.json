@@ -10,6 +10,7 @@
     "test:dependencies": "vitest run --config tools/m1/vitest.config.mjs",
     "test": "npm run test:current",
     "build:web": "node tools/web/build.mjs",
+    "build:pages": "npm run build:web && node tools/web/package-pages.mjs",
     "start": "npm run build:web && node tools/web/serve.mjs",
     "test:web": "npm run build:web && node --test tests/bank-b6/*.test.mjs",
     "build:m20": "node tools/m20/build.mjs",

@@ -4,6 +4,7 @@ if (params.has('deck')) {
   // Compatibility for static servers that always serve index.html at /.
   const presentation = new URL(document.getElementById('presentation-url').href);
   presentation.search = location.search;
+  presentation.hash = location.hash;
   location.replace(presentation);
 } else if (params.has('stage')) {
   const {mountStage} = await import('./stage.mjs');

@@ -33,7 +33,7 @@ demo.addEventListener('close', () => {
   closeStage?.();
   demoRoot.replaceChildren();
 });
-const worker = new Worker('./worker.js', {type: 'module'});
+const worker = new Worker(new URL('./worker.js', import.meta.url), {type: 'module'});
 const next = element('next');
 let job = 0;
 let source = initialSource;

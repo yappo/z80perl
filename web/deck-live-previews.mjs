@@ -24,7 +24,7 @@ export function livePreviews(receive,failed) {
     request(page,source,storageBytes) {
       wanted = page;
       if (worker) { advance(); return; }
-      const instance = new Worker('./projection-worker.js',{type:'module'});
+      const instance = new Worker(new URL('./projection-worker.js', import.meta.url),{type:'module'});
       worker = instance;
       busy = true;
       function fail() {

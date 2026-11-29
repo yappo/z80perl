@@ -263,7 +263,7 @@ async function start(hash = location.hash) {
   cancelAnimationFrame(paintFrame);
   paintFrame = pendingCpu = null;
   cpuMonitor.live(null);
-  const current = new Worker('./projection-worker.js',{type:'module'});
+  const current = new Worker(new URL('./projection-worker.js', import.meta.url),{type:'module'});
   worker = current;
   current.onerror = event => { if (worker === current) fail(event.message); };
   current.onmessage = ({data}) => {
