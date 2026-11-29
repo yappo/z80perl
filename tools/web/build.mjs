@@ -4,6 +4,7 @@ import {build} from 'esbuild';
 import {prepareProjection} from './deck-media.mjs';
 import {preparePreviews} from './deck-previews.mjs';
 import {writeLicensePage} from './license-page.mjs';
+import {writeSlidePages} from './slide-pages.mjs';
 import fs from 'node:fs';
 import {formatMedia} from '../m45/media.mjs';
 import {moduleNames} from '../m27/inputs.mjs';
@@ -25,12 +26,8 @@ await build({
   bundle:true,platform:'browser',format:'esm',target:'es2022',outdir:'build/web',sourcemap:true
 });
 await build({entryPoints:['web/session.mjs'],bundle:true,platform:'node',format:'esm',target:'node22',outfile:'build/web/session.mjs'});
-for(const file of ['index.html','styles.css','projection.html','deck.css','yapc-tokyo-2026-card.png','z80perl-console-card.png'])fs.copyFileSync('web/'+file,'build/web/'+file);
-// The public slide URL shares the console's scripts, workers and ROM.
-const slideDirectory = 'build/web/yapcjapan2026-slide';
-fs.mkdirSync(slideDirectory, {recursive:true});
-const slidePage = fs.readFileSync('web/projection.html', 'utf8');
-fs.writeFileSync(slideDirectory + '/index.html', slidePage.replace(/(href|src)="\.\//g, '$1="../'));
+for(const file of ['index.html','styles.css','deck.css','yapc-tokyo-2026-card.png','z80perl-console-card.png'])fs.copyFileSync('web/'+file,'build/web/'+file);
+writeSlidePages('build/web');
 const bytes=fs.readFileSync('build/bank/runtime/image.json'),image=JSON.parse(bytes);
 fs.writeFileSync('build/web/image.json',bytes);
 const runtime=JSON.parse(fs.readFileSync('build/bank/runtime/runtime.json','utf8'));
