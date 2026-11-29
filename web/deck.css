@@ -106,7 +106,8 @@ pre[data-source]:has(.focus) .source-line:not(.focus) { color:var(--muted); }
 .slide[data-scene="hello"] .guest-output { font-size:clamp(32px,5.7vw,104px); }
 .guest-output:empty { display:none; }
 .guest-output.pending { color:var(--muted); }
-.demo-result button { font-size:clamp(14px,1.05vw,19px); }
+.demo-run { font-size:clamp(14px,1.05vw,19px); }
+.sample:has(> .demo-run) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:.6em; }
 .module-excerpt { width:100%; }
 .module-excerpt figcaption { margin-bottom:.55em; font:500 clamp(16px,1.45vw,25px) var(--mono); color:var(--muted); }
 .build-path { display:flex; flex-wrap:wrap; align-items:baseline; gap:.45em; font-size:clamp(20px,2.5vw,44px); }

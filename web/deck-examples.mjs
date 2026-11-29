@@ -91,7 +91,7 @@ export function mountExamples(redraw) {
     } else following.textContent = '';
   }
   function render(run) {
-    if (program !== run.name) return;
+    if (program !== run.name || !run.requested) return;
     const output = document.querySelector('[data-scene="' + scene + '"] .guest-output');
     const finished = run.latest?.status === 'normal' || Boolean(run.error);
     if (output) {
@@ -107,7 +107,7 @@ export function mountExamples(redraw) {
     if (runs.get(run.name) !== run) return;
     run.error = '実行エラー：' + message;
     stop(run);
-    if (program === run.name && !replayButton) {
+    if (run.requested && program === run.name && !editorLabel) {
       const problem = document.getElementById('problem');
       problem.textContent = run.error;
       problem.hidden = false;
@@ -155,10 +155,10 @@ export function mountExamples(redraw) {
             run.compiled = run.latest;
           }
           if (r.status === 'paused' && r.pauseReason === 'op') run.trace.push(run.latest);
-          if (r.status === 'paused' && name !== 'talk') {
+          if (r.status === 'paused' && run.requested && name !== 'talk') {
             const advance = () => worker.postMessage({type:'resume', job:1, mode:'op'});
             // Let the audience see each actual stop on a projected short example.
-            if (r.pauseReason === 'op' && program === name && replayButton) run.stepTimer = setTimeout(advance,240);
+            if (r.pauseReason === 'op' && program === name && editorLabel) run.stepTimer = setTimeout(advance,240);
             else advance();
           }
           if (r.status === 'normal') stop(run);
@@ -170,9 +170,12 @@ export function mountExamples(redraw) {
     worker.postMessage({type:'init', deck:true});
     return run;
   }
-  function play(fresh) {
+  function play() {
+    if (editorLabel) sources[program] = drafts[program];
     const previous = runs.get(program);
-    if (previous && (previous.source !== sources[program] || (fresh && (previous.requested || previous.error)))) {
+    const problem = document.getElementById('problem');
+    if (previous?.error === problem.textContent) problem.hidden = true;
+    if (previous && (previous.source !== sources[program] || previous.requested || previous.error)) {
       stop(previous);
       runs.delete(program);
       selected = null;
@@ -188,12 +191,12 @@ export function mountExamples(redraw) {
   }
   function updateRunButton(run) {
     if (!replayButton) return;
-    const changed = drafts[program] !== run.source;
-    const finished = run.latest?.status === 'normal' || Boolean(run.error);
-    replayButton.disabled = !changed && !finished;
-    replayButton.textContent = changed ? '実行' : finished ? '再実行' : '実行中…';
+    const canStart = !run?.requested || (editorLabel && drafts[program] !== run.source);
+    const finished = run?.latest?.status === 'normal' || Boolean(run?.error);
+    replayButton.disabled = !canStart && !finished;
+    replayButton.textContent = canStart ? '実行' : finished ? '再実行' : '実行中…';
   }
-  function mountEditor(slide, result) {
+  function mountEditor(slide) {
     const listing = slide.querySelector('pre[data-source]');
     editorLabel = document.createElement('label');
     editorLabel.className = 'demo-editor';
@@ -222,13 +225,13 @@ export function mountExamples(redraw) {
     editorLabel.append(input);
     listing.hidden = true;
     listing.after(editorLabel);
+  }
+  function mountRunButton(container) {
     replayButton = document.createElement('button');
     replayButton.type = 'button';
-    replayButton.onclick = () => {
-      sources[program] = drafts[program];
-      play(true);
-    };
-    result.append(replayButton);
+    replayButton.className = 'demo-run';
+    replayButton.onclick = play;
+    container.append(replayButton);
   }
   function show(next, view) {
     if (next === scene && !view) return;
@@ -246,13 +249,20 @@ export function mountExamples(redraw) {
     if (program) {
       slide.querySelectorAll('#op-tree, #op-order, .op-follow').forEach(node => node.replaceChildren());
       const result = slide.querySelector('.demo-result');
-      if (result) mountEditor(slide, result);
-      play(Boolean(result) && drafts[program] === sources[program]);
+      const run = runs.get(program);
+      if (result) {
+        mountEditor(slide);
+        mountRunButton(result);
+      } else if (trace && (!run?.requested || run.error)) {
+        mountRunButton(slide.querySelector('pre[data-source]').parentElement);
+      }
+      if (run?.requested) render(run);
+      else updateRunButton(run);
     }
   }
   function monitor() {
     const run = runs.get(program);
-    if (!run) return null;
+    if (!run?.requested) return null;
     const result = selected ?? run.latest;
     const tree = run.trees.get(result?.unit);
     const op = result?.activeOp;
