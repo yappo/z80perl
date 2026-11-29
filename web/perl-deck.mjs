@@ -205,9 +205,6 @@ function followLocation() {
 window.addEventListener('hashchange',followLocation);
 
 function offerPageTurnHint() {
-  const key = 'z80perl.yapc2026.pageTurnHint';
-  // Embedded slides can run with session storage blocked.
-  try { if (sessionStorage.getItem(key)) return; } catch {}
   const hint = byId('page-turn-hint');
   let inView = false, timer;
   const observer = new IntersectionObserver(([entry]) => {
@@ -215,21 +212,28 @@ function offerPageTurnHint() {
     showWhenVisible();
   },{threshold:0.5});
   function showWhenVisible() {
-    if (!dismissPageTurnHint || !inView || document.hidden || !hint.hidden) return;
+    if (dismissPageTurnHint !== dismiss || !inView || document.hidden || !hint.hidden) return;
     hint.hidden = false;
-    try { sessionStorage.setItem(key,'1'); } catch {}
-    timer = setTimeout(dismissPageTurnHint,6000);
+    timer = setTimeout(dismiss,6000);
   }
-  dismissPageTurnHint = () => {
+  function dismiss() {
     hint.hidden = true;
     clearTimeout(timer);
     observer.disconnect();
     document.removeEventListener('visibilitychange',showWhenVisible);
     dismissPageTurnHint = undefined;
-  };
+  }
+  dismissPageTurnHint = dismiss;
   document.addEventListener('visibilitychange',showWhenVisible);
   observer.observe(next);
 }
+
+window.addEventListener('pagehide',() => dismissPageTurnHint?.());
+window.addEventListener('pageshow',({persisted}) => {
+  if (!persisted) return;
+  if (waiting) firstSlide = true;
+  else if (!next.disabled) offerPageTurnHint();
+});
 
 function setWaiting(value) {
   if (value) presenter.cancelPreview();
