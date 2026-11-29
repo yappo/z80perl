@@ -79,7 +79,10 @@
       <nav aria-label="スライドの切り替え">
         <select id="page-number" aria-label="移動先のページ" disabled></select>
         <button id="back" aria-label="前のページ" disabled>←</button>
-        <button id="next" aria-label="次のページ" disabled>→</button>
+        <span class="next-control">
+          <button id="next" aria-label="次のページ" disabled>→</button>
+          <span id="page-turn-hint" aria-hidden="true" hidden>この矢印で次のページに進めます</span>
+        </span>
       </nav>
     </footer>
     <svg id="clock-arrow" hidden aria-hidden="true">

@@ -145,6 +145,17 @@ button:disabled { opacity:.38; cursor:default; }
 footer, footer nav, .controls { display:flex; align-items:center; gap:.65em; }
 footer { min-height:38px; margin-top:auto; padding-top:1.4svh; justify-content:space-between; color:var(--muted); }
 footer nav button, .tools summary { padding:.2em .35em; border:0; background:transparent; font-size:20px; }
+.next-control { position:relative; display:inline-flex; }
+#page-turn-hint {
+  position:absolute; bottom:calc(100% + 7px); right:0; width:max-content;
+  padding:7px 12px; border-radius:6px; background:var(--ink); color:var(--paper);
+  font-size:14px; font-weight:600; line-height:1.4; pointer-events:none;
+}
+#page-turn-hint::after {
+  content:""; position:absolute; right:12px; top:100%;
+  border:5px solid transparent; border-top-color:var(--ink);
+}
+.presenting #page-turn-hint { display:none; }
 #page-number { font:400 clamp(12px,.95vw,17px) var(--mono); }
 #page-number { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:3px; padding:.3em; cursor:pointer; }
 #page-number:disabled { opacity:.6; cursor:default; }

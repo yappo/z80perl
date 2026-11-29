@@ -13,6 +13,8 @@ const screen = document.querySelector('.screen');
 const back = byId('back');
 const next = byId('next');
 const pagePicker = byId('page-number');
+let firstSlide = true;
+let dismissPageTurnHint;
 const editor = byId('editor');
 const consoleDialog = byId('live-demo');
 const consoleRoot = byId('demo-host').attachShadow({mode:'open'});
@@ -202,12 +204,44 @@ function followLocation() {
 }
 window.addEventListener('hashchange',followLocation);
 
+function offerPageTurnHint() {
+  const key = 'z80perl.yapc2026.pageTurnHint';
+  // Embedded slides can run with session storage blocked.
+  try { if (sessionStorage.getItem(key)) return; } catch {}
+  const hint = byId('page-turn-hint');
+  let inView = false, timer;
+  const observer = new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= 0.5;
+    showWhenVisible();
+  },{threshold:0.5});
+  function showWhenVisible() {
+    if (!dismissPageTurnHint || !inView || document.hidden || !hint.hidden) return;
+    hint.hidden = false;
+    try { sessionStorage.setItem(key,'1'); } catch {}
+    timer = setTimeout(dismissPageTurnHint,6000);
+  }
+  dismissPageTurnHint = () => {
+    hint.hidden = true;
+    clearTimeout(timer);
+    observer.disconnect();
+    document.removeEventListener('visibilitychange',showWhenVisible);
+    dismissPageTurnHint = undefined;
+  };
+  document.addEventListener('visibilitychange',showWhenVisible);
+  observer.observe(next);
+}
+
 function setWaiting(value) {
   if (value) presenter.cancelPreview();
   waiting = value;
   pagePicker.disabled = value || !directInput;
   back.disabled = value || page <= 0;
   next.disabled = value || page >= lastPage;
+  if (value) dismissPageTurnHint?.();
+  else if (firstSlide) {
+    firstSlide = false;
+    if (!next.disabled) offerPageTurnHint();
+  }
   presenter.syncControls();
 }
 
@@ -374,6 +408,7 @@ for (const button of sizeButtons) {
   };
 }
 document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') dismissPageTurnHint?.();
   if (editor.open || consoleDialog.open || event.target.closest('textarea, input, select') || event.repeat || event.isComposing ||
       event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
   if (event.key === ' ' && event.target.closest('button, a, summary')) return;
