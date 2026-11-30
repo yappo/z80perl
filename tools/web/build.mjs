@@ -20,9 +20,9 @@ await prepareProjection();
 await preparePreviews();
 await build({
   loader:{'.gz':'binary','.html':'text','.css':'text','.pl':'text','.svg':'text'},
-  entryPoints:{app:'web/console.mjs',worker:'web/worker.mjs',projection:'web/projection-entry.mjs',
+  entryPoints:{app:'web/console.mjs',worker:'web/worker.mjs',projection:'web/projection-loader.mjs','projection-app':'web/projection-entry.mjs',
     'projection-worker':'web/projection-worker.mjs',classic:'web/deck.mjs'},
-  external:['./classic.js'],
+  external:['./classic.js','./projection-app.js'],
   bundle:true,platform:'browser',format:'esm',target:'es2022',outdir:'build/web',sourcemap:true
 });
 await build({entryPoints:['web/session.mjs'],bundle:true,platform:'node',format:'esm',target:'node22',outfile:'build/web/session.mjs'});

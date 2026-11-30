@@ -19,6 +19,12 @@
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
 body, h1, h2, p, pre, figure { margin:0; }
+.projection-viewport { overflow:hidden; }
+.projection-viewport > body { position:fixed; inset:0; overflow:hidden; }
+.projection-viewport > body > iframe {
+  position:absolute; left:50%; top:50%; border:0;
+  transform:translate(-50%,-50%) scale(var(--projection-scale));
+}
 main {
   min-height:100svh;
   max-width:1800px;

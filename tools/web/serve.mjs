@@ -9,7 +9,7 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
   '.bin': 'application/octet-stream', '.png': 'image/png', '.xml': 'text/xml; charset=utf-8', '.map': 'application/json; charset=utf-8' };
 // Serve only browser assets, never repository files or source submitted in the UI.
 const allowed = new Set(['index.html', 'styles.css', 'app.js', 'app.js.map', 'licenses.html', 'licenses/sort-perl.inc', 'licenses/generate-perl-sort.mjs', 'worker.js', 'worker.js.map', 'runtime.json', 'image.json']);
-for (const file of ['projection.html','yapcjapan2026-slide/index.html','yapcjapan2026-slide/oembed.json','yapcjapan2026-slide/oembed.xml','deck.css','projection.js','projection-worker.js','classic.js','yapc-tokyo-2026-card.png','z80perl-console-card.png']) {
+for (const file of ['projection.html','yapcjapan2026-slide/index.html','yapcjapan2026-slide/oembed.json','yapcjapan2026-slide/oembed.xml','deck.css','projection.js','projection-app.js','projection-worker.js','classic.js','yapc-tokyo-2026-card.png','z80perl-console-card.png']) {
   allowed.add(file);
   if (file.endsWith('.js')) allowed.add(file+'.map');
 }

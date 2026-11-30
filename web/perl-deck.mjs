@@ -1,5 +1,6 @@
 import checkpoint from '../build/web/projection-start.gz';
 import {machineWorker} from './machine-worker.mjs';
+import {writePageHash} from './projection-viewport.mjs';
 import previews from '../build/web/deck-previews.json';
 import controller from './projection.pl';
 import {populateDiagrams} from './deck-diagrams.mjs';
@@ -177,11 +178,7 @@ function draw(line) {
 }
 
 function syncHash() {
-  const hash = '#' + (page + 1);
-  if (location.hash !== hash) {
-    if (replaceHash) history.replaceState(null,'',hash);
-    else history.pushState(null,'',hash);
-  }
+  writePageHash('#' + (page + 1), replaceHash);
   replaceHash = false;
 }
 
