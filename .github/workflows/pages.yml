@@ -12,12 +12,9 @@ concurrency:
 
 jobs:
   build:
-    # macOS ships the Bison 2.3 required by the parser table generator.
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
-    env:
-      BISON: /usr/bin/bison
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,12 +25,23 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Install GNU Bison 2.3 for the parser table generator
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --retry 3 -o bison-2.3.tar.gz https://ftp.gnu.org/gnu/bison/bison-2.3.tar.gz
+          echo '52f78aa4761a74ceb7fdf770f3554dd84308c3b93c4255e3a5c17558ecda293e  bison-2.3.tar.gz' | sha256sum --check
+          tar xzf bison-2.3.tar.gz
+          cd bison-2.3
+          ./configure --prefix="$RUNNER_TEMP/bison" --disable-nls
+          make -j2
+          make install
+          echo "BISON=$RUNNER_TEMP/bison/bin/bison" >> "$GITHUB_ENV"
       - name: Cache reference Perl
         id: perl
         uses: actions/cache@v6
         with:
           path: build/m0/reference/perl-*
-          key: reference-perl-macos-15-${{ runner.arch }}-${{ hashFiles('reference-perl.json', 'tools/m0/build_reference.py') }}
+          key: reference-perl-ubuntu-24.04-${{ runner.arch }}-${{ hashFiles('reference-perl.json', 'tools/m0/build_reference.py') }}
       - name: Build reference Perl
         if: steps.perl.outputs.cache-hit != 'true'
         run: python3 tools/m0/build_reference.py
