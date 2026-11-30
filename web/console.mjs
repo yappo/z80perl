@@ -1,3 +1,5 @@
+import {bindEmbedCopy, consoleFrame} from './embed-copy.mjs';
+
 // Only the selected console connects to the machine.
 const params = new URLSearchParams(location.search);
 if (params.has('deck')) {
@@ -12,5 +14,6 @@ if (params.has('deck')) {
   document.querySelector('link[rel="stylesheet"]').disabled = true;
   mountStage(document, {sample: params.get('sample')});
 } else {
+  bindEmbedCopy(document.getElementById('copy-embed'), () => consoleFrame());
   await import('./app.mjs');
 }

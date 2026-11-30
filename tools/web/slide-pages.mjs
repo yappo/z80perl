@@ -1,10 +1,6 @@
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-
-function escapeXml(text) {
-  return String(text).replaceAll('&', '&amp;').replaceAll('"', '&quot;')
-    .replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-}
+import {escapeMarkup, slideFrame} from '../../web/embed-frame.mjs';
 
 export function writeSlidePages(outputDirectory) {
   const source = readFileSync('web/projection.html', 'utf8');
@@ -17,11 +13,11 @@ export function writeSlidePages(outputDirectory) {
   const data = {
     version:'1.0', type:'rich', title, author_name:'Yappo',
     width, height,
-    html:`<iframe src="${escapeXml(url.href)}" title="${escapeXml(title)}" width="${width}" height="${height}" style="display:block;width:100%;max-width:${width}px;height:auto;aspect-ratio:16/9;border:0" allowfullscreen="allowfullscreen"></iframe>`,
+    html:slideFrame(url.href, title),
   };
   writeFileSync(join(slideDirectory, 'oembed.json'), JSON.stringify(data, null, 2) + '\n');
   const fields = Object.entries(data).map(([key, value]) =>
-    `  <${key}>${escapeXml(value)}</${key}>`);
+    `  <${key}>${escapeMarkup(value)}</${key}>`);
   writeFileSync(join(slideDirectory, 'oembed.xml'),
     ['<?xml version="1.0" encoding="UTF-8"?>', '<oembed>', ...fields, '</oembed>', ''].join('\n'));
 
@@ -29,7 +25,7 @@ export function writeSlidePages(outputDirectory) {
     const endpoint = new URL('oembed.' + format, url);
     endpoint.searchParams.set('url', url.href);
     const type = format === 'json' ? 'application/json+oembed' : 'text/xml+oembed';
-    return `  <link rel="alternate" type="${type}" href="${escapeXml(endpoint.href)}">\n`;
+    return `  <link rel="alternate" type="${type}" href="${escapeMarkup(endpoint.href)}">\n`;
   }).join('');
   const page = source.replace('</head>', discovery + '</head>');
   writeFileSync(join(outputDirectory, 'projection.html'), page);

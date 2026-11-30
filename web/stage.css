@@ -47,6 +47,11 @@ h3 { font-size: 16px; color: #c6f29e; margin: 0; }
 .actions { gap: 9px; }
 button { cursor: pointer; font-size: 16px; font-weight: 650; }
 .primary { background: #254e3f; border-color: #254e3f; color: white; }
+.mast, .stage-links { flex-wrap:wrap; gap:8px 14px; }
+.stage-links { display:flex; align-items:center; }
+.stage-links button { font-size:14px; padding:5px 10px; }
+.embed-copy-dialog { width:min(34rem,90vw); padding:1rem; }
+.embed-copy-dialog textarea { height:6rem; margin:.6rem 0; font-size:14px; border:1px solid var(--rule); }
 button:disabled { opacity: .48; cursor: default; }
 kbd { font-size: .85em; padding-left: 8px; }
 a { color: #315849; }

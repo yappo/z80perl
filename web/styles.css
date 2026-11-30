@@ -15,6 +15,14 @@ dialog{width:min(850px,92vw);max-height:88vh;border:1px solid var(--line);border
 .license-page pre { margin: 0.5rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .license-page summary { padding: 0.4rem 0; cursor: pointer; }
 .license-page a, .page-footer a { color: var(--green); }
+.edition { flex-wrap:wrap; justify-content:flex-end; }
+.edition #copy-embed { white-space:nowrap; }
+@media (max-width:780px) {
+  .topbar { height:auto; min-height:70px; flex-wrap:wrap; gap:8px 16px; padding-block:10px; }
+  .edition { justify-content:flex-start; }
+}
+.embed-copy-dialog { width:min(34rem,90vw); padding:1rem; }
+.embed-copy-dialog textarea { height:6rem; margin:.6rem 0; }
 
 .op-tooltip {
   position: fixed;
