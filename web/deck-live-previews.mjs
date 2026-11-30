@@ -1,3 +1,5 @@
+import {machineWorker} from './machine-worker.mjs';
+
 // A presenter can edit projection.pl on stage. In that case ask a separate
 // instance of the edited controller, so its preview output never queues ahead
 // of a keypress on the projector.
@@ -24,7 +26,7 @@ export function livePreviews(receive,failed) {
     request(page,source,storageBytes) {
       wanted = page;
       if (worker) { advance(); return; }
-      const instance = new Worker(new URL('./projection-worker.js', import.meta.url),{type:'module'});
+      const instance = machineWorker('projection-worker.js');
       worker = instance;
       busy = true;
       function fail() {

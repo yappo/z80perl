@@ -1,4 +1,5 @@
 import checkpoint from '../build/web/projection-start.gz';
+import {machineWorker} from './machine-worker.mjs';
 import previews from '../build/web/deck-previews.json';
 import controller from './projection.pl';
 import {populateDiagrams} from './deck-diagrams.mjs';
@@ -301,7 +302,7 @@ async function start(hash = location.hash) {
   cancelAnimationFrame(paintFrame);
   paintFrame = pendingCpu = null;
   cpuMonitor.live(null);
-  const current = new Worker(new URL('./projection-worker.js', import.meta.url),{type:'module'});
+  const current = machineWorker('projection-worker.js');
   worker = current;
   current.onerror = event => { if (worker === current) fail(event.message); };
   current.onmessage = ({data}) => {

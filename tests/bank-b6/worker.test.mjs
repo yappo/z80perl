@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {transformSync} from 'esbuild';
 import {setTimeout as delay} from 'node:timers/promises';
 import {imageText,metadata,source,PerlComputer} from './fixture.mjs';
 import {opName} from '../../web/op-name.mjs';
@@ -18,12 +19,18 @@ function worker({manual=false, script='worker.js'}={}){
   class TestMessageChannel {
     constructor(){this.port1={onmessage:null};this.port2={postMessage:data=>enqueue(()=>this.port1.onmessage?.({data}))};}
   }
-  const context=vm.createContext({onmessage:null,postMessage:m=>messages.push(structuredClone(m)),
-    fetch:async url=>new Response(url==='./runtime.json'?JSON.stringify(metadata):imageText),
+  const base = 'https://example.test/z80perl/';
+  const assets = new Map([[base+'runtime.json',JSON.stringify(metadata)], [base+'image.json',imageText]]);
+  const context=vm.createContext({URL,onmessage:null,postMessage:m=>messages.push(structuredClone(m)),
+    fetch:async url=>new Response(assets.get(url.href), {status:assets.has(url.href)?200:404}),
     crypto,performance:manual?{now:()=>0}:performance,TextEncoder,TextDecoder,Uint8Array,Uint16Array,Uint32Array,DataView,structuredClone,
     MessageChannel:TestMessageChannel,setTimeout:enqueue,
     clearTimeout:id=>{if(!manual)clearTimeout(id);timers.delete(id);}});
-  new vm.Script(fs.readFileSync('build/web/'+script,'utf8')).runInContext(context);
+  // vm.Script runs a classic script. Supply the deployed module URL explicitly.
+  const {code} = transformSync(fs.readFileSync('build/web/'+script,'utf8'), {
+    define:{'import.meta.url':JSON.stringify(base+script)},
+  });
+  new vm.Script(code).runInContext(context);
   return {messages,send:data=>context.onmessage({data}),close:()=>{if(!manual)for(const t of timers)clearTimeout(t);timers.clear();},
     turn:()=>{const fn=timers.values().next().value;if(fn){timers.delete(fn);fn();}},
     async wait(predicate){

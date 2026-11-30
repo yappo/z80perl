@@ -58,7 +58,10 @@ onmessage=async({data})=>{
   const ticket=data.job;
   try{
     if(data.type==='init'){
-      const [meta,image]=await Promise.all([fetch('./runtime.json'),fetch('./image.json')]);
+      const [meta,image]=await Promise.all([
+        fetch(new URL('./runtime.json', import.meta.url)),
+        fetch(new URL('./image.json', import.meta.url)),
+      ]);
       if(!meta.ok||!image.ok)throw Error('Build metadata/image could not be loaded');
       metadata=await meta.json();imageText=await image.text();
       // Validate configuration and content before enabling execution controls.

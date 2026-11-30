@@ -203,7 +203,10 @@ onmessage = async ({data}) => {
   try {
     if (data.type === 'start') {
       previewOnly = !!data.previewOnly;
-      const [meta,image] = await Promise.all([fetch('./runtime.json'),fetch('./image.json')]);
+      const [meta,image] = await Promise.all([
+        fetch(new URL('./runtime.json', import.meta.url)),
+        fetch(new URL('./image.json', import.meta.url)),
+      ]);
       if (!meta.ok || !image.ok) throw Error('Z80Perl を読み込めませんでした。');
       const metadata = await meta.json();
       const imageText = await image.text();

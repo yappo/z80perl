@@ -4,6 +4,7 @@ import talk from './deck-examples/talk.pl';
 import greet from './deck-examples/greet.pl';
 import {opName} from './op-name.mjs';
 import {opTreeRows} from './op-tree.mjs';
+import {machineWorker} from './machine-worker.mjs';
 
 const programs = {hello: hello.trimEnd(), talk: talk.trimEnd(), greet: greet.trimEnd()};
 const examples = {hello:'hello', optree:'hello', runops:'hello', speaker:'talk', method:'talk',
@@ -127,7 +128,7 @@ export function mountExamples(redraw) {
   }
   function prepare(name) {
     if (runs.has(name)) return runs.get(name);
-    const worker = new Worker(new URL('./worker.js', import.meta.url), {type:'module'});
+    const worker = machineWorker();
     const run = {name, source:sources[name], worker, trees:new Map(), trace:[], stdout:'', latest:null, ready:false, requested:false, started:false};
     runs.set(name, run);
     worker.onerror = event => fail(run, event.message);

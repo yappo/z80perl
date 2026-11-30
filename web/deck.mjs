@@ -1,4 +1,5 @@
 import {mountStage} from './stage.mjs';
+import {machineWorker} from './machine-worker.mjs';
 import {mountMonitor} from './deck-monitor.mjs';
 import markup from './deck.html';
 import css from './deck.css';
@@ -33,7 +34,7 @@ demo.addEventListener('close', () => {
   closeStage?.();
   demoRoot.replaceChildren();
 });
-const worker = new Worker(new URL('./worker.js', import.meta.url), {type: 'module'});
+const worker = machineWorker();
 const next = element('next');
 let job = 0;
 let source = initialSource;
